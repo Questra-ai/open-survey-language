@@ -293,6 +293,12 @@ export function resourceKindExposesMember(
   kind: Resource["kind"],
   member: string,
 ): boolean | undefined {
+  const resource = getResourceKind(kind);
+  if (resource?.closedOutputs) {
+    if (member === "value" || member === "answered" || member === "presented")
+      return resource.exposes[member];
+    return resource.outputs?.[member]?.available === true;
+  }
   const spec = MEMBERS_BY_NAME.get(member);
   if (!spec || !spec.appliesToKind) return undefined;
   return spec.appliesToKind(kind);

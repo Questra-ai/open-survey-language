@@ -73,6 +73,8 @@ export const videoResponseKind: ResourceKindSpec<VideoResponseResource> = {
   authoring: "named",
   exposes: { presented: true, value: true, answered: true },
   inputBinding: true,
+  // Recording values are consumer-specific asset handles; do not invent a URI/object schema.
+  outputType: (_resource, member) => (member === "value" ? "any" : undefined),
   fromHcl(label, body, ctx) {
     const name = label!;
     return {

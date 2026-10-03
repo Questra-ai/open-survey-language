@@ -22,8 +22,12 @@
  * may sanitize or restrict the tag set; the AST itself does not.
  */
 import { z } from "zod";
+import { dynamicField } from "./dynamic-fields.ts";
 
-export const ContentSchema = z.string();
+export const ContentSchema = dynamicField(z.string(), {
+  kind: "content",
+  scope: "resource",
+});
 export type Content = z.infer<typeof ContentSchema>;
 
 /**

@@ -15,6 +15,14 @@ export interface Span {
   end: number;
 }
 export function createLanguageService(parser: HclParser) {
+  // Keep synchronous provider APIs; use exact-source semantic analysis when available.
+  const documents = new Map<
+    string,
+    import("./language-service.ts").QuestraDocument
+  >();
+  const documentFor = (text: string) =>
+    documents.get(text) ?? scanQuestraDocument(text);
+
   const offsets = (
     text: string,
     range: import("@qsl/core/contracts").Range,
@@ -28,6 +36,8 @@ export function createLanguageService(parser: HclParser) {
   return {
     async diagnostics(text: string) {
       const document = await parseQuestraDocument(text, {}, parser);
+      documents.set(text, document);
+      if (documents.size > 8) documents.delete(documents.keys().next().value!);
       return {
         program: document.program,
         diagnostics: document.diagnostics.map((d) => ({
@@ -38,7 +48,7 @@ export function createLanguageService(parser: HclParser) {
     },
     completions(text: string, offset: number) {
       const index = createTextIndex(text);
-      const document = scanQuestraDocument(text);
+      const document = documentFor(text);
       const prefix =
         /[A-Za-z_][A-Za-z0-9_]*$/.exec(text.slice(0, offset))?.[0] ?? "";
       return completeQuestra(document, index.positionAt(offset))
@@ -59,10 +69,7 @@ export function createLanguageService(parser: HclParser) {
     },
     hover(text: string, offset: number) {
       const index = createTextIndex(text);
-      const h = hoverQuestra(
-        scanQuestraDocument(text),
-        index.positionAt(offset),
-      );
+      const h = hoverQuestra(documentFor(text), index.positionAt(offset));
       return h
         ? {
             markdown: h.contents.value,
@@ -73,7 +80,7 @@ export function createLanguageService(parser: HclParser) {
         : undefined;
     },
     symbols(text: string) {
-      return documentSymbolsQuestra(scanQuestraDocument(text)).map((s) => ({
+      return documentSymbolsQuestra(documentFor(text)).map((s) => ({
         name: s.name,
         detail: s.detail ?? "",
         ...offsets(text, s.range),
@@ -82,13 +89,13 @@ export function createLanguageService(parser: HclParser) {
     },
     definition(text: string, offset: number) {
       return definitionQuestra(
-        scanQuestraDocument(text),
+        documentFor(text),
         createTextIndex(text).positionAt(offset),
       );
     },
     references(text: string, offset: number) {
       return referencesQuestra(
-        scanQuestraDocument(text),
+        documentFor(text),
         createTextIndex(text).positionAt(offset),
       );
     },

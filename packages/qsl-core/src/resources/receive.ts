@@ -1,3 +1,5 @@
+import { unanswered } from "../expressions/value-types.ts";
+import { choiceOutput, scalarType } from "../shared/answer-types.ts";
 import { z } from "zod";
 import {
   ChoiceSourceSchema,
@@ -8,7 +10,7 @@ import {
   ScalarKindSchema,
   type ScalarKind,
 } from "../shared/data-type.ts";
-import { ExpressionSchema, type Expression } from "../shared/expression.ts";
+import { expressionField, type Expression } from "../shared/expression.ts";
 import {
   ExternalSourceSchema,
   type ExternalSource,
@@ -24,7 +26,7 @@ const RECEIVE_COMMON_FIELDS = {
   kind: z.literal("receive"),
   name: IdentifierSchema,
   from: ExternalSourceSchema,
-  default: ExpressionSchema.optional(),
+  default: expressionField("resourceValue").optional(),
   ...RESOURCE_TAG_FIELDS,
 };
 
@@ -70,6 +72,16 @@ export const receiveKind: ResourceKindSpec<ReceiveResource> = {
     "External binding. Pulls a value from a URL param, sample-source field, or constant. Decipher export: extraVariables / samplesource var — see core/docs/platform-decipher.md.",
   authoring: "named",
   exposes: { presented: true, value: true, answered: true },
+  outputType(resource, member, ctx) {
+    if (resource.type === "single" || resource.type === "multi")
+      return choiceOutput(
+        resource.choices,
+        resource.type === "multi",
+        member,
+        ctx,
+      );
+    if (member === "value") return unanswered(scalarType(resource.type));
+  },
   fromHcl(label, body, ctx) {
     const dflt = ctx.unwrapRuntimeExpression(body["default"], "default");
     const type = readReceiveType(body["type"], label);

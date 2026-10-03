@@ -1,3 +1,4 @@
+import { elementType, unanswered } from "../expressions/value-types.ts";
 /**
  * `maxdiffPick` — MaxDiff-style most/least selection ask for ONE screen.
  *
@@ -52,7 +53,7 @@
  */
 import { z } from "zod";
 import { ContentSchema, type Content } from "../shared/content.ts";
-import { ExpressionSchema, type Expression } from "../shared/expression.ts";
+import { expressionField, type Expression } from "../shared/expression.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
   INPUT_FIELDS,
@@ -91,7 +92,7 @@ export const MaxdiffPickResourceSchema = z.object({
    * screen — typically the per-iteration `as` binding of an enclosing
    * `forEach` over `<sampleName>.assigned`.
    */
-  items: ExpressionSchema,
+  items: expressionField({ type: "array", items: "any" }),
   leftLabel: ContentSchema,
   rightLabel: ContentSchema,
   anchor: MaxdiffAnchorSchema.optional(),
@@ -121,6 +122,16 @@ export const maxdiffPickKind: ResourceKindSpec<MaxdiffPickResource> = {
   outputs: {
     most: { available: true, array: false },
     least: { available: true, array: false },
+  },
+  outputType(resource, member, ctx) {
+    const item = unanswered(elementType(ctx.expression(resource.items)));
+    if (member === "most" || member === "least") return item;
+    if (member === "value")
+      return unanswered({
+        type: "object",
+        fields: { most: item, least: item },
+        open: true,
+      });
   },
   fromHcl(label, body, ctx) {
     const name = label!;

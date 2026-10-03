@@ -1,3 +1,4 @@
+import type { ValueType } from "../expressions/value-types.ts";
 /**
  * `function` — named callable with typed params/returns and an imperative
  * HCL statement body. Migration-oriented: not shown in the agent language
@@ -7,6 +8,7 @@
  * multi-step logic callable from expressions.
  */
 import { z } from "zod";
+import { dynamicField } from "../shared/dynamic-fields.ts";
 import { STANDARD_FUNCTIONS } from "../expressions/functions.ts";
 import { IdentifierSchema, type Identifier } from "../shared/identifier.ts";
 import {
@@ -34,12 +36,20 @@ export type FunctionResource = {
   body: FunctionBodyItem[];
 };
 
-export const FunctionResourceSchema: z.ZodType<FunctionResource> = z.object({
-  kind: z.literal("function"),
-  name: IdentifierSchema,
-  returns: FunctionValueTypeSchema,
-  body: z.array(FunctionStatementSchema),
-});
+export const FunctionResourceSchema: z.ZodType<FunctionResource> = dynamicField(
+  z.object({
+    kind: z.literal("function"),
+    name: IdentifierSchema,
+    returns: FunctionValueTypeSchema,
+    body: z.array(FunctionStatementSchema),
+  }),
+  {
+    kind: "specialized",
+    hook: "resource.verify",
+    reason:
+      "Function statements require ordered local binding, control-flow and return-type verification.",
+  },
+);
 
 export const functionKind: ResourceKindSpec<FunctionResource> = {
   kind: "function",
@@ -108,7 +118,7 @@ export const functionKind: ResourceKindSpec<FunctionResource> = {
     }
     ctx.scope.declared.set(resource.name, "function");
 
-    const localTypes = new Map<string, FunctionValueType | undefined>();
+    const localTypes = new Map<string, ValueType | undefined>();
     for (const param of collectParams(resource.body)) {
       localTypes.set(param.name, param.type);
     }
@@ -199,12 +209,19 @@ function verifyBody(
   body: ReadonlyArray<FunctionBodyItem>,
   resource: FunctionResource,
   ctx: Parameters<NonNullable<ResourceKindSpec<FunctionResource>["verify"]>>[1],
-  localTypes: Map<string, FunctionValueType | undefined>,
+  localTypes: Map<string, ValueType | undefined>,
   path: string,
   inLoop: boolean,
   /** 0 = root function body; 1 = inside nested helper; >1 illegal. */
   nestDepth: number = 0,
 ): void {
+  const checkType = (expr: string, path: string, expected: ValueType) =>
+    ctx.checkExpressionType(
+      expr,
+      path,
+      expected,
+      new Map([...localTypes].map(([name, type]) => [name, type ?? "any"])),
+    );
   const extras = new Set<string>(localTypes.keys());
   // Function name itself is callable from within.
   extras.add(resource.name);
@@ -231,8 +248,23 @@ function verifyBody(
         }
         if (item.value !== undefined) {
           ctx.checkExpressionScope(item.value, `${itemPath}.value`, extras);
+          if (item.type) checkType(item.value, `${itemPath}.value`, item.type);
         }
-        localTypes.set(item.name, item.type);
+        localTypes.set(
+          item.name,
+          item.type ??
+            (item.value === undefined
+              ? undefined
+              : ctx.expressionType(
+                  item.value,
+                  new Map(
+                    [...localTypes].map(([name, type]) => [
+                      name,
+                      type ?? "any",
+                    ]),
+                  ),
+                )),
+        );
         extras.add(item.name);
         break;
       }
@@ -255,6 +287,11 @@ function verifyBody(
             });
           }
           ctx.checkExpressionScope(a.value, `${itemPath}.${a.name}`, extras);
+          checkType(
+            a.value,
+            `${itemPath}.${a.name}`,
+            localTypes.get(a.name) ?? "any",
+          );
         }
         break;
       }
@@ -275,6 +312,7 @@ function verifyBody(
           });
         } else {
           ctx.checkExpressionScope(item.value, `${itemPath}.value`, extras);
+          checkType(item.value, `${itemPath}.value`, resource.returns);
         }
         break;
       }
@@ -289,18 +327,27 @@ function verifyBody(
         }
         break;
       case "call": {
+        const signature = ctx.scope.functions.get(item.name);
         for (let ai = 0; ai < item.args.length; ai++) {
           ctx.checkExpressionScope(
             item.args[ai]!,
             `${itemPath}.args[${ai}]`,
             extras,
           );
+          const param =
+            signature?.params[ai] ??
+            (signature?.params.at(-1)?.variadic
+              ? signature.params.at(-1)
+              : undefined);
+          if (param)
+            checkType(item.args[ai]!, `${itemPath}.args[${ai}]`, param.type);
         }
         break;
       }
       case "if":
       case "elseif": {
         ctx.checkExpressionScope(item.when, `${itemPath}.when`, extras);
+        checkType(item.when, `${itemPath}.when`, "boolean");
         verifyBody(
           item.body,
           resource,
@@ -326,6 +373,10 @@ function verifyBody(
       }
       case "for": {
         ctx.checkExpressionScope(item.over, `${itemPath}.over`, extras);
+        checkType(item.over, `${itemPath}.over`, {
+          type: "array",
+          items: "any",
+        });
         const loopLocals = new Map(localTypes);
         loopLocals.set(item.as, undefined);
         extras.add(item.as);
@@ -346,6 +397,7 @@ function verifyBody(
       }
       case "while": {
         ctx.checkExpressionScope(item.when, `${itemPath}.when`, extras);
+        checkType(item.when, `${itemPath}.when`, "boolean");
         verifyBody(
           item.body,
           resource,
@@ -384,6 +436,7 @@ function verifyBody(
       }
       case "raise": {
         ctx.checkExpressionScope(item.message, `${itemPath}.message`, extras);
+        checkType(item.message, `${itemPath}.message`, "string");
         break;
       }
       case "function": {
@@ -405,7 +458,7 @@ function verifyBody(
         });
         extras.add(item.name);
 
-        const nestedLocals = new Map<string, FunctionValueType | undefined>();
+        const nestedLocals = new Map<string, ValueType | undefined>();
         for (const p of nestedParams) {
           nestedLocals.set(p.name, p.type);
         }

@@ -26,3 +26,11 @@ Initial private specification and tooling repository. Extracted the bounded
 teaching compiler/service; added shared-service VS Code wiring, verifier CLI,
 browser Go/WASM loader, Monaco adapter/demo, shared conformance fixtures,
 governance and release checks. No public release or production-parity claim.
+
+### Shared structural validation prerequisite
+
+- Add resource-owned produced types, schema-linked dynamic validation, generic
+  structural inference and shared lexical editor typing. Known incompatible
+  expressions now receive diagnostics; unresolved runtime values remain conservative.
+- Preserve existing termination syntax/default/lookup compatibility. No native
+  termination migration is included.

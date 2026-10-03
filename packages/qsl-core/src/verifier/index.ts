@@ -27,8 +27,16 @@ import {
   type Scope,
   type VerifyContext,
 } from "../resources/index.ts";
+import { resourceTypeEnvironment } from "../expressions/type-environment.ts";
+import {
+  inferExpressionType,
+  valueTypeAssignable,
+  formatValueType,
+} from "../expressions/value-types.ts";
+import { buildResourceScopes } from "../resources/scopes.ts";
 import type { ChoiceValue } from "../shared/choice.ts";
 
+import { verifyDynamicResource } from "./dynamic-fields.ts";
 import { visitDataType } from "./data-type-checks.ts";
 import { checkExpressionScope } from "./expression-checks.ts";
 import { checkHtmlBalance } from "./html.ts";
@@ -87,6 +95,7 @@ export function verifyProgram(
   const totalRespondents = findTotalRespondents(program);
 
   const scope: Scope = {
+    resourceScopes: buildResourceScopes(program),
     declared,
     terminationCodes,
     choiceLists,
@@ -126,7 +135,13 @@ export function verifyProgram(
   const byPath = new Map<string, Finding[]>();
   for (const f of findings) {
     const list = byPath.get(f.path) ?? [];
-    list.push(f);
+    if (
+      !list.some(
+        (previous) =>
+          previous.reason === f.reason && previous.level === f.level,
+      )
+    )
+      list.push(f);
     byPath.set(f.path, list);
   }
 
@@ -386,12 +401,17 @@ function visitResource(
   opts: VerifyOptions,
 ): void {
   visited.add(path);
+  const resourceScope = scope.resourceScopes?.byPath.get(path);
+  if (resourceScope) {
+    scope.resourceScope = resourceScope;
+    scope.declared = new Map(resourceScope.declared);
+  }
 
   // `section` / `page` are now free-form grouping labels — no scope
   // check, no cross-reference. Any string is valid.
 
   const spec = getResourceKind(resource.kind);
-  if (!spec || !spec.verify) {
+  if (!spec) {
     // Fallback: a kind with no verify rule but a name still gets recorded
     // in scope so downstream resources can reference it.
     if ("name" in resource && typeof resource.name === "string") {
@@ -419,8 +439,56 @@ function visitResource(
           : {}),
       });
     },
+    expressionType(expr, locals, implicitParameterType) {
+      if (!scope.resourceScopes || !scope.resourceScope) return "any";
+      const env = resourceTypeEnvironment(
+        scope.resourceScopes,
+        scope.resourceScope,
+      );
+      return inferExpressionType(expr, {
+        ...env,
+        call: (name, args) =>
+          scope.functions.get(name)?.returns ?? env.call(name, args),
+        locals,
+        implicitParameterType,
+      });
+    },
+    checkExpressionType(expr, p, expected, locals, implicitParameterType) {
+      if (!scope.resourceScopes || !scope.resourceScope) return;
+      const env = resourceTypeEnvironment(
+        scope.resourceScopes,
+        scope.resourceScope,
+      );
+      const actual = inferExpressionType(expr, {
+        ...env,
+        locals,
+        implicitParameterType,
+        call: (name, args) => {
+          const fn = scope.functions.get(name);
+          if (!fn) return env.call(name, args);
+          args.forEach((type, i) => {
+            const param =
+              fn.params[i] ??
+              (fn.params.at(-1)?.variadic ? fn.params.at(-1) : undefined);
+            if (param && !valueTypeAssignable(type, param.type))
+              findings.push({
+                path: p,
+                level: "low",
+                reason: `argument ${i + 1} of ${name} produces ${formatValueType(type)} but expects ${formatValueType(param.type)}`,
+              });
+          });
+          return fn.returns;
+        },
+      });
+      if (!valueTypeAssignable(actual, expected))
+        findings.push({
+          path: p,
+          level: "low",
+          reason: `expression produces ${formatValueType(actual)} but this field expects ${formatValueType(expected)}`,
+        });
+    },
     checkPipeReferences(content, p) {
-      checkPipeReferences(content, p, scope, findings);
+      checkPipeReferences(content, p, scope, findings, opts);
     },
     checkHtmlBalance(content, p) {
       checkHtmlBalance(content, p, findings);
@@ -448,5 +516,13 @@ function visitResource(
   // discriminated subtype, but at the dispatch site we have a generic
   // `Resource`. The runtime guarantee is that spec.kind === resource.kind,
   // which TS can't narrow through the registry lookup.
-  (spec.verify as (r: Resource, ctx: VerifyContext) => void)(resource, ctx);
+  if (spec.verify)
+    (spec.verify as (r: Resource, ctx: VerifyContext) => void)(resource, ctx);
+  else if ("name" in resource) scope.declared.set(resource.name, resource.kind);
+  // Composition hooks recurse; restore this resource’s lexical view for its own fields.
+  if (resourceScope) {
+    scope.resourceScope = resourceScope;
+    scope.declared = new Map(resourceScope.declared);
+  }
+  verifyDynamicResource(resource, ctx);
 }

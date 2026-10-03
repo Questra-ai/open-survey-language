@@ -84,6 +84,63 @@ exports.run = async () => {
     mark(
       "Shared cross completion/hover/diagnostic golden matches native providers",
     );
+    const dynamic = JSON.parse(
+      await fs.readFile(
+        path.join(root, "fixtures/dynamic-golden.json"),
+        "utf8",
+      ),
+    );
+    const dynamicDoc = await vscode.workspace.openTextDocument({
+      language: "qsl",
+      content: dynamic.source,
+    });
+    await extension.exports.check(dynamicDoc);
+    assert.equal(
+      vscode.languages
+        .getDiagnostics(dynamicDoc.uri)
+        .filter((d) => d.severity === vscode.DiagnosticSeverity.Error).length,
+      0,
+    );
+    const dynamicCompletion = await vscode.commands.executeCommand(
+      "vscode.executeCompletionItemProvider",
+      dynamicDoc.uri,
+      dynamicDoc.positionAt(dynamic.memberOffset),
+    );
+    assert(
+      dynamicCompletion.items.some(
+        (item) =>
+          item.label === "value" && item.detail.includes(dynamic.expectedType),
+      ),
+    );
+    const dynamicHover = await vscode.commands.executeCommand(
+      "vscode.executeHoverProvider",
+      dynamicDoc.uri,
+      dynamicDoc.positionAt(dynamic.hoverOffset),
+    );
+    assert(
+      dynamicHover.some((h) =>
+        h.contents.some((content) =>
+          (content.value ?? String(content)).includes(dynamic.expectedType),
+        ),
+      ),
+    );
+    const dynamicBad = await vscode.workspace.openTextDocument({
+      language: "qsl",
+      content: dynamic.invalid,
+    });
+    await extension.exports.check(dynamicBad);
+    assert(
+      vscode.languages
+        .getDiagnostics(dynamicBad.uri)
+        .some(
+          (d) =>
+            d.message.includes("expression produces") &&
+            dynamicBad.getText(d.range).trim() === dynamic.invalidSpan,
+        ),
+    );
+    mark(
+      "Resource-derived output types and precise dynamic mismatch diagnostics",
+    );
     const all = await vscode.workspace.openTextDocument({
       language: "qsl",
       content: "",
