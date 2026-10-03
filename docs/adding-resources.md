@@ -54,3 +54,12 @@ The existing test count is not a coverage matrix. In particular, known gaps in
 constraint visiting, dependent output typing and symbol scope are recorded in
 [the review](resource-review.md); adding a new input must account for those gaps
 rather than assume shared helpers check every expression-bearing field.
+
+## Shared structural contracts
+
+Declare dynamic expectations with expressionField(resultSchema) and templated
+strings with ContentSchema; shared traversal validates those leaves. Each
+value-producing resource owns its outputType callback, using generic structural
+objects/arrays/unions and optional survey helpers. See [dynamic contracts](dynamic-contracts.md)
+and the [tested oneOf recipe](oneof-contribution.md). This prerequisite does not
+change termination syntax, reason defaults or lookup policy.

@@ -1,3 +1,5 @@
+import { arrayType, unanswered } from "../expressions/value-types.ts";
+import { scalarType } from "../shared/answer-types.ts";
 /**
  * `scalar` — primitive-typed input binding. Presents a prompt and binds
  * the response to a primitive scalar (text / paragraph / number / integer
@@ -121,6 +123,15 @@ export const scalarKind: ResourceKindSpec<ScalarResource> = {
   outputs: {
     entryTrace: { available: true, array: true },
     selected: { array: false },
+  },
+  outputType(resource, member) {
+    if (member === "entryTrace") return arrayType("integer");
+    if (member === "value")
+      return unanswered(
+        resource.repeat
+          ? arrayType(scalarType(resource.scalar))
+          : scalarType(resource.scalar),
+      );
   },
   fromHcl(label, body, ctx) {
     const name = label!;

@@ -301,7 +301,7 @@ export function scanProgramSource(src: string): ScannedSourceBlock[] {
   return out;
 }
 
-function scanBlockAttributes(
+export function scanBlockAttributes(
   src: string,
   startOffset: number,
   endOffset: number,
@@ -359,7 +359,7 @@ function scanBlockAttributes(
   return attrs;
 }
 
-function scanAttributeValueEnd(
+export function scanAttributeValueEnd(
   src: string,
   startOffset: number,
   endOffset: number,
@@ -385,7 +385,7 @@ function scanAttributeValueEnd(
       i += 1;
       continue;
     }
-    if (depth === 0 && (c === "\n" || c === "\r")) return i;
+    if (depth === 0 && (c === "\n" || c === "\r" || c === ",")) return i;
     i += 1;
   }
   return endOffset;
@@ -641,7 +641,7 @@ export function scanProgramBlocksFlat(src: string): ScannedSourceBlock[] {
       const bodyEnd = block.closeBraceOffset;
       const bodySlice = src.slice(bodyStart, bodyEnd);
       const bodyIndex = createTextIndex(bodySlice);
-      const nested = scanProgramSource(bodySlice);
+      const nested = scanProgramBlocksFlat(bodySlice);
       for (const child of nested) {
         flat.push(shiftScannedSourceBlock(child, bodyStart, src, bodyIndex));
       }
@@ -773,7 +773,7 @@ function collectUnknownBlocksInRange(
   }
 }
 
-function skipTriviaLike(src: string, offset: number): number {
+export function skipTriviaLike(src: string, offset: number): number {
   const c = src[offset];
   if (c === undefined) return offset;
 

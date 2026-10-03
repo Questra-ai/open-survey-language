@@ -1,3 +1,5 @@
+import { choiceSourceType } from "../shared/answer-types.ts";
+import { memberType, unionType } from "../expressions/value-types.ts";
 /**
  * `oneOf` — single-select input binding. Presents a prompt and lets the
  * respondent pick exactly one choice from a `ChoiceSource`.
@@ -46,6 +48,11 @@ export const oneOfKind: ResourceKindSpec<OneOfResource> = {
   exposes: { presented: true, value: true, answered: true },
   inputBinding: true,
   outputs: { selected: { array: false } },
+  outputType(resource, member, ctx) {
+    const item = choiceSourceType(resource.choices, ctx);
+    if (member === "value") return unionType(memberType(item, "value"), "null");
+    if (member === "selected") return unionType(item, "null");
+  },
   fromHcl(label, body, ctx) {
     const name = label!;
     if (body["choices"] === undefined) {

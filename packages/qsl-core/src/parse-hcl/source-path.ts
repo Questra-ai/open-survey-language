@@ -1,4 +1,12 @@
-import { scanProgramSource, scanTopLevelBlocks } from "./scanner.ts";
+import { createTextIndex } from "../source.ts";
+import {
+  scanProgramSource,
+  scanTopLevelBlocks,
+  scanProgramBlocksFlat,
+  scanBlockAttributes,
+  skipTriviaLike,
+  findMatchingBrace,
+} from "./scanner.ts";
 import type { ScannedSourceBlock } from "./scanner.ts";
 
 function blockLabel(block: { kind: string; label?: string }): string {
@@ -110,4 +118,74 @@ export function localizeVerifierFinding(
   const { path, line } = formatSourcePath(hcl, finding.path);
   const message = formatProgramPathReferences(hcl, finding.reasons.join("; "));
   return line === undefined ? { path, message } : { path, message, line };
+}
+
+/** Source range for a normalized resource path, including nested bodies and constraint fields. */
+export function sourceRangeForProgramPath(
+  text: string,
+  path: string,
+): import("../contracts.ts").Range | undefined {
+  const root = /^program\[(\d+)\](.*)$/.exec(path);
+  if (!root) return undefined;
+  let block = scanTopLevelBlocks(text)[Number(root[1])];
+  let rest = root[2] ?? "";
+  while (block) {
+    const body = /^\.body\[(\d+)\](.*)$/.exec(rest);
+    if (!body) break;
+    block = block.children?.[Number(body[1])];
+    rest = body[2] ?? "";
+  }
+  if (!block) return undefined;
+  const source = scanProgramBlocksFlat(text).find(
+    (b) => b.offset === block!.offset,
+  );
+  if (!source) return undefined;
+  const field = /^\.([A-Za-z][A-Za-z0-9_]*)(.*)$/.exec(rest);
+  if (!field) return source.labelRange ?? source.kindRange;
+  let attr = source.attributes.find((a) => a.key === field[1]);
+  if (!attr) return source.labelRange ?? source.kindRange;
+  rest = field[2] ?? "";
+  const index = createTextIndex(text);
+  let start = attr.valueOffset ?? attr.offset;
+  let end = attr.endOffset;
+  while (rest) {
+    const item = /^\[(\d+)\](.*)$/.exec(rest);
+    if (item && text[start] === "[") {
+      let count = 0;
+      let found = false;
+      for (let i = start + 1; i < end; i++) {
+        const skipped = skipTriviaLike(text, i);
+        if (skipped !== i) {
+          i = skipped - 1;
+          continue;
+        }
+        if (text[i] !== "{") continue;
+        const close = findMatchingBrace(text, i);
+        if (count++ === Number(item[1])) {
+          start = i;
+          end = close + 1;
+          found = true;
+          break;
+        }
+        i = close;
+      }
+      if (!found) break;
+      rest = item[2] ?? "";
+      continue;
+    }
+    const key = /^\.([A-Za-z][A-Za-z0-9_]*)(.*)$/.exec(rest);
+    if (key && text[start] === "{") {
+      const child = scanBlockAttributes(text, start + 1, end - 1, index).find(
+        (a) => a.key === key[1],
+      );
+      if (!child) break;
+      attr = child;
+      start = child.valueOffset ?? child.offset;
+      end = child.endOffset;
+      rest = key[2] ?? "";
+      continue;
+    }
+    break;
+  }
+  return index.range(start, end);
 }

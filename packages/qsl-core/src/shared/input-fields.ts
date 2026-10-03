@@ -45,11 +45,7 @@ import type { HclMapContext } from "../resources/registry.ts";
  * single param to `choice` so diff comparisons across alias choices
  * collapse cleanly.
  */
-export const FILTER_IMPLICIT_PARAMS: ReadonlySet<string> = new Set([
-  "choice",
-  "c",
-  "item",
-]);
+export { FILTER_IMPLICIT_PARAMS } from "./choice-bindings.ts";
 
 /**
  * Zod field set that every input-resource schema spreads. Mirrors the

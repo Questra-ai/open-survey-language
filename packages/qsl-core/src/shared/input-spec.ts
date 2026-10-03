@@ -1,3 +1,4 @@
+import { inputChoiceBindings } from "./choice-bindings.ts";
 /**
  * Input specifications — how an Ask is presented (display-only).
  *
@@ -11,7 +12,7 @@
  *   - `mask`: input mask for text inputs (email, phone, regex, etc.).
  */
 import { z } from "zod";
-import { ExpressionSchema } from "./expression.ts";
+import { expressionField } from "./expression.ts";
 
 /**
  * Respondent-seeded ordering strategy applied to unlocked choices (and
@@ -101,7 +102,9 @@ export const InputSpecSchema = z.object({
    * mapping). Mutually exclusive with `randomize` / `alphabetize` — if
    * present, `orderFrom` wins.
    */
-  orderFrom: ExpressionSchema.optional(),
+  orderFrom: expressionField("any", {
+    bindings: inputChoiceBindings,
+  }).optional(),
   /** Input mask for text inputs: email, phone, regex, etc. */
   mask: z
     .object({

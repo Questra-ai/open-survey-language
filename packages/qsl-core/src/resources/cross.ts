@@ -1,3 +1,4 @@
+import { arrayType } from "../expressions/value-types.ts";
 /**
  * `cross` — Sawtooth-aligned CBC design. Owns a per-respondent assignment
  * of profile tuples drawn from a Cartesian product of attribute levels.
@@ -472,6 +473,11 @@ export const crossKind: ResourceKindSpec<CrossResource> = {
   exposes: { presented: false, value: false, answered: false },
   outputs: { assigned: { available: true, array: true } },
   hclAttributes: { omit: ["holdouts"] },
+  outputType(_resource, member) {
+    // Imported/generated tuple contents remain runtime-dependent; task/profile dimensions are known.
+    if (member === "assigned")
+      return arrayType(arrayType({ type: "object", fields: {}, open: true }));
+  },
   fromHcl(label, body, ctx) {
     const name = label!;
     rejectLegacyCrossFields(name, body);

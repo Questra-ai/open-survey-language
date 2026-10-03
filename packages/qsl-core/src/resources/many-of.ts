@@ -1,3 +1,4 @@
+import { choiceOutput } from "../shared/answer-types.ts";
 /**
  * `manyOf` — multi-select input binding. Presents a prompt and lets the
  * respondent pick zero-or-more choices from a `ChoiceSource`, optionally
@@ -53,6 +54,8 @@ export const manyOfKind: ResourceKindSpec<ManyOfResource> = {
   exposes: { presented: true, value: true, answered: true },
   inputBinding: true,
   outputs: { selected: { array: true } },
+  outputType: (resource, member, ctx) =>
+    choiceOutput(resource.choices, true, member, ctx),
   fromHcl(label, body, ctx) {
     const name = label!;
     if (body["choices"] === undefined) {
