@@ -79,7 +79,11 @@ No syntax migration or changed diagnostic policy is implemented here.
    output applicability/cardinality against the pre-review snapshot, all named
    kinds' completion/hover, all fixture schemas including nested bodies, input
    required/type failures and termination acceptance boundaries. Remaining holes
-   above are not made correct by a green test count.
+   above are not made correct by a green test count. The unregistered
+   [acbcPick schema draft](../packages/qsl-core/src/resources/acbc-pick.ts) is not
+   a thirtieth supported kind: it has no mapper/verifier. Its obsolete parallel
+   registration checklist now points to the current contributor recipe; no ACBC
+   behavior is enabled.
 
 ## Implemented organization and compatibility
 
