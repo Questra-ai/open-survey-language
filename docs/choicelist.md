@@ -232,5 +232,8 @@ A future implementation needs matching resource output metadata, structural typi
 symbol resolution, serialization/provenance tests, runtime consumer agreement and
 shared completion/hover/definition/reference tests in both editors. Test literal,
 mixed-value and configured arrays, rejected members, wrong kinds and nested scopes.
-Run the full build/conformance/browser/VS Code/VSIX gates. This documentation PR
-changes none of those implementations and its worked outputs are proposals only.
+The package implementation passes build, conformance, browser, source VS Code and
+packaged VSIX gates. The output helper and typed member have executable tests.
+Worked consumer evaluation and OSP transport examples remain illustrative, not
+runtime captures. The historical current-output comparison above refers to the
+pre-migration contract; the implemented member set is the single choices output.
