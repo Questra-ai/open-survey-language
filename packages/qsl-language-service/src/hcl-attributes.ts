@@ -19,14 +19,8 @@ export function hclAttributesForKind(kind: string): ReadonlySet<string> {
       (k) => k !== "kind" && k !== "name" && k !== "body",
     ),
   );
-  if (kind === "metadata") keys.add("name");
-  if (kind === "cross") {
-    keys.delete("holdouts");
-  }
-  if (kind === "quota") keys.delete("buckets");
-  if (kind === "function") {
-    keys.delete("params");
-    keys.add("return");
-  }
+  const overrides = getResourceKind(kind)?.hclAttributes;
+  for (const key of overrides?.omit ?? []) keys.delete(key);
+  for (const key of overrides?.add ?? []) keys.add(key);
   return keys;
 }

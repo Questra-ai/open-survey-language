@@ -134,6 +134,7 @@ export const sampleKind: ResourceKindSpec<SampleResource> = {
     "Flat-pool selection. Per-respondent assignment of `pickN` items × `rounds` from a declared pool, governed by a strategy. Downstream consumers reference `<name>.assigned`.",
   authoring: "named",
   exposes: { presented: false, value: false, answered: false },
+  outputs: { assigned: { available: true, array: true } },
   fromHcl(label, body, ctx) {
     const name = label!;
     const pickN = ctx.toNumber(body["pickN"]);

@@ -117,6 +117,11 @@ export const maxdiffPickKind: ResourceKindSpec<MaxdiffPickResource> = {
     "MaxDiff most/least input ask. Reads sets from an upstream `sample` resource and collects per-set best/worst picks.",
   authoring: "named",
   exposes: { presented: true, value: true, answered: true },
+  inputBinding: true,
+  outputs: {
+    most: { available: true, array: false },
+    least: { available: true, array: false },
+  },
   fromHcl(label, body, ctx) {
     const name = label!;
     const items = ctx.requireRuntimeExpression(body["items"], "items");

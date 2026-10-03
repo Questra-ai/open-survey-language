@@ -51,6 +51,8 @@ export const manyOfKind: ResourceKindSpec<ManyOfResource> = {
     "Multi-select input. Respondent picks zero or more choices from a ChoiceSource (optionally min/max bounded).",
   authoring: "named",
   exposes: { presented: true, value: true, answered: true },
+  inputBinding: true,
+  outputs: { selected: { array: true } },
   fromHcl(label, body, ctx) {
     const name = label!;
     if (body["choices"] === undefined) {

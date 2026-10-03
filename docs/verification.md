@@ -27,6 +27,28 @@ input graph, screenshot and `qsl-0.2.0.vsix`. The screenshot was visually inspec
 for editor rendering, valid cross source and diagnostics presentation. CI runs the
 same verification on Linux and is the remote acceptance gate.
 
+## Resource maintenance review verification
+
+The follow-on review was verified on 2026-10-03 with Node 22.16.0 (native arm64),
+TypeScript 5.9.3, Vitest 4.1.11, VS Code 1.112.0 and Playwright Chromium
+153.0.8010.12. A clean locked dependency installation reports zero vulnerabilities.
+
+- `check`, `lint`, full build, `spec:generate` and `spec:check` pass. Generated
+  normalized schemas and the expression catalog are unchanged.
+- All 531 source tests (23 files) and 12 repository conformance/contract tests pass,
+  with no skipped tests. Five added tests cover all-kind member behavior,
+  input/schema registration, editor member contracts and known termination/input
+  verification boundaries. They characterize compatibility, not semantic completeness.
+- Real Monaco browser integration passes; the resulting screenshot was inspected.
+  Source VS Code and the locally packaged VSIX each pass all eight native checks.
+  The packaged check loads from an extracted temporary directory outside the repo.
+- Ignored `artifacts/browser-verification.json`, `vscode-source-verification.json`
+  and `vsix-verification.json` contain the local results. The private branch must
+  also pass the existing CI workflow at its exact pushed head before delivery.
+
+See [resource-review.md](resource-review.md) for prioritized findings and decisions;
+[adding-resources.md](adding-resources.md) documents the contributor workflow.
+
 ## Scope and remaining limitations
 
 All 29 currently registered authoritative language kinds and their schema/mapping/

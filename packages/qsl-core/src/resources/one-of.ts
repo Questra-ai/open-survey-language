@@ -44,6 +44,8 @@ export const oneOfKind: ResourceKindSpec<OneOfResource> = {
     "Single-select input. Respondent picks one choice from a ChoiceSource.",
   authoring: "named",
   exposes: { presented: true, value: true, answered: true },
+  inputBinding: true,
+  outputs: { selected: { array: false } },
   fromHcl(label, body, ctx) {
     const name = label!;
     if (body["choices"] === undefined) {

@@ -6,6 +6,7 @@
  *      `ResourceKindSpec`) plus the resource's TS type.
  *   2. Register it in `src/resources/index.ts` by adding it to the
  *      `RESOURCE_KINDS` array and to the `Resource` union.
+ *   See docs/adding-resources.md for input/output and editor coverage.
  *
  * The registry powers:
  *   - `ProgramSchema` (zod discriminated union derived from each kind's `schema`).
@@ -15,7 +16,8 @@
  *     predicates (driven by `authoring` and `exposes`).
  *
  * All three downstream consumers (HCL parser, verifier, type predicates)
- * read this single source of truth — no parallel hardcoded sets.
+ * read this registry. Specialized output facts and HCL attribute overrides
+ * are also owned here; the shared member catalog supplies descriptions/policy.
  */
 import type { z } from "zod";
 import type {
@@ -252,6 +254,12 @@ export type ResourceKindSpec<
    *   - `answered`: `<name>.answered` is "respondent submitted a value".
    */
   exposes: { presented: boolean; value: boolean; answered: boolean };
+  /** Input binding: participates in shared input validation and tooling. */
+  inputBinding?: true;
+  /** Kind-specific expression outputs. Omission means unknown unless the member catalog closes applicability. */
+  outputs?: Readonly<Record<string, { available?: boolean; array?: boolean }>>;
+  /** HCL-only attribute differences from the normalized schema. */
+  hclAttributes?: { add?: readonly string[]; omit?: readonly string[] };
   /** HCL → IR mapping. */
   fromHcl: (
     label: string | undefined,

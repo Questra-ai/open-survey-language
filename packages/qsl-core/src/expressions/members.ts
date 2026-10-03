@@ -6,7 +6,8 @@
  * to validate `<binding>.<prop>` accesses; downstream tooling (LSP
  * hovers, generated docs) reads the same list.
  *
- * To add a member: append a new entry to `EXPRESSION_MEMBERS`. Update the
+ * To add a member: document it in `EXPRESSION_MEMBERS` and add kind-specific
+ * facts to the owning resource specs (`outputs`). Update the
  * verifier's `expression-checks.ts` only if the new member needs special
  * resolution (most don't — the registry alone suffices).
  */
@@ -55,7 +56,7 @@ import {
   exposesAnswered,
   exposesPresented,
   exposesValue,
-  isAssetKind,
+  getResourceKind,
 } from "../resources/index.ts";
 
 const exposesPresentedByKind = (kind: Resource["kind"]): boolean =>
@@ -64,6 +65,19 @@ const exposesValueByKind = (kind: Resource["kind"]): boolean =>
   exposesValue({ kind } as Resource);
 const exposesAnsweredByKind = (kind: Resource["kind"]): boolean =>
   exposesAnswered({ kind } as Resource);
+
+/** Compatibility bridge: per-kind output facts live beside schemas and mappers.
+ * Undefined is deliberately not false: some outputs depend on the answer type.
+ */
+const outputAvailable =
+  (name: string, closed = true) =>
+  (kind: Resource["kind"]): boolean | undefined =>
+    getResourceKind(kind)?.outputs?.[name]?.available ??
+    (closed ? false : undefined);
+const outputArray =
+  (name: string) =>
+  (kind: Resource["kind"]): boolean | undefined =>
+    getResourceKind(kind)?.outputs?.[name]?.array;
 
 export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
   {
@@ -95,8 +109,8 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       "On a text/paragraph `scalar` (or choice `otherSpecify` follow-up) with `entryTrace` enabled: ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.",
-    appliesToKind: (kind) => (kind === "scalar" ? true : undefined),
-    returnsArrayOnKind: (kind) => (kind === "scalar" ? true : undefined),
+    appliesToKind: outputAvailable("entryTrace", false),
+    returnsArrayOnKind: outputArray("entryTrace"),
     example: "max(QC1.entryTrace)",
   },
   {
@@ -104,12 +118,7 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       "The selected Choice for `oneOf`/`scalar` (a single Choice — `Q.selected.label` accesses its label), or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`Q.selected.label` for a `manyOf`) is forbidden — use `[for c in Q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], Q.value)` predicates.",
-    returnsArrayOnKind: (kind) =>
-      kind === "manyOf" || kind === "orderOf"
-        ? true
-        : kind === "oneOf" || kind === "scalar"
-          ? false
-          : undefined,
+    returnsArrayOnKind: outputArray("selected"),
     example:
       "Q1.selected.label  // oneOf — single Choice; for manyOf use [for c in Q1.selected : c.label]",
   },
@@ -118,9 +127,8 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       'The per-respondent assignment produced by a `sample` or `cross` resource. For sample the shape is `T[rounds][pickN]`; for cross it is `Tuple[tasksPerVersion][conceptsPerTask]`. The canonical iterator for `forEach` — wrap your per-screen ask (`maxdiffPick`, `conjointPick`, or any `oneOf` / etc.) in `forEach { over = <name>.assigned, as = "..." }` so the loop runs once per round and the inner ask sees the per-iteration `T[]`.',
-    appliesToKind: (kind) => kind === "sample" || kind === "cross",
-    returnsArrayOnKind: (kind) =>
-      kind === "sample" || kind === "cross" ? true : undefined,
+    appliesToKind: outputAvailable("assigned"),
+    returnsArrayOnKind: outputArray("assigned"),
     example:
       'forEach "claimsLoop" { over = claimSets.assigned, as = "claim"; maxdiffPick "Q1" { items = claim, ... } }',
   },
@@ -129,8 +137,8 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       'On a `maxdiffPick` ask, the item the respondent picked as "most" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items` (typically the per-iteration `as` binding of an enclosing `forEach` over `<sample>.assigned`). When the sample\'s `items` are Choice-like records (`{ value, label, ... }`), `Q1.most` is one such record and `Q1.most.label` is the picked label. Read inside the body of the enclosing `forEach`. To get the array of picks across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.most]` — returns the per-screen picks as a `T[]` of length `rounds`.',
-    appliesToKind: (kind) => kind === "maxdiffPick",
-    returnsArrayOnKind: (kind) => (kind === "maxdiffPick" ? false : undefined),
+    appliesToKind: outputAvailable("most"),
+    returnsArrayOnKind: outputArray("most"),
     example: "Q1.most.label  // inside the enclosing forEach body",
   },
   {
@@ -138,8 +146,8 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       'On a `maxdiffPick` ask, the item the respondent picked as "least" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items`. When the sample\'s `items` are Choice-like records, `Q1.least.label` is the picked label. To get the array across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.least]`.',
-    appliesToKind: (kind) => kind === "maxdiffPick",
-    returnsArrayOnKind: (kind) => (kind === "maxdiffPick" ? false : undefined),
+    appliesToKind: outputAvailable("least"),
+    returnsArrayOnKind: outputArray("least"),
     example: "Q1.least.label  // inside the enclosing forEach body",
   },
   {
@@ -147,8 +155,8 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       "On a `matrix`, the static array of row Choices — `{ value, label, ... }` records sourced directly from the matrix's `rows` ChoiceSource. Carries NO respondent data; this is the static dimension list, not the answers. To read the respondent's answer for a row, index into `<matrix>.value[row.value]` (shape varies by `answer.kind` — scalar `ColValue|null` for `pickOne`, `ColValue[]` for `pickMany`, `Record<colValue, scalar>` for `rate`/`allocate`). Bare member access on the array (`Q.rows.value`) is forbidden — use `[for r in Q.rows : r.value]` or iterate via `forEach { over = Q.rows, as = \"row\" }`.",
-    appliesToKind: (kind) => kind === "matrix",
-    returnsArrayOnKind: (kind) => (kind === "matrix" ? true : undefined),
+    appliesToKind: outputAvailable("rows"),
+    returnsArrayOnKind: outputArray("rows"),
     example:
       'forEach "loop" { over = [for r in Q2.rows : r if Q2.value[r.value] == 1] as = "row" ... }',
   },
@@ -157,8 +165,8 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       'On a `matrix`, the static array of column Choices — `{ value, label, ... }` records sourced directly from the matrix\'s `cols` ChoiceSource. Mirror of `.rows`; carries NO respondent data. Use `[for c in Q.cols : c.label]` or iterate via `forEach { over = Q.cols, as = "col" }` instead of bare member access on the array.',
-    appliesToKind: (kind) => kind === "matrix",
-    returnsArrayOnKind: (kind) => (kind === "matrix" ? true : undefined),
+    appliesToKind: outputAvailable("cols"),
+    returnsArrayOnKind: outputArray("cols"),
     example: "[for c in Q2.cols : c.label]",
   },
   {
@@ -166,7 +174,7 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "method",
     description:
       "On a `matrix`, the number of rows (statements) whose selected answer is the given column — mirrors Qualtrics `SelectedAnswerCount/<col>`. Argument is the column code. Contrast with per-row count `Q.row(n).value.length` (Qualtrics `SelectedChoicesCount/<row>`).",
-    appliesToKind: (kind) => kind === "matrix",
+    appliesToKind: outputAvailable("answerCount"),
     example: 'Q1.answerCount("1") < 1',
   },
   {
@@ -174,8 +182,8 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       "On a `cardSort`, the static array of card Choices — `{ value, label, ... }` records sourced from the card sort's `cards` ChoiceSource. Carries NO respondent data; read assignments through `<cardSort>.value[card.value]`.",
-    appliesToKind: (kind) => kind === "cardSort",
-    returnsArrayOnKind: (kind) => (kind === "cardSort" ? true : undefined),
+    appliesToKind: outputAvailable("cards"),
+    returnsArrayOnKind: outputArray("cards"),
     example:
       '[for card in snackSort.cards : card if snackSort.value[card.value] == "healthy"]',
   },
@@ -184,8 +192,8 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       "On a `cardSort`, the static array of category Choices — `{ value, label, ... }` records sourced from the card sort's `categories` ChoiceSource. Carries NO respondent data; use it for iteration or labels, not respondent answers.",
-    appliesToKind: (kind) => kind === "cardSort",
-    returnsArrayOnKind: (kind) => (kind === "cardSort" ? true : undefined),
+    appliesToKind: outputAvailable("categories"),
+    returnsArrayOnKind: outputArray("categories"),
     example: "[for category in snackSort.categories : category.label]",
   },
   {
@@ -193,7 +201,7 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       'On a `textHighlight`, the tokens axis. When `tokens.kind = "text"`, this is the authored passage object (`{ kind, text, unit? }`) — platforms expand `text` into word units at runtime. When `tokens.kind = "static"`, this is the explicit choice list. Carries NO respondent highlight data; read paints through `<textHighlight>.value[unitKey]`.',
-    appliesToKind: (kind) => kind === "textHighlight",
+    appliesToKind: outputAvailable("tokens"),
     example: 'Q4.tokens.kind == "text"',
   },
   {
@@ -201,8 +209,8 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       "On a `textHighlight`, the static array of marker pens — `{ value, label, color, ... }` records. Carries NO respondent data; use for iteration or labels. Each marker's `color` is the CSS paint used when that pen is active.",
-    appliesToKind: (kind) => kind === "textHighlight",
-    returnsArrayOnKind: (kind) => (kind === "textHighlight" ? true : undefined),
+    appliesToKind: outputAvailable("markers"),
+    returnsArrayOnKind: outputArray("markers"),
     example: '[for m in Q4.markers : m if m.color == "#39B54A"]',
   },
   // ---------------------------------------------------------------------------
@@ -219,7 +227,7 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       'On an asset resource (`image` / `video` / `audio` / `file`), the resolved URI (a `questra://files/{id}`, `https://...`, or `data:...` URL for concrete sources, or the canonical `questra://pending/<name>` placeholder URI for pending sources). Drop into HTML `src` / `href` attributes inside content fields (`<img src="${logo.source}">`).',
-    appliesToKind: (kind) => isAssetKind(kind),
+    appliesToKind: outputAvailable("source"),
     example: '<img src="${logo.source}" alt="${logo.alt}">',
   },
   {
@@ -227,7 +235,7 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       "On an asset resource (`image` / `video` / `audio` / `file`), the accessibility text supplied at declaration. Empty string when omitted. Drop into the HTML `alt` attribute alongside `${name.source}`.",
-    appliesToKind: (kind) => isAssetKind(kind),
+    appliesToKind: outputAvailable("alt"),
     example: '<img src="${logo.source}" alt="${logo.alt}">',
   },
   {
@@ -235,7 +243,7 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       'On an asset resource (`image` / `video` / `audio` / `file`), the declared MIME type (e.g. `"image/png"`). Empty string when the source is pending and no MIME was declared. Useful for `<source type="${clip.mimeType}">` inside `<video>` / `<audio>` elements.',
-    appliesToKind: (kind) => isAssetKind(kind),
+    appliesToKind: outputAvailable("mimeType"),
     example: '<source src="${clip.source}" type="${clip.mimeType}">',
   },
   {
@@ -243,7 +251,7 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       "On an asset resource (typically `image` / `video`), the declared pixel width (or `null` when omitted). Drop into the HTML `width` attribute.",
-    appliesToKind: (kind) => isAssetKind(kind),
+    appliesToKind: outputAvailable("width"),
     example: '<img src="${logo.source}" width="${logo.width}">',
   },
   {
@@ -251,7 +259,7 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       "On an asset resource (typically `image` / `video`), the declared pixel height (or `null` when omitted). Drop into the HTML `height` attribute.",
-    appliesToKind: (kind) => isAssetKind(kind),
+    appliesToKind: outputAvailable("height"),
     example: '<img src="${logo.source}" height="${logo.height}">',
   },
   {
@@ -259,7 +267,7 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     kind: "property",
     description:
       "On an asset resource (typically `video` / `audio`), the declared duration in milliseconds (or `null` when omitted).",
-    appliesToKind: (kind) => isAssetKind(kind),
+    appliesToKind: outputAvailable("durationMs"),
     example: '<video src="${clip.source}" data-duration="${clip.durationMs}">',
   },
 ];

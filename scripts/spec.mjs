@@ -46,6 +46,18 @@ for (const r of RESOURCE_KINDS) {
         .join(", ") || "none"
     }.`,
     "",
+    `Output members accepted by kind checks: ${
+      EXPRESSION_MEMBERS.filter((m) => m.appliesToKind?.(r.kind) === true)
+        .map((m) => `[${m.name}](expressions.md#${m.name.toLowerCase()})`)
+        .join(", ") || "none"
+    }.`,
+    "",
+    `Output members with unresolved applicability: ${
+      EXPRESSION_MEMBERS.filter((m) => m.appliesToKind?.(r.kind) === undefined)
+        .map((m) => `[${m.name}](expressions.md#${m.name.toLowerCase()})`)
+        .join(", ") || "none"
+    }. Acceptance is not a complete runtime answer type; see the linked member contracts.`,
+    "",
     `[Complete normalized schema](schemas/${r.kind}.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/${["image", "video", "audio", "file"].includes(r.kind) ? "asset" : r.kind === "terminationReason" ? "termination-reason" : r.kind === "videoResponse" ? "video-response" : r.kind === "textHighlight" ? "text-highlight" : r.kind === "cardSort" ? "card-sort" : r.kind === "maxdiffPick" ? "maxdiff-pick" : r.kind === "conjointPick" ? "conjoint-pick" : r.kind === "forEach" ? "for-each" : r.kind === "choiceList" ? "choice-list" : r.kind === "oneOf" ? "one-of" : r.kind === "manyOf" ? "many-of" : r.kind === "orderOf" ? "order-of" : r.kind}.ts)`,
     "",
   );

@@ -162,6 +162,14 @@ function makeAssetKindSpec<K extends AssetKind>(
     // respondent value, and aren't answered — the registered asset members
     // live in `expressions/members.ts`.
     exposes: { presented: false, value: false, answered: false },
+    outputs: {
+      source: { available: true },
+      alt: { available: true },
+      mimeType: { available: true },
+      width: { available: true },
+      height: { available: true },
+      durationMs: { available: true },
+    },
     fromHcl(label, body, ctx) {
       const name = label!;
       const source = readAssetSource(kind, name, body["source"], ctx);

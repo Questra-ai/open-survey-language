@@ -49,6 +49,7 @@ export const functionKind: ResourceKindSpec<FunctionResource> = {
   authoring: "named",
   agentVisible: false,
   exposes: { presented: false, value: false, answered: false },
+  hclAttributes: { add: ["return"], omit: ["params"] },
   fromHcl(label, body, ctx) {
     if (!label) {
       throw new Error('function requires a label (function "Name" { … })');

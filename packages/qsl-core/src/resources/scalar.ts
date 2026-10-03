@@ -117,6 +117,11 @@ export const scalarKind: ResourceKindSpec<ScalarResource> = {
     "Primitive-typed input. Binds the response to a scalar (text/paragraph/number/integer/boolean/date), or — with `repeat = { min, max }` — a list of N such scalars sharing one prompt. Optional `entryTrace` (text/paragraph only) samples character length while typing into `<name>.entryTrace` (`number[]`).",
   authoring: "named",
   exposes: { presented: true, value: true, answered: true },
+  inputBinding: true,
+  outputs: {
+    entryTrace: { available: true, array: true },
+    selected: { array: false },
+  },
   fromHcl(label, body, ctx) {
     const name = label!;
     const scalar = ctx.stripInterp(body["scalar"]) as ScalarKind | undefined;

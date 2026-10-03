@@ -117,6 +117,12 @@ export const matrixKind: ResourceKindSpec<MatrixResource> = {
     "Grid input. Rows × cols with per-cell semantics encoded in `answer` (pickOne/pickMany/rate/allocate).",
   authoring: "named",
   exposes: { presented: true, value: true, answered: true },
+  inputBinding: true,
+  outputs: {
+    rows: { available: true, array: true },
+    cols: { available: true, array: true },
+    answerCount: { available: true },
+  },
   fromHcl(label, body, ctx) {
     const name = label!;
     if (body["rows"] === undefined || body["cols"] === undefined) {

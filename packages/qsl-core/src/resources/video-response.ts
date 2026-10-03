@@ -72,6 +72,7 @@ export const videoResponseKind: ResourceKindSpec<VideoResponseResource> = {
     "In-browser video or audio response capture. Maps to Qualtrics Video Response (`FileUpload` + `VideoCapture`), ConfirmIt `<VideoCapture>`, and Decipher `mediatestimonial.2` (`mediatestimonial:mintimelimit` / `mediatestimonial:timelimit` / `mediatestimonial:audioonly`).",
   authoring: "named",
   exposes: { presented: true, value: true, answered: true },
+  inputBinding: true,
   fromHcl(label, body, ctx) {
     const name = label!;
     return {

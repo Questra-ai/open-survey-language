@@ -470,6 +470,8 @@ export const crossKind: ResourceKindSpec<CrossResource> = {
     "Sawtooth-aligned CBC design. Generate a matrix (`strategy` + dimensions) or import one via `designFile` (a resolved `file` asset). Downstream consumers reference `<name>.assigned`.",
   authoring: "named",
   exposes: { presented: false, value: false, answered: false },
+  outputs: { assigned: { available: true, array: true } },
+  hclAttributes: { omit: ["holdouts"] },
   fromHcl(label, body, ctx) {
     const name = label!;
     rejectLegacyCrossFields(name, body);

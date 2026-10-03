@@ -103,6 +103,7 @@ export const conjointPickKind: ResourceKindSpec<ConjointPickResource> = {
     "CBC input ask. Reads tasks from an upstream `cross` resource and collects one chosen profile per task.",
   authoring: "named",
   exposes: { presented: true, value: true, answered: true },
+  inputBinding: true,
   fromHcl(label, body, ctx) {
     const name = label!;
     const profiles = ctx.requireRuntimeExpression(body["profiles"], "profiles");

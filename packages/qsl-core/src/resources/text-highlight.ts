@@ -92,6 +92,11 @@ export const textHighlightKind: ResourceKindSpec<TextHighlightResource> = {
     'Text highlighter input. Respondents paint passage units with colored markers. Prefer `tokens = { kind = "text", text = "…" }` for questionnaire passages; use `kind = "static"` only for explicit phrase units. Every marker requires `color`.',
   authoring: "named",
   exposes: { presented: true, value: true, answered: true },
+  inputBinding: true,
+  outputs: {
+    tokens: { available: true },
+    markers: { available: true, array: true },
+  },
   fromHcl(label, body, ctx) {
     const name = label!;
     if (body["tokens"] === undefined) {

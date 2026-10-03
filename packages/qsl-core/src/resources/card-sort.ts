@@ -84,6 +84,11 @@ export const cardSortKind: ResourceKindSpec<CardSortResource> = {
     "Card-to-category assignment input. Cards are assigned to one category (`assignOne`) or multiple categories (`assignMany`).",
   authoring: "named",
   exposes: { presented: true, value: true, answered: true },
+  inputBinding: true,
+  outputs: {
+    cards: { available: true, array: true },
+    categories: { available: true, array: true },
+  },
   fromHcl(label, body, ctx) {
     const name = label!;
     if (body["cards"] === undefined || body["categories"] === undefined) {

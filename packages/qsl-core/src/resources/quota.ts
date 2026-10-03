@@ -106,6 +106,7 @@ export const quotaKind: ResourceKindSpec<QuotaResource> = {
     "Sample-management quota group. Buckets respondents into named cells; constraints (target / max / min / *Percent) are optional — bare buckets are tally counters.",
   authoring: "named",
   exposes: { presented: false, value: false, answered: false },
+  hclAttributes: { omit: ["buckets"] },
   fromHcl(label, body, ctx) {
     const bucketsRaw = body["bucket"];
     if (!ctx.isObject(bucketsRaw)) {

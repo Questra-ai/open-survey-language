@@ -9,24 +9,8 @@
  * runs the kind-specific checks (data-type recursion).
  */
 import { FILTER_IMPLICIT_PARAMS } from "../shared/input-fields.ts";
-import type { Resource, VerifyContext } from "../resources/registry.ts";
-
-type InputResource = Extract<
-  Resource,
-  {
-    kind:
-      | "scalar"
-      | "oneOf"
-      | "manyOf"
-      | "orderOf"
-      | "matrix"
-      | "cardSort"
-      | "maxdiffPick"
-      | "conjointPick"
-      | "videoResponse"
-      | "textHighlight";
-  }
->;
+import type { VerifyContext } from "../resources/registry.ts";
+import type { InputResource } from "../resources/index.ts";
 
 export function verifyInputResourceCommon(
   resource: InputResource,

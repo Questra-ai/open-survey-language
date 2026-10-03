@@ -2,6 +2,12 @@
 
 ## 0.2.0 — unreleased working draft
 
+Resource maintenance review: derive the schema union from the registry; colocate
+input membership, specialized output facts and HCL field overrides with resource
+definitions. Preserve syntax, IR, public member contracts and diagnostic behavior.
+Add input/output contributor guidance, per-kind contract regression coverage, and
+separate proposals for typed termination references and known validation gaps.
+
 Replace the initial teaching dialect with the full current QSL language contract
 from the authoritative snapshot. All 29 resource kinds, full cross/sample designs,
 expressions, composition and function statements share schema/parser/verification

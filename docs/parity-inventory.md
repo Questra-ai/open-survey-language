@@ -6,6 +6,9 @@ Authoritative root: `plugins/publish-plugin/packages/schema/src`; editor behavio
 the original teaching-subset goal. All rows below are implemented in the 0.2 working draft. The selected authoritative
 modules, 531 retained source tests, full-registry fixture and editor integration
 checks provide the parity evidence; see verification.md.
+This is source-contract coverage, not exhaustive semantic validation. The
+[independent resource review](resource-review.md) documents unchecked constraint
+expressions, permissive outputs, reference/scope differences and coverage limits.
 
 | Previous gap                              | Authoritative source                                                                                                  | Required implementation and evidence                                                                                                                                                          |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

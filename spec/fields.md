@@ -10,6 +10,10 @@ HCL form: anonymous block.
 
 Fields: `locale`, `name`, `source`, `totalRespondents`.
 
+Output members accepted by kind checks: none.
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+
 [Complete normalized schema](schemas/metadata.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/metadata.ts)
 
 ## image
@@ -19,6 +23,10 @@ Image asset (PNG / JPEG / GIF / WebP / SVG). Rendered from content fields via `<
 HCL form: one quoted identifier label.
 
 Fields: `alt`, `durationMs`, `height`, `mimeType`, `source`, `width`.
+
+Output members accepted by kind checks: [source](expressions.md#source), [alt](expressions.md#alt), [mimeType](expressions.md#mimetype), [width](expressions.md#width), [height](expressions.md#height), [durationMs](expressions.md#durationms).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/image.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/asset.ts)
 
@@ -30,6 +38,10 @@ HCL form: one quoted identifier label.
 
 Fields: `alt`, `durationMs`, `height`, `mimeType`, `source`, `width`.
 
+Output members accepted by kind checks: [source](expressions.md#source), [alt](expressions.md#alt), [mimeType](expressions.md#mimetype), [width](expressions.md#width), [height](expressions.md#height), [durationMs](expressions.md#durationms).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+
 [Complete normalized schema](schemas/video.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/asset.ts)
 
 ## audio
@@ -39,6 +51,10 @@ Audio asset (MP3 / WAV). Rendered via `<audio>` / `<source src="${name.source}" 
 HCL form: one quoted identifier label.
 
 Fields: `alt`, `durationMs`, `height`, `mimeType`, `source`, `width`.
+
+Output members accepted by kind checks: [source](expressions.md#source), [alt](expressions.md#alt), [mimeType](expressions.md#mimetype), [width](expressions.md#width), [height](expressions.md#height), [durationMs](expressions.md#durationms).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/audio.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/asset.ts)
 
@@ -50,6 +66,10 @@ HCL form: one quoted identifier label.
 
 Fields: `alt`, `durationMs`, `height`, `mimeType`, `source`, `width`.
 
+Output members accepted by kind checks: [source](expressions.md#source), [alt](expressions.md#alt), [mimeType](expressions.md#mimetype), [width](expressions.md#width), [height](expressions.md#height), [durationMs](expressions.md#durationms).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+
 [Complete normalized schema](schemas/file.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/asset.ts)
 
 ## scalar
@@ -59,6 +79,10 @@ Primitive-typed input. Binds the response to a scalar (text/paragraph/number/int
 HCL form: one quoted identifier label.
 
 Fields: `autoSet`, `contested`, `entryTrace`, `input`, `instructions`, `label`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `repeat`, `scalar`, `section`, `slot`, `source`, `validation`, `when`.
+
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [entryTrace](expressions.md#entrytrace).
+
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/scalar.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/scalar.ts)
 
@@ -70,6 +94,10 @@ HCL form: one quoted identifier label.
 
 Fields: `autoSet`, `contested`, `input`, `instructions`, `label`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `recording`, `section`, `slot`, `source`, `validation`, `when`.
 
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+
 [Complete normalized schema](schemas/videoResponse.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/video-response.ts)
 
 ## oneOf
@@ -79,6 +107,10 @@ Single-select input. Respondent picks one choice from a ChoiceSource.
 HCL form: one quoted identifier label.
 
 Fields: `autoSet`, `choices`, `contested`, `input`, `instructions`, `label`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `section`, `slot`, `source`, `validation`, `when`.
+
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/oneOf.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/one-of.ts)
 
@@ -90,6 +122,10 @@ HCL form: one quoted identifier label.
 
 Fields: `autoSet`, `choices`, `contested`, `input`, `instructions`, `label`, `max`, `min`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `section`, `slot`, `source`, `validation`, `when`.
 
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+
 [Complete normalized schema](schemas/manyOf.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/many-of.ts)
 
 ## orderOf
@@ -99,6 +135,10 @@ Ranked input. Respondent ranks choices from a ChoiceSource (optionally min/max b
 HCL form: one quoted identifier label.
 
 Fields: `autoSet`, `choices`, `contested`, `input`, `instructions`, `label`, `max`, `min`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `section`, `slot`, `source`, `validation`, `when`.
+
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/orderOf.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/order-of.ts)
 
@@ -110,6 +150,10 @@ HCL form: one quoted identifier label.
 
 Fields: `answer`, `autoSet`, `cols`, `contested`, `endLabels`, `input`, `instructions`, `label`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `rows`, `section`, `slot`, `source`, `validation`, `when`.
 
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [rows](expressions.md#rows), [cols](expressions.md#cols), [answerCount](expressions.md#answercount).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+
 [Complete normalized schema](schemas/matrix.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/matrix.ts)
 
 ## cardSort
@@ -119,6 +163,10 @@ Card-to-category assignment input. Cards are assigned to one category (`assignOn
 HCL form: one quoted identifier label.
 
 Fields: `answer`, `autoSet`, `cardColumns`, `cards`, `categories`, `contested`, `input`, `instructions`, `label`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `perCategory`, `prompt`, `section`, `slot`, `source`, `unassignedLabel`, `validation`, `when`.
+
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [cards](expressions.md#cards), [categories](expressions.md#categories).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/cardSort.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/card-sort.ts)
 
@@ -130,6 +178,10 @@ HCL form: one quoted identifier label.
 
 Fields: `anchor`, `autoSet`, `contested`, `input`, `instructions`, `items`, `label`, `leftLabel`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `rightLabel`, `section`, `slot`, `source`, `validation`, `when`.
 
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [most](expressions.md#most), [least](expressions.md#least).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+
 [Complete normalized schema](schemas/maxdiffPick.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/maxdiff-pick.ts)
 
 ## conjointPick
@@ -139,6 +191,10 @@ CBC input ask. Reads tasks from an upstream `cross` resource and collects one ch
 HCL form: one quoted identifier label.
 
 Fields: `autoSet`, `contested`, `display`, `dualChoice`, `includeNoneOption`, `input`, `instructions`, `label`, `minDwellSeconds`, `noAnswer`, `noneLabel`, `optional`, `page`, `profiles`, `prompt`, `section`, `slot`, `source`, `validation`, `when`.
+
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/conjointPick.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/conjoint-pick.ts)
 
@@ -150,6 +206,10 @@ HCL form: one quoted identifier label.
 
 Fields: `autoSet`, `contested`, `input`, `instructions`, `label`, `markers`, `maxHighlights`, `minDwellSeconds`, `minHighlights`, `noAnswer`, `optional`, `page`, `prompt`, `section`, `slot`, `source`, `tokens`, `validation`, `when`.
 
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [tokens](expressions.md#tokens), [markers](expressions.md#markers).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+
 [Complete normalized schema](schemas/textHighlight.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/text-highlight.ts)
 
 ## present
@@ -159,6 +219,10 @@ Display-only block. Renders HTML content; binds no value but is referenceable as
 HCL form: one quoted identifier label.
 
 Fields: `content`, `contested`, `label`, `minDwellSeconds`, `page`, `section`, `slot`, `source`, `when`.
+
+Output members accepted by kind checks: [presented](expressions.md#presented).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/present.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/present.ts)
 
@@ -170,6 +234,10 @@ HCL form: one quoted identifier label.
 
 Fields: `choices`, `default`, `from`, `label`, `minDwellSeconds`, `page`, `section`, `slot`, `source`, `type`, `when`.
 
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+
 [Complete normalized schema](schemas/receive.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/receive.ts)
 
 ## compute
@@ -179,6 +247,10 @@ Derived binding. `expression` evaluates against scope; the result is bound to `<
 HCL form: one quoted identifier label.
 
 Fields: `choices`, `contested`, `expression`, `items`, `label`, `page`, `section`, `source`, `type`.
+
+Output members accepted by kind checks: [value](expressions.md#value).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/compute.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/compute.ts)
 
@@ -190,6 +262,10 @@ HCL form: one quoted identifier label.
 
 Fields: `return`, `returns`.
 
+Output members accepted by kind checks: none.
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+
 [Complete normalized schema](schemas/function.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/function.ts)
 
 ## terminate
@@ -199,6 +275,10 @@ End-survey directive. References a `terminationReason` by `code`; optional `mess
 HCL form: one quoted identifier label.
 
 Fields: `code`, `contested`, `label`, `message`, `minDwellSeconds`, `page`, `section`, `slot`, `source`, `when`.
+
+Output members accepted by kind checks: [presented](expressions.md#presented).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/terminate.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/terminate.ts)
 
@@ -210,6 +290,10 @@ HCL form: one quoted identifier label.
 
 Fields: `disposition`, `label`, `source`.
 
+Output members accepted by kind checks: none.
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+
 [Complete normalized schema](schemas/terminationReason.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/termination-reason.ts)
 
 ## choiceList
@@ -219,6 +303,10 @@ Reusable list of choices. Spliced into any Ask via `ChoiceSource = { kind: "from
 HCL form: one quoted identifier label.
 
 Fields: `choices`, `source`.
+
+Output members accepted by kind checks: none.
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/choiceList.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/choice-list.ts)
 
@@ -230,6 +318,10 @@ HCL form: one quoted identifier label.
 
 Fields: `from`, `rows`, `sheet`.
 
+Output members accepted by kind checks: none.
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+
 [Complete normalized schema](schemas/table.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/table.ts)
 
 ## goto
@@ -239,6 +331,10 @@ Explicit jump to a named downstream question or present screen. Target must be a
 HCL form: one quoted identifier label.
 
 Fields: `label`, `minDwellSeconds`, `page`, `section`, `slot`, `source`, `target`, `when`.
+
+Output members accepted by kind checks: [presented](expressions.md#presented).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/goto.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/goto.ts)
 
@@ -250,6 +346,10 @@ HCL form: one quoted identifier label.
 
 Fields: `label`, `minDwellSeconds`, `page`, `section`, `slot`, `source`, `when`.
 
+Output members accepted by kind checks: none.
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+
 [Complete normalized schema](schemas/quota.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/quota.ts)
 
 ## sample
@@ -259,6 +359,10 @@ Flat-pool selection. Per-respondent assignment of `pickN` items × `rounds` from
 HCL form: one quoted identifier label.
 
 Fields: `items`, `label`, `minDwellSeconds`, `page`, `pickN`, `rounds`, `section`, `slot`, `source`, `strategy`, `when`.
+
+Output members accepted by kind checks: [assigned](expressions.md#assigned).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/sample.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/sample.ts)
 
@@ -270,6 +374,10 @@ HCL form: one quoted identifier label.
 
 Fields: `alternativeSpecific`, `attributes`, `conceptsPerTask`, `contested`, `designFile`, `label`, `minDwellSeconds`, `page`, `partialProfile`, `prohibits`, `section`, `slot`, `source`, `strategy`, `tasksPerVersion`, `versionAssignment`, `versions`, `when`.
 
+Output members accepted by kind checks: [assigned](expressions.md#assigned).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+
 [Complete normalized schema](schemas/cross.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/cross.ts)
 
 ## forEach
@@ -280,6 +388,10 @@ HCL form: one quoted identifier label.
 
 Fields: `as`, `contested`, `label`, `over`, `page`, `section`, `separator`, `source`.
 
+Output members accepted by kind checks: [presented](expressions.md#presented).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+
 [Complete normalized schema](schemas/forEach.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/for-each.ts)
 
 ## group
@@ -289,5 +401,9 @@ Presentation group. Renders `body` once; optional `randomize` reorders child dis
 HCL form: one quoted identifier label.
 
 Fields: `contested`, `label`, `page`, `randomize`, `section`, `separator`, `source`, `when`.
+
+Output members accepted by kind checks: [presented](expressions.md#presented).
+
+Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/group.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/group.ts)

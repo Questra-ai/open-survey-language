@@ -17,3 +17,5 @@ regenerates the field/diagnostic catalog; review its diff, then run `spec:check`
 Use the full local verification commands in README. Explain compatibility and
 version implications and update CHANGELOG.md. No product-specific claims without
 independent evidence; no private product imports or AI authoring knowledge.
+
+For a resource change, follow [Adding or maintaining a resource](docs/adding-resources.md), including authored inputs and expression outputs. See [the resource/schema review](docs/resource-review.md) for known verification gaps and pending HCL decisions.

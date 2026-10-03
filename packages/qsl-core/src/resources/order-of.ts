@@ -49,6 +49,8 @@ export const orderOfKind: ResourceKindSpec<OrderOfResource> = {
     "Ranked input. Respondent ranks choices from a ChoiceSource (optionally min/max bounded).",
   authoring: "named",
   exposes: { presented: true, value: true, answered: true },
+  inputBinding: true,
+  outputs: { selected: { array: true } },
   fromHcl(label, body, ctx) {
     const name = label!;
     if (body["choices"] === undefined) {

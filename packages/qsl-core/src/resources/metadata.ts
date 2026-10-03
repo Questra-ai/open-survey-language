@@ -30,6 +30,7 @@ export const metadataKind: ResourceKindSpec<MetadataResource> = {
     "Survey envelope: name, locale, and optional study-wide sample-size goal.",
   authoring: "anonymous",
   exposes: { presented: false, value: false, answered: false },
+  hclAttributes: { add: ["name"] },
   fromHcl(_label, body, ctx) {
     const totalRespondents = ctx.toNumber(body["totalRespondents"]);
     return {

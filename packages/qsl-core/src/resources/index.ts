@@ -25,14 +25,12 @@ import {
 } from "./conjoint-pick.ts";
 import { crossKind, type CrossResource } from "./cross.ts";
 import {
-  ForEachResourceSchema,
   forEachKind,
   registerForEachBodyResolver,
   type ForEachResource,
 } from "./for-each.ts";
 import { functionKind, type FunctionResource } from "./function.ts";
 import {
-  GroupResourceSchema,
   groupKind,
   registerGroupBodyResolver,
   type GroupResource,
@@ -317,37 +315,9 @@ export function getResourceKind(kind: string): ResourceKindSpec | undefined {
 // thread the array through `unknown` before handing it off.
 export const ResourceSchema: z.ZodType<Resource> = z.discriminatedUnion(
   "kind",
-  [
-    metadataKind.schema,
-    imageKind.schema,
-    videoKind.schema,
-    audioKind.schema,
-    fileKind.schema,
-    scalarKind.schema,
-    videoResponseKind.schema,
-    oneOfKind.schema,
-    manyOfKind.schema,
-    orderOfKind.schema,
-    matrixKind.schema,
-    cardSortKind.schema,
-    maxdiffPickKind.schema,
-    conjointPickKind.schema,
-    textHighlightKind.schema,
-    presentKind.schema,
-    receiveKind.schema,
-    computeKind.schema,
-    functionKind.schema,
-    terminateKind.schema,
-    terminationReasonKind.schema,
-    choiceListKind.schema,
-    tableKind.schema,
-    gotoKind.schema,
-    quotaKind.schema,
-    sampleKind.schema,
-    crossKind.schema,
-    ForEachResourceSchema,
-    GroupResourceSchema,
-  ] as unknown as Parameters<typeof z.discriminatedUnion>[1],
+  RESOURCE_KINDS.map((kind) => kind.schema) as unknown as Parameters<
+    typeof z.discriminatedUnion
+  >[1],
 ) as unknown as z.ZodType<Resource>;
 
 // Wire up recursive nested-body schemas now that the union is built.
@@ -369,27 +339,9 @@ export function hasName(r: Resource): r is Resource & { name: Identifier } {
   return NAMED_KIND_NAMES.has(r.kind);
 }
 
-/**
- * Whether a resource is one of the input-binding kinds (`scalar`, `oneOf`,
- * `manyOf`, `orderOf`, `matrix`, `experiment`). Replaces the previous
- * `r.kind === 'ask'` check — those six kinds collectively own that role.
- */
+/** Whether a resource participates in shared input binding validation. */
 export function isInputResource(r: Resource): r is InputResource {
-  switch (r.kind) {
-    case "scalar":
-    case "oneOf":
-    case "manyOf":
-    case "orderOf":
-    case "matrix":
-    case "cardSort":
-    case "maxdiffPick":
-    case "conjointPick":
-    case "videoResponse":
-    case "textHighlight":
-      return true;
-    default:
-      return false;
-  }
+  return RESOURCE_KIND_BY_NAME.get(r.kind)?.inputBinding === true;
 }
 
 /** Whether `<r.name>.presented` is a meaningful runtime reference. */
