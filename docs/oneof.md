@@ -30,25 +30,19 @@ ChoiceList type or invent a universal resource schema. Existing Zod object/array
 schemas can express the structure; resource definitions compose them with generic
 expression expected/produced types, union types and constraints.
 
-Current main: complete declarations and wrapper-based consumers. `Dictionary`
-is the name of an existing `choiceList`, not a new resource kind. `Options` is
-an existing compute resource. These two producers are included so neither
-consumer depends on an unexplained symbol.
+### Independent dynamic-input example
+
+This proposal changes the receiving oneOf syntax, not the producer resource.
+`Options` below is an existing compute resource with an existing value output.
+It therefore demonstrates the oneOf change without requiring a new choiceList
+member or accepting a separate resource proposal.
+
+Current main, complete declaration and wrapper-based consumer:
 
 ```hcl
-choiceList "Dictionary" {
-  choices = [
-    { value = "alpha", label = "Alpha" },
-    { value = "beta", label = "Beta" }
-  ]
-}
 compute "Options" {
   type = "array"
   expression = [{ value = true, label = "Available" }, { value = false, label = "Unavailable" }]
-}
-oneOf "FromDictionary" {
-  prompt = "Choose a word."
-  choices = { kind = "fromList", listName = "Dictionary", filter = choice.value != "beta" }
 }
 oneOf "Dynamic" {
   prompt = "Choose an option."
@@ -56,25 +50,12 @@ oneOf "Dynamic" {
 }
 ```
 
-Proposed equivalent consumers, with their unchanged declarations repeated to make
-this example self-contained. **The new part is the choiceList `.choices` expression
-output and direct expression/comprehension input to oneOf, not the declaration.**
-This complete proposed example is not accepted by the current oneOf mapper.
+Proposed oneOf syntax (not accepted by the current oneOf mapper):
 
 ```hcl
-choiceList "Dictionary" {
-  choices = [
-    { value = "alpha", label = "Alpha" },
-    { value = "beta", label = "Beta" }
-  ]
-}
 compute "Options" {
   type = "array"
   expression = [{ value = true, label = "Available" }, { value = false, label = "Unavailable" }]
-}
-oneOf "FromDictionary" {
-  prompt = "Choose a word."
-  choices = [for option in Dictionary.choices : option if option.value != "beta"]
 }
 oneOf "Dynamic" {
   prompt = "Choose an option."
@@ -82,61 +63,27 @@ oneOf "Dynamic" {
 }
 ```
 
-The current declaration normalizes to this **input definition**, not an
-expression-output object:
+The existing producer supplies an ordinary array of records. The proposed oneOf
+receiving contract validates that shape, including dynamic results. Filtering can
+use a normal comprehension, for example
+`choices = [for option in Options.value : option if option.value == true]`.
+There are no magical choice/c/item aliases on the receiving field.
 
-```json
-{
-  "kind": "choiceList",
-  "name": "Dictionary",
-  "choices": [
-    { "value": "alpha", "label": "Alpha" },
-    { "value": "beta", "label": "Beta" }
-  ]
-}
-```
-
-| Contract                                         | Current main                                | This proposal                                                  |
-| ------------------------------------------------ | ------------------------------------------- | -------------------------------------------------------------- |
-| `choiceList "Dictionary" { choices = [...] }`    | Existing resource and authored array field  | Unchanged                                                      |
-| `{ kind = "fromList", listName = "Dictionary" }` | Existing lookup/splice input form           | Retained during migration                                      |
-| `Dictionary.choices` in expressions              | No declared member or typed output contract | New array output, structurally matching declared choices       |
-| Dictionary `.value`, `.answered`, `.presented`   | Explicitly not exposed                      | Remain unavailable; it is a dictionary, not a respondent input |
-| `choices = <array expression>` on oneOf          | Requires an expression source wrapper       | Proposed direct expression input                               |
-
-For this literal declaration, the **proposed** Dictionary.choices result is
-`[{value:"alpha",label:"Alpha"},{value:"beta",label:"Beta"}]`, of structural type
-`Array<{value: string, label: string}>`. The comprehension then supplies only
-`[{value:"alpha",label:"Alpha"}]` to FromDictionary. If Alpha is selected, the
-separate oneOf answer contract proposed below yields `value = "alpha"` and
-`selected = {value:"alpha",label:"Alpha"}`. The dictionary array itself is not
-an answer and has no answered/presented lifecycle.
-
-For choices with optional configuration, the proposed dictionary output carries
-that configuration as ordinary fields; it does not silently execute visibility
-or randomization. The consuming input applies those rules. Dynamic label/content
-resolution timing requires consumer agreement before implementation; the literal
-example above introduces no such dependency.
-
-Evidence on current main: [choice-list.ts](../packages/qsl-core/src/resources/choice-list.ts)
-declares `choices: z.array(ChoiceSchema)` as input and
-`exposes: { presented: false, value: false, answered: false }`, with no specialized
-output metadata. [members.ts](../packages/qsl-core/src/expressions/members.ts)
-contains no `choices` member. Legacy permissive unknown-member handling may fail
-to diagnose a traversal; that is not a declared or implemented output contract.
-The separately blocked local follow-up also does not add this choiceList output;
-this PR neither includes nor depends on that implementation.
-
-`Dictionary.choices` is a proposed typed member on a resolved choiceList symbol,
-not a string lookup or implicit conversion of a resource into data. Exposing that
-member is the narrow dependency needed for this oneOf source syntax; it is not
-currently a supported output. `Options.value` must produce the same structural
-array. Filters use ordinary lexical comprehension variables, without magical
-`choice`/`c`/`item` aliases on the receiving field.
+| oneOf contract            | Current main                                                                                            | This proposal                                               |
+| ------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Literal choices array     | Already accepted                                                                                        | Retain                                                      |
+| Array expression          | Requires kind/expression wrapper                                                                        | Accept direct expression of the same structural type        |
+| fromList wrapper          | Existing named dictionary lookup                                                                        | Retain; no new choiceList output is approved here           |
+| Input field applicability | Broad shared input schema                                                                               | Narrow to oneOf semantics in section 2                      |
+| Answer output contract    | value/answered/presented capabilities; broad selected Choice documentation; auxiliary states incomplete | Explicit member set and complete worked states in section 3 |
 
 For carry-forward from a single prior oneOf, make cardinality and absence explicit:
 
 ```hcl
+oneOf "Previous" {
+  prompt = "Choose a word."
+  choices = [{ value = "alpha", label = "Alpha" }, { value = "beta", label = "Beta" }]
+}
 oneOf "Confirm" {
   prompt = "Confirm your choice."
   choices = Previous.selected == null ? [] : [Previous.selected]
@@ -385,21 +332,22 @@ Keep four distinct objects/concepts:
 
 ## 6. Alternatives and migration
 
-| Choice                | Recommended direction                                        | Alternative / unresolved cost                                                                                                 |
-| --------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| List references       | Explicit Dictionary.choices plus ordinary expressions        | Bare Dictionary is shorter but conflates a resource symbol with an array; a choices(...) helper introduces another convention |
-| Carry-forward         | Typed selected records/arrays with explicit null/cardinality | Keep source wrappers for ordering or preserving configuration until equivalent semantics exist                                |
-| Choice value types    | Preserve string/number/boolean, infer their union            | Uniform values per list simplify exports but reject currently valid mixed lists                                               |
-| Other/opt-out outputs | Explicit otherText and noAnswer members                      | A tagged answer union is more extensible but would require wider value/member migration                                       |
-| selected payload      | Stable value/resolved-label snapshot                         | Full choice configuration preserves some carry-forward behavior but mixes configuration with answers                          |
-| Validation            | Predicate array without discriminator on oneOf               | Keep generic tagged constraints but enforce applicability; less migration, more authored ceremony                             |
-| Unknown members       | Reject typos on known contracts                              | Escape hatch for external untyped data must be explicit; permissive unknown is not a verified member                          |
+| Choice | Recommended direction | Alternative / unresolved cost |
+| ------ | --------------------- | ----------------------------- |
+
+| Carry-forward | Typed selected records/arrays with explicit null/cardinality | Keep source wrappers for ordering or preserving configuration until equivalent semantics exist |
+| Choice value types | Preserve string/number/boolean, infer their union | Uniform values per list simplify exports but reject currently valid mixed lists |
+| Other/opt-out outputs | Explicit otherText and noAnswer members | A tagged answer union is more extensible but would require wider value/member migration |
+| selected payload | Stable value/resolved-label snapshot | Full choice configuration preserves some carry-forward behavior but mixes configuration with answers |
+| Validation | Predicate array without discriminator on oneOf | Keep generic tagged constraints but enforce applicability; less migration, more authored ceremony |
+| Unknown members | Reject typos on known contracts | Escape hatch for external untyped data must be explicit; permissive unknown is not a verified member |
 
 Use a versioned migration or explicit draft-breaking release decision, not silent
 parser reinterpretation. Initially accept old wrappers and lower both surfaces to
 one internal contract. Warn with exact source ranges; offer automatic rewrites
-only when semantics are preserved. Plain expression wrappers and fromList without
-ordering are straightforward. Carry-forward order, filters using implicit aliases,
+only when semantics are preserved. Plain expression wrappers have a direct path.
+Keep fromList unless a separately approved dictionary output supplies an equivalent
+replacement; this proposal does not approve that output. Carry-forward order, filters using implicit aliases,
 locked behavior, auxiliary outputs and selected configuration require review.
 Keep serialized IR compatibility where possible; changing output semantics still
 requires consumer migration even if the IR remains byte-compatible.
@@ -408,7 +356,7 @@ Before any normative change lands, implementation acceptance must include:
 
 - Parser/mapping positive and negative cases for direct arrays, native traversals,
   comprehensions, malformed/unknown properties and preserved provenance.
-- Symbol resolution and structural typing for named lists, selected cardinality,
+- Symbol resolution and structural typing for accepted source expressions, selected cardinality,
   dynamic object fields, wrong kinds, unknown members, nullable values and cycles.
 - Runtime validation for dynamic uniqueness/membership/visibility, other text and
   opt-out branches; agreement on ordering and attempt/re-entry semantics.
@@ -420,3 +368,32 @@ Before any normative change lands, implementation acceptance must include:
 No such implementation is claimed by this documentation PR. First review the
 minimal choices surface, selected payload, auxiliary member names and lifecycle
 recommendations; keep disagreements here before reviewing another resource.
+
+## 7. Separate choiceList proposal and optional integration
+
+The [independent choiceList proposal, PR #3](https://github.com/Questra-ai/qsl/pull/3)
+owns whether a named dictionary exposes a typed choices output, its complete
+configuration shape, provenance and evaluation semantics. This PR does not decide
+those questions. Current choiceList declarations exist, but Dictionary.choices is
+not currently a declared expression output. Accepting this oneOf proposal alone
+must not make that traversal legal or invent its type.
+
+The following **optional integration example requires both proposals**. It is
+included only to identify the dependency, not as the primary oneOf example:
+
+```hcl
+choiceList "Dictionary" {
+  choices = [{ value = "alpha", label = "Alpha" }, { value = "beta", label = "Beta" }]
+}
+oneOf "FromDictionary" {
+  prompt = "Choose a word."
+  choices = [for option in Dictionary.choices : option if option.value != "beta"]
+}
+```
+
+The choiceList declaration is current syntax. The .choices output belongs to the
+separate choiceList decision; direct/comprehension choices input belongs to this
+oneOf decision. If only this PR's design is accepted, use the existing fromList
+wrapper for dictionaries or direct arrays/compute.value for dynamic inputs. If
+only the choiceList design is accepted, the current expression wrapper can consume
+its output. Neither proposal is stacked on the other or changes implementation.
