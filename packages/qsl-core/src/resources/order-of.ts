@@ -1,3 +1,4 @@
+import { choiceOutput } from "../shared/answer-types.ts";
 /**
  * `orderOf` — ranked input binding. Presents a prompt and lets the
  * respondent rank choices from a `ChoiceSource`, optionally bounded by
@@ -51,6 +52,8 @@ export const orderOfKind: ResourceKindSpec<OrderOfResource> = {
   exposes: { presented: true, value: true, answered: true },
   inputBinding: true,
   outputs: { selected: { array: true } },
+  outputType: (resource, member, ctx) =>
+    choiceOutput(resource.choices, true, member, ctx),
   fromHcl(label, body, ctx) {
     const name = label!;
     if (body["choices"] === undefined) {

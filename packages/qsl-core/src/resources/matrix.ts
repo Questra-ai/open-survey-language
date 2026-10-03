@@ -1,3 +1,9 @@
+import {
+  arrayType,
+  memberType,
+  unanswered,
+} from "../expressions/value-types.ts";
+import { choiceSourceType, scalarType } from "../shared/answer-types.ts";
 /**
  * `matrix` — grid input binding. Presents a prompt and a rows × cols grid;
  * the cell semantics are encoded in `answer` (pickOne / pickMany / rate /
@@ -122,6 +128,22 @@ export const matrixKind: ResourceKindSpec<MatrixResource> = {
     rows: { available: true, array: true },
     cols: { available: true, array: true },
     answerCount: { available: true },
+  },
+  outputType(resource, member, ctx) {
+    if (member === "rows" || member === "cols")
+      return arrayType(choiceSourceType(resource[member], ctx));
+    if (member === "answerCount") return "integer";
+    if (member === "value") {
+      const column = memberType(choiceSourceType(resource.cols, ctx), "value");
+      const answer = resource.answer;
+      const row =
+        answer.kind === "pickOne"
+          ? unanswered(column)
+          : answer.kind === "pickMany"
+            ? arrayType(column)
+            : { type: "record" as const, values: scalarType(answer.scalar) };
+      return unanswered({ type: "record", values: row });
+    }
   },
   fromHcl(label, body, ctx) {
     const name = label!;

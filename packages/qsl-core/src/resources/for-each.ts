@@ -51,7 +51,7 @@ import {
   ContestedAnnotationsSchema,
   type ContestedAnnotations,
 } from "../shared/contested.ts";
-import { ExpressionSchema, type Expression } from "../shared/expression.ts";
+import { expressionField, type Expression } from "../shared/expression.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import { DocSpanSchema, type DocSpan } from "../shared/doc-span.ts";
 import type { Resource, ResourceKindSpec } from "./registry.ts";
@@ -122,7 +122,7 @@ const lazyResource: z.ZodType<Resource> = z.lazy(() => resolveResourceSchema());
 export const ForEachResourceSchema = z.object({
   kind: z.literal("forEach"),
   name: IdentifierSchema,
-  over: ExpressionSchema,
+  over: expressionField({ type: "array", items: "any" }),
   as: IdentifierSchema,
   body: z.array(lazyResource),
   separator: z.enum(["merge", "segment"]).optional(),

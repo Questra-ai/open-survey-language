@@ -9,7 +9,7 @@
  */
 import { z } from "zod";
 import { DocSpanSchema, type DocSpan } from "./doc-span.ts";
-import { ExpressionSchema, type Expression } from "./expression.ts";
+import { expressionField, type Expression } from "./expression.ts";
 
 /** Fixed structural placement for customer-template rendering. */
 export const FIXED_RESOURCE_SLOTS = ["screener", "main", "closing"] as const;
@@ -55,7 +55,7 @@ export const RESOURCE_TAG_FIELDS = {
   section: z.string().optional(),
   page: z.string().optional(),
   slot: FixedResourceSlotSchema.optional(),
-  when: ExpressionSchema.optional(),
+  when: expressionField("boolean").optional(),
   source: DocSpanSchema.optional(),
   label: z.string().optional(),
   minDwellSeconds: z.number().int().nonnegative().optional(),

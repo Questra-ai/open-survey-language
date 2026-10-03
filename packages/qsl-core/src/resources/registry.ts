@@ -20,6 +20,8 @@
  * are also owned here; the shared member catalog supplies descriptions/policy.
  */
 import type { z } from "zod";
+import type { OutputContract } from "../expressions/resource-types.ts";
+import type { ResourceScopeIndex, ResourceScope } from "./scopes.ts";
 import type {
   Choice,
   ChoiceSource,
@@ -53,6 +55,8 @@ export type Finding = {
 };
 
 export type Scope = {
+  resourceScopes?: ResourceScopeIndex;
+  resourceScope?: ResourceScope;
   /**
    * Names declared upstream in document order. The value is the resource's
    * `kind` so we can scope-check `<name>.value` / `.presented` against
@@ -161,6 +165,26 @@ export type VerifyContext = {
      */
     expectedFunctionReturn?: FunctionValueType,
   ): void;
+  /** Infer static possibilities in the current lexical scope; no runtime execution. */
+  expressionType(
+    expr: string,
+    locals?: ReadonlyMap<
+      string,
+      import("../expressions/value-types.ts").ValueType
+    >,
+    implicitParameterType?: import("../expressions/value-types.ts").ValueType,
+  ): import("../expressions/value-types.ts").ValueType;
+  /** Check statically known produced values against a receiving contract. */
+  checkExpressionType(
+    expr: string,
+    path: string,
+    expected: import("../expressions/value-types.ts").ValueType,
+    locals?: ReadonlyMap<
+      string,
+      import("../expressions/value-types.ts").ValueType
+    >,
+    implicitParameterType?: import("../expressions/value-types.ts").ValueType,
+  ): void;
   /** Check `${ident}` interpolations in HTML content resolve to declared bindings. */
   checkPipeReferences(content: string, path: string): void;
   /** Check HTML tags in content are balanced (paired open/close). */
@@ -258,6 +282,10 @@ export type ResourceKindSpec<
   inputBinding?: true;
   /** Kind-specific expression outputs. Omission means unknown unless the member catalog closes applicability. */
   outputs?: Readonly<Record<string, { available?: boolean; array?: boolean }>>;
+  /** Produced types owned by this resource; undefined means unresolved. */
+  outputType?: OutputContract<TResource>;
+  /** Opt in to rejecting expression members absent from this resource contract. */
+  closedOutputs?: true;
   /** HCL-only attribute differences from the normalized schema. */
   hclAttributes?: { add?: readonly string[]; omit?: readonly string[] };
   /** HCL → IR mapping. */

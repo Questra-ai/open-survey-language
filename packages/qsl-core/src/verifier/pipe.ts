@@ -18,10 +18,11 @@ export function checkPipeReferences(
   path: string,
   scope: Scope,
   findings: Finding[],
+  opts: { undeclaredIdentifierLevel?: Finding["level"] } = {},
 ): void {
   if (typeof content !== "string") return;
   const slots = extractContentTemplateSlots(content);
   for (const slot of slots) {
-    checkExpressionScope(slot, path, scope, findings);
+    checkExpressionScope(slot, path, scope, findings, undefined, opts);
   }
 }

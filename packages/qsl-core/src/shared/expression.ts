@@ -10,6 +10,33 @@
  * expression string.
  */
 import { z } from "zod";
+import { schemaValueType } from "./schema-value-type.ts";
+import { dynamicField, type FieldBindings } from "./dynamic-fields.ts";
 
-export const ExpressionSchema = z.string().min(1);
+export const ExpressionSchema = dynamicField(z.string().min(1), {
+  kind: "expression",
+  expected: "any",
+  scope: "resource",
+});
 export type Expression = z.infer<typeof ExpressionSchema>;
+
+/** Declare the receiving field's static result and lexical implicit parameters. */
+export function expressionField(
+  expected:
+    | import("../expressions/value-types.ts").ValueType
+    | "resourceValue"
+    | z.ZodType,
+  options: { bindings?: FieldBindings } = {},
+) {
+  const resultSchema = expected instanceof z.ZodType ? expected : undefined;
+  return dynamicField(z.string().min(1), {
+    kind: "expression",
+    expected: resultSchema
+      ? schemaValueType(resultSchema)
+      : (expected as
+          import("../expressions/value-types.ts").ValueType | "resourceValue"),
+    scope: "resource",
+    ...options,
+    ...(resultSchema ? { resultSchema } : {}),
+  });
+}

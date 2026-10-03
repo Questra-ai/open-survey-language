@@ -1,4 +1,8 @@
-import { RESOURCE_KINDS } from "@qsl/core/portable";
+import {
+  RESOURCE_KINDS,
+  dynamicFieldInventory,
+  describeDynamicContract,
+} from "@qsl/core/portable";
 import {
   STANDARD_FUNCTIONS,
   EXPRESSION_MEMBERS,
@@ -63,6 +67,34 @@ for (const r of RESOURCE_KINDS) {
   );
 }
 await output("spec/fields.md", lines.join("\n"));
+await output(
+  "spec/dynamic-fields.json",
+  Object.fromEntries(
+    RESOURCE_KINDS.map((spec) => [
+      spec.kind,
+      {
+        producedValue: spec.outputType
+          ? "resource-owned"
+          : "not exposed or unresolved",
+        fields: [
+          ...new Map(
+            dynamicFieldInventory(
+              spec.schema,
+              new Set(RESOURCE_KINDS.map((kind) => kind.schema)),
+            ).map((site) => {
+              const entry = {
+                path: site.path,
+                ...describeDynamicContract(site.contract),
+              };
+              return [JSON.stringify(entry), entry];
+            }),
+          ).values(),
+        ],
+      },
+    ]),
+  ),
+  "json",
+);
 const expr = [
   "# Expression reference — working draft 0.2.0",
   "",

@@ -1,3 +1,5 @@
+import { arrayType } from "../expressions/value-types.ts";
+import { choiceOutput } from "../shared/answer-types.ts";
 /**
  * `compute` — derived binding. Evaluates an expression against the
  * surrounding scope, or derives coded values from choice-level predicates.
@@ -28,7 +30,7 @@ import {
   type ComputePrimitiveKind,
 } from "../shared/compute-type.ts";
 import type { DataType } from "../shared/data-type.ts";
-import { ExpressionSchema, type Expression } from "../shared/expression.ts";
+import { expressionField, type Expression } from "../shared/expression.ts";
 import type { FunctionValueType } from "../shared/function-value-type.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
@@ -56,14 +58,14 @@ const COMPUTE_COMMON_FIELDS = {
 const PrimitiveComputeSchema = z.object({
   ...COMPUTE_COMMON_FIELDS,
   type: z.enum(["string", "number", "integer", "boolean", "null"]),
-  expression: ExpressionSchema,
+  expression: expressionField("resourceValue"),
 });
 
 const ArrayComputeSchema = z.object({
   ...COMPUTE_COMMON_FIELDS,
   type: z.literal("array"),
   items: ComputePrimitiveKindSchema.optional(),
-  expression: ExpressionSchema,
+  expression: expressionField("resourceValue"),
 });
 
 const SingleComputeSchema = z.object({
@@ -124,6 +126,23 @@ export const computeKind: ResourceKindSpec<ComputeResource> = {
     "Derived binding. `expression` evaluates against scope; the result is bound to `<name>`.",
   authoring: "named",
   exposes: { presented: false, value: true, answered: false },
+  outputType(resource, member, ctx) {
+    if (resource.type === "single" || resource.type === "multi")
+      return choiceOutput(
+        resource.choices,
+        resource.type === "multi",
+        member,
+        ctx,
+      );
+    if (member === "value") {
+      if (resource.type !== "array") return resource.type;
+      if (resource.items) return arrayType(resource.items);
+      const inferred = ctx.expression(resource.expression);
+      return typeof inferred === "object" && inferred.type === "array"
+        ? inferred
+        : arrayType("any");
+    }
+  },
   fromHcl(label, body, ctx) {
     if (body["when"] !== undefined) {
       throw new Error(

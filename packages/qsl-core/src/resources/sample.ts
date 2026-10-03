@@ -1,3 +1,8 @@
+import {
+  arrayType,
+  unionType,
+  valueTypeOf,
+} from "../expressions/value-types.ts";
 /**
  * `sample` — flat-pool selection. Owns a per-respondent assignment from a
  * declared item pool (e.g. monadic concept rotation, MaxDiff item sets).
@@ -135,6 +140,12 @@ export const sampleKind: ResourceKindSpec<SampleResource> = {
   authoring: "named",
   exposes: { presented: false, value: false, answered: false },
   outputs: { assigned: { available: true, array: true } },
+  outputType(resource, member) {
+    if (member === "assigned")
+      return arrayType(
+        arrayType(unionType(...resource.items.map(valueTypeOf))),
+      );
+  },
   fromHcl(label, body, ctx) {
     const name = label!;
     const pickN = ctx.toNumber(body["pickN"]);
