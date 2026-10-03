@@ -30,9 +30,22 @@ ChoiceList type or invent a universal resource schema. Existing Zod object/array
 schemas can express the structure; resource definitions compose them with generic
 expression expected/produced types, union types and constraints.
 
-Current wrapper forms:
+Current main: complete declarations and wrapper-based consumers. `Dictionary`
+is the name of an existing `choiceList`, not a new resource kind. `Options` is
+an existing compute resource. These two producers are included so neither
+consumer depends on an unexplained symbol.
 
 ```hcl
+choiceList "Dictionary" {
+  choices = [
+    { value = "alpha", label = "Alpha" },
+    { value = "beta", label = "Beta" }
+  ]
+}
+compute "Options" {
+  type = "array"
+  expression = [{ value = true, label = "Available" }, { value = false, label = "Unavailable" }]
+}
 oneOf "FromDictionary" {
   prompt = "Choose a word."
   choices = { kind = "fromList", listName = "Dictionary", filter = choice.value != "beta" }
@@ -43,9 +56,22 @@ oneOf "Dynamic" {
 }
 ```
 
-Proposed equivalents (not accepted by the current oneOf mapper):
+Proposed equivalent consumers, with their unchanged declarations repeated to make
+this example self-contained. **The new part is the choiceList `.choices` expression
+output and direct expression/comprehension input to oneOf, not the declaration.**
+This complete proposed example is not accepted by the current oneOf mapper.
 
 ```hcl
+choiceList "Dictionary" {
+  choices = [
+    { value = "alpha", label = "Alpha" },
+    { value = "beta", label = "Beta" }
+  ]
+}
+compute "Options" {
+  type = "array"
+  expression = [{ value = true, label = "Available" }, { value = false, label = "Unavailable" }]
+}
 oneOf "FromDictionary" {
   prompt = "Choose a word."
   choices = [for option in Dictionary.choices : option if option.value != "beta"]
@@ -55,6 +81,51 @@ oneOf "Dynamic" {
   choices = Options.value
 }
 ```
+
+The current declaration normalizes to this **input definition**, not an
+expression-output object:
+
+```json
+{
+  "kind": "choiceList",
+  "name": "Dictionary",
+  "choices": [
+    { "value": "alpha", "label": "Alpha" },
+    { "value": "beta", "label": "Beta" }
+  ]
+}
+```
+
+| Contract                                         | Current main                                | This proposal                                                  |
+| ------------------------------------------------ | ------------------------------------------- | -------------------------------------------------------------- |
+| `choiceList "Dictionary" { choices = [...] }`    | Existing resource and authored array field  | Unchanged                                                      |
+| `{ kind = "fromList", listName = "Dictionary" }` | Existing lookup/splice input form           | Retained during migration                                      |
+| `Dictionary.choices` in expressions              | No declared member or typed output contract | New array output, structurally matching declared choices       |
+| Dictionary `.value`, `.answered`, `.presented`   | Explicitly not exposed                      | Remain unavailable; it is a dictionary, not a respondent input |
+| `choices = <array expression>` on oneOf          | Requires an expression source wrapper       | Proposed direct expression input                               |
+
+For this literal declaration, the **proposed** Dictionary.choices result is
+`[{value:"alpha",label:"Alpha"},{value:"beta",label:"Beta"}]`, of structural type
+`Array<{value: string, label: string}>`. The comprehension then supplies only
+`[{value:"alpha",label:"Alpha"}]` to FromDictionary. If Alpha is selected, the
+separate oneOf answer contract proposed below yields `value = "alpha"` and
+`selected = {value:"alpha",label:"Alpha"}`. The dictionary array itself is not
+an answer and has no answered/presented lifecycle.
+
+For choices with optional configuration, the proposed dictionary output carries
+that configuration as ordinary fields; it does not silently execute visibility
+or randomization. The consuming input applies those rules. Dynamic label/content
+resolution timing requires consumer agreement before implementation; the literal
+example above introduces no such dependency.
+
+Evidence on current main: [choice-list.ts](../packages/qsl-core/src/resources/choice-list.ts)
+declares `choices: z.array(ChoiceSchema)` as input and
+`exposes: { presented: false, value: false, answered: false }`, with no specialized
+output metadata. [members.ts](../packages/qsl-core/src/expressions/members.ts)
+contains no `choices` member. Legacy permissive unknown-member handling may fail
+to diagnose a traversal; that is not a declared or implemented output contract.
+The separately blocked local follow-up also does not add this choiceList output;
+this PR neither includes nor depends on that implementation.
 
 `Dictionary.choices` is a proposed typed member on a resolved choiceList symbol,
 not a string lookup or implicit conversion of a resource into data. Exposing that
