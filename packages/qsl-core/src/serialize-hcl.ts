@@ -23,6 +23,33 @@ export function serializeProgramToHcl(program: Program): string {
 
 function serializeResource(resource: Resource, depth: number): string {
   switch (resource.kind) {
+    case "oneOf": {
+      const body = Object.entries(resource)
+        .filter(
+          ([key, value]) =>
+            key !== "kind" && key !== "name" && value !== undefined,
+        )
+        .map(([key, value]) => {
+          if (key === "choices" && resource.choices.kind === "expression")
+            return `${indent(depth + 1)}choices = ${resource.choices.expression}`;
+          if (key === "choices" && resource.choices.kind === "static")
+            return serializeAttribute(key, resource.choices.choices, depth + 1);
+          if (key === "validation")
+            return serializeAttribute(
+              key,
+              resource.validation?.map((c) => {
+                if (c.kind === "expression") {
+                  const { kind, ...predicate } = c;
+                  return predicate;
+                }
+                return c;
+              }),
+              depth + 1,
+            );
+          return serializeAttribute(key, value, depth + 1);
+        });
+      return serializeBlockParts("oneOf", resource.name, depth, body);
+    }
     case "metadata":
       return serializeBlock("metadata", undefined, resource, depth, ["kind"]);
     case "quota":

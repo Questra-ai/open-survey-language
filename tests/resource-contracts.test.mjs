@@ -20,6 +20,9 @@ import {
   hclAttributesForKind,
 } from "@qsl/language-service";
 const service = createLanguageService(parse);
+const overrides = JSON.parse(
+  await readFile("fixtures/output-contract-overrides.json", "utf8"),
+);
 const baseline = JSON.parse(
   await readFile("fixtures/resource-members-0.2.json", "utf8"),
 );
@@ -30,17 +33,24 @@ test("every kind preserves the pre-review output applicability and cardinality c
     Object.keys(baseline),
   );
   for (const r of RESOURCE_KINDS) {
+    const expected = {
+      ...Object.fromEntries(
+        EXPRESSION_MEMBERS.map((m) => [m.name, [false, null]]),
+      ),
+      ...baseline[r.kind],
+      ...overrides[r.kind],
+    };
     assert.deepEqual(
       Object.fromEntries(
         EXPRESSION_MEMBERS.map((m) => [
           m.name,
           [
-            m.appliesToKind?.(r.kind) ?? null,
+            resourceKindExposesMember(r.kind, m.name) ?? null,
             m.returnsArrayOnKind?.(r.kind) ?? null,
           ],
         ]),
       ),
-      baseline[r.kind],
+      expected,
       r.kind,
     );
     for (const name of Object.keys(r.outputs ?? {})) {
@@ -52,7 +62,7 @@ test("every kind preserves the pre-review output applicability and cardinality c
     for (const m of EXPRESSION_MEMBERS)
       assert.equal(
         resourceKindExposesMember(r.kind, m.name) ?? null,
-        baseline[r.kind][m.name][0],
+        expected[m.name][0],
       );
   }
 });
@@ -115,19 +125,26 @@ test("registry schemas and input metadata cover every fixture resource, includin
   assert.deepEqual([...seen].sort(), RESOURCE_KINDS.map((r) => r.kind).sort());
 });
 
-test("all kinds retain member completion and hover, including permissive unknowns", () => {
+test("all kinds retain member completion and hover except explicit contract migrations", () => {
   for (const r of RESOURCE_KINDS.filter((r) => r.authoring === "named")) {
+    const expected = {
+      ...Object.fromEntries(
+        EXPRESSION_MEMBERS.map((m) => [m.name, [false, null]]),
+      ),
+      ...baseline[r.kind],
+      ...overrides[r.kind],
+    };
     const source = `${r.kind} "Subject" {}\ncompute "Probe" {\n expression = Subject.`;
     assert.deepEqual(
       service
         .completions(source + "value\n}", source.length)
         .map((c) => c.label),
-      Object.entries(baseline[r.kind])
-        .filter(([, v]) => v[0] !== false)
-        .map(([name]) => name),
+      EXPRESSION_MEMBERS.filter((m) => expected[m.name][0] !== false).map(
+        (m) => m.name,
+      ),
       r.kind,
     );
-    for (const [name, [available]] of Object.entries(baseline[r.kind])) {
+    for (const [name, [available]] of Object.entries(expected)) {
       if (available === false) continue;
       const text = source + name + "\n}";
       assert(

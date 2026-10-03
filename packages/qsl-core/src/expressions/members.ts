@@ -81,6 +81,24 @@ const outputArray =
 
 export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
   {
+    name: "otherText",
+    kind: "property",
+    description:
+      "oneOf submitted other-specify text, or null when absent. Configuration remains separate from answers.",
+    appliesToKind: outputAvailable("otherText"),
+    returnsArrayOnKind: outputArray("otherText"),
+    example: "Pick.otherText",
+  },
+  {
+    name: "noAnswer",
+    kind: "property",
+    description:
+      "oneOf submitted opt-out code, or null. An opt-out is answered with null value/selected.",
+    appliesToKind: outputAvailable("noAnswer"),
+    returnsArrayOnKind: outputArray("noAnswer"),
+    example: "Pick.noAnswer",
+  },
+  {
     name: "value",
     kind: "property",
     description:
@@ -108,7 +126,7 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     name: "entryTrace",
     kind: "property",
     description:
-      "On a text/paragraph `scalar` (or choice `otherSpecify` follow-up) with `entryTrace` enabled: ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.",
+      "On a text/paragraph `scalar` (or choice `otherSpecify` follow-up) with `entryTrace` enabled: ordered samples of character length taken while the respondent typed (`number[]`). On oneOf this is a nullable array of nonnegative integers; null means disabled and [] means enabled before sampling. Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.",
     appliesToKind: outputAvailable("entryTrace", false),
     returnsArrayOnKind: outputArray("entryTrace"),
     example: "max(QC1.entryTrace)",
@@ -117,7 +135,7 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     name: "selected",
     kind: "property",
     description:
-      "The selected Choice for `oneOf`/`scalar` (a single Choice — `Q.selected.label` accesses its label), or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`Q.selected.label` for a `manyOf`) is forbidden — use `[for c in Q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], Q.value)` predicates.",
+      "On `oneOf`, a nullable `{value, label}` snapshot with a resolved string label; on `scalar`, a selected Choice. `Q.selected.label` accesses a single selection label, or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`Q.selected.label` for a `manyOf`) is forbidden — use `[for c in Q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], Q.value)` predicates.",
     returnsArrayOnKind: outputArray("selected"),
     example:
       "Q1.selected.label  // oneOf — single Choice; for manyOf use [for c in Q1.selected : c.label]",

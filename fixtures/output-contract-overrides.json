@@ -1,0 +1,8 @@
+{
+  "oneOf": {
+    "selected": [true, false],
+    "entryTrace": [true, true],
+    "otherText": [true, false],
+    "noAnswer": [true, false]
+  }
+}

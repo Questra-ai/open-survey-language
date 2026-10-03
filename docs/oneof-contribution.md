@@ -1,16 +1,53 @@
 # A real oneOf contribution example
 
 This uses the registered [one-of.ts](../packages/qsl-core/src/resources/one-of.ts),
-not a hypothetical defineResource API. Its normalized input schema is:
+not a hypothetical defineResource API. Its normalized input schema composes shared fields and overrides oneOf-specific contracts:
 
 ```ts
-export const OneOfResourceSchema = z.object({
-  kind: z.literal("oneOf"),
-  name: IdentifierSchema,
-  choices: ChoiceSourceSchema,
-  ...INPUT_FIELDS,
-  ...RESOURCE_TAG_FIELDS,
-});
+export const OneOfResourceSchema = z
+  .object({
+    kind: z.literal("oneOf"),
+    name: IdentifierSchema,
+    choices: OneOfChoiceSourceSchema,
+    ...INPUT_FIELDS,
+    ...RESOURCE_TAG_FIELDS,
+    prompt: ContentSchema.refine(
+      (text) => text.replace(/<[^>]*>/g, "").trim().length > 0,
+      "oneOf.prompt must contain nonempty content",
+    ),
+    input: OneOfInputSchema.optional(),
+    validation: z
+      .array(
+        ConstraintSchema.options.find(
+          (option) => option.shape.kind.value === "expression",
+        )!,
+      )
+      .optional(),
+    noAnswer: NoAnswerSchema.omit({ optional: true }).strict().optional(),
+  })
+  .superRefine((resource, ctx) => {
+    const spans = [
+      [["source"], resource.source],
+      ...(resource.choices.kind === "static"
+        ? resource.choices.choices.map((c, i) => [
+            ["choices", "choices", i, "source"],
+            c.source,
+          ])
+        : []),
+    ] as const;
+    for (const [path, span] of spans)
+      if (
+        span &&
+        !Array.isArray(span) &&
+        "endLine" in span &&
+        span.endLine < span.startLine
+      )
+        ctx.addIssue({
+          code: "custom",
+          path: path as (string | number)[],
+          message: "source.endLine must not precede source.startLine",
+        });
+  });
 ```
 
 The `INPUT_FIELDS` mixin supplies prompt, optionality, validation, autoSet and
@@ -25,12 +62,22 @@ The actual output callback is:
 outputType(resource, member, ctx) {
     const item = choiceSourceType(resource.choices, ctx);
     if (member === "value") return unionType(memberType(item, "value"), "null");
-    if (member === "selected") return unionType(item, "null");
+    if (member === "selected")
+      return unionType(
+        {
+          type: "object",
+          fields: { value: memberType(item, "value"), label: "string" },
+        },
+        "null",
+      );
+    if (member === "otherText" || member === "noAnswer")
+      return unionType("string", "null");
+    if (member === "entryTrace") return unionType(arrayType("integer"), "null");
   },
 ```
 
 The resource owns the single-answer projection: generic `memberType` and
-`unionType` derive `.value` and `.selected`. `choiceSourceType` is an optional
+`unionType` derive `.value` and a minimal `.selected` answer snapshot. Other text, opt-out and trace outputs remain distinct from configuration. `choiceSourceType` is an optional
 survey-layer helper for following the existing ChoiceSource authoring union;
 the generic type engine has no choice primitive or resource-kind switch.
 `.answered` and `.presented` are boolean capabilities declared by

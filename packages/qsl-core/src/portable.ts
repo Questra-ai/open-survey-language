@@ -33,3 +33,8 @@ export * from "./shared/schema-value-type.ts";
 export * from "./shared/expression-result.ts";
 
 export { sourceRangeForProgramPath } from "./parse-hcl/source-path.ts";
+
+export {
+  OneOfAnswerSchema,
+  type OneOfAnswer,
+} from "./resources/one-of-answer.ts";

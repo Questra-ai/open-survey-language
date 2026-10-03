@@ -108,9 +108,9 @@ HCL form: one quoted identifier label.
 
 Fields: `autoSet`, `choices`, `contested`, `input`, `instructions`, `label`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `section`, `slot`, `source`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
+Output members accepted by kind checks: [otherText](expressions.md#othertext), [noAnswer](expressions.md#noanswer), [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [entryTrace](expressions.md#entrytrace).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/oneOf.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/one-of.ts)
 

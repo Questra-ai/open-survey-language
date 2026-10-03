@@ -1,5 +1,7 @@
 # Changelog
 
+- Draft oneOf contract: direct expression choices and predicate shorthand; resource-specific input validation, provenance retention, closed typed answer outputs and exported snapshot schema. See docs/oneof.md for intentional migration effects and consumer-runtime limitations. No termination migration.
+
 ## 0.2.0 — unreleased working draft
 
 Resource maintenance review: derive the schema union from the registry; colocate

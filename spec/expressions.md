@@ -174,6 +174,22 @@ Entire `table` as an array of row objects `{ column: value, … }` in sheet orde
 
 ## Members
 
+### otherText
+
+oneOf submitted other-specify text, or null when absent. Configuration remains separate from answers.
+
+Kind: property. Example: `Pick.otherText`.
+
+Resource kinds not ruled out by the registry: oneOf.
+
+### noAnswer
+
+oneOf submitted opt-out code, or null. An opt-out is answered with null value/selected.
+
+Kind: property. Example: `Pick.noAnswer`.
+
+Resource kinds not ruled out by the registry: oneOf.
+
 ### value
 
 The bound value of the resource. On `scalar` / `oneOf` inputs, `<X>.value` and bare `<X>` are interchangeable; the normalizer collapses them. On `videoResponse`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `oneOf` / `manyOf` / `orderOf` / `matrix` / `cardSort` / `maxdiffPick` / `conjointPick` / `videoResponse` / `textHighlight`), `compute`, and `receive`.
@@ -200,7 +216,7 @@ Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, many
 
 ### entryTrace
 
-On a text/paragraph `scalar` (or choice `otherSpecify` follow-up) with `entryTrace` enabled: ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.
+On a text/paragraph `scalar` (or choice `otherSpecify` follow-up) with `entryTrace` enabled: ordered samples of character length taken while the respondent typed (`number[]`). On oneOf this is a nullable array of nonnegative integers; null means disabled and [] means enabled before sampling. Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.
 
 Kind: property. Example: `max(QC1.entryTrace)`.
 
@@ -208,7 +224,7 @@ Resource kinds not ruled out by the registry: metadata, image, video, audio, fil
 
 ### selected
 
-The selected Choice for `oneOf`/`scalar` (a single Choice — `Q.selected.label` accesses its label), or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`Q.selected.label` for a `manyOf`) is forbidden — use `[for c in Q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], Q.value)` predicates.
+On `oneOf`, a nullable `{value, label}` snapshot with a resolved string label; on `scalar`, a selected Choice. `Q.selected.label` accesses a single selection label, or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`Q.selected.label` for a `manyOf`) is forbidden — use `[for c in Q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], Q.value)` predicates.
 
 Kind: property. Example: `Q1.selected.label  // oneOf — single Choice; for manyOf use [for c in Q1.selected : c.label]`.
 

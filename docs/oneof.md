@@ -1,11 +1,21 @@
-# oneOf: proposed authoring and answer contract
+# oneOf authoring and answer contract
 
-**Draft for discussion, not implemented or normative.** This document proposes
-oneOf changes against remote main `bc825bae0c3109564e1fd1723413bd5236d4a51c`.
-The executable schema, parser, verifier, editor behavior and generated catalogs
-remain unchanged. Examples marked proposed need future implementation. This PR
-contains none of the separately blocked native-termination or generic-validation
-implementation. It does not propose a termination migration or review another kind.
+Implemented in this draft PR over shared prerequisite [PR #4](https://github.com/Questra-ai/qsl/pull/4): direct expression/comprehension choices, predicate shorthand, resource-specific input validation, minimal selected output, auxiliary answer members, provenance preservation, and exported `OneOfAnswerSchema`. Tagged expression/fromList/fromSelections IR and legacy expression wrappers remain supported. Run `examples/oneof-natural.qsl`.
+
+This is a language/package implementation, not a respondent engine or OSP integration. The answer schema checks complete snapshot consistency; it cannot evaluate visibility, autoSet, content, membership, required other text or predicates. Consumers must perform those checks before publishing a snapshot. The lifecycle recommendations below remain consumer decisions, not tested runtime behavior. There is no termination migration.
+
+## Implementation and migration status
+
+- Direct `choices = Options.value` and comprehensions lower to the existing tagged expression IR. Canonical oneOf HCL emits the direct form; old wrappers remain readable.
+- `validation = [{ expression = ..., message = ... }]` lowers to tagged predicate IR. Other constraint kinds, unrelated input fields/widgets, conflicting ordering controls, nested noAnswer.optional, duplicate typed values, empty prompts and reversed provenance spans now fail. Migrate min/max/regex checks to explicit boolean expressions.
+- `input.orderFrom` remains supported as an expression returning an array of choice values, matching the existing ordering helper. It has ordinary lexical scope, without implicit per-choice aliases. This resolves the earlier deferred type question without removing ordering support.
+- `locked` remains accepted with its existing meaning; no new forced-selection or read-only UI behavior is implemented. Consumers still need a decision before changing that behavior.
+- Top-level oneOf outputs are closed: value, selected, answered, presented, otherText, noAnswer and entryTrace. Selected now describes only value and resolved label. This is an intentional draft contract change; audit consumers that used configuration properties on selected. Nested unknown properties and external untyped results remain conservatively inferred and are not exhaustive runtime proof.
+- `OneOfAnswerSchema` checks value/selected agreement, answered state, exclusive opt-out, other-text attachment and trace sample shape. It is not a configuration-aware answer validator. Complete worked states below are schema-tested examples, not OSP captures.
+- Provenance survives parsing and HCL serialization. Contested annotations now produce findings. A fromSelections source must be a selection-producing resource when its kind is known.
+- Both editors derive types and diagnostics from the shared language service. Forward global references and lexical loop scope remain unchanged.
+
+The remainder records the design rationale and outstanding consumer decisions. “Proposed” describes that discussion; the implemented subset and limitations above take precedence. No runtime lifecycle recommendation is silently implemented by the parser.
 
 ## 1. Make choices ordinary typed data
 
@@ -365,9 +375,7 @@ Before any normative change lands, implementation acceptance must include:
 - Exact diagnostic spans, serialization compatibility, consumer/export regression
   fixtures and the repository's full local/editor/packaged checks.
 
-No such implementation is claimed by this documentation PR. First review the
-minimal choices surface, selected payload, auxiliary member names and lifecycle
-recommendations; keep disagreements here before reviewing another resource.
+The language/package subset is implemented and tested as described above. Consumer lifecycle, OSP/export integration, selected-payload migration and telemetry timing still require review before merging or release.
 
 ## 7. Separate choiceList proposal and optional integration
 
@@ -396,4 +404,4 @@ separate choiceList decision; direct/comprehension choices input belongs to this
 oneOf decision. If only this PR's design is accepted, use the existing fromList
 wrapper for dictionaries or direct arrays/compute.value for dynamic inputs. If
 only the choiceList design is accepted, the current expression wrapper can consume
-its output. Neither proposal is stacked on the other or changes implementation.
+its output. The resource PRs are siblings over shared prerequisite #4; neither depends on the other. Both now include their own package implementation.
