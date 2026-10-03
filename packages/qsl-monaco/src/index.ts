@@ -9,7 +9,7 @@ export function registerQsl(monaco: typeof Monaco, parser: HclParser) {
   let disposed = false;
   monaco.languages.register({
     id: "qsl",
-    extensions: [".qsl", ".qstra", ".qsl.hcl"],
+    extensions: [".qsl"],
   });
   const range = (model: Monaco.editor.ITextModel, span: Span) => {
     const a = model.getPositionAt(span.start),

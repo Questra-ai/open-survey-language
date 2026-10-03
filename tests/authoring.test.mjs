@@ -11,7 +11,7 @@ import {
   createLanguageService,
 } from "@qsl/language-service";
 
-const fixture = new URL("../examples/connected.qsl.hcl", import.meta.url);
+const fixture = new URL("../examples/connected.qsl", import.meta.url);
 const source = await readFile(fixture, "utf8");
 async function rejects(text, code) {
   const r = await analyzeAuthoring(text);

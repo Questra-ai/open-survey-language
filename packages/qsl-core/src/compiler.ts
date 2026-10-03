@@ -41,10 +41,10 @@ export async function analyze(
     diagnostics.push({ ...span, code, message, severity: "error" });
   let raw: unknown;
   try {
-    raw = await parser("survey.hcl", source);
+    raw = await parser("survey.qsl", source);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    const location = /survey\.hcl:(\d+),(\d+)(?:-(\d+))?/.exec(message);
+    const location = /survey\.qsl:(\d+),(\d+)(?:-(\d+))?/.exec(message);
     const start = location
       ? Math.min(
           source.length,

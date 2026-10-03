@@ -39,7 +39,7 @@ npm run check
 npm test
 npm run spec:check
 npm run lint
-npm run verify -- --json examples/recording.qsl.hcl
+npm run verify -- --json examples/recording.qsl
 npm run demo:monaco
 # Open http://127.0.0.1:4178/monaco/
 ```
@@ -61,7 +61,7 @@ VS Code tests default to the macOS application path; elsewhere set
 `QSL_VSCODE_BINARY` to the VS Code executable. Linux GUI tests need a display
 (e.g. `xvfb-run`). Both modes use isolated temporary profiles; packaged tests
 extract the VSIX outside the repository. Installation is local only. Open a
-`.qsl.hcl`, `.qsl`, or `.qstra` file and use **QSL: Show Verified Definition**.
+`.qsl` file and use **QSL: Show Verified Definition**.
 
 The Monaco demo serves local assets only. Its worker and parser WASM are built
 locally. Integration requires loading `wasm_exec.js`, then creating the browser

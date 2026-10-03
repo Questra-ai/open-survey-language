@@ -10,7 +10,7 @@ is a defect to resolve by PR, not permission to silently widen the language.
 
 ## Syntax and document model
 
-Input is HCL text. Files conventionally end in `.qsl.hcl`, `.qsl` or `.qstra`.
+Input is HCL text. Files conventionally end in `.qsl`.
 The pinned HCL2 parser handles braces, `key = value` attributes, literal quoted
 strings/escapes, heredoc strings, decimal numbers, booleans, null, lists, object
 literals and HCL comments (`#`, `//`, `/* ... */`). Duplicate attributes and malformed

@@ -9,7 +9,7 @@ const status = document.querySelector("#status")!;
 try {
   const parser = await createBrowserParser("./dist/parser.wasm");
   const adapter = registerQsl(monaco, parser);
-  const source = await (await fetch("../recording.qsl.hcl")).text();
+  const source = await (await fetch("../recording.qsl")).text();
   const model = monaco.editor.createModel(source, "qsl");
   const editor = monaco.editor.create(
     document.querySelector("#editor") as HTMLElement,

@@ -34,7 +34,7 @@ test("shared editor golden contract", async () => {
 });
 test("all public examples pass whole-definition admission", async () => {
   for (const file of await readdir("examples")) {
-    if (!file.endsWith(".hcl")) continue;
+    if (!file.endsWith(".qsl")) continue;
     const r = await service.diagnostics(
       await readFile("examples/" + file, "utf8"),
     );
@@ -44,8 +44,8 @@ test("all public examples pass whole-definition admission", async () => {
 });
 test("CLI exits distinguish valid, invalid, and unreadable input", () => {
   for (const [args, exit] of [
-    [["examples/recording.qsl.hcl"], 0],
-    [["fixtures/legacy/fixtures/diagnostics.qsl.hcl"], 1],
+    [["examples/recording.qsl"], 0],
+    [["fixtures/legacy/fixtures/diagnostics.qsl"], 1],
     [["absent.qsl"], 2],
     [[], 2],
   ]) {
@@ -70,4 +70,21 @@ test("reachable-state verifier rejects impossible dynamic subsets and complexity
     (await service.diagnostics(" ".repeat(262145))).diagnostics[0].code,
     "profile-complexity",
   );
+});
+
+test("qsl is the only supported file extension", async () => {
+  const manifest = JSON.parse(
+    await readFile("packages/qsl-vscode/package.json", "utf8"),
+  );
+  assert.deepEqual(manifest.contributes.languages[0].extensions, [".qsl"]);
+  assert.equal(manifest.contributes.languages[0].filenamePatterns, undefined);
+  for (const extension of [".hcl", ".qsl.hcl", ".qstra"]) {
+    const result = spawnSync(
+      process.execPath,
+      ["packages/qsl-cli/dist/cli.js", "examples/recording" + extension],
+      { encoding: "utf8" },
+    );
+    assert.equal(result.status, 2);
+    assert.match(result.stderr, /Usage:.*file\.qsl/);
+  }
 });

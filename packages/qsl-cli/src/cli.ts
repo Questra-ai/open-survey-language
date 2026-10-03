@@ -6,8 +6,11 @@ import { positionAt } from "@qsl/core/portable";
 const args = process.argv.slice(2),
   json = args.includes("--json");
 const files = args.filter((a) => a !== "--json");
-if (!files.length || files.some((f) => f.startsWith("-"))) {
-  console.error("Usage: qsl-verify [--json] file.qsl.hcl [...]");
+if (
+  !files.length ||
+  files.some((f) => f.startsWith("-") || !f.endsWith(".qsl"))
+) {
+  console.error("Usage: qsl-verify [--json] file.qsl [...]");
   process.exitCode = 2;
 } else {
   const service = createLanguageService(parse),

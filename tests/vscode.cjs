@@ -26,11 +26,17 @@ async function open(name) {
 }
 exports.run = async function () {
   try {
-    const editor = await open("weekend.qsl.hcl");
+    const editor = await open("weekend.qsl");
     const extension = vscode.extensions.getExtension("questra.qsl");
     assert(extension);
     await extension.activate();
     assert(extension.isActive);
+    for (const suffix of [".hcl", ".qsl.hcl", ".qstra"]) {
+      const legacy = await vscode.workspace.openTextDocument(
+        vscode.Uri.parse("untitled:unsupported" + suffix),
+      );
+      assert.notEqual(legacy.languageId, "qsl");
+    }
     mark("File association and extension activation");
     const golden = JSON.parse(
       await fs.readFile(path.join(root, "fixtures/editor-golden.json"), "utf8"),
@@ -102,7 +108,7 @@ exports.run = async function () {
       false,
     );
     mark("Compiled-survey command opens JSON with preserved boolean values");
-    const bad = await open("diagnostics.qsl.hcl");
+    const bad = await open("diagnostics.qsl");
     await until(
       () => vscode.languages.getDiagnostics(bad.document.uri).length === 3,
       "three diagnostics",
@@ -115,7 +121,7 @@ exports.run = async function () {
     );
     mark("Published Problems diagnostics include exact min range");
     const good = await fs.readFile(
-      path.join(root, "examples/weekend.qsl.hcl"),
+      path.join(root, "examples/weekend.qsl"),
       "utf8",
     );
     await bad.edit((builder) =>
@@ -188,14 +194,14 @@ exports.run = async function () {
       "fix typed count",
     );
     mark("Live typing triggers and clears count-type errors");
-    await open("syntax-error.qsl.hcl");
+    await open("syntax-error.qsl");
     await until(
       () =>
         vscode.languages
           .getDiagnostics()
           .some(
             ([uri, ds]) =>
-              uri.path.endsWith("syntax-error.qsl.hcl") &&
+              uri.path.endsWith("syntax-error.qsl") &&
               ds.some((d) => d.code === "hcl-syntax"),
           ),
       "HCL syntax diagnostic",
@@ -235,7 +241,7 @@ exports.run = async function () {
       );
     }
     const invalidMethods = await fs.readFile(
-      path.join(root, "fixtures/method-invalid.qsl.hcl"),
+      path.join(root, "fixtures/method-invalid.qsl"),
       "utf8",
     );
     const methodDoc = await vscode.workspace.openTextDocument({
@@ -251,7 +257,7 @@ exports.run = async function () {
       "Problems reports invalid MaxDiff membership and typed conjoint levels",
     );
     const matrixSource = await fs.readFile(
-      path.join(root, "examples/matrix.qsl.hcl"),
+      path.join(root, "examples/matrix.qsl"),
       "utf8",
     );
     const matrixDoc = await vscode.workspace.openTextDocument({
@@ -278,7 +284,7 @@ exports.run = async function () {
     mark(
       "Matrix row diagnostics and teaching-only tag hover run in the real Extension Host",
     );
-    const connected = await open("connected.qsl.hcl");
+    const connected = await open("connected.qsl");
     const connectedDoc = connected.document;
     await extension.exports.check(connectedDoc);
     assert.equal(vscode.languages.getDiagnostics(connectedDoc.uri).length, 0);
@@ -374,7 +380,7 @@ exports.run = async function () {
     mark(
       "Compiled connected definition preserves authoring declarations and inferred domains without pretending to execute them",
     );
-    const recording = await open("recording.qsl.hcl");
+    const recording = await open("recording.qsl");
     const recordingDoc = recording.document;
     await extension.exports.check(recordingDoc);
     assert.equal(vscode.languages.getDiagnostics(recordingDoc.uri).length, 0);

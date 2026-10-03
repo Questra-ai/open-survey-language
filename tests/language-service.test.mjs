@@ -44,7 +44,7 @@ test("portable service accepts a parser adapter without loading Node or editor A
     await import("../packages/qsl-language-service/dist/browser.js");
   let invoked = false;
   const service = portable(async (filename, source) => {
-    assert.equal(filename, "survey.hcl");
+    assert.equal(filename, "survey.qsl");
     assert.equal(source, 'metadata { name = "Demo" }');
     invoked = true;
     return { metadata: [{ name: "Demo" }] };

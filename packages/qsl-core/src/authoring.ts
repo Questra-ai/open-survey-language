@@ -93,7 +93,7 @@ export async function analyzeAuthoring(
   const blocks = scan(source);
   let raw: unknown;
   try {
-    raw = await parser("survey.hcl", source);
+    raw = await parser("survey.qsl", source);
   } catch {
     const result = await analyze(source, parser);
     return { blocks: result.blocks, diagnostics: result.diagnostics };

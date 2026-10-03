@@ -1,9 +1,10 @@
 import { spawn, execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, writeFile, cp } from "node:fs/promises";
+import { mkdir, mkdtemp, writeFile, cp, rm } from "node:fs/promises";
 import path from "node:path";
 import os from "node:os";
 import { createHash } from "node:crypto";
 const root = path.resolve(import.meta.dirname, "..");
+await rm(path.join(root, "fixtures/vscode"), { recursive: true, force: true });
 await mkdir(path.join(root, "fixtures/vscode"), { recursive: true });
 await cp(path.join(root, "examples"), path.join(root, "fixtures/vscode"), {
   recursive: true,

@@ -30,11 +30,7 @@
           "qsl"
         ],
         "extensions": [
-          ".qsl",
-          ".qstra"
-        ],
-        "filenamePatterns": [
-          "*.qsl.hcl"
+          ".qsl"
         ],
         "configuration": "./language-configuration.json"
       }

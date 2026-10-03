@@ -26,6 +26,12 @@ try {
   );
   const result = await page.evaluate(async (g) => {
     const { model, adapter, monaco } = window.qslDemo;
+    if (
+      JSON.stringify(
+        monaco.languages.getLanguages().find((l) => l.id === "qsl").extensions,
+      ) !== JSON.stringify([".qsl"])
+    )
+      throw new Error("Unexpected QSL extensions");
     const c = adapter.service.completions(
       g.completion.source,
       g.completion.offset,
@@ -49,7 +55,7 @@ try {
     (await createLanguageService(parse).diagnostics(golden.diagnostic.source))
       .diagnostics,
   );
-  const recording = await readFile("examples/recording.qsl.hcl", "utf8");
+  const recording = await readFile("examples/recording.qsl", "utf8");
   await page.evaluate(async (source) => {
     window.qslDemo.model.setValue(source);
     await window.qslDemo.adapter.check(window.qslDemo.model);

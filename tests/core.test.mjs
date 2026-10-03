@@ -22,7 +22,7 @@ async function expectCode(source, code) {
   return result;
 }
 test("canonical examples preserve block order and numeric/string/boolean identities", async () => {
-  const result = await analyze(await fixture("examples/weekend.qsl.hcl"));
+  const result = await analyze(await fixture("examples/weekend.qsl"));
   assert.deepEqual(result.diagnostics, []);
   assert.deepEqual(
     result.program.map((r) => r.kind),
@@ -33,7 +33,7 @@ test("canonical examples preserve block order and numeric/string/boolean identit
   assert.equal(result.program[3].choices.choices[1].value, false);
 });
 test("invalid fixture identifies exact fields and resource labels", async () => {
-  const source = await fixture("fixtures/diagnostics.qsl.hcl");
+  const source = await fixture("fixtures/diagnostics.qsl");
   const { diagnostics } = await analyze(source);
   assert.deepEqual(diagnostics.map((d) => d.code).sort(), [
     "boolean-type",
@@ -45,10 +45,7 @@ test("invalid fixture identifies exact fields and resource labels", async () => 
   assert.equal(positionAt(source, min.start).line, 3);
 });
 test("real HCL syntax parser rejects malformed and duplicate attributes", async () => {
-  await expectCode(
-    await fixture("fixtures/syntax-error.qsl.hcl"),
-    "hcl-syntax",
-  );
+  await expectCode(await fixture("fixtures/syntax-error.qsl"), "hcl-syntax");
   await expectCode(question(`${base}\nmin = 1\nmin = 2`), "hcl-syntax");
 });
 test("bounds are integers, positive max and feasible with exclusivity", async () => {
