@@ -1,0 +1,21 @@
+{
+  "completion": {
+    "source": "man",
+    "offset": 3,
+    "labels": ["manyOf"],
+    "start": 0,
+    "end": 3
+  },
+  "hover": {
+    "source": "manyOf \"Q2\" {\n min = 1\n}",
+    "offset": 2,
+    "contains": "array",
+    "start": 0,
+    "end": 6
+  },
+  "diagnostic": {
+    "source": "manyOf \"Q1\" {\n prompt = \"Choose\"\n max = 0\n choices = [{value=1,label=\"One\"},{value=2,label=\"Two\"}]\n}",
+    "code": "count-type",
+    "spanText": "max"
+  }
+}

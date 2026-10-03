@@ -1,0 +1,77 @@
+{
+  "origin": "qsl-video-series",
+  "snapshot": "97561459a0fe4ce9c382aa56a3056592354b5682",
+  "workingHead": "208c9698bc2470e80473deb13c66a240dcc0c02a",
+  "files": [
+    {
+      "path": "packages/qsl-vscode/src/extension.ts",
+      "sha256": "34afdc6da44134e36a7d3e0229601dd56dbec0803da5a6b486b9275799473ebf",
+      "matchesSnapshot": true
+    },
+    {
+      "path": "packages/qsl-core/src/schema.ts",
+      "sha256": "4261d114cf865889a6e99397b9d36d6efeb34f794119ac1d34dfb4c3a902c6a3",
+      "matchesSnapshot": true
+    },
+    {
+      "path": "packages/qsl-core/src/source.ts",
+      "sha256": "4242d89918cc6e4ae10e5983ec7f9edfda60fc5cc7f91c9f704dccf242cba7c2",
+      "matchesSnapshot": true
+    },
+    {
+      "path": "packages/qsl-core/src/executable.ts",
+      "sha256": "11a7454a4ec8d4a96a381e712e24e9c0b733e520b87c541b838814c3aa838f0a",
+      "matchesSnapshot": true
+    },
+    {
+      "path": "packages/qsl-core/src/authoring.ts",
+      "sha256": "fae24fd36fa3707a3f3c606471edbc4ea3a3e2a7fd5057927da2a46f98019834",
+      "matchesSnapshot": true
+    },
+    {
+      "path": "packages/qsl-core/src/authoring-expression.ts",
+      "sha256": "cd753db5359322eb18f1a7a8badc138c44a132f05cefcc261cb7be592ce76512",
+      "matchesSnapshot": true
+    },
+    {
+      "path": "packages/qsl-core/src/content.ts",
+      "sha256": "499ec69382b8a560399ddf9d91ffca81876614c33abe8b59b54d39bfb21fcc61",
+      "matchesSnapshot": true
+    },
+    {
+      "path": "packages/qsl-core/src/methods.ts",
+      "sha256": "5c047f8bab1d829eec6f0b8054e08cde37815e4faca79ffbcbf899d605e7f18f",
+      "matchesSnapshot": true
+    },
+    {
+      "path": "packages/qsl-core/src/index.ts",
+      "sha256": "47480cf7b54c3b0f4072c54d1fffe7c8d6a15b1d481ff60c4cf28ba87cb3b7ad",
+      "matchesSnapshot": true
+    },
+    {
+      "path": "packages/qsl-core/src/compiler.ts",
+      "sha256": "5428008442d739be119bbcbde23336709abb8dce4c91b33310601c6de385a934",
+      "matchesSnapshot": true
+    },
+    {
+      "path": "packages/qsl-core/src/authoring-types.ts",
+      "sha256": "bfb694174ddb8999ea1f2e84e6f412df5d0b0d71f14611b2827392c8bc628e7f",
+      "matchesSnapshot": true
+    },
+    {
+      "path": "packages/qsl-core/src/matrix.ts",
+      "sha256": "38e3f4f95891a3fc4a045fcda10444af06a1231cd886bb6d535f1bd247952e58",
+      "matchesSnapshot": true
+    },
+    {
+      "path": "packages/qsl-language-service/src/authoring.ts",
+      "sha256": "9f9832809d92d2213cc2a8a12d10bddf17d2a6ee89bae2014d75d7c3b139f386",
+      "matchesSnapshot": true
+    },
+    {
+      "path": "packages/qsl-language-service/src/index.ts",
+      "sha256": "558286ad4cc04a29180bad61e13035b55da930a8061c8d121afbed8f627978ee",
+      "matchesSnapshot": true
+    }
+  ]
+}

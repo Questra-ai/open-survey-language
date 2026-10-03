@@ -1,0 +1,19 @@
+{
+  "name": "@qsl/monaco",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@qsl/language-service": "0.1.0"
+  },
+  "peerDependencies": {
+    "monaco-editor": "^0.52.2"
+  }
+}

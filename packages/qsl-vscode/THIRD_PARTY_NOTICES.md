@@ -1,0 +1,17 @@
+# Third-party components
+
+The VSIX bundles unmodified registry files from these runtime dependencies:
+
+- @cdktf/hcl2json 0.21.0 — HashiCorp, Inc.; MPL-2.0.
+  Source: https://github.com/hashicorp/terraform-cdk/tree/v0.21.0/packages/%40cdktf/hcl2json
+  License: https://www.mozilla.org/en-US/MPL/2.0/
+  The package includes a Go/WASM wrapper and its embedded dependencies; retain all
+  copyright notices in the bundled files. Source/build information is at that URL.
+- fs-extra 11.3.0 — MIT; https://github.com/jprichardson/node-fs-extra
+- graceful-fs — ISC; https://github.com/isaacs/node-graceful-fs
+- jsonfile — MIT; https://github.com/jprichardson/node-jsonfile
+- universalify — MIT; https://github.com/RyanZim/universalify
+
+Exact transitive versions and their license files are included in dist/node_modules.
+The workspace package-lock.json pins the complete dependency graph.
+These notices do not license the newly authored teaching code.

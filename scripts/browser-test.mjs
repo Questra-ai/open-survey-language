@@ -1,0 +1,116 @@
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { serve } from "./serve.mjs";
+import { createLanguageService } from "@qsl/language-service";
+import { parse } from "@cdktf/hcl2json";
+const server = await serve(0);
+let browser;
+try {
+  browser = await chromium.launch({ headless: true });
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 1000 },
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(`http://127.0.0.1:${server.address().port}/monaco/`);
+  await page
+    .waitForFunction(() => window.qslDemo?.ready)
+    .catch(async (error) => {
+      throw new Error(
+        `${error}\n${await page.locator("#status").textContent()}\n${errors.join("\n")}`,
+      );
+    });
+  const golden = JSON.parse(
+    await readFile("fixtures/editor-golden.json", "utf8"),
+  );
+  const result = await page.evaluate(async (g) => {
+    const { model, adapter, monaco } = window.qslDemo;
+    const c = adapter.service.completions(
+      g.completion.source,
+      g.completion.offset,
+    );
+    const h = adapter.service.hover(g.hover.source, g.hover.offset);
+    model.setValue(g.diagnostic.source);
+    await adapter.check(model);
+    const ds = monaco.editor.getModelMarkers({ resource: model.uri });
+    const analysis = await adapter.service.diagnostics(g.diagnostic.source);
+    return { c, h, ds, diagnostics: analysis.diagnostics };
+  }, golden);
+  assert.deepEqual(
+    result.c.map((c) => c.label),
+    golden.completion.labels,
+  );
+  assert.equal(result.c[0].start, golden.completion.start);
+  assert(result.h.markdown.includes(golden.hover.contains));
+  assert.equal(result.ds[0].code, golden.diagnostic.code);
+  assert.deepEqual(
+    result.diagnostics,
+    (await createLanguageService(parse).diagnostics(golden.diagnostic.source))
+      .diagnostics,
+  );
+  const recording = await readFile("examples/recording.qsl.hcl", "utf8");
+  await page.evaluate(async (source) => {
+    window.qslDemo.model.setValue(source);
+    await window.qslDemo.adapter.check(window.qslDemo.model);
+  }, recording);
+  await page.waitForFunction(() =>
+    document.querySelector("#status").textContent.startsWith("Valid"),
+  );
+  await page.evaluate(() => {
+    const { model, editor } = window.qslDemo;
+    model.setValue("man");
+    editor.setPosition({ lineNumber: 1, column: 4 });
+    editor.focus();
+    editor.trigger("test", "editor.action.triggerSuggest", {});
+  });
+  await page.locator(".suggest-widget.visible").waitFor();
+  assert(
+    (await page.locator(".suggest-widget.visible").textContent()).includes(
+      "manyOf",
+    ),
+  );
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() =>
+    window.qslDemo.model.getValue().startsWith('manyOf "'),
+  );
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => {
+    const { editor } = window.qslDemo;
+    editor.setPosition({ lineNumber: 1, column: 3 });
+    editor.trigger("test", "editor.action.showHover", {});
+  });
+  await page
+    .locator(".monaco-hover")
+    .filter({ hasText: "array" })
+    .first()
+    .waitFor();
+  await mkdir("artifacts", { recursive: true });
+  await page.screenshot({ path: "artifacts/monaco-smoke.png", fullPage: true });
+  assert.deepEqual(errors, []);
+  await writeFile(
+    "artifacts/browser-verification.json",
+    JSON.stringify(
+      {
+        passed: true,
+        checks: [
+          "actual Monaco loads",
+          "browser Go/WASM parses HCL",
+          "shared completion/hover golden",
+          "Node/browser diagnostic equality",
+          "invalid edit publishes marker",
+          "repair clears markers",
+          "registered completion widget inserts snippet",
+          "registered hover widget shows answer shape",
+        ],
+        browser: await browser.version(),
+      },
+      null,
+      2,
+    ),
+  );
+  console.log("Monaco browser integration passed.");
+} finally {
+  await browser?.close();
+  await new Promise((resolve) => server.close(resolve));
+}
