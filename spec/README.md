@@ -111,7 +111,11 @@ utilities are provided by the core. `goto` targets must resolve to allowed desti
 forward target existence is distinct from a forward value reference. `when` conditions
 control resource participation. Quota buckets define named predicates and absolute or
 percentage targets; percentages require a study respondent goal. Termination references
-resolve declared `terminationReason` codes. Reachability and termination checks report
+use the `terminate.code` identifier string. HCL mapping defaults an omitted code to
+`screenOut`. If the program declares any `terminationReason` resources, the verifier
+requires the code to match one; it preserves the current permissive behavior when
+no reason registry is declared. The normalized IR does not yet contain a native
+reference node for this link. Reachability and termination checks report
 statically detectable blocked or inconsistent paths.
 
 Verification is conservative static analysis, not exhaustive execution of every survey
