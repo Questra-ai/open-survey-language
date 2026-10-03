@@ -33,3 +33,9 @@ export * from "./shared/schema-value-type.ts";
 export * from "./shared/expression-result.ts";
 
 export { sourceRangeForProgramPath } from "./parse-hcl/source-path.ts";
+
+export {
+  ChoiceListOutputsSchema,
+  choiceListOutputs,
+  type ChoiceListOutputs,
+} from "./resources/choice-list.ts";

@@ -174,6 +174,14 @@ Entire `table` as an array of row objects `{ column: value, … }` in sheet orde
 
 ## Members
 
+### choices
+
+Declared choiceList configuration records in document order. Reading does not evaluate content, predicates or randomization, and produces no respondent state.
+
+Kind: property. Example: `Dictionary.choices`.
+
+Resource kinds not ruled out by the registry: choiceList.
+
 ### value
 
 The bound value of the resource. On `scalar` / `oneOf` inputs, `<X>.value` and bare `<X>` are interchangeable; the normalizer collapses them. On `videoResponse`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `oneOf` / `manyOf` / `orderOf` / `matrix` / `cardSort` / `maxdiffPick` / `conjointPick` / `videoResponse` / `textHighlight`), `compute`, and `receive`.

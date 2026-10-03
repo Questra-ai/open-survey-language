@@ -81,6 +81,15 @@ const outputArray =
 
 export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
   {
+    name: "choices",
+    kind: "property",
+    description:
+      "Declared choiceList configuration records in document order. Reading does not evaluate content, predicates or randomization, and produces no respondent state.",
+    appliesToKind: outputAvailable("choices"),
+    returnsArrayOnKind: outputArray("choices"),
+    example: "Dictionary.choices",
+  },
+  {
     name: "value",
     kind: "property",
     description:

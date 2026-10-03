@@ -2440,7 +2440,7 @@
     "fields": [{ "path": "label", "kind": "content", "scope": "resource" }]
   },
   "choiceList": {
-    "producedValue": "not exposed or unresolved",
+    "producedValue": "resource-owned",
     "fields": [
       { "path": "choices[*].label", "kind": "content", "scope": "resource" },
       {

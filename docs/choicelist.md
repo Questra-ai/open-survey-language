@@ -1,11 +1,19 @@
-# choiceList: proposed typed expression output
+# choiceList typed expression output
 
-**Independent, non-normative proposal; no implementation in this PR.** Based on
-main `bc825bae0c3109564e1fd1723413bd5236d4a51c`. This resource supplies reusable
-choice definitions, not respondent answers. Review its output separately from
-[the oneOf input/answer proposal, PR #2](https://github.com/Questra-ai/qsl/pull/2).
-Neither decision requires accepting the other. This branch includes no oneOf
-proposal file and no separately blocked implementation changes.
+Implemented on this PR over shared prerequisite [PR #4](https://github.com/Questra-ai/qsl/pull/4).
+This branch adds `.choices` metadata/inference, a closed top-level member contract,
+resource/choice provenance retention with ordered spans, typed-unique value checks,
+and `choiceListOutputs()` / `ChoiceListOutputsSchema` for consumers. The helper
+returns detached configuration data; it does not execute templates or predicates.
+Existing fromList and expression wrappers remain valid. No oneOf syntax or answer
+changes and no termination migration are included. Run `examples/choicelist-output.qsl`.
+
+The design discussion below records rationale and consumer decisions. References
+to proposed `.choices` refer to the now implemented language/package contract;
+OSP integration and consumer evaluation timing are not implemented by this repo.
+Definition-site binding of embedded content is a consumer requirement, not an
+expression evaluator supplied by the output helper. Local output mutation cannot
+mutate the stored dictionary, but the returned plain data is not deeply frozen.
 
 ## Existing declaration and inputs
 
@@ -68,13 +76,12 @@ choiceList "ConfiguredDictionary" {
 }
 ```
 
-The two source objects currently disappear during HCL mapping. Retention is a
-proposed fix, not current behavior. The inputs table is the full resource-field
+The two source objects now survive HCL mapping and canonical round-trip in this PR. The inputs table is the full resource-field
 inventory; this example need not activate mutually unrelated choice behaviors.
 
 ## Current outputs versus proposed output
 
-Current [choice-list.ts](../packages/qsl-core/src/resources/choice-list.ts) has
+Baseline [choice-list.ts](../packages/qsl-core/src/resources/choice-list.ts) has
 `exposes: { presented: false, value: false, answered: false }` and no specialized
 output metadata. The [member catalog](../packages/qsl-core/src/expressions/members.ts)
 has no choices member. Permissive handling of unknown members is not a guarantee

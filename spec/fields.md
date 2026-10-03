@@ -304,7 +304,7 @@ HCL form: one quoted identifier label.
 
 Fields: `choices`, `source`.
 
-Output members accepted by kind checks: none.
+Output members accepted by kind checks: [choices](expressions.md#choices).
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
