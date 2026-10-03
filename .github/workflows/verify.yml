@@ -21,6 +21,8 @@ jobs:
           curl -fL https://update.code.visualstudio.com/latest/linux-x64/stable -o /tmp/vscode.tar.gz
           mkdir /tmp/qsl-code
           tar -xzf /tmp/vscode.tar.gz -C /tmp/qsl-code --strip-components=1
+          sudo chown root:root /tmp/qsl-code/chrome-sandbox
+          sudo chmod 4755 /tmp/qsl-code/chrome-sandbox
       - run: xvfb-run -a npm run test:vscode && xvfb-run -a npm run test:vsix
         env:
           QSL_VSCODE_BINARY: /tmp/qsl-code/code
