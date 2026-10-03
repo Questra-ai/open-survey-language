@@ -10,6 +10,12 @@ import { resourceTypeEnvironment } from "../expressions/type-environment.ts";
 import { formatValueType } from "../expressions/value-types.ts";
 const source = readFileSync("examples/choicelist-output.qsl", "utf8");
 describe("choiceList expression output", () => {
+  it("rejects malformed entries instead of silently dropping dictionary data", async () => {
+    const result = await compileHcl(
+      'choiceList "D" { choices = [42, {value=1,label="One"}] }',
+    );
+    expect(result.error).toContain("only choice objects");
+  });
   it("retains both provenance spans, round-trips and resolves typed native choices", async () => {
     const { program } = await compileHcl(source);
     const p = ProgramSchema.parse(program);

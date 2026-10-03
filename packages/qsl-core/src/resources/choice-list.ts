@@ -74,12 +74,16 @@ export const choiceListKind: ResourceKindSpec<ChoiceListResource> = {
         `choiceList "${label}" must declare a \`choices = [...]\` array`,
       );
     }
-    const choices = (choicesRaw as unknown[]).filter(ctx.isObject).map((c) => ({
-      ...ctx.mapChoice(c),
-      ...(c.source !== undefined
-        ? { source: DocSpanSchema.parse(ctx.mapValue(c.source)) }
-        : {}),
-    }));
+    const choices = (choicesRaw as unknown[]).map((c) => {
+      if (!ctx.isObject(c))
+        throw new Error("choiceList choices must contain only choice objects");
+      return {
+        ...ctx.mapChoice(c),
+        ...(c.source !== undefined
+          ? { source: DocSpanSchema.parse(ctx.mapValue(c.source)) }
+          : {}),
+      };
+    });
     return {
       kind: "choiceList",
       name: label!,

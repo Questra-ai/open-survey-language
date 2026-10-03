@@ -2,7 +2,7 @@
 
 Implemented on this PR over shared prerequisite [PR #4](https://github.com/Questra-ai/qsl/pull/4).
 This branch adds `.choices` metadata/inference, a closed top-level member contract,
-resource/choice provenance retention with ordered spans, typed-unique value checks,
+resource/choice provenance retention with ordered spans, typed-unique value checks, rejection of malformed entries rather than silent data loss,
 and `choiceListOutputs()` / `ChoiceListOutputsSchema` for consumers. The helper
 returns detached configuration data; it does not execute templates or predicates.
 Existing fromList and expression wrappers remain valid. No oneOf syntax or answer
