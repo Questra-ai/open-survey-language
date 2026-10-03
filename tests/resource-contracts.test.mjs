@@ -171,11 +171,15 @@ test("termination syntax acceptance remains distinct from typed reference resolu
   assert.equal(omitted[0].code, "screenOut");
 });
 
-test("review records the current unchecked constraint-expression gap", async () => {
+test("schema-linked validation checks constraint expression references", async () => {
   const result = await compileHcl(
     'scalar "Q" {\n scalar = "text"\n prompt = "Q"\n validation = [{kind = "expression", expression = Missing.value > 0}]\n}',
   );
   const program = ProgramSchema.parse(result.program);
   assert.equal(program[0].validation[0].expression, "Missing.value > 0");
-  assert.equal(verifyProgram(program).lowCount, 0); // See docs/resource-review.md; change only with a documented diagnostic fix.
+  assert(
+    verifyProgram(program).triage.some((f) =>
+      f.reasons.some((r) => r.includes("Missing")),
+    ),
+  ); // Preserve the verifier default severity.
 });

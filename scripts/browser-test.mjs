@@ -70,6 +70,39 @@ try {
     );
     assert(!actual.some((d) => d.severity === "error"), name);
   }
+  const dynamic = JSON.parse(
+    await readFile("fixtures/dynamic-golden.json", "utf8"),
+  );
+  const dynamicResult = await page.evaluate(async (g) => {
+    const { model, adapter, monaco } = window.qslDemo;
+    model.setValue(g.source);
+    await adapter.check(model);
+    const completion = adapter.service.completions(g.source, g.memberOffset);
+    model.setValue(g.invalid);
+    await adapter.check(model);
+    const analysis = (await adapter.service.diagnostics(g.invalid)).diagnostics;
+    return {
+      completion,
+      analysis,
+      markers: monaco.editor.getModelMarkers({ resource: model.uri }),
+    };
+  }, dynamic);
+  assert(
+    dynamicResult.completion.some(
+      (item) =>
+        item.label === "value" && item.detail.includes(dynamic.expectedType),
+    ),
+  );
+  assert.deepEqual(
+    dynamicResult.analysis,
+    (await createLanguageService(parse).diagnostics(dynamic.invalid))
+      .diagnostics,
+  );
+  assert(
+    dynamicResult.markers.some((m) =>
+      m.message.includes("expression produces"),
+    ),
+  );
   const recording = await readFile("examples/recording.qsl", "utf8");
   await page.evaluate(async (source) => {
     window.qslDemo.model.setValue(source);

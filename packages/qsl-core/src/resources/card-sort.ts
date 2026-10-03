@@ -1,3 +1,9 @@
+import {
+  arrayType,
+  memberType,
+  unanswered,
+} from "../expressions/value-types.ts";
+import { choiceSourceType } from "../shared/answer-types.ts";
 /**
  * `cardSort` — card-to-category assignment input.
  *
@@ -88,6 +94,23 @@ export const cardSortKind: ResourceKindSpec<CardSortResource> = {
   outputs: {
     cards: { available: true, array: true },
     categories: { available: true, array: true },
+  },
+  outputType(resource, member, ctx) {
+    if (member === "cards" || member === "categories")
+      return arrayType(choiceSourceType(resource[member], ctx));
+    if (member === "value") {
+      const category = memberType(
+        choiceSourceType(resource.categories, ctx),
+        "value",
+      );
+      return unanswered({
+        type: "record",
+        values:
+          resource.answer.kind === "assignMany"
+            ? arrayType(category)
+            : unanswered(category),
+      });
+    }
   },
   fromHcl(label, body, ctx) {
     const name = label!;

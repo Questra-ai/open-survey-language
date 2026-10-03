@@ -18,10 +18,10 @@
  *   autoSet: { when: 'CNTMJR.value < 2', value: 'Q1_NEW[0]' }
  */
 import { z } from "zod";
-import { ExpressionSchema } from "./expression.ts";
+import { expressionField } from "./expression.ts";
 
 export const AutoSetSchema = z.object({
-  when: ExpressionSchema,
-  value: ExpressionSchema,
+  when: expressionField("boolean"),
+  value: expressionField("resourceValue"),
 });
 export type AutoSet = z.infer<typeof AutoSetSchema>;

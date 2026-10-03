@@ -20,7 +20,7 @@
  * use when that field is absent.
  */
 import { z } from "zod";
-import { ExpressionSchema, type Expression } from "../shared/expression.ts";
+import { expressionField, type Expression } from "../shared/expression.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
   RESOURCE_TAG_FIELDS,
@@ -31,7 +31,7 @@ import type { ResourceKindSpec } from "./registry.ts";
 const QuotaBucketSchema = z
   .object({
     name: IdentifierSchema,
-    when: ExpressionSchema,
+    when: expressionField("boolean"),
     target: z.number().int().min(0).optional(),
     max: z.number().int().min(0).optional(),
     min: z.number().int().min(0).optional(),

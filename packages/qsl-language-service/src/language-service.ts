@@ -16,6 +16,12 @@ import {
 } from "@qsl/core/source";
 import {
   compileHcl,
+  dynamicFieldInventory,
+  formatValueType,
+  inferExpressionType,
+  type ValueType,
+  resolveScopedName,
+  sourceRangeForProgramPath,
   ProgramSchema,
   RESOURCE_KINDS,
   scanProgramBlocksFlat,
@@ -26,10 +32,12 @@ import {
 } from "@qsl/core/portable";
 import {
   EXPRESSION_MEMBERS,
+  resourceKindExposesMember,
   SESSION_MEMBER_SPECS,
   SESSION_ROOT,
   STANDARD_FUNCTIONS,
 } from "@qsl/core/expressions";
+import { authoringContext } from "./authoring-context.ts";
 import { hclAttributesForKind } from "./hcl-attributes.ts";
 import { structuralDiagnostics } from "./structural-diagnostics.ts";
 
@@ -158,7 +166,7 @@ export function completeQuestra(
   const attr = attributeAtOffset(block, offset);
   if (
     attr &&
-    EXPRESSION_ATTRIBUTES.has(attr.key) &&
+    dynamicAttributeKeys(block.kind).has(attr.key) &&
     offset >= (attr.valueOffset ?? attr.offset)
   ) {
     return expressionCompletions(document, offset, beforeCursor);
@@ -187,7 +195,7 @@ export function hoverQuestra(
 ): Hover | undefined {
   const index = createTextIndex(document.text);
   const offset = index.offsetAt(position);
-  const block = blockAtOffset(document.scan, offset);
+  const block = blockAtOffset(scanProgramBlocksFlat(document.text), offset);
   const word = wordAtPosition(document.text, position);
   if (!word) return undefined;
 
@@ -201,6 +209,26 @@ export function hoverQuestra(
     };
   }
 
+  const field = block?.attributes.find((attr) =>
+    containsPosition(attr.keyRange, position),
+  );
+  if (field && block) {
+    const spec = RESOURCE_KINDS.find((spec) => spec.kind === block.kind);
+    const contracts = spec
+      ? dynamicFieldInventory(
+          spec.schema,
+          new Set(RESOURCE_KINDS.map((spec) => spec.schema)),
+        ).filter((site) => site.path.split(/[.\[]/)[0] === field.key)
+      : [];
+    if (contracts.length)
+      return {
+        range: field.keyRange,
+        contents: {
+          kind: "markdown",
+          value: `**${block.kind}.${field.key}**\n\n${contracts.map((site) => `- ${site.path}: ${site.contract.kind === "expression" ? `expression → ${site.contract.expected === "resourceValue" ? "this resource’s value type" : formatValueType(site.contract.expected)} (${site.contract.scope} scope)` : site.contract.kind === "content" ? "templated content (resource scope)" : site.contract.reason}`).join("\n")}`,
+        },
+      };
+  }
   const sessionMember = sessionMemberAtPosition(document.text, position);
   if (sessionMember) {
     return {
@@ -224,24 +252,45 @@ export function hoverQuestra(
   }
 
   const beforeWord = document.text.slice(0, index.offsetAt(word.range.start));
+  const chain = /([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\.$/.exec(
+    beforeWord,
+  )?.[1];
+  if (chain) {
+    const context = authoringContext(document, offset);
+    if (
+      context.env &&
+      (chain.includes(".") || context.scope.iterators.has(chain))
+    ) {
+      const type = inferExpressionType(`${chain}.${word.word}`, context.env);
+      if (type !== "any")
+        return {
+          range: word.range,
+          contents: {
+            kind: "markdown",
+            value: `**${chain}.${word.word}** → ${formatValueType(type)}`,
+          },
+        };
+    }
+  }
   const receiver = /([A-Za-z_][A-Za-z0-9_]*)\.$/.exec(beforeWord)?.[1];
   if (receiver) {
-    const declaration = scanProgramBlocksFlat(document.text).find(
-      (b) => b.label === receiver,
-    );
+    const context = authoringContext(document, offset);
+    const resolved = resolveScopedName(context.scope, receiver);
+    const declaration = context.visible.find((b) => b.label === resolved);
     const member = EXPRESSION_MEMBERS.find((m) => m.name === word.word);
     if (
       declaration &&
       member &&
-      member.appliesToKind?.(
+      resourceKindExposesMember(
         declaration.kind as import("@qsl/core/portable").Resource["kind"],
+        member.name,
       ) !== false
     )
       return {
         range: word.range,
         contents: {
           kind: "markdown",
-          value: `**${receiver}.${member.name}**\n\n${member.description}\n\nExample: \`${member.example}\``,
+          value: `**${receiver}.${member.name}**${context.env ? ` → ${formatValueType(context.env.resolve(receiver, member.name))}` : ""}\n\n${member.description}\n\nExample: \`${member.example}\``,
         },
       };
   }
@@ -254,7 +303,11 @@ export function hoverQuestra(
         value: `**${fn.signature}**\n\n${fn.description}`,
       },
     };
-  const declaration = declarationForWord(document.scan, word.word);
+  const context = authoringContext(document, offset);
+  const declaration = declarationForWord(
+    context.visible,
+    resolveScopedName(context.scope, word.word) ?? word.word,
+  );
   if (declaration) {
     return {
       range: word.range,
@@ -275,7 +328,14 @@ export function definitionQuestra(
   const word = wordAtPosition(document.text, position);
   if (!word) return undefined;
 
-  const declaration = declarationForWord(document.scan, word.word);
+  const context = authoringContext(
+    document,
+    createTextIndex(document.text).offsetAt(position),
+  );
+  const declaration = declarationForWord(
+    context.visible,
+    resolveScopedName(context.scope, word.word) ?? word.word,
+  );
   if (!declaration?.labelRange) return undefined;
   return {
     ...(document.uri ? { uri: document.uri } : {}),
@@ -288,7 +348,13 @@ export function referencesQuestra(
   position: Position,
 ): Location[] {
   const word = wordAtPosition(document.text, position);
-  if (!word || !declarationForWord(document.scan, word.word)) return [];
+  if (!word) return [];
+  const origin = authoringContext(
+    document,
+    createTextIndex(document.text).offsetAt(position),
+  );
+  const target = resolveScopedName(origin.scope, word.word);
+  if (!target) return [];
 
   const escaped = word.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const matcher = new RegExp(`\\b${escaped}\\b`, "g");
@@ -296,6 +362,8 @@ export function referencesQuestra(
   const locations: Location[] = [];
   let match: RegExpExecArray | null;
   while ((match = matcher.exec(document.text)) !== null) {
+    const candidate = authoringContext(document, match.index);
+    if (resolveScopedName(candidate.scope, match[0]) !== target) continue;
     locations.push({
       ...(document.uri ? { uri: document.uri } : {}),
       range: index.range(match.index, match.index + match[0].length),
@@ -371,6 +439,8 @@ function rangeForProgramPath(
   scan: ScannedSourceBlock[],
   text: string,
 ): Range {
+  const precise = sourceRangeForProgramPath(text, path);
+  if (precise) return precise;
   const match = path.match(/^program\[(\d+)\](?:\.([A-Za-z_][A-Za-z0-9_]*))?/);
   if (!match) return firstUsefulRange(text, scan);
   const block = scan[Number(match[1])];
@@ -446,6 +516,7 @@ function expressionCompletions(
   offset: number,
   beforeCursor: string,
 ): CompletionItem[] {
+  const context = authoringContext(document, offset);
   const sessionPrefix = /session\.([A-Za-z_][A-Za-z0-9_]*)?$/.exec(
     beforeCursor.trim(),
   );
@@ -462,29 +533,79 @@ function expressionCompletions(
     }));
   }
 
+  const chainPrefix =
+    /([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\.([A-Za-z_][A-Za-z0-9_]*)?$/.exec(
+      beforeCursor.trim(),
+    );
+  if (
+    chainPrefix &&
+    context.env &&
+    (chainPrefix[1]!.includes(".") ||
+      context.scope.iterators.has(chainPrefix[1]!))
+  ) {
+    const fields = typeFields(
+      inferExpressionType(chainPrefix[1]!, context.env),
+    );
+    return [...fields]
+      .filter(([name]) => name.startsWith(chainPrefix[2] ?? ""))
+      .map(([name, type]) => ({
+        label: name,
+        kind: "property" as const,
+        detail: formatValueType(type),
+        insertText: name,
+      }));
+  }
   const memberPrefix =
     /([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z_][A-Za-z0-9_]*)?$/.exec(
       beforeCursor.trim(),
     );
   if (memberPrefix) {
-    const declaration = scanProgramBlocksFlat(document.text).find(
-      (b) => b.label === memberPrefix[1],
+    let lifted: CompletionItem[] = [];
+    const declaration = context.visible.find(
+      (b) => b.label === resolveScopedName(context.scope, memberPrefix[1]!),
     );
+    if (declaration?.kind === "forEach") {
+      const resource = context.index.resources.get(declaration.label!);
+      if (resource?.kind === "forEach") {
+        const flatten = (
+          body: import("@qsl/core/portable").Resource[],
+        ): import("@qsl/core/portable").Resource[] =>
+          body.flatMap((r) =>
+            r.kind === "group" ? [r, ...flatten(r.body)] : [r],
+          );
+        lifted = flatten(resource.body).map((child) => ({
+          label: child.name,
+          kind: "property" as const,
+          detail: context.env
+            ? formatValueType(
+                context.env.resolve(declaration.label!, child.name),
+              )
+            : "per-iteration resource array",
+          insertText: child.name,
+        }));
+      }
+    }
     if (declaration)
-      return EXPRESSION_MEMBERS.filter(
-        (m) =>
-          m.appliesToKind?.(
-            declaration.kind as import("@qsl/core/portable").Resource["kind"],
-          ) !== false,
-      ).map((m) => ({
-        label: m.name,
-        kind: "property" as const,
-        detail: m.description,
-        insertText: m.kind === "method" ? `${m.name}(\${0})` : m.name,
-      }));
+      return [
+        ...lifted,
+        ...EXPRESSION_MEMBERS.filter(
+          (m) =>
+            resourceKindExposesMember(
+              declaration.kind as import("@qsl/core/portable").Resource["kind"],
+              m.name,
+            ) !== false,
+        ).map((m) => ({
+          label: m.name,
+          kind: "property" as const,
+          detail: context.env
+            ? `${formatValueType(context.env.resolve(memberPrefix[1]!, m.name))} — ${m.description}`
+            : m.description,
+          insertText: m.kind === "method" ? `${m.name}(\${0})` : m.name,
+        })),
+      ];
   }
-  const declarations = document.scan
-    .filter((block) => block.offset < offset && block.label)
+  const declarations = context.visible
+    .filter((block) => block.label)
     .map((block) => ({
       label: block.label!,
       kind: "variable" as const,
@@ -515,7 +636,21 @@ function expressionCompletions(
     insertText: `${fn.name}(\${0})`,
   }));
 
-  return [...declarations, sessionRoot, ...functions];
+  return [
+    ...declarations,
+    ...[...context.scope.iterators.keys()]
+      .filter((name) => !declarations.some((d) => d.label === name))
+      .map((name) => ({
+        label: name,
+        kind: "variable" as const,
+        detail: context.env
+          ? formatValueType(context.env.resolve(name))
+          : "loop iterator",
+        insertText: name,
+      })),
+    sessionRoot,
+    ...functions,
+  ];
 }
 
 function sessionMemberAtPosition(
@@ -591,16 +726,28 @@ function declarationHoverMarkdown(block: ScannedSourceBlock): string {
   ].join("\n");
 }
 
-const EXPRESSION_ATTRIBUTES = new Set([
-  "when",
-  "expression",
-  "default",
-  "over",
-  "bindings",
-  "autoSet",
-  "sets",
-  "tasks",
-]);
+function typeFields(type: ValueType): Map<string, ValueType> {
+  if (typeof type !== "object") return new Map();
+  if (type.type === "object") return new Map(Object.entries(type.fields));
+  if (type.type === "array") return new Map([["length", "integer"]]);
+  if (type.type === "union")
+    return new Map(type.options.flatMap((option) => [...typeFields(option)]));
+  return new Map();
+}
+
+function dynamicAttributeKeys(kind: string): ReadonlySet<string> {
+  const spec = RESOURCE_KINDS.find((spec) => spec.kind === kind);
+  return new Set(
+    spec
+      ? dynamicFieldInventory(
+          spec.schema,
+          new Set(RESOURCE_KINDS.map((spec) => spec.schema)),
+        )
+          .map((site) => site.path.split(/[.\[]/)[0]!)
+          .filter(Boolean)
+      : [],
+  );
+}
 
 export type {
   CompletionItem,

@@ -1,3 +1,4 @@
+import { elementType, unanswered } from "../expressions/value-types.ts";
 /**
  * `conjointPick` — Choice-Based Conjoint (CBC) input ask for ONE task.
  *
@@ -47,7 +48,7 @@
  */
 import { z } from "zod";
 import { ContentSchema, type Content } from "../shared/content.ts";
-import { ExpressionSchema, type Expression } from "../shared/expression.ts";
+import { expressionField, type Expression } from "../shared/expression.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
   INPUT_FIELDS,
@@ -74,7 +75,10 @@ export const ConjointPickResourceSchema = z.object({
    * single task — typically the per-iteration `as` binding of an
    * enclosing `forEach` over `<crossName>.assigned`.
    */
-  profiles: ExpressionSchema,
+  profiles: expressionField({
+    type: "array",
+    items: { type: "object", fields: {}, open: true },
+  }),
   includeNoneOption: z.boolean().optional(),
   noneLabel: ContentSchema.optional(),
   /** Visual layout. `"card"` = one panel per profile; `"table"` = side-by-side rows. */
@@ -104,6 +108,10 @@ export const conjointPickKind: ResourceKindSpec<ConjointPickResource> = {
   authoring: "named",
   exposes: { presented: true, value: true, answered: true },
   inputBinding: true,
+  outputType(resource, member, ctx) {
+    if (member === "value")
+      return unanswered(elementType(ctx.expression(resource.profiles)));
+  },
   fromHcl(label, body, ctx) {
     const name = label!;
     const profiles = ctx.requireRuntimeExpression(body["profiles"], "profiles");

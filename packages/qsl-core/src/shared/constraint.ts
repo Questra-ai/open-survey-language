@@ -7,16 +7,16 @@
  */
 import { z } from "zod";
 import { ContentSchema } from "./content.ts";
-import { ExpressionSchema } from "./expression.ts";
+import { expressionField } from "./expression.ts";
 
 export const ConstraintSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("min"),
-    value: z.union([z.number(), ExpressionSchema]),
+    value: z.union([z.number(), expressionField("number")]),
   }),
   z.object({
     kind: z.literal("max"),
-    value: z.union([z.number(), ExpressionSchema]),
+    value: z.union([z.number(), expressionField("number")]),
   }),
   z.object({
     kind: z.literal("length"),
@@ -30,7 +30,7 @@ export const ConstraintSchema = z.discriminatedUnion("kind", [
   }),
   z.object({
     kind: z.literal("expression"),
-    expression: ExpressionSchema,
+    expression: expressionField("boolean"),
     message: ContentSchema.optional(),
   }),
 ]);

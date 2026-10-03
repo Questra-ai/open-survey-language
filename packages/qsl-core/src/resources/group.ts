@@ -18,7 +18,7 @@ import {
   ContestedAnnotationsSchema,
   type ContestedAnnotations,
 } from "../shared/contested.ts";
-import { ExpressionSchema, type Expression } from "../shared/expression.ts";
+import { expressionField, type Expression } from "../shared/expression.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import { DocSpanSchema, type DocSpan } from "../shared/doc-span.ts";
 import {
@@ -92,7 +92,7 @@ export const GroupResourceSchema = z.object({
   body: z.array(lazyResource),
   randomize: RandomizeSpecSchema.optional(),
   separator: z.enum(["merge", "segment"]).optional(),
-  when: ExpressionSchema.optional(),
+  when: expressionField("boolean").optional(),
   contested: ContestedAnnotationsSchema,
   section: z.string().optional(),
   page: z.string().optional(),

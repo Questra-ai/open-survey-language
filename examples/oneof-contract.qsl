@@ -1,0 +1,24 @@
+metadata {
+  name = "Synthetic oneOf contract"
+}
+compute "AnswerOptions" {
+  type = "array"
+  expression = [{ value = true, label = "Yes" }, { value = false, label = "No" }]
+}
+oneOf "Consent" {
+  prompt = "May we continue?"
+  choices = { kind = "expression", expression = AnswerOptions.value }
+}
+compute "ConsentCopy" {
+  type = "boolean"
+  expression = Consent.value
+}
+oneOf "Rating" {
+  prompt = "Choose a rating"
+  choices = [{ value = 1, label = "One" }, { value = 2, label = "Two" }]
+  validation = [{ kind = "expression", expression = Rating.value > 0, message = "Choose a positive rating" }]
+}
+compute "RatingCopy" {
+  type = "number"
+  expression = Rating.value
+}

@@ -6,7 +6,7 @@
  *   allocate  — per-cell numeric with a row- or col-sum constraint
  */
 import { z } from "zod";
-import { ExpressionSchema } from "./expression.ts";
+import { expressionField } from "./expression.ts";
 
 export type MatrixAnswerKindSpec = {
   kind: "pickOne" | "pickMany" | "rate" | "allocate";
@@ -50,7 +50,7 @@ const AllocSumSchema = z.object({
    * When omitted, the axis still shows a live running total (AUTOSUM) with
    * no must-equal constraint.
    */
-  target: z.union([z.number(), ExpressionSchema]).optional(),
+  target: z.union([z.number(), expressionField("number")]).optional(),
   tolerance: z.number().optional(),
 });
 

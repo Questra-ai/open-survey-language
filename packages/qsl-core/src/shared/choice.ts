@@ -2,7 +2,7 @@ import { z } from "zod";
 import { ContentSchema } from "./content.ts";
 import { DocSpanSchema } from "./doc-span.ts";
 import { EntryTraceSpecSchema } from "./entry-trace.ts";
-import { ExpressionSchema } from "./expression.ts";
+import { expressionField } from "./expression.ts";
 import { IdentifierSchema } from "./identifier.ts";
 
 /**
@@ -75,8 +75,8 @@ export const ChoiceSchema = z.object({
   terminate: ChoiceTerminateSchema.optional(),
   /** Surfaces a free-text follow-up input. See `ChoiceOtherSpecify`. */
   otherSpecify: ChoiceOtherSpecifySchema.optional(),
-  showIf: ExpressionSchema.optional(),
-  when: ExpressionSchema.optional(),
+  showIf: expressionField("boolean").optional(),
+  when: expressionField("boolean").optional(),
   /**
    * Optional grouping tag for grouped randomization. When the surrounding
    * `InputSpec.randomize` is the structured variant, choices with the same

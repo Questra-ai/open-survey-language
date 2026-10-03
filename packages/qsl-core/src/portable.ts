@@ -22,3 +22,14 @@ export interface Span {
   start: number;
   end: number;
 }
+
+export * from "./resources/scopes.ts";
+export * from "./expressions/value-types.ts";
+export * from "./expressions/type-environment.ts";
+export * from "./shared/dynamic-fields.ts";
+
+export * from "./shared/schema-value-type.ts";
+
+export * from "./shared/expression-result.ts";
+
+export { sourceRangeForProgramPath } from "./parse-hcl/source-path.ts";

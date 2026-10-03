@@ -88,6 +88,7 @@ export function activate(context: vscode.ExtensionContext) {
             );
             item.insertText = new vscode.SnippetString(c.insertText);
             item.range = range(document, c);
+            item.detail = c.detail;
             item.documentation = c.detail;
             return item;
           });

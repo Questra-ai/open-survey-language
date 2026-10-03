@@ -1,3 +1,4 @@
+import { choiceSourceBindings } from "./choice-bindings.ts";
 /**
  * Choice sources — where an Ask's choices come from.
  *
@@ -14,7 +15,7 @@
  */
 import { z } from "zod";
 import { ChoiceSchema } from "./choice.ts";
-import { ExpressionSchema } from "./expression.ts";
+import { expressionField } from "./expression.ts";
 import { IdentifierSchema } from "./identifier.ts";
 
 export type ChoiceSourceKindSpec = {
@@ -92,7 +93,9 @@ export const ChoiceSourceSchema = z.discriminatedUnion("kind", [
      */
     order: z.enum(["sourceOrder", "random", "docOrder"]).optional(),
     /** Optional filter expression: choice => boolean. Applied AFTER selection. */
-    filter: ExpressionSchema.optional(),
+    filter: expressionField(z.boolean(), {
+      bindings: choiceSourceBindings,
+    }).optional(),
   }),
   z.object({
     kind: z.literal("fromList"),
@@ -103,12 +106,14 @@ export const ChoiceSourceSchema = z.discriminatedUnion("kind", [
      */
     listName: IdentifierSchema,
     /** Optional filter expression: choice => boolean */
-    filter: ExpressionSchema.optional(),
+    filter: expressionField(z.boolean(), {
+      bindings: choiceSourceBindings,
+    }).optional(),
   }),
   z.object({
     kind: z.literal("expression"),
     /** Must evaluate to an array of Choice-shaped values. */
-    expression: ExpressionSchema,
+    expression: expressionField(z.array(ChoiceSchema)),
   }),
 ]);
 export type ChoiceSource = z.infer<typeof ChoiceSourceSchema>;
