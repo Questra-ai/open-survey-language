@@ -2,7 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { parse } from "@cdktf/hcl2json";
 import { createLanguageService } from "@qsl/language-service";
-import { positionAt } from "@qsl/core/portable";
+import { createTextIndex } from "@qsl/core/portable";
 const args = process.argv.slice(2),
   json = args.includes("--json");
 const files = args.filter((a) => a !== "--json");
@@ -20,18 +20,17 @@ if (
       const source = await readFile(file, "utf8");
       const result = await service.diagnostics(source);
       const valid =
-        !!result.executable &&
+        !!result.program &&
         !result.diagnostics.some((d) => d.severity === "error");
       reports.push({
         file,
         valid,
         diagnostics: result.diagnostics,
-        validation: result.executable?.validation,
       });
       if (!valid) process.exitCode = 1;
       if (!json) {
         for (const d of result.diagnostics) {
-          const p = positionAt(source, d.start);
+          const p = createTextIndex(source).positionAt(d.start);
           console.log(
             `${file}:${p.line + 1}:${p.character + 1}: ${d.code}: ${d.message}`,
           );

@@ -1,6 +1,6 @@
 {
   "name": "@qsl/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -9,12 +9,26 @@
       "default": "./dist/index.js"
     },
     "./portable": {
-      "types": "./src/compiler.ts",
+      "types": "./src/portable.ts",
       "default": "./dist/portable.js"
+    },
+    "./source": {
+      "types": "./src/source.ts",
+      "default": "./dist/source.js"
+    },
+    "./expressions": {
+      "types": "./src/expressions.ts",
+      "default": "./dist/expressions.js"
+    },
+    "./contracts": {
+      "types": "./src/contracts.ts",
+      "default": "./dist/contracts.js"
     }
   },
   "dependencies": {
-    "@cdktf/hcl2json": "0.21.0"
+    "@cdktf/hcl2json": "0.21.0",
+    "acorn": "8.15.0",
+    "zod": "4.4.3"
   },
   "license": "UNLICENSED",
   "repository": {

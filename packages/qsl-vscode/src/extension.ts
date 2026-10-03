@@ -1,7 +1,7 @@
 import * as vscode from "vscode";
 import { createLanguageService } from "@qsl/language-service";
 import { parse } from "@cdktf/hcl2json";
-const { completions, hover, symbols, diagnostics } =
+const { completions, hover, symbols, diagnostics, definition, references } =
   createLanguageService(parse);
 import type { Span } from "@qsl/core/portable";
 
@@ -109,6 +109,50 @@ export function activate(context: vscode.ExtensionContext) {
         },
       },
     ),
+    vscode.languages.registerDefinitionProvider(
+      { language: "qsl" },
+      {
+        provideDefinition(document, position) {
+          const location = definition(
+            document.getText(),
+            document.offsetAt(position),
+          );
+          return location
+            ? new vscode.Location(
+                document.uri,
+                new vscode.Range(
+                  location.range.start.line,
+                  location.range.start.character,
+                  location.range.end.line,
+                  location.range.end.character,
+                ),
+              )
+            : undefined;
+        },
+      },
+    ),
+    vscode.languages.registerReferenceProvider(
+      { language: "qsl" },
+      {
+        provideReferences(document, position) {
+          return references(
+            document.getText(),
+            document.offsetAt(position),
+          ).map(
+            (location) =>
+              new vscode.Location(
+                document.uri,
+                new vscode.Range(
+                  location.range.start.line,
+                  location.range.start.character,
+                  location.range.end.line,
+                  location.range.end.character,
+                ),
+              ),
+          );
+        },
+      },
+    ),
     vscode.languages.registerDocumentSymbolProvider(
       { language: "qsl" },
       {
@@ -131,25 +175,17 @@ export function activate(context: vscode.ExtensionContext) {
       if (!editor || editor.document.languageId !== "qsl")
         return vscode.window.showInformationMessage("Open a QSL survey first.");
       const result = await diagnostics(editor.document.getText());
-      if (!result.definition || !result.executable)
+      if (
+        !result.program ||
+        result.diagnostics.some((d) => d.severity === "error")
+      )
         return vscode.window.showErrorMessage(
           "Fix the QSL diagnostics before compiling.",
         );
       await vscode.window.showTextDocument(
         await vscode.workspace.openTextDocument({
           language: "json",
-          content: JSON.stringify(
-            {
-              ...result.definition,
-              execution: {
-                profile: result.executable.profile,
-                dependencies: result.executable.dependencies,
-                validation: result.executable.validation,
-              },
-            },
-            null,
-            2,
-          ),
+          content: JSON.stringify(result.program, null, 2),
         }),
         vscode.ViewColumn.Beside,
       );

@@ -1,0 +1,387 @@
+# Expression reference — working draft 0.2.0
+
+Generated from the same registries used by verification and editor tooling. Applicability that depends on a binding’s data type is checked by the verifier, rather than inferred solely from its resource kind.
+
+## Functions
+
+### min
+
+`min(items: number[] | ...number) -> number`
+
+Smallest of the supplied numbers (array or rest args). Use `min(Q.entryTrace)` for the lowest length sample on an open-end entry trace.
+
+### max
+
+`max(items: number[] | ...number) -> number`
+
+Largest of the supplied numbers (array or rest args). Use `max(Q.entryTrace)` for the peak character length on an open-end entry trace.
+
+### abs
+
+`abs(n: number) -> number`
+
+Absolute value.
+
+### sum
+
+`sum(items: number[] | ...number) -> number`
+
+Sum of the supplied numbers (array or rest args).
+
+### length
+
+`length(items: any[]) -> number`
+
+Number of items in an array. On a manyOf / orderOf binding `length(Q)` is the count of selected choices.
+
+### contains
+
+`contains(items: T[], value: T) -> boolean`
+
+Whether `items` contains `value`. On manyOf / orderOf bindings this is the canonical "did the respondent pick this choice" predicate; on oneOf the normalizer collapses it to `<binding> == <value>`. For multi-value membership write an OR chain (`contains(Q, 1) || contains(Q, 2) || …`) — there is no `anyContains` sugar.
+
+### except
+
+`except(items: T[], exclude: T | T[]) -> T[]`
+
+Set difference. Returns `items` with every value in `exclude` removed. `exclude` is either a single value or an array of values. Works on raw value arrays (`except(Q1, [9, 10])`) and on Choice arrays (`except(Q.selected, 8)` filters by `.value`). Use to strip sentinel codes before counting — e.g. `length(except(Q1_NEW, [9, 10]))` counts only the real selections, ignoring "Other" (9) and "None of these" (10).
+
+### top
+
+`top(items: T[], n: number) -> T[]`
+
+First `n` items of an already-ranked list (no re-sorting). On `orderOf` bindings, `top(Q, n)` is the first `n` ranked selections. On any array, returns a slice of the first `n` elements.
+
+### recode
+
+`recode(items: T[], mapping: { [from]: to }) -> T[]`
+
+Map each item through a lookup table, returning a new array of the same length. `mapping` is an object literal whose keys are source values and values are the replacements (`recode(Q1, { 7: 10, 8: 11 })`). Items not present in the mapping pass through unchanged. Use this for source-to-display value remapping in `orderFrom` / `expression` fields where the prose declares an explicit recode (e.g. "code 7 in Q1_NEW maps to choice 10 here, code 8 maps to 11"); replaces JS-arrow `.map(v => v == 7 ? 10 : v == 8 ? 11 : v)` chains.
+
+### shuffle
+
+`shuffle(items: T[]) -> T[]`
+
+Randomized permutation of `items` (per-respondent).
+
+### flatten
+
+`flatten(items: T[][]) -> T[]`
+
+Collapse a length-N array of length-M arrays into a single length-(N*M) array, preserving order. Canonical use is to flatten a single-round `sample` / `cross` assignment (where `<name>.assigned` is `T[][]` of shape `[1][pickN]`) into a flat `T[]` for storage in a `compute` — e.g. `compute "Q0A" { type = "array", expression = flatten(productCells.assigned) }`. For multi-round selections, prefer wrapping the per-screen ask in a `forEach` over `<name>.assigned` so the per-iteration `T[]` is the loop binding directly.
+
+### concat
+
+`concat(a: T[], b: T[] | T) -> T[]`
+
+Concatenate arrays (or append a single value). Prefer `append` / `extend` in `function` bodies for clearer intent.
+
+### append
+
+`append(arr: T[], item: T) -> T[]`
+
+Return a new array with `item` appended. Preferred accumulate form in `function` bodies: `set { codes = append(codes, x) }`.
+
+### extend
+
+`extend(arr: T[], items: T[]) -> T[]`
+
+Return a new array with all elements of `items` appended. Prefer over `concat` when both arguments are arrays.
+
+### lower
+
+`lower(s: string) -> string`
+
+Lowercase a string. Use inside template substitutions when the prose explicitly asks for an "ALL LOWERCASE" pipe (e.g. `${lower(product.label)}`) so a Title-Case-stored label renders in the requested case without forking the source list. Pure display transform; does not mutate the underlying binding.
+
+### upper
+
+`upper(s: string) -> string`
+
+Uppercase a string. Mirror of `lower` — apply when the prose specifies "ALL CAPS" / "ALL UPPERCASE" for a piped value.
+
+### regex
+
+`regex(pattern: string, string: string) -> string | null`
+
+First substring matched by `pattern` anywhere in `string`, or `null` if none. Host regex (JS `RegExp`); prefer over free `import re`. For a boolean test use `length(regexall(pattern, s)) > 0` or `regex(pattern, s) != null`. Start-anchored checks (Python `re.match`) put `^` in the pattern.
+
+### regexall
+
+`regexall(pattern: string, string: string) -> string[]`
+
+All non-overlapping full-match substrings of `pattern` in `string` (empty array if none). Canonical boolean match test: `length(regexall(pattern, s)) > 0`. Alternative to `import re` / `re.search` / `re.findall`.
+
+### replace
+
+`replace(string: string, pattern: string, replacement: string) -> string`
+
+Replace all matches of regex `pattern` in `string` with `replacement` (JS `$1`-style group refs allowed). Host alternative to `re.sub`.
+
+### now
+
+`now() -> number`
+
+Current Unix epoch seconds at expression evaluation time. Use with `session.survey_started_at` for elapsed-time checks, e.g. `now() - session.survey_started_at < 180`.
+
+### year
+
+`year(at?: number) -> number`
+
+Calendar year (four digits). With no argument, the year at evaluation time. With an optional `at` Unix-epoch-seconds timestamp (from `now()`), the year of that instant — e.g. birth-year QC: `abs(year() - E11.value - S2a.value) > 1`.
+
+### month
+
+`month(at?: number) -> number`
+
+Calendar month (1–12). With no argument, the month at evaluation time. With an optional `at` Unix-epoch-seconds timestamp (from `now()`), the month of that instant.
+
+### day
+
+`day(at?: number) -> number`
+
+Day of month (1–31). With no argument, the day at evaluation time. With an optional `at` Unix-epoch-seconds timestamp (from `now()`), the day of that instant.
+
+### lookup
+
+`lookup(table, matchColumn: string, matchValue: any, returnColumn: string) -> scalar | null`
+
+First matching cell on a `table` resource. Finds the first row where `matchColumn == matchValue` and returns `returnColumn`. Use for Excel-style punches: `lookup(brandSegments, "BrandCode", QP3.value, "Luxury")`.
+
+### lookupRow
+
+`lookupRow(table, matchColumn: string, matchValue: any) -> object | null`
+
+First matching row on a `table` as `{ column: value, … }`. Member access works: `lookupRow(brandSegments, "BrandCode", QP3.value).Luxury`.
+
+### lookupRows
+
+`lookupRows(table, matchColumn: string, matchValue: any) -> object[]`
+
+All matching rows on a `table` (sheet order). Prefer over `lookup` / `lookupRow` when keys may collide or the ask is multi-select.
+
+### column
+
+`column(table, columnName: string) -> any[]`
+
+Entire column of a `table` as an array (sheet order). Useful for membership checks and choice-list feeds.
+
+### rows
+
+`rows(table) -> object[]`
+
+Entire `table` as an array of row objects `{ column: value, … }` in sheet order.
+
+## Members
+
+### value
+
+The bound value of the resource. On `scalar` / `oneOf` inputs, `<X>.value` and bare `<X>` are interchangeable; the normalizer collapses them. On `videoResponse`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `oneOf` / `manyOf` / `orderOf` / `matrix` / `cardSort` / `maxdiffPick` / `conjointPick` / `videoResponse` / `textHighlight`), `compute`, and `receive`.
+
+Kind: property. Example: `S2.value === 1`.
+
+Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, receive, compute.
+
+### presented
+
+True when execution reached this resource (the page rendered, the input was shown, or an external value was received). Used to gate downstream resources on whether an upstream one was visible. Available on runtime-presentable kinds.
+
+Kind: property. Example: `Q3.presented`.
+
+Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, terminate, goto, forEach, group.
+
+### answered
+
+True when the respondent submitted or supplied a value for this binding (distinct from `.presented`, which is only that the resource ran). Available on input bindings and `receive`.
+
+Kind: property. Example: `Q1.answered`.
+
+Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, receive.
+
+### entryTrace
+
+On a text/paragraph `scalar` (or choice `otherSpecify` follow-up) with `entryTrace` enabled: ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.
+
+Kind: property. Example: `max(QC1.entryTrace)`.
+
+Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, choiceList, table, goto, quota, sample, cross, forEach, group.
+
+### selected
+
+The selected Choice for `oneOf`/`scalar` (a single Choice — `Q.selected.label` accesses its label), or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`Q.selected.label` for a `manyOf`) is forbidden — use `[for c in Q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], Q.value)` predicates.
+
+Kind: property. Example: `Q1.selected.label  // oneOf — single Choice; for manyOf use [for c in Q1.selected : c.label]`.
+
+Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, choiceList, table, goto, quota, sample, cross, forEach, group.
+
+### assigned
+
+The per-respondent assignment produced by a `sample` or `cross` resource. For sample the shape is `T[rounds][pickN]`; for cross it is `Tuple[tasksPerVersion][conceptsPerTask]`. The canonical iterator for `forEach` — wrap your per-screen ask (`maxdiffPick`, `conjointPick`, or any `oneOf` / etc.) in `forEach { over = <name>.assigned, as = "..." }` so the loop runs once per round and the inner ask sees the per-iteration `T[]`.
+
+Kind: property. Example: `forEach "claimsLoop" { over = claimSets.assigned, as = "claim"; maxdiffPick "Q1" { items = claim, ... } }`.
+
+Resource kinds not ruled out by the registry: sample, cross.
+
+### most
+
+On a `maxdiffPick` ask, the item the respondent picked as "most" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items` (typically the per-iteration `as` binding of an enclosing `forEach` over `<sample>.assigned`). When the sample's `items` are Choice-like records (`{ value, label, ... }`), `Q1.most` is one such record and `Q1.most.label` is the picked label. Read inside the body of the enclosing `forEach`. To get the array of picks across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.most]` — returns the per-screen picks as a `T[]` of length `rounds`.
+
+Kind: property. Example: `Q1.most.label  // inside the enclosing forEach body`.
+
+Resource kinds not ruled out by the registry: maxdiffPick.
+
+### least
+
+On a `maxdiffPick` ask, the item the respondent picked as "least" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items`. When the sample's `items` are Choice-like records, `Q1.least.label` is the picked label. To get the array across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.least]`.
+
+Kind: property. Example: `Q1.least.label  // inside the enclosing forEach body`.
+
+Resource kinds not ruled out by the registry: maxdiffPick.
+
+### rows
+
+On a `matrix`, the static array of row Choices — `{ value, label, ... }` records sourced directly from the matrix's `rows` ChoiceSource. Carries NO respondent data; this is the static dimension list, not the answers. To read the respondent's answer for a row, index into `<matrix>.value[row.value]` (shape varies by `answer.kind` — scalar `ColValue|null` for `pickOne`, `ColValue[]` for `pickMany`, `Record<colValue, scalar>` for `rate`/`allocate`). Bare member access on the array (`Q.rows.value`) is forbidden — use `[for r in Q.rows : r.value]` or iterate via `forEach { over = Q.rows, as = "row" }`.
+
+Kind: property. Example: `forEach "loop" { over = [for r in Q2.rows : r if Q2.value[r.value] == 1] as = "row" ... }`.
+
+Resource kinds not ruled out by the registry: matrix.
+
+### cols
+
+On a `matrix`, the static array of column Choices — `{ value, label, ... }` records sourced directly from the matrix's `cols` ChoiceSource. Mirror of `.rows`; carries NO respondent data. Use `[for c in Q.cols : c.label]` or iterate via `forEach { over = Q.cols, as = "col" }` instead of bare member access on the array.
+
+Kind: property. Example: `[for c in Q2.cols : c.label]`.
+
+Resource kinds not ruled out by the registry: matrix.
+
+### answerCount
+
+On a `matrix`, the number of rows (statements) whose selected answer is the given column — mirrors Qualtrics `SelectedAnswerCount/<col>`. Argument is the column code. Contrast with per-row count `Q.row(n).value.length` (Qualtrics `SelectedChoicesCount/<row>`).
+
+Kind: method. Example: `Q1.answerCount("1") < 1`.
+
+Resource kinds not ruled out by the registry: matrix.
+
+### cards
+
+On a `cardSort`, the static array of card Choices — `{ value, label, ... }` records sourced from the card sort's `cards` ChoiceSource. Carries NO respondent data; read assignments through `<cardSort>.value[card.value]`.
+
+Kind: property. Example: `[for card in snackSort.cards : card if snackSort.value[card.value] == "healthy"]`.
+
+Resource kinds not ruled out by the registry: cardSort.
+
+### categories
+
+On a `cardSort`, the static array of category Choices — `{ value, label, ... }` records sourced from the card sort's `categories` ChoiceSource. Carries NO respondent data; use it for iteration or labels, not respondent answers.
+
+Kind: property. Example: `[for category in snackSort.categories : category.label]`.
+
+Resource kinds not ruled out by the registry: cardSort.
+
+### tokens
+
+On a `textHighlight`, the tokens axis. When `tokens.kind = "text"`, this is the authored passage object (`{ kind, text, unit? }`) — platforms expand `text` into word units at runtime. When `tokens.kind = "static"`, this is the explicit choice list. Carries NO respondent highlight data; read paints through `<textHighlight>.value[unitKey]`.
+
+Kind: property. Example: `Q4.tokens.kind == "text"`.
+
+Resource kinds not ruled out by the registry: textHighlight.
+
+### markers
+
+On a `textHighlight`, the static array of marker pens — `{ value, label, color, ... }` records. Carries NO respondent data; use for iteration or labels. Each marker's `color` is the CSS paint used when that pen is active.
+
+Kind: property. Example: `[for m in Q4.markers : m if m.color == "#39B54A"]`.
+
+Resource kinds not ruled out by the registry: textHighlight.
+
+### source
+
+On an asset resource (`image` / `video` / `audio` / `file`), the resolved URI (a `questra://files/{id}`, `https://...`, or `data:...` URL for concrete sources, or the canonical `questra://pending/<name>` placeholder URI for pending sources). Drop into HTML `src` / `href` attributes inside content fields (`<img src="${logo.source}">`).
+
+Kind: property. Example: `<img src="${logo.source}" alt="${logo.alt}">`.
+
+Resource kinds not ruled out by the registry: image, video, audio, file.
+
+### alt
+
+On an asset resource (`image` / `video` / `audio` / `file`), the accessibility text supplied at declaration. Empty string when omitted. Drop into the HTML `alt` attribute alongside `${name.source}`.
+
+Kind: property. Example: `<img src="${logo.source}" alt="${logo.alt}">`.
+
+Resource kinds not ruled out by the registry: image, video, audio, file.
+
+### mimeType
+
+On an asset resource (`image` / `video` / `audio` / `file`), the declared MIME type (e.g. `"image/png"`). Empty string when the source is pending and no MIME was declared. Useful for `<source type="${clip.mimeType}">` inside `<video>` / `<audio>` elements.
+
+Kind: property. Example: `<source src="${clip.source}" type="${clip.mimeType}">`.
+
+Resource kinds not ruled out by the registry: image, video, audio, file.
+
+### width
+
+On an asset resource (typically `image` / `video`), the declared pixel width (or `null` when omitted). Drop into the HTML `width` attribute.
+
+Kind: property. Example: `<img src="${logo.source}" width="${logo.width}">`.
+
+Resource kinds not ruled out by the registry: image, video, audio, file.
+
+### height
+
+On an asset resource (typically `image` / `video`), the declared pixel height (or `null` when omitted). Drop into the HTML `height` attribute.
+
+Kind: property. Example: `<img src="${logo.source}" height="${logo.height}">`.
+
+Resource kinds not ruled out by the registry: image, video, audio, file.
+
+### durationMs
+
+On an asset resource (typically `video` / `audio`), the declared duration in milliseconds (or `null` when omitted).
+
+Kind: property. Example: `<video src="${clip.source}" data-duration="${clip.durationMs}">`.
+
+Resource kinds not ruled out by the registry: image, video, audio, file.
+
+## Session fields
+
+### device_type
+
+`session.device_type -> string`
+
+Device class: 'desktop' / 'tablet' / 'mobile'. Derived from the user agent at session init.
+
+### user_agent
+
+`session.user_agent -> string`
+
+Raw User-Agent header at session init, untruncated.
+
+### browser
+
+`session.browser -> string`
+
+Browser family at session init — e.g. 'Chrome', 'Safari', 'Firefox'.
+
+### browser_version
+
+`session.browser_version -> string`
+
+Browser version string (semver-shaped) at session init.
+
+### os
+
+`session.os -> string`
+
+Operating system family at session init — e.g. 'iOS', 'macOS', 'Windows'.
+
+### architecture
+
+`session.architecture -> string`
+
+CPU architecture at session init — 'x86_64', 'arm64', etc.
+
+### survey_started_at
+
+`session.survey_started_at -> number`
+
+Unix epoch seconds when the interview started. Pair with `now()` for elapsed-time checks, e.g. `now() - session.survey_started_at < 180`.

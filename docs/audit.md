@@ -1,27 +1,30 @@
-# Initial private population audit
+# Private population audit — 0.2 working draft
 
-Scope: files selected for the initial QSL commit only; no previous Git history.
+The initial 0.1 teaching import was replaced with an expressly authorized scoped
+port of authoritative QSL language modules. `full-source-provenance.json` records
+the source snapshot and original file hashes. Imported schema/parser/verifier/service
+files retain Apache-2.0; new repository material remains license-decision pending.
+Product and teaching checkouts were read-only, and the parallel OSP checkout was
+not accessed for modifications. The authoritative language directories were clean
+at snapshot `abc1b1decae20848ba615e8df18d5450b74d76b0`.
 
-- Source selection is recorded in source-provenance.json and matches the stated
-  independent teaching snapshot before adaptation. No product files were imported.
-- Selected paths contain language/compiler/editor code, synthetic fixtures,
-  specification/governance, build/test scripts, pinned registry dependency metadata
-  and upstream license texts. No runtime/server/client/survey UI, AI programming
-  knowledge, instruction libraries, customer examples, environment files or secrets
-  are selected. Monaco is solely an editor demonstration.
-- Reviewed source and filename inventory; pattern checks for private keys,
-  credential/token forms, absolute local paths and product workspace references
-  found no credentials or private product material. Language-token identifiers and
-  documentation statements are expected benign matches. Pattern checks are not a
-  universal guarantee against unknown secret formats.
-- npm installation reported zero dependency vulnerabilities. All dependency URLs
-  in the lockfile are public registry URLs or local monorepo workspaces. No local
-  product dependency or credential-bearing URL is used.
-- Registry runtime license files are retained in the VSIX. Upstream MPL and Go
-  BSD license texts are included because the parser registry artifact omits them.
-  Browser output carries Go/MPL and Monaco MIT/third-party notices.
-- Build output, node_modules, test profiles, screenshots and VSIX are ignored.
-  The initial remote must be private and have the same main commit as local HEAD.
+Reviewed source selection, import graph, filenames and synthetic fixtures. Excluded
+AI glossary/digests, few-shot fixture material, private authoring guidance, customer
+studies, API clients, orchestration, runtime/server/respondent UI and secrets. Tests
+that depended on excluded fixtures were omitted or replaced. Resource descriptions
+and syntax/function registries are language metadata, not an AI instruction library.
+No product package dependency is retained.
 
-No public release, npm publication, marketplace publication, license election,
-patent commitment or external contribution agreement is part of this change.
+Pattern scans of 241 tracked/new candidate paths found no private-key/token patterns,
+absolute private workspace paths or prohibited content paths. Dependencies resolve
+to public registries or local monorepo workspaces. Pattern scanning is evidence,
+not a guarantee against every possible secret format. Source review is also required.
+A clean installation reports zero dependency vulnerabilities after patching the
+test runner. Bundles retain imported-source Apache and Acorn/Zod MIT notices, plus
+parser MPL/Go and Monaco notices where applicable.
+
+Build output, dependency trees, temporary editor profiles and VSIX files are ignored.
+Only audited source and documentation are committed. Private visibility and remote
+commit equality are checked after push. No public release, npm/marketplace publication,
+new outbound license election, patent commitment or external contributor agreement
+is authorized by this work.

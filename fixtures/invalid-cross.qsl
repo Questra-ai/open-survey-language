@@ -1,0 +1,40 @@
+metadata {
+  name = "Synthetic CBC design"
+  locale = "en-US"
+}
+cross "ProductDesign" {
+  conceptsPerTask = 2
+  tasksPerVersion = 4
+  versions = 0
+  strategy = { algorithm = "balancedOverlap" }
+  versionAssignment = "leastFill"
+  attribute "format" {
+    levels = [{value="compact",label="Compact"},{value="large",label="Large"}]
+    randomize = true
+    overlap = "balanced"
+  }
+  attribute "price" {
+    levels = [{value=10,label="$10"},{value=20,label="$20"}]
+    randomize = false
+  }
+  prohibit {
+  format = "compact"
+    price = 20
+  }
+}
+forEach "ProductTasks" {
+  over = ProductDesign.assigned
+  as = "task"
+  conjointPick "PreferredProduct" {
+    prompt = "Which product would you choose?"
+    profiles = task
+    includeNoneOption = true
+    noneLabel = "None"
+    display = "table"
+    dualChoice = {question="Would you buy this product?"}
+  }
+}
+compute "ChosenProducts" {
+  type = "number"
+  expression = length([for answer in ProductTasks.PreferredProduct : answer.value])
+}

@@ -1,79 +1,107 @@
-import { authoringSchemas } from "@qsl/core/portable";
-import { readFile, writeFile, readdir } from "node:fs/promises";
+import { RESOURCE_KINDS } from "@qsl/core/portable";
+import {
+  STANDARD_FUNCTIONS,
+  EXPRESSION_MEMBERS,
+  SESSION_MEMBER_SPECS,
+} from "@qsl/core/expressions";
+import { hclAttributesForKind } from "@qsl/language-service";
+import { z } from "zod";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
 import prettier from "prettier";
-const fields = [
-  "# Field catalog — working draft 0.1.0",
-  "",
-  "Generated from the shared schema; normative with spec/README.md. Do not edit manually.",
-  "",
-];
-for (const [kind, schema] of Object.entries(authoringSchemas)) {
-  fields.push(
-    "## " + kind,
-    "",
-    schema.description,
-    "",
-    "| Field | Required | Contract |",
-    "| --- | --- | --- |",
+const check = process.argv.includes("--check");
+async function output(file, value, parser = "markdown") {
+  const text = await prettier.format(
+    typeof value === "string" ? value : JSON.stringify(value),
+    { parser },
   );
-  for (const [name, f] of Object.entries(schema.fields))
-    fields.push(
-      `| ${name} | ${f.required ? "yes" : "no"} | ${f.description.replaceAll("|", "\\|")} |`,
-    );
-  fields.push("");
+  if (check) {
+    if ((await readFile(file, "utf8")) !== text)
+      throw Error(file + " differs; run spec:generate");
+  } else await writeFile(file, text);
 }
-const codes = new Map();
-for (const name of await readdir("packages/qsl-core/src")) {
-  if (!name.endsWith(".ts")) continue;
-  const source = await readFile("packages/qsl-core/src/" + name, "utf8");
-  for (const match of source.matchAll(
-    /(?:issue\(|new (?:PathError|ExpressionError)\(|code:)\s*[\s\S]{0,180}?"([a-z]+(?:-[a-z]+)+)"/g,
-  )) {
-    const code = match[1];
-    if (!codes.has(code)) codes.set(code, new Set());
-    codes.get(code).add(name);
-  }
-}
-// A conservative catalog also includes literal diagnostic identifiers used via helper functions.
-for (const name of await readdir("packages/qsl-core/src")) {
-  const source = await readFile("packages/qsl-core/src/" + name, "utf8");
-  for (const match of source.matchAll(/"([a-z]+(?:-[a-z]+)+)"/g)) {
-    const code = match[1];
-    if (
-      ["qsl-authoring", "qsl-executable", "screen-out", "over-quota"].includes(
-        code,
-      )
-    )
-      continue;
-    if (!codes.has(code)) codes.set(code, new Set());
-    codes.get(code).add(name);
-  }
-}
-for (const code of ["qsl-authoring", "qsl-executable"]) codes.delete(code);
-const diagnostics = [
-  "# Diagnostic identifiers — working draft 0.1.0",
+await mkdir("spec/schemas", { recursive: true });
+const lines = [
+  "# Resource catalog — working draft 0.2.0",
   "",
-  "Generated source identifier inventory. The listed module contains the exact condition and message; the spec defines the semantic requirements. Tests pin exercised codes and ranges. No code is an API success signal.",
-  "",
-  "| Identifier | Implementation |",
-  "| --- | --- |",
-  ...Array.from(codes)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(
-      ([code, files]) =>
-        `| ${code} | ${[...files].map((f) => "[" + f + "](../packages/qsl-core/src/" + f + ")").join(", ")} |`,
-    ),
+  "Generated from the canonical resource registry. All 29 current resource kinds are included. Each linked JSON Schema describes the normalized IR, including nested types, required fields, bounds and defaults. HCL uses the listed attributes plus kind-specific blocks described in the specification. JSON Schema cannot express every semantic refinement; resource validators and verifier rules remain part of the normative contract.",
   "",
 ];
-for (const [file, lines] of [
-  ["spec/fields.md", fields],
-  ["spec/diagnostics.md", diagnostics],
-]) {
-  const content = await prettier.format(lines.join("\n"), {
-    parser: "markdown",
-  });
-  if (process.argv.includes("--check")) {
-    if ((await readFile(file, "utf8")) !== content)
-      throw new Error(file + " differs; run npm run spec:generate");
-  } else await writeFile(file, content);
+for (const r of RESOURCE_KINDS) {
+  await output(
+    `spec/schemas/${r.kind}.json`,
+    z.toJSONSchema(r.schema, { unrepresentable: "any" }),
+    "json",
+  );
+  lines.push(
+    `## ${r.kind}`,
+    "",
+    r.description,
+    "",
+    `HCL form: ${r.authoring === "anonymous" ? "anonymous block" : "one quoted identifier label"}.`,
+    "",
+    `Fields: ${
+      [...hclAttributesForKind(r.kind)]
+        .sort()
+        .map((x) => "`" + x + "`")
+        .join(", ") || "none"
+    }.`,
+    "",
+    `[Complete normalized schema](schemas/${r.kind}.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/${["image", "video", "audio", "file"].includes(r.kind) ? "asset" : r.kind === "terminationReason" ? "termination-reason" : r.kind === "videoResponse" ? "video-response" : r.kind === "textHighlight" ? "text-highlight" : r.kind === "cardSort" ? "card-sort" : r.kind === "maxdiffPick" ? "maxdiff-pick" : r.kind === "conjointPick" ? "conjoint-pick" : r.kind === "forEach" ? "for-each" : r.kind === "choiceList" ? "choice-list" : r.kind === "oneOf" ? "one-of" : r.kind === "manyOf" ? "many-of" : r.kind === "orderOf" ? "order-of" : r.kind}.ts)`,
+    "",
+  );
 }
+await output("spec/fields.md", lines.join("\n"));
+const expr = [
+  "# Expression reference — working draft 0.2.0",
+  "",
+  "Generated from the same registries used by verification and editor tooling. Applicability that depends on a binding’s data type is checked by the verifier, rather than inferred solely from its resource kind.",
+  "",
+  "## Functions",
+  "",
+];
+for (const f of STANDARD_FUNCTIONS)
+  expr.push(
+    `### ${f.name}`,
+    "",
+    "`" + f.signature + "`",
+    "",
+    f.description,
+    "",
+  );
+expr.push("## Members", "");
+for (const m of EXPRESSION_MEMBERS)
+  expr.push(
+    `### ${m.name}`,
+    "",
+    m.description,
+    "",
+    `Kind: ${m.kind}. Example: \`${m.example}\`.`,
+    "",
+    `Resource kinds not ruled out by the registry: ${RESOURCE_KINDS.filter(
+      (r) => m.appliesToKind?.(r.kind) !== false,
+    )
+      .map((r) => r.kind)
+      .join(", ")}.`,
+    "",
+  );
+expr.push("## Session fields", "");
+for (const m of SESSION_MEMBER_SPECS)
+  expr.push(
+    `### ${m.name}`,
+    "",
+    "`" + m.signature + "`",
+    "",
+    m.description,
+    "",
+  );
+await output("spec/expressions.md", expr.join("\n"));
+const grammar = JSON.parse(
+  await readFile("packages/qsl-vscode/syntaxes/qsl.tmLanguage.json", "utf8"),
+);
+grammar.patterns.find((p) => p.name === "keyword.control.qsl").match =
+  "\\b(" + RESOURCE_KINDS.map((r) => r.kind).join("|") + ")\\b";
+await output(
+  "packages/qsl-vscode/syntaxes/qsl.tmLanguage.json",
+  grammar,
+  "json",
+);

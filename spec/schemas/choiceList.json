@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": { "type": "string", "const": "choiceList" },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "choices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
+          },
+          "label": { "type": "string" },
+          "lockPosition": { "type": "boolean", "const": true },
+          "locked": { "type": "boolean", "const": true },
+          "exclusive": { "type": "boolean", "const": true },
+          "terminate": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "message": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          "otherSpecify": {
+            "type": "object",
+            "properties": {
+              "prompt": { "type": "string" },
+              "required": { "type": "boolean" },
+              "entryTrace": {
+                "type": "object",
+                "properties": {
+                  "intervalSeconds": { "type": "number", "exclusiveMinimum": 0 }
+                },
+                "required": ["intervalSeconds"],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "showIf": { "type": "string", "minLength": 1 },
+          "when": { "type": "string", "minLength": 1 },
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "groupLabel": { "type": "string" },
+          "source": {
+            "type": "object",
+            "properties": {
+              "startLine": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "endLine": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "excerpt": { "type": "string" }
+            },
+            "required": ["startLine", "endLine"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["value", "label"],
+        "additionalProperties": false
+      }
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "startLine": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "endLine": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "excerpt": { "type": "string" }
+      },
+      "required": ["startLine", "endLine"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["kind", "name", "choices"],
+  "additionalProperties": false
+}

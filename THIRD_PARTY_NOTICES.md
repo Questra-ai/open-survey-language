@@ -14,7 +14,7 @@ The VSIX bundles unmodified registry files from these runtime dependencies:
 
 Exact transitive versions and their license files are included in dist/node_modules.
 The workspace package-lock.json pins the complete dependency graph.
-These notices do not license the newly authored teaching code.
+These notices do not select a license for newly authored repository material.
 
 The browser demonstration also uses:
 
@@ -26,3 +26,13 @@ The browser demonstration also uses:
 Development dependencies are pinned by package-lock.json. Their licenses remain
 in node_modules; they are not relicensed by this repository. Build artifacts are
 local and ignored. Source dependencies are available from their upstream projects.
+
+The scoped authoritative language modules in `packages/qsl-core/src` and
+`packages/qsl-language-service/src` retain their existing Apache-2.0 license.
+See the package LICENSE files and `docs/full-source-provenance.json` for origin.
+The independent adapter/facade modifications are identified in provenance.
+
+Bundled core runtime dependencies additionally include Acorn 8.15.0 (MIT,
+https://github.com/acornjs/acorn) and Zod 4.4.3 (MIT,
+https://github.com/colinhacks/zod). Their license texts are copied to browser
+and VSIX notices alongside the imported source's Apache license.

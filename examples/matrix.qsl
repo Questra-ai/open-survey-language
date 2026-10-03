@@ -16,7 +16,6 @@ matrix "ideas" {
     { value = true, label = "For me" }
   ]
   answer = { kind = "pickOne" }
-  tags = ["presentation:swipe-cards"]
 }
 
 oneOf "updates" {

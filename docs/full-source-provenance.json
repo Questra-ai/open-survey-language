@@ -1,0 +1,646 @@
+{
+  "sourceCommit": "abc1b1decae20848ba615e8df18d5450b74d76b0",
+  "license": "Apache-2.0 (retained on imported modules)",
+  "excluded": [
+    "agent-glossary",
+    "few-shot fixtures",
+    "knowledge",
+    "platform-qualtrics guidance",
+    "product orchestration",
+    "customer examples"
+  ],
+  "files": [
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/expressions.test.ts",
+      "destination": "packages/qsl-core/src/expressions.test.ts",
+      "sha256": "e08318fbcafe16c0b5cb928bf258aeaf0e2109a9db561c445dcbf71b1404bb2b"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/verifier.ts",
+      "destination": "packages/qsl-core/src/verifier.ts",
+      "sha256": "099f67317c3d074a70f431c7f9fe0bba1535f09f472c2a0b18f0dc58f9fcf35f"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/composition-structure.test.ts",
+      "destination": "packages/qsl-core/src/composition-structure.test.ts",
+      "sha256": "4f763a313a05b085ef06f0b09a5f437a29f8e4c39d6ab1f7997d6e7440a10c75"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/asset.test.ts",
+      "destination": "packages/qsl-core/src/asset.test.ts",
+      "sha256": "a6297cbc5c80932336fa6247311e1bc86bf909f6a294df9342983881df52f264"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/source.ts",
+      "destination": "packages/qsl-core/src/source.ts",
+      "sha256": "b8cf66c849607b6a3900a09d2159fa11539eceab86534c1c12b15211649af102"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/loop-source-expansion.ts",
+      "destination": "packages/qsl-core/src/loop-source-expansion.ts",
+      "sha256": "8d0d0f02d439de41252ad0cd35e827ac3706f61fda17f1002cd39ce113e3b8cb"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/choice-source-expansion.append.test.ts",
+      "destination": "packages/qsl-core/src/choice-source-expansion.append.test.ts",
+      "sha256": "5b94af3fe004156ebfddc2ccf6795c75e1fada5b324b58f34eaa489939bdef33"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/serialize-hcl.ts",
+      "destination": "packages/qsl-core/src/serialize-hcl.ts",
+      "sha256": "2a60b248fe0ee0bff66f8bb4caf9e232c7cdbaa356497c10895a1d79fcdc5c74"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/verifier.test.ts",
+      "destination": "packages/qsl-core/src/verifier.test.ts",
+      "sha256": "5f048a64f16ae8445fdc71920f75587b57c63a3a6dbd9b5f2da87bfa18d9d999"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/order-hidden-resources.test.ts",
+      "destination": "packages/qsl-core/src/order-hidden-resources.test.ts",
+      "sha256": "43b59f4874ef73868d7cc13be49f249ee3fe2ef9561cfac91be9b39645af0d78"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/choice-source-expansion.ts",
+      "destination": "packages/qsl-core/src/choice-source-expansion.ts",
+      "sha256": "46a9d87f7d809323965fdd43eb455808d14977add7ebf93f5b17485888c4a6cd"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/synthesize.ts",
+      "destination": "packages/qsl-core/src/synthesize.ts",
+      "sha256": "b34b05db031ddb2cb56f7c9da8b1a05cff5d6b170c68bf9d9158ff8a17f67313"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/parse-hcl.ts",
+      "destination": "packages/qsl-core/src/parse-hcl.ts",
+      "sha256": "5b76b441d6da8e613402427b609151a01ce19535f3de277d72bc7481bf5428c5"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/loop-source-expansion.test.ts",
+      "destination": "packages/qsl-core/src/loop-source-expansion.test.ts",
+      "sha256": "89622c863a8290810b0babe0916240339aa17d6237ad54eee305184ae627a883"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/types.ts",
+      "destination": "packages/qsl-core/src/types.ts",
+      "sha256": "9554bed910035aa7768663e6f2584228ae9d1d0086247c48f2d2d13da7653e80"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/randomize-order.test.ts",
+      "destination": "packages/qsl-core/src/randomize-order.test.ts",
+      "sha256": "c5b2a57b50e571f7c64abb4d9268623a2d314c7743dedb1988d4216db08e3bed"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/expressions-dependencies.test.ts",
+      "destination": "packages/qsl-core/src/expressions-dependencies.test.ts",
+      "sha256": "887d8767c7c741e4596effab594154c2f7917120ffbff549cb99a6fb70eca7d9"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/expressions.ts",
+      "destination": "packages/qsl-core/src/expressions.ts",
+      "sha256": "8c8a97183f0347c6b7849a149afff2842790862d9acbca666bc2d2f78cf2d49b"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/selection-order.ts",
+      "destination": "packages/qsl-core/src/selection-order.ts",
+      "sha256": "c940c45bbaa0f6ba30825b026a6bcf83abf57d3157447d49e314b5ca99c3c1d2"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/loop-iterator-scope.test.ts",
+      "destination": "packages/qsl-core/src/loop-iterator-scope.test.ts",
+      "sha256": "30a27265a3039d52afe94b6892f4c338092cd359ddfd5700b9a8cfc508d253da"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/order-hidden-resources.ts",
+      "destination": "packages/qsl-core/src/order-hidden-resources.ts",
+      "sha256": "c609c331881d8a1b7d80f2715c205a27d53ad1a582da6a64f34b2a848862ac9b"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/index.ts",
+      "destination": "packages/qsl-core/src/index.ts",
+      "sha256": "f1073429f702a788141331e8996ec8b0a66b25095030dcc064c92b52052918d5"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/survey-name.ts",
+      "destination": "packages/qsl-core/src/survey-name.ts",
+      "sha256": "6483de04bd928ec8e36bf2a8df70f548cd084df1efe79a3b663bcf3ffe9fc603"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/choice-source-expansion.sample-assigned.test.ts",
+      "destination": "packages/qsl-core/src/choice-source-expansion.sample-assigned.test.ts",
+      "sha256": "c59fb8bffe01d640feeb917d8356aaa7e2f2156477b96085af9346ed85246b7b"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/choice-source-expansion.test.ts",
+      "destination": "packages/qsl-core/src/choice-source-expansion.test.ts",
+      "sha256": "245afe198447201251b8ab7df76776d9a7853953b03224529c06ccf479eadcde"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/randomize-order.ts",
+      "destination": "packages/qsl-core/src/randomize-order.ts",
+      "sha256": "7a06ba076d36a5d812898f3549f4af9cc658617b9e8070a5036a9b927495fba4"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/compute.ts",
+      "destination": "packages/qsl-core/src/resources/compute.ts",
+      "sha256": "323c5361401fbc0ddb3e12d942b7c797e8e119e0703efc236ca17f659a20474e"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/maxdiff-pick.ts",
+      "destination": "packages/qsl-core/src/resources/maxdiff-pick.ts",
+      "sha256": "0eb7875128778060774a0b0f388a4451c3ce413c926028c9839aa2a87a4bbb70"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/function.ts",
+      "destination": "packages/qsl-core/src/resources/function.ts",
+      "sha256": "e86426409090ed9bcc86e18876768974a1e347665424e64edf1d3e5457f2402f"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/function.test.ts",
+      "destination": "packages/qsl-core/src/resources/function.test.ts",
+      "sha256": "b829558503d3edf4afafeae22eba8cb6c02f7b689fba0523228e59ea271230f8"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/conjoint-pick.ts",
+      "destination": "packages/qsl-core/src/resources/conjoint-pick.ts",
+      "sha256": "467e3285b7e030e144ec2e58dbfe6fb54b5fbcbd6877d0f35b832953849746b9"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/card-sort.ts",
+      "destination": "packages/qsl-core/src/resources/card-sort.ts",
+      "sha256": "7bba1c68f7ed2ac0eaab58de385d04210d8735c5a301ac110c88746fe0b0b8b7"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/table.ts",
+      "destination": "packages/qsl-core/src/resources/table.ts",
+      "sha256": "b65d024e66c2db9043169b42aedc6db08d53f2190d374bc2dfb0bf44ed3d1f86"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/order-of.ts",
+      "destination": "packages/qsl-core/src/resources/order-of.ts",
+      "sha256": "4c5e4f91330874814cbcb6c5bbfed9d17c7f0c59e23d657f820424471cae33e0"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/function-statements.ts",
+      "destination": "packages/qsl-core/src/resources/function-statements.ts",
+      "sha256": "fa0c578a34ce9aaca93f44438c90e3f8020ed28f2aa5a2a0386df2d0763b7c8e"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/sample.ts",
+      "destination": "packages/qsl-core/src/resources/sample.ts",
+      "sha256": "f49c37dd730f8b26150c084f72c34b8ad26e06ea26a2c37a4d9167cf80a0f575"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/group.ts",
+      "destination": "packages/qsl-core/src/resources/group.ts",
+      "sha256": "78a5da41cc5171ee8d7f3b297c45bbf4befff8d1e9d5fba0440ec410928a3733"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/acbc-pick.ts",
+      "destination": "packages/qsl-core/src/resources/acbc-pick.ts",
+      "sha256": "4b85ed211d6f7209b197ee1dd935514985c762ef042312a0dc462aca52d44066"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/terminate.ts",
+      "destination": "packages/qsl-core/src/resources/terminate.ts",
+      "sha256": "8d8e92bcc4c70fcea62461163b05b518724cfc8dcd29a004668b419b8106ed50"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/termination-reason.ts",
+      "destination": "packages/qsl-core/src/resources/termination-reason.ts",
+      "sha256": "8509ca87d0965a36cf29e733c166c766ec30d3c54efe1c3307558cb8d68bd75c"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/goto-targets.ts",
+      "destination": "packages/qsl-core/src/resources/goto-targets.ts",
+      "sha256": "20d872128f649ec3e6c1e376c493228717cc22afa1a24fc99c3dfe0ef7e1a237"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/many-of.ts",
+      "destination": "packages/qsl-core/src/resources/many-of.ts",
+      "sha256": "30f707af7c50432bd9ea4dfcd7d3fbaca161b7d90b813567891321c4246e9690"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/choice-list.ts",
+      "destination": "packages/qsl-core/src/resources/choice-list.ts",
+      "sha256": "366b8917eab9d484efbffc975df8e9103e63d4917608f1461565a57928d60560"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/one-of.ts",
+      "destination": "packages/qsl-core/src/resources/one-of.ts",
+      "sha256": "620c475e5dd88ce4e5d85ed2ca4856c5b79b21651efe6c37d41293e8d8ae95cd"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/nested-body.ts",
+      "destination": "packages/qsl-core/src/resources/nested-body.ts",
+      "sha256": "4916e7c26af624eb87f3a980a95e905718af8374c521dd8881ed3021927d5cd9"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/quota.ts",
+      "destination": "packages/qsl-core/src/resources/quota.ts",
+      "sha256": "213a1eaf974a12cf22ed131cf4c45ebc2dc8bbdb319df0094059f2e3b55cba95"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/scalar.ts",
+      "destination": "packages/qsl-core/src/resources/scalar.ts",
+      "sha256": "a84cc65a76ec9ed31c62aa802cb0e149d65b1086f702969074f08b83ab3fc22d"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/present.ts",
+      "destination": "packages/qsl-core/src/resources/present.ts",
+      "sha256": "57c32803f25444f4243861709b4a2f9839ccf188829f413b156a4c8a939a461e"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/registry.ts",
+      "destination": "packages/qsl-core/src/resources/registry.ts",
+      "sha256": "55f06e81f645b46255f1b5e81bdc3a7e33f93568bc69753d4c7d0a321e5a2101"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/asset.ts",
+      "destination": "packages/qsl-core/src/resources/asset.ts",
+      "sha256": "ca45c75548bac95f9d4c598d895e2d42f1ff9be6f26eeece0f165d8e6149acaa"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/index.ts",
+      "destination": "packages/qsl-core/src/resources/index.ts",
+      "sha256": "fde75e237c960c5028f8bdf88155fcf230f7258f5b653183ef4b66db36c137fd"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/goto.ts",
+      "destination": "packages/qsl-core/src/resources/goto.ts",
+      "sha256": "c592f328a1466acd5ef788403047d495161db3f4b0baa0dda8488f61d5e00075"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/receive.ts",
+      "destination": "packages/qsl-core/src/resources/receive.ts",
+      "sha256": "f6872fe4e5101654c1bdae01fab95a9f5842a0032483e1c7ecd5497f90449531"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/metadata.ts",
+      "destination": "packages/qsl-core/src/resources/metadata.ts",
+      "sha256": "d0f3b2c2b1df01021b61e0e14f6d957c59ecfd057931f584ec7ff5d8594ea2f5"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/text-highlight.ts",
+      "destination": "packages/qsl-core/src/resources/text-highlight.ts",
+      "sha256": "82ddf1fd5e48f9719ee79555bc2729f9b4df34bf664b4bf62e845b4ff8853a84"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/cross.ts",
+      "destination": "packages/qsl-core/src/resources/cross.ts",
+      "sha256": "ee9275f066447395ca3b838e3b47d441bd3b2bd06f4939e5fd6581b61622276a"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/for-each.ts",
+      "destination": "packages/qsl-core/src/resources/for-each.ts",
+      "sha256": "e6a71d7b1a64a0b7c92377c042811b51967104babbe9e7de4322f96af6802961"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/matrix.ts",
+      "destination": "packages/qsl-core/src/resources/matrix.ts",
+      "sha256": "7a4812677619222e5735b0f75cb3542e9ceb85bf7a70bffb473fc272b5dd2822"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/resources/video-response.ts",
+      "destination": "packages/qsl-core/src/resources/video-response.ts",
+      "sha256": "7c817c10480143500b53fe0b5d77c374d106eba29ef6b5afdf46db8381244dc2"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/external-source.ts",
+      "destination": "packages/qsl-core/src/shared/external-source.ts",
+      "sha256": "bdb49add987419d3232f1029ddb446de715d1c7908066a7e3a16a35e66ee95da"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/expression.ts",
+      "destination": "packages/qsl-core/src/shared/expression.ts",
+      "sha256": "c1805c2a72ef2eb79d94781f0cdd55cd6662ec4db76269842041dca36c0e189c"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/auto-set.ts",
+      "destination": "packages/qsl-core/src/shared/auto-set.ts",
+      "sha256": "09e231177e816d6ea5b00ed2122017b919ed05fd335c6ac2a49fbfa948de3f51"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/no-answer.ts",
+      "destination": "packages/qsl-core/src/shared/no-answer.ts",
+      "sha256": "6a3b5e76b3e3fa98108c675d7aa378d5fcba8a83896b744f22bf8c37ad09888a"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/identifier.ts",
+      "destination": "packages/qsl-core/src/shared/identifier.ts",
+      "sha256": "70dbe857d43d77dbd39b2553a428d5461203fc00faae883fc6e29c149faa0623"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/choice-source.ts",
+      "destination": "packages/qsl-core/src/shared/choice-source.ts",
+      "sha256": "a329280e8fd7789fb6b6b7a916b37493cc1fd238b70269d04b24bc5c8c162815"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/selection-strategy.ts",
+      "destination": "packages/qsl-core/src/shared/selection-strategy.ts",
+      "sha256": "e776b46644066e32d3fc7faae6e5ea34d73e68780b1c300b874270d1320f0208"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/matrix-answer.ts",
+      "destination": "packages/qsl-core/src/shared/matrix-answer.ts",
+      "sha256": "bb6ee07d13aea989c36c5b2a9fcb4d9c65ecb92b665a0e140c3bab59e993d9b6"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/doc-span.ts",
+      "destination": "packages/qsl-core/src/shared/doc-span.ts",
+      "sha256": "1d8ebd9bcdda4512bed9dd760f863e9f98193f7f52c9c5d088dd9b4ba872ce49"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/resource-tags.ts",
+      "destination": "packages/qsl-core/src/shared/resource-tags.ts",
+      "sha256": "42bab9dd7eaa3046a6b9f5ead02c10edce27f65715cff52a94e5d02a9739b593"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/content.ts",
+      "destination": "packages/qsl-core/src/shared/content.ts",
+      "sha256": "ad9122cf83f34a7d4d4107c333453c63570e714abf04c4a9ca40e813f2dd03ab"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/function-value-type.ts",
+      "destination": "packages/qsl-core/src/shared/function-value-type.ts",
+      "sha256": "c192aea2a271569af7dfac33ef6a8432c0a2cccdcf5c96797ceb639db3662a50"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/entry-trace.ts",
+      "destination": "packages/qsl-core/src/shared/entry-trace.ts",
+      "sha256": "1820ad75afb6a65a34498eb4decc87fc05540fc32e2fadd5713315e9f95a7fcf"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/compute-type.ts",
+      "destination": "packages/qsl-core/src/shared/compute-type.ts",
+      "sha256": "427ab82667ef264e7b34e1b6250d5ac12f6c72b52117d7974afbf2fc7f36a465"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/choice.ts",
+      "destination": "packages/qsl-core/src/shared/choice.ts",
+      "sha256": "0a40220e3d3727cfb519d5f627735155d3af650d4a3ef284c87b87eb80314e3d"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/kind-registries.test.ts",
+      "destination": "packages/qsl-core/src/shared/kind-registries.test.ts",
+      "sha256": "6e5abeb916803754ca3fead2f31e018150540eb98ae4994242e31d6e6908a2c3"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/index.ts",
+      "destination": "packages/qsl-core/src/shared/index.ts",
+      "sha256": "8801bab6b95e7d3cdaa01b2f693acbd74fde8ea0621df6fd819324d3d95e6e78"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/input-spec.ts",
+      "destination": "packages/qsl-core/src/shared/input-spec.ts",
+      "sha256": "a2f33de8e188c13eb093c1da43fc324f02b94ae501bbf125a17e72a7573f7a5d"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/input-fields.ts",
+      "destination": "packages/qsl-core/src/shared/input-fields.ts",
+      "sha256": "9db25491a92303631578efbe7271dfba4baf1562f596a242d5b2e1e9853af0ab"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/data-type.ts",
+      "destination": "packages/qsl-core/src/shared/data-type.ts",
+      "sha256": "8ad783a687e03765c8e0f8225a613ce06b7110c26c743d333cc54cb5894df728"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/contested.ts",
+      "destination": "packages/qsl-core/src/shared/contested.ts",
+      "sha256": "7fa2acc69ae43a63d581478ed5f50db3acf47e02fff12b50b9b5105724a09fe7"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/constraint.ts",
+      "destination": "packages/qsl-core/src/shared/constraint.ts",
+      "sha256": "c7ae15a35fdde8b543c6cffa2d26dbff92214ad2979e5d956ceccd953e7d4034"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/shared/media-source.ts",
+      "destination": "packages/qsl-core/src/shared/media-source.ts",
+      "sha256": "e1d3aead67c1ecf648f19438dd1f240f7b9e2d18a7b5213b6834ee04bce1a32c"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/expressions/dependencies.ts",
+      "destination": "packages/qsl-core/src/expressions/dependencies.ts",
+      "sha256": "cf539561365a1cac796f28a97b04873aa46b6f398964d3e8798b259276af1dd7"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/expressions/computed-keys.test.ts",
+      "destination": "packages/qsl-core/src/expressions/computed-keys.test.ts",
+      "sha256": "6567b054477bc550c0714f17a8e6682de69928d3e9c67642cea2ab4055430e68"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/expressions/depth.test.ts",
+      "destination": "packages/qsl-core/src/expressions/depth.test.ts",
+      "sha256": "ab7014b4066f006939ff7bf6b65be705c06a23d813070c6fb1e590c899229c5d"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/expressions/parse.ts",
+      "destination": "packages/qsl-core/src/expressions/parse.ts",
+      "sha256": "d4bdc42dc88231e9f1dc44f075f8b932d71073e2c8098f78fb6a76f3728446d1"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/expressions/depth.ts",
+      "destination": "packages/qsl-core/src/expressions/depth.ts",
+      "sha256": "92ce4a11ce218b69f515cfae6650f3a529c327ffeef768dc7337b9dfe318eaab"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/expressions/globals.ts",
+      "destination": "packages/qsl-core/src/expressions/globals.ts",
+      "sha256": "ff875abf65424155a7e2b48018f7c68cbfda12a097c7259532b931ee77e3843b"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/expressions/normalize.ts",
+      "destination": "packages/qsl-core/src/expressions/normalize.ts",
+      "sha256": "dfdf21aa7d7869c83f7d34bdf5695956ad5f9248183a8d6e8c6952774dbcdfaf"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/expressions/members.ts",
+      "destination": "packages/qsl-core/src/expressions/members.ts",
+      "sha256": "d8ad56dbb8ab5836ec4d965061968ad6b270df78aa003100e327dcac9cc50300"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/expressions/index.ts",
+      "destination": "packages/qsl-core/src/expressions/index.ts",
+      "sha256": "fe631ce530a285e6408d73b12031647c7d35b8b17579efdec153a62a450e7ea7"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/expressions/env.ts",
+      "destination": "packages/qsl-core/src/expressions/env.ts",
+      "sha256": "312b34669ecd2e5416873b57dee34a3666440c011f28c6ec9d40745765eb7f38"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/expressions/functions.ts",
+      "destination": "packages/qsl-core/src/expressions/functions.ts",
+      "sha256": "58bcf9b22fec8b7569bc8f207b1ab22fd6928c17f519fcff903a915ef1cf8551"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/expressions/serialize.ts",
+      "destination": "packages/qsl-core/src/expressions/serialize.ts",
+      "sha256": "49a6b41716b6ef0078309fb0ac87ea7ed12a2c2f8102265b9a8d1c3a83c702f3"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/verifier/choice-group-labels.ts",
+      "destination": "packages/qsl-core/src/verifier/choice-group-labels.ts",
+      "sha256": "82cd8eda5065ce6ff8fbc99611f2dee317224ad1fb3c08e90f92b107e3547f33"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/verifier/scope.ts",
+      "destination": "packages/qsl-core/src/verifier/scope.ts",
+      "sha256": "cd44e6c3e909d2fb21179417c65f5e4f5663fb58a38168f4c1712b766d28bf86"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/verifier/pipe.ts",
+      "destination": "packages/qsl-core/src/verifier/pipe.ts",
+      "sha256": "0f6b32c9ec71cd7d6d96270d2ca8406c20b4c22d7bd59820d5e745754c595e3f"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/verifier/reachability.ts",
+      "destination": "packages/qsl-core/src/verifier/reachability.ts",
+      "sha256": "6290ca33722f41a43e489c08a645c3fe017466134a653a63522c0162864171a4"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/verifier/expression-checks.ts",
+      "destination": "packages/qsl-core/src/verifier/expression-checks.ts",
+      "sha256": "dd7e126987b0689b500f2abdc19642a8c4b3231a8d8f5c13997e218caff4e849"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/verifier/data-type-checks.ts",
+      "destination": "packages/qsl-core/src/verifier/data-type-checks.ts",
+      "sha256": "472bae34411eeeb0d66137f66e628c93e6a38814222eb51dbd4a905375a0c41c"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/verifier/types.ts",
+      "destination": "packages/qsl-core/src/verifier/types.ts",
+      "sha256": "763f2e7f38e96fd8232876434c1afd47e6b0f59619643c514b1ddb815f65c592"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/verifier/html.ts",
+      "destination": "packages/qsl-core/src/verifier/html.ts",
+      "sha256": "62b39d1ec9f0c62ad373b52043450d87028ec36fa2d339ca2f9ff62a9b6b3a6f"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/verifier/index.ts",
+      "destination": "packages/qsl-core/src/verifier/index.ts",
+      "sha256": "5f415e0b249151f52e503404be8f779ec83db7cbcb35486a1938a6599ca612cc"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/verifier/media-references.ts",
+      "destination": "packages/qsl-core/src/verifier/media-references.ts",
+      "sha256": "b244aca822c697d178a6c5fca6a8326e0d202925085168106a4bebbf9fd233ca"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/verifier/input-resource.ts",
+      "destination": "packages/qsl-core/src/verifier/input-resource.ts",
+      "sha256": "6d42589dee167f3e42362319d5c07805ace78f7f04803cd3365e69170a518cb0"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/eval/expression-env.ts",
+      "destination": "packages/qsl-core/src/eval/expression-env.ts",
+      "sha256": "8b87e5de03cf5f0b1866a5a58b426f24294dfa183187c1298466c468a123c97b"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/parse-hcl/helpers.ts",
+      "destination": "packages/qsl-core/src/parse-hcl/helpers.ts",
+      "sha256": "4916f6380e6baa776443836dddc405d183f9aa059cb83fcd40455f7bcf41fda9"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/parse-hcl/interp.ts",
+      "destination": "packages/qsl-core/src/parse-hcl/interp.ts",
+      "sha256": "b6853dafb10c5a044b942d2619647047f5241e9df42cdee0da04a820ac346e97"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/parse-hcl/shared-mappers.ts",
+      "destination": "packages/qsl-core/src/parse-hcl/shared-mappers.ts",
+      "sha256": "3ad7c7e512bd3d10f5b2bb842c805d0719df35cf38987a49b042e94dfdc8ab8b"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/parse-hcl/source-path.ts",
+      "destination": "packages/qsl-core/src/parse-hcl/source-path.ts",
+      "sha256": "985e57a63ac11c9440adb43267bbd011eae2416dbb42af1e85c5cfe1663b8195"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/parse-hcl/assemble.ts",
+      "destination": "packages/qsl-core/src/parse-hcl/assemble.ts",
+      "sha256": "8d22cd69fe3bec9ab8c7a62980608fa1101df044e88cb095469588bdba9526fd"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/parse-hcl/shared-mappers.test.ts",
+      "destination": "packages/qsl-core/src/parse-hcl/shared-mappers.test.ts",
+      "sha256": "dff84e04b2024fe463be7e0c8607ada2e31f7f8f80a647a0c40cd576cedd596d"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/parse-hcl/unknown-blocks.test.ts",
+      "destination": "packages/qsl-core/src/parse-hcl/unknown-blocks.test.ts",
+      "sha256": "6052152dfa3ec0bfc1dd629676eda2662d7c20098235d154969b2d6a3e0deccf"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/parse-hcl/index.ts",
+      "destination": "packages/qsl-core/src/parse-hcl/index.ts",
+      "sha256": "0735dd40c6b8161ec1d557824839381b0dd128f41bff793aaf2405404df08a5b"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/parse-hcl/scanner.ts",
+      "destination": "packages/qsl-core/src/parse-hcl/scanner.ts",
+      "sha256": "5e166c83a395c7f3fd7eaf5f5e6add4dd37ff75b26951db7523d7205a2eed034"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/parse-hcl/repair.ts",
+      "destination": "packages/qsl-core/src/parse-hcl/repair.ts",
+      "sha256": "6bd12a81c3e0604ff32721facc15294303f31631e5e7b39d3cc8f00395032d30"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/synthesize/choice-terminates.ts",
+      "destination": "packages/qsl-core/src/synthesize/choice-terminates.ts",
+      "sha256": "1b199ceb037cf6d174558ec89d8551d3a9cc5b004fc1e242c3431bafff4d395c"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/synthesize/choice-terminates.test.ts",
+      "destination": "packages/qsl-core/src/synthesize/choice-terminates.test.ts",
+      "sha256": "527454482edcd0ff67e51d96e58d70d9712ebb0b4e8926a534a58e0d15e195d7"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/language-services/src/structural-diagnostics.test.ts",
+      "destination": "packages/qsl-language-service/src/structural-diagnostics.test.ts",
+      "sha256": "bb20f1d30e03ac2874defd992debac6c33ed4e1908f8a72b078b9c961f0be07f"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/language-services/src/language-service.test.ts",
+      "destination": "packages/qsl-language-service/src/language-service.test.ts",
+      "sha256": "c9307eb4d4e229c81f3924715e9990c530d7a88f3795ad04da4fcb653738875a"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/language-services/src/structural-diagnostics.ts",
+      "destination": "packages/qsl-language-service/src/structural-diagnostics.ts",
+      "sha256": "336a5857999eed14629c9aa7ae21ba014bf1fadadd15c7b4732571818decf369"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/language-services/src/language-service.ts",
+      "destination": "packages/qsl-language-service/src/language-service.ts",
+      "sha256": "76e451fff6834bf65af4ffeb475400eb541fc8e54cae449b16b27c85385acee6"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/language-services/src/index.ts",
+      "destination": "packages/qsl-language-service/src/index.ts",
+      "sha256": "1518e1e67a0162280f4ea1190a9e3df41a68607e5ff86f8b394ae8aa2b45093c"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/language-services/src/hcl-attributes.ts",
+      "destination": "packages/qsl-language-service/src/hcl-attributes.ts",
+      "sha256": "398bdf68db8c4d530531a8853749613caf2dc4a1e89cb6571e63d20b1721fbe9"
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/parse-hcl.test.ts",
+      "destination": "packages/qsl-core/src/parse-hcl.test.ts",
+      "sha256": "caa76fd10e6117b87ce10536806abaa23e511dbc4776c81f304570593a9b9d26",
+      "adaptation": "Omitted test depending on excluded AI few-shot fixture; retained other cases."
+    },
+    {
+      "source": "plugins/publish-plugin/packages/schema/src/serialize-hcl.test.ts",
+      "destination": "packages/qsl-core/src/serialize-hcl.test.ts",
+      "sha256": "0187a8b1bde4a85ec7e13e0cffe07d7bc0452eeb600bd4169a12411973f870b0",
+      "adaptation": "Omitted test depending on excluded AI few-shot fixture; retained other cases."
+    }
+  ]
+}

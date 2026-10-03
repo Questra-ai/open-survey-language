@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": { "type": "string", "const": "terminationReason" },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "label": { "type": "string" },
+    "disposition": {
+      "type": "string",
+      "enum": ["complete", "screenOut", "overQuota"]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "startLine": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "endLine": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "excerpt": { "type": "string" }
+      },
+      "required": ["startLine", "endLine"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["kind", "name"],
+  "additionalProperties": false
+}

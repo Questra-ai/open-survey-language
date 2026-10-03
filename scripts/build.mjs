@@ -34,11 +34,19 @@ await build({
 });
 await build({
   ...base,
-  entryPoints: ["packages/qsl-core/src/compiler.ts"],
+  entryPoints: ["packages/qsl-core/src/portable.ts"],
   outfile: "packages/qsl-core/dist/portable.js",
   platform: "browser",
   format: "esm",
 });
+for (const name of ["source", "expressions", "contracts"])
+  await build({
+    ...base,
+    entryPoints: [`packages/qsl-core/src/${name}.ts`],
+    outfile: `packages/qsl-core/dist/${name}.js`,
+    platform: "browser",
+    format: "esm",
+  });
 await build({
   ...base,
   entryPoints: ["packages/qsl-language-service/src/index.ts"],
@@ -145,3 +153,14 @@ await cp(
   "node_modules/monaco-editor/ThirdPartyNotices.txt",
   "examples/monaco/dist/notices/Monaco-ThirdPartyNotices.txt",
 );
+
+for (const [source, name] of [
+  ["packages/qsl-core/LICENSE", "QSL-imported-Apache-2.0.txt"],
+  ["node_modules/acorn/LICENSE", "Acorn-MIT.txt"],
+  ["node_modules/zod/LICENSE", "Zod-MIT.txt"],
+])
+  for (const target of [
+    "examples/monaco/dist/notices",
+    "packages/qsl-vscode/dist/notices",
+  ])
+    await cp(source, `${target}/${name}`);

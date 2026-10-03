@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": { "type": "string", "const": "cross" },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "attributes": {
+      "minItems": 2,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "label": { "type": "string" },
+          "levels": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "anyOf": [
+                    { "type": "string" },
+                    { "type": "number" },
+                    { "type": "boolean" }
+                  ]
+                },
+                "label": { "type": "string" }
+              },
+              "required": ["value"],
+              "additionalProperties": false
+            }
+          },
+          "randomize": { "type": "boolean" },
+          "overlap": {
+            "type": "string",
+            "enum": ["minimal", "balanced", "random"]
+          }
+        },
+        "required": ["name", "levels"],
+        "additionalProperties": false
+      }
+    },
+    "prohibits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "propertyNames": { "type": "string" },
+        "additionalProperties": {
+          "anyOf": [
+            { "type": "string" },
+            { "type": "number" },
+            { "type": "boolean" }
+          ]
+        }
+      }
+    },
+    "conceptsPerTask": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "tasksPerVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "versions": { "type": "integer", "minimum": 1, "maximum": 999 },
+    "strategy": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "default": "balancedOverlap",
+          "type": "string",
+          "enum": [
+            "balancedOverlap",
+            "completeEnumeration",
+            "shortcut",
+            "random"
+          ]
+        }
+      },
+      "required": ["algorithm"],
+      "additionalProperties": false
+    },
+    "designFile": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "versionAssignment": { "type": "string", "enum": ["leastFill", "quota"] },
+    "partialProfile": {
+      "type": "object",
+      "properties": {
+        "attributesShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "alwaysShow": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          }
+        }
+      },
+      "required": ["attributesShown"],
+      "additionalProperties": false
+    },
+    "holdouts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "concepts": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": { "type": "string" },
+              "additionalProperties": {
+                "anyOf": [
+                  { "type": "string" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              }
+            }
+          }
+        },
+        "required": ["concepts"],
+        "additionalProperties": false
+      }
+    },
+    "alternativeSpecific": {
+      "type": "object",
+      "properties": {
+        "rules": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "primary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "showWhen": {
+                "type": "object",
+                "propertyNames": { "type": "string" },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                  }
+                }
+              }
+            },
+            "required": ["primary", "showWhen"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["rules"],
+      "additionalProperties": false
+    },
+    "contested": {
+      "type": "object",
+      "propertyNames": { "type": "string" },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "alternates": {
+            "minItems": 1,
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "reason": { "type": "string", "minLength": 1 }
+        },
+        "required": ["alternates", "reason"],
+        "additionalProperties": false
+      }
+    },
+    "section": { "type": "string" },
+    "page": { "type": "string" },
+    "slot": { "type": "string", "enum": ["screener", "main", "closing"] },
+    "when": { "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object",
+      "properties": {
+        "startLine": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "endLine": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "excerpt": { "type": "string" }
+      },
+      "required": ["startLine", "endLine"],
+      "additionalProperties": false
+    },
+    "label": { "type": "string" },
+    "minDwellSeconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": [
+    "kind",
+    "name",
+    "attributes",
+    "conceptsPerTask",
+    "tasksPerVersion",
+    "versions"
+  ],
+  "additionalProperties": false
+}

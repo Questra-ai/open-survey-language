@@ -1,113 +1,293 @@
-# Field catalog — working draft 0.1.0
+# Resource catalog — working draft 0.2.0
 
-Generated from the shared schema; normative with spec/README.md. Do not edit manually.
-
-## matrix
-
-Single choice per stable row: answer is a row-ID-to-column-value map. Literal pickOne subset; server owns requiredness and offered values.
-
-| Field        | Required | Contract                                                                                                                                                            |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| tags         | no       | Teaching-only list of inert presentation strings. presentation:swipe-cards requests a compatible renderer; unknown tags do nothing. Never code or validation rules. |
-| prompt       | yes      | Respondent-facing question text. Literal string in this lesson.                                                                                                     |
-| instructions | no       | Optional respondent-facing answering guidance.                                                                                                                      |
-| optional     | no       | Boolean. Inputs require a response by default; true permits no answer.                                                                                              |
-| section      | no       | Plain grouping label. Does not create a nested block.                                                                                                               |
-| page         | no       | Plain page label. The teaching runtime presents one question per step.                                                                                              |
-| rows         | yes      | 1–20 stable string row IDs and literal labels, in authored order.                                                                                                   |
-| cols         | yes      | 2–6 unique typed column values. Swipe uses first=left, second=right, optional third=additional choice.                                                              |
-| answer       | yes      | This lesson supports one offered column per row: { kind = "pickOne" }.                                                                                              |
-
-## maxdiffPick
-
-One fixed MaxDiff task. Pick distinct most/least item values; the block ID is the stable task ID. No design generation.
-
-| Field        | Required | Contract                                                                                                                                                            |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| tags         | no       | Teaching-only list of inert presentation strings. presentation:swipe-cards requests a compatible renderer; unknown tags do nothing. Never code or validation rules. |
-| prompt       | yes      | Respondent-facing question text. Literal string in this lesson.                                                                                                     |
-| instructions | no       | Optional respondent-facing answering guidance.                                                                                                                      |
-| optional     | no       | Boolean. Inputs require a response by default; true permits no answer.                                                                                              |
-| section      | no       | Plain grouping label. Does not create a nested block.                                                                                                               |
-| page         | no       | Plain page label. The teaching runtime presents one question per step.                                                                                              |
-| items        | yes      | Literal fixed task membership: at least two { value, label } items with unique typed codes. Authored order is preserved.                                            |
-| leftLabel    | yes      | Label for the most (best) selection.                                                                                                                                |
-| rightLabel   | yes      | Label for the least (worst) selection. Must differ from leftLabel.                                                                                                  |
-
-## conjointPick
-
-One fixed CBC task. Choose a supplied profile ID, or an explicit none choice if enabled. No design generation or analysis.
-
-| Field             | Required | Contract                                                                                                                                                                  |
-| ----------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| tags              | no       | Teaching-only list of inert presentation strings. presentation:swipe-cards requests a compatible renderer; unknown tags do nothing. Never code or validation rules.       |
-| prompt            | yes      | Respondent-facing question text. Literal string in this lesson.                                                                                                           |
-| instructions      | no       | Optional respondent-facing answering guidance.                                                                                                                            |
-| optional          | no       | Boolean. Inputs require a response by default; true permits no answer.                                                                                                    |
-| section           | no       | Plain grouping label. Does not create a nested block.                                                                                                                     |
-| page              | no       | Plain page label. The teaching runtime presents one question per step.                                                                                                    |
-| profiles          | yes      | Literal full attribute maps, one per alternative, in fixed authored order. Values must be declared levels in tutorial.attributes.                                         |
-| includeNoneOption | no       | Boolean. Adds an explicit none choice; different from an optional unanswered question.                                                                                    |
-| noneLabel         | no       | Literal label for the configured none option. Requires includeNoneOption = true.                                                                                          |
-| display           | no       | Layout: "card" (default) or "table". Both show every attribute and preserve the same answer meaning.                                                                      |
-| tutorial          | yes      | Tutorial-only metadata: attributes with typed levels/labels, and alternatives with stable IDs/labels matched to profiles by position. This is not a production QSL field. |
+Generated from the canonical resource registry. All 29 current resource kinds are included. Each linked JSON Schema describes the normalized IR, including nested types, required fields, bounds and defaults. HCL uses the listed attributes plus kind-specific blocks described in the specification. JSON Schema cannot express every semantic refinement; resource validators and verifier rules remain part of the normative contract.
 
 ## metadata
 
-Survey envelope. An anonymous block with a name and locale.
+Survey envelope: name, locale, and optional study-wide sample-size goal.
 
-| Field  | Required | Contract                                        |
-| ------ | -------- | ----------------------------------------------- |
-| name   | yes      | Human-readable survey title.                    |
-| locale | no       | Locale label, such as en-US. Defaults to en-US. |
+HCL form: anonymous block.
+
+Fields: `locale`, `name`, `source`, `totalRespondents`.
+
+[Complete normalized schema](schemas/metadata.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/metadata.ts)
+
+## image
+
+Image asset (PNG / JPEG / GIF / WebP / SVG). Rendered from content fields via `<img src="${name.source}" alt="${name.alt}">`. Source may be `pending` for images whose bytes are TBD.
+
+HCL form: one quoted identifier label.
+
+Fields: `alt`, `durationMs`, `height`, `mimeType`, `source`, `width`.
+
+[Complete normalized schema](schemas/image.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/asset.ts)
+
+## video
+
+Video asset SHOWN to the respondent (MP4 / WebM). Rendered via `<video>` / `<source src="${name.source}" type="${name.mimeType}">`. Use the `videoResponse` question kind to CAPTURE a respondent recording — `video` is for playback only. Source may be `pending`.
+
+HCL form: one quoted identifier label.
+
+Fields: `alt`, `durationMs`, `height`, `mimeType`, `source`, `width`.
+
+[Complete normalized schema](schemas/video.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/asset.ts)
+
+## audio
+
+Audio asset (MP3 / WAV). Rendered via `<audio>` / `<source src="${name.source}" type="${name.mimeType}">`. Source may be `pending`.
+
+HCL form: one quoted identifier label.
+
+Fields: `alt`, `durationMs`, `height`, `mimeType`, `source`, `width`.
+
+[Complete normalized schema](schemas/audio.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/asset.ts)
+
+## file
+
+Generic file asset — anything that is NOT an image, video, or audio (PDF, doc, csv, zip, …). Usually rendered as a download link: `<a href="${name.source}">`. Source may be `pending`.
+
+HCL form: one quoted identifier label.
+
+Fields: `alt`, `durationMs`, `height`, `mimeType`, `source`, `width`.
+
+[Complete normalized schema](schemas/file.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/asset.ts)
+
+## scalar
+
+Primitive-typed input. Binds the response to a scalar (text/paragraph/number/integer/boolean/date), or — with `repeat = { min, max }` — a list of N such scalars sharing one prompt. Optional `entryTrace` (text/paragraph only) samples character length while typing into `<name>.entryTrace` (`number[]`).
+
+HCL form: one quoted identifier label.
+
+Fields: `autoSet`, `contested`, `entryTrace`, `input`, `instructions`, `label`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `repeat`, `scalar`, `section`, `slot`, `source`, `validation`, `when`.
+
+[Complete normalized schema](schemas/scalar.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/scalar.ts)
+
+## videoResponse
+
+In-browser video or audio response capture. Maps to Qualtrics Video Response (`FileUpload` + `VideoCapture`), ConfirmIt `<VideoCapture>`, and Decipher `mediatestimonial.2` (`mediatestimonial:mintimelimit` / `mediatestimonial:timelimit` / `mediatestimonial:audioonly`).
+
+HCL form: one quoted identifier label.
+
+Fields: `autoSet`, `contested`, `input`, `instructions`, `label`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `recording`, `section`, `slot`, `source`, `validation`, `when`.
+
+[Complete normalized schema](schemas/videoResponse.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/video-response.ts)
 
 ## oneOf
 
-Single select: answer is one choice value (string | number | boolean).
+Single-select input. Respondent picks one choice from a ChoiceSource.
 
-| Field        | Required | Contract                                                                                                                                                                  |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| tags         | no       | Teaching-only list of inert presentation strings. presentation:swipe-cards requests a compatible renderer; unknown tags do nothing. Never code or validation rules.       |
-| prompt       | yes      | Question text with scalar ${Earlier.value}, ${Earlier.selected.label} or ${Earlier.answered} slots. References must precede this input; server resolves plain text.       |
-| choices      | yes      | Literal static choices, or fromSelections referencing an earlier manyOf. Inherited typed codes are checked statically; the server resolves the respondent subset.         |
-| instructions | no       | Guidance text with the same checked scalar piping slots as prompt.                                                                                                        |
-| optional     | no       | Boolean. Inputs require a response by default; true permits no answer.                                                                                                    |
-| section      | no       | Plain grouping label. Does not create a nested block.                                                                                                                     |
-| page         | no       | Plain page label. The teaching runtime presents one question per step.                                                                                                    |
-| when         | no       | Boolean predicate over earlier answers. Supports .value, .answered, ==, !=, &&, \|\|, ! and contains(array, literal). Checked at startup and executed by the demo server. |
+HCL form: one quoted identifier label.
+
+Fields: `autoSet`, `choices`, `contested`, `input`, `instructions`, `label`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `section`, `slot`, `source`, `validation`, `when`.
+
+[Complete normalized schema](schemas/oneOf.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/one-of.ts)
 
 ## manyOf
 
-Multiselect: answer is an array of choice values. Use min/max for selection counts.
+Multi-select input. Respondent picks zero or more choices from a ChoiceSource (optionally min/max bounded).
 
-| Field        | Required | Contract                                                                                                                                                                  |
-| ------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| tags         | no       | Teaching-only list of inert presentation strings. presentation:swipe-cards requests a compatible renderer; unknown tags do nothing. Never code or validation rules.       |
-| prompt       | yes      | Question text with checked earlier scalar answer slots, e.g. ${Q1.selected.label}.                                                                                        |
-| choices      | yes      | Static choices. Every value is a stable string, number or boolean code; label is display text.                                                                            |
-| instructions | no       | Optional respondent-facing answering guidance.                                                                                                                            |
-| optional     | no       | Boolean. Inputs require a response by default; true permits no answer.                                                                                                    |
-| section      | no       | Plain grouping label. Does not create a nested block.                                                                                                                     |
-| page         | no       | Plain page label. The teaching runtime presents one question per step.                                                                                                    |
-| min          | no       | Minimum selections, a nonnegative integer. Defaults to 0; required-response behavior still applies.                                                                       |
-| max          | no       | Maximum selections, a positive integer. Defaults to the available choice count.                                                                                           |
-| when         | no       | Boolean predicate over earlier answers. Supports .value, .answered, ==, !=, &&, \|\|, ! and contains(array, literal). Checked at startup and executed by the demo server. |
+HCL form: one quoted identifier label.
 
-## terminationReason
+Fields: `autoSet`, `choices`, `contested`, `input`, `instructions`, `label`, `max`, `min`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `section`, `slot`, `source`, `validation`, `when`.
 
-Canonical termination reason declaration; disposition controls the terminal packet.
+[Complete normalized schema](schemas/manyOf.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/many-of.ts)
 
-| Field       | Required | Contract                                                                      |
-| ----------- | -------- | ----------------------------------------------------------------------------- |
-| disposition | yes      | Required by this bounded authoring profile: complete, screenOut or overQuota. |
-| label       | no       | Optional literal label for the reason.                                        |
+## orderOf
+
+Ranked input. Respondent ranks choices from a ChoiceSource (optionally min/max bounded).
+
+HCL form: one quoted identifier label.
+
+Fields: `autoSet`, `choices`, `contested`, `input`, `instructions`, `label`, `max`, `min`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `section`, `slot`, `source`, `validation`, `when`.
+
+[Complete normalized schema](schemas/orderOf.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/order-of.ts)
+
+## matrix
+
+Grid input. Rows × cols with per-cell semantics encoded in `answer` (pickOne/pickMany/rate/allocate).
+
+HCL form: one quoted identifier label.
+
+Fields: `answer`, `autoSet`, `cols`, `contested`, `endLabels`, `input`, `instructions`, `label`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `rows`, `section`, `slot`, `source`, `validation`, `when`.
+
+[Complete normalized schema](schemas/matrix.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/matrix.ts)
+
+## cardSort
+
+Card-to-category assignment input. Cards are assigned to one category (`assignOne`) or multiple categories (`assignMany`).
+
+HCL form: one quoted identifier label.
+
+Fields: `answer`, `autoSet`, `cardColumns`, `cards`, `categories`, `contested`, `input`, `instructions`, `label`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `perCategory`, `prompt`, `section`, `slot`, `source`, `unassignedLabel`, `validation`, `when`.
+
+[Complete normalized schema](schemas/cardSort.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/card-sort.ts)
+
+## maxdiffPick
+
+MaxDiff most/least input ask. Reads sets from an upstream `sample` resource and collects per-set best/worst picks.
+
+HCL form: one quoted identifier label.
+
+Fields: `anchor`, `autoSet`, `contested`, `input`, `instructions`, `items`, `label`, `leftLabel`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `rightLabel`, `section`, `slot`, `source`, `validation`, `when`.
+
+[Complete normalized schema](schemas/maxdiffPick.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/maxdiff-pick.ts)
+
+## conjointPick
+
+CBC input ask. Reads tasks from an upstream `cross` resource and collects one chosen profile per task.
+
+HCL form: one quoted identifier label.
+
+Fields: `autoSet`, `contested`, `display`, `dualChoice`, `includeNoneOption`, `input`, `instructions`, `label`, `minDwellSeconds`, `noAnswer`, `noneLabel`, `optional`, `page`, `profiles`, `prompt`, `section`, `slot`, `source`, `validation`, `when`.
+
+[Complete normalized schema](schemas/conjointPick.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/conjoint-pick.ts)
+
+## textHighlight
+
+Text highlighter input. Respondents paint passage units with colored markers. Prefer `tokens = { kind = "text", text = "…" }` for questionnaire passages; use `kind = "static"` only for explicit phrase units. Every marker requires `color`.
+
+HCL form: one quoted identifier label.
+
+Fields: `autoSet`, `contested`, `input`, `instructions`, `label`, `markers`, `maxHighlights`, `minDwellSeconds`, `minHighlights`, `noAnswer`, `optional`, `page`, `prompt`, `section`, `slot`, `source`, `tokens`, `validation`, `when`.
+
+[Complete normalized schema](schemas/textHighlight.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/text-highlight.ts)
+
+## present
+
+Display-only block. Renders HTML content; binds no value but is referenceable as `<name>.presented`.
+
+HCL form: one quoted identifier label.
+
+Fields: `content`, `contested`, `label`, `minDwellSeconds`, `page`, `section`, `slot`, `source`, `when`.
+
+[Complete normalized schema](schemas/present.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/present.ts)
+
+## receive
+
+External binding. Pulls a value from a URL param, sample-source field, or constant. Decipher export: extraVariables / samplesource var — see core/docs/platform-decipher.md.
+
+HCL form: one quoted identifier label.
+
+Fields: `choices`, `default`, `from`, `label`, `minDwellSeconds`, `page`, `section`, `slot`, `source`, `type`, `when`.
+
+[Complete normalized schema](schemas/receive.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/receive.ts)
+
+## compute
+
+Derived binding. `expression` evaluates against scope; the result is bound to `<name>`.
+
+HCL form: one quoted identifier label.
+
+Fields: `choices`, `contested`, `expression`, `items`, `label`, `page`, `section`, `source`, `type`.
+
+[Complete normalized schema](schemas/compute.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/compute.ts)
+
+## function
+
+Named callable with typed params/returns and an imperative statement body. Migration-only — not for greenfield questionnaire programming.
+
+HCL form: one quoted identifier label.
+
+Fields: `return`, `returns`.
+
+[Complete normalized schema](schemas/function.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/function.ts)
 
 ## terminate
 
-Named termination declaration. References a declared terminationReason; an optional when predicate must be boolean.
+End-survey directive. References a `terminationReason` by `code`; optional `message` shows respondent-facing copy.
 
-| Field   | Required | Contract                                                                                                                                                                  |
-| ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| code    | yes      | Quoted name of a declared terminationReason.                                                                                                                              |
-| when    | no       | Boolean predicate over earlier answers. Supports .value, .answered, ==, !=, &&, \|\|, ! and contains(array, literal). Checked at startup and executed by the demo server. |
-| message | no       | Optional literal closing message. No interpolation in this bounded profile.                                                                                               |
+HCL form: one quoted identifier label.
+
+Fields: `code`, `contested`, `label`, `message`, `minDwellSeconds`, `page`, `section`, `slot`, `source`, `when`.
+
+[Complete normalized schema](schemas/terminate.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/terminate.ts)
+
+## terminationReason
+
+Termination registry entry. Provides a code referenced by `terminate.code` plus reporting metadata.
+
+HCL form: one quoted identifier label.
+
+Fields: `disposition`, `label`, `source`.
+
+[Complete normalized schema](schemas/terminationReason.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/termination-reason.ts)
+
+## choiceList
+
+Reusable list of choices. Spliced into any Ask via `ChoiceSource = { kind: "fromList", listName: "<name>" }`.
+
+HCL form: one quoted identifier label.
+
+Fields: `choices`, `source`.
+
+[Complete normalized schema](schemas/choiceList.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/choice-list.ts)
+
+## table
+
+Rectangular lookup table over a `file` asset (CSV/xlsx) or inline `rows`. Queried via `lookup` / `lookupRow` / `lookupRows` / `column` / `rows` — match columns are chosen at the call site, not on the table.
+
+HCL form: one quoted identifier label.
+
+Fields: `from`, `rows`, `sheet`.
+
+[Complete normalized schema](schemas/table.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/table.ts)
+
+## goto
+
+Explicit jump to a named downstream question or present screen. Target must be an input or present resource — not terminate, goto, sample, or other logic.
+
+HCL form: one quoted identifier label.
+
+Fields: `label`, `minDwellSeconds`, `page`, `section`, `slot`, `source`, `target`, `when`.
+
+[Complete normalized schema](schemas/goto.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/goto.ts)
+
+## quota
+
+Sample-management quota group. Buckets respondents into named cells; constraints (target / max / min / *Percent) are optional — bare buckets are tally counters.
+
+HCL form: one quoted identifier label.
+
+Fields: `label`, `minDwellSeconds`, `page`, `section`, `slot`, `source`, `when`.
+
+[Complete normalized schema](schemas/quota.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/quota.ts)
+
+## sample
+
+Flat-pool selection. Per-respondent assignment of `pickN` items × `rounds` from a declared pool, governed by a strategy. Downstream consumers reference `<name>.assigned`.
+
+HCL form: one quoted identifier label.
+
+Fields: `items`, `label`, `minDwellSeconds`, `page`, `pickN`, `rounds`, `section`, `slot`, `source`, `strategy`, `when`.
+
+[Complete normalized schema](schemas/sample.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/sample.ts)
+
+## cross
+
+Sawtooth-aligned CBC design. Generate a matrix (`strategy` + dimensions) or import one via `designFile` (a resolved `file` asset). Downstream consumers reference `<name>.assigned`.
+
+HCL form: one quoted identifier label.
+
+Fields: `alternativeSpecific`, `attributes`, `conceptsPerTask`, `contested`, `designFile`, `label`, `minDwellSeconds`, `page`, `partialProfile`, `prohibits`, `section`, `slot`, `source`, `strategy`, `tasksPerVersion`, `versionAssignment`, `versions`, `when`.
+
+[Complete normalized schema](schemas/cross.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/cross.ts)
+
+## forEach
+
+Iterating block. Binds `<as>` to each item in `over` and renders `body` per iteration.
+
+HCL form: one quoted identifier label.
+
+Fields: `as`, `contested`, `label`, `over`, `page`, `section`, `separator`, `source`.
+
+[Complete normalized schema](schemas/forEach.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/for-each.ts)
+
+## group
+
+Presentation group. Renders `body` once; optional `randomize` reorders child display without renaming them.
+
+HCL form: one quoted identifier label.
+
+Fields: `contested`, `label`, `page`, `randomize`, `section`, `separator`, `source`, `when`.
+
+[Complete normalized schema](schemas/group.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/group.ts)

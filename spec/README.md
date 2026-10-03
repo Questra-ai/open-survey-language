@@ -1,174 +1,169 @@
-# QSL bounded dialect — working draft 0.1.0
+# QSL — working draft 0.2.0
 
-Status: accepted working draft on main; private incubation; not a released standard.
-This specification covers the independently implemented subset in this repository.
-It does not specify the complete proprietary QSL language. MUST/MUST NOT identify
-requirements for this dialect. [Fields](fields.md) and [diagnostics](diagnostics.md)
-are checked catalogs belonging to this draft. Examples and test fixtures are
-executable conformance evidence. A discovered discrepancy between prose and code
-is a defect to resolve by PR, not permission to silently widen the language.
+This is the current full QSL language contract, based on the authoritative language
+schema, HCL mapping, expressions and verifier at source snapshot
+`abc1b1decae20848ba615e8df18d5450b74d76b0`. It replaces the 0.1 teaching dialect.
+`main` is the accepted working draft; no release tag or public standard is implied.
+The 29 registered resource kinds are supported, including cross designs, all input
+forms, functions, loops and the complete registered expression vocabulary.
 
-## Syntax and document model
+The normative contract consists of this document, the generated [resource schemas
+and catalog](fields.md), [expression reference](expressions.md), and the canonical
+mapping/refinement/verification rules linked by the catalog. JSON Schema alone
+cannot encode cross-field refinements. Those rules and executable conformance tests
+are part of this draft, not optional implementation advice. A prose/code conflict
+is a defect to fix in the same PR. MUST and MUST NOT express requirements.
 
-Input is HCL text. Files conventionally end in `.qsl`.
-The pinned HCL2 parser handles braces, `key = value` attributes, literal quoted
-strings/escapes, heredoc strings, decimal numbers, booleans, null, lists, object
-literals and HCL comments (`#`, `//`, `/* ... */`). Duplicate attributes and malformed
-HCL MUST fail. Parsing HCL does not imply accepting all HCL expressions.
-Only the named blocks below are accepted; root attributes and unknown constructs
-MUST fail. Attributes in a block normally occupy separate lines; objects/lists
-follow HCL separator rules. No generic expression evaluation is performed.
+## Text and normalized representation
 
-```hcl
-metadata {
-  name = "Weekend activities"
-  locale = "en-US"
-}
-oneOf "Eligible" {
-  prompt = "Are you eligible?"
-  choices = [{ value = true, label = "Yes" }, { value = false, label = "No" }]
-}
-```
+The sole document extension is `.qsl`. The syntax is HCL2: resource blocks,
+`key = value` attributes, quoted strings and heredocs, lists, object maps, numbers,
+booleans, null, and `#`, `//` or block comments. Attributes obey HCL newline rules.
+The pinned HCL parser supplies syntax diagnostics; the QSL mapping then constructs
+an ordered program array. HCL acceptance alone does not imply QSL validity.
 
-`metadata` is anonymous; other resources have one quoted stable identifier.
-Input IDs match `[A-Za-z][A-Za-z0-9_]{0,63}` and MUST be unique. Resource order is
-source order. Choice/item order is authored order. Labels are display text, never
-identities. Unknown fields and wrong field types MUST be diagnosed rather than
-ignored. At least one input is required by whole-definition verification.
+`metadata { ... }` is anonymous. Other resource declarations have one quoted name,
+for example `scalar "Age" { ... }`. Names MUST start with an ASCII letter,
+contain only letters/digits/underscores, and be at most 64 characters. Resource
+names and choice values are stable identities; display labels are not identities.
+The verifier checks duplicate names in composition scopes. Each normalized resource
+has a `kind` discriminator; named resources also have `name`. The serializer emits
+canonical HCL rather than preserving comments or original formatting.
 
-## Resource and answer types
+Each resource's `fromHcl` mapping specifies its surface syntax. Notably, `choice`,
+`attribute`, `holdout`, `bucket`, `param` and function statement blocks are nested
+syntax, not extra top-level resource kinds. `group` and `forEach` contain resource
+bodies. Normalized `kind`, `name` and `body` fields are supplied by block structure,
+not authored as ordinary attributes (metadata has its own authored `name`).
+See [all-resources.qsl](../examples/all-resources.qsl) for every resource kind and
+[cross.qsl](../examples/cross.qsl) for a complete generated cross design consumer.
 
-| Resource          | Required shape / behavior                                                                                                          |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| metadata          | Name string; locale defaults to `en-US`                                                                                            |
-| oneOf             | Prompt and nonempty static choice list, or supported fromSelections object; scalar answer                                          |
-| manyOf            | Same choice forms; array answer; optional nonnegative integer min and positive integer max                                         |
-| matrix            | Prompt, 1–20 stable string rows, 2–6 typed columns, `answer = {kind="pickOne"}`; row-ID to column-value answer map                 |
-| maxdiffPick       | Prompt, at least two fixed typed items, distinct leftLabel/rightLabel; answer `{most, least}` with distinct offered values         |
-| conjointPick      | Prompt, fixed full profile maps, required `tutorial` metadata; answer modeled as `{profileId}` with optional explicit null profile |
-| terminationReason | Identifier, explicit disposition `complete`, `screenOut` or `overQuota`; optional literal label                                    |
-| terminate         | Identifier, declared code; optional boolean when and literal message                                                               |
+## Resources, types and answers
 
-Static choice objects require `value` and `label`; value is string, finite number
-or boolean. Typed equality distinguishes `1`, `"1"` and `true`. Duplicate typed
-values fail. The optional `exclusive` flag is allowed on manyOf choices and means
-that choice must be selected alone. Choice-level `terminate = {code, message?}`
-is described below. The CLI verifies definitions, not respondent payloads.
-Answer shapes describe the language model and verifier's reachable-state model;
-this repository does not ship an HTTP survey engine or answer-submission endpoint.
+The [generated catalog](fields.md) enumerates every field, nested union, required
+value, default and bound. The kinds form these families:
 
-Inputs share prompt, optional instructions, optional boolean `optional`, and
-literal section/page strings. Requiredness defaults to required. An unanswered
-optional input is null; false and zero are answered values. A required manyOf
-must contain at least one offered choice even when min defaults to zero. Maximum
-must not exceed static availability and minimum must be reachable under exclusive
-constraints. Dynamic subsets cap maximum by availability and are checked on all
-reachable dependent states. Gated or optional inputs infer nullable answer types.
+- Study/data: `metadata`, `choiceList`, `table`, `image`, `video`, `audio`, `file`.
+- Inputs: `scalar`, `oneOf`, `manyOf`, `orderOf`, `matrix`, `cardSort`,
+  `maxdiffPick`, `conjointPick`, `videoResponse`, `textHighlight`.
+- Presentation/data flow: `present`, `receive`, `compute`, `function`.
+- Composition/control: `group`, `forEach`, `goto`, `quota`, `terminate`,
+  `terminationReason`.
+- Assignment/design: `sample`, `cross`.
 
-Matrix only implements literal pickOne rows/columns, without expressions or
-multi-cell scoring. Conjoint is a fixed task with at least two attributes, two levels per attribute, and two profiles: `tutorial.attributes` supplies typed
-levels and labels, `tutorial.alternatives` stable IDs/labels aligned by position
-with profiles. Every profile supplies every declared attribute and uses a declared
-level. `includeNoneOption` defaults false; noneLabel requires it; `display` is card
-(default) or table. Explicit none differs from an unanswered optional task.
-No statistical design generation, estimation or randomization is implied.
+Scalar data types include text, paragraph, number, integer, boolean and date. Selection resources
+retain typed choice values and labels. Multi-selection and ranking produce arrays;
+matrices use their declared answer modes. Card sorting, conjoint and MaxDiff use
+their own schema-defined shapes, rather than being aliases of single selection.
+Text highlights map token keys to markers; video responses bind recording IDs.
+Input rendering options, validation constraints, exclusive/other-specify choices,
+selection order, randomization and resource tags are defined in the nested schemas.
+These authoring contracts do not require this repository to implement respondent UI.
 
-**Inherited teaching extensions:** input `tags` is an inert string array of
-presentation hints (at most 16 nonempty literal strings of at most 128 characters); unknown tags have no semantic effect. Conjoint `tutorial`
-metadata is required by this dialect and is not asserted to be a production QSL
-field. These extensions remain explicitly named to avoid disguising the source
-subset as a broader standard.
+Choice sources support literal choices, named lists, prior selections, filtering,
+alignment and runtime expressions. Carry-forward checks resolve compatible bindings;
+choice values must satisfy their source and answer schemas. Ordering and randomization
+must retain pinned/excluded/grouped choice semantics in the shared expansion utilities.
+`compute` binds typed derived values; `receive` declares externally supplied values.
+Assets are named typed references; media checks validate existence, kind and MIME.
+Tables declare typed tabular data. Content is HTML-bearing text with `${...}` piping;
+pipe references and tag balance are checked. Validation is not an HTML sanitizer.
 
-## References, predicates and piping
+## Expressions and references
 
-Only earlier oneOf/manyOf inputs expose answer bindings. `Q.value` has a scalar
-literal-code union for oneOf and an array of that union for manyOf. `Q.answered`
-is boolean. Forward, self, unknown and wrong-kind references MUST fail; the
-compiler never reorders declarations. Termination reasons are document-wide
-rather than prior-answer bindings.
+Runtime-expression attributes are parsed to the shared Acorn-based expression AST;
+HCL interpolation wrappers are normalized by the mapping. Supported constructs include
+literals, resource references and members, arithmetic/comparison/logical operators,
+conditional expressions, arrays/objects, indexing, registered function/method calls,
+arrow expressions, HCL splats and list/object comprehensions. These are language
+expressions, not permission to execute arbitrary JavaScript statements or globals.
+The AST parser and verifier reject unsupported syntax, unknown helpers and invalid
+member use. [The complete registry](expressions.md) defines callable signatures,
+member meaning and session fields. There is no invented `join` or `anyContains` helper.
 
-The bounded predicate grammar is:
+`.value`, `.presented` and `.answered` have distinct capabilities determined by kind.
+Selection members preserve scalar versus array shapes. Array property broadcasting
+is not implicit: use comprehensions to extract fields. Scope checks also distinguish
+lexical loop iterators from named loop resources. Outside a loop, its body bindings
+are accessed through the loop name and represent per-iteration arrays; bare body
+names do not escape. Nested loop arrays require explicit traversal.
 
-```text
-predicate := literal | Q.value | Q.answered | '(' predicate ')'
-           | '!' predicate | predicate ('==' | '!=' | '&&' | '||') predicate
-           | contains(Q.value, offeredLiteral)
-```
+Ordinary references follow resource scope and execution order. Hidden/data resources
+have the dependency ordering and allowed forward references implemented in
+`order-hidden-resources.ts` and verifier scope rules; the blanket prior-only rule of
+0.1 no longer applies. Dependencies, unavailable values, incompatible access,
+undefined references and type/arity mismatches are checked where statically decidable.
+Custom `function` resources declare typed parameters and return types with imperative
+HCL statements: `param`, `local`, `set`, `if`/`elseif`/`else`, `for`, `while`,
+`try`/`catch`, `raise`, nested `function`, `break`, `continue` and `call` blocks,
+plus a `return = expression` attribute. Function value types are string, number,
+integer, boolean, null, any and void (where allowed); arrays require an explicit
+recursive `items` type. Root functions may contain one level of nested helpers;
+deeper nesting is rejected. Their statement union and validation are in the function schema;
+function calls participate in expression verification. This repository includes the
+language contract, not a general-purpose JavaScript runtime.
 
-Operators follow conventional precedence: unary !, equality, &&, ||. Each `when`
-MUST type-check as boolean. Equality is strict; no string/number/boolean coercion.
-Literal strings, finite decimal numbers, booleans and null are accepted where
-well-typed. contains requires a prior manyOf and a typed offered literal.
-Nullable arrays require a definite-answer guard, e.g.
-`Q.answered && contains(Q.value, "walking")` or `Q.value != null && contains(...)`.
-An unrelated guard or OR does not narrow the array type. Arithmetic, indexing,
-arbitrary calls, comprehensions and user code are outside this grammar.
+## Composition and control
 
-Prompt/instructions support `${Q.value}`, `${Q.answered}`, and the oneOf slot
-`${Q.selected.label}`. Only scalar values are formatted. Every rendered slot must
-have a value on every reachable path to its consumer. Arrays, arbitrary properties,
-functions, dynamic choice labels and interpolated termination messages fail.
-The output is text; HTML interpretation is outside this specification.
+`group` groups nested resources and ordering behavior. `forEach` iterates its declared
+source with a lexical iterator and a resource body. Static source/choice/loop expansion
+utilities are provided by the core. `goto` targets must resolve to allowed destinations;
+forward target existence is distinct from a forward value reference. `when` conditions
+control resource participation. Quota buckets define named predicates and absolute or
+percentage targets; percentages require a study respondent goal. Termination references
+resolve declared `terminationReason` codes. Reachability and termination checks report
+statically detectable blocked or inconsistent paths.
 
-## Subsets and termination
+Verification is conservative static analysis, not exhaustive execution of every survey
+path, a quota service or proof that every expression evaluates successfully for all
+respondents. Dynamic values, external assets, quota state and fielding assignments are
+runtime responsibilities. Core confidence findings map to editor severities as described
+in [diagnostics](diagnostics.md).
 
-```hcl
-manyOf "Activities" {
-  prompt = "What do you enjoy?"
-  choices = [{value="walk",label="Walking"},{value="read",label="Reading"}]
-}
-oneOf "Favourite" {
-  prompt = "Choose your favourite."
-  choices = {kind="fromSelections",sourceName="Activities",order="sourceOrder"}
-}
-```
+## Sample and cross designs
 
-fromSelections requires an earlier manyOf. It retains only selected typed codes
-and their original labels. Chains retain the original typed domain. Order may be
-omitted, sourceOrder or docOrder; these coincide without randomization. Submitted
-array order never changes the offered order. Filter, align and random variants
-are unsupported. Routing flags do not migrate into carried choices. A reachable
-required subset whose minimum cannot be satisfied MUST fail whole-definition
-verification, even if its static inherited catalog looks large enough.
+`sample` declares flat-pool selection. `pickN >= 1` and `rounds >= 1` determine output
+shape `[rounds][pickN]`. Strategies are balanced, sparse, rotational, leastFill, random
+and weighted. Least-fill can declare balancing expressions and a quota sheet;
+weighted designs carry item weights. `.assigned` exposes the selection rounds.
 
-A terminate resource ends the modeled path if reached and its optional when is
-true (omitted means enabled). Its code must name a declared terminationReason.
-Choice termination occurs after a valid answer; the first selected terminating
-choice in authored order wins. Multiple flags do not depend on answer-array order.
-The first reached termination wins and stops that path. Falling off the document
-is ordinary completion. OSP wire vocabulary/session state are outside QSL.
+`cross` declares choice-based conjoint designs. `conceptsPerTask >= 1`,
+`tasksPerVersion >= 1` and `versions` in 1–999 determine the design dimensions.
+There must be at least two attributes, each with at least two typed levels. Attribute
+labels, level randomization and overlap preferences belong to the attribute schema.
+Generated designs select balancedOverlap (default), completeEnumeration, shortcut
+or random. Fielding versionAssignment is independently leastFill (default) or quota.
 
-## Verification and limits
+Generation supports prohibited attribute-value combinations, partial profiles with
+attributesShown/alwaysShow, fixed holdout concepts, and alternative-specific rules
+mapping a primary attribute's levels to visible attributes. Refinements validate
+references, levels, counts, primary-before-dependent ordering and incompatible
+combinations. Each prohibit is a nonempty sparse attribute-to-level map; matching all entries
+forbids a concept, and multiple prohibits compose disjunctively. Holdouts are authored as `holdout`
+blocks and normalized to the `holdouts` array.
 
-The shared service and CLI use `analyzeExecutable`, which first parses HCL, then
-checks schema/types/references, then enumerates reachable dependent answer states.
-It checks predicates, piped values and dynamic subsets, stopping terminated paths.
-Independent static/matrix/research answers do not multiply states because this
-profile cannot reference their values. Unknown constructs fail even in unreachable
-branches. No execution plan is returned on error.
+Import mode sets `designFile` to a named `file` resource with CSV, TSV or plain-text
+MIME. Dimensions remain explicitly authored. Imported designs exclude generation
+strategy, prohibits, partial profiles, holdouts and alternative-specific rules; they
+are not silently treated as generated designs. This language tool validates the
+reference and declared contract, not the downloaded file's statistical quality.
 
-Lower-level APIs exist: `analyze` is the static subset; `analyzeAuthoring` supplies
-structural/type analysis without whole-path admission. Neither substitutes for
-`analyzeExecutable`. Internal output profile names `qsl-authoring` and
-`qsl-executable` are tooling report discriminators, not extra source syntax.
+`cross.assigned` has shape `[tasksPerVersion][conceptsPerTask]`. A `forEach` consumes
+tasks and a `conjointPick` consumes each task's profiles. The language and verifier
+cover design declaration and consumption; constructing statistical designs and
+assigning versions across respondents require a separate execution implementation.
 
-Admission limits: 262144 JavaScript string characters, 256 resource blocks,
-4096 expression characters, 256 expression tokens, 16384 characters and 64 slots
-per content field, 16 choices in dependent multiselects, 20000 reachable validation
-steps. Limit violations are errors, never partial success. Validation counts
-measure work, not a proof score. This is deterministic bounded verification with
-tests, not a formal proof of software correctness or immunity to infrastructure
-failure. Source coordinates are UTF-16 offsets, start inclusive/end exclusive;
-editor adapters convert them to host positions. Diagnostic severity is error or
-warning, with stable code, message and span. Exact parser wording may vary only
-with an explicitly reviewed dependency change.
+## Conformance and evolution
 
-## Deliberately unsupported
+A conforming authoring tool must use these mappings, schemas and verification rules,
+and preserve diagnostic source ranges. Both editor adapters use the same service.
+Golden tests pin completion, hover and diagnostic behavior; full core tests pin
+parsing, serialization, expressions, composition and design constraints. Normalized
+IR roundtrips are required for the synthetic examples.
 
-Other resource kinds (including scalar/free text), list declarations, loops,
-groups/randomize, Choice.group, general expressions, arbitrary JavaScript,
-forward DAG scheduling, array-to-text formatting, prompt HTML behavior, statistical
-sampling/cross/design generation, and proprietary AI authoring knowledge are not
-implemented. Editor completion is tolerant while typing but never authorizes an
-unsupported construct. A production-language feature is not accepted merely
-because its name appears in an example, discussion or upstream HCL documentation.
+This draft covers all currently registered authoritative language kinds and shared
+language utilities. It intentionally excludes product servers, respondent rendering,
+AI authoring instructions, vendor migration guidance and deployment integrations.
+Future language features require coordinated spec/schema/parser/verifier/editor/test
+changes as applicable; see [contributing](../CONTRIBUTING.md) and
+[governance](../GOVERNANCE.md).

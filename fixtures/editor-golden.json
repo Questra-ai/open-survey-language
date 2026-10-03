@@ -1,21 +1,19 @@
 {
   "completion": {
-    "source": "man",
+    "source": "cro",
     "offset": 3,
-    "labels": ["manyOf"],
+    "labels": ["cross"],
     "start": 0,
     "end": 3
   },
   "hover": {
-    "source": "manyOf \"Q2\" {\n min = 1\n}",
-    "offset": 2,
-    "contains": "array",
-    "start": 0,
-    "end": 6
+    "source": "metadata {\n  name = \"Synthetic CBC design\"\n  locale = \"en-US\"\n}\ncross \"ProductDesign\" {\n  conceptsPerTask = 2\n  tasksPerVersion = 4\n  versions = 10\n  strategy = { algorithm = \"balancedOverlap\" }\n  versionAssignment = \"leastFill\"\n  attribute \"format\" {\n    levels = [{value=\"compact\",label=\"Compact\"},{value=\"large\",label=\"Large\"}]\n    randomize = true\n    overlap = \"balanced\"\n  }\n  attribute \"price\" {\n    levels = [{value=10,label=\"$10\"},{value=20,label=\"$20\"}]\n    randomize = false\n  }\n  prohibit {\n  format = \"compact\"\n    price = 20\n  }\n}\nforEach \"ProductTasks\" {\n  over = ProductDesign.assigned\n  as = \"task\"\n  conjointPick \"PreferredProduct\" {\n    prompt = \"Which product would you choose?\"\n    profiles = task\n    includeNoneOption = true\n    noneLabel = \"None\"\n    display = \"table\"\n    dualChoice = {question=\"Would you buy this product?\"}\n  }\n}\ncompute \"ChosenProducts\" {\n  type = \"number\"\n  expression = length([for answer in ProductTasks.PreferredProduct : answer.value])\n}\n",
+    "offset": 66,
+    "contains": "CBC"
   },
   "diagnostic": {
-    "source": "manyOf \"Q1\" {\n prompt = \"Choose\"\n max = 0\n choices = [{value=1,label=\"One\"},{value=2,label=\"Two\"}]\n}",
-    "code": "count-type",
-    "spanText": "max"
+    "source": "metadata {\n  name = \"Synthetic CBC design\"\n  locale = \"en-US\"\n}\ncross \"ProductDesign\" {\n  conceptsPerTask = 2\n  tasksPerVersion = 4\n  versions = 0\n  strategy = { algorithm = \"balancedOverlap\" }\n  versionAssignment = \"leastFill\"\n  attribute \"format\" {\n    levels = [{value=\"compact\",label=\"Compact\"},{value=\"large\",label=\"Large\"}]\n    randomize = true\n    overlap = \"balanced\"\n  }\n  attribute \"price\" {\n    levels = [{value=10,label=\"$10\"},{value=20,label=\"$20\"}]\n    randomize = false\n  }\n  prohibit {\n  format = \"compact\"\n    price = 20\n  }\n}\nforEach \"ProductTasks\" {\n  over = ProductDesign.assigned\n  as = \"task\"\n  conjointPick \"PreferredProduct\" {\n    prompt = \"Which product would you choose?\"\n    profiles = task\n    includeNoneOption = true\n    noneLabel = \"None\"\n    display = \"table\"\n    dualChoice = {question=\"Would you buy this product?\"}\n  }\n}\ncompute \"ChosenProducts\" {\n  type = \"number\"\n  expression = length([for answer in ProductTasks.PreferredProduct : answer.value])\n}\n",
+    "code": "schema",
+    "spanText": "versions = 0"
   }
 }

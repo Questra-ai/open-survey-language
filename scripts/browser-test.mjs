@@ -55,6 +55,21 @@ try {
     (await createLanguageService(parse).diagnostics(golden.diagnostic.source))
       .diagnostics,
   );
+  for (const name of ["all-resources", "cross", "research", "matrix"]) {
+    const source = await readFile(`examples/${name}.qsl`, "utf8");
+    const actual = await page.evaluate(async (text) => {
+      const { model, adapter } = window.qslDemo;
+      model.setValue(text);
+      await adapter.check(model);
+      return (await adapter.service.diagnostics(text)).diagnostics;
+    }, source);
+    assert.deepEqual(
+      actual,
+      (await createLanguageService(parse).diagnostics(source)).diagnostics,
+      name,
+    );
+    assert(!actual.some((d) => d.severity === "error"), name);
+  }
   const recording = await readFile("examples/recording.qsl", "utf8");
   await page.evaluate(async (source) => {
     window.qslDemo.model.setValue(source);
@@ -65,7 +80,7 @@ try {
   );
   await page.evaluate(() => {
     const { model, editor } = window.qslDemo;
-    model.setValue("man");
+    model.setValue("cro");
     editor.setPosition({ lineNumber: 1, column: 4 });
     editor.focus();
     editor.trigger("test", "editor.action.triggerSuggest", {});
@@ -73,12 +88,12 @@ try {
   await page.locator(".suggest-widget.visible").waitFor();
   assert(
     (await page.locator(".suggest-widget.visible").textContent()).includes(
-      "manyOf",
+      "cross",
     ),
   );
   await page.keyboard.press("Enter");
   await page.waitForFunction(() =>
-    window.qslDemo.model.getValue().startsWith('manyOf "'),
+    window.qslDemo.model.getValue().startsWith('cross "'),
   );
   await page.keyboard.press("Escape");
   await page.evaluate(() => {
@@ -88,9 +103,21 @@ try {
   });
   await page
     .locator(".monaco-hover")
-    .filter({ hasText: "array" })
+    .filter({ hasText: "CBC" })
     .first()
     .waitFor();
+  await page.evaluate(
+    async (source) => {
+      const { model, adapter, editor } = window.qslDemo;
+      model.setValue(source);
+      await adapter.check(model);
+      editor.setPosition({ lineNumber: 2, column: 3 });
+      editor.trigger("test", "editor.action.showHover", {});
+    },
+    await readFile("examples/cross.qsl", "utf8"),
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(300);
   await mkdir("artifacts", { recursive: true });
   await page.screenshot({ path: "artifacts/monaco-smoke.png", fullPage: true });
   assert.deepEqual(errors, []);
@@ -107,7 +134,7 @@ try {
           "invalid edit publishes marker",
           "repair clears markers",
           "registered completion widget inserts snippet",
-          "registered hover widget shows answer shape",
+          "registered hover widget shows CBC contract",
         ],
         browser: await browser.version(),
       },

@@ -1,6 +1,6 @@
 {
   "name": "@qsl/monaco",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -11,7 +11,7 @@
     }
   },
   "dependencies": {
-    "@qsl/language-service": "0.1.0"
+    "@qsl/language-service": "0.2.0"
   },
   "peerDependencies": {
     "monaco-editor": "^0.52.2"

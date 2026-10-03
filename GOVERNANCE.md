@@ -11,7 +11,7 @@ must explain the problem, precise language effect, compatibility impact and test
 Questra reviews and accepts changes. Discussion and revisions occur on the PR.
 A declined or deferred change remains unaccepted even if its code is available.
 
-Spec and packages start together at 0.1.0. No released snapshot is declared by
+Spec and packages start together at 0.2.0. No released snapshot is declared by
 this initial import. Future steward-approved `vMAJOR.MINOR.PATCH` tags identify
 immutable released snapshots of specification and matching tooling. Before 1.0,
 incompatible dialect/API changes increment minor; compatible fixes increment patch.

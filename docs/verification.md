@@ -1,39 +1,45 @@
-# Initial verification evidence
+# Verification evidence — 0.2 working draft
 
-Verified locally on 2026-10-03 with Node 23.10.0 (supported floor 22.13), TypeScript
-5.9.3, VS Code 1.112.0, and Playwright Chromium 153.0.8010.12.
+Verified locally on 2026-10-03 with a clean dependency installation on Node 22.15.0,
+TypeScript 5.9.3, Vitest 4.1.11, VS Code 1.112.0 and Playwright Chromium 153.0.8010.12.
 
-- `npm run check`: passes strict TypeScript checks.
-- `npm run lint`: passes Prettier checks.
-- `npm test`: 26 passing compiler, type/reference, shared-service, whole-definition,
-  public-example and CLI tests. No skipped tests.
-- `npm run spec:check`: generated field/diagnostic catalogs match implementation.
-- Build: all six packages and the actual Monaco browser app build. Browser input
-  graph contains no VS Code, Node HCL loader or Node built-in imports.
-- `npm run test:browser`: actual local Monaco and Go/WASM parser load; shared
-  completion/hover goldens match; Node/browser diagnostics match; invalid edits
-  publish markers and repairs clear them; registered suggestion widget inserts
-  a snippet and registered hover widget displays its answer shape. No page errors.
-- `npm run test:vscode`: 21 checks pass in an isolated native Extension Host.
-- `npm run package:vsix` and `npm run test:vsix`: local VSIX contains its HCL parser,
-  registry runtime dependencies and license notices; all 21 checks pass after
-  extraction to a temporary directory outside the repository.
+- `npm ci`, `npm run check`, `npm run lint`, `npm run spec:check`: pass.
+- `npm test`: 531 canonical source tests in 23 files and seven repository conformance
+  tests pass, with no skipped tests. The latter cover all 29 kinds, every synthetic
+  example's HCL/IR roundtrip, cross generate/import refinements, complete field
+  completion, shared editor goldens, member hover/navigation and CLI exit codes.
+- Build: all packages and the real Monaco app build. The browser dependency graph
+  has no VS Code, Node HCL loader or Node built-in imports. Parser WASM is the same
+  pinned artifact used by the Node parser.
+- `npm run test:browser`: real Monaco/Go WASM loading, shared completion and hover,
+  exact Node/browser diagnostics, all-resources/cross/research/matrix examples,
+  invalid-edit markers, repair, actual suggestion insertion and hover widget pass.
+- `npm run test:vscode`: eight native integration checks pass, including exclusive
+  `.qsl` association, full resource vocabulary, cross schema edit/repair, shared
+  golden ranges, every example and the verified IR command.
+- `npm run package:vsix`, `npm run test:vsix`: installable local VSIX is built; the
+  same eight native checks pass from an extracted temporary directory outside the
+  repository. Parser dependencies and Apache/MIT/MPL/Go notices are present.
+- Clean installation audit reports zero vulnerabilities.
 
-Local ignored artifacts contain full source/VSIX JSON reports, browser report,
-browser bundle input graph, screenshot and installable VSIX. The browser screenshot
-was visually inspected: editor, inserted manyOf snippet, typed hover and status
-are legible with no layout overlap. Artifacts are intentionally not Git source.
-CI runs the same checks on Linux; initial remote CI outcome is tracked separately
-and is not implied by these local results.
+Ignored `artifacts/` holds browser/source/VSIX JSON reports, the browser dependency
+input graph, screenshot and `qsl-0.2.0.vsix`. The screenshot was visually inspected
+for editor rendering, valid cross source and diagnostics presentation. CI runs the
+same verification on Linux and is the remote acceptance gate.
 
-## Scope and known gaps
+## Scope and remaining limitations
 
-The core verifier models bounded dependent answer paths; this repository does not
-include a respondent server/runtime, OSP transport, or a full proprietary QSL
-implementation. Browser verification covers Chromium on this machine, not every
-browser. Browser WASM currently runs on the main thread; the deterministic limits
-bound admission work, but a worker-based service may be appropriate for larger
-editor integrations. There is no LSP transport, incremental parsing, or Monaco
-syntax-coloring grammar yet; shared completions/hover/diagnostics are implemented.
-The Go loader uses one parser instance per page. Public distribution, contributor
-terms and specification/code/patent licensing remain undecided.
+All 29 currently registered authoritative language kinds and their schema/mapping/
+verification logic are included. This is a language and tooling repository; it does
+not execute a respondent survey, assign quotas across respondents, fetch imported
+design matrices, or run a statistical design engine. Static verification is
+conservative, not exhaustive proof of runtime behavior. Dynamic values still need
+runtime checks in consuming implementations.
+
+The shared service is a library rather than an LSP server. Parsing is whole-document;
+browser WASM runs on the main thread with one parser per page. Large documents may
+benefit from a future worker/incremental service. Browser integration is verified on
+Chromium; other browsers have not been tested here. Editor navigation is lexical
+within the document, not a multi-file project symbol index. Existing Apache source
+licenses are retained; new-material licenses, patent policy and external contributor
+terms remain decisions for David/Questra before opening contributions or distribution.

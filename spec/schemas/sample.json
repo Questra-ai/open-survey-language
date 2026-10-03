@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": { "type": "string", "const": "sample" },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "items": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
+          },
+          "label": { "type": "string" },
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "randomizeExempt": { "type": "boolean" },
+          "weight": { "type": "number", "exclusiveMinimum": 0 }
+        },
+        "required": ["value"],
+        "additionalProperties": false
+      }
+    },
+    "strategy": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "algorithm": {
+              "type": "string",
+              "enum": ["balanced", "sparse", "rotational"]
+            }
+          },
+          "required": ["algorithm"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "algorithm": { "type": "string", "const": "leastFill" },
+            "balanceOn": {
+              "default": [],
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
+            },
+            "quotaSheet": { "type": "string", "minLength": 1 }
+          },
+          "required": ["algorithm", "balanceOn"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "algorithm": { "type": "string", "const": "random" }
+          },
+          "required": ["algorithm"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "algorithm": { "type": "string", "const": "weighted" }
+          },
+          "required": ["algorithm"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "pickN": { "type": "integer", "minimum": 1, "maximum": 9007199254740991 },
+    "rounds": {
+      "default": 1,
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "section": { "type": "string" },
+    "page": { "type": "string" },
+    "slot": { "type": "string", "enum": ["screener", "main", "closing"] },
+    "when": { "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object",
+      "properties": {
+        "startLine": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "endLine": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "excerpt": { "type": "string" }
+      },
+      "required": ["startLine", "endLine"],
+      "additionalProperties": false
+    },
+    "label": { "type": "string" },
+    "minDwellSeconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": ["kind", "name", "items", "strategy", "pickN", "rounds"],
+  "additionalProperties": false
+}

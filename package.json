@@ -1,6 +1,6 @@
 {
   "name": "questra-qsl",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
@@ -8,14 +8,14 @@
     "packages/*"
   ],
   "engines": {
-    "node": ">=22.13"
+    "node": "^22.13.0 || >=24.0.0"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "tsc --noEmit",
     "lint": "prettier --check .",
     "format": "prettier --write .",
-    "test": "npm run build && node --test tests/*.test.mjs",
+    "test": "npm run build && vitest run && node --test tests/*.test.mjs",
     "test:vscode": "node scripts/vscode.mjs test",
     "test:vsix": "node scripts/test-vsix.mjs",
     "package:vsix": "npm run build && node scripts/package.mjs",
@@ -26,13 +26,15 @@
     "spec:generate": "node scripts/spec.mjs"
   },
   "devDependencies": {
-    "@types/node": "22.10.2",
+    "@types/node": "22.18.6",
     "@types/vscode": "1.96.0",
     "@vscode/vsce": "4.0.0",
     "esbuild": "0.25.10",
+    "monaco-editor": "0.52.2",
+    "playwright": "1.63.0",
     "prettier": "3.9.9",
     "typescript": "5.9.3",
-    "playwright": "1.63.0",
-    "monaco-editor": "0.52.2"
+    "vite": "7.3.6",
+    "vitest": "4.1.11"
   }
 }

@@ -1,27 +1,28 @@
 # QSL
 
 QSL language specification, verification utilities and shared editor tooling.
-**Private incubation · working draft 0.1.0 · license decision pending.**
+**Private incubation · working draft 0.2.0 · license decision pending.**
 
-This repository implements the bounded dialect described in [the specification](spec/README.md).
-It starts from Questra's independent teaching implementation; it does not claim
-complete proprietary QSL parity. The specification and implementations evolve in
-the same pull request. [Governance](GOVERNANCE.md) and [contributing](CONTRIBUTING.md)
-define acceptance and release policy.
+This repository contains the full current QSL language: all 29 resource kinds,
+including cross designs, sample assignment, expressions, functions and composition.
+The authoritative language modules are maintained here alongside the
+[specification](spec/README.md). It supersedes the initial teaching dialect.
+Specification and implementations evolve in the same PR; [governance](GOVERNANCE.md)
+and [contributing](CONTRIBUTING.md) define acceptance and release policy.
 
 ## Architecture
 
-| Location                        | Responsibility                                                              |
-| ------------------------------- | --------------------------------------------------------------------------- |
-| `spec/`                         | Normative working draft, generated field catalog, diagnostic catalog        |
-| `packages/qsl-core`             | Schema, portable verification, expression/content checking; Node HCL facade |
-| `packages/qsl-language-service` | Host-neutral diagnostics, completion, hover and symbols; injected parser    |
-| `packages/qsl-browser-parser`   | Browser adapter for the pinned HCL Go/WASM parser                           |
-| `packages/qsl-cli`              | File input and verifier exit codes                                          |
-| `packages/qsl-vscode`           | Thin VS Code extension using the shared service                             |
-| `packages/qsl-monaco`           | Monaco providers and marker lifecycle using the same service                |
-| `examples/monaco`               | Local editor demonstration; no respondent application                       |
-| `tests`, `fixtures`             | Conformance, shared editor goldens and native integration checks            |
+| Location                        | Responsibility                                                                       |
+| ------------------------------- | ------------------------------------------------------------------------------------ |
+| `spec/`                         | Normative working draft, generated field catalog, diagnostic catalog                 |
+| `packages/qsl-core`             | Schema, portable verification, expression/content checking; Node HCL facade          |
+| `packages/qsl-language-service` | Host-neutral diagnostics, completion, hover, symbols and navigation; injected parser |
+| `packages/qsl-browser-parser`   | Browser adapter for the pinned HCL Go/WASM parser                                    |
+| `packages/qsl-cli`              | File input and verifier exit codes                                                   |
+| `packages/qsl-vscode`           | Thin VS Code extension using the shared service                                      |
+| `packages/qsl-monaco`           | Monaco providers and marker lifecycle using the same service                         |
+| `examples/monaco`               | Local editor demonstration; no respondent application                                |
+| `tests`, `fixtures`             | Conformance, shared editor goldens and native integration checks                     |
 
 The service is a library, not an LSP transport. It has no editor imports or Node
 filesystem dependency. Both adapters call `createLanguageService(parser)`.
@@ -31,7 +32,7 @@ QSL does not import OSP or specify its HTTP/session protocol.
 
 ## Local workflow
 
-Use Node 22.13+ and npm. No credentials or product checkout are needed.
+Use Node 22 LTS (22.13+) or Node 24+ and npm. No credentials or product checkout are needed.
 
 ```sh
 npm ci
@@ -54,7 +55,7 @@ npm run test:browser
 npm run test:vscode
 npm run package:vsix
 npm run test:vsix
-code --install-extension artifacts/qsl-0.1.0.vsix
+code --install-extension artifacts/qsl-0.2.0.vsix
 ```
 
 VS Code tests default to the macOS application path; elsewhere set

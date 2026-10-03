@@ -1,6 +1,6 @@
 {
   "name": "@qsl/language-service",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -11,7 +11,7 @@
     }
   },
   "dependencies": {
-    "@qsl/core": "0.1.0"
+    "@qsl/core": "0.2.0"
   },
   "license": "UNLICENSED",
   "repository": {

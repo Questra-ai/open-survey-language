@@ -18,3 +18,24 @@ browser parser loader, Monaco adapter/demo, CLI and governance/spec files were
 written for this repository. Third-party registry dependencies remain separately
 licensed. The browser uses the unmodified Go shim and identical decompressed WASM
 from the pinned parser package, not a new incomplete HCL grammar.
+
+## Full language replacement in 0.2.0
+
+The 0.1 teaching core is superseded by a scoped port of the authoritative language
+schema/parser/verifier and editor service at commit
+`abc1b1decae20848ba615e8df18d5450b74d76b0`. The earlier "no product implementation"
+statement describes the initial 0.1 import only. The user explicitly authorized
+this targeted language port. `full-source-provenance.json` records selected source
+paths and original hashes; adapted file hashes intentionally differ.
+
+Adaptations: parser injection replaces the Node-only parser import; independently
+authored minimal structural editor contracts replace the application dependency;
+package imports are local; schema-derived fields fix source editor drift; resource
+members come from the shared registry; the stale cross assignment description was
+corrected to use tasksPerVersion/conceptsPerTask; adapters translate ranges and APIs. Tests
+that imported AI examples or customer fixtures were omitted or replaced by synthetic
+inputs. Parser/serializer test cases that do not use those fixtures were retained.
+New CLI, browser loader, Monaco adapter, fixtures and spec/governance remain authored
+for this repository. Existing Apache-2.0 source licenses are retained. No AI glossary,
+few-shot examples, vendor guidance, customer studies, product runtime, API clients,
+secrets or knowledge package was included. All upstream checkouts remained read-only.

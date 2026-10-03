@@ -10,11 +10,6 @@ await cp(path.join(root, "examples"), path.join(root, "fixtures/vscode"), {
   recursive: true,
   filter: (p) => !p.includes("monaco"),
 });
-await cp(
-  path.join(root, "fixtures/legacy/fixtures"),
-  path.join(root, "fixtures/vscode"),
-  { recursive: true },
-);
 const test = process.argv[2] === "test";
 // macOS IPC sockets have a 103-character path limit; keep the profile path short.
 const profileBase = path.join(

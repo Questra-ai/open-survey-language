@@ -1,77 +1,24 @@
-# Diagnostic identifiers — working draft 0.1.0
+# Diagnostics — working draft 0.2.0
 
-Generated source identifier inventory. The listed module contains the exact condition and message; the spec defines the semantic requirements. Tests pin exercised codes and ranges. No code is an API success signal.
+The shared service runs structural checks, HCL mapping, normalized schema validation,
+then the canonical verifier. CLI and both editors consume these results.
 
-| Identifier                | Implementation                                                                                                                                                                        |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| boolean-type              | [compiler.ts](../packages/qsl-core/src/compiler.ts), [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                |
-| choice-domain             | [authoring-expression.ts](../packages/qsl-core/src/authoring-expression.ts)                                                                                                           |
-| choice-type               | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| choices-type              | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| conjoint-alternative      | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| conjoint-alternatives     | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| conjoint-attribute        | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| conjoint-attributes       | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| conjoint-display          | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| conjoint-level            | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| conjoint-levels           | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| conjoint-profile          | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| conjoint-profile-level    | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| conjoint-profiles         | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| content-expression        | [authoring.ts](../packages/qsl-core/src/authoring.ts), [content.ts](../packages/qsl-core/src/content.ts)                                                                              |
-| content-type              | [content.ts](../packages/qsl-core/src/content.ts)                                                                                                                                     |
-| count-type                | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| dependency-cycle          | [authoring.ts](../packages/qsl-core/src/authoring.ts)                                                                                                                                 |
-| duplicate-attribute       | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| duplicate-choice          | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| duplicate-id              | [authoring.ts](../packages/qsl-core/src/authoring.ts), [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                            |
-| duplicate-item            | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| duplicate-level           | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| duplicate-metadata        | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| duplicate-profile         | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| empty-survey              | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| exclusive-type            | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| expression-type           | [authoring-expression.ts](../packages/qsl-core/src/authoring-expression.ts)                                                                                                           |
-| forward-reference         | [authoring.ts](../packages/qsl-core/src/authoring.ts), [content.ts](../packages/qsl-core/src/content.ts), [authoring-expression.ts](../packages/qsl-core/src/authoring-expression.ts) |
-| hcl-syntax                | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| hcl-tree                  | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| inconsistent-item         | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| invalid-id                | [authoring.ts](../packages/qsl-core/src/authoring.ts), [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                            |
-| matrix-answer             | [matrix.ts](../packages/qsl-core/src/matrix.ts)                                                                                                                                       |
-| matrix-choice             | [matrix.ts](../packages/qsl-core/src/matrix.ts)                                                                                                                                       |
-| matrix-choice-field       | [matrix.ts](../packages/qsl-core/src/matrix.ts)                                                                                                                                       |
-| matrix-duplicate          | [matrix.ts](../packages/qsl-core/src/matrix.ts)                                                                                                                                       |
-| matrix-row-id             | [matrix.ts](../packages/qsl-core/src/matrix.ts)                                                                                                                                       |
-| matrix-size               | [matrix.ts](../packages/qsl-core/src/matrix.ts)                                                                                                                                       |
-| matrix-source             | [matrix.ts](../packages/qsl-core/src/matrix.ts)                                                                                                                                       |
-| maxdiff-item              | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| maxdiff-items             | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| method-field              | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| method-label              | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| no-input                  | [executable.ts](../packages/qsl-core/src/executable.ts)                                                                                                                               |
-| none-label                | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| nullable-reference        | [authoring-expression.ts](../packages/qsl-core/src/authoring-expression.ts)                                                                                                           |
-| profile-complexity        | [executable.ts](../packages/qsl-core/src/executable.ts)                                                                                                                               |
-| reference-kind            | [authoring.ts](../packages/qsl-core/src/authoring.ts), [content.ts](../packages/qsl-core/src/content.ts), [authoring-expression.ts](../packages/qsl-core/src/authoring-expression.ts) |
-| required-field            | [authoring.ts](../packages/qsl-core/src/authoring.ts), [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                            |
-| resource-shape            | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| root-construct            | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| selection-bounds          | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| source-name               | [authoring.ts](../packages/qsl-core/src/authoring.ts)                                                                                                                                 |
-| source-order              | [authoring.ts](../packages/qsl-core/src/authoring.ts)                                                                                                                                 |
-| string-type               | [authoring.ts](../packages/qsl-core/src/authoring.ts), [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                            |
-| tags-type                 | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| termination-code          | [authoring.ts](../packages/qsl-core/src/authoring.ts)                                                                                                                                 |
-| termination-disposition   | [authoring.ts](../packages/qsl-core/src/authoring.ts)                                                                                                                                 |
-| tutorial-metadata         | [methods.ts](../packages/qsl-core/src/methods.ts)                                                                                                                                     |
-| unexpected-label          | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| unknown-member            | [authoring-expression.ts](../packages/qsl-core/src/authoring-expression.ts)                                                                                                           |
-| unknown-reference         | [authoring.ts](../packages/qsl-core/src/authoring.ts), [content.ts](../packages/qsl-core/src/content.ts), [authoring-expression.ts](../packages/qsl-core/src/authoring-expression.ts) |
-| unreachable-answer        | [executable.ts](../packages/qsl-core/src/executable.ts)                                                                                                                               |
-| unreachable-min           | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| unsupported-choice-field  | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| unsupported-choice-source | [authoring.ts](../packages/qsl-core/src/authoring.ts), [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                            |
-| unsupported-expression    | [authoring-expression.ts](../packages/qsl-core/src/authoring-expression.ts)                                                                                                           |
-| unsupported-field         | [authoring.ts](../packages/qsl-core/src/authoring.ts), [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                            |
-| unsupported-kind          | [compiler.ts](../packages/qsl-core/src/compiler.ts)                                                                                                                                   |
-| unsupported-template      | [compiler.ts](../packages/qsl-core/src/compiler.ts), [matrix.ts](../packages/qsl-core/src/matrix.ts)                                                                                  |
+| Code                | Severity | Condition                                                                                     |
+| ------------------- | -------- | --------------------------------------------------------------------------------------------- |
+| `unknown-kind`      | error    | Unregistered resource block                                                                   |
+| `unknown-attribute` | error    | Attribute outside the kind's HCL field contract                                               |
+| `parse`             | error    | Invalid HCL or failed HCL-to-resource mapping                                                 |
+| `schema`            | error    | Required fields, types, bounds or semantic schema refinements fail                            |
+| `low`               | error    | Low-confidence verifier finding, including invalid references, scope, shapes or control rules |
+| `medium`            | warning  | A verifier concern that needs author review                                                   |
+
+`verifyProgram` returns high/medium/low confidence counts and triage by program path.
+High-confidence nodes are not emitted as editor diagnostics. The service treats
+undeclared identifiers as low confidence. Messages preserve the verifier reasons;
+editor ranges resolve program/schema paths to source blocks or attributes, falling
+back to the relevant block where exact mapping is unavailable. Ranges use zero-based
+UTF-16 positions in the service and editor-native conversions in adapters.
+
+CLI exit 0 means no error diagnostics, 1 means a language error, and 2 means usage,
+unsupported filename or I/O failure. Warnings do not cause exit 1. Static success
+is not proof of runtime completion, external file validity or statistical design quality.

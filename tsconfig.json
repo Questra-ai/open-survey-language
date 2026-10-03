@@ -11,10 +11,15 @@
     "paths": {
       "@qsl/core": ["packages/qsl-core/src/index.ts"],
       "@qsl/language-service": ["packages/qsl-language-service/src/index.ts"],
-      "@qsl/core/portable": ["packages/qsl-core/src/compiler.ts"],
+      "@qsl/core/portable": ["packages/qsl-core/src/portable.ts"],
       "@qsl/monaco": ["packages/qsl-monaco/src/index.ts"],
-      "@qsl/browser-parser": ["packages/qsl-browser-parser/src/index.ts"]
-    }
+      "@qsl/browser-parser": ["packages/qsl-browser-parser/src/index.ts"],
+      "@qsl/core/source": ["packages/qsl-core/src/source.ts"],
+      "@qsl/core/expressions": ["packages/qsl-core/src/expressions.ts"],
+      "@qsl/core/contracts": ["packages/qsl-core/src/contracts.ts"]
+    },
+    "allowImportingTsExtensions": true
   },
-  "include": ["packages/*/src/**/*.ts", "examples/monaco/*.ts"]
+  "include": ["packages/*/src/**/*.ts", "examples/monaco/*.ts"],
+  "exclude": ["**/*.test.ts"]
 }

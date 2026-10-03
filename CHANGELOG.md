@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 — unreleased working draft
+
+Replace the initial teaching dialect with the full current QSL language contract
+from the authoritative snapshot. All 29 resource kinds, full cross/sample designs,
+expressions, composition and function statements share schema/parser/verification
+between CLI and editors. Both adapters use the host-neutral service; browser parsing
+uses the same WASM as Node. Generate complete nested schemas and expression catalogs.
+This is an incompatible language/IR/API change from 0.1. Re-author old tutorial-only
+fields using the normative catalog and synthetic examples. Retain existing Apache
+source licensing; new material and external contribution terms remain pending.
+
 ## 0.1.0 — unreleased working draft
 
 QSL source files now use `.qsl` exclusively in CLI, editor associations and examples.

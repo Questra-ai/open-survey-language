@@ -1,12 +1,12 @@
 {
   "name": "@qsl/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
-    "@qsl/core": "0.1.0",
-    "@qsl/language-service": "0.1.0"
+    "@qsl/core": "0.2.0",
+    "@qsl/language-service": "0.2.0"
   },
   "bin": {
     "qsl-verify": "./dist/cli.js"

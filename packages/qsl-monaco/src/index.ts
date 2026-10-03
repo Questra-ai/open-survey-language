@@ -1,5 +1,8 @@
 import type * as Monaco from "monaco-editor";
-import { createLanguageService } from "@qsl/language-service";
+import {
+  createLanguageService,
+  QUESTRA_RESOURCE_KINDS,
+} from "@qsl/language-service";
 import type { HclParser, Span } from "@qsl/core/portable";
 /** Register once per Monaco instance. The caller owns models and parser loading. */
 export function registerQsl(monaco: typeof Monaco, parser: HclParser) {
@@ -88,6 +91,48 @@ export function registerQsl(monaco: typeof Monaco, parser: HclParser) {
         return h
           ? { range: range(model, h), contents: [{ value: h.markdown }] }
           : null;
+      },
+    }),
+  );
+  const nativeRange = (r: import("@qsl/core/contracts").Range) => ({
+    startLineNumber: r.start.line + 1,
+    startColumn: r.start.character + 1,
+    endLineNumber: r.end.line + 1,
+    endColumn: r.end.character + 1,
+  });
+  disposables.push(
+    monaco.languages.setMonarchTokensProvider("qsl", {
+      keywords: QUESTRA_RESOURCE_KINDS,
+      tokenizer: {
+        root: [
+          [
+            /[a-zA-Z_]\w*/,
+            { cases: { "@keywords": "keyword", "@default": "identifier" } },
+          ],
+          [/"(?:[^"\\]|\\.)*"/, "string"],
+          [/#.*$|\/\/.*$/, "comment"],
+          [/\d+(?:\.\d+)?/, "number"],
+        ],
+      },
+    }),
+  );
+  disposables.push(
+    monaco.languages.registerDefinitionProvider("qsl", {
+      provideDefinition(model, position) {
+        const l = service.definition(
+          model.getValue(),
+          model.getOffsetAt(position),
+        );
+        return l ? { uri: model.uri, range: nativeRange(l.range) } : null;
+      },
+    }),
+  );
+  disposables.push(
+    monaco.languages.registerReferenceProvider("qsl", {
+      provideReferences(model, position) {
+        return service
+          .references(model.getValue(), model.getOffsetAt(position))
+          .map((l) => ({ uri: model.uri, range: nativeRange(l.range) }));
       },
     }),
   );

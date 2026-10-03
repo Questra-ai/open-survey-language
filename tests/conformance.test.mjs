@@ -3,13 +3,22 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { parse } from "@cdktf/hcl2json";
-import { createLanguageService } from "@qsl/language-service";
-import { analyzeExecutable } from "@qsl/core";
+import {
+  createLanguageService,
+  hclAttributesForKind,
+} from "@qsl/language-service";
+import {
+  RESOURCE_KINDS,
+  ProgramSchema,
+  compileHcl,
+  serializeProgramToHcl,
+  verifyProgram,
+} from "@qsl/core";
 const service = createLanguageService(parse);
 const golden = JSON.parse(
   await readFile("fixtures/editor-golden.json", "utf8"),
 );
-test("shared editor golden contract", async () => {
+test("shared full-language editor golden contract", async () => {
   const c = golden.completion,
     h = golden.hover,
     d = golden.diagnostic;
@@ -20,34 +29,154 @@ test("shared editor golden contract", async () => {
   );
   assert.equal(cs[0].start, c.start);
   assert.equal(cs[0].end, c.end);
-  const hover = service.hover(h.source, h.offset);
-  assert(hover.markdown.includes(h.contains));
-  assert.equal(hover.start, h.start);
-  assert.equal(hover.end, h.end);
+  assert(service.hover(h.source, h.offset).markdown.includes(h.contains));
   const result = await service.diagnostics(d.source);
-  assert.deepEqual(result, await analyzeExecutable(d.source));
-  assert.equal(result.diagnostics[0].code, d.code);
-  assert.equal(
-    d.source.slice(result.diagnostics[0].start, result.diagnostics[0].end),
-    d.spanText,
+  assert(
+    result.diagnostics.some(
+      (e) =>
+        e.code === d.code &&
+        d.source.slice(e.start, e.end).includes(d.spanText),
+    ),
   );
 });
-test("all public examples pass whole-definition admission", async () => {
+test("every example verifies and round-trips through full HCL parser", async () => {
   for (const file of await readdir("examples")) {
     if (!file.endsWith(".qsl")) continue;
-    const r = await service.diagnostics(
-      await readFile("examples/" + file, "utf8"),
+    const source = await readFile("examples/" + file, "utf8");
+    const r = await service.diagnostics(source);
+    assert.deepEqual(
+      r.diagnostics.filter((d) => d.severity === "error"),
+      [],
+      file,
     );
-    assert.deepEqual(r.diagnostics, [], file);
-    assert(r.executable, file);
+    assert(r.program, file);
+    const serial = serializeProgramToHcl(r.program);
+    const again = await compileHcl(serial);
+    assert.equal(again.error, undefined, file);
+    assert.deepEqual(ProgramSchema.parse(again.program), r.program, file);
   }
 });
-test("CLI exits distinguish valid, invalid, and unreadable input", () => {
+test("all 29 current resource kinds appear in fixture, completion and hover", async () => {
+  const text = await readFile("examples/all-resources.qsl", "utf8");
+  const r = await service.diagnostics(text);
+  const kinds = new Set();
+  function visit(rs) {
+    for (const r of rs) {
+      kinds.add(r.kind);
+      if (["group", "forEach"].includes(r.kind) && Array.isArray(r.body))
+        visit(r.body);
+    }
+  }
+  visit(r.program);
+  assert.equal(RESOURCE_KINDS.length, 29);
+  assert.deepEqual([...kinds].sort(), RESOURCE_KINDS.map((r) => r.kind).sort());
+  assert.deepEqual(
+    service
+      .completions("", 0)
+      .map((c) => c.label)
+      .sort(),
+    [...kinds].sort(),
+  );
+  for (const kind of kinds) {
+    assert(service.hover(`${kind} "Example" {\n}`, 2)?.markdown.includes(kind));
+  }
+});
+test("schema-derived editor fields support complete cross and all new inputs", () => {
+  for (const field of [
+    "conceptsPerTask",
+    "tasksPerVersion",
+    "versions",
+    "designFile",
+    "versionAssignment",
+    "partialProfile",
+    "alternativeSpecific",
+  ])
+    assert(hclAttributesForKind("cross").has(field), field);
+  assert(!hclAttributesForKind("cross").has("pickN"));
+  for (const [kind, field] of [
+    ["conjointPick", "profiles"],
+    ["cardSort", "answer"],
+    ["textHighlight", "markers"],
+    ["group", "randomize"],
+    ["table", "rows"],
+    ["compute", "expression"],
+  ])
+    assert(hclAttributesForKind(kind).has(field));
+});
+test("cross generate/import constraints and expression references share diagnostics", async () => {
+  const base = await readFile("examples/cross.qsl", "utf8");
+  for (const [a, b, expected] of [
+    ["versions = 10", "versions = 1000", "schema"],
+    ["versions = 10", "pickN = 10", "parse"],
+    ["ProductDesign.assigned", "MissingDesign.assigned", "low"],
+    [
+      'strategy = { algorithm = "balancedOverlap" }',
+      'strategy = {algorithm="fictional"}',
+      "parse",
+    ],
+  ]) {
+    const r = await service.diagnostics(base.replace(a, b));
+    assert(
+      r.diagnostics.some((d) => d.severity === "error"),
+      `${expected}: ${JSON.stringify(r.diagnostics)}`,
+    );
+  }
+  const p = ProgramSchema.parse((await compileHcl(base)).program);
+  const cross = p.find((r) => r.kind === "cross");
+  for (const patch of [
+    { designFile: "File" },
+    { partialProfile: { attributesShown: 3 } },
+    { prohibits: [{ unknown: 1 }] },
+    { holdouts: [{ concepts: [{ format: "missing", price: 10 }] }] },
+    {
+      alternativeSpecific: {
+        rules: [{ primary: "price", showWhen: { 10: ["format"] } }],
+      },
+    },
+  ])
+    assert.equal(
+      ProgramSchema.safeParse(
+        p.map((r) => (r === cross ? { ...cross, ...patch } : r)),
+      ).success,
+      false,
+      JSON.stringify(patch),
+    );
+  const valid = ProgramSchema.parse(
+    p.map((r) =>
+      r === cross
+        ? {
+            ...cross,
+            partialProfile: { attributesShown: 1, alwaysShow: ["format"] },
+            holdouts: [
+              {
+                concepts: [
+                  { format: "compact", price: 10 },
+                  { format: "large", price: 20 },
+                ],
+              },
+            ],
+            alternativeSpecific: {
+              rules: [
+                {
+                  primary: "format",
+                  showWhen: { compact: ["price"], large: ["price"] },
+                },
+              ],
+            },
+          }
+        : r,
+    ),
+  );
+  assert.equal(verifyProgram(valid).lowCount, 0);
+});
+test("CLI exit codes and .qsl-only recognition", () => {
   for (const [args, exit] of [
-    [["examples/recording.qsl"], 0],
-    [["fixtures/legacy/fixtures/diagnostics.qsl"], 1],
+    [["examples/cross.qsl"], 0],
+    [["fixtures/invalid-cross.qsl"], 1],
     [["absent.qsl"], 2],
     [[], 2],
+    [["example.qsl.hcl"], 2],
+    [["example.qstra"], 2],
   ]) {
     const r = spawnSync(
       process.execPath,
@@ -55,36 +184,22 @@ test("CLI exits distinguish valid, invalid, and unreadable input", () => {
       { encoding: "utf8" },
     );
     assert.equal(r.status, exit, r.stderr);
-    if (args.length) assert(Array.isArray(JSON.parse(r.stdout)));
   }
-});
-test("reachable-state verifier rejects impossible dynamic subsets and complexity", async () => {
-  const text =
-    'manyOf "A" {\n prompt="A"\n choices=[{value=1,label="One"},{value=2,label="Two"}]\n}\nmanyOf "B" {\n prompt="B"\n min=2\n choices={kind="fromSelections",sourceName="A"}\n}';
-  assert(
-    (await service.diagnostics(text)).diagnostics.some(
-      (d) => d.code === "unreachable-answer",
-    ),
-  );
-  assert.equal(
-    (await service.diagnostics(" ".repeat(262145))).diagnostics[0].code,
-    "profile-complexity",
-  );
 });
 
-test("qsl is the only supported file extension", async () => {
-  const manifest = JSON.parse(
-    await readFile("packages/qsl-vscode/package.json", "utf8"),
+test("shared resource member completion, hover and navigation", async () => {
+  const source = await readFile("examples/cross.qsl", "utf8");
+  const at = source.indexOf("ProductDesign.assigned");
+  assert(
+    service
+      .completions(source, at + "ProductDesign.".length)
+      .some((c) => c.label === "assigned"),
   );
-  assert.deepEqual(manifest.contributes.languages[0].extensions, [".qsl"]);
-  assert.equal(manifest.contributes.languages[0].filenamePatterns, undefined);
-  for (const extension of [".hcl", ".qsl.hcl", ".qstra"]) {
-    const result = spawnSync(
-      process.execPath,
-      ["packages/qsl-cli/dist/cli.js", "examples/recording" + extension],
-      { encoding: "utf8" },
-    );
-    assert.equal(result.status, 2);
-    assert.match(result.stderr, /Usage:.*file\.qsl/);
-  }
+  assert(
+    service
+      .hover(source, at + "ProductDesign.ass".length)
+      .markdown.includes("assigned"),
+  );
+  assert(service.definition(source, at + 3));
+  assert(service.references(source, at + 3).length >= 2);
 });

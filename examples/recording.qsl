@@ -1,6 +1,6 @@
-# Synthetic teaching profile. Startup validates every reachable dependent path.
+# Synthetic QSL language example.
 metadata {
-  name = "Connected QSL demo"
+  name = "Connected QSL example"
   locale = "en-US"
 }
 terminationReason "ineligible" {
