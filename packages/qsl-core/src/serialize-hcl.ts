@@ -1,3 +1,4 @@
+import { getResourceKind } from "./resources/index.ts";
 import type { Program, Resource } from "./types.ts";
 import type { FunctionBodyItem } from "./resources/function-statements.ts";
 import type { FunctionValueType } from "./shared/function-value-type.ts";
@@ -22,6 +23,19 @@ export function serializeProgramToHcl(program: Program): string {
 }
 
 function serializeResource(resource: Resource, depth: number): string {
+  const encode = getResourceKind(resource.kind)?.toHcl;
+  if (encode)
+    return encode(resource, {
+      attribute: (name, value) => serializeAttribute(name, value, depth + 1),
+      expression: (name, source) => `${indent(depth + 1)}${name} = ${source}`,
+      block: (parts) =>
+        serializeBlockParts(
+          resource.kind,
+          "name" in resource ? resource.name : undefined,
+          depth,
+          parts,
+        ),
+    });
   switch (resource.kind) {
     case "metadata":
       return serializeBlock("metadata", undefined, resource, depth, ["kind"]);

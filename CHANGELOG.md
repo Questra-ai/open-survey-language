@@ -34,3 +34,10 @@ governance and release checks. No public release or production-parity claim.
   expressions now receive diagnostics; unresolved runtime values remain conservative.
 - Preserve existing termination syntax/default/lookup compatibility. No native
   termination migration is included.
+
+### Resource contract infrastructure
+
+- Derive resource/input unions from one typed manifest; generate explicit opt-in
+  exports and source links. Add resource-owned output declarations and HCL encoding
+  hooks, a common member view for docs/editors/verification, and discovered shared
+  authoring cases. Existing main resource semantics remain unchanged.

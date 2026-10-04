@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { serve } from "./serve.mjs";
 import { createLanguageService } from "@qsl/language-service";
 import { parse } from "@cdktf/hcl2json";
@@ -103,6 +103,49 @@ try {
       m.message.includes("expression produces"),
     ),
   );
+  for (const file of (await readdir("fixtures/resource-output-goldens")).filter(
+    (file) => file.endsWith(".json"),
+  )) {
+    const g = JSON.parse(
+      await readFile(`fixtures/resource-output-goldens/${file}`, "utf8"),
+    );
+    const result = await page.evaluate(async (g) => {
+      const { model, adapter, monaco } = window.qslDemo;
+      model.setValue(g.source);
+      await adapter.check(model);
+      const valid = monaco.editor.getModelMarkers({ resource: model.uri });
+      const completion = adapter.service.completions(g.source, g.memberOffset);
+      const hover = adapter.service.hover(g.source, g.hoverOffset);
+      const definition = adapter.service.definition(
+        g.source,
+        g.referenceOffset,
+      );
+      model.setValue(g.invalid);
+      await adapter.check(model);
+      return {
+        valid,
+        completion,
+        hover,
+        definition,
+        diagnostics: (await adapter.service.diagnostics(g.invalid)).diagnostics,
+      };
+    }, g);
+    assert.deepEqual(result.valid, []);
+    assert(
+      result.completion.some(
+        (c) => c.label === g.member && c.detail.includes(g.expectedType),
+      ),
+    );
+    for (const forbidden of g.forbidden ?? [])
+      assert(!result.completion.some((c) => c.label === forbidden));
+    assert(result.hover.markdown.includes(g.expectedType));
+    assert(result.definition);
+    assert.deepEqual(
+      result.diagnostics,
+      (await createLanguageService(parse).diagnostics(g.invalid)).diagnostics,
+    );
+    assert(result.diagnostics.some((d) => d.message.includes(g.errorText)));
+  }
   const recording = await readFile("examples/recording.qsl", "utf8");
   await page.evaluate(async (source) => {
     window.qslDemo.model.setValue(source);

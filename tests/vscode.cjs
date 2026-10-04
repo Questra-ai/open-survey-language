@@ -141,6 +141,69 @@ exports.run = async () => {
     mark(
       "Resource-derived output types and precise dynamic mismatch diagnostics",
     );
+    for (const file of (
+      await fs.readdir(path.join(root, "fixtures/resource-output-goldens"))
+    ).filter((file) => file.endsWith(".json"))) {
+      const g = JSON.parse(
+        await fs.readFile(
+          path.join(root, "fixtures/resource-output-goldens", file),
+          "utf8",
+        ),
+      );
+      const d = await vscode.workspace.openTextDocument({
+        language: "qsl",
+        content: g.source,
+      });
+      await extension.exports.check(d);
+      assert(
+        !vscode.languages
+          .getDiagnostics(d.uri)
+          .some((x) => x.severity === vscode.DiagnosticSeverity.Error),
+      );
+      const c = await vscode.commands.executeCommand(
+        "vscode.executeCompletionItemProvider",
+        d.uri,
+        d.positionAt(g.memberOffset),
+      );
+      assert(
+        c.items.some(
+          (x) => x.label === g.member && x.detail.includes(g.expectedType),
+        ),
+      );
+      for (const forbidden of g.forbidden ?? [])
+        assert(!c.items.some((x) => x.label === forbidden));
+      const h = await vscode.commands.executeCommand(
+        "vscode.executeHoverProvider",
+        d.uri,
+        d.positionAt(g.hoverOffset),
+      );
+      assert(
+        h.some((x) =>
+          x.contents.some((v) =>
+            (v.value ?? String(v)).includes(g.expectedType),
+          ),
+        ),
+      );
+      const defs = await vscode.commands.executeCommand(
+        "vscode.executeDefinitionProvider",
+        d.uri,
+        d.positionAt(g.referenceOffset),
+      );
+      assert(defs.length);
+      const bad = await vscode.workspace.openTextDocument({
+        language: "qsl",
+        content: g.invalid,
+      });
+      await extension.exports.check(bad);
+      assert(
+        vscode.languages
+          .getDiagnostics(bad.uri)
+          .some((x) => x.message.includes(g.errorText)),
+      );
+      mark(
+        `${g.member}: typed completion, hover, definition and invalid member diagnostics`,
+      );
+    }
     const all = await vscode.workspace.openTextDocument({
       language: "qsl",
       content: "",

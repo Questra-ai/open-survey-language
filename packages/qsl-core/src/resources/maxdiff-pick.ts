@@ -110,7 +110,9 @@ export type MaxdiffPickResource = {
 } & InputFields &
   ResourceTags;
 
-export const maxdiffPickKind: ResourceKindSpec<MaxdiffPickResource> = {
+export const maxdiffPickKind: ResourceKindSpec<MaxdiffPickResource> & {
+  inputBinding: true;
+} = {
   kind: "maxdiffPick",
   schema:
     MaxdiffPickResourceSchema as unknown as z.ZodType<MaxdiffPickResource>,

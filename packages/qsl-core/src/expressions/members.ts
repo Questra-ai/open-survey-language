@@ -57,6 +57,7 @@ import {
   exposesPresented,
   exposesValue,
   getResourceKind,
+  RESOURCE_KINDS,
 } from "../resources/index.ts";
 
 const exposesPresentedByKind = (kind: Resource["kind"]): boolean =>
@@ -79,7 +80,7 @@ const outputArray =
   (kind: Resource["kind"]): boolean | undefined =>
     getResourceKind(kind)?.outputs?.[name]?.array;
 
-export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
+const LEGACY_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
   {
     name: "value",
     kind: "property",
@@ -272,14 +273,71 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
   },
 ];
 
+export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
+  ...LEGACY_EXPRESSION_MEMBERS,
+  ...Array.from(
+    new Map(
+      RESOURCE_KINDS.flatMap((resource) =>
+        Object.entries(resource.members ?? {}).map(
+          ([name, output]) =>
+            [
+              name,
+              {
+                name,
+                kind: output.kind ?? "property",
+                description: output.description,
+                example: output.example,
+                appliesToKind: (kind: Resource["kind"]) =>
+                  getResourceKind(kind)?.outputs?.[name]?.available ?? false,
+                returnsArrayOnKind: (kind: Resource["kind"]) =>
+                  getResourceKind(kind)?.outputs?.[name]?.array,
+              },
+            ] as const,
+        ),
+      ),
+    ).values(),
+  ).filter(
+    (member) =>
+      !LEGACY_EXPRESSION_MEMBERS.some((old) => old.name === member.name),
+  ),
+];
+
+/** One resource-aware view for docs, hosts and verifier, retaining legacy unknowns. */
+export function resourceMembers(
+  kind: Resource["kind"],
+): readonly ExpressionMemberSpec[] {
+  const resource = getResourceKind(kind);
+  return EXPRESSION_MEMBERS.map((member) => {
+    const own = resource?.members?.[member.name];
+    return {
+      ...member,
+      ...(own
+        ? {
+            description: own.description,
+            example: own.example,
+            kind: own.kind ?? ("property" as const),
+          }
+        : {}),
+      appliesToKind: () => resourceKindExposesMember(kind, member.name),
+      returnsArrayOnKind: () =>
+        own
+          ? resource?.outputs?.[member.name]?.array
+          : member.returnsArrayOnKind?.(kind),
+    };
+  });
+}
+
 const MEMBERS_BY_NAME: ReadonlyMap<string, ExpressionMemberSpec> = new Map(
   EXPRESSION_MEMBERS.map((m) => [m.name, m] as const),
 );
 
 export function getExpressionMember(
   name: string,
+  kind?: Resource["kind"],
 ): ExpressionMemberSpec | undefined {
-  return MEMBERS_BY_NAME.get(name);
+  return kind
+    ? resourceMembers(kind).find((member) => member.name === name)
+    : MEMBERS_BY_NAME.get(name);
 }
 
 /**
@@ -294,6 +352,7 @@ export function resourceKindExposesMember(
   member: string,
 ): boolean | undefined {
   const resource = getResourceKind(kind);
+  if (resource?.members?.[member]) return true;
   if (resource?.closedOutputs) {
     if (member === "value" || member === "answered" || member === "presented")
       return resource.exposes[member];

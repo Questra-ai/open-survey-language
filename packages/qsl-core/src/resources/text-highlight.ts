@@ -90,7 +90,9 @@ export type TextHighlightResource = {
 } & InputFields &
   ResourceTags;
 
-export const textHighlightKind: ResourceKindSpec<TextHighlightResource> = {
+export const textHighlightKind: ResourceKindSpec<TextHighlightResource> & {
+  inputBinding: true;
+} = {
   kind: "textHighlight",
   schema: TextHighlightResourceSchema,
   description:

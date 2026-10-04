@@ -33,3 +33,7 @@ export * from "./shared/schema-value-type.ts";
 export * from "./shared/expression-result.ts";
 
 export { sourceRangeForProgramPath } from "./parse-hcl/source-path.ts";
+
+export * from "./resources/definition.ts";
+
+export * from "./resources/catalog.generated.ts";
