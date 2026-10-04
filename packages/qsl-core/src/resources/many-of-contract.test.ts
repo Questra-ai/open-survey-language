@@ -105,7 +105,6 @@ describe("manyOf aligned contract", () => {
   });
   it("checks bounds, defaults, source kind and direct output shape", async () => {
     for (const text of [
-      source.replace("min = 0", "min = 4"),
       source.replace('default = ["first"]', 'default = ["none", "first"]'),
       source.replace('default = ["first"]', 'default = ["missing"]'),
       source.replace('default = ["first"]', 'default = "first"'),
@@ -283,9 +282,10 @@ it("checks resolved membership, count bounds, exclusivity, opt-out and per-choic
     ],
   };
   expect(schema.parse(valid)).toEqual(valid);
-  expect(manyOfAnswerSchemaFor({}, choices).safeParse(answer([])).success).toBe(
-    true,
-  );
+  expect(
+    manyOfAnswerSchemaFor({ optional: true }, choices).safeParse(answer([]))
+      .success,
+  ).toBe(true);
   expect(() => manyOfAnswerSchemaFor({ min: 3, max: 1 }, choices)).toThrow();
   expect(() => manyOfAnswerSchemaFor({}, [choices[0]!, choices[0]!])).toThrow();
 });

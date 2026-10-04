@@ -152,7 +152,7 @@ Output schema: [oneOf](outputs/oneOf.json). Cross-field refinements remain norma
 
 ## manyOf
 
-Multi-select input. Respondent picks zero or more choices from a ChoiceSource.
+Multi-select input. Requires at least one selection by default; optional permits empty selections. Nonempty answers obey min/max.
 
 HCL form: one quoted identifier label.
 
@@ -166,7 +166,7 @@ Output members with unresolved applicability: none. Acceptance is not a complete
 
 Output schema: [manyOf](outputs/manyOf.json). Cross-field refinements remain normative in the resource module.
 
-- **value**: Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection. Example: `Pick.value`.
+- **value**: Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection on an optional question. Example: `Pick.value`.
 
 - **selected**: Clean submitted value/resolved-label records in value order, with per-choice nullable otherText and entryTrace; [] when unanswered or opted out. No choice configuration. Example: `Pick.selected[0].otherText`.
 

@@ -1,3 +1,4 @@
+import { manyOfMinimumSatisfied } from "../resources/many-of-bounds.ts";
 /** Conservative declaration checks. A host must validate resolved answers at runtime. */
 import type { InputResource } from "../resources/index.ts";
 import type { VerifyContext } from "../resources/registry.ts";
@@ -81,7 +82,11 @@ export function verifyInputDefault(
         );
     }
     if (resource.kind !== "oneOf" && Array.isArray(value)) {
-      if (resource.min !== undefined && value.length < resource.min)
+      if (
+        resource.kind === "manyOf"
+          ? !manyOfMinimumSatisfied(value.length, resource)
+          : resource.min !== undefined && value.length < resource.min
+      )
         emit("default has fewer selections than min");
       if (resource.max !== undefined && value.length > resource.max)
         emit("default has more selections than max");

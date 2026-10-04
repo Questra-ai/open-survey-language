@@ -1,6 +1,7 @@
+import { manyOfBoundsSchema, checkManyOfBounds } from "./many-of-bounds.ts";
 /**
  * `manyOf` — multi-select input binding. Presents a prompt and lets the
- * respondent pick zero or more choices from a `ChoiceSource`.
+ * respondent pick one or more choices from a `ChoiceSource`; optional permits zero.
  *
  * Authored as `manyOf "<Name>" { prompt = "...", choices = { ... } }`.
  */
@@ -49,28 +50,29 @@ const ManyOfChoiceSourceSchema = z.discriminatedUnion("kind", [
 ]);
 
 /** @public */
-export const ManyOfResourceSchema = z.object({
-  kind: z.literal("manyOf"),
-  name: IdentifierSchema,
-  min: z.number().int().min(0).optional(),
-  max: z.number().int().min(1).optional(),
-  choices: ManyOfChoiceSourceSchema,
-  ...INPUT_FIELDS,
-  ...RESOURCE_TAG_FIELDS,
-  prompt: ContentSchema.refine(
-    (text) => text.replace(/<[^>]*>/g, "").trim().length > 0,
-    "manyOf.prompt must contain nonempty content",
-  ),
-  input: ManyOfInputSchema.optional(),
-  validation: z
-    .array(
-      ConstraintSchema.options.find(
-        (option) => option.shape.kind.value === "expression",
-      )!,
-    )
-    .optional(),
-  noAnswer: NoAnswerSchema.omit({ optional: true }).strict().optional(),
-});
+export const ManyOfResourceSchema = z
+  .object({
+    kind: z.literal("manyOf"),
+    name: IdentifierSchema,
+    ...manyOfBoundsSchema.shape,
+    choices: ManyOfChoiceSourceSchema,
+    ...INPUT_FIELDS,
+    ...RESOURCE_TAG_FIELDS,
+    prompt: ContentSchema.refine(
+      (text) => text.replace(/<[^>]*>/g, "").trim().length > 0,
+      "manyOf.prompt must contain nonempty content",
+    ),
+    input: ManyOfInputSchema.optional(),
+    validation: z
+      .array(
+        ConstraintSchema.options.find(
+          (option) => option.shape.kind.value === "expression",
+        )!,
+      )
+      .optional(),
+    noAnswer: NoAnswerSchema.omit({ optional: true }).strict().optional(),
+  })
+  .superRefine(checkManyOfBounds);
 
 /** @public */
 export type ManyOfResource = z.infer<typeof ManyOfResourceSchema>;
@@ -79,7 +81,7 @@ export const manyOfKind = defineResource<ManyOfResource>({
   kind: "manyOf",
   schema: ManyOfResourceSchema,
   description:
-    "Multi-select input. Respondent picks zero or more choices from a ChoiceSource.",
+    "Multi-select input. Requires at least one selection by default; optional permits empty selections. Nonempty answers obey min/max.",
   authoring: "named",
   inputBinding: true,
   members: manyOfOutputs,

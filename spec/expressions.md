@@ -184,7 +184,7 @@ Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, many
 
 **oneOf**: Submitted typed value or null. Example: `Pick.value`.
 
-**manyOf**: Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection. Example: `Pick.value`.
+**manyOf**: Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection on an optional question. Example: `Pick.value`.
 
 ### presented
 

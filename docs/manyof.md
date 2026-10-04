@@ -24,11 +24,23 @@ Opaque `tags` describe frontend presentation. `page = Preferences.id` references
 page namespace whose telemetry is shared by the question. There is no question
 clock, minimum-dwell field or automatic reevaluation schedule.
 
-`optional = true` allows omission; otherwise a response is required. A submitted
-empty array is an explicit response and satisfies requiredness when count bounds
-and predicates permit it. Set `min = 1` to require at least one selected choice.
-`min` is a nonnegative integer (default 0), `max` a positive integer (default
-unlimited), and min must not exceed max. An exclusive selection must stand alone;
+`min` must be a positive integer and defaults to 1; `max` is a positive integer
+and defaults to unlimited. `min = 0` is invalid even on an optional question,
+`max = 0` is invalid, and min must not exceed max. `optional = true` is the only
+way to permit omitted or empty selections. It bypasses the selection minimum only
+for zero selections: with `min = 2`, an optional question accepts zero or at least
+two choices, never exactly one. Nonempty answers still satisfy min/max; optional
+empty answers still satisfy custom predicates and all other applicable constraints.
+A required question rejects submitted `[]`, including when min is omitted.
+
+Explicit `default = []` is diagnosed for required questions under the existing
+invalid-default policy. It is allowed for optional questions (including min > 1),
+but remains draft initialization, not a submitted answer. Omit default to begin
+with an unanswered required draft. Nonempty defaults must satisfy min/max and
+known membership/exclusivity/predicate checks. Unknown dynamic defaults remain
+subject to host validation; no runtime evaluation is introduced.
+
+An exclusive selection must stand alone;
 it does not silently bypass min/max. Do not configure a minimum above one if an
 exclusive choice must be usable. Choice `locked` retains preselected/non-changeable
 meaning; hosts enforce it separately from `lockPosition` display ordering.
@@ -74,12 +86,12 @@ Use `Pick.selected[0].otherText` (after checking length), or a comprehension suc
 as `[for c in Pick.selected : c.otherText]`. Direct array broadcasting like
 `Pick.selected.label` remains invalid.
 
-| State                | value          | selected               | answered | noAnswer        |
-| -------------------- | -------------- | ---------------------- | -------- | --------------- |
-| Unanswered/skipped   | null           | []                     | false    | null            |
-| Submitted empty      | []             | []                     | true     | null            |
-| Submitted selections | nonempty array | matching clean records | true     | null            |
-| Explicit opt-out     | null           | []                     | true     | configured code |
+| State                           | value          | selected               | answered | noAnswer        |
+| ------------------------------- | -------------- | ---------------------- | -------- | --------------- |
+| Unanswered/skipped              | null           | []                     | false    | null            |
+| Submitted empty (optional only) | []             | []                     | true     | null            |
+| Submitted selections            | nonempty array | matching clean records | true     | null            |
+| Explicit opt-out                | null           | []                     | true     | configured code |
 
 `presented` is independent: false can represent skipped/uninstantiated input or a
 valid auto-set answer. It is not proof of reading or browser visibility. The schema
@@ -104,8 +116,10 @@ other text, and trace enablement. It rejects invalid bounds/duplicate resolved
 choices when constructed. Pass already resolved visible choices with resolved
 labels; this function does not evaluate showIf, choices, content or predicates.
 Pending snapshots remain legal even on required inputs: the host decides when to
-require submission. Requiredness treats an explicit empty submission as a response;
-count bounds and predicates decide whether that response is acceptable.
+require submission. The structural schema can represent empty arrays because optional
+questions permit them; only the resource-specific helper knows requiredness. Pass
+`optional` as well as bounds to that helper. It rejects submitted empty arrays for
+required questions and applies the positive default minimum of one.
 
 Hosts still resolve availability, enforce locked/disabled behavior, evaluate custom
 predicates and autoSet, validate candidate defaults, persist answers atomically,
@@ -130,3 +144,11 @@ runtime captures or evidence of production integration. OSP is unchanged.
 
 See [worked output states](../fixtures/manyof-answer-states.json), all validated by
 source tests against both the structural schema and resolved-choice helper.
+
+## Positive minimum migration
+
+Remove old `min = 0`. If zero selections must be permitted, use `optional = true`
+and omit min (default 1), or specify a positive minimum for nonempty answers.
+This change is limited to manyOf; other resource minimum semantics are unchanged.
+Explicit opt-out remains `value: null`, `selected: []`, `answered: true`, and a
+configured `noAnswer` code; it is not an ordinary empty selection.

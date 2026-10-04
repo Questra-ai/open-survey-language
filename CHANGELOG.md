@@ -1,5 +1,6 @@
 # Changelog
 
+- Require positive manyOf min (default 1); only optional questions permit empty selections, consistently across declarations, defaults and resolved-answer validation.
 - Align manyOf with oneOf authoring and closed clean answer contracts, including typed per-choice other text/traces, explicit opt-out and pure resolved-choice validation.
 - Remove authored `minDwellSeconds` from pages and shared resource fields. Page relationships now require explicit identity access (`page = Preferences.id`, `after = Intro.id`); bare/quoted/computed alternatives are rejected. Pages expose stable `id` alongside telemetry, with typed graph identity retained. See [page identity migration](docs/pages.md#explicit-identity-migration).
 

@@ -1,3 +1,7 @@
+import {
+  manyOfBoundsSchema,
+  manyOfMinimumSatisfied,
+} from "./many-of-bounds.ts";
 import { z } from "zod";
 import { outputSchema } from "./definition.ts";
 import { ChoiceSchema, ChoiceValueSchema } from "../shared/choice.ts";
@@ -26,7 +30,7 @@ export const manyOfOutputs = {
   value: {
     schema: z.array(ChoiceValueSchema).nullable(),
     description:
-      "Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection.",
+      "Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection on an optional question.",
     example: "Pick.value",
     type: (resource: ManyOfResource, ctx: OutputContext) =>
       unionType(arrayType(valueType(resource, ctx)), "null"),
@@ -70,6 +74,8 @@ export const manyOfOutputs = {
 /** Structural expression-visible snapshot, not a transport or respondent server.
  * Hosts validate resolved membership, visibility, bounds, exclusivity, required
  * other text and configured opt-out codes before publishing a snapshot.
+ * Empty arrays are structurally representable for optional questions; use
+ * manyOfAnswerSchemaFor to enforce requiredness and bounds for a declaration.
  * @public */
 export const ManyOfAnswerSchema = outputSchema(manyOfOutputs).superRefine(
   (answer, ctx) => {
@@ -115,7 +121,7 @@ export type ManyOfAnswer = z.infer<typeof ManyOfAnswerSchema>;
  * custom predicates on non-opt-out submitted values.
  * @public */
 export function manyOfAnswerSchemaFor(
-  resource: Pick<ManyOfResource, "min" | "max" | "noAnswer">,
+  resource: Pick<ManyOfResource, "min" | "max" | "noAnswer" | "optional">,
   visibleChoices: ReadonlyArray<import("../shared/choice.ts").Choice>,
 ) {
   const resolvedChoices = z.array(ChoiceSchema).parse(visibleChoices);
@@ -124,18 +130,7 @@ export function manyOfAnswerSchemaFor(
   );
   if (new Set(keys).size !== keys.length)
     throw new Error("resolved choice values must be unique by type and value");
-  const count = z
-    .object({
-      min: z.number().int().nonnegative().optional(),
-      max: z.number().int().positive().optional(),
-    })
-    .parse(resource);
-  if (
-    count.min !== undefined &&
-    count.max !== undefined &&
-    count.min > count.max
-  )
-    throw new Error("min must not exceed max");
+  const count = manyOfBoundsSchema.parse(resource);
   return ManyOfAnswerSchema.superRefine((answer, ctx) => {
     const issue = (path: (string | number)[], message: string) =>
       ctx.addIssue({ code: "custom", path, message });
@@ -145,7 +140,7 @@ export function manyOfAnswerSchemaFor(
       return;
     }
     if (answer.value === null) return;
-    if (answer.value.length < (count.min ?? 0))
+    if (!manyOfMinimumSatisfied(answer.value.length, resource))
       issue(["value"], "fewer selections than min");
     if (count.max !== undefined && answer.value.length > count.max)
       issue(["value"], "more selections than max");
