@@ -1,0 +1,31 @@
+{
+  "source": "manyOf \"Pick\" {\n  prompt = \"Choose\"\n  choices = [{ value = 1, label = \"One\" }]\n  noAnswer = { code = \"skip\", label = \"Skip\" }\n}\ncompute \"Text\" {\n  type = \"string\"\n  expression = Pick.selected[0].otherText\n}\n",
+  "member": "otherText",
+  "memberOffset": 195,
+  "hoverOffset": 200,
+  "referenceOffset": 180,
+  "expectedType": "string | null",
+  "forbidden": ["showIf", "group", "terminate", "exclusive"],
+  "invalid": "manyOf \"Pick\" {\n  prompt = \"Choose\"\n  choices = [{ value = 1, label = \"One\" }]\n  noAnswer = { code = \"skip\", label = \"Skip\" }\n}\ncompute \"Text\" {\n  type = \"string\"\n  expression = Pick.selected[0].showIf\n}\n",
+  "errorText": "does not expose",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 7,
+          "character": 15
+        },
+        "end": {
+          "line": 7,
+          "character": 38
+        }
+      },
+      "severity": "error",
+      "source": "questra-verify",
+      "code": "low",
+      "message": "expression object does not expose member \"showIf\"",
+      "start": 178,
+      "end": 201
+    }
+  ]
+}

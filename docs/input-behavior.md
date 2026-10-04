@@ -107,3 +107,5 @@ This repository defines language/tooling contracts and small pure helpers. Tests
 cover schema, typing, static diagnostics, roundtrips and initialization; they do
 not demonstrate production packet handling, persistence, edit rejection or rendering.
 OSP and external applications are unchanged.
+
+For the aligned multi-select authoring and complete answer contract, see [manyOf](manyof.md).

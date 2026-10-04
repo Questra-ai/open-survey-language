@@ -1,3 +1,4 @@
+import { expressionMemberIssues } from "../expressions/member-issues.ts";
 import { resourceReferenceGraph } from "../resources/references.ts";
 /**
  * Deterministic verifier — orchestrates per-kind rules from `RESOURCE_KINDS`.
@@ -463,6 +464,21 @@ function visitResource(
         scope.resourceScopes,
         scope.resourceScope,
       );
+      if (
+        !findings.some(
+          (f) => f.path === p && f.reason.includes("does not expose"),
+        )
+      )
+        for (const member of expressionMemberIssues(expr, {
+          ...env,
+          locals,
+          implicitParameterType,
+        }))
+          findings.push({
+            path: p,
+            level: "low",
+            reason: `expression object does not expose member "${member}"`,
+          });
       const actual = inferExpressionType(expr, {
         ...env,
         locals,

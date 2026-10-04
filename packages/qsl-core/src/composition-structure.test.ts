@@ -113,7 +113,9 @@ describe("composition structure", () => {
     '{ value = 1, label = "A", groupLabel = "Heading" }',
     '{ value = 1, label = "A", group = "g", groupLabel = "Heading A" }, { value = 2, label = "B", group = "g", groupLabel = "Heading B" }',
   ])("rejects missing group IDs or inconsistent headings", async (choices) => {
-    const program = await parse(`manyOf "Q" { choices = [${choices}] }`);
+    const program = await parse(
+      `manyOf "Q" {\n prompt = "Choose"\n choices = [${choices}]\n }`,
+    );
     expect(verifyProgram(program).lowCount).toBeGreaterThan(0);
   });
 });

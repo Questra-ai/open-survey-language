@@ -1,5 +1,6 @@
 # Changelog
 
+- Align manyOf with oneOf authoring and closed clean answer contracts, including typed per-choice other text/traces, explicit opt-out and pure resolved-choice validation.
 - Remove authored `minDwellSeconds` from pages and shared resource fields. Page relationships now require explicit identity access (`page = Preferences.id`, `after = Intro.id`); bare/quoted/computed alternatives are rejected. Pages expose stable `id` alongside telemetry, with typed graph identity retained. See [page identity migration](docs/pages.md#explicit-identity-migration).
 
 - Add typed input `default` initialization and dynamic server-authoritative `disabled` editability. Add opaque resource `tags` and replace the presentation-only `input.widget` enum with documented tag migration. Preserve autoSet, choice locking, ordering and genuine input semantics. See [input behavior](docs/input-behavior.md).

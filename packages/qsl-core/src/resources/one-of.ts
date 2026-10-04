@@ -24,35 +24,13 @@ import { defineResource } from "./definition.ts";
 import { oneOfOutputs } from "./one-of-answer.ts";
 
 import { ContentSchema } from "../shared/content.ts";
-import { ChoiceSchema, ChoiceValueSchema } from "../shared/choice.ts";
+import { ChoiceSchema } from "../shared/choice.ts";
 import { ConstraintSchema } from "../shared/constraint.ts";
-import { InputSpecSchema } from "../shared/input-spec.ts";
+import { selectionInputSchema } from "../shared/selection-input.ts";
 import { NoAnswerSchema } from "../shared/no-answer.ts";
 import { expressionField } from "../shared/expression.ts";
 
-export const OneOfInputSchema = InputSpecSchema.pick({
-  randomize: true,
-  alphabetize: true,
-  orderFrom: true,
-})
-  .extend({
-    orderFrom: expressionField(z.array(ChoiceValueSchema)).optional(),
-  })
-  .strict()
-  .superRefine((input, ctx) => {
-    if (
-      [
-        !!input.randomize,
-        !!input.alphabetize,
-        input.orderFrom !== undefined,
-      ].filter(Boolean).length > 1
-    )
-      ctx.addIssue({
-        code: "custom",
-        message:
-          "oneOf ordering must choose only one of randomize, alphabetize or orderFrom",
-      });
-  });
+export const OneOfInputSchema = selectionInputSchema("oneOf");
 export const OneOfChoiceSchema = ChoiceSchema.omit({
   exclusive: true,
   when: true,

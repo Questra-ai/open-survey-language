@@ -184,6 +184,8 @@ Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, many
 
 **oneOf**: Submitted typed value or null. Example: `Pick.value`.
 
+**manyOf**: Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection. Example: `Pick.value`.
+
 ### presented
 
 Legacy/default contract (resource-specific contracts below take precedence): True when execution reached this resource (the page rendered, the input was shown, or an external value was received). Used to gate downstream resources on whether an upstream one was visible. Available on runtime-presentable kinds.
@@ -193,6 +195,8 @@ Kind: property. Example: `Q3.presented`.
 Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, terminate, goto, forEach, group.
 
 **oneOf**: Execution presented this resource. Example: `Pick.presented`.
+
+**manyOf**: Execution presented this resource; false also permits an auto-set answer. Example: `Pick.presented`.
 
 ### answered
 
@@ -204,13 +208,15 @@ Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, many
 
 **oneOf**: A choice or explicit opt-out was submitted. Example: `Pick.answered`.
 
+**manyOf**: An array (including empty) or explicit opt-out was submitted. Example: `Pick.answered`.
+
 ### entryTrace
 
 Legacy/default contract (resource-specific contracts below take precedence): On a text/paragraph `scalar` (or choice `otherSpecify` follow-up) with `entryTrace` enabled: ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.
 
 Kind: property. Example: `max(QC1.entryTrace)`.
 
-Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
 
 **oneOf**: Character-length samples; null when disabled, empty before sampling. Example: `Pick.entryTrace`.
 
@@ -223,6 +229,8 @@ Kind: property. Example: `Q1.selected.label  // oneOf — single Choice; for man
 Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
 
 **oneOf**: Nullable submitted value/resolved-label snapshot; configuration is separate. Example: `Pick.selected.label`.
+
+**manyOf**: Clean submitted value/resolved-label records in value order, with per-choice nullable otherText and entryTrace; [] when unanswered or opted out. No choice configuration. Example: `Pick.selected[0].otherText`.
 
 ### assigned
 
@@ -384,13 +392,15 @@ Resource kinds not ruled out by the registry: oneOf.
 
 ### noAnswer
 
-Legacy/default contract (resource-specific contracts below take precedence): Submitted opt-out code, or null.
+Legacy/default contract (resource-specific contracts below take precedence): Submitted opt-out code, or null. An explicit opt-out satisfies requiredness and bypasses value predicates and count bounds.
 
 Kind: property. Example: `Pick.noAnswer`.
 
-Resource kinds not ruled out by the registry: oneOf.
+Resource kinds not ruled out by the registry: oneOf, manyOf.
 
 **oneOf**: Submitted opt-out code, or null. Example: `Pick.noAnswer`.
+
+**manyOf**: Submitted opt-out code, or null. An explicit opt-out satisfies requiredness and bypasses value predicates and count bounds. Example: `Pick.noAnswer`.
 
 ### choices
 

@@ -167,6 +167,14 @@ export function inferNodeType(node: Node, env: TypeEnvironment): ValueType {
       };
     case "member": {
       if (
+        node.obj.t === "member" &&
+        node.obj.prop === "__splat__" &&
+        !node.obj.computed
+      )
+        return arrayType(
+          memberType(elementType(infer(node.obj.obj)), node.prop),
+        );
+      if (
         node.obj.t === "ident" &&
         !env.locals?.has(node.obj.name) &&
         !node.computed

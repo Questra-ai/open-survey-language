@@ -152,17 +152,29 @@ Output schema: [oneOf](outputs/oneOf.json). Cross-field refinements remain norma
 
 ## manyOf
 
-Multi-select input. Respondent picks zero or more choices from a ChoiceSource (optionally min/max bounded).
+Multi-select input. Respondent picks zero or more choices from a ChoiceSource.
 
 HCL form: one quoted identifier label.
 
 Fields: `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `max`, `min`, `noAnswer`, `optional`, `page`, `prompt`, `tags`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [noAnswer](expressions.md#noanswer).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/manyOf.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/many-of.ts)
+
+Output schema: [manyOf](outputs/manyOf.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection. Example: `Pick.value`.
+
+- **selected**: Clean submitted value/resolved-label records in value order, with per-choice nullable otherText and entryTrace; [] when unanswered or opted out. No choice configuration. Example: `Pick.selected[0].otherText`.
+
+- **answered**: An array (including empty) or explicit opt-out was submitted. Example: `Pick.answered`.
+
+- **presented**: Execution presented this resource; false also permits an auto-set answer. Example: `Pick.presented`.
+
+- **noAnswer**: Submitted opt-out code, or null. An explicit opt-out satisfies requiredness and bypasses value predicates and count bounds. Example: `Pick.noAnswer`.
 
 ## orderOf
 

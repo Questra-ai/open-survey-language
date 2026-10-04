@@ -1,0 +1,104 @@
+{
+  "ordinary": {
+    "value": ["first", "second"],
+    "selected": [
+      {
+        "value": "first",
+        "label": "First option",
+        "otherText": null,
+        "entryTrace": null
+      },
+      {
+        "value": "second",
+        "label": "Second option",
+        "otherText": null,
+        "entryTrace": null
+      }
+    ],
+    "answered": true,
+    "presented": true,
+    "noAnswer": null
+  },
+  "exclusive": {
+    "value": ["none"],
+    "selected": [
+      {
+        "value": "none",
+        "label": "None of these",
+        "otherText": null,
+        "entryTrace": null
+      }
+    ],
+    "answered": true,
+    "presented": true,
+    "noAnswer": null
+  },
+  "other": {
+    "value": ["first", "other"],
+    "selected": [
+      {
+        "value": "first",
+        "label": "First option",
+        "otherText": null,
+        "entryTrace": null
+      },
+      {
+        "value": "other",
+        "label": "Other, please specify",
+        "otherText": "A quieter option",
+        "entryTrace": [0, 4, 16]
+      }
+    ],
+    "answered": true,
+    "presented": true,
+    "noAnswer": null
+  },
+  "unanswered": {
+    "value": null,
+    "selected": [],
+    "answered": false,
+    "presented": true,
+    "noAnswer": null
+  },
+  "skipped": {
+    "value": null,
+    "selected": [],
+    "answered": false,
+    "presented": false,
+    "noAnswer": null
+  },
+  "empty": {
+    "value": [],
+    "selected": [],
+    "answered": true,
+    "presented": true,
+    "noAnswer": null
+  },
+  "optOut": {
+    "value": null,
+    "selected": [],
+    "answered": true,
+    "presented": true,
+    "noAnswer": "preferNot"
+  },
+  "autoSet": {
+    "value": ["first", "second"],
+    "selected": [
+      {
+        "value": "first",
+        "label": "First option",
+        "otherText": null,
+        "entryTrace": null
+      },
+      {
+        "value": "second",
+        "label": "Second option",
+        "otherText": null,
+        "entryTrace": null
+      }
+    ],
+    "answered": true,
+    "presented": false,
+    "noAnswer": null
+  }
+}

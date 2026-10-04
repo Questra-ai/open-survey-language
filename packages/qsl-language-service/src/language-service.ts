@@ -382,9 +382,10 @@ export function hoverQuestra(
   }
 
   const beforeWord = document.text.slice(0, index.offsetAt(word.range.start));
-  const chain = /([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\.$/.exec(
-    beforeWord,
-  )?.[1];
+  const chain =
+    /([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*|\[\d+\])*)\.$/.exec(
+      beforeWord,
+    )?.[1];
   if (chain) {
     const context = authoringContext(document, offset);
     if (
@@ -802,7 +803,7 @@ function expressionCompletions(
   }
 
   const chainPrefix =
-    /([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*)\.([A-Za-z_][A-Za-z0-9_]*)?$/.exec(
+    /([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*|\[\d+\])*)\.([A-Za-z_][A-Za-z0-9_]*)?$/.exec(
       beforeCursor.trim(),
     );
   if (
