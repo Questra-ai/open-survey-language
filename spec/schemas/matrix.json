@@ -571,12 +571,7 @@
       "required": ["kind", "targetKind", "name"],
       "additionalProperties": false
     },
-    "when": { "type": "string", "minLength": 1 },
-    "minDwellSeconds": {
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 9007199254740991
-    }
+    "when": { "type": "string", "minLength": 1 }
   },
   "required": ["kind", "name", "rows", "cols", "answer", "prompt"],
   "additionalProperties": false

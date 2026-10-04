@@ -352,6 +352,16 @@ Kind: property. Example: `<video src="${clip.source}" data-duration="${clip.dura
 
 Resource kinds not ruled out by the registry: image, video, audio, file.
 
+### id
+
+Legacy/default contract (resource-specific contracts below take precedence): Stable declared page identity, equal to its name. Available before any visit; use PageName.id in native page/after relationships. This is not a visit ID.
+
+Kind: property. Example: `Intro.id`.
+
+Resource kinds not ruled out by the registry: page.
+
+**page**: Stable declared page identity, equal to its name. Available before any visit; use PageName.id in native page/after relationships. This is not a visit ID. Example: `Intro.id`.
+
 ### telemetry
 
 Legacy/default contract (resource-specific contracts below take precedence): Server-inferred page turnaround time. elapsedSeconds is number | null: null before a visit, grows from render-packet send until an accepted advancing response, then freezes. Includes network delay and time away; not reading or visibility evidence.

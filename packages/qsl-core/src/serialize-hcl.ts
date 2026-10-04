@@ -1,3 +1,4 @@
+import { resourceReferenceSource } from "./shared/resource-reference.ts";
 import { dynamicFieldInventory } from "./shared/dynamic-fields.ts";
 import { RESOURCE_KINDS, getResourceKind } from "./resources/index.ts";
 import type { Program, Resource } from "./types.ts";
@@ -327,7 +328,7 @@ function serializeResourceAttribute(
     return `${indent(depth)}${formatKey(key)} = ${value}`;
   if (site?.contract.kind === "reference") {
     const ref = site.schema.parse(value) as { name: string };
-    return `${indent(depth)}${formatKey(key)} = ${ref.name}`;
+    return `${indent(depth)}${formatKey(key)} = ${resourceReferenceSource(ref.name)}`;
   }
   return serializeAttribute(key, value, depth, parentKey);
 }

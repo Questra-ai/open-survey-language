@@ -1,5 +1,7 @@
 # Changelog
 
+- Remove authored `minDwellSeconds` from pages and shared resource fields. Page relationships now require explicit identity access (`page = Preferences.id`, `after = Intro.id`); bare/quoted/computed alternatives are rejected. Pages expose stable `id` alongside telemetry, with typed graph identity retained. See [page identity migration](docs/pages.md#explicit-identity-migration).
+
 - Add typed input `default` initialization and dynamic server-authoritative `disabled` editability. Add opaque resource `tags` and replace the presentation-only `input.widget` enum with documented tag migration. Preserve autoSet, choice locking, ordering and genuine input semantics. See [input behavior](docs/input-behavior.md).
 
 - Add implicit server-inferred `page.telemetry.elapsedSeconds` (`number | null`), a consolidated typed output schema and pure timing reference helpers. Same-visit retry/error/resume preserves start; accepted advancing response freezes duration; revisits start fresh. No client instrumentation or respondent-server integration. See [page timing](docs/pages.md#server-inferred-page-timing).

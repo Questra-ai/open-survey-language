@@ -139,12 +139,12 @@ describe("compileHcl", () => {
     const hcl = `
 metadata { name = "X" }
 scalar "A1" {
-  page = Screener
+  page = Screener.id
   prompt  = "?"
   scalar  = "text"
 }
 scalar "A2" {
-  page = Main
+  page = Main.id
   prompt  = "?"
   scalar  = "text"
 }
@@ -164,7 +164,7 @@ scalar "A2" {
   it("reads native page references as typed relationships", async () => {
     const hcl = `
 scalar "Q1" {
-  page = Intro
+  page = Intro.id
   prompt  = "?"
   scalar  = "text"
 }
@@ -1087,7 +1087,7 @@ compute "Derived" {
 compute "Derived" {
   type = "integer"
   expression = 1
-  page = Hidden
+  page = Hidden.id
 }
 `;
     const r = await compileHcl(hcl);
@@ -1167,24 +1167,11 @@ compute "PRI_TEXT" {
     }
   });
 
-  it("parses minDwellSeconds on present resources", async () => {
-    const hcl = `
-present "concept" {
-    page            = Concept
-  minDwellSeconds = 10
-  content         = "<p>Read carefully.</p>"
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeUndefined();
-    const present = r.program?.find(
-      (resource) => resource.kind === "present" && resource.name === "concept",
+  it("rejects removed minDwellSeconds on present resources", async () => {
+    const r = await compileHcl(
+      'present "Concept" {\n minDwellSeconds = 10\n content = "Read"\n}',
     );
-    expect(present).toMatchObject({
-      kind: "present",
-      name: "concept",
-      minDwellSeconds: 10,
-    });
+    expect(r.error).toContain("minDwellSeconds was removed");
   });
 
   it("parses local filename media sources", async () => {
@@ -1549,7 +1536,7 @@ oneOf "S4a" {
     it("parses an inline-array form sample with leastFill strategy", async () => {
       const hcl = `
 sample "productCells" {
-  page   = Screener
+  page   = Screener.id
   pickN  = 2
   rounds = 1
   when   = S0A == 1

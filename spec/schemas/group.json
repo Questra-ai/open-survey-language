@@ -80,11 +80,6 @@
               },
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
-            },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
             }
           },
           "required": ["kind", "name"],
@@ -729,12 +724,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": ["kind", "name", "scalar", "prompt"],
           "additionalProperties": false
@@ -1004,12 +994,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": ["kind", "name", "prompt"],
           "additionalProperties": false
@@ -1247,12 +1232,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": ["kind", "name", "choices", "prompt"],
           "additionalProperties": false
@@ -1641,12 +1621,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": ["kind", "name", "choices", "prompt"],
           "additionalProperties": false
@@ -2035,12 +2010,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": ["kind", "name", "choices", "prompt"],
           "additionalProperties": false
@@ -2658,12 +2628,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": ["kind", "name", "rows", "cols", "answer", "prompt"],
           "additionalProperties": false
@@ -3223,12 +3188,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": [
             "kind",
@@ -3527,12 +3487,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": [
             "kind",
@@ -3801,12 +3756,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": ["kind", "name", "profiles", "prompt"],
           "additionalProperties": false
@@ -4173,12 +4123,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": ["kind", "name", "tokens", "markers", "prompt"],
           "additionalProperties": false
@@ -4210,12 +4155,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": ["kind", "name", "content"],
           "additionalProperties": false
@@ -4305,11 +4245,6 @@
                   "additionalProperties": false
                 },
                 "when": { "type": "string", "minLength": 1 },
-                "minDwellSeconds": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
                 "type": {
                   "type": "string",
                   "enum": [
@@ -4408,11 +4343,6 @@
                   "additionalProperties": false
                 },
                 "when": { "type": "string", "minLength": 1 },
-                "minDwellSeconds": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
                 "type": { "type": "string", "const": "single" },
                 "choices": {
                   "oneOf": [
@@ -4631,11 +4561,6 @@
                   "additionalProperties": false
                 },
                 "when": { "type": "string", "minLength": 1 },
-                "minDwellSeconds": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
                 "type": { "type": "string", "const": "multi" },
                 "choices": {
                   "oneOf": [
@@ -5222,12 +5147,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": ["kind", "name", "code"],
           "additionalProperties": false
@@ -5395,12 +5315,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": ["kind", "name", "target"],
           "additionalProperties": false
@@ -5474,12 +5389,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": ["kind", "name", "buckets"],
           "additionalProperties": false
@@ -5593,12 +5503,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": ["kind", "name", "items", "strategy", "pickN", "rounds"],
           "additionalProperties": false
@@ -5806,12 +5711,7 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "when": { "type": "string", "minLength": 1 },
-            "minDwellSeconds": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            }
+            "when": { "type": "string", "minLength": 1 }
           },
           "required": [
             "kind",

@@ -10,7 +10,7 @@ They are resource fields, not a `selection` wrapper or an `input.widget` setting
 ```hcl
 page "Intro" {}
 oneOf "Preference" {
-  page = Intro
+  page = Intro.id
   prompt = "Which option do you prefer?"
   choices = [
     { value = "a", label = "First option" },

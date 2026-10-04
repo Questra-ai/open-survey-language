@@ -14,7 +14,6 @@ export const PageResourceSchema = z
     name: IdentifierSchema,
     tags: AnnotationTagsSchema.optional(),
     after: resourceReferenceSchema("page", "order").optional(),
-    minDwellSeconds: z.number().int().nonnegative().optional(),
   })
   .strict();
 /** @public */
@@ -24,7 +23,7 @@ export const pageKind = defineResource<PageResource>({
   schema: PageResourceSchema,
   authoring: "named",
   description:
-    "Declared page. Resources reference it with page = Name; optional after = Other declares static ordering.",
+    "Declared page. Resources reference it with page = Name.id; optional after = Other.id declares static ordering.",
   members: pageOutputs,
   outputPolicy: "closed",
   fromHcl(name, body, ctx) {
@@ -34,9 +33,6 @@ export const pageKind = defineResource<PageResource>({
       name: name!,
       ...(body.after !== undefined
         ? { after: readResourceReference(body.after, "page") }
-        : {}),
-      ...(body.minDwellSeconds !== undefined
-        ? { minDwellSeconds: ctx.mapValue(body.minDwellSeconds) as number }
         : {}),
     });
   },

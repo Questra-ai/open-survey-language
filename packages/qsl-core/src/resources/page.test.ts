@@ -16,14 +16,11 @@ async function program(source: string) {
 }
 describe("declared pages", () => {
   it("preserves forward references and meaningful labels through roundtrip", async () => {
-    const source = `${question("Intro")}\npage "Outro" { after = Intro }\npage "Intro" {\n minDwellSeconds = 0\n}`;
+    const source = `${question("Intro.id")}\npage "Outro" { after = Intro.id }\npage "Intro" {}`;
     const p = await program(source);
     expect(p[0]).toMatchObject({
       page: { kind: "resourceReference", targetKind: "page", name: "Intro" },
       choices: { choices: [{ label: "Intro" }] },
-    });
-    expect(p[2]).toMatchObject({
-      minDwellSeconds: 0,
     });
     const graph = resourceReferenceGraph(p);
     expect(graph.findings).toEqual([]);
@@ -45,13 +42,20 @@ describe("declared pages", () => {
     ]);
     expect(graph.pageOrder).toEqual(["program[2]", "program[1]"]);
     const hcl = serializeProgramToHcl(p);
-    expect(hcl).toContain("page = Intro");
+    expect(hcl).toContain("page = Intro.id");
     expect(hcl).toContain('label = "Intro"');
     expect(await program(hcl)).toEqual(p);
     expect(verifyProgram(p).lowCount).toBe(0);
   });
   it.each([
+    "Intro",
     '"Intro"',
+    '"Intro.id"',
+    '"${Intro.id}"',
+    'Intro["id"]',
+    "Intro.id.extra",
+    "Intro.telemetry",
+    "true ? Intro.id : Intro.id",
     '"${Intro}"',
     '"$${Intro}"',
     "Intro.value",
@@ -68,23 +72,26 @@ describe("declared pages", () => {
     async (comment) => {
       expect(
         resourceReferenceGraph(
-          await program(`${question(`Intro ${comment}`)}\npage "Intro" {}`),
+          await program(`${question(`Intro.id ${comment}`)}\npage "Intro" {}`),
         ).findings,
       ).toEqual([]);
     },
   );
   it.each([
-    [question("Missing"), "not declared"],
+    [question("Missing.id"), "not declared"],
     [
-      `${question("Intro")}\ncompute "Intro" {\n type = "integer"\n expression = 1\n}`,
+      `${question("Intro.id")}\ncompute "Intro" {\n type = "integer"\n expression = 1\n}`,
       "requires page, found compute",
     ],
-    [`${question("Intro")}\npage "Intro" {}\npage "Intro" {}`, "ambiguous"],
+    [`${question("Intro.id")}\npage "Intro" {}\npage "Intro" {}`, "ambiguous"],
     ['page "Intro" {}\npage "Intro" {}', "duplicate page"],
-    ['page "Intro" {after = Intro}', "cycle"],
-    ['page "Intro" {after = Outro}\npage "Outro" {after = Intro}', "cycle"],
+    ['page "Intro" {after = Intro.id}', "cycle"],
     [
-      'page "A" {after = B}\npage "B" {after = C}\npage "C" {after = A}',
+      'page "Intro" {after = Outro.id}\npage "Outro" {after = Intro.id}',
+      "cycle",
+    ],
+    [
+      'page "A" {after = B.id}\npage "B" {after = C.id}\npage "C" {after = A.id}',
       "cycle",
     ],
   ])("rejects invalid graph %#", async (source, message) => {
@@ -94,7 +101,7 @@ describe("declared pages", () => {
   });
   it("supports nested memberships without implicit inheritance or loop-name confusion", async () => {
     const p = await program(
-      `page "Intro" {}\ngroup "G" {\n page = Intro\n ${question("Intro")}\n}\nforEach "Loop" {\n over = [1]\n as = "item"\n scalar "Intro" {\n scalar = "text"\n prompt = "local"\n page = Intro\n}\n}`,
+      `page "Intro" {}\ngroup "G" {\n page = Intro.id\n ${question("Intro.id")}\n}\nforEach "Loop" {\n over = [1]\n as = "item"\n scalar "Intro" {\n scalar = "text"\n prompt = "local"\n page = Intro.id\n}\n}`,
     );
     const graph = resourceReferenceGraph(p);
     expect(graph.findings).toEqual([]);
@@ -111,7 +118,7 @@ describe("declared pages", () => {
       expect(
         (
           await compileHcl(
-            question("Intro").replace("page = Intro", `${key} = "old"`),
+            question("Intro.id").replace("page = Intro.id", `${key} = "old"`),
           )
         ).error,
       ).toContain("removed");
@@ -134,11 +141,65 @@ describe("declared pages", () => {
   });
   it("rejects unknown page fields and legacy normalized string relationships", async () => {
     expect(
-      (await compileHcl('page "Intro" {page = Other}')).error,
+      (await compileHcl('page "Intro" {page = Other.id}')).error,
     ).toBeDefined();
     expect(
       ProgramSchema.safeParse([{ kind: "page", name: "Intro", after: "Other" }])
         .success,
     ).toBe(false);
+  });
+});
+
+describe("explicit page identity and removed dwell metadata", () => {
+  it.each([0, 1, -1, '"5"', "Intro.telemetry.elapsedSeconds"])(
+    "rejects authored dwell value %s on pages and shared resources",
+    async (value) => {
+      for (const source of [
+        `page "Intro" { minDwellSeconds = ${value} }`,
+        question("Intro.id").replace(
+          'prompt = "Choose"',
+          `minDwellSeconds = ${value}\n prompt = "Choose"`,
+        ) + '\npage "Intro" {}',
+        `present "Text" {\n content = "Read"\n minDwellSeconds = ${value}\n}`,
+      ])
+        expect((await compileHcl(source)).error).toContain(
+          "minDwellSeconds was removed",
+        );
+    },
+  );
+  it.each([
+    "Intro",
+    '"Intro.id"',
+    '"${Intro.id}"',
+    "Intro.telemetry",
+    'Intro["id"]',
+  ])("rejects legacy or computed after reference %s", async (reference) => {
+    expect(
+      (
+        await compileHcl(
+          `page "Intro" {}\npage "Next" { after = ${reference} }`,
+        )
+      ).error,
+    ).toContain("identity reference");
+  });
+  it("does not treat equal strings or wrong-kind identity expressions as page relationships", async () => {
+    expect(
+      ProgramSchema.safeParse([
+        {
+          kind: "scalar",
+          name: "Q",
+          scalar: "text",
+          prompt: "Text",
+          page: "Intro",
+        },
+      ]).success,
+    ).toBe(false);
+    const p = await program(
+      'compute "Intro" {\n type = "string"\n expression = "Intro"\n}\n' +
+        question("Intro.id"),
+    );
+    expect(resourceReferenceGraph(p).findings[0]?.reason).toContain(
+      "requires page, found compute",
+    );
   });
 });

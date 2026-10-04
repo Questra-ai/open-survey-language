@@ -7,6 +7,5 @@ export const RESOURCE_TAG_FIELDS = {
   tags: AnnotationTagsSchema.optional(),
   page: PageReferenceSchema.optional(),
   when: expressionField("boolean").optional(),
-  minDwellSeconds: z.number().int().nonnegative().optional(),
 };
 export type ResourceTags = z.infer<z.ZodObject<typeof RESOURCE_TAG_FIELDS>>;

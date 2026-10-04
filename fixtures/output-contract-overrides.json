@@ -14,6 +14,7 @@
     "entryTrace": [false, null]
   },
   "page": {
-    "telemetry": [true, false]
+    "telemetry": [true, false],
+    "id": [true, false]
   }
 }

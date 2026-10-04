@@ -1,3 +1,7 @@
+import {
+  resourceReferenceName,
+  resourceReferenceSource,
+} from "../shared/resource-reference.ts";
 import { dynamicFieldInventory } from "../shared/dynamic-fields.ts";
 import { RESOURCE_KINDS } from "../resources/index.ts";
 import { scanProgramBlocksFlat } from "./scanner.ts";
@@ -151,6 +155,21 @@ function assembleBlock(
       !!s.shape?.[key] || !!s.options?.some((option) => hasField(option, key))
     );
   };
+  if (body.minDwellSeconds !== undefined) {
+    const range =
+      source === undefined
+        ? undefined
+        : scanProgramBlocksFlat(source)
+            .find((candidate) => candidate.offset === block.offset)
+            ?.attributes.find((attr) => attr.key === "minDwellSeconds")
+            ?.keyRange;
+    const location = range
+      ? `survey.qsl:${range.start.line + 1},${range.start.character + 1}-${range.end.character + 1}: `
+      : "";
+    throw new Error(
+      `${location}minDwellSeconds was removed; use page telemetry elapsedSeconds in an existing expression where appropriate`,
+    );
+  }
   if (body.contested !== undefined)
     throw new Error("Reviewer annotation contested was removed from QSL");
   if (body.source !== undefined && !hasField(spec.schema, "source"))
@@ -160,7 +179,7 @@ function assembleBlock(
   for (const key of ["section", "slot", "label"]) {
     if (body[key] !== undefined && !hasField(spec.schema, key))
       throw new Error(
-        `Resource placement ${key} was removed; declare a page and use page = Name`,
+        `Resource placement ${key} was removed; declare a page and use page = Name.id`,
       );
   }
   if (source !== undefined) {
@@ -178,10 +197,10 @@ function assembleBlock(
         .slice(attr.valueOffset ?? attr.offset, attr.endOffset)
         .replace(/(?:\s|#[^\n]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/)+$/g, "")
         .trim();
-      if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(raw)) {
+      if (!resourceReferenceName(raw)) {
         const pos = attr.valueRange ?? attr.range;
         throw new Error(
-          `survey.qsl:${pos.start.line + 1},${pos.start.character + 1}-${pos.end.character + 1}: ${site.path} requires a native ${site.contract.targetKind} reference, without quotes`,
+          `survey.qsl:${pos.start.line + 1},${pos.start.character + 1}-${pos.end.character + 1}: ${site.path} requires a native ${site.contract.targetKind} identity reference (${resourceReferenceSource("Intro")}), without quotes; bare page references must use .id`,
         );
       }
     }

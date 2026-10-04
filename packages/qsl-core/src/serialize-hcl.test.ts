@@ -39,22 +39,14 @@ scalar "C4b" {
     expect(reparsed.program).toEqual(parsed.program);
   });
 
-  it("round-trips minDwellSeconds on present resources", async () => {
-    const hcl = `present "concept" {
-  page            = Concept
-  minDwellSeconds = 10
-  content         = "<p>Read carefully.</p>"
-}
-`;
-    const parsed = await compileHcl(hcl);
-    expect(parsed.error).toBeUndefined();
-    if (!parsed.program) throw new Error("did not compile");
-
-    const serialized = serializeProgramToHcl(parsed.program);
-    expect(serialized).toContain("minDwellSeconds = 10");
-    const reparsed = await compileHcl(serialized);
-    expect(reparsed.error).toBeUndefined();
-    expect(reparsed.program).toEqual(parsed.program);
+  it("rejects removed minDwellSeconds rather than roundtripping it", async () => {
+    expect(
+      (
+        await compileHcl(
+          'present "Concept" {\n minDwellSeconds = 10\n content = "Read"\n}',
+        )
+      ).error,
+    ).toContain("minDwellSeconds was removed");
   });
 
   it("round-trips entryTrace on open-end scalars", async () => {

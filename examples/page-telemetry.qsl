@@ -1,7 +1,7 @@
 page "Intro" {}
 
 scalar "Reflection" {
-  page = Intro
+  page = Intro.id
   scalar = "text"
   prompt = "What stood out?"
   when = Intro.telemetry.elapsedSeconds != null && Intro.telemetry.elapsedSeconds >= 5

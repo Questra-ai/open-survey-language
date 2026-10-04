@@ -24,11 +24,6 @@
       },
       "required": ["kind", "targetKind", "name"],
       "additionalProperties": false
-    },
-    "minDwellSeconds": {
-      "type": "integer",
-      "minimum": 0,
-      "maximum": 9007199254740991
     }
   },
   "required": ["kind", "name"],

@@ -132,7 +132,7 @@ Proposed oneOf surface:
 | Validation              | Prefer an array of `{ expression, message? }` boolean predicates | oneOf should not advertise string-length/regex or numeric min/max constraint variants that implicitly operate on different answer types |
 | Lifecycle               | Retain when and autoSet with explicit ordering/state below       | Define behavior before changing runtime                                                                                                 |
 | No answer               | Retain `{ code, label }` as separate opt-out configuration       | Propose removing nested optional flag; explicit opt-out satisfies requiredness and bypasses value predicates; needs approval            |
-| Shared annotations      | Typed declared-page reference; minDwellSeconds                   | See pages.md: placement section/slot/reviewer-label removed; choice labels remain; authored provenance removed                          |
+| Shared annotations      | Explicit page identity reference; optional frontend tags         | See pages.md: placement section/slot/reviewer-label removed; choice labels remain; authored provenance removed                          |
 | Termination annotations | Out of scope; retain current contract                            | No migration, native-reference implementation or consumer change in this PR                                                             |
 
 Proposed validation example (no `kind = "expression"` discriminator needed when

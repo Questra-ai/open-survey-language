@@ -25,7 +25,7 @@ describe("questionnaire provenance authoring boundary", () => {
   });
   it("keeps exact HCL diagnostic ranges and reference navigation", async () => {
     const text =
-      'page "Intro" {}\nscalar "Q" {\n page = Intro\n scalar = "text"\n prompt = "Question"\n when = Missing.value\n}';
+      'page "Intro" {}\nscalar "Q" {\n page = Intro.id\n scalar = "text"\n prompt = "Question"\n when = Missing.value\n}';
     const diagnostics = (await service.diagnostics(text)).diagnostics;
     expect(
       diagnostics.some(
@@ -33,10 +33,11 @@ describe("questionnaire provenance authoring boundary", () => {
       ),
     ).toBe(true);
     expect(
-      service.definition(text, text.indexOf("page = Intro") + 8)?.range.start,
+      service.definition(text, text.indexOf("page = Intro.id") + 8)?.range
+        .start,
     ).toEqual({ line: 0, character: 6 });
     expect(
-      service.references(text, text.indexOf("page = Intro") + 8).length,
+      service.references(text, text.indexOf("page = Intro.id") + 8).length,
     ).toBe(2);
   });
 });

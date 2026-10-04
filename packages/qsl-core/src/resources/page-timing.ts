@@ -1,8 +1,17 @@
+import { IdentifierSchema } from "../shared/identifier.ts";
+import { RESOURCE_ID_MEMBER } from "../shared/resource-reference.ts";
+import type { PageResource } from "./page.ts";
 /** Pure reference helpers; hosts own page resolution, visit identity and storage. */
 import { z } from "zod";
 import { outputSchema } from "./definition.ts";
 
 export const pageOutputs = {
+  [RESOURCE_ID_MEMBER]: {
+    schema: IdentifierSchema,
+    description:
+      "Stable declared page identity, equal to its name. Available before any visit; use PageName.id in native page/after relationships. This is not a visit ID.",
+    example: "Intro.id",
+  },
   telemetry: {
     schema: z
       .object({ elapsedSeconds: z.number().nonnegative().nullable() })
@@ -65,11 +74,13 @@ export function finalizePageVisit(
 
 /** Snapshot at a trusted server time; no ambient or client clock. @public */
 export function pageTimingOutput(
+  page: PageResource,
   visit: PageVisitTiming | null,
   nowMs: number,
 ): PageOutput {
   timestamp(nowMs);
   return {
+    id: IdentifierSchema.parse(page.name),
     telemetry: {
       elapsedSeconds:
         visit === null

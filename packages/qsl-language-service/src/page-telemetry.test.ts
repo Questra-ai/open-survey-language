@@ -68,7 +68,7 @@ describe("page telemetry authoring", () => {
   it("navigates page expressions and memberships, excluding equal prose/comments", async () => {
     const text =
       source +
-      'scalar "Q" {\n page = Intro\n scalar = "text"\n prompt = "Intro.telemetry.elapsedSeconds"\n when = Intro.telemetry.elapsedSeconds >= 1\n}\n# Intro.telemetry.elapsedSeconds\n';
+      'scalar "Q" {\n page = Intro.id\n scalar = "text"\n prompt = "Intro.telemetry.elapsedSeconds"\n when = Intro.telemetry.elapsedSeconds >= 1\n}\n# Intro.telemetry.elapsedSeconds\n';
     await service.diagnostics(text);
     expect(service.definition(text, 71)?.range.start).toEqual({
       line: 0,
@@ -84,7 +84,7 @@ describe("page telemetry authoring", () => {
   });
   it("supports page time in existing when, terminate and goto expressions", async () => {
     const text =
-      'page "Intro" {}\nscalar "Q" {\n page = Intro\n scalar = "text"\n prompt = "Reflect"\n when = Intro.telemetry.elapsedSeconds >= 1\n}\nterminate "Stop" {\n when = Intro.telemetry.elapsedSeconds > 60\n code = "timeout"\n}\ngoto "Jump" {\n when = Intro.telemetry.elapsedSeconds >= 5\n target = "Q"\n}\n';
+      'page "Intro" {}\nscalar "Q" {\n page = Intro.id\n scalar = "text"\n prompt = "Reflect"\n when = Intro.telemetry.elapsedSeconds >= 1\n}\nterminate "Stop" {\n when = Intro.telemetry.elapsedSeconds > 60\n code = "timeout"\n}\ngoto "Jump" {\n when = Intro.telemetry.elapsedSeconds >= 5\n target = "Q"\n}\n';
     expect((await service.diagnostics(text)).diagnostics).toEqual([]);
   });
 });

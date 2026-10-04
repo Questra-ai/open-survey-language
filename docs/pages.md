@@ -1,16 +1,17 @@
 # Declared pages and native references
 
 A page is a named, top-level declaration. Assign a resource with a native HCL
-reference; quoted names and computed references are rejected.
+identity access (`Preferences.id`); bare names, quoted strings and computed
+references are rejected.
 
 ```hcl
 page "Intro" {}
 page "Preferences" {
-  after = Intro
+  after = Intro.id
 }
 
 oneOf "Preference" {
-  page = Preferences
+  page = Preferences.id
   prompt = "Which option do you prefer?"
   choices = [
     { value = "a", label = "First option" },
@@ -19,13 +20,13 @@ oneOf "Preference" {
 }
 ```
 
-Declarations may follow their references. `page = Preferences` creates a
-membership edge; `after = Intro` creates an ordering prerequisite between pages.
+Declarations may follow their references. `page = Preferences.id` creates a
+membership edge; `after = Intro.id` creates an ordering prerequisite between pages.
 Both resolve only against top-level declarations, irrespective of local loop
 bindings. A reference must have exactly one target of kind `page`. Missing,
 duplicate, wrong-kind and self/cyclic ordering relationships produce errors.
 Pages cannot be declared inside groups or loops. Nested resources may reference
-top-level pages. Page declarations expose `telemetry.elapsedSeconds` and are not goto
+top-level pages. Page declarations expose `id` and `telemetry.elapsedSeconds` and are not goto
 destinations; existing goto question/screen rules remain unchanged.
 
 `resourceReferenceGraph(program)` exports nodes with normalized program paths,
@@ -43,8 +44,9 @@ for mixed assigned/unassigned resources; this change does not infer it from sour
 order or duplicate page names. Group `separator` is retained because it controls
 child presentation, unlike the removed unvalidated grouping strings.
 
-Pages accept optional nonnegative integer `minDwellSeconds`. These are declarative metadata; enforcement, including how page
-and resource dwell requirements interact, remains a consumer responsibility.
+`minDwellSeconds` is removed from pages and all shared resource fields. Use
+existing expressions over page telemetry where the intended behavior calls for
+them; no automatic wait, dwell enforcement or page-level disabled gate is added.
 Meaningful choice/reason labels remain supported. Authored questionnaire provenance is removed; see [migration](source-mapping-removal.md).
 
 ## Normalized representation
@@ -61,7 +63,8 @@ The parser preserves a reference as typed IR:
 
 Schema-linked reference metadata identifies relationship fields. Graph checking
 and serialization operate on those declared sites, not on arbitrary equal strings
-or arbitrary objects resembling this shape. Serialization emits native HCL names.
+or arbitrary objects resembling this shape. Serialization emits canonical native HCL identity access (`Preferences.id`).
+The normalized reference name stays `Preferences`, not `Preferences.id`.
 The shared language service supplies target-filtered completion, relationship
 hover, definition and references in both Monaco and VS Code. A choice label or
 prompt equal to a page name is not a page reference.
@@ -81,11 +84,11 @@ oneOf "Preference" {
 }
 ```
 
-After: declare `page "Preferences" {}` and retain only `page = Preferences` as
+After: declare `page "Preferences" {}` and retain only `page = Preferences.id` as
 placement. Remove resource-level `section`, `slot` and reviewer `label`; the HCL
 compiler rejects them with a migration message. `section` had no separate declared
 entity or checked dependency and duplicated grouping metadata. Preserve prompt,
-instructions, visibility, dwell settings, meaningful labels in
+instructions, visibility, meaningful labels in
 choices, noAnswer, research items and termination reasons. HCL block labels (the
 resource names) also remain. Repeated-answer/loop slots are unrelated and unchanged.
 
@@ -101,7 +104,8 @@ Native termination references are a separate, deferred migration.
 
 Every declared page implicitly exposes `PageName.telemetry.elapsedSeconds` as
 `number | null`, in seconds (fractional values allowed). The output snapshot is
-`{ telemetry: { elapsedSeconds: null } }` before a visit is instantiated; zero
+`{ id: "Intro", telemetry: { elapsedSeconds: null } }` for Intro before a visit
+is instantiated; zero
 means a known zero duration. Telemetry is an output, never an authored page field.
 Unknown page names and unavailable members are errors, not null outputs.
 
@@ -124,7 +128,7 @@ separate question clock. Resources on a page reference that page's clock:
 ```hcl
 page "Intro" {}
 scalar "Reflection" {
-  page = Intro
+  page = Intro.id
   scalar = "text"
   prompt = "What stood out?"
   when = Intro.telemetry.elapsedSeconds != null && Intro.telemetry.elapsedSeconds >= 5
@@ -133,15 +137,19 @@ scalar "Reflection" {
 
 Existing `when`, `terminate` and `goto` expression sites can use this output.
 This adds no automatic reevaluation schedule, gating field or enforcement policy;
-`minDwellSeconds` remains existing declarative metadata. The host decides when to
-reevaluate expressions and send updated render packets.
+The removed `minDwellSeconds` field has no replacement metadata field. The host
+decides when to reevaluate expressions and send updated render packets.
 
 ### Host integration and reference helpers
 
 The exported `PageOutputSchema` and `PageOutput` derive from the page-owned output
 contract used by inference, validation, editor features and generated output schema.
 `startPageVisit`, `pageTimingOutput` and `finalizePageVisit` are pure reference
-helpers taking trusted server timestamps in milliseconds. They do not read an
+helpers taking trusted server timestamps in milliseconds.
+`pageTimingOutput(page, visit, nowMs)` now takes the resolved page declaration as
+its first argument and includes `id: page.name` in the output. Hosts must pass the
+correct declared page and its visit; this helper does not resolve declarations.
+They do not read an
 ambient clock, receive client reports, resolve resources, validate survey answers,
 advance a page or persist state. Retry/error/resume means reusing the same state;
 calling `startPageVisit` with the same identity and prior state also preserves it.
@@ -164,3 +172,48 @@ Deterministic library tests cover these snapshot and lifecycle rules. This langu
 repository contains no production respondent-server integration; its tests do not
 claim that a host sends packets, persists visits or enforces dwell requirements.
 This is an additive pre-release QSL output contract. OSP is unchanged.
+
+## Explicit identity migration
+
+`PageName` is the resource namespace. `PageName.id` is its stable declared identity,
+equal to the page declaration's name. It exists before a visit and does not change
+on retry, resume or revisit. It is not the per-visit identity used by timing helpers.
+Renaming a declaration changes its identity and requires updating references.
+In ordinary expressions `.id` has type `string`; in relationship fields the compiler
+requires native page identity syntax and resolves the target kind, rather than
+accepting any expression that happens to produce an equal string.
+
+Migrate every authored page membership from `page = Intro` to `page = Intro.id`,
+and every ordering prerequisite from `after = Intro` to `after = Intro.id`.
+This includes nested resources and all existing shared page-reference sites.
+The bare namespace, `"Intro"`, `"Intro.id"`, `"${Intro.id}"`, `Intro["id"]`,
+other members and conditional/computed references are not relationship substitutes.
+Unknown, wrong-kind and ambiguous declarations and cyclic ordering still fail.
+Already-normalized typed reference objects keep their existing shape and meaning;
+there is no migration of termination codes or choice-group strings in this change.
+
+Remove every authored `minDwellSeconds`; HCL compilation reports a migration error
+at that attribute and editor completion no longer offers it. The property is absent
+from resource types and generated schemas. Legacy normalized data should be explicitly
+migrated too: existing resource unknown-key policies are retained, so some schemas
+strip extras while strict page schemas reject them.
+
+For a question whose editing should depend on page turnaround, an explicit existing
+input expression can express that choice:
+
+```hcl
+page "Intro" {}
+scalar "Reflection" {
+  page = Intro.id
+  scalar = "text"
+  prompt = "What stood out?"
+  disabled = Intro.telemetry.elapsedSeconds != null && Intro.telemetry.elapsedSeconds < 5
+}
+```
+
+This controls input editability, not a page advancement barrier. `when` still controls
+visibility; terminate/goto predicates still control their existing directives. No
+expression is an automatic timer: hosts decide reevaluation and enforce the resolved
+input rules. Duration still includes network delay and time away, and proves neither
+visibility nor reading. Page output snapshots now require `id`; consumers of the
+pure timing helper must supply the declaration argument noted above.

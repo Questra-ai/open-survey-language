@@ -1,0 +1,103 @@
+page "Intro" {}
+page "Preferences" {
+  after = Intro.id
+}
+
+terminationReason "ScreenOut" {
+  label = "Does not want to continue"
+}
+
+compute "Eligible" {
+  type = "boolean"
+  expression = true
+}
+
+compute "UseKnownAnswer" {
+  type = "boolean"
+  expression = false
+}
+
+oneOf "Preference" {
+  page = Preferences.id
+  when = Eligible.value
+  prompt = "<p>Which option do you prefer?</p>"
+  instructions = "Select one option. For Other, add a description."
+  optional = true
+  default = "first"
+  disabled = Preferences.telemetry.elapsedSeconds != null && Preferences.telemetry.elapsedSeconds < 3
+  tags = ["radio", "layout:compact"]
+
+  choices = [
+    {
+      value = "first"
+      label = "First option"
+      group = "standard"
+      groupLabel = "Standard options"
+      showIf = Eligible.value
+    },
+    {
+      value = "second"
+      label = "Second option"
+      group = "standard"
+      groupLabel = "Standard options"
+    },
+    {
+      value = "other"
+      label = "Other, please specify"
+      lockPosition = true
+      group = "additional"
+      groupLabel = "Additional options"
+      otherSpecify = {
+        prompt = "Describe your preference."
+        required = true
+        entryTrace = { intervalSeconds = 0.5 }
+      }
+    },
+    {
+      value = "stop"
+      label = "I do not want to continue"
+      lockPosition = true
+      group = "additional"
+      groupLabel = "Additional options"
+      terminate = {
+        code = "ScreenOut"
+        message = "Thank you for your time."
+      }
+    }
+  ]
+
+  input = {
+    randomize = {
+      strategy = "shuffle"
+      items = "shuffle"
+      groups = "pin"
+    }
+  }
+
+  validation = [
+    {
+      expression = Preference.value != "other" || Preference.otherText != null
+      message = "Please describe your other preference."
+    }
+  ]
+
+  autoSet = {
+    when = UseKnownAnswer.value
+    value = "first"
+  }
+
+  noAnswer = {
+    code = "preferNot"
+    label = "Prefer not to answer"
+  }
+}
+
+compute "RecordedLabel" {
+  type = "string"
+  expression = Preference.selected == null ? "No selected option" : Preference.selected.label
+}
+
+compute "PageTurnaround" {
+  type = "number"
+  expression = Preferences.telemetry.elapsedSeconds
+}

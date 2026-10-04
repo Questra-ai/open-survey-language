@@ -442,14 +442,16 @@ export function readResourceTags(
   for (const key of ["section", "slot", "label"])
     if (body[key] !== undefined)
       throw new Error(
-        `Resource placement ${key} was removed; declare a page and use page = Name`,
+        `Resource placement ${key} was removed; declare a page and use page = Name.id`,
       );
   if (body.page !== undefined)
     out.page = readResourceReference(body.page, "page");
   const when = unwrapRuntimeExpression(body.when, "when");
   if (when !== undefined) out.when = when;
-  const minDwellSeconds = toNumber(body.minDwellSeconds);
-  if (minDwellSeconds !== undefined) out.minDwellSeconds = minDwellSeconds;
+  if (body.minDwellSeconds !== undefined)
+    throw new Error(
+      "minDwellSeconds was removed; use page telemetry elapsedSeconds in an existing expression where appropriate",
+    );
   return out;
 }
 

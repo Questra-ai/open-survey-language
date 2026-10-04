@@ -16,6 +16,9 @@ import {
 } from "@qsl/core/source";
 import {
   compileHcl,
+  resourceReferenceName,
+  resourceReferenceSource,
+  RESOURCE_ID_MEMBER,
   dynamicFieldInventory,
   formatValueType,
   inferExpressionType,
@@ -178,7 +181,8 @@ function referenceSite(document: QuestraDocument, offset: number) {
         .replace(/(?:\s*(?:#[^\n]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/))*\s*$/, "")
         .trim()
     : "";
-  const native = /^[A-Za-z][A-Za-z0-9_]*$/.test(raw) ? raw : undefined;
+  const name = resourceReferenceName(raw);
+  const native = name ? raw : undefined;
   const top = blocks.filter(
     (candidate) =>
       !blocks.some(
@@ -191,7 +195,7 @@ function referenceSite(document: QuestraDocument, offset: number) {
   const targets = top.filter(
     (candidate) => candidate.kind === contract.targetKind,
   );
-  const matches = top.filter((candidate) => candidate.label === native);
+  const matches = top.filter((candidate) => candidate.label === name);
   const target =
     matches.length === 1 && targets.includes(matches[0]!)
       ? matches[0]
@@ -202,7 +206,7 @@ function referenceSite(document: QuestraDocument, offset: number) {
     valueOffset !== undefined &&
     offset >= valueOffset &&
     offset < valueOffset + native.length;
-  return { block, attr, contract, native, target, targets, atValue };
+  return { block, attr, contract, native, raw, target, targets, atValue };
 }
 
 export function completeQuestra(
@@ -226,6 +230,33 @@ export function completeQuestra(
     (!reference.attr ||
       offset >= (reference.attr.valueOffset ?? reference.attr.offset))
   ) {
+    const identityPrefix = /([A-Za-z][A-Za-z0-9_]*)\.([A-Za-z0-9_]*)$/.exec(
+      beforeCursor,
+    );
+    if (identityPrefix) {
+      const target = reference.targets.filter(
+        (target) => target.label === identityPrefix[1],
+      );
+      if (
+        target.length !== 1 ||
+        !RESOURCE_ID_MEMBER.startsWith(identityPrefix[2]!)
+      )
+        return [];
+      const start =
+        (reference.attr?.valueOffset ?? offset) + identityPrefix[1]!.length + 1;
+      return [
+        {
+          label: RESOURCE_ID_MEMBER,
+          kind: "property",
+          insertText: RESOURCE_ID_MEMBER,
+          detail: `${reference.contract.targetKind} reference identity`,
+          replacementRange: index.range(
+            start,
+            (reference.attr?.valueOffset ?? offset) + reference.raw.length,
+          ),
+        },
+      ];
+    }
     const prefix = /([A-Za-z][A-Za-z0-9_]*)?$/.exec(beforeCursor)?.[1] ?? "";
     return reference.targets
       .filter(
@@ -233,10 +264,18 @@ export function completeQuestra(
           target.label?.startsWith(prefix) && target !== reference.block,
       )
       .map((target) => ({
-        label: target.label!,
+        label: resourceReferenceSource(target.label!),
         kind: "variable" as const,
-        insertText: target.label!,
-        detail: `${reference.contract.targetKind} reference`,
+        insertText: resourceReferenceSource(target.label!),
+        detail: `${reference.contract.targetKind} reference via .${RESOURCE_ID_MEMBER}`,
+        ...(reference.attr?.valueOffset !== undefined
+          ? {
+              replacementRange: index.range(
+                reference.attr.valueOffset,
+                reference.attr.valueOffset + reference.raw.length,
+              ),
+            }
+          : {}),
       }));
   }
   const attr = attributeAtOffset(block, offset);
@@ -316,7 +355,7 @@ export function hoverQuestra(
           range: word.range,
           contents: {
             kind: "markdown",
-            value: `**${reference.target.label}** — ${reference.contract.targetKind} reference (${reference.contract.relation})`,
+            value: `**${resourceReferenceSource(reference.target.label!)}** — ${reference.contract.targetKind} reference (${reference.contract.relation})`,
           },
         }
       : undefined;
@@ -442,6 +481,17 @@ export function definitionQuestra(
           range: reference.target.labelRange,
         }
       : undefined;
+  const identityName = pageIdentityNameAt(document, position);
+  if (identityName) {
+    const target = scanProgramBlocksFlat(document.text).find(
+      (block) => block.kind === "page" && block.label === identityName,
+    );
+    if (target?.labelRange)
+      return {
+        ...(document.uri ? { uri: document.uri } : {}),
+        range: target.labelRange,
+      };
+  }
   const context = authoringContext(
     document,
     createTextIndex(document.text).offsetAt(position),
@@ -479,11 +529,16 @@ export function referencesQuestra(
       block.labelRange &&
       containsPosition(block.labelRange, position),
   );
-  const expressionPage = pageExpressionRanges(document, word.word).some(
-    (range) => containsPosition(range, position),
-  )
-    ? blocks.find((block) => block.kind === "page" && block.label === word.word)
-    : undefined;
+  const expressionName = pageIdentityNameAt(document, position) ?? word.word;
+  const expressionPage =
+    pageIdentityNameAt(document, position) !== undefined ||
+    pageExpressionRanges(document, expressionName).some((range) =>
+      containsPosition(range, position),
+    )
+      ? blocks.find(
+          (block) => block.kind === "page" && block.label === expressionName,
+        )
+      : undefined;
   if (reference || declaration || expressionPage) {
     const target =
       (reference?.atValue ? reference.target : undefined) ??
@@ -537,6 +592,26 @@ export function referencesQuestra(
   return locations;
 }
 
+function pageIdentityNameAt(
+  document: QuestraDocument,
+  position: Position,
+): string | undefined {
+  const word = wordAtPosition(document.text, position);
+  if (word?.word !== RESOURCE_ID_MEMBER) return undefined;
+  const index = createTextIndex(document.text);
+  const start = index.offsetAt(word.range.start);
+  const receiver = /([A-Za-z][A-Za-z0-9_]*)\.$/.exec(
+    document.text.slice(0, start),
+  );
+  if (!receiver) return undefined;
+  const rootPosition = index.positionAt(start - receiver[0].length);
+  return pageExpressionRanges(document, receiver[1]!).some((range) =>
+    containsPosition(range, rootPosition),
+  )
+    ? receiver[1]
+    : undefined;
+}
+
 function pageExpressionRanges(
   document: QuestraDocument,
   name: string,
@@ -547,6 +622,7 @@ function pageExpressionRanges(
     for (const attr of block.attributes) {
       if (!dynamicAttributeKeys(block.kind).has(attr.key)) continue;
       const start = attr.valueOffset ?? attr.offset;
+      if (referenceSite(document, start)) continue;
       for (const relative of expressionReferenceOffsets(
         document.text.slice(start, attr.endOffset),
         name,

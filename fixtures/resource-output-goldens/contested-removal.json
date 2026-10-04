@@ -1,12 +1,12 @@
 {
-  "source": "scalar \"Q\" {\n  page = Intro\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" { after = Intro }\n",
-  "member": "Intro",
+  "source": "scalar \"Q\" {\n  page = Intro.id\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" { after = Intro.id }\n",
+  "member": "Intro.id",
   "memberOffset": 22,
   "hoverOffset": 23,
   "referenceOffset": 23,
   "expectedType": "page reference",
   "forbidden": ["Q", "session", "value"],
-  "invalid": "scalar \"Q\" {\n  contested = {prompt = {alternates = [\"Other\"], reason = \"Review\"}}\n  page = Intro\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" { after = Intro }\n",
+  "invalid": "scalar \"Q\" {\n  contested = {prompt = {alternates = [\"Other\"], reason = \"Review\"}}\n  page = Intro.id\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" { after = Intro.id }\n",
   "errorText": "contested was removed",
   "expectedDiagnostics": [
     {
@@ -43,7 +43,7 @@
       "code": "parse",
       "message": "HCL compile error: Reviewer annotation contested was removed from QSL",
       "start": 0,
-      "end": 135
+      "end": 138
     }
   ]
 }

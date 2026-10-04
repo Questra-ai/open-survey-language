@@ -179,6 +179,6 @@ It does not change this specification, generated schemas, accepted syntax or
 runtime behavior. Proposed examples require a separate matching implementation
 and migration decision before becoming normative.
 
-Declared page identity, membership and static ordering are specified in [pages](../docs/pages.md). Page references use native HCL names; section/slot/resource reviewer-label annotations are removed. Meaningful labels remain. Questionnaire provenance is removed; internal HCL diagnostic/navigation ranges and data/media asset locations remain. See [migration](../docs/source-mapping-removal.md).
+Declared page identity, membership and static ordering are specified in [pages](../docs/pages.md). Page references use native HCL identity access (`PageName.id`); section/slot/resource reviewer-label annotations are removed. Meaningful labels remain. Questionnaire provenance is removed; internal HCL diagnostic/navigation ranges and data/media asset locations remain. See [migration](../docs/source-mapping-removal.md).
 
 Input defaults, dynamic editability and opaque presentation tags are specified in [input behavior](../docs/input-behavior.md).
