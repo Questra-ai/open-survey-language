@@ -30,3 +30,7 @@ export const RESOURCE_SOURCE_PATHS: Readonly<Record<string, string>> = {
   terminate: "terminate.ts",
   terminationReason: "termination-reason.ts",
 };
+export { ChoiceListResourceSchema } from "./choice-list.ts";
+export type { ChoiceListResource } from "./choice-list.ts";
+export { OneOfResourceSchema } from "./one-of.ts";
+export type { OneOfResource } from "./one-of.ts";

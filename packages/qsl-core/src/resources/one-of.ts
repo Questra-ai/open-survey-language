@@ -24,6 +24,7 @@ import {
 import { verifyInputResourceCommon } from "../verifier/input-resource.ts";
 import type { ResourceKindSpec } from "./registry.ts";
 
+/** @public */
 export const OneOfResourceSchema = z.object({
   kind: z.literal("oneOf"),
   name: IdentifierSchema,
@@ -32,12 +33,8 @@ export const OneOfResourceSchema = z.object({
   ...RESOURCE_TAG_FIELDS,
 });
 
-export type OneOfResource = {
-  kind: "oneOf";
-  name: Identifier;
-  choices: ChoiceSource;
-} & InputFields &
-  ResourceTags;
+/** @public */
+export type OneOfResource = z.infer<typeof OneOfResourceSchema>;
 
 export const oneOfKind: ResourceKindSpec<OneOfResource> & {
   inputBinding: true;

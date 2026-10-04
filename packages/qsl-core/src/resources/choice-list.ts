@@ -11,12 +11,14 @@ import { IdentifierSchema } from "../shared/identifier.ts";
 import type { Choice } from "../shared/choice.ts";
 import type { ResourceKindSpec } from "./registry.ts";
 
+/** @public */
 export const ChoiceListResourceSchema = z.object({
   kind: z.literal("choiceList"),
   name: IdentifierSchema,
   choices: z.array(ChoiceSchema),
   source: DocSpanSchema.optional(),
 });
+/** @public */
 export type ChoiceListResource = z.infer<typeof ChoiceListResourceSchema>;
 
 export const choiceListKind: ResourceKindSpec<ChoiceListResource> = {

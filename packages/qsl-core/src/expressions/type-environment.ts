@@ -28,8 +28,9 @@ export function resourceTypeEnvironment(
     const ownEnv = resourceTypeEnvironment(index, ownScope, next);
     const spec = getResourceKind(resource.kind);
     if (
-      (member === "answered" && spec?.exposes.answered) ||
-      (member === "presented" && spec?.exposes.presented)
+      !spec?.members &&
+      ((member === "answered" && spec?.exposes.answered) ||
+        (member === "presented" && spec?.exposes.presented))
     )
       return "boolean";
     if (resource.kind === "forEach") {
