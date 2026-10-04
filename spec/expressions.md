@@ -210,7 +210,7 @@ Legacy/default contract (resource-specific contracts below take precedence): On 
 
 Kind: property. Example: `max(QC1.entryTrace)`.
 
-Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, choiceList, table, goto, quota, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
 
 **oneOf**: Character-length samples; null when disabled, empty before sampling. Example: `Pick.entryTrace`.
 
@@ -220,7 +220,7 @@ Legacy/default contract (resource-specific contracts below take precedence): The
 
 Kind: property. Example: `Q1.selected.label  // oneOf — single Choice; for manyOf use [for c in Q1.selected : c.label]`.
 
-Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, choiceList, table, goto, quota, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
 
 **oneOf**: Nullable submitted value/resolved-label snapshot; configuration is separate. Example: `Pick.selected.label`.
 
@@ -371,6 +371,16 @@ Kind: property. Example: `Pick.noAnswer`.
 Resource kinds not ruled out by the registry: oneOf.
 
 **oneOf**: Submitted opt-out code, or null. Example: `Pick.noAnswer`.
+
+### choices
+
+Legacy/default contract (resource-specific contracts below take precedence): Detached unevaluated choice configuration, including provenance. No respondent state or template evaluation.
+
+Kind: property. Example: `Dictionary.choices`.
+
+Resource kinds not ruled out by the registry: choiceList.
+
+**choiceList**: Detached unevaluated choice configuration, including provenance. No respondent state or template evaluation. Example: `Dictionary.choices`.
 
 ## Session fields
 

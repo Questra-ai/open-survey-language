@@ -7,5 +7,10 @@
     "value": [true, false],
     "answered": [true, false],
     "presented": [true, false]
+  },
+  "choiceList": {
+    "choices": [true, true],
+    "selected": [false, null],
+    "entryTrace": [false, null]
   }
 }

@@ -37,6 +37,13 @@ governance and release checks. No public release or production-parity claim.
 - Preserve existing termination syntax/default/lookup compatibility. No native
   termination migration is included.
 
+### choiceList outputs
+
+- Expose typed choiceList.choices configuration arrays and reject unavailable or
+  misspelled top-level dictionary members. Preserve dictionary/choice provenance.
+- Export a detached configuration projection and output schema; validate typed
+  duplicate values and ordered provenance spans. No template/runtime execution.
+
 ### Resource contract infrastructure
 
 - Derive resource/input unions from one typed manifest; generate explicit opt-in
