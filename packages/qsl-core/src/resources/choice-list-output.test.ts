@@ -128,3 +128,21 @@ describe("choiceList expression output", () => {
     ).toBe(true);
   });
 });
+
+import { resourceMembers } from "../expressions/members.ts";
+import { createLanguageService } from "../../../qsl-language-service/src/index.ts";
+it("reports only declared dictionary outputs in hover summaries", () => {
+  const source =
+    'choiceList "Dictionary" {\n choices = [{value = 1, label = "One"}]\n}';
+  const hover = createLanguageService().hover(
+    source,
+    source.indexOf("Dictionary") + 1,
+  );
+  expect(hover?.markdown).toContain("Dictionary.choices");
+  expect(hover?.markdown).not.toContain("Dictionary.selected");
+  expect(
+    resourceMembers("choiceList")
+      .filter((m) => m.appliesToKind?.("choiceList") !== false)
+      .map((m) => m.name),
+  ).toEqual(["choices"]);
+});

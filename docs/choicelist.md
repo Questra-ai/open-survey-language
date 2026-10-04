@@ -237,3 +237,12 @@ packaged VSIX gates. The output helper and typed member have executable tests.
 Worked consumer evaluation and OSP transport examples remain illustrative, not
 runtime captures. The historical current-output comparison above refers to the
 pre-migration contract; the implemented member set is the single choices output.
+
+## Resource declaration
+
+The `members.choices` declaration in `resources/choice-list.ts` owns the output
+schema, dependent structural type, description and example. `outputSchema(members)`
+derives the exported configuration validator. Public APIs are explicitly marked
+`@public` and generated; no central member or portable-barrel edits are needed.
+Schema-linked traversal checks templates and references once; the local verifier
+retains cross-choice group-label rules. See [contributor recipe](resource-contracts.md).

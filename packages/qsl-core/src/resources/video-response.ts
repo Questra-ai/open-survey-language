@@ -65,7 +65,9 @@ export type VideoResponseResource = {
 } & InputFields &
   ResourceTags;
 
-export const videoResponseKind: ResourceKindSpec<VideoResponseResource> = {
+export const videoResponseKind: ResourceKindSpec<VideoResponseResource> & {
+  inputBinding: true;
+} = {
   kind: "videoResponse",
   schema: VideoResponseResourceSchema,
   description:

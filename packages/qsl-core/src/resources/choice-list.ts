@@ -14,8 +14,10 @@ import { ChoiceSchema } from "../shared/choice.ts";
 import { DocSpanSchema } from "../shared/doc-span.ts";
 import { IdentifierSchema } from "../shared/identifier.ts";
 import type { Choice } from "../shared/choice.ts";
-import type { ResourceKindSpec } from "./registry.ts";
+import { defineResource, outputSchema } from "./definition.ts";
+import { schemaValueType } from "../shared/schema-value-type.ts";
 
+/** @public */
 export const ChoiceListResourceSchema = z
   .object({
     kind: z.literal("choiceList"),
@@ -51,22 +53,32 @@ export const ChoiceListResourceSchema = z
           message: "source.endLine must not precede source.startLine",
         });
   });
+/** @public */
 export type ChoiceListResource = z.infer<typeof ChoiceListResourceSchema>;
 
-export const choiceListKind: ResourceKindSpec<ChoiceListResource> = {
+const members = {
+  choices: {
+    schema: ChoiceListResourceSchema.shape.choices,
+    description:
+      "Detached unevaluated choice configuration, including provenance. No respondent state or template evaluation.",
+    example: "Dictionary.choices",
+    type: (resource: ChoiceListResource) =>
+      arrayType(
+        resource.choices.length
+          ? unionType(...resource.choices.map(valueTypeOf))
+          : schemaValueType(ChoiceSchema),
+      ),
+  },
+};
+
+export const choiceListKind = defineResource<ChoiceListResource>({
   kind: "choiceList",
   schema: ChoiceListResourceSchema,
   description:
     'Reusable list of choices. Spliced into any Ask via `ChoiceSource = { kind: "fromList", listName: "<name>" }`.',
   authoring: "named",
-  exposes: { presented: false, value: false, answered: false },
-  closedOutputs: true,
-  outputs: { choices: { available: true, array: true } },
-  outputType(resource, member) {
-    return member === "choices"
-      ? arrayType(unionType(...resource.choices.map(valueTypeOf)))
-      : undefined;
-  },
+  members,
+  outputPolicy: "closed",
   fromHcl(label, body, ctx) {
     const choicesRaw = body["choices"];
     if (!Array.isArray(choicesRaw)) {
@@ -99,25 +111,17 @@ export const choiceListKind: ResourceKindSpec<ChoiceListResource> = {
       `${ctx.path}.choices`,
       ctx.findings,
     );
-    // Pure dictionary entry; the pre-scan already populated
-    // `scope.choiceLists`. Walk each choice's `showIf` to keep
-    // expression scope tight.
-    resource.choices.forEach((c, i) => {
-      const cp = `${ctx.path}.choices[${i}]`;
-      ctx.visit(cp);
-      if (c.showIf !== undefined) {
-        ctx.checkExpressionScope(c.showIf, `${cp}.showIf`);
-      }
-    });
+    // Shared schema visitation checks all annotated templates and expressions.
     ctx.scope.declared.set(resource.name, "choiceList");
   },
-};
+});
 
 /** Consumer-facing contract projection. No expressions, templates or visibility rules are evaluated. */
-export const ChoiceListOutputsSchema = z.object({
-  choices: z.array(ChoiceSchema),
-});
+/** @public */
+export const ChoiceListOutputsSchema = outputSchema(members);
+/** @public */
 export type ChoiceListOutputs = z.infer<typeof ChoiceListOutputsSchema>;
+/** @public */
 export function choiceListOutputs(
   resource: ChoiceListResource,
 ): ChoiceListOutputs {

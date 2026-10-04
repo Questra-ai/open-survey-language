@@ -116,7 +116,9 @@ export type MatrixResource = {
 } & InputFields &
   ResourceTags;
 
-export const matrixKind: ResourceKindSpec<MatrixResource> = {
+export const matrixKind: ResourceKindSpec<MatrixResource> & {
+  inputBinding: true;
+} = {
   kind: "matrix",
   schema: MatrixResourceSchema,
   description:

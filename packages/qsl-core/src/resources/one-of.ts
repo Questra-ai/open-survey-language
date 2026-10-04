@@ -39,7 +39,9 @@ export type OneOfResource = {
 } & InputFields &
   ResourceTags;
 
-export const oneOfKind: ResourceKindSpec<OneOfResource> = {
+export const oneOfKind: ResourceKindSpec<OneOfResource> & {
+  inputBinding: true;
+} = {
   kind: "oneOf",
   schema: OneOfResourceSchema,
   description:

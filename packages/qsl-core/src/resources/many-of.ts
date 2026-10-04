@@ -45,7 +45,9 @@ export type ManyOfResource = {
 } & InputFields &
   ResourceTags;
 
-export const manyOfKind: ResourceKindSpec<ManyOfResource> = {
+export const manyOfKind: ResourceKindSpec<ManyOfResource> & {
+  inputBinding: true;
+} = {
   kind: "manyOf",
   schema: ManyOfResourceSchema,
   description:

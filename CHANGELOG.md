@@ -41,3 +41,10 @@ governance and release checks. No public release or production-parity claim.
   misspelled top-level dictionary members. Preserve dictionary/choice provenance.
 - Export a detached configuration projection and output schema; validate typed
   duplicate values and ordered provenance spans. No template/runtime execution.
+
+### Resource contract infrastructure
+
+- Derive resource/input unions from one typed manifest; generate explicit opt-in
+  exports and source links. Add resource-owned output declarations and HCL encoding
+  hooks, a common member view for docs/editors/verification, and discovered shared
+  authoring cases. Existing main resource semantics remain unchanged.
