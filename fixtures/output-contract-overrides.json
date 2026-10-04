@@ -24,5 +24,8 @@
     "presented": [true, false],
     "noAnswer": [true, false],
     "entryTrace": [false, null]
+  },
+  "scalar": {
+    "entryTrace": [false, null]
   }
 }

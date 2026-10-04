@@ -1269,34 +1269,22 @@ table "t" {
     expect(r.error).toBeDefined();
   });
 
-  it("parses entryTrace = true as 0.5s on paragraph scalars", async () => {
-    const hcl = `
-scalar "QC1" {
-  scalar     = "paragraph"
-  prompt     = "Describe…"
-  entryTrace = true
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeUndefined();
-    const qc1 = r.program?.find(
-      (resource) => resource.kind === "scalar" && resource.name === "QC1",
-    );
-    expect(qc1).toMatchObject({
-      kind: "scalar",
-      name: "QC1",
-      entryTrace: { intervalSeconds: 0.5 },
-    });
-  });
+  it.each(["text", "paragraph"])(
+    "rejects removed entryTrace on %s",
+    async (scalar) => {
+      for (const entryTrace of ["true", "{ intervalSeconds = 0.5 }"])
+        expect(
+          (
+            await compileHcl(
+              `scalar "Q" {\n scalar="${scalar}"\n prompt="Describe"\n entryTrace=${entryTrace}\n}`,
+            )
+          ).error,
+        ).toContain("scalar.entryTrace was removed");
+    },
+  );
 
-  it("parses entryTrace = { intervalSeconds } and otherSpecify.entryTrace", async () => {
+  it("preserves otherSpecify.entryTrace outside the scalar retirement", async () => {
     const hcl = `
-scalar "QC3" {
-  scalar     = "paragraph"
-  prompt     = "…"
-  entryTrace = { intervalSeconds = 1 }
-}
-
 oneOf "QV1" {
   prompt = "Pick"
   choices = [
@@ -1313,12 +1301,6 @@ oneOf "QV1" {
 `;
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
-    const qc3 = r.program?.find(
-      (resource) => resource.kind === "scalar" && resource.name === "QC3",
-    );
-    expect(qc3).toMatchObject({
-      entryTrace: { intervalSeconds: 1 },
-    });
     const qv1 = r.program?.find(
       (resource) => resource.kind === "oneOf" && resource.name === "QV1",
     );

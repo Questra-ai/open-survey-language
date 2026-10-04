@@ -109,7 +109,7 @@ const LEGACY_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     name: "entryTrace",
     kind: "property",
     description:
-      "On a text/paragraph `scalar` (or choice `otherSpecify` follow-up) with `entryTrace` enabled: ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.",
+      "On a supported choice `otherSpecify` follow-up with `entryTrace` enabled (scalar tracing is retired): ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.",
     appliesToKind: outputAvailable("entryTrace", false),
     returnsArrayOnKind: outputArray("entryTrace"),
     example: "max(QC1.entryTrace)",

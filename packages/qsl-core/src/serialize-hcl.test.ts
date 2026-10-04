@@ -49,28 +49,12 @@ scalar "C4b" {
     ).toContain("minDwellSeconds was removed");
   });
 
-  it("round-trips entryTrace on open-end scalars", async () => {
-    const hcl = `scalar "QC1" {
-  scalar     = "paragraph"
-  prompt     = "Describe…"
-  entryTrace = true
-}
-
-scalar "QC3" {
-  scalar     = "paragraph"
-  prompt     = "…"
-  entryTrace = { intervalSeconds = 0.5 }
-}
-`;
-    const parsed = await compileHcl(hcl);
-    expect(parsed.error).toBeUndefined();
-    if (!parsed.program) throw new Error("did not compile");
-
-    const serialized = serializeProgramToHcl(parsed.program);
-    expect(serialized).toContain("intervalSeconds");
-    const reparsed = await compileHcl(serialized);
-    expect(reparsed.error).toBeUndefined();
-    expect(reparsed.program).toEqual(parsed.program);
+  it("round-trips scalar text without retired trace metadata", async () => {
+    const source = 'scalar "Q" {\n scalar="text"\n prompt="Describe"\n}';
+    const parsed = await compileHcl(source);
+    const serialized = serializeProgramToHcl(parsed.program!);
+    expect(serialized).not.toContain("entryTrace");
+    expect((await compileHcl(serialized)).program).toEqual(parsed.program);
   });
 
   it("serializes quota bucket blocks and nested forEach bodies", async () => {

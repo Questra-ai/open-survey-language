@@ -94,13 +94,13 @@ Output members with unresolved applicability: [entryTrace](expressions.md#entryt
 
 ## scalar
 
-Primitive-typed input. Binds the response to a scalar (text/paragraph/number/integer/boolean/date), or — with `repeat = { min, max }` — a list of N such scalars sharing one prompt. Optional `entryTrace` (text/paragraph only) samples character length while typing into `<name>.entryTrace` (`number[]`).
+Primitive-typed input. Binds the response to a scalar (text/paragraph/number/integer/boolean/date), or — with `repeat = { min, max }` — a list of N such scalars sharing one prompt.
 
 HCL form: one quoted identifier label.
 
-Fields: `autoSet`, `default`, `disabled`, `entryTrace`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `repeat`, `scalar`, `tags`, `validation`, `when`.
+Fields: `autoSet`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `repeat`, `scalar`, `tags`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [entryTrace](expressions.md#entrytrace).
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
 
 Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 

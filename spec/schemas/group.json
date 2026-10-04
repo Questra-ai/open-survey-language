@@ -479,14 +479,6 @@
               "required": ["min", "max"],
               "additionalProperties": false
             },
-            "entryTrace": {
-              "type": "object",
-              "properties": {
-                "intervalSeconds": { "type": "number", "exclusiveMinimum": 0 }
-              },
-              "required": ["intervalSeconds"],
-              "additionalProperties": false
-            },
             "prompt": { "type": "string" },
             "instructions": { "type": "string" },
             "input": {

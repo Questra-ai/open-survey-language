@@ -212,11 +212,11 @@ Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, many
 
 ### entryTrace
 
-Legacy/default contract (resource-specific contracts below take precedence): On a text/paragraph `scalar` (or choice `otherSpecify` follow-up) with `entryTrace` enabled: ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.
+Legacy/default contract (resource-specific contracts below take precedence): On a supported choice `otherSpecify` follow-up with `entryTrace` enabled (scalar tracing is retired): ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.
 
 Kind: property. Example: `max(QC1.entryTrace)`.
 
-Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, image, video, audio, file, videoResponse, oneOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
 
 **oneOf**: Character-length samples; null when disabled, empty before sampling. Example: `Pick.entryTrace`.
 

@@ -151,9 +151,9 @@ describe("verifyProgram", () => {
       const r = verifyProgram(program(ask));
       const finding = r.triage.find((t) => t.path.endsWith(".entryTrace"));
       expect(finding?.level).toBe("low");
-      expect(finding?.reasons.some((reason) => reason.includes("text"))).toBe(
-        true,
-      );
+      expect(
+        finding?.reasons.some((reason) => reason.includes("was removed")),
+      ).toBe(true);
     });
 
     it("flags entryTrace together with repeat", () => {
@@ -169,12 +169,12 @@ describe("verifyProgram", () => {
       const finding = r.triage.find(
         (t) =>
           t.path.endsWith(".entryTrace") &&
-          t.reasons.some((reason) => reason.includes("repeat")),
+          t.reasons.some((reason) => reason.includes("was removed")),
       );
       expect(finding?.level).toBe("low");
     });
 
-    it("accepts entryTrace on paragraph scalars", () => {
+    it("flags retired entryTrace on paragraph scalars", () => {
       const ask = {
         kind: "scalar",
         name: "QC1",
@@ -184,7 +184,7 @@ describe("verifyProgram", () => {
       } as Resource;
       const r = verifyProgram(program(ask));
       const finding = r.triage.find((t) => t.path.endsWith(".entryTrace"));
-      expect(finding).toBeUndefined();
+      expect(finding?.level).toBe("low");
     });
   });
 

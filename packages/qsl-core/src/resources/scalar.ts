@@ -29,11 +29,6 @@ import { scalarType } from "../shared/answer-types.ts";
  * renders; `min` / `max` constrain how many the respondent must fill.
  */
 import { z } from "zod";
-import {
-  EntryTraceSpecSchema,
-  normalizeEntryTrace,
-  type EntryTraceSpec,
-} from "../shared/entry-trace.ts";
 import { IdentifierSchema, type Identifier } from "../shared/identifier.ts";
 import {
   INPUT_FIELDS,
@@ -56,11 +51,6 @@ const ScalarKindSchema = z.enum([
   "date",
 ]);
 type ScalarKind = z.infer<typeof ScalarKindSchema>;
-
-const ENTRY_TRACE_ALLOWED: ReadonlySet<ScalarKind> = new Set([
-  "text",
-  "paragraph",
-]);
 
 const REPEAT_ALLOWED: ReadonlySet<ScalarKind> = new Set([
   "text",
@@ -94,11 +84,6 @@ export const ScalarResourceSchema = z.object({
    * `[min, max]`.
    */
   repeat: ScalarRepeatSchema.optional(),
-  /**
-   * Sample character length while the respondent types (open ends only).
-   * See `EntryTraceSpecSchema`. Incompatible with `repeat`.
-   */
-  entryTrace: EntryTraceSpecSchema.optional(),
   ...INPUT_FIELDS,
   ...RESOURCE_TAG_FIELDS,
 });
@@ -108,7 +93,6 @@ export type ScalarResource = {
   name: Identifier;
   scalar: ScalarKind;
   repeat?: ScalarRepeat;
-  entryTrace?: EntryTraceSpec;
 } & InputFields &
   ResourceTags;
 
@@ -118,16 +102,15 @@ export const scalarKind: ResourceKindSpec<ScalarResource> & {
   kind: "scalar",
   schema: ScalarResourceSchema,
   description:
-    "Primitive-typed input. Binds the response to a scalar (text/paragraph/number/integer/boolean/date), or — with `repeat = { min, max }` — a list of N such scalars sharing one prompt. Optional `entryTrace` (text/paragraph only) samples character length while typing into `<name>.entryTrace` (`number[]`).",
+    "Primitive-typed input. Binds the response to a scalar (text/paragraph/number/integer/boolean/date), or — with `repeat = { min, max }` — a list of N such scalars sharing one prompt.",
   authoring: "named",
   exposes: { presented: true, value: true, answered: true },
   inputBinding: true,
   outputs: {
-    entryTrace: { available: true, array: true },
+    entryTrace: { available: false },
     selected: { array: false },
   },
   outputType(resource, member) {
-    if (member === "entryTrace") return arrayType("integer");
     if (member === "value")
       return unanswered(
         resource.repeat
@@ -144,83 +127,29 @@ export const scalarKind: ResourceKindSpec<ScalarResource> & {
       );
     }
     const repeat = readRepeat(name, scalar, body["repeat"], ctx);
-    const entryTrace = readEntryTrace(
-      name,
-      scalar,
-      repeat,
-      body["entryTrace"],
-      ctx,
-    );
+    if (body.entryTrace !== undefined)
+      throw new Error(
+        "scalar.entryTrace was removed; remove the sampling configuration and references to its output",
+      );
     return {
       kind: "scalar",
       name,
       ...readInputFields("scalar", name, body, ctx),
       scalar,
       ...(repeat !== undefined ? { repeat } : {}),
-      ...(entryTrace !== undefined ? { entryTrace } : {}),
       ...ctx.readResourceTags(body),
     };
   },
   verify(resource, ctx) {
     verifyInputResourceCommon(resource, ctx);
-    if (resource.entryTrace !== undefined) {
-      if (!ENTRY_TRACE_ALLOWED.has(resource.scalar)) {
-        ctx.emit({
-          level: "low",
-          path: `${ctx.path}.entryTrace`,
-          reason: `entryTrace is only valid on scalar = "text" | "paragraph" (got "${resource.scalar}")`,
-        });
-      }
-      if (resource.repeat !== undefined) {
-        ctx.emit({
-          level: "low",
-          path: `${ctx.path}.entryTrace`,
-          reason: "entryTrace is not valid together with repeat",
-        });
-      }
-    }
+    if ("entryTrace" in resource)
+      ctx.emit({
+        level: "low",
+        path: `${ctx.path}.entryTrace`,
+        reason: "scalar.entryTrace was removed",
+      });
   },
 };
-
-function readEntryTrace(
-  name: string,
-  scalar: ScalarKind,
-  repeat: ScalarRepeat | undefined,
-  raw: unknown,
-  ctx: HclMapContext,
-): EntryTraceSpec | undefined {
-  if (raw === undefined) return undefined;
-  if (!ENTRY_TRACE_ALLOWED.has(scalar)) {
-    throw new Error(
-      `scalar "${name}" entryTrace is only valid for scalar = "text" | "paragraph" (got "${scalar}")`,
-    );
-  }
-  if (repeat !== undefined) {
-    throw new Error(
-      `scalar "${name}" entryTrace is not valid together with repeat`,
-    );
-  }
-  const stripped = ctx.stripInterp(raw);
-  if (stripped === true) {
-    return normalizeEntryTrace(true);
-  }
-  if (!ctx.isObject(raw)) {
-    throw new Error(
-      `scalar "${name}" entryTrace must be \`true\` or \`{ intervalSeconds = N }\``,
-    );
-  }
-  const intervalSeconds = ctx.toNumber(raw["intervalSeconds"]);
-  if (
-    intervalSeconds === undefined ||
-    !(intervalSeconds > 0) ||
-    !Number.isFinite(intervalSeconds)
-  ) {
-    throw new Error(
-      `scalar "${name}" entryTrace.intervalSeconds must be a positive number`,
-    );
-  }
-  return { intervalSeconds };
-}
 
 function readRepeat(
   name: string,
