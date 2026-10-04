@@ -108,11 +108,27 @@ HCL form: one quoted identifier label.
 
 Fields: `autoSet`, `choices`, `contested`, `input`, `instructions`, `label`, `minDwellSeconds`, `noAnswer`, `optional`, `page`, `prompt`, `section`, `slot`, `source`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected), [otherText](expressions.md#othertext), [noAnswer](expressions.md#noanswer).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/oneOf.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/one-of.ts)
+
+Output schema: [oneOf](outputs/oneOf.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: Submitted typed value or null. Example: `Pick.value`.
+
+- **selected**: Nullable submitted value/resolved-label snapshot; configuration is separate. Example: `Pick.selected.label`.
+
+- **answered**: A choice or explicit opt-out was submitted. Example: `Pick.answered`.
+
+- **presented**: Execution presented this resource. Example: `Pick.presented`.
+
+- **otherText**: Submitted other-specify text, or null. Example: `Pick.otherText`.
+
+- **noAnswer**: Submitted opt-out code, or null. Example: `Pick.noAnswer`.
+
+- **entryTrace**: Character-length samples; null when disabled, empty before sampling. Example: `Pick.entryTrace`.
 
 ## manyOf
 

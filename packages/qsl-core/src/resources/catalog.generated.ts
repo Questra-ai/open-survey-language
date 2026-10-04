@@ -32,5 +32,7 @@ export const RESOURCE_SOURCE_PATHS: Readonly<Record<string, string>> = {
 };
 export { ChoiceListResourceSchema } from "./choice-list.ts";
 export type { ChoiceListResource } from "./choice-list.ts";
+export { OneOfAnswerSchema } from "./one-of-answer.ts";
+export type { OneOfAnswer } from "./one-of-answer.ts";
 export { OneOfResourceSchema } from "./one-of.ts";
 export type { OneOfResource } from "./one-of.ts";

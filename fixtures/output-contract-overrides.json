@@ -1,1 +1,11 @@
-{}
+{
+  "oneOf": {
+    "selected": [true, false],
+    "entryTrace": [true, true],
+    "otherText": [true, false],
+    "noAnswer": [true, false],
+    "value": [true, false],
+    "answered": [true, false],
+    "presented": [true, false]
+  }
+}
