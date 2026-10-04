@@ -4,7 +4,9 @@ import { readFile, readdir } from "node:fs/promises";
 import { parse } from "@cdktf/hcl2json";
 import { createLanguageService } from "@qsl/language-service";
 const service = createLanguageService(parse);
-for (const file of await readdir("fixtures/resource-output-goldens")) {
+for (const file of (await readdir("fixtures/resource-output-goldens")).filter(
+  (file) => file.endsWith(".json"),
+)) {
   const g = JSON.parse(
     await readFile(`fixtures/resource-output-goldens/${file}`, "utf8"),
   );

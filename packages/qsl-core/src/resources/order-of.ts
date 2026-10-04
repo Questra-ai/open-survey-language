@@ -43,7 +43,9 @@ export type OrderOfResource = {
 } & InputFields &
   ResourceTags;
 
-export const orderOfKind: ResourceKindSpec<OrderOfResource> = {
+export const orderOfKind: ResourceKindSpec<OrderOfResource> & {
+  inputBinding: true;
+} = {
   kind: "orderOf",
   schema: OrderOfResourceSchema,
   description:

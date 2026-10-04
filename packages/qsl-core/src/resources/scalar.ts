@@ -112,7 +112,9 @@ export type ScalarResource = {
 } & InputFields &
   ResourceTags;
 
-export const scalarKind: ResourceKindSpec<ScalarResource> = {
+export const scalarKind: ResourceKindSpec<ScalarResource> & {
+  inputBinding: true;
+} = {
   kind: "scalar",
   schema: ScalarResourceSchema,
   description:

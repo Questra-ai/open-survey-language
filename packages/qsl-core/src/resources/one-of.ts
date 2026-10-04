@@ -1,9 +1,3 @@
-import { choiceSourceType } from "../shared/answer-types.ts";
-import {
-  arrayType,
-  memberType,
-  unionType,
-} from "../expressions/value-types.ts";
 /**
  * `oneOf` — single-select input binding. Presents a prompt and lets the
  * respondent pick exactly one choice from a `ChoiceSource`.
@@ -26,7 +20,8 @@ import {
   type ResourceTags,
 } from "../shared/resource-tags.ts";
 import { verifyInputResourceCommon } from "../verifier/input-resource.ts";
-import type { ResourceKindSpec } from "./registry.ts";
+import { defineResource } from "./definition.ts";
+import { oneOfOutputs } from "./one-of-answer.ts";
 
 import { ContentSchema } from "../shared/content.ts";
 import { ChoiceSchema, ChoiceValueSchema } from "../shared/choice.ts";
@@ -89,6 +84,7 @@ const OneOfChoiceSourceSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 
+/** @public */
 export const OneOfResourceSchema = z
   .object({
     kind: z.literal("oneOf"),
@@ -134,42 +130,38 @@ export const OneOfResourceSchema = z
         });
   });
 
-export type OneOfResource = {
-  kind: "oneOf";
-  name: Identifier;
-  choices: ChoiceSource;
-} & InputFields &
-  ResourceTags;
+/** @public */
+export type OneOfResource = z.infer<typeof OneOfResourceSchema>;
 
-export const oneOfKind: ResourceKindSpec<OneOfResource> = {
+export const oneOfKind = defineResource<OneOfResource>({
   kind: "oneOf",
   schema: OneOfResourceSchema,
   description:
     "Single-select input. Respondent picks one choice from a ChoiceSource.",
   authoring: "named",
-  exposes: { presented: true, value: true, answered: true },
   inputBinding: true,
-  closedOutputs: true,
-  outputs: {
-    selected: { available: true, array: false },
-    otherText: { available: true, array: false },
-    noAnswer: { available: true, array: false },
-    entryTrace: { available: true, array: true },
-  },
-  outputType(resource, member, ctx) {
-    const item = choiceSourceType(resource.choices, ctx);
-    if (member === "value") return unionType(memberType(item, "value"), "null");
-    if (member === "selected")
-      return unionType(
-        {
-          type: "object",
-          fields: { value: memberType(item, "value"), label: "string" },
-        },
-        "null",
-      );
-    if (member === "otherText" || member === "noAnswer")
-      return unionType("string", "null");
-    if (member === "entryTrace") return unionType(arrayType("integer"), "null");
+  members: oneOfOutputs,
+  outputPolicy: "closed",
+  toHcl(resource, ctx) {
+    return ctx.block(
+      Object.entries(resource)
+        .filter(
+          ([key, value]) =>
+            key !== "kind" && key !== "name" && value !== undefined,
+        )
+        .map(([key, value]) => {
+          if (key === "choices" && resource.choices.kind === "expression")
+            return ctx.expression("choices", resource.choices.expression);
+          if (key === "choices" && resource.choices.kind === "static")
+            return ctx.attribute(key, resource.choices.choices);
+          if (key === "validation")
+            return ctx.attribute(
+              key,
+              resource.validation?.map(({ kind, ...predicate }) => predicate),
+            );
+          return ctx.attribute(key, value);
+        }),
+    );
   },
   fromHcl(label, body, ctx) {
     const name = label!;
@@ -243,7 +235,7 @@ export const oneOfKind: ResourceKindSpec<OneOfResource> = {
         : {}),
       ...ctx.readResourceTags(body),
       ...ctx.readContested(body),
-    };
+    } as OneOfResource;
   },
   verify(resource, ctx) {
     verifyInputResourceCommon(resource, ctx);
@@ -272,4 +264,4 @@ export const oneOfKind: ResourceKindSpec<OneOfResource> = {
       resource.name,
     );
   },
-};
+});

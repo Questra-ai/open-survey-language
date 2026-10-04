@@ -57,6 +57,7 @@ import {
   exposesPresented,
   exposesValue,
   getResourceKind,
+  RESOURCE_KINDS,
 } from "../resources/index.ts";
 
 const exposesPresentedByKind = (kind: Resource["kind"]): boolean =>
@@ -79,25 +80,7 @@ const outputArray =
   (kind: Resource["kind"]): boolean | undefined =>
     getResourceKind(kind)?.outputs?.[name]?.array;
 
-export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
-  {
-    name: "otherText",
-    kind: "property",
-    description:
-      "oneOf submitted other-specify text, or null when absent. Configuration remains separate from answers.",
-    appliesToKind: outputAvailable("otherText"),
-    returnsArrayOnKind: outputArray("otherText"),
-    example: "Pick.otherText",
-  },
-  {
-    name: "noAnswer",
-    kind: "property",
-    description:
-      "oneOf submitted opt-out code, or null. An opt-out is answered with null value/selected.",
-    appliesToKind: outputAvailable("noAnswer"),
-    returnsArrayOnKind: outputArray("noAnswer"),
-    example: "Pick.noAnswer",
-  },
+const LEGACY_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
   {
     name: "value",
     kind: "property",
@@ -126,7 +109,7 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     name: "entryTrace",
     kind: "property",
     description:
-      "On a text/paragraph `scalar` (or choice `otherSpecify` follow-up) with `entryTrace` enabled: ordered samples of character length taken while the respondent typed (`number[]`). On oneOf this is a nullable array of nonnegative integers; null means disabled and [] means enabled before sampling. Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.",
+      "On a text/paragraph `scalar` (or choice `otherSpecify` follow-up) with `entryTrace` enabled: ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.",
     appliesToKind: outputAvailable("entryTrace", false),
     returnsArrayOnKind: outputArray("entryTrace"),
     example: "max(QC1.entryTrace)",
@@ -135,7 +118,7 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     name: "selected",
     kind: "property",
     description:
-      "On `oneOf`, a nullable `{value, label}` snapshot with a resolved string label; on `scalar`, a selected Choice. `Q.selected.label` accesses a single selection label, or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`Q.selected.label` for a `manyOf`) is forbidden — use `[for c in Q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], Q.value)` predicates.",
+      "The selected Choice for `oneOf`/`scalar` (a single Choice — `Q.selected.label` accesses its label), or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`Q.selected.label` for a `manyOf`) is forbidden — use `[for c in Q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], Q.value)` predicates.",
     returnsArrayOnKind: outputArray("selected"),
     example:
       "Q1.selected.label  // oneOf — single Choice; for manyOf use [for c in Q1.selected : c.label]",
@@ -290,14 +273,71 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
   },
 ];
 
+export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
+  ...LEGACY_EXPRESSION_MEMBERS,
+  ...Array.from(
+    new Map(
+      RESOURCE_KINDS.flatMap((resource) =>
+        Object.entries(resource.members ?? {}).map(
+          ([name, output]) =>
+            [
+              name,
+              {
+                name,
+                kind: output.kind ?? "property",
+                description: output.description,
+                example: output.example,
+                appliesToKind: (kind: Resource["kind"]) =>
+                  getResourceKind(kind)?.outputs?.[name]?.available ?? false,
+                returnsArrayOnKind: (kind: Resource["kind"]) =>
+                  getResourceKind(kind)?.outputs?.[name]?.array,
+              },
+            ] as const,
+        ),
+      ),
+    ).values(),
+  ).filter(
+    (member) =>
+      !LEGACY_EXPRESSION_MEMBERS.some((old) => old.name === member.name),
+  ),
+];
+
+/** One resource-aware view for docs, hosts and verifier, retaining legacy unknowns. */
+export function resourceMembers(
+  kind: Resource["kind"],
+): readonly ExpressionMemberSpec[] {
+  const resource = getResourceKind(kind);
+  return EXPRESSION_MEMBERS.map((member) => {
+    const own = resource?.members?.[member.name];
+    return {
+      ...member,
+      ...(own
+        ? {
+            description: own.description,
+            example: own.example,
+            kind: own.kind ?? ("property" as const),
+          }
+        : {}),
+      appliesToKind: () => resourceKindExposesMember(kind, member.name),
+      returnsArrayOnKind: () =>
+        own
+          ? resource?.outputs?.[member.name]?.array
+          : member.returnsArrayOnKind?.(kind),
+    };
+  });
+}
+
 const MEMBERS_BY_NAME: ReadonlyMap<string, ExpressionMemberSpec> = new Map(
   EXPRESSION_MEMBERS.map((m) => [m.name, m] as const),
 );
 
 export function getExpressionMember(
   name: string,
+  kind?: Resource["kind"],
 ): ExpressionMemberSpec | undefined {
-  return MEMBERS_BY_NAME.get(name);
+  return kind
+    ? resourceMembers(kind).find((member) => member.name === name)
+    : MEMBERS_BY_NAME.get(name);
 }
 
 /**
@@ -312,6 +352,7 @@ export function resourceKindExposesMember(
   member: string,
 ): boolean | undefined {
   const resource = getResourceKind(kind);
+  if (resource?.members?.[member]) return true;
   if (resource?.closedOutputs) {
     if (member === "value" || member === "answered" || member === "presented")
       return resource.exposes[member];

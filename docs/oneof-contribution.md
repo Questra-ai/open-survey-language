@@ -1,7 +1,7 @@
 # A real oneOf contribution example
 
 This uses the registered [one-of.ts](../packages/qsl-core/src/resources/one-of.ts),
-not a hypothetical defineResource API. Its normalized input schema composes shared fields and overrides oneOf-specific contracts:
+using the shared `defineResource` API. Its normalized input schema composes shared fields and overrides oneOf-specific contracts:
 
 ```ts
 export const OneOfResourceSchema = z
@@ -56,25 +56,19 @@ its boolean visibility expression. Choices can be static, borrowed from a list,
 carried forward from selections, or expression-derived. Their nested fields carry
 the shared dynamic contracts.
 
-The actual output callback is:
+The resource connects one output declaration map:
 
 ```ts
-outputType(resource, member, ctx) {
-    const item = choiceSourceType(resource.choices, ctx);
-    if (member === "value") return unionType(memberType(item, "value"), "null");
-    if (member === "selected")
-      return unionType(
-        {
-          type: "object",
-          fields: { value: memberType(item, "value"), label: "string" },
-        },
-        "null",
-      );
-    if (member === "otherText" || member === "noAnswer")
-      return unionType("string", "null");
-    if (member === "entryTrace") return unionType(arrayType("integer"), "null");
-  },
+  inputBinding: true,
+  members: oneOfOutputs,
+  outputPolicy: "closed",
 ```
+
+[one-of-answer.ts](../packages/qsl-core/src/resources/one-of-answer.ts) owns that map.
+Every field declares its schema, description, example and optional dependent type.
+The same map builds `OneOfAnswerSchema`; cross-field consistency is refined there.
+No member catalog or central serializer edit is required. `toHcl` in the resource
+owns direct choices and predicate shorthand while using shared rendering helpers.
 
 The resource owns the single-answer projection: generic `memberType` and
 `unionType` derive `.value` and a minimal `.selected` answer snapshot. Other text, opt-out and trace outputs remain distinct from configuration. `choiceSourceType` is an optional
@@ -110,7 +104,7 @@ is string. The dynamic list is evaluated later by the consumer runtime.
 There is no new prior-answer-only restriction: global forward references remain
 legal. The actual input field is `optional`, not the illustrative `required` flag
 from the earlier design sketch. A new resource follows this pattern by declaring
-its schemas and output callback, writing its HCL mapper and only its domain rules,
+its schemas and output map, writing its HCL mapper and only its domain rules,
 then registering the kind and adding positive/negative examples.
 
 `expressions/value-types.test.ts`, the all-example round-trip suite, the dynamic

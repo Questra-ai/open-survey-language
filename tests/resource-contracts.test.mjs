@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { parse } from "@cdktf/hcl2json";
 import {
   RESOURCE_KINDS,
+  RESOURCE_SOURCE_PATHS,
   ResourceSchema,
   ProgramSchema,
   isInputResource,
@@ -13,6 +14,7 @@ import {
 } from "@qsl/core";
 import {
   EXPRESSION_MEMBERS,
+  resourceMembers,
   resourceKindExposesMember,
 } from "@qsl/core/expressions";
 import {
@@ -42,7 +44,7 @@ test("every kind preserves the pre-review output applicability and cardinality c
     };
     assert.deepEqual(
       Object.fromEntries(
-        EXPRESSION_MEMBERS.map((m) => [
+        resourceMembers(r.kind).map((m) => [
           m.name,
           [
             resourceKindExposesMember(r.kind, m.name) ?? null,
@@ -199,4 +201,11 @@ test("schema-linked validation checks constraint expression references", async (
       f.reasons.some((r) => r.includes("Missing")),
     ),
   ); // Preserve the verifier default severity.
+});
+
+test("manifest source catalog covers exactly the registered kinds", () => {
+  assert.deepEqual(
+    Object.keys(RESOURCE_SOURCE_PATHS).sort(),
+    RESOURCE_KINDS.map((r) => r.kind).sort(),
+  );
 });

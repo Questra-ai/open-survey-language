@@ -141,9 +141,9 @@ exports.run = async () => {
     mark(
       "Resource-derived output types and precise dynamic mismatch diagnostics",
     );
-    for (const file of await fs.readdir(
-      path.join(root, "fixtures/resource-output-goldens"),
-    )) {
+    for (const file of (
+      await fs.readdir(path.join(root, "fixtures/resource-output-goldens"))
+    ).filter((file) => file.endsWith(".json"))) {
       const g = JSON.parse(
         await fs.readFile(
           path.join(root, "fixtures/resource-output-goldens", file),

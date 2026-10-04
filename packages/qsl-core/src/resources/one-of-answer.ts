@@ -1,24 +1,76 @@
 import { z } from "zod";
+import { outputSchema } from "./definition.ts";
+import { choiceSourceType } from "../shared/answer-types.ts";
+import { memberType, unionType } from "../expressions/value-types.ts";
+import type { OneOfResource } from "./one-of.ts";
+import type { OutputContext } from "../expressions/resource-types.ts";
 import { ChoiceValueSchema } from "../shared/choice.ts";
 
 /** Expression-visible answer snapshot, not an OSP transport or an evaluator.
  * Consumers must resolve labels and validate membership/visibility/predicates first.
  */
-export const OneOfAnswerSchema = z
-  .object({
-    value: ChoiceValueSchema.nullable(),
-    selected: z
+export const oneOfOutputs = {
+  value: {
+    schema: ChoiceValueSchema.nullable(),
+    description: "Submitted typed value or null.",
+    example: "Pick.value",
+    type: (resource: OneOfResource, ctx: OutputContext) =>
+      unionType(
+        memberType(choiceSourceType(resource.choices, ctx), "value"),
+        "null",
+      ),
+  },
+  selected: {
+    schema: z
       .object({ value: ChoiceValueSchema, label: z.string() })
       .strict()
       .nullable(),
-    answered: z.boolean(),
-    presented: z.boolean(),
-    otherText: z.string().nullable(),
-    noAnswer: z.string().nullable(),
-    entryTrace: z.array(z.number().int().nonnegative()).nullable(),
-  })
-  .strict()
-  .superRefine((answer, ctx) => {
+    description:
+      "Nullable submitted value/resolved-label snapshot; configuration is separate.",
+    example: "Pick.selected.label",
+    type: (resource: OneOfResource, ctx: OutputContext) =>
+      unionType(
+        {
+          type: "object",
+          fields: {
+            value: memberType(choiceSourceType(resource.choices, ctx), "value"),
+            label: "string",
+          },
+        },
+        "null",
+      ),
+  },
+  answered: {
+    schema: z.boolean(),
+    description: "A choice or explicit opt-out was submitted.",
+    example: "Pick.answered",
+  },
+  presented: {
+    schema: z.boolean(),
+    description: "Execution presented this resource.",
+    example: "Pick.presented",
+  },
+  otherText: {
+    schema: z.string().nullable(),
+    description: "Submitted other-specify text, or null.",
+    example: "Pick.otherText",
+  },
+  noAnswer: {
+    schema: z.string().nullable(),
+    description: "Submitted opt-out code, or null.",
+    example: "Pick.noAnswer",
+  },
+  entryTrace: {
+    schema: z.array(z.number().int().nonnegative()).nullable(),
+    description:
+      "Character-length samples; null when disabled, empty before sampling.",
+    example: "Pick.entryTrace",
+  },
+};
+
+/** @public */
+export const OneOfAnswerSchema = outputSchema(oneOfOutputs).superRefine(
+  (answer, ctx) => {
     const chosen = answer.selected !== null;
     const optedOut = answer.noAnswer !== null;
     if (
@@ -49,5 +101,7 @@ export const OneOfAnswerSchema = z
         path: ["otherText"],
         message: "otherText requires a selected choice",
       });
-  });
+  },
+);
+/** @public */
 export type OneOfAnswer = z.infer<typeof OneOfAnswerSchema>;

@@ -195,3 +195,30 @@ describe("oneOf natural contract", () => {
     );
   });
 });
+
+// Independent regression: declaration summaries must agree with closed output lookup.
+import { resourceMembers } from "../expressions/members.ts";
+import { createLanguageService } from "../../../qsl-language-service/src/index.ts";
+it("uses the output snapshot contract in declaration hovers", () => {
+  const source =
+    'oneOf "Pick" {\n prompt = "Pick"\n choices = [{value = 1, label = "One"}]\n}';
+  const hover = createLanguageService().hover(
+    source,
+    source.indexOf("Pick") + 1,
+  );
+  expect(hover?.markdown).toContain("Pick.selected");
+  expect(
+    resourceMembers("oneOf").find((m) => m.name === "selected")?.description,
+  ).toContain("resolved-label");
+  expect(
+    OneOfAnswerSchema.safeParse({
+      value: null,
+      selected: null,
+      answered: false,
+      presented: false,
+      otherText: null,
+      noAnswer: null,
+      entryTrace: [-1],
+    }).success,
+  ).toBe(false);
+});

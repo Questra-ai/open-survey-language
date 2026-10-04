@@ -16,63 +16,10 @@ import {
   setSurveyName as setSurveyNameInProgram,
 } from "../survey-name.ts";
 
-import { cardSortKind, type CardSortResource } from "./card-sort.ts";
-import { choiceListKind, type ChoiceListResource } from "./choice-list.ts";
-import { computeKind, type ComputeResource } from "./compute.ts";
-import {
-  conjointPickKind,
-  type ConjointPickResource,
-} from "./conjoint-pick.ts";
-import { crossKind, type CrossResource } from "./cross.ts";
-import {
-  forEachKind,
-  registerForEachBodyResolver,
-  type ForEachResource,
-} from "./for-each.ts";
-import { functionKind, type FunctionResource } from "./function.ts";
-import {
-  groupKind,
-  registerGroupBodyResolver,
-  type GroupResource,
-} from "./group.ts";
-import { gotoKind, type GotoResource } from "./goto.ts";
+import { registerForEachBodyResolver } from "./for-each.ts";
+import { registerGroupBodyResolver } from "./group.ts";
+import { RESOURCE_MANIFEST } from "./manifest.ts";
 export { GOTO_TARGET_KINDS, isValidGotoTargetKind } from "./goto-targets.ts";
-import { manyOfKind, type ManyOfResource } from "./many-of.ts";
-import { matrixKind, type MatrixResource } from "./matrix.ts";
-import { maxdiffPickKind, type MaxdiffPickResource } from "./maxdiff-pick.ts";
-import {
-  imageKind,
-  videoKind,
-  audioKind,
-  fileKind,
-  type ImageResource,
-  type VideoResource,
-  type AudioResource,
-  type FileResource,
-} from "./asset.ts";
-import { metadataKind, type MetadataResource } from "./metadata.ts";
-import { oneOfKind, type OneOfResource } from "./one-of.ts";
-import { orderOfKind, type OrderOfResource } from "./order-of.ts";
-import { presentKind, type PresentResource } from "./present.ts";
-import { quotaKind, type QuotaResource } from "./quota.ts";
-import { receiveKind, type ReceiveResource } from "./receive.ts";
-import { sampleKind, type SampleResource } from "./sample.ts";
-import { scalarKind, type ScalarResource } from "./scalar.ts";
-import { tableKind, type TableResource } from "./table.ts";
-import {
-  videoResponseKind,
-  type VideoResponseResource,
-} from "./video-response.ts";
-import {
-  textHighlightKind,
-  type TextHighlightResource,
-} from "./text-highlight.ts";
-import { terminateKind, type TerminateResource } from "./terminate.ts";
-import {
-  terminationReasonKind,
-  type TerminationReasonResource,
-} from "./termination-reason.ts";
-
 import type { ResourceKindSpec } from "./registry.ts";
 
 // Re-export per-kind types so consumers can `import type { OneOfResource } from '@qsl/core/portable/types'`.
@@ -215,39 +162,10 @@ export type {
  * `INPUT_FIELDS` mixin (prompt / instructions / optional / input /
  * validation / autoSet / noAnswer / contested) plus the resource-tag mixin.
  */
-export type InputResource =
-  | ScalarResource
-  | OneOfResource
-  | ManyOfResource
-  | OrderOfResource
-  | MatrixResource
-  | CardSortResource
-  | MaxdiffPickResource
-  | ConjointPickResource
-  | VideoResponseResource
-  | TextHighlightResource;
-
-export type Resource =
-  | MetadataResource
-  | ImageResource
-  | VideoResource
-  | AudioResource
-  | FileResource
-  | InputResource
-  | PresentResource
-  | ReceiveResource
-  | ComputeResource
-  | FunctionResource
-  | TerminateResource
-  | TerminationReasonResource
-  | ChoiceListResource
-  | TableResource
-  | GotoResource
-  | QuotaResource
-  | SampleResource
-  | CrossResource
-  | ForEachResource
-  | GroupResource;
+export type Resource = z.infer<(typeof RESOURCE_MANIFEST)[number]["schema"]>;
+export type InputResource = z.infer<
+  Extract<(typeof RESOURCE_MANIFEST)[number], { inputBinding: true }>["schema"]
+>;
 
 export type Program = Resource[];
 
@@ -268,37 +186,8 @@ export function setSurveyName(program: Program, name: string): Program {
  * the discriminated union below; downstream consumers (e.g. zod error
  * paths, doc generation) get a stable sequence.
  */
-export const RESOURCE_KINDS: ReadonlyArray<ResourceKindSpec> = [
-  metadataKind,
-  imageKind,
-  videoKind,
-  audioKind,
-  fileKind,
-  scalarKind,
-  videoResponseKind,
-  oneOfKind,
-  manyOfKind,
-  orderOfKind,
-  matrixKind,
-  cardSortKind,
-  maxdiffPickKind,
-  conjointPickKind,
-  textHighlightKind,
-  presentKind,
-  receiveKind,
-  computeKind,
-  functionKind,
-  terminateKind,
-  terminationReasonKind,
-  choiceListKind,
-  tableKind,
-  gotoKind,
-  quotaKind,
-  sampleKind,
-  crossKind,
-  forEachKind,
-  groupKind,
-] as ReadonlyArray<ResourceKindSpec>;
+export const RESOURCE_KINDS =
+  RESOURCE_MANIFEST as unknown as ReadonlyArray<ResourceKindSpec>;
 
 const RESOURCE_KIND_BY_NAME: ReadonlyMap<string, ResourceKindSpec> = new Map(
   RESOURCE_KINDS.map((spec) => [spec.kind, spec] as const),
@@ -358,3 +247,5 @@ export function exposesValue(r: Pick<Resource, "kind">): boolean {
 export function exposesAnswered(r: Pick<Resource, "kind">): boolean {
   return RESOURCE_KIND_BY_NAME.get(r.kind)?.exposes.answered ?? false;
 }
+
+export * from "./catalog.generated.ts";

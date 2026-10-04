@@ -103,7 +103,9 @@ try {
       m.message.includes("expression produces"),
     ),
   );
-  for (const file of await readdir("fixtures/resource-output-goldens")) {
+  for (const file of (await readdir("fixtures/resource-output-goldens")).filter(
+    (file) => file.endsWith(".json"),
+  )) {
     const g = JSON.parse(
       await readFile(`fixtures/resource-output-goldens/${file}`, "utf8"),
     );
