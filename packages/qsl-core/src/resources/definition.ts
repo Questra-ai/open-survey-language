@@ -87,7 +87,9 @@ export function defineResource<R extends { kind: string }>(
       ]),
     ),
     outputType(resource, member, context) {
-      const output = members[member];
+      const output = Object.hasOwn(members, member)
+        ? members[member]
+        : undefined;
       return (
         output?.type?.(resource, context) ??
         (output ? schemaValueType(output.schema) : undefined)

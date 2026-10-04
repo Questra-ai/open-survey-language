@@ -9,6 +9,7 @@ import {
   STANDARD_FUNCTIONS,
   EXPRESSION_MEMBERS,
   resourceMembers,
+  resourceKindExposesMember,
   SESSION_MEMBER_SPECS,
 } from "@qsl/core/expressions";
 import { hclAttributesForKind } from "@qsl/language-service";
@@ -134,21 +135,32 @@ for (const f of STANDARD_FUNCTIONS)
     "",
   );
 expr.push("## Members", "");
-for (const m of EXPRESSION_MEMBERS)
+for (const m of EXPRESSION_MEMBERS) {
+  const owners = RESOURCE_KINDS.filter((r) => r.members?.[m.name]);
   expr.push(
     `### ${m.name}`,
     "",
-    m.description,
+    owners.length
+      ? `Legacy/default contract (resource-specific contracts below take precedence): ${m.description}`
+      : m.description,
     "",
     `Kind: ${m.kind}. Example: \`${m.example}\`.`,
     "",
     `Resource kinds not ruled out by the registry: ${RESOURCE_KINDS.filter(
-      (r) => m.appliesToKind?.(r.kind) !== false,
+      (r) => resourceKindExposesMember(r.kind, m.name) !== false,
     )
       .map((r) => r.kind)
       .join(", ")}.`,
     "",
   );
+  for (const owner of owners) {
+    const member = owner.members[m.name];
+    expr.push(
+      `**${owner.kind}**: ${member.description} Example: \`${member.example}\`.`,
+      "",
+    );
+  }
+}
 expr.push("## Session fields", "");
 for (const m of SESSION_MEMBER_SPECS)
   expr.push(

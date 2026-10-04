@@ -35,3 +35,5 @@ export type { ChoiceListResource } from "./choice-list.ts";
 export { ChoiceListOutputsSchema } from "./choice-list.ts";
 export type { ChoiceListOutputs } from "./choice-list.ts";
 export { choiceListOutputs } from "./choice-list.ts";
+export { OneOfResourceSchema } from "./one-of.ts";
+export type { OneOfResource } from "./one-of.ts";

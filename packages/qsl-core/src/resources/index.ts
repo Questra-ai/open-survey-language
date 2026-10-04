@@ -28,7 +28,6 @@ export type {
   CardSortPerCategory,
   CardSortResource,
 } from "./card-sort.ts";
-export type { ChoiceListResource } from "./choice-list.ts";
 export type { ComputeResource } from "./compute.ts";
 export type { ConjointPickResource } from "./conjoint-pick.ts";
 export type {
@@ -70,7 +69,6 @@ export {
   isAssetKind,
   isAssetResource,
 } from "./asset.ts";
-export type { OneOfResource } from "./one-of.ts";
 export type { OrderOfResource } from "./order-of.ts";
 export type { PresentResource } from "./present.ts";
 export type { QuotaBucket, QuotaResource } from "./quota.ts";
@@ -96,7 +94,6 @@ export {
   CardSortPerCategorySchema,
   CardSortResourceSchema,
 } from "./card-sort.ts";
-export { ChoiceListResourceSchema } from "./choice-list.ts";
 export { ComputeResourceSchema } from "./compute.ts";
 export { ConjointPickResourceSchema } from "./conjoint-pick.ts";
 export {
@@ -117,7 +114,6 @@ export {
   FileResourceSchema,
 } from "./asset.ts";
 export { MetadataResourceSchema } from "./metadata.ts";
-export { OneOfResourceSchema } from "./one-of.ts";
 export { OrderOfResourceSchema } from "./order-of.ts";
 export { PresentResourceSchema } from "./present.ts";
 export { QuotaResourceSchema } from "./quota.ts";

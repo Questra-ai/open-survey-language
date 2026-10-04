@@ -352,7 +352,7 @@ export function resourceKindExposesMember(
   member: string,
 ): boolean | undefined {
   const resource = getResourceKind(kind);
-  if (resource?.members?.[member]) return true;
+  if (resource?.members && Object.hasOwn(resource.members, member)) return true;
   if (resource?.closedOutputs) {
     if (member === "value" || member === "answered" || member === "presented")
       return resource.exposes[member];

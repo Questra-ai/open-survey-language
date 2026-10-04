@@ -174,14 +174,6 @@ Entire `table` as an array of row objects `{ column: value, … }` in sheet orde
 
 ## Members
 
-### choices
-
-Declared choiceList configuration records in document order. Reading does not evaluate content, predicates or randomization, and produces no respondent state.
-
-Kind: property. Example: `Dictionary.choices`.
-
-Resource kinds not ruled out by the registry: choiceList.
-
 ### value
 
 The bound value of the resource. On `scalar` / `oneOf` inputs, `<X>.value` and bare `<X>` are interchangeable; the normalizer collapses them. On `videoResponse`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `oneOf` / `manyOf` / `orderOf` / `matrix` / `cardSort` / `maxdiffPick` / `conjointPick` / `videoResponse` / `textHighlight`), `compute`, and `receive`.
@@ -212,7 +204,7 @@ On a text/paragraph `scalar` (or choice `otherSpecify` follow-up) with `entryTra
 
 Kind: property. Example: `max(QC1.entryTrace)`.
 
-Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, choiceList, table, goto, quota, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
 
 ### selected
 
@@ -220,7 +212,7 @@ The selected Choice for `oneOf`/`scalar` (a single Choice — `Q.selected.label`
 
 Kind: property. Example: `Q1.selected.label  // oneOf — single Choice; for manyOf use [for c in Q1.selected : c.label]`.
 
-Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, choiceList, table, goto, quota, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
 
 ### assigned
 
@@ -349,6 +341,16 @@ On an asset resource (typically `video` / `audio`), the declared duration in mil
 Kind: property. Example: `<video src="${clip.source}" data-duration="${clip.durationMs}">`.
 
 Resource kinds not ruled out by the registry: image, video, audio, file.
+
+### choices
+
+Legacy/default contract (resource-specific contracts below take precedence): Detached unevaluated choice configuration, including provenance. No respondent state or template evaluation.
+
+Kind: property. Example: `Dictionary.choices`.
+
+Resource kinds not ruled out by the registry: choiceList.
+
+**choiceList**: Detached unevaluated choice configuration, including provenance. No respondent state or template evaluation. Example: `Dictionary.choices`.
 
 ## Session fields
 

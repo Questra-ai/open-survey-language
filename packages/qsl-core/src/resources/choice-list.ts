@@ -118,7 +118,7 @@ export const choiceListKind = defineResource<ChoiceListResource>({
 
 /** Consumer-facing contract projection. No expressions, templates or visibility rules are evaluated. */
 /** @public */
-export const ChoiceListOutputsSchema = outputSchema(members);
+export const ChoiceListOutputsSchema = outputSchema(members).strip();
 /** @public */
 export type ChoiceListOutputs = z.infer<typeof ChoiceListOutputsSchema>;
 /** @public */
