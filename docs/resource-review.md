@@ -3,7 +3,40 @@
 Reviewed against private QSL `100b24fe068815007478ac6511f4a1c95f00c696` and the
 read-only language schema modules at product `abc1b1decae20848ba615e8df18d5450b74d76b0`.
 This review does not certify a respondent runtime or all semantic combinations.
-No syntax migration or changed diagnostic policy is implemented here.
+This document records the initial audit and the subsequent approved prerequisite.
+No termination syntax or resolution migration is implemented here.
+
+## Current prerequisite status
+
+The detailed findings below retain the original audit evidence; their initial
+“open” labels must be read with this update:
+
+- Finding 1 is addressed by the generic schema-driven dynamic visitor: validation
+  predicates/bounds and nested Content are traversed with their declared scopes
+  and expected result types. Missing symbols and provable type mismatches now
+  produce findings. This is a documented diagnostic bug fix, not purely file
+  organization. Runtime-dependent bounds are not evaluated by the verifier.
+- Findings 3 and 4 now include resource-owned output type callbacks, generic
+  structural arrays/objects/unions and schema-to-type projection. Existing member
+  availability remains compatible in this prerequisite. `closedOutputs` is opt-in;
+  the independent oneOf/choiceList PRs own their stricter member migrations.
+- Finding 5 is partially addressed: type inference and editor member lookup share
+  lexical resource scopes, including forward globals and loop-local bindings.
+  Multi-file resolution, fully semantic references/rename, and function-local
+  completion are still incomplete. Termination reasons retain legacy global lookup.
+- Finding 6 remains: the core compiler and authoring service do not yet enforce
+  identical unknown-attribute checks. Successful parsing is not complete validation.
+- Finding 7 remains a coverage limitation, not an assertion that all 29 kinds have
+  exhaustive per-field/per-output conformance. The prerequisite has 578 source
+  tests and 14 repository tests plus real browser/source/packaged editor checks.
+
+The contributor recipe now covers input schemas, dynamic field contracts, output
+callbacks, registry metadata, serialization and both editor adapters. The runnable
+oneOf and ordinary points examples exercise the same generic structural machinery;
+it is not a special ChoiceList type system. See
+[dynamic contracts](dynamic-contracts.md) and [adding resources](adding-resources.md).
+
+## Initial audit evidence
 
 ## Prioritized findings
 
@@ -94,8 +127,9 @@ The shared member catalog owns descriptions and compatibility defaults, rather
 than another list of resource kinds. `outputs` facts are deliberately small;
 they are not a new expression evaluator or a complete answer-type algebra.
 
-Public exports, HCL and IR serialization, registry order, schema rules, diagnostic
-severity/text and editor acceptance remain unchanged. Optional metadata fields
+For the original metadata-only organization change, public exports, HCL/IR
+serialization, registry order and existing member policy were preserved. The later
+prerequisite additionally fixes missing validation/type findings as documented above. Optional metadata fields
 are additive. The fixture `resource-members-0.2.json` was captured from the built
 baseline before source edits; `null` means unknown, not unavailable. Existing
 schema JSON files and expression catalog should regenerate identically; the
@@ -185,6 +219,6 @@ No native-reference migration is part of this commit.
    legacy permissiveness temporarily with warnings, or define actual built-ins?
 3. Keep reasons program-wide (including nested declarations), or prohibit nested
    declarations in the future? No new namespace is needed for the first option.
-4. Prioritize constraint verification and shared core structural diagnostics before
-   tightening dependent output typing? Each changes observable diagnostics and
-   should ship as a documented fix with negative fixtures.
+4. Constraint verification is now implemented in the prerequisite. Decide whether
+   to unify unknown-attribute validation in core and the authoring service next;
+   that remaining API/diagnostic change requires negative fixtures.

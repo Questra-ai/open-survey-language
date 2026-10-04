@@ -171,3 +171,10 @@ AI authoring instructions, vendor migration guidance and deployment integrations
 Future language features require coordinated spec/schema/parser/verifier/editor/test
 changes as applicable; see [contributing](../CONTRIBUTING.md) and
 [governance](../GOVERNANCE.md).
+
+## Non-normative design discussion
+
+The [oneOf authoring and answer proposal](../docs/oneof.md) is a draft for review.
+It does not change this specification, generated schemas, accepted syntax or
+runtime behavior. Proposed examples require a separate matching implementation
+and migration decision before becoming normative.
