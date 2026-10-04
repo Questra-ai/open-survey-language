@@ -176,43 +176,53 @@ Entire `table` as an array of row objects `{ column: value, … }` in sheet orde
 
 ### value
 
-The bound value of the resource. On `scalar` / `oneOf` inputs, `<X>.value` and bare `<X>` are interchangeable; the normalizer collapses them. On `videoResponse`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `oneOf` / `manyOf` / `orderOf` / `matrix` / `cardSort` / `maxdiffPick` / `conjointPick` / `videoResponse` / `textHighlight`), `compute`, and `receive`.
+Legacy/default contract (resource-specific contracts below take precedence): The bound value of the resource. On `scalar` / `oneOf` inputs, `<X>.value` and bare `<X>` are interchangeable; the normalizer collapses them. On `videoResponse`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `oneOf` / `manyOf` / `orderOf` / `matrix` / `cardSort` / `maxdiffPick` / `conjointPick` / `videoResponse` / `textHighlight`), `compute`, and `receive`.
 
 Kind: property. Example: `S2.value === 1`.
 
 Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, receive, compute.
 
+**oneOf**: Submitted typed value or null. Example: `Pick.value`.
+
 ### presented
 
-True when execution reached this resource (the page rendered, the input was shown, or an external value was received). Used to gate downstream resources on whether an upstream one was visible. Available on runtime-presentable kinds.
+Legacy/default contract (resource-specific contracts below take precedence): True when execution reached this resource (the page rendered, the input was shown, or an external value was received). Used to gate downstream resources on whether an upstream one was visible. Available on runtime-presentable kinds.
 
 Kind: property. Example: `Q3.presented`.
 
 Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, terminate, goto, forEach, group.
 
+**oneOf**: Execution presented this resource. Example: `Pick.presented`.
+
 ### answered
 
-True when the respondent submitted or supplied a value for this binding (distinct from `.presented`, which is only that the resource ran). Available on input bindings and `receive`.
+Legacy/default contract (resource-specific contracts below take precedence): True when the respondent submitted or supplied a value for this binding (distinct from `.presented`, which is only that the resource ran). Available on input bindings and `receive`.
 
 Kind: property. Example: `Q1.answered`.
 
 Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, receive.
 
+**oneOf**: A choice or explicit opt-out was submitted. Example: `Pick.answered`.
+
 ### entryTrace
 
-On a text/paragraph `scalar` (or choice `otherSpecify` follow-up) with `entryTrace` enabled: ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.
+Legacy/default contract (resource-specific contracts below take precedence): On a text/paragraph `scalar` (or choice `otherSpecify` follow-up) with `entryTrace` enabled: ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.
 
 Kind: property. Example: `max(QC1.entryTrace)`.
 
-Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, choiceList, table, goto, quota, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
+
+**oneOf**: Character-length samples; null when disabled, empty before sampling. Example: `Pick.entryTrace`.
 
 ### selected
 
-The selected Choice for `oneOf`/`scalar` (a single Choice — `Q.selected.label` accesses its label), or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`Q.selected.label` for a `manyOf`) is forbidden — use `[for c in Q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], Q.value)` predicates.
+Legacy/default contract (resource-specific contracts below take precedence): The selected Choice for `oneOf`/`scalar` (a single Choice — `Q.selected.label` accesses its label), or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`Q.selected.label` for a `manyOf`) is forbidden — use `[for c in Q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], Q.value)` predicates.
 
 Kind: property. Example: `Q1.selected.label  // oneOf — single Choice; for manyOf use [for c in Q1.selected : c.label]`.
 
-Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, choiceList, table, goto, quota, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
+
+**oneOf**: Nullable submitted value/resolved-label snapshot; configuration is separate. Example: `Pick.selected.label`.
 
 ### assigned
 
@@ -341,6 +351,36 @@ On an asset resource (typically `video` / `audio`), the declared duration in mil
 Kind: property. Example: `<video src="${clip.source}" data-duration="${clip.durationMs}">`.
 
 Resource kinds not ruled out by the registry: image, video, audio, file.
+
+### otherText
+
+Legacy/default contract (resource-specific contracts below take precedence): Submitted other-specify text, or null.
+
+Kind: property. Example: `Pick.otherText`.
+
+Resource kinds not ruled out by the registry: oneOf.
+
+**oneOf**: Submitted other-specify text, or null. Example: `Pick.otherText`.
+
+### noAnswer
+
+Legacy/default contract (resource-specific contracts below take precedence): Submitted opt-out code, or null.
+
+Kind: property. Example: `Pick.noAnswer`.
+
+Resource kinds not ruled out by the registry: oneOf.
+
+**oneOf**: Submitted opt-out code, or null. Example: `Pick.noAnswer`.
+
+### choices
+
+Legacy/default contract (resource-specific contracts below take precedence): Detached unevaluated choice configuration, including provenance. No respondent state or template evaluation.
+
+Kind: property. Example: `Dictionary.choices`.
+
+Resource kinds not ruled out by the registry: choiceList.
+
+**choiceList**: Detached unevaluated choice configuration, including provenance. No respondent state or template evaluation. Example: `Dictionary.choices`.
 
 ## Session fields
 

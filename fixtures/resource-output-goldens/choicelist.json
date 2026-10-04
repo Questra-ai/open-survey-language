@@ -1,0 +1,31 @@
+{
+  "source": "choiceList \"Dictionary\" {\n  source = { startLine = 1, endLine = 3, excerpt = \"Synthetic choices\" }\n  choices = [\n    { value = \"alpha\", label = \"Alpha\", source = { startLine = 2, endLine = 2 } },\n    { value = \"beta\", label = \"Beta\" }\n  ]\n}\noneOf \"Pick\" {\n  prompt = \"Pick a letter.\"\n  choices = { kind = \"expression\", expression = [for option in Dictionary.choices : option if option.value != \"beta\"] }\n}\n",
+  "member": "choices",
+  "memberOffset": 358,
+  "hoverOffset": 360,
+  "referenceOffset": 349,
+  "expectedType": "Array<",
+  "forbidden": ["value", "answered", "selected", "entryTrace"],
+  "invalid": "choiceList \"Dictionary\" {\n  source = { startLine = 1, endLine = 3, excerpt = \"Synthetic choices\" }\n  choices = [\n    { value = \"alpha\", label = \"Alpha\", source = { startLine = 2, endLine = 2 } },\n    { value = \"beta\", label = \"Beta\" }\n  ]\n}\noneOf \"Pick\" {\n  prompt = \"Pick a letter.\"\n  choices = { kind = \"expression\", expression = [for option in Dictionary.missing : option if option.value != \"beta\"] }\n}\n",
+  "errorText": "does not expose",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 9,
+          "character": 48
+        },
+        "end": {
+          "line": 9,
+          "character": 118
+        }
+      },
+      "severity": "error",
+      "source": "questra-verify",
+      "code": "low",
+      "message": "expression references \"Dictionary.missing\" but choiceList does not expose \".missing\"",
+      "start": 332,
+      "end": 402
+    }
+  ]
+}

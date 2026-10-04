@@ -1,0 +1,11 @@
+choiceList "Dictionary" {
+  source = { startLine = 1, endLine = 3, excerpt = "Synthetic choices" }
+  choices = [
+    { value = "alpha", label = "Alpha", source = { startLine = 2, endLine = 2 } },
+    { value = "beta", label = "Beta" }
+  ]
+}
+oneOf "Pick" {
+  prompt = "Pick a letter."
+  choices = { kind = "expression", expression = [for option in Dictionary.choices : option if option.value != "beta"] }
+}

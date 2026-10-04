@@ -1,5 +1,7 @@
 # Changelog
 
+- Draft oneOf contract: direct expression choices and predicate shorthand; resource-specific input validation, provenance retention, closed typed answer outputs and exported snapshot schema. See docs/oneof.md for intentional migration effects and consumer-runtime limitations. No termination migration.
+
 ## 0.2.0 — unreleased working draft
 
 Resource maintenance review: derive the schema union from the registry; colocate
@@ -34,6 +36,13 @@ governance and release checks. No public release or production-parity claim.
   expressions now receive diagnostics; unresolved runtime values remain conservative.
 - Preserve existing termination syntax/default/lookup compatibility. No native
   termination migration is included.
+
+### choiceList outputs
+
+- Expose typed choiceList.choices configuration arrays and reject unavailable or
+  misspelled top-level dictionary members. Preserve dictionary/choice provenance.
+- Export a detached configuration projection and output schema; validate typed
+  duplicate values and ordered provenance spans. No template/runtime execution.
 
 ### Resource contract infrastructure
 

@@ -1,0 +1,15 @@
+compute "Options" {
+  type = "array"
+  expression = [{ value = true, label = "Yes" }, { value = false, label = "No" }]
+}
+oneOf "Consent" {
+  prompt = "May we continue?"
+  choices = [for option in Options.value : option]
+  validation = [{ expression = Consent.value != null, message = "Choose an answer." }]
+  noAnswer = { code = "preferNot", label = "Prefer not to answer" }
+  source = { startLine = 1, endLine = 4, excerpt = "Synthetic prompt" }
+}
+compute "Snapshot" {
+  type = "string"
+  expression = Consent.selected.label
+}
