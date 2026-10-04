@@ -1,3 +1,4 @@
+import { AnnotationTagsSchema } from "../shared/annotations.ts";
 import { z } from "zod";
 import { IdentifierSchema } from "../shared/identifier.ts";
 import {
@@ -11,6 +12,7 @@ export const PageResourceSchema = z
   .object({
     kind: z.literal("page"),
     name: IdentifierSchema,
+    tags: AnnotationTagsSchema.optional(),
     after: resourceReferenceSchema("page", "order").optional(),
     minDwellSeconds: z.number().int().nonnegative().optional(),
   })

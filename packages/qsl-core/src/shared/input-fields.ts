@@ -15,6 +15,8 @@
  * from `resources/ask.ts`; centralized so verifier / data-type checks
  * don't reach into a kind file.
  */
+import { expressionField } from "./expression.ts";
+import type { Expression } from "./expression.ts";
 import { z } from "zod";
 import { AutoSetSchema, type AutoSet } from "./auto-set.ts";
 import { ConstraintSchema, type Constraint } from "./constraint.ts";
@@ -60,6 +62,10 @@ export const INPUT_FIELDS = {
    * resource is presented normally. See `AutoSetSchema` for rationale.
    */
   autoSet: AutoSetSchema.optional(),
+  /** Initialize once while unanswered; never overwrite respondent edits. */
+  default: expressionField("resourceValue").optional(),
+  /** Server-authoritative editability; does not hide or clear this input. */
+  disabled: expressionField("boolean").optional(),
   /**
    * "Don't know" / "Refuse" / "NA" sentinel kept distinct from the answer
    * space. See `NoAnswerSchema` for the field-by-field semantics.
@@ -88,6 +94,8 @@ export type InputFields = {
   input?: InputSpec;
   validation?: Constraint[];
   autoSet?: AutoSet;
+  default?: Expression;
+  disabled?: Expression;
   noAnswer?: NoAnswer;
   optional?: boolean;
 };
@@ -121,6 +129,12 @@ export function readInputFields(
       ? { validation: ctx.asValidation(validation) }
       : {}),
     ...(autoSet !== undefined ? { autoSet } : {}),
+    ...(body.default !== undefined
+      ? { default: ctx.requireRuntimeExpression(body.default, "default") }
+      : {}),
+    ...(body.disabled !== undefined
+      ? { disabled: ctx.requireRuntimeExpression(body.disabled, "disabled") }
+      : {}),
     ...(noAnswer !== undefined ? { noAnswer } : {}),
     // Required is the default — only carry the flag when explicitly optional.
     ...(optional ? { optional: true } : {}),

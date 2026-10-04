@@ -1,3 +1,4 @@
+import { AnnotationTagsSchema } from "../shared/annotations.ts";
 import {
   PageReferenceSchema,
   type PageReference,
@@ -94,6 +95,7 @@ export type ForEachResource = {
   // loop through `over` instead.
 
   page?: PageReference;
+  tags?: string[];
 };
 
 let resolveResourceSchema: () => z.ZodType<Resource> = () => {
@@ -125,6 +127,7 @@ export const ForEachResourceSchema = z.object({
   // Inline the non-gating subset of RESOURCE_TAG_FIELDS — `when` is
   // intentionally omitted (see file docstring).
   page: PageReferenceSchema.optional(),
+  tags: AnnotationTagsSchema.optional(),
 }) as z.ZodType<ForEachResource>;
 
 export const forEachKind: ResourceKindSpec<ForEachResource> = {
@@ -168,6 +171,7 @@ export const forEachKind: ResourceKindSpec<ForEachResource> = {
     // makes the omission explicit).
     const tags = ctx.readResourceTags(body) as {
       page?: PageReference;
+      tags?: string[];
 
       when?: Expression;
     };

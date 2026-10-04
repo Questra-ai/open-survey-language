@@ -2,7 +2,7 @@ import { inputChoiceBindings } from "./choice-bindings.ts";
 /**
  * Input specifications — how an Ask is presented (display-only).
  *
- *   - `widget`: preferred input widget; runtime picks a default if absent.
+ * Presentation preferences are opaque resource `tags`, owned by the frontend.
  *   - `randomize` / `randomizeRows` / `randomizeCols`: ordering strategy, with
  *     boolean / strategy-string shorthand or structured form
  *     (see `RandomizeSpecSchema`).
@@ -64,53 +64,35 @@ export const RandomizeSpecSchema = z.union([
 ]);
 export type RandomizeSpec = z.infer<typeof RandomizeSpecSchema>;
 
-export const InputSpecSchema = z.object({
-  /** Preferred input widget. If absent, runtime picks a default for the type. */
-  widget: z
-    .enum([
-      "radio",
-      "checkbox",
-      "dropdown",
-      "multiselect",
-      "textbox",
-      "textarea",
-      "rank",
-      "cardsort",
-      "grid",
-      "maxdiff",
-      "conjoint",
-      "texthighlight",
-      "slider",
-      "numeric",
-      "datePicker",
-    ])
-    .optional(),
-  /** Randomize the choice order. See RandomizeSpecSchema. */
-  randomize: RandomizeSpecSchema.optional(),
-  /** Randomize rows (matrix only). See RandomizeSpecSchema. */
-  randomizeRows: RandomizeSpecSchema.optional(),
-  /** Randomize columns (matrix only). See RandomizeSpecSchema. */
-  randomizeCols: RandomizeSpecSchema.optional(),
-  /** Alphabetical ordering (overrides doc order; incompatible with randomize). */
-  alphabetize: z.boolean().optional(),
-  /**
-   * Programmatic order: an expression that evaluates to an array of choice
-   * values in the desired display order. Use for the rare case where the
-   * order is computed from another question's order via a translation map
-   * and `order: 'sourceOrder'` on `fromSelections` doesn't suffice (e.g.
-   * source and destination row sets differ but are related by a fixed
-   * mapping). Mutually exclusive with `randomize` / `alphabetize` — if
-   * present, `orderFrom` wins.
-   */
-  orderFrom: expressionField("any", {
-    bindings: inputChoiceBindings,
-  }).optional(),
-  /** Input mask for text inputs: email, phone, regex, etc. */
-  mask: z
-    .object({
-      kind: z.enum(["email", "phone", "zip", "regex", "currency"]),
-      pattern: z.string().optional(),
-    })
-    .optional(),
-});
+export const InputSpecSchema = z
+  .object({
+    /** Randomize the choice order. See RandomizeSpecSchema. */
+    randomize: RandomizeSpecSchema.optional(),
+    /** Randomize rows (matrix only). See RandomizeSpecSchema. */
+    randomizeRows: RandomizeSpecSchema.optional(),
+    /** Randomize columns (matrix only). See RandomizeSpecSchema. */
+    randomizeCols: RandomizeSpecSchema.optional(),
+    /** Alphabetical ordering (overrides doc order; incompatible with randomize). */
+    alphabetize: z.boolean().optional(),
+    /**
+     * Programmatic order: an expression that evaluates to an array of choice
+     * values in the desired display order. Use for the rare case where the
+     * order is computed from another question's order via a translation map
+     * and `order: 'sourceOrder'` on `fromSelections` doesn't suffice (e.g.
+     * source and destination row sets differ but are related by a fixed
+     * mapping). Mutually exclusive with `randomize` / `alphabetize` — if
+     * present, `orderFrom` wins.
+     */
+    orderFrom: expressionField("any", {
+      bindings: inputChoiceBindings,
+    }).optional(),
+    /** Input mask for text inputs: email, phone, regex, etc. */
+    mask: z
+      .object({
+        kind: z.enum(["email", "phone", "zip", "regex", "currency"]),
+        pattern: z.string().optional(),
+      })
+      .optional(),
+  })
+  .strict();
 export type InputSpec = z.infer<typeof InputSpecSchema>;

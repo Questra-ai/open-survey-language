@@ -26,16 +26,23 @@ function literal(node: Node): unknown {
   }
   return unresolved;
 }
+/** Inspect literal data without evaluating expressions or calling user code. */
+export function literalExpressionValue(
+  source: string,
+): { known: true; value: unknown } | { known: false } {
+  const parsed = parseExpression(source);
+  if (!parsed.ok) return { known: false };
+  const value = literal(parsed.node);
+  return value === unresolved ? { known: false } : { known: true, value };
+}
 /** Undefined means not statically decidable; [] means the literal satisfies the schema. */
 export function literalResultIssues(
   source: string,
   schema: z.ZodType,
 ): string[] | undefined {
-  const parsed = parseExpression(source);
-  if (!parsed.ok) return undefined;
-  const value = literal(parsed.node);
-  if (value === unresolved) return undefined;
-  const result = schema.safeParse(value);
+  const literal = literalExpressionValue(source);
+  if (!literal.known) return undefined;
+  const result = schema.safeParse(literal.value);
   return result.success
     ? []
     : result.error.issues.map(

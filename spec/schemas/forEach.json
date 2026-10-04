@@ -32,7 +32,8 @@
       },
       "required": ["kind", "targetKind", "name"],
       "additionalProperties": false
-    }
+    },
+    "tags": { "type": "array", "items": { "type": "string" } }
   },
   "required": ["kind", "name", "over", "as", "body"],
   "additionalProperties": false,
@@ -49,6 +50,7 @@
               "maxLength": 64,
               "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
             },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "after": {
               "type": "object",
               "properties": {
@@ -480,26 +482,6 @@
             "input": {
               "type": "object",
               "properties": {
-                "widget": {
-                  "type": "string",
-                  "enum": [
-                    "radio",
-                    "checkbox",
-                    "dropdown",
-                    "multiselect",
-                    "textbox",
-                    "textarea",
-                    "rank",
-                    "cardsort",
-                    "grid",
-                    "maxdiff",
-                    "conjoint",
-                    "texthighlight",
-                    "slider",
-                    "numeric",
-                    "datePicker"
-                  ]
-                },
                 "randomize": {
                   "anyOf": [
                     { "type": "boolean" },
@@ -698,6 +680,8 @@
               "required": ["when", "value"],
               "additionalProperties": false
             },
+            "default": { "type": "string", "minLength": 1 },
+            "disabled": { "type": "string", "minLength": 1 },
             "noAnswer": {
               "type": "object",
               "properties": {
@@ -714,6 +698,7 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -772,26 +757,6 @@
             "input": {
               "type": "object",
               "properties": {
-                "widget": {
-                  "type": "string",
-                  "enum": [
-                    "radio",
-                    "checkbox",
-                    "dropdown",
-                    "multiselect",
-                    "textbox",
-                    "textarea",
-                    "rank",
-                    "cardsort",
-                    "grid",
-                    "maxdiff",
-                    "conjoint",
-                    "texthighlight",
-                    "slider",
-                    "numeric",
-                    "datePicker"
-                  ]
-                },
                 "randomize": {
                   "anyOf": [
                     { "type": "boolean" },
@@ -990,6 +955,8 @@
               "required": ["when", "value"],
               "additionalProperties": false
             },
+            "default": { "type": "string", "minLength": 1 },
+            "disabled": { "type": "string", "minLength": 1 },
             "noAnswer": {
               "type": "object",
               "properties": {
@@ -1006,6 +973,7 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -1171,7 +1139,6 @@
             "input": {
               "type": "object",
               "properties": {
-                "widget": { "type": "string", "enum": ["radio", "dropdown"] },
                 "randomize": {
                   "anyOf": [
                     { "type": "boolean" },
@@ -1232,6 +1199,8 @@
               "required": ["when", "value"],
               "additionalProperties": false
             },
+            "default": { "type": "string", "minLength": 1 },
+            "disabled": { "type": "string", "minLength": 1 },
             "noAnswer": {
               "type": "object",
               "properties": {
@@ -1247,6 +1216,7 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -1424,26 +1394,6 @@
             "input": {
               "type": "object",
               "properties": {
-                "widget": {
-                  "type": "string",
-                  "enum": [
-                    "radio",
-                    "checkbox",
-                    "dropdown",
-                    "multiselect",
-                    "textbox",
-                    "textarea",
-                    "rank",
-                    "cardsort",
-                    "grid",
-                    "maxdiff",
-                    "conjoint",
-                    "texthighlight",
-                    "slider",
-                    "numeric",
-                    "datePicker"
-                  ]
-                },
                 "randomize": {
                   "anyOf": [
                     { "type": "boolean" },
@@ -1642,6 +1592,8 @@
               "required": ["when", "value"],
               "additionalProperties": false
             },
+            "default": { "type": "string", "minLength": 1 },
+            "disabled": { "type": "string", "minLength": 1 },
             "noAnswer": {
               "type": "object",
               "properties": {
@@ -1658,6 +1610,7 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -1835,26 +1788,6 @@
             "input": {
               "type": "object",
               "properties": {
-                "widget": {
-                  "type": "string",
-                  "enum": [
-                    "radio",
-                    "checkbox",
-                    "dropdown",
-                    "multiselect",
-                    "textbox",
-                    "textarea",
-                    "rank",
-                    "cardsort",
-                    "grid",
-                    "maxdiff",
-                    "conjoint",
-                    "texthighlight",
-                    "slider",
-                    "numeric",
-                    "datePicker"
-                  ]
-                },
                 "randomize": {
                   "anyOf": [
                     { "type": "boolean" },
@@ -2053,6 +1986,8 @@
               "required": ["when", "value"],
               "additionalProperties": false
             },
+            "default": { "type": "string", "minLength": 1 },
+            "disabled": { "type": "string", "minLength": 1 },
             "noAnswer": {
               "type": "object",
               "properties": {
@@ -2069,6 +2004,7 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -2475,26 +2411,6 @@
             "input": {
               "type": "object",
               "properties": {
-                "widget": {
-                  "type": "string",
-                  "enum": [
-                    "radio",
-                    "checkbox",
-                    "dropdown",
-                    "multiselect",
-                    "textbox",
-                    "textarea",
-                    "rank",
-                    "cardsort",
-                    "grid",
-                    "maxdiff",
-                    "conjoint",
-                    "texthighlight",
-                    "slider",
-                    "numeric",
-                    "datePicker"
-                  ]
-                },
                 "randomize": {
                   "anyOf": [
                     { "type": "boolean" },
@@ -2693,6 +2609,8 @@
               "required": ["when", "value"],
               "additionalProperties": false
             },
+            "default": { "type": "string", "minLength": 1 },
+            "disabled": { "type": "string", "minLength": 1 },
             "noAnswer": {
               "type": "object",
               "properties": {
@@ -2709,6 +2627,7 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -3057,26 +2976,6 @@
             "input": {
               "type": "object",
               "properties": {
-                "widget": {
-                  "type": "string",
-                  "enum": [
-                    "radio",
-                    "checkbox",
-                    "dropdown",
-                    "multiselect",
-                    "textbox",
-                    "textarea",
-                    "rank",
-                    "cardsort",
-                    "grid",
-                    "maxdiff",
-                    "conjoint",
-                    "texthighlight",
-                    "slider",
-                    "numeric",
-                    "datePicker"
-                  ]
-                },
                 "randomize": {
                   "anyOf": [
                     { "type": "boolean" },
@@ -3275,6 +3174,8 @@
               "required": ["when", "value"],
               "additionalProperties": false
             },
+            "default": { "type": "string", "minLength": 1 },
+            "disabled": { "type": "string", "minLength": 1 },
             "noAnswer": {
               "type": "object",
               "properties": {
@@ -3291,6 +3192,7 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -3378,26 +3280,6 @@
             "input": {
               "type": "object",
               "properties": {
-                "widget": {
-                  "type": "string",
-                  "enum": [
-                    "radio",
-                    "checkbox",
-                    "dropdown",
-                    "multiselect",
-                    "textbox",
-                    "textarea",
-                    "rank",
-                    "cardsort",
-                    "grid",
-                    "maxdiff",
-                    "conjoint",
-                    "texthighlight",
-                    "slider",
-                    "numeric",
-                    "datePicker"
-                  ]
-                },
                 "randomize": {
                   "anyOf": [
                     { "type": "boolean" },
@@ -3596,6 +3478,8 @@
               "required": ["when", "value"],
               "additionalProperties": false
             },
+            "default": { "type": "string", "minLength": 1 },
+            "disabled": { "type": "string", "minLength": 1 },
             "noAnswer": {
               "type": "object",
               "properties": {
@@ -3612,6 +3496,7 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -3669,26 +3554,6 @@
             "input": {
               "type": "object",
               "properties": {
-                "widget": {
-                  "type": "string",
-                  "enum": [
-                    "radio",
-                    "checkbox",
-                    "dropdown",
-                    "multiselect",
-                    "textbox",
-                    "textarea",
-                    "rank",
-                    "cardsort",
-                    "grid",
-                    "maxdiff",
-                    "conjoint",
-                    "texthighlight",
-                    "slider",
-                    "numeric",
-                    "datePicker"
-                  ]
-                },
                 "randomize": {
                   "anyOf": [
                     { "type": "boolean" },
@@ -3887,6 +3752,8 @@
               "required": ["when", "value"],
               "additionalProperties": false
             },
+            "default": { "type": "string", "minLength": 1 },
+            "disabled": { "type": "string", "minLength": 1 },
             "noAnswer": {
               "type": "object",
               "properties": {
@@ -3903,6 +3770,7 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -4058,26 +3926,6 @@
             "input": {
               "type": "object",
               "properties": {
-                "widget": {
-                  "type": "string",
-                  "enum": [
-                    "radio",
-                    "checkbox",
-                    "dropdown",
-                    "multiselect",
-                    "textbox",
-                    "textarea",
-                    "rank",
-                    "cardsort",
-                    "grid",
-                    "maxdiff",
-                    "conjoint",
-                    "texthighlight",
-                    "slider",
-                    "numeric",
-                    "datePicker"
-                  ]
-                },
                 "randomize": {
                   "anyOf": [
                     { "type": "boolean" },
@@ -4276,6 +4124,8 @@
               "required": ["when", "value"],
               "additionalProperties": false
             },
+            "default": { "type": "string", "minLength": 1 },
+            "disabled": { "type": "string", "minLength": 1 },
             "noAnswer": {
               "type": "object",
               "properties": {
@@ -4292,6 +4142,7 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -4328,6 +4179,7 @@
               "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
             },
             "content": { "type": "string" },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -4421,6 +4273,7 @@
                   ]
                 },
                 "default": { "type": "string", "minLength": 1 },
+                "tags": { "type": "array", "items": { "type": "string" } },
                 "page": {
                   "type": "object",
                   "properties": {
@@ -4523,6 +4376,7 @@
                   ]
                 },
                 "default": { "type": "string", "minLength": 1 },
+                "tags": { "type": "array", "items": { "type": "string" } },
                 "page": {
                   "type": "object",
                   "properties": {
@@ -4745,6 +4599,7 @@
                   ]
                 },
                 "default": { "type": "string", "minLength": 1 },
+                "tags": { "type": "array", "items": { "type": "string" } },
                 "page": {
                   "type": "object",
                   "properties": {
@@ -4930,6 +4785,7 @@
                   "required": ["kind", "targetKind", "name"],
                   "additionalProperties": false
                 },
+                "tags": { "type": "array", "items": { "type": "string" } },
                 "type": {
                   "type": "string",
                   "enum": ["string", "number", "integer", "boolean", "null"]
@@ -4964,6 +4820,7 @@
                   "required": ["kind", "targetKind", "name"],
                   "additionalProperties": false
                 },
+                "tags": { "type": "array", "items": { "type": "string" } },
                 "type": { "type": "string", "const": "array" },
                 "items": {
                   "type": "string",
@@ -4999,6 +4856,7 @@
                   "required": ["kind", "targetKind", "name"],
                   "additionalProperties": false
                 },
+                "tags": { "type": "array", "items": { "type": "string" } },
                 "type": { "type": "string", "const": "single" },
                 "choices": {
                   "oneOf": [
@@ -5159,6 +5017,7 @@
                   "required": ["kind", "targetKind", "name"],
                   "additionalProperties": false
                 },
+                "tags": { "type": "array", "items": { "type": "string" } },
                 "type": { "type": "string", "const": "multi" },
                 "choices": {
                   "oneOf": [
@@ -5332,6 +5191,7 @@
               "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
             },
             "message": { "type": "string" },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -5504,6 +5364,7 @@
               "maxLength": 64,
               "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
             },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -5582,6 +5443,7 @@
                 "additionalProperties": false
               }
             },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -5700,6 +5562,7 @@
               "minimum": 1,
               "maximum": 9007199254740991
             },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -5912,6 +5775,7 @@
               "required": ["rules"],
               "additionalProperties": false
             },
+            "tags": { "type": "array", "items": { "type": "string" } },
             "page": {
               "type": "object",
               "properties": {
@@ -5996,7 +5860,8 @@
               },
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
-            }
+            },
+            "tags": { "type": "array", "items": { "type": "string" } }
           },
           "required": ["kind", "name", "body"],
           "additionalProperties": false

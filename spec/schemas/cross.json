@@ -183,6 +183,7 @@
       "required": ["rules"],
       "additionalProperties": false
     },
+    "tags": { "type": "array", "items": { "type": "string" } },
     "page": {
       "type": "object",
       "properties": {

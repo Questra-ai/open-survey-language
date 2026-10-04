@@ -31,13 +31,11 @@ import { NoAnswerSchema } from "../shared/no-answer.ts";
 import { expressionField } from "../shared/expression.ts";
 
 export const OneOfInputSchema = InputSpecSchema.pick({
-  widget: true,
   randomize: true,
   alphabetize: true,
   orderFrom: true,
 })
   .extend({
-    widget: z.enum(["radio", "dropdown"]).optional(),
     orderFrom: expressionField(z.array(ChoiceValueSchema)).optional(),
   })
   .strict()

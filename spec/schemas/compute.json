@@ -26,6 +26,7 @@
           "required": ["kind", "targetKind", "name"],
           "additionalProperties": false
         },
+        "tags": { "type": "array", "items": { "type": "string" } },
         "type": {
           "type": "string",
           "enum": ["string", "number", "integer", "boolean", "null"]
@@ -60,6 +61,7 @@
           "required": ["kind", "targetKind", "name"],
           "additionalProperties": false
         },
+        "tags": { "type": "array", "items": { "type": "string" } },
         "type": { "type": "string", "const": "array" },
         "items": {
           "type": "string",
@@ -95,6 +97,7 @@
           "required": ["kind", "targetKind", "name"],
           "additionalProperties": false
         },
+        "tags": { "type": "array", "items": { "type": "string" } },
         "type": { "type": "string", "const": "single" },
         "choices": {
           "oneOf": [
@@ -252,6 +255,7 @@
           "required": ["kind", "targetKind", "name"],
           "additionalProperties": false
         },
+        "tags": { "type": "array", "items": { "type": "string" } },
         "type": { "type": "string", "const": "multi" },
         "choices": {
           "oneOf": [

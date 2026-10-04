@@ -37,6 +37,7 @@ import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
 
 const COMPUTE_RESOURCE_TAG_FIELDS = {
   page: RESOURCE_TAG_FIELDS.page,
+  tags: RESOURCE_TAG_FIELDS.tags,
 };
 type ComputeResourceTags = Omit<ResourceTags, "when">;
 
@@ -217,6 +218,7 @@ function readComputeResourceTags(
   const tags = ctx.readResourceTags(body);
   return {
     ...(tags.page !== undefined ? { page: tags.page } : {}),
+    ...(tags.tags !== undefined ? { tags: tags.tags } : {}),
   };
 }
 

@@ -15,6 +15,7 @@
       "maxLength": 64,
       "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
     },
+    "tags": { "type": "array", "items": { "type": "string" } },
     "page": {
       "type": "object",
       "properties": {

@@ -61,6 +61,18 @@
         "expected": "resourceValue",
         "scope": "resource"
       },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
       {
         "path": "page",
@@ -120,6 +132,18 @@
         "path": "autoSet.value",
         "kind": "expression",
         "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
@@ -339,6 +363,18 @@
         "path": "autoSet.value",
         "kind": "expression",
         "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
@@ -567,6 +603,18 @@
         "expected": "resourceValue",
         "scope": "resource"
       },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
       {
         "path": "page",
@@ -791,6 +839,18 @@
         "path": "autoSet.value",
         "kind": "expression",
         "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
@@ -1204,6 +1264,18 @@
         "expected": "resourceValue",
         "scope": "resource"
       },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
       {
         "path": "page",
@@ -1596,6 +1668,18 @@
         "expected": "resourceValue",
         "scope": "resource"
       },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
       {
         "path": "page",
@@ -1664,6 +1748,18 @@
         "path": "autoSet.value",
         "kind": "expression",
         "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
@@ -1736,6 +1832,18 @@
         "path": "autoSet.value",
         "kind": "expression",
         "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
@@ -1837,6 +1945,18 @@
         "path": "autoSet.value",
         "kind": "expression",
         "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },

@@ -64,6 +64,7 @@
           ]
         },
         "default": { "type": "string", "minLength": 1 },
+        "tags": { "type": "array", "items": { "type": "string" } },
         "page": {
           "type": "object",
           "properties": {
@@ -156,6 +157,7 @@
           ]
         },
         "default": { "type": "string", "minLength": 1 },
+        "tags": { "type": "array", "items": { "type": "string" } },
         "page": {
           "type": "object",
           "properties": {
@@ -372,6 +374,7 @@
           ]
         },
         "default": { "type": "string", "minLength": 1 },
+        "tags": { "type": "array", "items": { "type": "string" } },
         "page": {
           "type": "object",
           "properties": {

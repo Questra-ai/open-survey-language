@@ -322,8 +322,10 @@ function serializeResourceAttribute(
     dynamicFieldInventory(
       spec.schema,
       new Set(RESOURCE_KINDS.map((spec) => spec.schema)),
-    ).find((site) => site.path === key && site.contract.kind === "reference");
-  if (site) {
+    ).find((site) => site.path === key);
+  if (site?.contract.kind === "expression" && typeof value === "string")
+    return `${indent(depth)}${formatKey(key)} = ${value}`;
+  if (site?.contract.kind === "reference") {
     const ref = site.schema.parse(value) as { name: string };
     return `${indent(depth)}${formatKey(key)} = ${ref.name}`;
   }

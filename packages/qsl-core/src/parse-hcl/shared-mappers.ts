@@ -1,3 +1,4 @@
+import { AnnotationTagsSchema } from "../shared/annotations.ts";
 import { readResourceReference } from "../shared/resource-reference.ts";
 /**
  * Shared HCL → IR mappers for nested values that show up in multiple
@@ -437,6 +438,7 @@ export function readResourceTags(
   body: Record<string, unknown>,
 ): import("../shared/resource-tags.ts").ResourceTags {
   const out: ReturnType<typeof readResourceTags> = {};
+  if (body.tags !== undefined) out.tags = AnnotationTagsSchema.parse(body.tags);
   for (const key of ["section", "slot", "label"])
     if (body[key] !== undefined)
       throw new Error(
@@ -455,6 +457,10 @@ export function asInputSpec(raw: unknown): InputSpec | undefined {
   if (raw === undefined) return undefined;
   if (!isObject(raw)) return undefined;
   const out: Record<string, unknown> = {};
+  if (raw.widget !== undefined)
+    throw new Error(
+      'input.widget was removed; use resource tags = ["radio"] (or another frontend annotation); unknown tags are allowed',
+    );
   for (const [k, v] of Object.entries(raw)) {
     if (k === "orderFrom") {
       const expr = unwrapRuntimeExpression(v, "orderFrom");

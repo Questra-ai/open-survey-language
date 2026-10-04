@@ -1,3 +1,4 @@
+import { AnnotationTagsSchema } from "../shared/annotations.ts";
 import {
   PageReferenceSchema,
   type PageReference,
@@ -68,6 +69,7 @@ export type GroupResource = {
   when?: Expression;
 
   page?: PageReference;
+  tags?: string[];
 };
 
 let resolveResourceSchema: () => z.ZodType<Resource> = () => {
@@ -90,6 +92,7 @@ export const GroupResourceSchema = z.object({
   separator: z.enum(["merge", "segment"]).optional(),
   when: expressionField("boolean").optional(),
   page: PageReferenceSchema.optional(),
+  tags: AnnotationTagsSchema.optional(),
 }) as z.ZodType<GroupResource>;
 
 function readRandomizeSpec(

@@ -139,7 +139,6 @@
     "input": {
       "type": "object",
       "properties": {
-        "widget": { "type": "string", "enum": ["radio", "dropdown"] },
         "randomize": {
           "anyOf": [
             { "type": "boolean" },
@@ -188,6 +187,8 @@
       "required": ["when", "value"],
       "additionalProperties": false
     },
+    "default": { "type": "string", "minLength": 1 },
+    "disabled": { "type": "string", "minLength": 1 },
     "noAnswer": {
       "type": "object",
       "properties": {
@@ -203,6 +204,7 @@
       "additionalProperties": false
     },
     "optional": { "type": "boolean" },
+    "tags": { "type": "array", "items": { "type": "string" } },
     "page": {
       "type": "object",
       "properties": {

@@ -1,0 +1,13 @@
+page "Intro" { tags = ["wide"] }
+
+oneOf "Preference" {
+  page = Intro
+  prompt = "Which option do you prefer?"
+  choices = [
+    { value = "a", label = "First option" },
+    { value = "b", label = "Second option" }
+  ]
+  default = "a"
+  disabled = Intro.telemetry.elapsedSeconds != null && Intro.telemetry.elapsedSeconds < 5
+  tags = ["radio", "layout:compact", "custom:experiment"]
+}
