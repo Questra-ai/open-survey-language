@@ -27,7 +27,6 @@ import type {
   Choice,
   ChoiceSource,
   Constraint,
-  ContestedAnnotations,
   DataType,
   Expression,
   ExternalSource,
@@ -228,9 +227,6 @@ export type HclMapContext = {
   readResourceTags(
     body: Record<string, unknown>,
   ): import("../shared/resource-tags.ts").ResourceTags;
-  readContested(body: Record<string, unknown>): {
-    contested?: ContestedAnnotations;
-  };
 
   mapChoiceSource(raw: unknown): ChoiceSource;
   mapChoice(raw: unknown): Choice;

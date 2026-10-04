@@ -510,23 +510,6 @@
       "additionalProperties": false
     },
     "optional": { "type": "boolean" },
-    "contested": {
-      "type": "object",
-      "propertyNames": { "type": "string" },
-      "additionalProperties": {
-        "type": "object",
-        "properties": {
-          "alternates": {
-            "minItems": 1,
-            "type": "array",
-            "items": { "type": "string", "minLength": 1 }
-          },
-          "reason": { "type": "string", "minLength": 1 }
-        },
-        "required": ["alternates", "reason"],
-        "additionalProperties": false
-      }
-    },
     "page": {
       "type": "object",
       "properties": {

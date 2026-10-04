@@ -156,7 +156,6 @@ export const maxdiffPickKind: ResourceKindSpec<MaxdiffPickResource> & {
       rightLabel,
       ...(anchor !== undefined ? { anchor } : {}),
       ...ctx.readResourceTags(body),
-      ...ctx.readContested(body),
     };
   },
   verify(resource, ctx) {

@@ -10,7 +10,6 @@ export * from "./expression.ts";
 export * from "./content.ts";
 export * from "./media-source.ts";
 export * from "./auto-set.ts";
-export * from "./contested.ts";
 export * from "./choice.ts";
 export * from "./choice-source.ts";
 export * from "./compute-type.ts";

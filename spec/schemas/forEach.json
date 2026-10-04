@@ -18,23 +18,6 @@
     },
     "body": { "type": "array", "items": { "$ref": "#/$defs/__schema0" } },
     "separator": { "type": "string", "enum": ["merge", "segment"] },
-    "contested": {
-      "type": "object",
-      "propertyNames": { "type": "string" },
-      "additionalProperties": {
-        "type": "object",
-        "properties": {
-          "alternates": {
-            "minItems": 1,
-            "type": "array",
-            "items": { "type": "string", "minLength": 1 }
-          },
-          "reason": { "type": "string", "minLength": 1 }
-        },
-        "required": ["alternates", "reason"],
-        "additionalProperties": false
-      }
-    },
     "page": {
       "type": "object",
       "properties": {
@@ -731,23 +714,6 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
-            "contested": {
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "alternates": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": { "type": "string", "minLength": 1 }
-                  },
-                  "reason": { "type": "string", "minLength": 1 }
-                },
-                "required": ["alternates", "reason"],
-                "additionalProperties": false
-              }
-            },
             "page": {
               "type": "object",
               "properties": {
@@ -1040,23 +1006,6 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
-            "contested": {
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "alternates": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": { "type": "string", "minLength": 1 }
-                  },
-                  "reason": { "type": "string", "minLength": 1 }
-                },
-                "required": ["alternates", "reason"],
-                "additionalProperties": false
-              }
-            },
             "page": {
               "type": "object",
               "properties": {
@@ -1298,23 +1247,6 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
-            "contested": {
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "alternates": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": { "type": "string", "minLength": 1 }
-                  },
-                  "reason": { "type": "string", "minLength": 1 }
-                },
-                "required": ["alternates", "reason"],
-                "additionalProperties": false
-              }
-            },
             "page": {
               "type": "object",
               "properties": {
@@ -1726,23 +1658,6 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
-            "contested": {
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "alternates": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": { "type": "string", "minLength": 1 }
-                  },
-                  "reason": { "type": "string", "minLength": 1 }
-                },
-                "required": ["alternates", "reason"],
-                "additionalProperties": false
-              }
-            },
             "page": {
               "type": "object",
               "properties": {
@@ -2154,23 +2069,6 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
-            "contested": {
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "alternates": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": { "type": "string", "minLength": 1 }
-                  },
-                  "reason": { "type": "string", "minLength": 1 }
-                },
-                "required": ["alternates", "reason"],
-                "additionalProperties": false
-              }
-            },
             "page": {
               "type": "object",
               "properties": {
@@ -2811,23 +2709,6 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
-            "contested": {
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "alternates": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": { "type": "string", "minLength": 1 }
-                  },
-                  "reason": { "type": "string", "minLength": 1 }
-                },
-                "required": ["alternates", "reason"],
-                "additionalProperties": false
-              }
-            },
             "page": {
               "type": "object",
               "properties": {
@@ -3410,23 +3291,6 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
-            "contested": {
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "alternates": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": { "type": "string", "minLength": 1 }
-                  },
-                  "reason": { "type": "string", "minLength": 1 }
-                },
-                "required": ["alternates", "reason"],
-                "additionalProperties": false
-              }
-            },
             "page": {
               "type": "object",
               "properties": {
@@ -3748,23 +3612,6 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
-            "contested": {
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "alternates": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": { "type": "string", "minLength": 1 }
-                  },
-                  "reason": { "type": "string", "minLength": 1 }
-                },
-                "required": ["alternates", "reason"],
-                "additionalProperties": false
-              }
-            },
             "page": {
               "type": "object",
               "properties": {
@@ -4056,23 +3903,6 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
-            "contested": {
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "alternates": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": { "type": "string", "minLength": 1 }
-                  },
-                  "reason": { "type": "string", "minLength": 1 }
-                },
-                "required": ["alternates", "reason"],
-                "additionalProperties": false
-              }
-            },
             "page": {
               "type": "object",
               "properties": {
@@ -4462,23 +4292,6 @@
               "additionalProperties": false
             },
             "optional": { "type": "boolean" },
-            "contested": {
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "alternates": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": { "type": "string", "minLength": 1 }
-                  },
-                  "reason": { "type": "string", "minLength": 1 }
-                },
-                "required": ["alternates", "reason"],
-                "additionalProperties": false
-              }
-            },
             "page": {
               "type": "object",
               "properties": {
@@ -4515,23 +4328,6 @@
               "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
             },
             "content": { "type": "string" },
-            "contested": {
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "alternates": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": { "type": "string", "minLength": 1 }
-                  },
-                  "reason": { "type": "string", "minLength": 1 }
-                },
-                "required": ["alternates", "reason"],
-                "additionalProperties": false
-              }
-            },
             "page": {
               "type": "object",
               "properties": {
@@ -5119,23 +4915,6 @@
                   "maxLength": 64,
                   "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                 },
-                "contested": {
-                  "type": "object",
-                  "propertyNames": { "type": "string" },
-                  "additionalProperties": {
-                    "type": "object",
-                    "properties": {
-                      "alternates": {
-                        "minItems": 1,
-                        "type": "array",
-                        "items": { "type": "string", "minLength": 1 }
-                      },
-                      "reason": { "type": "string", "minLength": 1 }
-                    },
-                    "required": ["alternates", "reason"],
-                    "additionalProperties": false
-                  }
-                },
                 "page": {
                   "type": "object",
                   "properties": {
@@ -5169,23 +4948,6 @@
                   "minLength": 1,
                   "maxLength": 64,
                   "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                },
-                "contested": {
-                  "type": "object",
-                  "propertyNames": { "type": "string" },
-                  "additionalProperties": {
-                    "type": "object",
-                    "properties": {
-                      "alternates": {
-                        "minItems": 1,
-                        "type": "array",
-                        "items": { "type": "string", "minLength": 1 }
-                      },
-                      "reason": { "type": "string", "minLength": 1 }
-                    },
-                    "required": ["alternates", "reason"],
-                    "additionalProperties": false
-                  }
                 },
                 "page": {
                   "type": "object",
@@ -5221,23 +4983,6 @@
                   "minLength": 1,
                   "maxLength": 64,
                   "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                },
-                "contested": {
-                  "type": "object",
-                  "propertyNames": { "type": "string" },
-                  "additionalProperties": {
-                    "type": "object",
-                    "properties": {
-                      "alternates": {
-                        "minItems": 1,
-                        "type": "array",
-                        "items": { "type": "string", "minLength": 1 }
-                      },
-                      "reason": { "type": "string", "minLength": 1 }
-                    },
-                    "required": ["alternates", "reason"],
-                    "additionalProperties": false
-                  }
                 },
                 "page": {
                   "type": "object",
@@ -5398,23 +5143,6 @@
                   "minLength": 1,
                   "maxLength": 64,
                   "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                },
-                "contested": {
-                  "type": "object",
-                  "propertyNames": { "type": "string" },
-                  "additionalProperties": {
-                    "type": "object",
-                    "properties": {
-                      "alternates": {
-                        "minItems": 1,
-                        "type": "array",
-                        "items": { "type": "string", "minLength": 1 }
-                      },
-                      "reason": { "type": "string", "minLength": 1 }
-                    },
-                    "required": ["alternates", "reason"],
-                    "additionalProperties": false
-                  }
                 },
                 "page": {
                   "type": "object",
@@ -5604,23 +5332,6 @@
               "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
             },
             "message": { "type": "string" },
-            "contested": {
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "alternates": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": { "type": "string", "minLength": 1 }
-                  },
-                  "reason": { "type": "string", "minLength": 1 }
-                },
-                "required": ["alternates", "reason"],
-                "additionalProperties": false
-              }
-            },
             "page": {
               "type": "object",
               "properties": {
@@ -6201,23 +5912,6 @@
               "required": ["rules"],
               "additionalProperties": false
             },
-            "contested": {
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "alternates": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": { "type": "string", "minLength": 1 }
-                  },
-                  "reason": { "type": "string", "minLength": 1 }
-                },
-                "required": ["alternates", "reason"],
-                "additionalProperties": false
-              }
-            },
             "page": {
               "type": "object",
               "properties": {
@@ -6288,23 +5982,6 @@
             },
             "separator": { "type": "string", "enum": ["merge", "segment"] },
             "when": { "type": "string", "minLength": 1 },
-            "contested": {
-              "type": "object",
-              "propertyNames": { "type": "string" },
-              "additionalProperties": {
-                "type": "object",
-                "properties": {
-                  "alternates": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": { "type": "string", "minLength": 1 }
-                  },
-                  "reason": { "type": "string", "minLength": 1 }
-                },
-                "required": ["alternates", "reason"],
-                "additionalProperties": false
-              }
-            },
             "page": {
               "type": "object",
               "properties": {

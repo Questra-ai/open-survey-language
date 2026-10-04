@@ -11,23 +11,6 @@
           "maxLength": 64,
           "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
         },
-        "contested": {
-          "type": "object",
-          "propertyNames": { "type": "string" },
-          "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "alternates": {
-                "minItems": 1,
-                "type": "array",
-                "items": { "type": "string", "minLength": 1 }
-              },
-              "reason": { "type": "string", "minLength": 1 }
-            },
-            "required": ["alternates", "reason"],
-            "additionalProperties": false
-          }
-        },
         "page": {
           "type": "object",
           "properties": {
@@ -61,23 +44,6 @@
           "minLength": 1,
           "maxLength": 64,
           "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-        },
-        "contested": {
-          "type": "object",
-          "propertyNames": { "type": "string" },
-          "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "alternates": {
-                "minItems": 1,
-                "type": "array",
-                "items": { "type": "string", "minLength": 1 }
-              },
-              "reason": { "type": "string", "minLength": 1 }
-            },
-            "required": ["alternates", "reason"],
-            "additionalProperties": false
-          }
         },
         "page": {
           "type": "object",
@@ -113,23 +79,6 @@
           "minLength": 1,
           "maxLength": 64,
           "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-        },
-        "contested": {
-          "type": "object",
-          "propertyNames": { "type": "string" },
-          "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "alternates": {
-                "minItems": 1,
-                "type": "array",
-                "items": { "type": "string", "minLength": 1 }
-              },
-              "reason": { "type": "string", "minLength": 1 }
-            },
-            "required": ["alternates", "reason"],
-            "additionalProperties": false
-          }
         },
         "page": {
           "type": "object",
@@ -287,23 +236,6 @@
           "minLength": 1,
           "maxLength": 64,
           "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-        },
-        "contested": {
-          "type": "object",
-          "propertyNames": { "type": "string" },
-          "additionalProperties": {
-            "type": "object",
-            "properties": {
-              "alternates": {
-                "minItems": 1,
-                "type": "array",
-                "items": { "type": "string", "minLength": 1 }
-              },
-              "reason": { "type": "string", "minLength": 1 }
-            },
-            "required": ["alternates", "reason"],
-            "additionalProperties": false
-          }
         },
         "page": {
           "type": "object",

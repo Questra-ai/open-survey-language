@@ -18,10 +18,6 @@ import {
  * Schema cycle note: same `z.lazy` + resolver pattern as `forEach`.
  */
 import { z } from "zod";
-import {
-  ContestedAnnotationsSchema,
-  type ContestedAnnotations,
-} from "../shared/contested.ts";
 import { expressionField, type Expression } from "../shared/expression.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
@@ -70,7 +66,6 @@ export type GroupResource = {
   /** `merge` = same page; `segment` = page break between children. */
   separator?: "merge" | "segment";
   when?: Expression;
-  contested?: ContestedAnnotations;
 
   page?: PageReference;
 };
@@ -94,7 +89,6 @@ export const GroupResourceSchema = z.object({
   randomize: RandomizeSpecSchema.optional(),
   separator: z.enum(["merge", "segment"]).optional(),
   when: expressionField("boolean").optional(),
-  contested: ContestedAnnotationsSchema,
   page: PageReferenceSchema.optional(),
 }) as z.ZodType<GroupResource>;
 
@@ -147,7 +141,6 @@ export const groupKind: ResourceKindSpec<GroupResource> = {
           }
         : {}),
       ...tags,
-      ...ctx.readContested(body),
     };
   },
   verify(resource, ctx) {

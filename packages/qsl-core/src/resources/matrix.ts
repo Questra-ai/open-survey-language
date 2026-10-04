@@ -169,7 +169,6 @@ export const matrixKind: ResourceKindSpec<MatrixResource> & {
       answer,
       ...(endLabels !== undefined ? { endLabels } : {}),
       ...ctx.readResourceTags(body),
-      ...ctx.readContested(body),
     };
   },
   verify(resource, ctx) {

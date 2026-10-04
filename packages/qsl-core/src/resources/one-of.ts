@@ -201,7 +201,6 @@ export const oneOfKind = defineResource<OneOfResource>({
       ...readInputFields("oneOf", name, normalizedBody, ctx),
       choices: mappedChoices,
       ...ctx.readResourceTags(body),
-      ...ctx.readContested(body),
     } as OneOfResource;
   },
   verify(resource, ctx) {
@@ -218,13 +217,6 @@ export const oneOfKind = defineResource<OneOfResource>({
             "oneOf fromSelections requires a selection-producing oneOf, manyOf or orderOf resource",
         });
     }
-    if (resource.contested)
-      for (const [field, annotation] of Object.entries(resource.contested))
-        ctx.emit({
-          path: `${ctx.path}.${field}`,
-          level: "medium",
-          reason: `contested: ${annotation.reason}`,
-        });
     ctx.visitDataType(
       { kind: "oneOf", choices: resource.choices },
       ctx.path,

@@ -6,7 +6,7 @@
  * This is the structural counterpart of `RESOURCE_TAG_FIELDS` (in
  * `resource-tags.ts`). It captures the cross-cutting authoring fields
  * that used to live on `ask` — `prompt`, `instructions`, `input`,
- * `validation`, `autoSet`, `noAnswer`, `contested` — so the per-kind
+ * `validation`, `autoSet`, `noAnswer` — so the per-kind
  * resource files can spread one zod object instead of restating each
  * field.
  *
@@ -18,10 +18,6 @@
 import { z } from "zod";
 import { AutoSetSchema, type AutoSet } from "./auto-set.ts";
 import { ConstraintSchema, type Constraint } from "./constraint.ts";
-import {
-  ContestedAnnotationsSchema,
-  type ContestedAnnotations,
-} from "./contested.ts";
 import { ContentSchema, type Content } from "./content.ts";
 import { InputSpecSchema, type InputSpec } from "./input-spec.ts";
 import { NoAnswerSchema, type NoAnswer } from "./no-answer.ts";
@@ -84,7 +80,6 @@ export const INPUT_FIELDS = {
    * absence of the field, never `optional = false`.
    */
   optional: z.boolean().optional(),
-  contested: ContestedAnnotationsSchema,
 };
 
 export type InputFields = {
@@ -95,7 +90,6 @@ export type InputFields = {
   autoSet?: AutoSet;
   noAnswer?: NoAnswer;
   optional?: boolean;
-  contested?: ContestedAnnotations;
 };
 
 /**
@@ -103,15 +97,13 @@ export type InputFields = {
  * kind `fromHcl` calls this so it only has to handle the data-type-
  * specific fields (e.g. `choices`, `rows`/`cols`, `experiment`).
  *
- * Returned object excludes `contested` — callers spread `ctx.readContested(body)`
- * separately to keep parity with the existing `ResourceTags` pattern.
  */
 export function readInputFields(
   kind: string,
   name: string,
   body: Record<string, unknown>,
   ctx: HclMapContext,
-): Omit<InputFields, "contested"> {
+): InputFields {
   const inputRaw = body["input"];
   const validation = body["validation"];
   const instructions = ctx.readContent(body["instructions"]);

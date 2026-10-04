@@ -145,7 +145,6 @@ export const conjointPickKind: ResourceKindSpec<ConjointPickResource> & {
         : {}),
       ...(dualChoice !== undefined ? { dualChoice } : {}),
       ...ctx.readResourceTags(body),
-      ...ctx.readContested(body),
     };
   },
   verify(resource, ctx) {

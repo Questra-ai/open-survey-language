@@ -18,10 +18,6 @@ import { choiceOutput } from "../shared/answer-types.ts";
  */
 import { z } from "zod";
 import {
-  ContestedAnnotationsSchema,
-  type ContestedAnnotations,
-} from "../shared/contested.ts";
-import {
   ChoiceSourceSchema,
   type ChoiceSource,
 } from "../shared/choice-source.ts";
@@ -48,7 +44,6 @@ type ComputeResourceTags = Omit<ResourceTags, "when">;
 const COMPUTE_COMMON_FIELDS = {
   kind: z.literal("compute"),
   name: IdentifierSchema,
-  contested: ContestedAnnotationsSchema,
   ...COMPUTE_RESOURCE_TAG_FIELDS,
 };
 
@@ -100,7 +95,6 @@ export const ComputeResourceSchema = z
 type ComputeCommon = {
   kind: "compute";
   name: Identifier;
-  contested?: ContestedAnnotations;
 } & ComputeResourceTags;
 
 export type ComputeResource =
@@ -156,7 +150,6 @@ export const computeKind: ResourceKindSpec<ComputeResource> = {
       kind: "compute" as const,
       name: label!,
       ...readComputeResourceTags(body, ctx),
-      ...ctx.readContested(body),
     };
 
     if (type === "single" || type === "multi") {

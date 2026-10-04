@@ -44,10 +44,6 @@ import { arrayType } from "../expressions/value-types.ts";
 import { z } from "zod";
 import { ChoiceValueSchema, type ChoiceValue } from "../shared/choice.ts";
 import { ContentSchema, type Content } from "../shared/content.ts";
-import {
-  ContestedAnnotationsSchema,
-  type ContestedAnnotations,
-} from "../shared/contested.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
   RESOURCE_TAG_FIELDS,
@@ -187,7 +183,6 @@ export const CrossResourceSchema = z
     partialProfile: CrossPartialProfileSchema.optional(),
     holdouts: z.array(CrossHoldoutSchema).optional(),
     alternativeSpecific: CrossAlternativeSpecificSchema.optional(),
-    contested: ContestedAnnotationsSchema,
     ...RESOURCE_TAG_FIELDS,
   })
   .superRefine((resource, ctx) => {
@@ -461,7 +456,6 @@ export type CrossResource = {
   partialProfile?: CrossPartialProfile;
   holdouts?: CrossHoldout[];
   alternativeSpecific?: CrossAlternativeSpecific;
-  contested?: ContestedAnnotations;
 } & ResourceTags;
 
 export const crossKind: ResourceKindSpec<CrossResource> = {
@@ -551,7 +545,6 @@ export const crossKind: ResourceKindSpec<CrossResource> = {
       ...(partialProfile !== undefined ? { partialProfile } : {}),
       ...(holdouts !== undefined ? { holdouts } : {}),
       ...(alternativeSpecific !== undefined ? { alternativeSpecific } : {}),
-      ...ctx.readContested(body),
       ...(tags.page !== undefined ? { page: tags.page } : {}),
       ...(tags.when !== undefined ? { when: tags.when } : {}),
     };

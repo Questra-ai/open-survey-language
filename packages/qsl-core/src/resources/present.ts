@@ -5,10 +5,6 @@
  * `when` expressions.
  */
 import { z } from "zod";
-import {
-  ContestedAnnotationsSchema,
-  type ContestedAnnotations,
-} from "../shared/contested.ts";
 import { ContentSchema, type Content } from "../shared/content.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
@@ -21,14 +17,12 @@ export const PresentResourceSchema = z.object({
   kind: z.literal("present"),
   name: IdentifierSchema,
   content: ContentSchema,
-  contested: ContestedAnnotationsSchema,
   ...RESOURCE_TAG_FIELDS,
 });
 export type PresentResource = {
   kind: "present";
   name: Identifier;
   content: Content;
-  contested?: ContestedAnnotations;
 } & ResourceTags;
 
 export const presentKind: ResourceKindSpec<PresentResource> = {
@@ -44,7 +38,6 @@ export const presentKind: ResourceKindSpec<PresentResource> = {
       name: label!,
       content: ctx.readContent(body["content"]) ?? "",
       ...ctx.readResourceTags(body),
-      ...ctx.readContested(body),
     };
   },
   verify(resource, ctx) {

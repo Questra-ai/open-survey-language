@@ -12,7 +12,7 @@ This is a language/package implementation, not a respondent engine or OSP integr
 - `locked` remains accepted with its existing meaning; no new forced-selection or read-only UI behavior is implemented. Consumers still need a decision before changing that behavior.
 - Top-level oneOf outputs are closed: value, selected, answered, presented, otherText, noAnswer and entryTrace. Selected now describes only value and resolved label. This is an intentional draft contract change; audit consumers that used configuration properties on selected. Nested unknown properties and external untyped results remain conservatively inferred and are not exhaustive runtime proof.
 - `OneOfAnswerSchema` checks value/selected agreement, answered state, exclusive opt-out, other-text attachment and trace sample shape. It is not a configuration-aware answer validator. Complete worked states below are schema-tested examples, not OSP captures.
-- Authored questionnaire provenance has been removed; see [migration](source-mapping-removal.md). Contested annotations now produce findings. A fromSelections source must be a selection-producing resource when its kind is known.
+- Authored questionnaire provenance has been removed; see [migration](source-mapping-removal.md). Reviewer annotations (`contested`) have also been removed. A fromSelections source must be a selection-producing resource when its kind is known.
 - Both editors derive types and diagnostics from the shared language service. Forward global references and lexical loop scope remain unchanged.
 
 The remainder records the design rationale and outstanding consumer decisions. “Proposed” describes that discussion; the implemented subset and limitations above take precedence. No runtime lifecycle recommendation is silently implemented by the parser.
@@ -133,7 +133,6 @@ Proposed oneOf surface:
 | Lifecycle               | Retain when and autoSet with explicit ordering/state below       | Define behavior before changing runtime                                                                                                 |
 | No answer               | Retain `{ code, label }` as separate opt-out configuration       | Propose removing nested optional flag; explicit opt-out satisfies requiredness and bypasses value predicates; needs approval            |
 | Shared annotations      | Typed declared-page reference; minDwellSeconds                   | See pages.md: placement section/slot/reviewer-label removed; choice labels remain; authored provenance removed                          |
-| Review annotations      | Keep contested as review metadata, outside answer outputs        | Either emit promised findings or correct the documentation; no runtime effect                                                           |
 | Termination annotations | Out of scope; retain current contract                            | No migration, native-reference implementation or consumer change in this PR                                                             |
 
 Proposed validation example (no `kind = "expression"` discriminator needed when

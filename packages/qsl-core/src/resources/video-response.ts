@@ -87,7 +87,6 @@ export const videoResponseKind: ResourceKindSpec<VideoResponseResource> & {
         ? { recording: readRecording(name, body["recording"], ctx) }
         : {}),
       ...ctx.readResourceTags(body),
-      ...ctx.readContested(body),
     };
   },
   verify(resource, ctx) {

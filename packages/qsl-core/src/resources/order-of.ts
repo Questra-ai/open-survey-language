@@ -71,7 +71,6 @@ export const orderOfKind: ResourceKindSpec<OrderOfResource> & {
       ...(min !== undefined ? { min } : {}),
       ...(max !== undefined ? { max } : {}),
       ...ctx.readResourceTags(body),
-      ...ctx.readContested(body),
     };
   },
   verify(resource, ctx) {

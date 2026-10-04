@@ -159,7 +159,6 @@ export const scalarKind: ResourceKindSpec<ScalarResource> & {
       ...(repeat !== undefined ? { repeat } : {}),
       ...(entryTrace !== undefined ? { entryTrace } : {}),
       ...ctx.readResourceTags(body),
-      ...ctx.readContested(body),
     };
   },
   verify(resource, ctx) {

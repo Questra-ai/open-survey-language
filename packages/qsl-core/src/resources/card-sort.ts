@@ -145,7 +145,6 @@ export const cardSortKind: ResourceKindSpec<CardSortResource> & {
         ? { cardColumns: cardColumns as 1 | 2 | 3 }
         : {}),
       ...ctx.readResourceTags(body),
-      ...ctx.readContested(body),
     };
   },
   verify(resource, ctx) {

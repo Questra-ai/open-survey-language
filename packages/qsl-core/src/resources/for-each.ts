@@ -51,10 +51,6 @@ import {
  * union; `z.lazy` reads from that resolver.
  */
 import { z } from "zod";
-import {
-  ContestedAnnotationsSchema,
-  type ContestedAnnotations,
-} from "../shared/contested.ts";
 import { expressionField, type Expression } from "../shared/expression.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import type { Resource, ResourceKindSpec } from "./registry.ts";
@@ -94,7 +90,6 @@ export type ForEachResource = {
   body: Resource[];
   /** Display hint: `merge` = all iterations on one page, `segment` = one page each. */
   separator?: "merge" | "segment";
-  contested?: ContestedAnnotations;
   // Subset of ResourceTags — `when` is intentionally omitted; gate the
   // loop through `over` instead.
 
@@ -127,7 +122,6 @@ export const ForEachResourceSchema = z.object({
   as: IdentifierSchema,
   body: z.array(lazyResource),
   separator: z.enum(["merge", "segment"]).optional(),
-  contested: ContestedAnnotationsSchema,
   // Inline the non-gating subset of RESOURCE_TAG_FIELDS — `when` is
   // intentionally omitted (see file docstring).
   page: PageReferenceSchema.optional(),
@@ -191,7 +185,6 @@ export const forEachKind: ResourceKindSpec<ForEachResource> = {
           }
         : {}),
       ...nonGatingTags,
-      ...ctx.readContested(body),
     };
   },
   verify(resource, ctx) {

@@ -73,7 +73,6 @@ export const manyOfKind: ResourceKindSpec<ManyOfResource> & {
       ...(min !== undefined ? { min } : {}),
       ...(max !== undefined ? { max } : {}),
       ...ctx.readResourceTags(body),
-      ...ctx.readContested(body),
     };
   },
   verify(resource, ctx) {

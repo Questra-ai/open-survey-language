@@ -143,7 +143,6 @@ export const textHighlightKind: ResourceKindSpec<TextHighlightResource> & {
       ...(minHighlights !== undefined ? { minHighlights } : {}),
       ...(maxHighlights !== undefined ? { maxHighlights } : {}),
       ...ctx.readResourceTags(body),
-      ...ctx.readContested(body),
     };
   },
   verify(resource, ctx) {

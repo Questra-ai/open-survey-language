@@ -48,5 +48,4 @@ The following are preserved:
 - Prompts, choice labels, research ordering, visibility, native page references,
   meaningful response metadata and optional presentation hints.
 
-`contested` reviewer annotations and other possible schema simplifications remain
-unchanged pending a separate decision. Native termination migration is deferred.
+Reviewer `contested` annotations were subsequently removed as well; see [review annotation migration](review-annotation-removal.md).

@@ -2,7 +2,7 @@ import { readResourceReference } from "../shared/resource-reference.ts";
 /**
  * Shared HCL → IR mappers for nested values that show up in multiple
  * resource kinds: DataType, ChoiceSource, Choice, ExternalSource,
- * MatrixAnswer, plus the resource-tag mixin and contested annotations.
+ * MatrixAnswer, plus the resource-tag mixin.
  *
  * Pure functions: each takes a raw value (or value plus a `stripInterp`
  * helper) and returns the typed IR shape.
@@ -16,7 +16,6 @@ import {
   type ChoiceOtherSpecify,
   type ChoiceTerminate,
   type Constraint,
-  type ContestedAnnotations,
   type EntryTraceSpec,
   type Expression,
   type ExternalSource,
@@ -450,16 +449,6 @@ export function readResourceTags(
   const minDwellSeconds = toNumber(body.minDwellSeconds);
   if (minDwellSeconds !== undefined) out.minDwellSeconds = minDwellSeconds;
   return out;
-}
-
-export function readContested(body: Record<string, unknown>): {
-  contested?: ContestedAnnotations;
-} {
-  const raw = body["contested"];
-  if (!isObject(raw)) return {};
-  return {
-    contested: mapValue(raw) as unknown as ContestedAnnotations,
-  };
 }
 
 export function asInputSpec(raw: unknown): InputSpec | undefined {

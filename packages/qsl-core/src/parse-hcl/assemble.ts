@@ -50,7 +50,6 @@ import {
   mapExternalSource,
   mapMatrixAnswer,
   mapValue,
-  readContested,
   readResourceTags,
 } from "./shared-mappers.ts";
 
@@ -152,6 +151,8 @@ function assembleBlock(
       !!s.shape?.[key] || !!s.options?.some((option) => hasField(option, key))
     );
   };
+  if (body.contested !== undefined)
+    throw new Error("Reviewer annotation contested was removed from QSL");
   if (body.source !== undefined && !hasField(spec.schema, "source"))
     throw new Error(
       "Questionnaire provenance source was removed from QSL; remove authored source metadata",
@@ -299,7 +300,6 @@ function makeHclMapContext(): HclMapContext {
     requireRuntimeExpression,
     readContent,
     readResourceTags,
-    readContested,
     mapChoiceSource,
     mapChoice,
     mapComputeChoice,

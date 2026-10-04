@@ -1,8 +1,4 @@
 import { z } from "zod";
-import {
-  ContestedAnnotationsSchema,
-  type ContestedAnnotations,
-} from "../shared/contested.ts";
 import { ContentSchema, type Content } from "../shared/content.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
@@ -20,7 +16,6 @@ export const TerminateResourceSchema = z.object({
    */
   code: IdentifierSchema,
   message: ContentSchema.optional(),
-  contested: ContestedAnnotationsSchema,
   ...RESOURCE_TAG_FIELDS,
 });
 export type TerminateResource = {
@@ -28,7 +23,6 @@ export type TerminateResource = {
   name: Identifier;
   code: Identifier;
   message?: Content;
-  contested?: ContestedAnnotations;
 } & ResourceTags;
 
 export const terminateKind: ResourceKindSpec<TerminateResource> = {
@@ -48,7 +42,6 @@ export const terminateKind: ResourceKindSpec<TerminateResource> = {
         ? { message: ctx.readContent(body["message"]) ?? "" }
         : {}),
       ...ctx.readResourceTags(body),
-      ...ctx.readContested(body),
     };
   },
   verify(resource, ctx) {

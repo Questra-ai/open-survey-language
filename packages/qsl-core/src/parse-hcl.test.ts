@@ -1814,7 +1814,7 @@ cross "vacationDesign" {
       expect(cross.versionAssignment).toBe("quota");
     });
 
-    it("parses contested.attributes on cross (placeholder CBC levels)", async () => {
+    it("rejects removed contested.attributes on cross (placeholder CBC levels)", async () => {
       const hcl = `
 cross "sbgDesign" {
   conceptsPerTask   = 2
@@ -1850,17 +1850,10 @@ cross "sbgDesign" {
 }
 `;
       const r = await compileHcl(hcl);
-      expect(r.error).toBeUndefined();
-      const cross = r.program![0] as {
-        contested?: {
-          attributes?: { alternates: string[]; reason: string };
-        };
-      };
-      expect(cross.contested?.attributes?.alternates).toEqual(["placeholder"]);
-      expect(cross.contested?.attributes?.reason).toContain("not authored");
+      expect(r.error).toContain("contested was removed");
     });
 
-    it("parses contested.when on terminate (placeholder poison-pill predicates)", async () => {
+    it("rejects removed contested.when on terminate (placeholder poison-pill predicates)", async () => {
       const hcl = `
 terminationReason "TermQual" {
   disposition = "screenOut"
@@ -1878,15 +1871,7 @@ terminate "PoisonPill" {
 }
 `;
       const r = await compileHcl(hcl);
-      expect(r.error).toBeUndefined();
-      const term = r.program!.find(
-        (resource) =>
-          resource.kind === "terminate" && resource.name === "PoisonPill",
-      ) as {
-        contested?: { when?: { alternates: string[]; reason: string } };
-      };
-      expect(term.contested?.when?.alternates).toEqual(["placeholder"]);
-      expect(term.contested?.when?.reason).toContain("poison pill");
+      expect(r.error).toContain("contested was removed");
     });
 
     it("rejects legacy pickN on cross", async () => {
