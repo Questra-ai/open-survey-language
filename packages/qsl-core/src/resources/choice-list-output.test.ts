@@ -16,13 +16,15 @@ describe("choiceList expression output", () => {
     );
     expect(result.error).toContain("only choice objects");
   });
-  it("retains both provenance spans, round-trips and resolves typed native choices", async () => {
+  it("round-trips and resolves typed native choices", async () => {
     const { program } = await compileHcl(source);
     const p = ProgramSchema.parse(program);
     expect(verifyProgram(p).triage).toEqual([]);
     expect(p[0]).toMatchObject({
-      source: { startLine: 1 },
-      choices: [{ source: { startLine: 2 } }, {}],
+      choices: [
+        { value: "alpha", label: "Alpha" },
+        { value: "beta", label: "Beta" },
+      ],
     });
     expect(
       ProgramSchema.parse((await compileHcl(serializeProgramToHcl(p))).program),
@@ -47,7 +49,7 @@ describe("choiceList expression output", () => {
     output.choices[0]!.label = "Changed";
     expect(resource.choices[0]!.label).toBe("${Q.value}");
   });
-  it("rejects typed duplicates and reversed resource/choice provenance", () => {
+  it("rejects typed duplicates", () => {
     const base = {
       kind: "choiceList",
       name: "D",
@@ -61,20 +63,6 @@ describe("choiceList expression output", () => {
       ChoiceListResourceSchema.safeParse({
         ...base,
         choices: [base.choices[0], base.choices[0]],
-      }).success,
-    ).toBe(false);
-    expect(
-      ChoiceListResourceSchema.safeParse({
-        ...base,
-        source: { startLine: 3, endLine: 1 },
-      }).success,
-    ).toBe(false);
-    expect(
-      ChoiceListResourceSchema.safeParse({
-        ...base,
-        choices: [
-          { value: 1, label: "One", source: { startLine: 3, endLine: 1 } },
-        ],
       }).success,
     ).toBe(false);
   });

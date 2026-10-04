@@ -255,24 +255,6 @@
       "additionalProperties": false
     },
     "when": { "type": "string", "minLength": 1 },
-    "source": {
-      "type": "object",
-      "properties": {
-        "startLine": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "endLine": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "excerpt": { "type": "string" }
-      },
-      "required": ["startLine", "endLine"],
-      "additionalProperties": false
-    },
     "minDwellSeconds": {
       "type": "integer",
       "minimum": 0,

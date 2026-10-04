@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { IdentifierSchema } from "../shared/identifier.ts";
-import { DocSpanSchema } from "../shared/doc-span.ts";
 import {
   resourceReferenceSchema,
   readResourceReference,
@@ -12,7 +11,6 @@ export const PageResourceSchema = z
     kind: z.literal("page"),
     name: IdentifierSchema,
     after: resourceReferenceSchema("page", "order").optional(),
-    source: DocSpanSchema.optional(),
     minDwellSeconds: z.number().int().nonnegative().optional(),
   })
   .strict();
@@ -33,9 +31,6 @@ export const pageKind = defineResource<PageResource>({
       name: name!,
       ...(body.after !== undefined
         ? { after: readResourceReference(body.after, "page") }
-        : {}),
-      ...(body.source !== undefined
-        ? { source: DocSpanSchema.parse(ctx.mapValue(body.source)) }
         : {}),
       ...(body.minDwellSeconds !== undefined
         ? { minDwellSeconds: ctx.mapValue(body.minDwellSeconds) as number }

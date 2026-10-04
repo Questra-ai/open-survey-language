@@ -5,7 +5,6 @@
  * block, create a new file here and add it to the export list below.
  */
 
-export * from "./doc-span.ts";
 export * from "./identifier.ts";
 export * from "./expression.ts";
 export * from "./content.ts";

@@ -1,0 +1,49 @@
+{
+  "source": "scalar \"Q\" {\n  page = Intro\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" { after = Intro }\n",
+  "member": "Intro",
+  "memberOffset": 22,
+  "hoverOffset": 23,
+  "referenceOffset": 23,
+  "expectedType": "page reference",
+  "forbidden": ["Q", "session", "value"],
+  "invalid": "scalar \"Q\" {\n  source = {startLine = 1, endLine = 2}\n  page = Intro\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" { after = Intro }\n",
+  "errorText": "provenance source was removed",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 1,
+          "character": 2
+        },
+        "end": {
+          "line": 1,
+          "character": 8
+        }
+      },
+      "severity": "error",
+      "source": "questra-hcl",
+      "code": "unknown-attribute",
+      "message": "Unknown attribute \"source\" on scalar \"Q\".",
+      "start": 15,
+      "end": 21
+    },
+    {
+      "range": {
+        "start": {
+          "line": 0,
+          "character": 0
+        },
+        "end": {
+          "line": 5,
+          "character": 1
+        }
+      },
+      "severity": "error",
+      "source": "questra-hcl",
+      "code": "parse",
+      "message": "HCL compile error: Questionnaire provenance source was removed from QSL; remove authored source metadata",
+      "start": 0,
+      "end": 106
+    }
+  ]
+}

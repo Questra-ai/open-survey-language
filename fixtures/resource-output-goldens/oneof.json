@@ -1,22 +1,22 @@
 {
-  "source": "compute \"Options\" {\n  type = \"array\"\n  expression = [{ value = true, label = \"Yes\" }, { value = false, label = \"No\" }]\n}\noneOf \"Consent\" {\n  prompt = \"May we continue?\"\n  choices = [for option in Options.value : option]\n  validation = [{ expression = Consent.value != null, message = \"Choose an answer.\" }]\n  noAnswer = { code = \"preferNot\", label = \"Prefer not to answer\" }\n  source = { startLine = 1, endLine = 4, excerpt = \"Synthetic prompt\" }\n}\ncompute \"Snapshot\" {\n  type = \"string\"\n  expression = Consent.selected.label\n}\n",
+  "source": "compute \"Options\" {\n  type = \"array\"\n  expression = [{ value = true, label = \"Yes\" }, { value = false, label = \"No\" }]\n}\noneOf \"Consent\" {\n  prompt = \"May we continue?\"\n  choices = [for option in Options.value : option]\n  validation = [{ expression = Consent.value != null, message = \"Choose an answer.\" }]\n  noAnswer = { code = \"preferNot\", label = \"Prefer not to answer\" }\n}\ncompute \"Snapshot\" {\n  type = \"string\"\n  expression = Consent.selected.label\n}\n",
   "member": "selected",
-  "memberOffset": 511,
-  "hoverOffset": 513,
-  "referenceOffset": 505,
+  "memberOffset": 439,
+  "hoverOffset": 441,
+  "referenceOffset": 433,
   "expectedType": "label: string",
   "forbidden": ["choices", "rows", "columns"],
-  "invalid": "compute \"Options\" {\n  type = \"array\"\n  expression = [{ value = true, label = \"Yes\" }, { value = false, label = \"No\" }]\n}\noneOf \"Consent\" {\n  prompt = \"May we continue?\"\n  choices = [for option in Options.value : option]\n  validation = [{ expression = Consent.value != null, message = \"Choose an answer.\" }]\n  noAnswer = { code = \"preferNot\", label = \"Prefer not to answer\" }\n  source = { startLine = 1, endLine = 4, excerpt = \"Synthetic prompt\" }\n}\ncompute \"Snapshot\" {\n  type = \"string\"\n  expression = Consent.missing.label\n}\n",
+  "invalid": "compute \"Options\" {\n  type = \"array\"\n  expression = [{ value = true, label = \"Yes\" }, { value = false, label = \"No\" }]\n}\noneOf \"Consent\" {\n  prompt = \"May we continue?\"\n  choices = [for option in Options.value : option]\n  validation = [{ expression = Consent.value != null, message = \"Choose an answer.\" }]\n  noAnswer = { code = \"preferNot\", label = \"Prefer not to answer\" }\n}\ncompute \"Snapshot\" {\n  type = \"string\"\n  expression = Consent.missing.label\n}\n",
   "errorText": "does not expose",
   "expectedDiagnostics": [
     {
       "range": {
         "start": {
-          "line": 13,
+          "line": 12,
           "character": 15
         },
         "end": {
-          "line": 13,
+          "line": 12,
           "character": 36
         }
       },
@@ -24,8 +24,8 @@
       "source": "questra-verify",
       "code": "low",
       "message": "expression references \"Consent.missing\" but oneOf does not expose \".missing\"",
-      "start": 503,
-      "end": 524
+      "start": 431,
+      "end": 452
     }
   ]
 }

@@ -28,7 +28,6 @@ import { ChoiceSchema, ChoiceValueSchema } from "../shared/choice.ts";
 import { ConstraintSchema } from "../shared/constraint.ts";
 import { InputSpecSchema } from "../shared/input-spec.ts";
 import { NoAnswerSchema } from "../shared/no-answer.ts";
-import { DocSpanSchema } from "../shared/doc-span.ts";
 import { expressionField } from "../shared/expression.ts";
 
 export const OneOfInputSchema = InputSpecSchema.pick({
@@ -85,50 +84,26 @@ const OneOfChoiceSourceSchema = z.discriminatedUnion("kind", [
 ]);
 
 /** @public */
-export const OneOfResourceSchema = z
-  .object({
-    kind: z.literal("oneOf"),
-    name: IdentifierSchema,
-    choices: OneOfChoiceSourceSchema,
-    ...INPUT_FIELDS,
-    ...RESOURCE_TAG_FIELDS,
-    prompt: ContentSchema.refine(
-      (text) => text.replace(/<[^>]*>/g, "").trim().length > 0,
-      "oneOf.prompt must contain nonempty content",
-    ),
-    input: OneOfInputSchema.optional(),
-    validation: z
-      .array(
-        ConstraintSchema.options.find(
-          (option) => option.shape.kind.value === "expression",
-        )!,
-      )
-      .optional(),
-    noAnswer: NoAnswerSchema.omit({ optional: true }).strict().optional(),
-  })
-  .superRefine((resource, ctx) => {
-    const spans = [
-      [["source"], resource.source],
-      ...(resource.choices.kind === "static"
-        ? resource.choices.choices.map((c, i) => [
-            ["choices", "choices", i, "source"],
-            c.source,
-          ])
-        : []),
-    ] as const;
-    for (const [path, span] of spans)
-      if (
-        span &&
-        !Array.isArray(span) &&
-        "endLine" in span &&
-        span.endLine < span.startLine
-      )
-        ctx.addIssue({
-          code: "custom",
-          path: path as (string | number)[],
-          message: "source.endLine must not precede source.startLine",
-        });
-  });
+export const OneOfResourceSchema = z.object({
+  kind: z.literal("oneOf"),
+  name: IdentifierSchema,
+  choices: OneOfChoiceSourceSchema,
+  ...INPUT_FIELDS,
+  ...RESOURCE_TAG_FIELDS,
+  prompt: ContentSchema.refine(
+    (text) => text.replace(/<[^>]*>/g, "").trim().length > 0,
+    "oneOf.prompt must contain nonempty content",
+  ),
+  input: OneOfInputSchema.optional(),
+  validation: z
+    .array(
+      ConstraintSchema.options.find(
+        (option) => option.shape.kind.value === "expression",
+      )!,
+    )
+    .optional(),
+  noAnswer: NoAnswerSchema.omit({ optional: true }).strict().optional(),
+});
 
 /** @public */
 export type OneOfResource = z.infer<typeof OneOfResourceSchema>;
@@ -217,12 +192,7 @@ export const oneOfKind = defineResource<OneOfResource>({
           throw new Error(
             "oneOf choices cannot use exclusive; single selection is already exclusive",
           );
-        return {
-          ...c,
-          ...(ctx.isObject(input) && input.source !== undefined
-            ? { source: DocSpanSchema.parse(ctx.mapValue(input.source)) }
-            : {}),
-        };
+        return c;
       });
     }
     return {
@@ -230,9 +200,6 @@ export const oneOfKind = defineResource<OneOfResource>({
       name,
       ...readInputFields("oneOf", name, normalizedBody, ctx),
       choices: mappedChoices,
-      ...(body.source !== undefined
-        ? { source: DocSpanSchema.parse(ctx.mapValue(body.source)) }
-        : {}),
       ...ctx.readResourceTags(body),
       ...ctx.readContested(body),
     } as OneOfResource;

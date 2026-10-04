@@ -152,6 +152,10 @@ function assembleBlock(
       !!s.shape?.[key] || !!s.options?.some((option) => hasField(option, key))
     );
   };
+  if (body.source !== undefined && !hasField(spec.schema, "source"))
+    throw new Error(
+      "Questionnaire provenance source was removed from QSL; remove authored source metadata",
+    );
   for (const key of ["section", "slot", "label"]) {
     if (body[key] !== undefined && !hasField(spec.schema, key))
       throw new Error(

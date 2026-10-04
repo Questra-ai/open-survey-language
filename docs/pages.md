@@ -43,10 +43,9 @@ for mixed assigned/unassigned resources; this change does not infer it from sour
 order or duplicate page names. Group `separator` is retained because it controls
 child presentation, unlike the removed unvalidated grouping strings.
 
-Pages accept optional `source` provenance and nonnegative integer
-`minDwellSeconds`. These are declarative metadata; enforcement, including how page
+Pages accept optional nonnegative integer `minDwellSeconds`. These are declarative metadata; enforcement, including how page
 and resource dwell requirements interact, remains a consumer responsibility.
-Existing source provenance and meaningful choice/reason labels remain supported.
+Meaningful choice/reason labels remain supported. Authored questionnaire provenance is removed; see [migration](source-mapping-removal.md).
 
 ## Normalized representation
 
@@ -86,7 +85,7 @@ After: declare `page "Preferences" {}` and retain only `page = Preferences` as
 placement. Remove resource-level `section`, `slot` and reviewer `label`; the HCL
 compiler rejects them with a migration message. `section` had no separate declared
 entity or checked dependency and duplicated grouping metadata. Preserve prompt,
-instructions, source provenance, visibility, dwell settings, meaningful labels in
+instructions, visibility, dwell settings, meaningful labels in
 choices, noAnswer, research items and termination reasons. HCL block labels (the
 resource names) also remain. Repeated-answer/loop slots are unrelated and unchanged.
 

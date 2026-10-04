@@ -1,5 +1,7 @@
 # Changelog
 
+- Remove authored questionnaire `source` provenance from resources, choices and configuration outputs, including the public DocSpan schema/type. HCL rejects removed metadata. Preserve internal HCL positions and real data/media asset sources. See [migration](docs/source-mapping-removal.md).
+
 - Pre-release page migration: declare top-level pages, use native typed `page = Name` membership and optional `after = Name` ordering. Check missing/wrong-kind/ambiguous/cyclic relationships and expose a static graph. Remove placement section/slot/reviewer-label fields while preserving meaningful labels and source provenance. Shared editor completion/hover/navigation and migration examples are covered in [pages](docs/pages.md).
 
 - Draft oneOf contract: direct expression choices and predicate shorthand; resource-specific input validation, provenance retention, closed typed answer outputs and exported snapshot schema. See docs/oneof.md for intentional migration effects and consumer-runtime limitations. No termination migration.

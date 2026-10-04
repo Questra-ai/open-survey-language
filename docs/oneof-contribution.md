@@ -4,50 +4,26 @@ This uses the registered [one-of.ts](../packages/qsl-core/src/resources/one-of.t
 using the shared `defineResource` API. Its normalized input schema composes shared fields and overrides oneOf-specific contracts:
 
 ```ts
-export const OneOfResourceSchema = z
-  .object({
-    kind: z.literal("oneOf"),
-    name: IdentifierSchema,
-    choices: OneOfChoiceSourceSchema,
-    ...INPUT_FIELDS,
-    ...RESOURCE_TAG_FIELDS,
-    prompt: ContentSchema.refine(
-      (text) => text.replace(/<[^>]*>/g, "").trim().length > 0,
-      "oneOf.prompt must contain nonempty content",
-    ),
-    input: OneOfInputSchema.optional(),
-    validation: z
-      .array(
-        ConstraintSchema.options.find(
-          (option) => option.shape.kind.value === "expression",
-        )!,
-      )
-      .optional(),
-    noAnswer: NoAnswerSchema.omit({ optional: true }).strict().optional(),
-  })
-  .superRefine((resource, ctx) => {
-    const spans = [
-      [["source"], resource.source],
-      ...(resource.choices.kind === "static"
-        ? resource.choices.choices.map((c, i) => [
-            ["choices", "choices", i, "source"],
-            c.source,
-          ])
-        : []),
-    ] as const;
-    for (const [path, span] of spans)
-      if (
-        span &&
-        !Array.isArray(span) &&
-        "endLine" in span &&
-        span.endLine < span.startLine
-      )
-        ctx.addIssue({
-          code: "custom",
-          path: path as (string | number)[],
-          message: "source.endLine must not precede source.startLine",
-        });
-  });
+export const OneOfResourceSchema = z.object({
+  kind: z.literal("oneOf"),
+  name: IdentifierSchema,
+  choices: OneOfChoiceSourceSchema,
+  ...INPUT_FIELDS,
+  ...RESOURCE_TAG_FIELDS,
+  prompt: ContentSchema.refine(
+    (text) => text.replace(/<[^>]*>/g, "").trim().length > 0,
+    "oneOf.prompt must contain nonempty content",
+  ),
+  input: OneOfInputSchema.optional(),
+  validation: z
+    .array(
+      ConstraintSchema.options.find(
+        (option) => option.shape.kind.value === "expression",
+      )!,
+    )
+    .optional(),
+  noAnswer: NoAnswerSchema.omit({ optional: true }).strict().optional(),
+});
 ```
 
 The `INPUT_FIELDS` mixin supplies prompt, optionality, validation, autoSet and

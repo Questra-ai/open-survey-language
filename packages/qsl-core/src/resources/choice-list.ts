@@ -11,7 +11,6 @@ import {
   valueTypeOf,
 } from "../expressions/value-types.ts";
 import { ChoiceSchema } from "../shared/choice.ts";
-import { DocSpanSchema } from "../shared/doc-span.ts";
 import { IdentifierSchema } from "../shared/identifier.ts";
 import type { Choice } from "../shared/choice.ts";
 import { defineResource, outputSchema } from "./definition.ts";
@@ -23,7 +22,6 @@ export const ChoiceListResourceSchema = z
     kind: z.literal("choiceList"),
     name: IdentifierSchema,
     choices: z.array(ChoiceSchema),
-    source: DocSpanSchema.optional(),
   })
   .superRefine((resource, ctx) => {
     const seen = new Set<string>();
@@ -37,21 +35,6 @@ export const ChoiceListResourceSchema = z
         });
       seen.add(key);
     });
-    for (const [path, span] of [
-      [["source"], resource.source],
-      ...resource.choices.map((c, i) => [["choices", i, "source"], c.source]),
-    ] as const)
-      if (
-        span &&
-        !Array.isArray(span) &&
-        "endLine" in span &&
-        span.endLine < span.startLine
-      )
-        ctx.addIssue({
-          code: "custom",
-          path: path as (string | number)[],
-          message: "source.endLine must not precede source.startLine",
-        });
   });
 /** @public */
 export type ChoiceListResource = z.infer<typeof ChoiceListResourceSchema>;
@@ -60,7 +43,7 @@ const members = {
   choices: {
     schema: ChoiceListResourceSchema.shape.choices,
     description:
-      "Detached unevaluated choice configuration, including provenance. No respondent state or template evaluation.",
+      "Detached unevaluated choice configuration. No respondent state or template evaluation.",
     example: "Dictionary.choices",
     type: (resource: ChoiceListResource) =>
       arrayType(
@@ -89,20 +72,12 @@ export const choiceListKind = defineResource<ChoiceListResource>({
     const choices = (choicesRaw as unknown[]).map((c) => {
       if (!ctx.isObject(c))
         throw new Error("choiceList choices must contain only choice objects");
-      return {
-        ...ctx.mapChoice(c),
-        ...(c.source !== undefined
-          ? { source: DocSpanSchema.parse(ctx.mapValue(c.source)) }
-          : {}),
-      };
+      return ctx.mapChoice(c);
     });
     return {
       kind: "choiceList",
       name: label!,
       choices,
-      ...(body.source !== undefined
-        ? { source: DocSpanSchema.parse(ctx.mapValue(body.source)) }
-        : {}),
     };
   },
   verify(resource, ctx) {

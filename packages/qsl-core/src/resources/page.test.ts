@@ -15,8 +15,8 @@ async function program(source: string) {
   return ProgramSchema.parse(result.program);
 }
 describe("declared pages", () => {
-  it("preserves forward references, provenance and meaningful labels through roundtrip", async () => {
-    const source = `${question("Intro")}\npage "Outro" { after = Intro }\npage "Intro" {\n minDwellSeconds = 0\n source = {startLine = 1, endLine = 2, excerpt = "source"}\n}`;
+  it("preserves forward references and meaningful labels through roundtrip", async () => {
+    const source = `${question("Intro")}\npage "Outro" { after = Intro }\npage "Intro" {\n minDwellSeconds = 0\n}`;
     const p = await program(source);
     expect(p[0]).toMatchObject({
       page: { kind: "resourceReference", targetKind: "page", name: "Intro" },
@@ -24,7 +24,6 @@ describe("declared pages", () => {
     });
     expect(p[2]).toMatchObject({
       minDwellSeconds: 0,
-      source: { excerpt: "source" },
     });
     const graph = resourceReferenceGraph(p);
     expect(graph.findings).toEqual([]);

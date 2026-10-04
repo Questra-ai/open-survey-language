@@ -64,24 +64,6 @@
       },
       "required": ["kind", "targetKind", "name"],
       "additionalProperties": false
-    },
-    "source": {
-      "type": "object",
-      "properties": {
-        "startLine": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "endLine": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "excerpt": { "type": "string" }
-      },
-      "required": ["startLine", "endLine"],
-      "additionalProperties": false
     }
   },
   "required": ["kind", "name", "body"],
@@ -114,24 +96,6 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -151,24 +115,6 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 9007199254740991
-            },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
             }
           },
           "required": ["kind", "name", "locale"],
@@ -833,24 +779,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -1160,24 +1088,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -1257,25 +1167,7 @@
                             "maxLength": 64,
                             "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                           },
-                          "groupLabel": { "type": "string" },
-                          "source": {
-                            "type": "object",
-                            "properties": {
-                              "startLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "endLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "excerpt": { "type": "string" }
-                            },
-                            "required": ["startLine", "endLine"],
-                            "additionalProperties": false
-                          }
+                          "groupLabel": { "type": "string" }
                         },
                         "required": ["value", "label"],
                         "additionalProperties": false
@@ -1454,24 +1346,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -1553,25 +1427,7 @@
                             "maxLength": 64,
                             "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                           },
-                          "groupLabel": { "type": "string" },
-                          "source": {
-                            "type": "object",
-                            "properties": {
-                              "startLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "endLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "excerpt": { "type": "string" }
-                            },
-                            "required": ["startLine", "endLine"],
-                            "additionalProperties": false
-                          }
+                          "groupLabel": { "type": "string" }
                         },
                         "required": ["value", "label"],
                         "additionalProperties": false
@@ -1918,24 +1774,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -2017,25 +1855,7 @@
                             "maxLength": 64,
                             "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                           },
-                          "groupLabel": { "type": "string" },
-                          "source": {
-                            "type": "object",
-                            "properties": {
-                              "startLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "endLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "excerpt": { "type": "string" }
-                            },
-                            "required": ["startLine", "endLine"],
-                            "additionalProperties": false
-                          }
+                          "groupLabel": { "type": "string" }
                         },
                         "required": ["value", "label"],
                         "additionalProperties": false
@@ -2382,24 +2202,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -2481,25 +2283,7 @@
                             "maxLength": 64,
                             "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                           },
-                          "groupLabel": { "type": "string" },
-                          "source": {
-                            "type": "object",
-                            "properties": {
-                              "startLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "endLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "excerpt": { "type": "string" }
-                            },
-                            "required": ["startLine", "endLine"],
-                            "additionalProperties": false
-                          }
+                          "groupLabel": { "type": "string" }
                         },
                         "required": ["value", "label"],
                         "additionalProperties": false
@@ -2626,25 +2410,7 @@
                             "maxLength": 64,
                             "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                           },
-                          "groupLabel": { "type": "string" },
-                          "source": {
-                            "type": "object",
-                            "properties": {
-                              "startLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "endLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "excerpt": { "type": "string" }
-                            },
-                            "required": ["startLine", "endLine"],
-                            "additionalProperties": false
-                          }
+                          "groupLabel": { "type": "string" }
                         },
                         "required": ["value", "label"],
                         "additionalProperties": false
@@ -3093,24 +2859,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -3192,25 +2940,7 @@
                             "maxLength": 64,
                             "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                           },
-                          "groupLabel": { "type": "string" },
-                          "source": {
-                            "type": "object",
-                            "properties": {
-                              "startLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "endLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "excerpt": { "type": "string" }
-                            },
-                            "required": ["startLine", "endLine"],
-                            "additionalProperties": false
-                          }
+                          "groupLabel": { "type": "string" }
                         },
                         "required": ["value", "label"],
                         "additionalProperties": false
@@ -3337,25 +3067,7 @@
                             "maxLength": 64,
                             "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                           },
-                          "groupLabel": { "type": "string" },
-                          "source": {
-                            "type": "object",
-                            "properties": {
-                              "startLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "endLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "excerpt": { "type": "string" }
-                            },
-                            "required": ["startLine", "endLine"],
-                            "additionalProperties": false
-                          }
+                          "groupLabel": { "type": "string" }
                         },
                         "required": ["value", "label"],
                         "additionalProperties": false
@@ -3746,24 +3458,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -4102,24 +3796,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -4428,24 +4104,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -4537,25 +4195,7 @@
                             "maxLength": 64,
                             "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                           },
-                          "groupLabel": { "type": "string" },
-                          "source": {
-                            "type": "object",
-                            "properties": {
-                              "startLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "endLine": {
-                                "type": "integer",
-                                "minimum": 1,
-                                "maximum": 9007199254740991
-                              },
-                              "excerpt": { "type": "string" }
-                            },
-                            "required": ["startLine", "endLine"],
-                            "additionalProperties": false
-                          }
+                          "groupLabel": { "type": "string" }
                         },
                         "required": ["value", "label"],
                         "additionalProperties": false
@@ -4870,24 +4510,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -4941,24 +4563,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -5052,24 +4656,6 @@
                   "additionalProperties": false
                 },
                 "when": { "type": "string", "minLength": 1 },
-                "source": {
-                  "type": "object",
-                  "properties": {
-                    "startLine": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "endLine": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "excerpt": { "type": "string" }
-                  },
-                  "required": ["startLine", "endLine"],
-                  "additionalProperties": false
-                },
                 "minDwellSeconds": {
                   "type": "integer",
                   "minimum": 0,
@@ -5172,24 +4758,6 @@
                   "additionalProperties": false
                 },
                 "when": { "type": "string", "minLength": 1 },
-                "source": {
-                  "type": "object",
-                  "properties": {
-                    "startLine": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "endLine": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "excerpt": { "type": "string" }
-                  },
-                  "required": ["startLine", "endLine"],
-                  "additionalProperties": false
-                },
                 "minDwellSeconds": {
                   "type": "integer",
                   "minimum": 0,
@@ -5261,25 +4829,7 @@
                                 "maxLength": 64,
                                 "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                               },
-                              "groupLabel": { "type": "string" },
-                              "source": {
-                                "type": "object",
-                                "properties": {
-                                  "startLine": {
-                                    "type": "integer",
-                                    "minimum": 1,
-                                    "maximum": 9007199254740991
-                                  },
-                                  "endLine": {
-                                    "type": "integer",
-                                    "minimum": 1,
-                                    "maximum": 9007199254740991
-                                  },
-                                  "excerpt": { "type": "string" }
-                                },
-                                "required": ["startLine", "endLine"],
-                                "additionalProperties": false
-                              }
+                              "groupLabel": { "type": "string" }
                             },
                             "required": ["value", "label"],
                             "additionalProperties": false
@@ -5430,24 +4980,6 @@
                   "additionalProperties": false
                 },
                 "when": { "type": "string", "minLength": 1 },
-                "source": {
-                  "type": "object",
-                  "properties": {
-                    "startLine": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "endLine": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "excerpt": { "type": "string" }
-                  },
-                  "required": ["startLine", "endLine"],
-                  "additionalProperties": false
-                },
                 "minDwellSeconds": {
                   "type": "integer",
                   "minimum": 0,
@@ -5519,25 +5051,7 @@
                                 "maxLength": 64,
                                 "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                               },
-                              "groupLabel": { "type": "string" },
-                              "source": {
-                                "type": "object",
-                                "properties": {
-                                  "startLine": {
-                                    "type": "integer",
-                                    "minimum": 1,
-                                    "maximum": 9007199254740991
-                                  },
-                                  "endLine": {
-                                    "type": "integer",
-                                    "minimum": 1,
-                                    "maximum": 9007199254740991
-                                  },
-                                  "excerpt": { "type": "string" }
-                                },
-                                "required": ["startLine", "endLine"],
-                                "additionalProperties": false
-                              }
+                              "groupLabel": { "type": "string" }
                             },
                             "required": ["value", "label"],
                             "additionalProperties": false
@@ -5652,24 +5166,6 @@
                   "required": ["kind", "targetKind", "name"],
                   "additionalProperties": false
                 },
-                "source": {
-                  "type": "object",
-                  "properties": {
-                    "startLine": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "endLine": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "excerpt": { "type": "string" }
-                  },
-                  "required": ["startLine", "endLine"],
-                  "additionalProperties": false
-                },
                 "type": {
                   "type": "string",
                   "enum": ["string", "number", "integer", "boolean", "null"]
@@ -5719,24 +5215,6 @@
                     }
                   },
                   "required": ["kind", "targetKind", "name"],
-                  "additionalProperties": false
-                },
-                "source": {
-                  "type": "object",
-                  "properties": {
-                    "startLine": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "endLine": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "excerpt": { "type": "string" }
-                  },
-                  "required": ["startLine", "endLine"],
                   "additionalProperties": false
                 },
                 "type": { "type": "string", "const": "array" },
@@ -5789,24 +5267,6 @@
                     }
                   },
                   "required": ["kind", "targetKind", "name"],
-                  "additionalProperties": false
-                },
-                "source": {
-                  "type": "object",
-                  "properties": {
-                    "startLine": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "endLine": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "excerpt": { "type": "string" }
-                  },
-                  "required": ["startLine", "endLine"],
                   "additionalProperties": false
                 },
                 "type": { "type": "string", "const": "single" },
@@ -5875,25 +5335,7 @@
                                 "maxLength": 64,
                                 "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                               },
-                              "groupLabel": { "type": "string" },
-                              "source": {
-                                "type": "object",
-                                "properties": {
-                                  "startLine": {
-                                    "type": "integer",
-                                    "minimum": 1,
-                                    "maximum": 9007199254740991
-                                  },
-                                  "endLine": {
-                                    "type": "integer",
-                                    "minimum": 1,
-                                    "maximum": 9007199254740991
-                                  },
-                                  "excerpt": { "type": "string" }
-                                },
-                                "required": ["startLine", "endLine"],
-                                "additionalProperties": false
-                              }
+                              "groupLabel": { "type": "string" }
                             },
                             "required": ["value", "label"],
                             "additionalProperties": false
@@ -6004,24 +5446,6 @@
                   "required": ["kind", "targetKind", "name"],
                   "additionalProperties": false
                 },
-                "source": {
-                  "type": "object",
-                  "properties": {
-                    "startLine": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "endLine": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "excerpt": { "type": "string" }
-                  },
-                  "required": ["startLine", "endLine"],
-                  "additionalProperties": false
-                },
                 "type": { "type": "string", "const": "multi" },
                 "choices": {
                   "oneOf": [
@@ -6088,25 +5512,7 @@
                                 "maxLength": 64,
                                 "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                               },
-                              "groupLabel": { "type": "string" },
-                              "source": {
-                                "type": "object",
-                                "properties": {
-                                  "startLine": {
-                                    "type": "integer",
-                                    "minimum": 1,
-                                    "maximum": 9007199254740991
-                                  },
-                                  "endLine": {
-                                    "type": "integer",
-                                    "minimum": 1,
-                                    "maximum": 9007199254740991
-                                  },
-                                  "excerpt": { "type": "string" }
-                                },
-                                "required": ["startLine", "endLine"],
-                                "additionalProperties": false
-                              }
+                              "groupLabel": { "type": "string" }
                             },
                             "required": ["value", "label"],
                             "additionalProperties": false
@@ -6246,24 +5652,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -6287,24 +5675,6 @@
             "disposition": {
               "type": "string",
               "enum": ["complete", "screenOut", "overQuota"]
-            },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
             }
           },
           "required": ["kind", "name"],
@@ -6376,47 +5746,11 @@
                     "maxLength": 64,
                     "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                   },
-                  "groupLabel": { "type": "string" },
-                  "source": {
-                    "type": "object",
-                    "properties": {
-                      "startLine": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 9007199254740991
-                      },
-                      "endLine": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 9007199254740991
-                      },
-                      "excerpt": { "type": "string" }
-                    },
-                    "required": ["startLine", "endLine"],
-                    "additionalProperties": false
-                  }
+                  "groupLabel": { "type": "string" }
                 },
                 "required": ["value", "label"],
                 "additionalProperties": false
               }
-            },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
             }
           },
           "required": ["kind", "name", "choices"],
@@ -6490,24 +5824,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -6586,24 +5902,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -6722,24 +6020,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -6969,24 +6249,6 @@
               "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
-              "additionalProperties": false
-            },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -7055,24 +6317,6 @@
                 }
               },
               "required": ["kind", "targetKind", "name"],
-              "additionalProperties": false
-            },
-            "source": {
-              "type": "object",
-              "properties": {
-                "startLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "endLine": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                "excerpt": { "type": "string" }
-              },
-              "required": ["startLine", "endLine"],
               "additionalProperties": false
             }
           },

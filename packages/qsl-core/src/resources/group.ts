@@ -24,7 +24,6 @@ import {
 } from "../shared/contested.ts";
 import { expressionField, type Expression } from "../shared/expression.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
-import { DocSpanSchema, type DocSpan } from "../shared/doc-span.ts";
 import {
   RandomizeSpecSchema,
   type RandomizeSpec,
@@ -74,7 +73,6 @@ export type GroupResource = {
   contested?: ContestedAnnotations;
 
   page?: PageReference;
-  source?: DocSpan;
 };
 
 let resolveResourceSchema: () => z.ZodType<Resource> = () => {
@@ -98,7 +96,6 @@ export const GroupResourceSchema = z.object({
   when: expressionField("boolean").optional(),
   contested: ContestedAnnotationsSchema,
   page: PageReferenceSchema.optional(),
-  source: DocSpanSchema.optional(),
 }) as z.ZodType<GroupResource>;
 
 function readRandomizeSpec(

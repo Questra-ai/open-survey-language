@@ -2,7 +2,7 @@
 
 Implemented on this PR over shared prerequisite [PR #4](https://github.com/Questra-ai/qsl/pull/4).
 This branch adds `.choices` metadata/inference, a closed top-level member contract,
-resource/choice provenance retention with ordered spans, typed-unique value checks, rejection of malformed entries rather than silent data loss,
+typed-unique value checks, rejection of malformed entries rather than silent data loss,
 and `choiceListOutputs()` / `ChoiceListOutputsSchema` for consumers. The helper
 returns detached configuration data; it does not execute templates or predicates.
 Existing fromList and expression wrappers remain valid. No oneOf syntax or answer
@@ -44,29 +44,26 @@ Its current normalized input is:
 This is the resource definition, **not an expression-output object**. The proposed
 change does not require a different declaration or a new resource type.
 
-| Input                  | Current shape and behavior                                                                                        | Proposal                                                                                           |
-| ---------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Identity               | choiceList block plus Identifier label supplies kind/name                                                         | Retain; no authored kind/name body attributes                                                      |
-| choices                | Required literal array of shared Choice records                                                                   | Retain; dynamic choiceList definitions are outside this proposal                                   |
-| Choice value           | string, number or boolean                                                                                         | Preserve actual types; do not coerce codes to strings                                              |
-| Choice label           | Content string                                                                                                    | Retain authored content; do not resolve templates merely by reading the dictionary                 |
-| Optional Choice fields | lockPosition, locked, exclusive, terminate, otherSpecify, showIf, group/groupLabel and source                     | Preserve configuration structurally; dictionary read does not execute its behavior                 |
-| Choice nested fields   | terminate.code/message; otherSpecify.prompt/required/entryTrace.intervalSeconds; source.startLine/endLine/excerpt | Retain existing authoring conventions; termination migration is explicitly out of scope            |
-| Choice when            | Present in shared normalized schema, rejected by presented-choice HCL mapper                                      | Do not newly advertise it as valid dictionary authoring; address schema/authoring drift explicitly |
-| Resource source        | Optional provenance span in schema, omitted by current mapper                                                     | Propose lossless retention in normalized input and canonical HCL                                   |
-| Other resource fields  | No prompt, widget, answered state, resource when or autoSet                                                       | Do not add them by inheriting respondent-input behavior                                            |
+| Input                  | Current shape and behavior                                                         | Proposal                                                                                           |
+| ---------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Identity               | choiceList block plus Identifier label supplies kind/name                          | Retain; no authored kind/name body attributes                                                      |
+| choices                | Required literal array of shared Choice records                                    | Retain; dynamic choiceList definitions are outside this proposal                                   |
+| Choice value           | string, number or boolean                                                          | Preserve actual types; do not coerce codes to strings                                              |
+| Choice label           | Content string                                                                     | Retain authored content; do not resolve templates merely by reading the dictionary                 |
+| Optional Choice fields | lockPosition, locked, exclusive, terminate, otherSpecify, showIf, group/groupLabel | Preserve configuration structurally; dictionary read does not execute its behavior                 |
+| Choice nested fields   | terminate.code/message; otherSpecify.prompt/required/entryTrace.intervalSeconds    | Retain existing authoring conventions; termination migration is explicitly out of scope            |
+| Choice when            | Present in shared normalized schema, rejected by presented-choice HCL mapper       | Do not newly advertise it as valid dictionary authoring; address schema/authoring drift explicitly |
+| Other resource fields  | No prompt, widget, answered state, resource when or autoSet                        | Do not add them by inheriting respondent-input behavior                                            |
 
 The existing declaration already supports optional configuration. This separate
 complete example illustrates supported shape, not all enum/value combinations:
 
 ```hcl
 choiceList "ConfiguredDictionary" {
-  source = { startLine = 1, endLine = 5, excerpt = "Synthetic reusable options" }
   choices = [
     {
       value = "alpha", label = "Alpha", lockPosition = true,
       group = "letters", groupLabel = "Letters",
-      source = { startLine = 2, endLine = 2, excerpt = "Alpha" }
     },
     {
       value = "other", label = "Other",
@@ -76,7 +73,7 @@ choiceList "ConfiguredDictionary" {
 }
 ```
 
-The two source objects now survive HCL mapping and canonical round-trip in this PR. The inputs table is the full resource-field
+Authored questionnaire provenance is removed from definitions and outputs; see [migration](source-mapping-removal.md). The inputs table is the full resource-field
 inventory; this example need not activate mutually unrelated choice behaviors.
 
 ## Current outputs versus proposed output
@@ -123,8 +120,7 @@ represent this output. For ConfiguredDictionary the proposed output is:
       "label": "Alpha",
       "lockPosition": true,
       "group": "letters",
-      "groupLabel": "Letters",
-      "source": { "startLine": 2, "endLine": 2, "excerpt": "Alpha" }
+      "groupLabel": "Letters"
     },
     {
       "value": "other",
@@ -139,10 +135,7 @@ represent this output. For ConfiguredDictionary the proposed output is:
 }
 ```
 
-Including per-choice source above depends on approving provenance retention.
-Resource-level source stays on the normalized resource definition; it is not
-silently exposed as Dictionary.source. None of these examples contains actual
-respondent selections, other text, opt-out data or runtime telemetry.
+These examples contain no questionnaire provenance, respondent selections, other text, opt-out data or runtime telemetry.
 
 ## Native references without the oneOf syntax change
 
@@ -200,12 +193,7 @@ expression scope. Reject unresolved/wrong-kind symbols and member typos; test
 forward references, groups, loops and cycles against the accepted language scope
 policy rather than introducing an unrelated namespace.
 
-The normalized input should retain both resource/choice provenance. The expression
-output contract is separate from OSP/render packets and persistence. A consumer
-implementation must decide whether to copy or reference immutable definitions,
-when to resolve Content, and how to preserve provenance internally while excluding
-review metadata from respondent-facing packets. This repository does not implement
-or certify those packet shapes or a respondent runtime.
+The expression output contract is separate from respondent packets and persistence. A consumer must decide when to resolve Content and how to bind embedded references. This repository does not implement or certify respondent packet shapes or a respondent runtime. Questionnaire provenance is not part of definitions or outputs.
 
 ## Decisions, alternatives and migration
 
@@ -219,8 +207,7 @@ or certify those packet shapes or a respondent runtime.
 - **Templates and predicates:** approve definition-site binding and evaluation
   timing before promising dynamically resolved labels. The literal examples avoid
   unresolved runtime dependencies; they do not settle every dynamic case.
-- **Provenance:** decide per-choice provenance exposure and fix mapper retention
-  deliberately; do not equate parser loss with intentional transport omission.
+- **Provenance:** removed from authored definitions and configuration outputs. Retain any external questionnaire mapping outside QSL.
 - **Empty lists and duplicate codes:** define dictionary validation separately
   from a consuming input's requiredness. Recommend unique typed values; allow an
   empty reusable array, while a consuming active required input needs its own rule.
@@ -229,7 +216,7 @@ or certify those packet shapes or a respondent runtime.
   input, choose version/warning policy explicitly, and audit consumer expectations.
 
 A future implementation needs matching resource output metadata, structural typing,
-symbol resolution, serialization/provenance tests, runtime consumer agreement and
+symbol resolution, serialization and provenance-removal tests, runtime consumer agreement and
 shared completion/hover/definition/reference tests in both editors. Test literal,
 mixed-value and configured arrays, rejected members, wrong kinds and nested scopes.
 The package implementation passes build, conformance, browser, source VS Code and

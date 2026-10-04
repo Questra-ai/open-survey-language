@@ -10,7 +10,6 @@
  * number — there is no per-quota total.
  */
 import { z } from "zod";
-import { DocSpanSchema } from "../shared/doc-span.ts";
 import type { ResourceKindSpec } from "./registry.ts";
 
 export const MetadataResourceSchema = z.object({
@@ -19,7 +18,6 @@ export const MetadataResourceSchema = z.object({
   name: z.string().min(1),
   locale: z.string().default("en-US"),
   totalRespondents: z.number().int().min(1).optional(),
-  source: DocSpanSchema.optional(),
 });
 export type MetadataResource = z.infer<typeof MetadataResourceSchema>;
 

@@ -1,18 +1,18 @@
 # oneOf authoring and answer contract
 
-Implemented in this draft PR over shared prerequisite [PR #4](https://github.com/Questra-ai/qsl/pull/4): direct expression/comprehension choices, predicate shorthand, resource-specific input validation, minimal selected output, auxiliary answer members, provenance preservation, and exported `OneOfAnswerSchema`. Tagged expression/fromList/fromSelections IR and legacy expression wrappers remain supported. Run `examples/oneof-natural.qsl`.
+Implemented in this draft PR over shared prerequisite [PR #4](https://github.com/Questra-ai/qsl/pull/4): direct expression/comprehension choices, predicate shorthand, resource-specific input validation, minimal selected output, auxiliary answer members, and exported `OneOfAnswerSchema`. Tagged expression/fromList/fromSelections IR and legacy expression wrappers remain supported. Run `examples/oneof-natural.qsl`.
 
 This is a language/package implementation, not a respondent engine or OSP integration. The answer schema checks complete snapshot consistency; it cannot evaluate visibility, autoSet, content, membership, required other text or predicates. Consumers must perform those checks before publishing a snapshot. The lifecycle recommendations below remain consumer decisions, not tested runtime behavior. There is no termination migration.
 
 ## Implementation and migration status
 
 - Direct `choices = Options.value` and comprehensions lower to the existing tagged expression IR. Canonical oneOf HCL emits the direct form; old wrappers remain readable.
-- `validation = [{ expression = ..., message = ... }]` lowers to tagged predicate IR. Other constraint kinds, unrelated input fields/widgets, conflicting ordering controls, nested noAnswer.optional, duplicate typed values, empty prompts and reversed provenance spans now fail. Migrate min/max/regex checks to explicit boolean expressions.
+- `validation = [{ expression = ..., message = ... }]` lowers to tagged predicate IR. Other constraint kinds, unrelated input fields/widgets, conflicting ordering controls, nested noAnswer.optional, duplicate typed values, empty prompts now fail. Migrate min/max/regex checks to explicit boolean expressions.
 - `input.orderFrom` remains supported as an expression returning an array of choice values, matching the existing ordering helper. It has ordinary lexical scope, without implicit per-choice aliases. This resolves the earlier deferred type question without removing ordering support.
 - `locked` remains accepted with its existing meaning; no new forced-selection or read-only UI behavior is implemented. Consumers still need a decision before changing that behavior.
 - Top-level oneOf outputs are closed: value, selected, answered, presented, otherText, noAnswer and entryTrace. Selected now describes only value and resolved label. This is an intentional draft contract change; audit consumers that used configuration properties on selected. Nested unknown properties and external untyped results remain conservatively inferred and are not exhaustive runtime proof.
 - `OneOfAnswerSchema` checks value/selected agreement, answered state, exclusive opt-out, other-text attachment and trace sample shape. It is not a configuration-aware answer validator. Complete worked states below are schema-tested examples, not OSP captures.
-- Provenance survives parsing and HCL serialization. Contested annotations now produce findings. A fromSelections source must be a selection-producing resource when its kind is known.
+- Authored questionnaire provenance has been removed; see [migration](source-mapping-removal.md). Contested annotations now produce findings. A fromSelections source must be a selection-producing resource when its kind is known.
 - Both editors derive types and diagnostics from the shared language service. Forward global references and lexical loop scope remain unchanged.
 
 The remainder records the design rationale and outstanding consumer decisions. “Proposed” describes that discussion; the implemented subset and limitations above take precedence. No runtime lifecycle recommendation is silently implemented by the parser.
@@ -132,7 +132,7 @@ Proposed oneOf surface:
 | Validation              | Prefer an array of `{ expression, message? }` boolean predicates | oneOf should not advertise string-length/regex or numeric min/max constraint variants that implicitly operate on different answer types |
 | Lifecycle               | Retain when and autoSet with explicit ordering/state below       | Define behavior before changing runtime                                                                                                 |
 | No answer               | Retain `{ code, label }` as separate opt-out configuration       | Propose removing nested optional flag; explicit opt-out satisfies requiredness and bypasses value predicates; needs approval            |
-| Shared annotations      | Typed declared-page reference; minDwellSeconds and source        | See pages.md: placement section/slot/reviewer-label removed; choice labels and provenance remain                                        |
+| Shared annotations      | Typed declared-page reference; minDwellSeconds                   | See pages.md: placement section/slot/reviewer-label removed; choice labels remain; authored provenance removed                          |
 | Review annotations      | Keep contested as review metadata, outside answer outputs        | Either emit promised findings or correct the documentation; no runtime effect                                                           |
 | Termination annotations | Out of scope; retain current contract                            | No migration, native-reference implementation or consumer change in this PR                                                             |
 
@@ -320,13 +320,9 @@ no-answer response or required other text. Alternative: replace value with a typ
 answer object that can represent those branches. That is more general but larger;
 choose only if a concrete use case requires it.
 
-## 5. Provenance and representation boundaries
+## 5. Representation boundaries
 
-Preserve source.startLine/endLine/excerpt on resources and choices in normalized
-input and canonical HCL. Validate positive ordered line ranges. Add parse → IR →
-HCL → IR tests that retain it. Current mapper omission is a defect, not permission
-to delete an authored field. Runtime-facing packets may intentionally omit source,
-but that is a separate documented boundary, not a parser side effect.
+Questionnaire line/excerpt provenance is outside authored QSL and its configuration outputs. Internal HCL locations remain available for diagnostics and navigation; see [migration](source-mapping-removal.md).
 
 Keep four distinct objects/concepts:
 
@@ -365,7 +361,7 @@ requires consumer migration even if the IR remains byte-compatible.
 Before any normative change lands, implementation acceptance must include:
 
 - Parser/mapping positive and negative cases for direct arrays, native traversals,
-  comprehensions, malformed/unknown properties and preserved provenance.
+  comprehensions, malformed/unknown properties and rejected questionnaire provenance.
 - Symbol resolution and structural typing for accepted source expressions, selected cardinality,
   dynamic object fields, wrong kinds, unknown members, nullable values and cycles.
 - Runtime validation for dynamic uniqueness/membership/visibility, other text and
@@ -381,7 +377,7 @@ The language/package subset is implemented and tested as described above. Consum
 
 The [independent choiceList proposal, PR #3](https://github.com/Questra-ai/qsl/pull/3)
 owns whether a named dictionary exposes a typed choices output, its complete
-configuration shape, provenance and evaluation semantics. This PR does not decide
+configuration shape and evaluation semantics. This PR does not decide
 those questions. Current choiceList declarations exist, but Dictionary.choices is
 not currently a declared expression output. Accepting this oneOf proposal alone
 must not make that traversal legal or invent its type.

@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { ContentSchema } from "./content.ts";
-import { DocSpanSchema } from "./doc-span.ts";
 import { EntryTraceSpecSchema } from "./entry-trace.ts";
 import { expressionField } from "./expression.ts";
 import { IdentifierSchema } from "./identifier.ts";
@@ -86,6 +85,5 @@ export const ChoiceSchema = z.object({
   group: IdentifierSchema.optional(),
   /** Authored visible heading for this group; omit for grouping without a heading. */
   groupLabel: ContentSchema.optional(),
-  source: DocSpanSchema.optional(),
 });
 export type Choice = z.infer<typeof ChoiceSchema>;

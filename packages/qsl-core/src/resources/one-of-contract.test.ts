@@ -23,13 +23,12 @@ const empty = {
   entryTrace: null,
 };
 describe("oneOf natural contract", () => {
-  it("lowers direct comprehensions and predicate shorthand, retaining provenance and round-trip IR", async () => {
+  it("lowers direct comprehensions and predicate shorthand, preserving round-trip IR", async () => {
     const p = ProgramSchema.parse((await compileHcl(source)).program);
     expect(verifyProgram(p).triage).toEqual([]);
     expect(p[1]).toMatchObject({
       choices: { kind: "expression" },
       validation: [{ kind: "expression" }],
-      source: { startLine: 1, endLine: 4 },
     });
     const serialized = serializeProgramToHcl(p);
     expect(serialized).toContain("choices = [for option in Options.value");
@@ -37,16 +36,16 @@ describe("oneOf natural contract", () => {
       p,
     );
   });
-  it("retains static choice provenance and legacy expression wrappers", async () => {
+  it("retains static choices and legacy expression wrappers", async () => {
     const p = ProgramSchema.parse(
       (
         await compileHcl(
-          `oneOf "Q" {\n prompt = "Choose"\n choices = [{value=false,label="No",source={startLine=2,endLine=2}}]\n}`,
+          `oneOf "Q" {\n prompt = "Choose"\n choices = [{value=false,label="No"}]\n}`,
         )
       ).program,
     );
     expect(p[0]).toMatchObject({
-      choices: { choices: [{ source: { startLine: 2 } }] },
+      choices: { choices: [{ value: false, label: "No" }] },
     });
     expect(
       ProgramSchema.parse((await compileHcl(serializeProgramToHcl(p))).program),
@@ -82,7 +81,6 @@ describe("oneOf natural contract", () => {
         choices: [{ value: 1, label: "A", exclusive: true }],
       },
     },
-    { source: { startLine: 4, endLine: 1 } },
   ])("rejects incompatible configuration %j", (patch) => {
     expect(OneOfResourceSchema.safeParse({ ...base, ...patch }).success).toBe(
       false,

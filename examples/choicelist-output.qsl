@@ -1,7 +1,6 @@
 choiceList "Dictionary" {
-  source = { startLine = 1, endLine = 3, excerpt = "Synthetic choices" }
   choices = [
-    { value = "alpha", label = "Alpha", source = { startLine = 2, endLine = 2 } },
+    { value = "alpha", label = "Alpha" },
     { value = "beta", label = "Beta" }
   ]
 }

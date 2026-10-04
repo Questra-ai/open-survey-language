@@ -374,13 +374,13 @@ Resource kinds not ruled out by the registry: oneOf.
 
 ### choices
 
-Legacy/default contract (resource-specific contracts below take precedence): Detached unevaluated choice configuration, including provenance. No respondent state or template evaluation.
+Legacy/default contract (resource-specific contracts below take precedence): Detached unevaluated choice configuration. No respondent state or template evaluation.
 
 Kind: property. Example: `Dictionary.choices`.
 
 Resource kinds not ruled out by the registry: choiceList.
 
-**choiceList**: Detached unevaluated choice configuration, including provenance. No respondent state or template evaluation. Example: `Dictionary.choices`.
+**choiceList**: Detached unevaluated choice configuration. No respondent state or template evaluation. Example: `Dictionary.choices`.
 
 ## Session fields
 

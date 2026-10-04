@@ -57,7 +57,6 @@ import {
 } from "../shared/contested.ts";
 import { expressionField, type Expression } from "../shared/expression.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
-import { DocSpanSchema, type DocSpan } from "../shared/doc-span.ts";
 import type { Resource, ResourceKindSpec } from "./registry.ts";
 
 /**
@@ -72,7 +71,7 @@ export const FOREACH_BODY_KEY: unique symbol = Symbol("forEach.children");
 
 /**
  * `forEach` carries the standard non-gating resource tag fields
- * (section / page / source / label) but NOT `when` — loop gating is
+ * (declared page membership) but NOT `when` — loop gating is
  * expressed via `over` evaluating to `null` / `[]`. See file docstring.
  */
 export type ForEachResource = {
@@ -100,7 +99,6 @@ export type ForEachResource = {
   // loop through `over` instead.
 
   page?: PageReference;
-  source?: DocSpan;
 };
 
 let resolveResourceSchema: () => z.ZodType<Resource> = () => {
@@ -133,7 +131,6 @@ export const ForEachResourceSchema = z.object({
   // Inline the non-gating subset of RESOURCE_TAG_FIELDS — `when` is
   // intentionally omitted (see file docstring).
   page: PageReferenceSchema.optional(),
-  source: DocSpanSchema.optional(),
 }) as z.ZodType<ForEachResource>;
 
 export const forEachKind: ResourceKindSpec<ForEachResource> = {
@@ -177,7 +174,6 @@ export const forEachKind: ResourceKindSpec<ForEachResource> = {
     // makes the omission explicit).
     const tags = ctx.readResourceTags(body) as {
       page?: PageReference;
-      source?: DocSpan;
 
       when?: Expression;
     };

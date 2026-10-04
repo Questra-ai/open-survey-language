@@ -41,7 +41,6 @@ import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
 
 const COMPUTE_RESOURCE_TAG_FIELDS = {
   page: RESOURCE_TAG_FIELDS.page,
-  source: RESOURCE_TAG_FIELDS.source,
 };
 type ComputeResourceTags = Omit<ResourceTags, "when">;
 

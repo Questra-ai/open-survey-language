@@ -81,25 +81,7 @@
                     "maxLength": 64,
                     "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
                   },
-                  "groupLabel": { "type": "string" },
-                  "source": {
-                    "type": "object",
-                    "properties": {
-                      "startLine": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 9007199254740991
-                      },
-                      "endLine": {
-                        "type": "integer",
-                        "minimum": 1,
-                        "maximum": 9007199254740991
-                      },
-                      "excerpt": { "type": "string" }
-                    },
-                    "required": ["startLine", "endLine"],
-                    "additionalProperties": false
-                  }
+                  "groupLabel": { "type": "string" }
                 },
                 "required": ["value", "label"],
                 "additionalProperties": false
@@ -378,24 +360,6 @@
       "additionalProperties": false
     },
     "when": { "type": "string", "minLength": 1 },
-    "source": {
-      "type": "object",
-      "properties": {
-        "startLine": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "endLine": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "excerpt": { "type": "string" }
-      },
-      "required": ["startLine", "endLine"],
-      "additionalProperties": false
-    },
     "minDwellSeconds": {
       "type": "integer",
       "minimum": 0,

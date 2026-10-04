@@ -140,6 +140,10 @@ function readSelectionSourceOrder(
 export function mapChoice(raw: unknown): Choice {
   if (!isObject(raw)) throw new Error("Choice must be an object");
   const node = raw;
+  if (node.source !== undefined)
+    throw new Error(
+      "Questionnaire provenance source was removed from choices; remove authored source metadata",
+    );
   if (node["attributes"] !== undefined) {
     throw new Error(
       "Per-choice `attributes` is not supported. Move lookup data into a derived `compute` resource whose `choice {}` blocks use `when = contains([...], <Source>.value)` predicates.",
