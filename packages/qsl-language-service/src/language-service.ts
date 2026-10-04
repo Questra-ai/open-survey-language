@@ -33,6 +33,7 @@ import {
 import {
   EXPRESSION_MEMBERS,
   resourceKindExposesMember,
+  resourceMembers,
   SESSION_MEMBER_SPECS,
   SESSION_ROOT,
   STANDARD_FUNCTIONS,
@@ -277,7 +278,11 @@ export function hoverQuestra(
     const context = authoringContext(document, offset);
     const resolved = resolveScopedName(context.scope, receiver);
     const declaration = context.visible.find((b) => b.label === resolved);
-    const member = EXPRESSION_MEMBERS.find((m) => m.name === word.word);
+    const member = declaration
+      ? resourceMembers(
+          declaration.kind as import("@qsl/core/portable").Resource["kind"],
+        ).find((m) => m.name === word.word)
+      : undefined;
     if (
       declaration &&
       member &&
@@ -588,20 +593,24 @@ function expressionCompletions(
     if (declaration)
       return [
         ...lifted,
-        ...EXPRESSION_MEMBERS.filter(
-          (m) =>
-            resourceKindExposesMember(
-              declaration.kind as import("@qsl/core/portable").Resource["kind"],
-              m.name,
-            ) !== false,
-        ).map((m) => ({
-          label: m.name,
-          kind: "property" as const,
-          detail: context.env
-            ? `${formatValueType(context.env.resolve(memberPrefix[1]!, m.name))} — ${m.description}`
-            : m.description,
-          insertText: m.kind === "method" ? `${m.name}(\${0})` : m.name,
-        })),
+        ...resourceMembers(
+          declaration.kind as import("@qsl/core/portable").Resource["kind"],
+        )
+          .filter(
+            (m) =>
+              resourceKindExposesMember(
+                declaration.kind as import("@qsl/core/portable").Resource["kind"],
+                m.name,
+              ) !== false,
+          )
+          .map((m) => ({
+            label: m.name,
+            kind: "property" as const,
+            detail: context.env
+              ? `${formatValueType(context.env.resolve(memberPrefix[1]!, m.name))} — ${m.description}`
+              : m.description,
+            insertText: m.kind === "method" ? `${m.name}(\${0})` : m.name,
+          })),
       ];
   }
   const declarations = context.visible
@@ -691,9 +700,9 @@ function resourceDescription(kind: string): string | undefined {
 function resourceHoverMarkdown(kind: string): string {
   const spec = RESOURCE_KINDS.find((candidate) => candidate.kind === kind);
   if (!spec) return `**${kind}**`;
-  const exposes = EXPRESSION_MEMBERS.filter(
-    (m) => m.appliesToKind?.(spec.kind) === true,
-  ).map((m) => `.${m.name}`);
+  const exposes = resourceMembers(spec.kind)
+    .filter((m) => m.appliesToKind?.(spec.kind) === true)
+    .map((m) => `.${m.name}`);
   return [
     `**${spec.kind}**`,
     "",
@@ -711,9 +720,9 @@ function declarationHoverMarkdown(block: ScannedSourceBlock): string {
     (candidate) => candidate.kind === block.kind,
   );
   const exposes = spec
-    ? EXPRESSION_MEMBERS.filter(
-        (m) => m.appliesToKind?.(spec.kind) === true,
-      ).map((m) => `\`${block.label}.${m.name}\``)
+    ? resourceMembers(spec.kind)
+        .filter((m) => m.appliesToKind?.(spec.kind) === true)
+        .map((m) => `\`${block.label}.${m.name}\``)
     : [];
   return [
     `**${block.label ?? block.kind}**`,

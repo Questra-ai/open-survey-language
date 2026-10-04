@@ -1,11 +1,14 @@
 import {
   RESOURCE_KINDS,
+  RESOURCE_SOURCE_PATHS,
+  outputSchema,
   dynamicFieldInventory,
   describeDynamicContract,
 } from "@qsl/core/portable";
 import {
   STANDARD_FUNCTIONS,
   EXPRESSION_MEMBERS,
+  resourceMembers,
   SESSION_MEMBER_SPECS,
 } from "@qsl/core/expressions";
 import { hclAttributesForKind } from "@qsl/language-service";
@@ -24,13 +27,20 @@ async function output(file, value, parser = "markdown") {
   } else await writeFile(file, text);
 }
 await mkdir("spec/schemas", { recursive: true });
+await mkdir("spec/outputs", { recursive: true });
 const lines = [
   "# Resource catalog — working draft 0.2.0",
   "",
-  "Generated from the canonical resource registry. All 29 current resource kinds are included. Each linked JSON Schema describes the normalized IR, including nested types, required fields, bounds and defaults. HCL uses the listed attributes plus kind-specific blocks described in the specification. JSON Schema cannot express every semantic refinement; resource validators and verifier rules remain part of the normative contract.",
+  `Generated from the canonical resource registry. All ${RESOURCE_KINDS.length} current resource kinds are included. Each linked JSON Schema describes the normalized IR, including nested types, required fields, bounds and defaults. HCL uses the listed attributes plus kind-specific blocks described in the specification. JSON Schema cannot express every semantic refinement; resource validators and verifier rules remain part of the normative contract.`,
   "",
 ];
 for (const r of RESOURCE_KINDS) {
+  if (r.members)
+    await output(
+      `spec/outputs/${r.kind}.json`,
+      z.toJSONSchema(outputSchema(r.members), { unrepresentable: "any" }),
+      "json",
+    );
   await output(
     `spec/schemas/${r.kind}.json`,
     z.toJSONSchema(r.schema, { unrepresentable: "any" }),
@@ -51,20 +61,31 @@ for (const r of RESOURCE_KINDS) {
     }.`,
     "",
     `Output members accepted by kind checks: ${
-      EXPRESSION_MEMBERS.filter((m) => m.appliesToKind?.(r.kind) === true)
+      resourceMembers(r.kind)
+        .filter((m) => m.appliesToKind?.(r.kind) === true)
         .map((m) => `[${m.name}](expressions.md#${m.name.toLowerCase()})`)
         .join(", ") || "none"
     }.`,
     "",
     `Output members with unresolved applicability: ${
-      EXPRESSION_MEMBERS.filter((m) => m.appliesToKind?.(r.kind) === undefined)
+      resourceMembers(r.kind)
+        .filter((m) => m.appliesToKind?.(r.kind) === undefined)
         .map((m) => `[${m.name}](expressions.md#${m.name.toLowerCase()})`)
         .join(", ") || "none"
     }. Acceptance is not a complete runtime answer type; see the linked member contracts.`,
     "",
-    `[Complete normalized schema](schemas/${r.kind}.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/${["image", "video", "audio", "file"].includes(r.kind) ? "asset" : r.kind === "terminationReason" ? "termination-reason" : r.kind === "videoResponse" ? "video-response" : r.kind === "textHighlight" ? "text-highlight" : r.kind === "cardSort" ? "card-sort" : r.kind === "maxdiffPick" ? "maxdiff-pick" : r.kind === "conjointPick" ? "conjoint-pick" : r.kind === "forEach" ? "for-each" : r.kind === "choiceList" ? "choice-list" : r.kind === "oneOf" ? "one-of" : r.kind === "manyOf" ? "many-of" : r.kind === "orderOf" ? "order-of" : r.kind}.ts)`,
+    `[Complete normalized schema](schemas/${r.kind}.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/${RESOURCE_SOURCE_PATHS[r.kind]})`,
     "",
   );
+  if (r.members)
+    lines.push(
+      `Output schema: [${r.kind}](outputs/${r.kind}.json). Cross-field refinements remain normative in the resource module.`,
+      "",
+      ...Object.entries(r.members).flatMap(([name, member]) => [
+        `- **${name}**: ${member.description} Example: \`${member.example}\`.`,
+        "",
+      ]),
+    );
 }
 await output("spec/fields.md", lines.join("\n"));
 await output(

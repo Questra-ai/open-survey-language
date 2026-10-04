@@ -99,7 +99,9 @@ export type ConjointPickResource = {
 } & InputFields &
   ResourceTags;
 
-export const conjointPickKind: ResourceKindSpec<ConjointPickResource> = {
+export const conjointPickKind: ResourceKindSpec<ConjointPickResource> & {
+  inputBinding: true;
+} = {
   kind: "conjointPick",
   schema:
     ConjointPickResourceSchema as unknown as z.ZodType<ConjointPickResource>,

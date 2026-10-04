@@ -37,6 +37,7 @@ export {
   type ExpressionMemberSpec,
   getExpressionMember,
   resourceKindExposesMember,
+  resourceMembers,
 } from "./members.ts";
 export {
   STANDARD_FUNCTIONS,

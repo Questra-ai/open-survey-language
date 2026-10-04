@@ -19,6 +19,7 @@
  * read this registry. Specialized output facts and HCL attribute overrides
  * are also owned here; the shared member catalog supplies descriptions/policy.
  */
+import type { ResourceOutputs } from "./definition.ts";
 import type { z } from "zod";
 import type { OutputContract } from "../expressions/resource-types.ts";
 import type { ResourceScopeIndex, ResourceScope } from "./scopes.ts";
@@ -286,6 +287,17 @@ export type ResourceKindSpec<
   outputType?: OutputContract<TResource>;
   /** Opt in to rejecting expression members absent from this resource contract. */
   closedOutputs?: true;
+  /** Canonical output declarations for migrated resources; legacy facts are derived. */
+  members?: ResourceOutputs<TResource>;
+  /** Resource-local special encoding, using the shared HCL renderer. */
+  toHcl?: (
+    resource: TResource,
+    context: {
+      attribute(name: string, value: unknown): string;
+      expression(name: string, source: string): string;
+      block(parts: string[]): string;
+    },
+  ) => string;
   /** HCL-only attribute differences from the normalized schema. */
   hclAttributes?: { add?: readonly string[]; omit?: readonly string[] };
   /** HCL → IR mapping. */

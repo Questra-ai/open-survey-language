@@ -224,7 +224,7 @@ export function checkExpressionScope(
       // implicitly broadcasting `.trailingMember` over the array. Steer
       // them to a for-expression instead.
       if (ref.trailingMember !== undefined) {
-        const memberSpec = getExpressionMember(ref.member);
+        const memberSpec = getExpressionMember(ref.member, kind);
         if (
           memberSpec?.returnsArrayOnKind &&
           memberSpec.returnsArrayOnKind(kind) === true

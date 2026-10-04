@@ -83,7 +83,9 @@ export type CardSortResource = {
 } & InputFields &
   ResourceTags;
 
-export const cardSortKind: ResourceKindSpec<CardSortResource> = {
+export const cardSortKind: ResourceKindSpec<CardSortResource> & {
+  inputBinding: true;
+} = {
   kind: "cardSort",
   schema: CardSortResourceSchema,
   description:

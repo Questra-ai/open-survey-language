@@ -1,5 +1,8 @@
 # Adding or maintaining a resource
 
+For the consolidated workflow, start with [resource contracts](resource-contracts.md).
+The legacy notes below describe unmigrated resources.
+
 Start in `packages/qsl-core/src/resources/<kind>.ts`. A resource has both authored
 inputs and exposed outputs; adding only a Zod schema is insufficient.
 
@@ -26,8 +29,9 @@ inputs and exposed outputs; adding only a Zod schema is insufficient.
    A completion entry does not make a new syntax legal. Inspect
    `parse-hcl/assemble.ts`, shared mappers, structural diagnostics, source-path
    mapping and `serialize-hcl.ts` for any nonstandard authoring form.
-5. Import and register the spec once in `resources/index.ts`, update the public
-   `Resource` union (and `InputResource` for an input), and export its schema/type.
+5. Import and register the spec once in `resources/manifest.ts`; `Resource` and
+   `InputResource` derive from the typed manifest. Mark deliberate public declarations
+   with `@public` and run `resources:generate`.
    The runtime schema union now derives from the registry, including recursive
    group/forEach bodies. There is no separate runtime schema list to update.
    Review semantic families that are intentionally separate: goto target kinds,

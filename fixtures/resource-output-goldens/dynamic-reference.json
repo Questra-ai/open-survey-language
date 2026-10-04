@@ -1,0 +1,31 @@
+{
+  "source": "metadata {\n  name = \"Synthetic oneOf contract\"\n}\ncompute \"AnswerOptions\" {\n  type = \"array\"\n  expression = [{ value = true, label = \"Yes\" }, { value = false, label = \"No\" }]\n}\noneOf \"Consent\" {\n  prompt = \"May we continue?\"\n  choices = { kind = \"expression\", expression = AnswerOptions.value }\n}\ncompute \"ConsentCopy\" {\n  type = \"boolean\"\n  expression = Consent.value\n}\noneOf \"Rating\" {\n  prompt = \"Choose a rating\"\n  choices = [{ value = 1, label = \"One\" }, { value = 2, label = \"Two\" }]\n  validation = [{ kind = \"expression\", expression = Rating.value > 0, message = \"Choose a positive rating\" }]\n}\ncompute \"RatingCopy\" {\n  type = \"number\"\n  expression = Rating.value\n}\n",
+  "memberOffset": 362,
+  "hoverOffset": 367,
+  "expectedType": "boolean | null",
+  "invalid": "metadata {\n  name = \"Synthetic oneOf contract\"\n}\ncompute \"AnswerOptions\" {\n  type = \"array\"\n  expression = [{ value = true, label = \"Yes\" }, { value = false, label = \"No\" }]\n}\noneOf \"Consent\" {\n  prompt = \"May we continue?\"\n  choices = { kind = \"expression\", expression = AnswerOptions.value }\n}\ncompute \"ConsentCopy\" {\n  type = \"number\"\n  expression = Consent.value\n}\noneOf \"Rating\" {\n  prompt = \"Choose a rating\"\n  choices = [{ value = 1, label = \"One\" }, { value = 2, label = \"Two\" }]\n  validation = [{ kind = \"expression\", expression = Rating.value > 0, message = \"Choose a positive rating\" }]\n}\ncompute \"RatingCopy\" {\n  type = \"number\"\n  expression = Rating.value\n}\n",
+  "invalidSpan": "Consent.value",
+  "member": "value",
+  "referenceOffset": 357,
+  "errorText": "expression produces boolean | null but this field expects number",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 13,
+          "character": 15
+        },
+        "end": {
+          "line": 13,
+          "character": 28
+        }
+      },
+      "severity": "error",
+      "source": "questra-verify",
+      "code": "low",
+      "message": "expression produces boolean | null but this field expects number",
+      "start": 353,
+      "end": 366
+    }
+  ]
+}
