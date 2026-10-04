@@ -1,3 +1,4 @@
+import { readResourceReference } from "../shared/resource-reference.ts";
 /**
  * Shared HCL → IR mappers for nested values that show up in multiple
  * resource kinds: DataType, ChoiceSource, Choice, ExternalSource,
@@ -429,36 +430,21 @@ function mapValueRange(
   };
 }
 
-export function readResourceTags(body: Record<string, unknown>): {
-  section?: string;
-  page?: string;
-  slot?: "screener" | "main" | "closing";
-  when?: Expression;
-  label?: string;
-  minDwellSeconds?: number;
-} {
+export function readResourceTags(
+  body: Record<string, unknown>,
+): import("../shared/resource-tags.ts").ResourceTags {
   const out: ReturnType<typeof readResourceTags> = {};
-  if (body["section"] !== undefined) {
-    out.section = stripInterp(body["section"]) as string;
-  }
-  if (body["page"] !== undefined) {
-    out.page = stripInterp(body["page"]) as string;
-  }
-  if (body["slot"] !== undefined) {
-    const slot = stripInterp(body["slot"]) as string;
-    if (slot === "screener" || slot === "main" || slot === "closing") {
-      out.slot = slot;
-    }
-  }
-  const when = unwrapRuntimeExpression(body["when"], "when");
+  for (const key of ["section", "slot", "label"])
+    if (body[key] !== undefined)
+      throw new Error(
+        `Resource placement ${key} was removed; declare a page and use page = Name`,
+      );
+  if (body.page !== undefined)
+    out.page = readResourceReference(body.page, "page");
+  const when = unwrapRuntimeExpression(body.when, "when");
   if (when !== undefined) out.when = when;
-  if (body["label"] !== undefined) {
-    out.label = stripInterp(body["label"]) as string;
-  }
-  const minDwellSeconds = toNumber(body["minDwellSeconds"]);
-  if (minDwellSeconds !== undefined) {
-    out.minDwellSeconds = minDwellSeconds;
-  }
+  const minDwellSeconds = toNumber(body.minDwellSeconds);
+  if (minDwellSeconds !== undefined) out.minDwellSeconds = minDwellSeconds;
   return out;
 }
 

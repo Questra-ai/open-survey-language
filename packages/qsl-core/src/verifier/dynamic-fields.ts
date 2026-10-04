@@ -35,6 +35,7 @@ export function verifyDynamicResource(
           );
         return; // The orchestrator already invoked this explicitly declared hook.
       }
+      if (contract.kind === "reference") return; // Checked by the shared relationship graph.
       if (typeof value !== "string") return;
       ctx.visit(path);
       if (contract.kind === "content") {

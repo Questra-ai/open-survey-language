@@ -41,8 +41,7 @@ scalar "C4b" {
 
   it("round-trips minDwellSeconds on present resources", async () => {
     const hcl = `present "concept" {
-  section         = "main"
-  page            = "concept"
+  page            = Concept
   minDwellSeconds = 10
   content         = "<p>Read carefully.</p>"
 }

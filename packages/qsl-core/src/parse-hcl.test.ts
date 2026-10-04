@@ -139,12 +139,12 @@ describe("compileHcl", () => {
     const hcl = `
 metadata { name = "X" }
 scalar "A1" {
-  section = "screener"
+  page = Screener
   prompt  = "?"
   scalar  = "text"
 }
 scalar "A2" {
-  section = "main"
+  page = Main
   prompt  = "?"
   scalar  = "text"
 }
@@ -156,16 +156,15 @@ scalar "A2" {
     const scalars = r.program!.filter((p) => p.kind === "scalar") as Array<{
       kind: "scalar";
       name: string;
-      section?: string;
+      page?: { name: string };
     }>;
-    expect(scalars.map((a) => a.section)).toEqual(["screener", "main"]);
+    expect(scalars.map((a) => a.page?.name)).toEqual(["Screener", "Main"]);
   });
 
-  it("reads `section` / `page` as plain strings", async () => {
+  it("reads native page references as typed relationships", async () => {
     const hcl = `
 scalar "Q1" {
-  section = "screener"
-  page    = "intro"
+  page = Intro
   prompt  = "?"
   scalar  = "text"
 }
@@ -173,9 +172,12 @@ scalar "Q1" {
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
     const ask = r.program!.find((p) => p.kind === "scalar") as
-      { section?: string; page?: string } | undefined;
-    expect(ask?.section).toBe("screener");
-    expect(ask?.page).toBe("intro");
+      { page?: { name: string } } | undefined;
+    expect(ask?.page).toEqual({
+      kind: "resourceReference",
+      targetKind: "page",
+      name: "Intro",
+    });
   });
 
   it("accepts bare-HCL runtime refs on `when`", async () => {
@@ -1080,20 +1082,20 @@ compute "Derived" {
     ]);
   });
 
-  it("accepts section tags on compute resources", async () => {
+  it("accepts page references on compute resources", async () => {
     const hcl = `
 compute "Derived" {
   type = "integer"
   expression = 1
-  section = "Hidden"
+  page = Hidden
 }
 `;
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
     const derived = r.program!.find(
       (p) => p.kind === "compute" && (p as { name: string }).name === "Derived",
-    ) as ({ section?: string } & { kind: "compute" }) | undefined;
-    expect(derived?.section).toBe("Hidden");
+    ) as ({ page?: { name: string } } & { kind: "compute" }) | undefined;
+    expect(derived?.page?.name).toBe("Hidden");
   });
 
   it("rejects root when tags on compute resources", async () => {
@@ -1168,8 +1170,7 @@ compute "PRI_TEXT" {
   it("parses minDwellSeconds on present resources", async () => {
     const hcl = `
 present "concept" {
-  section         = "main"
-  page            = "concept"
+    page            = Concept
   minDwellSeconds = 10
   content         = "<p>Read carefully.</p>"
 }
@@ -1548,7 +1549,7 @@ oneOf "S4a" {
     it("parses an inline-array form sample with leastFill strategy", async () => {
       const hcl = `
 sample "productCells" {
-  slot   = "screener"
+  page   = Screener
   pickN  = 2
   rounds = 1
   when   = S0A == 1
@@ -1569,7 +1570,7 @@ sample "productCells" {
       const sample = r.program![0] as {
         kind: string;
         name: string;
-        slot?: string;
+        page?: { name: string };
         pickN: number;
         rounds: number;
         when?: string;
@@ -1581,7 +1582,7 @@ sample "productCells" {
         };
       };
       expect(sample.kind).toBe("sample");
-      expect(sample.slot).toBe("screener");
+      expect(sample.page?.name).toBe("Screener");
       expect(sample.name).toBe("productCells");
       expect(sample.pickN).toBe(2);
       expect(sample.rounds).toBe(1);

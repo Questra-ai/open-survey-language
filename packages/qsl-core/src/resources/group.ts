@@ -1,3 +1,7 @@
+import {
+  PageReferenceSchema,
+  type PageReference,
+} from "../shared/resource-reference.ts";
 /**
  * `group` — presentation-order container for a fixed set of named sibling
  * resources. Unlike `forEach`, this is NOT iteration: the body runs once
@@ -68,10 +72,9 @@ export type GroupResource = {
   separator?: "merge" | "segment";
   when?: Expression;
   contested?: ContestedAnnotations;
-  section?: string;
-  page?: string;
+
+  page?: PageReference;
   source?: DocSpan;
-  label?: string;
 };
 
 let resolveResourceSchema: () => z.ZodType<Resource> = () => {
@@ -94,10 +97,8 @@ export const GroupResourceSchema = z.object({
   separator: z.enum(["merge", "segment"]).optional(),
   when: expressionField("boolean").optional(),
   contested: ContestedAnnotationsSchema,
-  section: z.string().optional(),
-  page: z.string().optional(),
+  page: PageReferenceSchema.optional(),
   source: DocSpanSchema.optional(),
-  label: z.string().optional(),
 }) as z.ZodType<GroupResource>;
 
 function readRandomizeSpec(

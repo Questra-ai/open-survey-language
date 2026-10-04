@@ -32,7 +32,7 @@ const baseline = JSON.parse(
 test("every kind preserves the pre-review output applicability and cardinality contract", () => {
   assert.deepEqual(
     RESOURCE_KINDS.map((r) => r.kind),
-    Object.keys(baseline),
+    ["page", ...Object.keys(baseline)],
   );
   for (const r of RESOURCE_KINDS) {
     const expected = {

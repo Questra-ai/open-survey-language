@@ -1,0 +1,15 @@
+# References may precede page declarations.
+oneOf "Preference" {
+  page = Preferences
+  prompt = "Which option do you prefer?"
+  choices = [
+    { value = "a", label = "First option" },
+    { value = "b", label = "Second option" }
+  ]
+  source = { startLine = 1, endLine = 5, excerpt = "Synthetic questionnaire" }
+}
+
+page "Intro" {}
+page "Preferences" {
+  after = Intro
+}

@@ -1,3 +1,4 @@
+import { resourceReferenceGraph } from "../resources/references.ts";
 /**
  * Deterministic verifier — orchestrates per-kind rules from `RESOURCE_KINDS`.
  *
@@ -115,6 +116,10 @@ export function verifyProgram(
   // freshly added resource. Either way the program is broken; surface
   // it as `low` so it floats to the top of triage.
   collectDuplicateNameFindings(program, findings, visited);
+  for (const finding of resourceReferenceGraph(program).findings) {
+    findings.push(finding);
+    visited.add(finding.path);
+  }
 
   visitResources(program, "program", scope, findings, visited, opts);
 
@@ -407,8 +412,7 @@ function visitResource(
     scope.declared = new Map(resourceScope.declared);
   }
 
-  // `section` / `page` are now free-form grouping labels — no scope
-  // check, no cross-reference. Any string is valid.
+  // Declared placement references are checked once by the shared relationship graph.
 
   const spec = getResourceKind(resource.kind);
   if (!spec) {

@@ -552,10 +552,8 @@ export const crossKind: ResourceKindSpec<CrossResource> = {
       ...(holdouts !== undefined ? { holdouts } : {}),
       ...(alternativeSpecific !== undefined ? { alternativeSpecific } : {}),
       ...ctx.readContested(body),
-      ...(tags.section !== undefined ? { section: tags.section } : {}),
       ...(tags.page !== undefined ? { page: tags.page } : {}),
       ...(tags.when !== undefined ? { when: tags.when } : {}),
-      ...(tags.label !== undefined ? { label: tags.label } : {}),
     };
   },
   verify(resource, ctx) {

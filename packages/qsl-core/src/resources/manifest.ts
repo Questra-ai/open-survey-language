@@ -1,3 +1,4 @@
+import { pageKind } from "./page.ts";
 /** Explicit ordered registration. Derived unions preserve each schema type. */
 import { cardSortKind, type CardSortResource } from "./card-sort.ts";
 import { choiceListKind, type ChoiceListResource } from "./choice-list.ts";
@@ -56,6 +57,7 @@ import {
 } from "./termination-reason.ts";
 
 export const RESOURCE_MANIFEST = [
+  pageKind,
   metadataKind,
   imageKind,
   videoKind,

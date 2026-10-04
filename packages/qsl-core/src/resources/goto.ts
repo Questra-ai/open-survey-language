@@ -59,7 +59,7 @@ export const gotoKind: ResourceKindSpec<GotoResource> = {
       ctx.emit({
         path: `${ctx.path}.target`,
         level: "medium",
-        reason: `goto target "${resource.target}" is not declared anywhere in the program — \`target\` must be a top-level resource NAME (e.g. the question code "Q_WHY_VISIT"), not a section/page tag. Re-point this goto at the first resource in the destination section.`,
+        reason: `goto target "${resource.target}" is not declared anywhere in the program — \`target\` must be a top-level resource NAME (e.g. the question code "Q_WHY_VISIT"), not a page declaration. Re-point this goto at a destination question or present resource.`,
       });
     }
     ctx.scope.declared.set(resource.name, "goto");

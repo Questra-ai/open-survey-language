@@ -28,8 +28,21 @@
             "additionalProperties": false
           }
         },
-        "section": { "type": "string" },
-        "page": { "type": "string" },
+        "page": {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "resourceReference" },
+            "targetKind": { "type": "string", "const": "page" },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            }
+          },
+          "required": ["kind", "targetKind", "name"],
+          "additionalProperties": false
+        },
         "source": {
           "type": "object",
           "properties": {
@@ -48,7 +61,6 @@
           "required": ["startLine", "endLine"],
           "additionalProperties": false
         },
-        "label": { "type": "string" },
         "type": {
           "type": "string",
           "enum": ["string", "number", "integer", "boolean", "null"]
@@ -85,8 +97,21 @@
             "additionalProperties": false
           }
         },
-        "section": { "type": "string" },
-        "page": { "type": "string" },
+        "page": {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "resourceReference" },
+            "targetKind": { "type": "string", "const": "page" },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            }
+          },
+          "required": ["kind", "targetKind", "name"],
+          "additionalProperties": false
+        },
         "source": {
           "type": "object",
           "properties": {
@@ -105,7 +130,6 @@
           "required": ["startLine", "endLine"],
           "additionalProperties": false
         },
-        "label": { "type": "string" },
         "type": { "type": "string", "const": "array" },
         "items": {
           "type": "string",
@@ -143,8 +167,21 @@
             "additionalProperties": false
           }
         },
-        "section": { "type": "string" },
-        "page": { "type": "string" },
+        "page": {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "resourceReference" },
+            "targetKind": { "type": "string", "const": "page" },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            }
+          },
+          "required": ["kind", "targetKind", "name"],
+          "additionalProperties": false
+        },
         "source": {
           "type": "object",
           "properties": {
@@ -163,7 +200,6 @@
           "required": ["startLine", "endLine"],
           "additionalProperties": false
         },
-        "label": { "type": "string" },
         "type": { "type": "string", "const": "single" },
         "choices": {
           "oneOf": [
@@ -341,8 +377,21 @@
             "additionalProperties": false
           }
         },
-        "section": { "type": "string" },
-        "page": { "type": "string" },
+        "page": {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "resourceReference" },
+            "targetKind": { "type": "string", "const": "page" },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            }
+          },
+          "required": ["kind", "targetKind", "name"],
+          "additionalProperties": false
+        },
         "source": {
           "type": "object",
           "properties": {
@@ -361,7 +410,6 @@
           "required": ["startLine", "endLine"],
           "additionalProperties": false
         },
-        "label": { "type": "string" },
         "type": { "type": "string", "const": "multi" },
         "choices": {
           "oneOf": [

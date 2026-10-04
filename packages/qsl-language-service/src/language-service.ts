@@ -149,6 +149,61 @@ export function documentSymbolsQuestra(
   }));
 }
 
+function referenceSite(document: QuestraDocument, offset: number) {
+  const blocks = scanProgramBlocksFlat(document.text);
+  const block = blockAtOffset(blocks, offset);
+  if (!block) return undefined;
+  const spec = RESOURCE_KINDS.find((spec) => spec.kind === block.kind);
+  if (!spec) return undefined;
+  const contracts = dynamicFieldInventory(
+    spec.schema,
+    new Set(RESOURCE_KINDS.map((spec) => spec.schema)),
+  );
+  const attr = attributeAtOffset(block, offset);
+  const linePrefix =
+    document.text
+      .slice(block.openBraceOffset + 1, offset)
+      .split("\n")
+      .at(-1) ?? "";
+  const key = attr?.key ?? /^\s*(\w+)\s*=/.exec(linePrefix)?.[1];
+  const site = contracts.find(
+    (site) => site.path === key && site.contract.kind === "reference",
+  );
+  if (!site || site.contract.kind !== "reference") return undefined;
+  const contract = site.contract;
+  const raw = attr
+    ? document.text
+        .slice(attr.valueOffset ?? attr.offset, attr.endOffset)
+        .replace(/(?:\s*(?:#[^\n]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/))*\s*$/, "")
+        .trim()
+    : "";
+  const native = /^[A-Za-z][A-Za-z0-9_]*$/.test(raw) ? raw : undefined;
+  const top = blocks.filter(
+    (candidate) =>
+      !blocks.some(
+        (parent) =>
+          parent !== candidate &&
+          parent.offset < candidate.offset &&
+          parent.endOffset >= candidate.endOffset,
+      ),
+  );
+  const targets = top.filter(
+    (candidate) => candidate.kind === contract.targetKind,
+  );
+  const matches = top.filter((candidate) => candidate.label === native);
+  const target =
+    matches.length === 1 && targets.includes(matches[0]!)
+      ? matches[0]
+      : undefined;
+  const valueOffset = attr?.valueOffset ?? attr?.offset;
+  const atValue =
+    native !== undefined &&
+    valueOffset !== undefined &&
+    offset >= valueOffset &&
+    offset < valueOffset + native.length;
+  return { block, attr, contract, native, target, targets, atValue };
+}
+
 export function completeQuestra(
   document: QuestraDocument,
   position: Position,
@@ -164,6 +219,25 @@ export function completeQuestra(
     return resourceKindCompletions();
   }
 
+  const reference = referenceSite(document, offset);
+  if (
+    reference &&
+    (!reference.attr ||
+      offset >= (reference.attr.valueOffset ?? reference.attr.offset))
+  ) {
+    const prefix = /([A-Za-z][A-Za-z0-9_]*)?$/.exec(beforeCursor)?.[1] ?? "";
+    return reference.targets
+      .filter(
+        (target) =>
+          target.label?.startsWith(prefix) && target !== reference.block,
+      )
+      .map((target) => ({
+        label: target.label!,
+        kind: "variable" as const,
+        insertText: target.label!,
+        detail: `${reference.contract.targetKind} reference`,
+      }));
+  }
   const attr = attributeAtOffset(block, offset);
   if (
     attr &&
@@ -226,10 +300,25 @@ export function hoverQuestra(
         range: field.keyRange,
         contents: {
           kind: "markdown",
-          value: `**${block.kind}.${field.key}**\n\n${contracts.map((site) => `- ${site.path}: ${site.contract.kind === "expression" ? `expression → ${site.contract.expected === "resourceValue" ? "this resource’s value type" : formatValueType(site.contract.expected)} (${site.contract.scope} scope)` : site.contract.kind === "content" ? "templated content (resource scope)" : site.contract.reason}`).join("\n")}`,
+          value: `**${block.kind}.${field.key}**\n\n${contracts.map((site) => `- ${site.path}: ${site.contract.kind === "expression" ? `expression → ${site.contract.expected === "resourceValue" ? "this resource’s value type" : formatValueType(site.contract.expected)} (${site.contract.scope} scope)` : site.contract.kind === "content" ? "templated content (resource scope)" : site.contract.kind === "reference" ? `${site.contract.targetKind} reference (${site.contract.relation})` : site.contract.reason}`).join("\n")}`,
         },
       };
   }
+  const reference = referenceSite(document, offset);
+  if (
+    reference &&
+    reference.attr &&
+    offset >= (reference.attr.valueOffset ?? reference.attr.offset)
+  )
+    return reference.atValue && reference.target
+      ? {
+          range: word.range,
+          contents: {
+            kind: "markdown",
+            value: `**${reference.target.label}** — ${reference.contract.targetKind} reference (${reference.contract.relation})`,
+          },
+        }
+      : undefined;
   const sessionMember = sessionMemberAtPosition(document.text, position);
   if (sessionMember) {
     return {
@@ -313,7 +402,12 @@ export function hoverQuestra(
     context.visible,
     resolveScopedName(context.scope, word.word) ?? word.word,
   );
-  if (declaration) {
+  if (
+    declaration &&
+    (declaration.kind !== "page" ||
+      (declaration.labelRange &&
+        containsPosition(declaration.labelRange, position)))
+  ) {
     return {
       range: word.range,
       contents: {
@@ -333,6 +427,17 @@ export function definitionQuestra(
   const word = wordAtPosition(document.text, position);
   if (!word) return undefined;
 
+  const reference = referenceSite(
+    document,
+    createTextIndex(document.text).offsetAt(position),
+  );
+  if (reference)
+    return reference.atValue && reference.target?.labelRange
+      ? {
+          ...(document.uri ? { uri: document.uri } : {}),
+          range: reference.target.labelRange,
+        }
+      : undefined;
   const context = authoringContext(
     document,
     createTextIndex(document.text).offsetAt(position),
@@ -341,7 +446,7 @@ export function definitionQuestra(
     context.visible,
     resolveScopedName(context.scope, word.word) ?? word.word,
   );
-  if (!declaration?.labelRange) return undefined;
+  if (!declaration?.labelRange || declaration.kind === "page") return undefined;
   return {
     ...(document.uri ? { uri: document.uri } : {}),
     range: declaration.labelRange,
@@ -354,12 +459,48 @@ export function referencesQuestra(
 ): Location[] {
   const word = wordAtPosition(document.text, position);
   if (!word) return [];
+  const offset = createTextIndex(document.text).offsetAt(position);
+  const reference = referenceSite(document, offset);
+  const blocks = scanProgramBlocksFlat(document.text);
+  const declaration = blocks.find(
+    (block) =>
+      block.kind === "page" &&
+      block.labelRange &&
+      containsPosition(block.labelRange, position),
+  );
+  if (reference || declaration) {
+    const target =
+      (reference?.atValue ? reference.target : undefined) ?? declaration;
+    if (!target?.labelRange) return [];
+    const ranges = [target.labelRange];
+    for (const block of blocks)
+      for (const attr of block.attributes) {
+        const site = referenceSite(document, attr.valueOffset ?? attr.offset);
+        if (site?.target?.offset === target.offset && site.attr?.valueRange)
+          ranges.push({
+            start: site.attr.valueRange.start,
+            end: createTextIndex(document.text).positionAt(
+              (site.attr.valueOffset ?? site.attr.offset) + site.native!.length,
+            ),
+          });
+      }
+    return ranges.map((range) => ({
+      ...(document.uri ? { uri: document.uri } : {}),
+      range,
+    }));
+  }
   const origin = authoringContext(
     document,
     createTextIndex(document.text).offsetAt(position),
   );
   const target = resolveScopedName(origin.scope, word.word);
-  if (!target) return [];
+  if (
+    !target ||
+    origin.visible.some(
+      (block) => block.label === target && block.kind === "page",
+    )
+  )
+    return [];
 
   const escaped = word.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const matcher = new RegExp(`\\b${escaped}\\b`, "g");
@@ -614,7 +755,7 @@ function expressionCompletions(
       ];
   }
   const declarations = context.visible
-    .filter((block) => block.label)
+    .filter((block) => block.label && block.kind !== "page")
     .map((block) => ({
       label: block.label!,
       kind: "variable" as const,

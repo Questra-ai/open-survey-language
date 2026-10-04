@@ -26,3 +26,5 @@ export * from "./no-answer.ts";
 export * from "./resource-tags.ts";
 export * from "./selection-strategy.ts";
 export * from "./entry-trace.ts";
+
+export * from "./resource-reference.ts";

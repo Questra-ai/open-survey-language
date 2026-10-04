@@ -239,9 +239,21 @@
         "additionalProperties": false
       }
     },
-    "section": { "type": "string" },
-    "page": { "type": "string" },
-    "slot": { "type": "string", "enum": ["screener", "main", "closing"] },
+    "page": {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "const": "resourceReference" },
+        "targetKind": { "type": "string", "const": "page" },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        }
+      },
+      "required": ["kind", "targetKind", "name"],
+      "additionalProperties": false
+    },
     "when": { "type": "string", "minLength": 1 },
     "source": {
       "type": "object",
@@ -261,7 +273,6 @@
       "required": ["startLine", "endLine"],
       "additionalProperties": false
     },
-    "label": { "type": "string" },
     "minDwellSeconds": {
       "type": "integer",
       "minimum": 0,

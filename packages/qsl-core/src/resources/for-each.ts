@@ -1,3 +1,7 @@
+import {
+  PageReferenceSchema,
+  type PageReference,
+} from "../shared/resource-reference.ts";
 /**
  * `forEach` — the ONE nested resource. Its `body: Resource[]` is a true
  * scope: items inside reference each other plus the `as` binding.
@@ -94,10 +98,9 @@ export type ForEachResource = {
   contested?: ContestedAnnotations;
   // Subset of ResourceTags — `when` is intentionally omitted; gate the
   // loop through `over` instead.
-  section?: string;
-  page?: string;
+
+  page?: PageReference;
   source?: DocSpan;
-  label?: string;
 };
 
 let resolveResourceSchema: () => z.ZodType<Resource> = () => {
@@ -129,10 +132,8 @@ export const ForEachResourceSchema = z.object({
   contested: ContestedAnnotationsSchema,
   // Inline the non-gating subset of RESOURCE_TAG_FIELDS — `when` is
   // intentionally omitted (see file docstring).
-  section: z.string().optional(),
-  page: z.string().optional(),
+  page: PageReferenceSchema.optional(),
   source: DocSpanSchema.optional(),
-  label: z.string().optional(),
 }) as z.ZodType<ForEachResource>;
 
 export const forEachKind: ResourceKindSpec<ForEachResource> = {
@@ -175,10 +176,9 @@ export const forEachKind: ResourceKindSpec<ForEachResource> = {
     // rejected it above, so it's never present, but inlining the read
     // makes the omission explicit).
     const tags = ctx.readResourceTags(body) as {
-      section?: string;
-      page?: string;
+      page?: PageReference;
       source?: DocSpan;
-      label?: string;
+
       when?: Expression;
     };
     const { when: _droppedWhen, ...nonGatingTags } = tags;

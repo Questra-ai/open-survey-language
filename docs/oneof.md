@@ -132,7 +132,7 @@ Proposed oneOf surface:
 | Validation              | Prefer an array of `{ expression, message? }` boolean predicates | oneOf should not advertise string-length/regex or numeric min/max constraint variants that implicitly operate on different answer types |
 | Lifecycle               | Retain when and autoSet with explicit ordering/state below       | Define behavior before changing runtime                                                                                                 |
 | No answer               | Retain `{ code, label }` as separate opt-out configuration       | Propose removing nested optional flag; explicit opt-out satisfies requiredness and bypasses value predicates; needs approval            |
-| Shared annotations      | Retain section/page/slot/label/minDwellSeconds and source        | Grouping strings are not resource references; provenance must survive normalization                                                     |
+| Shared annotations      | Typed declared-page reference; minDwellSeconds and source        | See pages.md: placement section/slot/reviewer-label removed; choice labels and provenance remain                                        |
 | Review annotations      | Keep contested as review metadata, outside answer outputs        | Either emit promised findings or correct the documentation; no runtime effect                                                           |
 | Termination annotations | Out of scope; retain current contract                            | No migration, native-reference implementation or consumer change in this PR                                                             |
 

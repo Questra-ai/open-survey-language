@@ -163,11 +163,8 @@ export const sampleKind: ResourceKindSpec<SampleResource> = {
       rounds,
       items,
       strategy,
-      ...(tags.section !== undefined ? { section: tags.section } : {}),
       ...(tags.page !== undefined ? { page: tags.page } : {}),
-      ...(tags.slot !== undefined ? { slot: tags.slot } : {}),
       ...(tags.when !== undefined ? { when: tags.when } : {}),
-      ...(tags.label !== undefined ? { label: tags.label } : {}),
     };
   },
   verify(resource, ctx) {

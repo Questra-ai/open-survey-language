@@ -225,14 +225,9 @@ export type HclMapContext = {
    */
   readContent(raw: unknown): string | undefined;
 
-  readResourceTags(body: Record<string, unknown>): {
-    section?: string;
-    page?: string;
-    slot?: "screener" | "main" | "closing";
-    when?: Expression;
-    label?: string;
-    minDwellSeconds?: number;
-  };
+  readResourceTags(
+    body: Record<string, unknown>,
+  ): import("../shared/resource-tags.ts").ResourceTags;
   readContested(body: Record<string, unknown>): {
     contested?: ContestedAnnotations;
   };

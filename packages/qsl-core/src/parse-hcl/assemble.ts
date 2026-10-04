@@ -1,3 +1,6 @@
+import { dynamicFieldInventory } from "../shared/dynamic-fields.ts";
+import { RESOURCE_KINDS } from "../resources/index.ts";
+import { scanProgramBlocksFlat } from "./scanner.ts";
 /**
  * Assembly — pair scanned ordering against hcl2json's structured tree
  * and emit a `Resource[]` in document order.
@@ -63,10 +66,13 @@ function makeCursors(): Cursors {
 export function assembleProgram(
   blockOrder: ReadonlyArray<ScannedBlock>,
   tree: Record<string, unknown>,
+  source?: string,
 ): Program {
   const ctx = makeHclMapContext();
   const cursors = makeCursors();
-  return blockOrder.map((block) => assembleBlock(block, tree, ctx, cursors));
+  return blockOrder.map((block) =>
+    assembleBlock(block, tree, ctx, cursors, source),
+  );
 }
 
 /**
@@ -82,6 +88,7 @@ function assembleBlock(
   treeNode: Record<string, unknown>,
   ctx: HclMapContext,
   cursors: Cursors,
+  source?: string,
 ): Resource {
   const spec = getResourceKind(block.kind);
   if (!spec) {
@@ -135,11 +142,53 @@ function assembleBlock(
     body = candidate;
   }
 
+  // Reject removed resource placement fields without touching meaningful nested labels.
+  const hasField = (schema: unknown, key: string): boolean => {
+    const s = schema as {
+      shape?: Record<string, unknown>;
+      options?: unknown[];
+    };
+    return (
+      !!s.shape?.[key] || !!s.options?.some((option) => hasField(option, key))
+    );
+  };
+  for (const key of ["section", "slot", "label"]) {
+    if (body[key] !== undefined && !hasField(spec.schema, key))
+      throw new Error(
+        `Resource placement ${key} was removed; declare a page and use page = Name`,
+      );
+  }
+  if (source !== undefined) {
+    const scanned = scanProgramBlocksFlat(source).find(
+      (candidate) => candidate.offset === block.offset,
+    );
+    for (const site of dynamicFieldInventory(
+      spec.schema,
+      new Set(RESOURCE_KINDS.map((kind) => kind.schema)),
+    )) {
+      if (site.contract.kind !== "reference") continue;
+      const attr = scanned?.attributes.find((attr) => attr.key === site.path);
+      if (!attr) continue;
+      const raw = source
+        .slice(attr.valueOffset ?? attr.offset, attr.endOffset)
+        .replace(/(?:\s|#[^\n]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/)+$/g, "")
+        .trim();
+      if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(raw)) {
+        const pos = attr.valueRange ?? attr.range;
+        throw new Error(
+          `survey.qsl:${pos.start.line + 1},${pos.start.character + 1}-${pos.end.character + 1}: ${site.path} requires a native ${site.contract.targetKind} reference, without quotes`,
+        );
+      }
+    }
+  }
+
   if (isNestedBodyKind(block.kind)) {
     const children = block.children ?? [];
+    if (children.some((child) => child.kind === "page"))
+      throw new Error("page declarations must be top-level");
     const childCursors = makeCursors();
     const childResources = children.map((child) =>
-      assembleBlock(child, body, ctx, childCursors),
+      assembleBlock(child, body, ctx, childCursors, source),
     );
     const bodyKey =
       block.kind === "forEach" ? FOREACH_BODY_KEY : GROUP_BODY_KEY;

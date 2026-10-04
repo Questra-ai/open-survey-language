@@ -12,8 +12,8 @@
  *   - Content-typed attributes are quoted strings with native HCL
  *     template slots (`prompt = "Hello, ${Q1.value}!"`). hcl2json
  *     preserves the template verbatim — no escaping required.
- *   - Grouping tags (`section`, `page`) are plain strings — pure labels
- *     with no scope check.
+ *   - Page relationships use native HCL names (`page = Intro`) and lower
+ *     to explicit typed references checked against top-level declarations.
  */
 import type { Program } from "../resources/index.ts";
 import { assembleProgram } from "./assemble.ts";
@@ -96,7 +96,7 @@ async function compileHclSource(
   }
 
   try {
-    const program = assembleProgram(blockOrder, tree);
+    const program = assembleProgram(blockOrder, tree, clean);
     return { program, parsedTree: tree };
   } catch (e) {
     return {

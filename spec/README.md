@@ -4,7 +4,7 @@ This is the current full QSL language contract, based on the authoritative langu
 schema, HCL mapping, expressions and verifier at source snapshot
 `abc1b1decae20848ba615e8df18d5450b74d76b0`. It replaces the 0.1 teaching dialect.
 `main` is the accepted working draft; no release tag or public standard is implied.
-The 29 registered resource kinds are supported, including cross designs, all input
+The 30 registered resource kinds are supported, including cross designs, all input
 forms, functions, loops and the complete registered expression vocabulary.
 
 The normative contract consists of this document, the generated [resource schemas
@@ -178,3 +178,5 @@ The [oneOf authoring and answer proposal](../docs/oneof.md) is a draft for revie
 It does not change this specification, generated schemas, accepted syntax or
 runtime behavior. Proposed examples require a separate matching implementation
 and migration decision before becoming normative.
+
+Declared page identity, membership and static ordering are specified in [pages](../docs/pages.md). Page references use native HCL names; section/slot/resource reviewer-label annotations are removed. Meaningful labels and provenance remain.

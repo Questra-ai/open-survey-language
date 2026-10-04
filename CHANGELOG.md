@@ -1,5 +1,7 @@
 # Changelog
 
+- Pre-release page migration: declare top-level pages, use native typed `page = Name` membership and optional `after = Name` ordering. Check missing/wrong-kind/ambiguous/cyclic relationships and expose a static graph. Remove placement section/slot/reviewer-label fields while preserving meaningful labels and source provenance. Shared editor completion/hover/navigation and migration examples are covered in [pages](docs/pages.md).
+
 - Draft oneOf contract: direct expression choices and predicate shorthand; resource-specific input validation, provenance retention, closed typed answer outputs and exported snapshot schema. See docs/oneof.md for intentional migration effects and consumer-runtime limitations. No termination migration.
 
 ## 0.2.0 — unreleased working draft

@@ -27,11 +27,14 @@ describe("mapChoiceSource", () => {
 });
 
 describe("readResourceTags", () => {
-  it("reads fixed slot tags and ignores unknown slot values", () => {
-    expect(readResourceTags({ slot: "screener", section: "intro" })).toEqual({
-      slot: "screener",
-      section: "intro",
+  it("reads typed page references and rejects removed metadata", () => {
+    expect(readResourceTags({ page: "${Intro}" })).toEqual({
+      page: { kind: "resourceReference", targetKind: "page", name: "Intro" },
     });
-    expect(readResourceTags({ slot: "custom" })).toEqual({});
+    for (const key of ["section", "slot", "label"])
+      expect(() => readResourceTags({ [key]: "intro" })).toThrow(/removed/);
+    expect(() => readResourceTags({ page: "Intro" })).toThrow(
+      /native page reference/,
+    );
   });
 });

@@ -1,4 +1,15 @@
 {
+  "page": {
+    "producedValue": "resource-owned",
+    "fields": [
+      {
+        "path": "after",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "order"
+      }
+    ]
+  },
   "metadata": { "producedValue": "not exposed or unresolved", "fields": [] },
   "image": { "producedValue": "not exposed or unresolved", "fields": [] },
   "video": { "producedValue": "not exposed or unresolved", "fields": [] },
@@ -51,6 +62,12 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
       {
         "path": "when",
         "kind": "expression",
@@ -106,6 +123,12 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
       {
         "path": "when",
         "kind": "expression",
@@ -347,6 +370,12 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
       {
         "path": "when",
         "kind": "expression",
@@ -596,6 +625,12 @@
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
       {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -843,6 +878,12 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
       {
         "path": "when",
         "kind": "expression",
@@ -1305,6 +1346,12 @@
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
       {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -1747,6 +1794,12 @@
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
       {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -1810,6 +1863,12 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
       {
         "path": "when",
         "kind": "expression",
@@ -1876,6 +1935,12 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
       {
         "path": "when",
         "kind": "expression",
@@ -1972,6 +2037,12 @@
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
       {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -1983,6 +2054,12 @@
     "producedValue": "not exposed or unresolved",
     "fields": [
       { "path": "content", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
       {
         "path": "when",
         "kind": "expression",
@@ -1999,6 +2076,12 @@
         "kind": "expression",
         "expected": "resourceValue",
         "scope": "resource"
+      },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
       },
       {
         "path": "when",
@@ -2204,6 +2287,12 @@
   "compute": {
     "producedValue": "resource-owned",
     "fields": [
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
       {
         "path": "expression",
         "kind": "expression",
@@ -2421,6 +2510,12 @@
     "fields": [
       { "path": "message", "kind": "content", "scope": "resource" },
       {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -2470,6 +2565,12 @@
     "producedValue": "not exposed or unresolved",
     "fields": [
       {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -2485,6 +2586,12 @@
         "kind": "expression",
         "expected": "boolean",
         "scope": "resource"
+      },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
       },
       {
         "path": "when",
@@ -2505,6 +2612,12 @@
         "scope": "resource"
       },
       {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -2522,6 +2635,12 @@
         "scope": "resource"
       },
       {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -2537,6 +2656,12 @@
         "kind": "expression",
         "expected": { "type": "array", "items": "any" },
         "scope": "resource"
+      },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
       }
     ]
   },
@@ -2548,6 +2673,12 @@
         "kind": "expression",
         "expected": "boolean",
         "scope": "resource"
+      },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
       }
     ]
   }

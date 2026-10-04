@@ -3,7 +3,7 @@
 QSL language specification, verification utilities and shared editor tooling.
 **Private incubation · working draft 0.2.0 · license decision pending.**
 
-This repository contains the full current QSL language: all 29 resource kinds,
+This repository contains the full current QSL language: all 30 resource kinds,
 including cross designs, sample assignment, expressions, functions and composition.
 The authoritative language modules are maintained here alongside the
 [specification](spec/README.md). It supersedes the initial teaching dialect.
@@ -73,3 +73,5 @@ it does not import Node modules or grant filesystem access.
 
 See [verification](docs/verification.md), [provenance](docs/provenance.md),
 [third-party notices](THIRD_PARTY_NOTICES.md) and [license status](LICENSE-PENDING.md).
+
+See [declared pages](docs/pages.md) for native page references and placement migration.

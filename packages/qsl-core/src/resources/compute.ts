@@ -40,10 +40,8 @@ import {
 import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
 
 const COMPUTE_RESOURCE_TAG_FIELDS = {
-  section: RESOURCE_TAG_FIELDS.section,
   page: RESOURCE_TAG_FIELDS.page,
   source: RESOURCE_TAG_FIELDS.source,
-  label: RESOURCE_TAG_FIELDS.label,
 };
 type ComputeResourceTags = Omit<ResourceTags, "when">;
 
@@ -226,9 +224,7 @@ function readComputeResourceTags(
 ): ComputeResourceTags {
   const tags = ctx.readResourceTags(body);
   return {
-    ...(tags.section !== undefined ? { section: tags.section } : {}),
     ...(tags.page !== undefined ? { page: tags.page } : {}),
-    ...(tags.label !== undefined ? { label: tags.label } : {}),
   };
 }
 

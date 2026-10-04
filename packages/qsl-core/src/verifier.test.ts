@@ -121,21 +121,21 @@ describe("verifyProgram", () => {
     });
   });
 
-  describe("section/page tags (free-form strings)", () => {
-    it("does NOT flag a `section` tag — section is now a free-form grouping label", () => {
-      // Pre-demotion these were structural references with a scope check;
-      // post-demotion any string is valid.
-      const ask = baseOneOf({ section: "Screener" } as Partial<Resource>);
-      const r = verifyProgram(program(ask));
-      const finding = r.triage.find((t) => t.path.endsWith(".section"));
-      expect(finding).toBeUndefined();
-    });
-
-    it("does NOT flag a `page` tag — page is now a free-form grouping label", () => {
-      const ask = baseOneOf({ page: "demos" } as Partial<Resource>);
-      const r = verifyProgram(program(ask));
-      const finding = r.triage.find((t) => t.path.endsWith(".page"));
-      expect(finding).toBeUndefined();
+  describe("declared pages", () => {
+    it("checks typed references and permits forward declarations", () => {
+      const ask = baseOneOf({
+        page: { kind: "resourceReference", targetKind: "page", name: "Intro" },
+      });
+      expect(
+        verifyProgram(
+          program(ask, { kind: "page", name: "Intro" }),
+        ).triage.filter((t) => t.path.endsWith(".page")),
+      ).toEqual([]);
+      expect(
+        verifyProgram(program(ask)).triage.some((t) =>
+          t.path.endsWith(".page"),
+        ),
+      ).toBe(true);
     });
   });
 
@@ -761,7 +761,7 @@ describe("verifyProgram", () => {
       const finding = r.triage.find((t) => t.path.endsWith(".target"));
       expect(finding?.level).toBe("medium");
       expect(finding?.reasons[0]).toMatch(/not declared anywhere/);
-      expect(finding?.reasons[0]).toMatch(/section\/page tag/);
+      expect(finding?.reasons[0]).toMatch(/page declaration/);
     });
 
     it("flags a goto whose target is a terminate resource as medium", () => {

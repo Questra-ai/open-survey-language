@@ -35,8 +35,21 @@
         "additionalProperties": false
       }
     },
-    "section": { "type": "string" },
-    "page": { "type": "string" },
+    "page": {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "const": "resourceReference" },
+        "targetKind": { "type": "string", "const": "page" },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        }
+      },
+      "required": ["kind", "targetKind", "name"],
+      "additionalProperties": false
+    },
     "source": {
       "type": "object",
       "properties": {
@@ -54,14 +67,65 @@
       },
       "required": ["startLine", "endLine"],
       "additionalProperties": false
-    },
-    "label": { "type": "string" }
+    }
   },
   "required": ["kind", "name", "over", "as", "body"],
   "additionalProperties": false,
   "$defs": {
     "__schema0": {
       "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "page" },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "after": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
+            },
+            "source": {
+              "type": "object",
+              "properties": {
+                "startLine": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "endLine": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "excerpt": { "type": "string" }
+              },
+              "required": ["startLine", "endLine"],
+              "additionalProperties": false
+            },
+            "minDwellSeconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": ["kind", "name"],
+          "additionalProperties": false
+        },
         {
           "type": "object",
           "properties": {
@@ -738,11 +802,20 @@
                 "additionalProperties": false
               }
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -763,7 +836,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -1057,11 +1129,20 @@
                 "additionalProperties": false
               }
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -1082,7 +1163,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -1343,11 +1423,20 @@
                 "additionalProperties": false
               }
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -1368,7 +1457,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -1799,11 +1887,20 @@
                 "additionalProperties": false
               }
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -1824,7 +1921,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -2255,11 +2351,20 @@
                 "additionalProperties": false
               }
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -2280,7 +2385,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -2958,11 +3062,20 @@
                 "additionalProperties": false
               }
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -2983,7 +3096,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -3603,11 +3715,20 @@
                 "additionalProperties": false
               }
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -3628,7 +3749,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -3951,11 +4071,20 @@
                 "additionalProperties": false
               }
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -3976,7 +4105,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -4269,11 +4397,20 @@
                 "additionalProperties": false
               }
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -4294,7 +4431,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -4703,11 +4839,20 @@
                 "additionalProperties": false
               }
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -4728,7 +4873,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -4766,11 +4910,20 @@
                 "additionalProperties": false
               }
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -4791,7 +4944,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -4869,11 +5021,20 @@
                   ]
                 },
                 "default": { "type": "string", "minLength": 1 },
-                "section": { "type": "string" },
-                "page": { "type": "string" },
-                "slot": {
-                  "type": "string",
-                  "enum": ["screener", "main", "closing"]
+                "page": {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "resourceReference" },
+                    "targetKind": { "type": "string", "const": "page" },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                    }
+                  },
+                  "required": ["kind", "targetKind", "name"],
+                  "additionalProperties": false
                 },
                 "when": { "type": "string", "minLength": 1 },
                 "source": {
@@ -4894,7 +5055,6 @@
                   "required": ["startLine", "endLine"],
                   "additionalProperties": false
                 },
-                "label": { "type": "string" },
                 "minDwellSeconds": {
                   "type": "integer",
                   "minimum": 0,
@@ -4981,11 +5141,20 @@
                   ]
                 },
                 "default": { "type": "string", "minLength": 1 },
-                "section": { "type": "string" },
-                "page": { "type": "string" },
-                "slot": {
-                  "type": "string",
-                  "enum": ["screener", "main", "closing"]
+                "page": {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "resourceReference" },
+                    "targetKind": { "type": "string", "const": "page" },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                    }
+                  },
+                  "required": ["kind", "targetKind", "name"],
+                  "additionalProperties": false
                 },
                 "when": { "type": "string", "minLength": 1 },
                 "source": {
@@ -5006,7 +5175,6 @@
                   "required": ["startLine", "endLine"],
                   "additionalProperties": false
                 },
-                "label": { "type": "string" },
                 "minDwellSeconds": {
                   "type": "integer",
                   "minimum": 0,
@@ -5231,11 +5399,20 @@
                   ]
                 },
                 "default": { "type": "string", "minLength": 1 },
-                "section": { "type": "string" },
-                "page": { "type": "string" },
-                "slot": {
-                  "type": "string",
-                  "enum": ["screener", "main", "closing"]
+                "page": {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "resourceReference" },
+                    "targetKind": { "type": "string", "const": "page" },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                    }
+                  },
+                  "required": ["kind", "targetKind", "name"],
+                  "additionalProperties": false
                 },
                 "when": { "type": "string", "minLength": 1 },
                 "source": {
@@ -5256,7 +5433,6 @@
                   "required": ["startLine", "endLine"],
                   "additionalProperties": false
                 },
-                "label": { "type": "string" },
                 "minDwellSeconds": {
                   "type": "integer",
                   "minimum": 0,
@@ -5446,8 +5622,21 @@
                     "additionalProperties": false
                   }
                 },
-                "section": { "type": "string" },
-                "page": { "type": "string" },
+                "page": {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "resourceReference" },
+                    "targetKind": { "type": "string", "const": "page" },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                    }
+                  },
+                  "required": ["kind", "targetKind", "name"],
+                  "additionalProperties": false
+                },
                 "source": {
                   "type": "object",
                   "properties": {
@@ -5466,7 +5655,6 @@
                   "required": ["startLine", "endLine"],
                   "additionalProperties": false
                 },
-                "label": { "type": "string" },
                 "type": {
                   "type": "string",
                   "enum": ["string", "number", "integer", "boolean", "null"]
@@ -5503,8 +5691,21 @@
                     "additionalProperties": false
                   }
                 },
-                "section": { "type": "string" },
-                "page": { "type": "string" },
+                "page": {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "resourceReference" },
+                    "targetKind": { "type": "string", "const": "page" },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                    }
+                  },
+                  "required": ["kind", "targetKind", "name"],
+                  "additionalProperties": false
+                },
                 "source": {
                   "type": "object",
                   "properties": {
@@ -5523,7 +5724,6 @@
                   "required": ["startLine", "endLine"],
                   "additionalProperties": false
                 },
-                "label": { "type": "string" },
                 "type": { "type": "string", "const": "array" },
                 "items": {
                   "type": "string",
@@ -5561,8 +5761,21 @@
                     "additionalProperties": false
                   }
                 },
-                "section": { "type": "string" },
-                "page": { "type": "string" },
+                "page": {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "resourceReference" },
+                    "targetKind": { "type": "string", "const": "page" },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                    }
+                  },
+                  "required": ["kind", "targetKind", "name"],
+                  "additionalProperties": false
+                },
                 "source": {
                   "type": "object",
                   "properties": {
@@ -5581,7 +5794,6 @@
                   "required": ["startLine", "endLine"],
                   "additionalProperties": false
                 },
-                "label": { "type": "string" },
                 "type": { "type": "string", "const": "single" },
                 "choices": {
                   "oneOf": [
@@ -5762,8 +5974,21 @@
                     "additionalProperties": false
                   }
                 },
-                "section": { "type": "string" },
-                "page": { "type": "string" },
+                "page": {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "resourceReference" },
+                    "targetKind": { "type": "string", "const": "page" },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                    }
+                  },
+                  "required": ["kind", "targetKind", "name"],
+                  "additionalProperties": false
+                },
                 "source": {
                   "type": "object",
                   "properties": {
@@ -5782,7 +6007,6 @@
                   "required": ["startLine", "endLine"],
                   "additionalProperties": false
                 },
-                "label": { "type": "string" },
                 "type": { "type": "string", "const": "multi" },
                 "choices": {
                   "oneOf": [
@@ -5991,11 +6215,20 @@
                 "additionalProperties": false
               }
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -6016,7 +6249,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -6227,11 +6459,20 @@
               "maxLength": 64,
               "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -6252,7 +6493,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -6315,11 +6555,20 @@
                 "additionalProperties": false
               }
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -6340,7 +6589,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -6443,11 +6691,20 @@
               "minimum": 1,
               "maximum": 9007199254740991
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -6468,7 +6725,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -6682,11 +6938,20 @@
                 "additionalProperties": false
               }
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
-            "slot": {
-              "type": "string",
-              "enum": ["screener", "main", "closing"]
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
             },
             "when": { "type": "string", "minLength": 1 },
             "source": {
@@ -6707,7 +6972,6 @@
               "required": ["startLine", "endLine"],
               "additionalProperties": false
             },
-            "label": { "type": "string" },
             "minDwellSeconds": {
               "type": "integer",
               "minimum": 0,
@@ -6779,8 +7043,21 @@
                 "additionalProperties": false
               }
             },
-            "section": { "type": "string" },
-            "page": { "type": "string" },
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
+            },
             "source": {
               "type": "object",
               "properties": {
@@ -6798,8 +7075,7 @@
               },
               "required": ["startLine", "endLine"],
               "additionalProperties": false
-            },
-            "label": { "type": "string" }
+            }
           },
           "required": ["kind", "name", "body"],
           "additionalProperties": false

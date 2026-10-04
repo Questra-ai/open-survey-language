@@ -132,10 +132,8 @@ export const quotaKind: ResourceKindSpec<QuotaResource> = {
       kind: "quota",
       name: label!,
       buckets,
-      ...(tags.section !== undefined ? { section: tags.section } : {}),
       ...(tags.page !== undefined ? { page: tags.page } : {}),
       ...(tags.when !== undefined ? { when: tags.when } : {}),
-      ...(tags.label !== undefined ? { label: tags.label } : {}),
     };
   },
   verify(resource, ctx) {

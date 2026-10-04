@@ -1,4 +1,5 @@
-import { getResourceKind } from "./resources/index.ts";
+import { dynamicFieldInventory } from "./shared/dynamic-fields.ts";
+import { RESOURCE_KINDS, getResourceKind } from "./resources/index.ts";
 import type { Program, Resource } from "./types.ts";
 import type { FunctionBodyItem } from "./resources/function-statements.ts";
 import type { FunctionValueType } from "./shared/function-value-type.ts";
@@ -26,7 +27,8 @@ function serializeResource(resource: Resource, depth: number): string {
   const encode = getResourceKind(resource.kind)?.toHcl;
   if (encode)
     return encode(resource, {
-      attribute: (name, value) => serializeAttribute(name, value, depth + 1),
+      attribute: (name, value) =>
+        serializeResourceAttribute(resource.kind, name, value, depth + 1),
       expression: (name, source) => `${indent(depth + 1)}${name} = ${source}`,
       block: (parts) =>
         serializeBlockParts(
@@ -299,8 +301,33 @@ function serializeAttributes(
   return Object.entries(value)
     .filter(([, attr]) => attr !== undefined)
     .filter(([key]) => !omitted.has(key))
-    .map(([key, attr]) => serializeAttribute(key, attr, depth, parentKey))
+    .map(([key, attr]) =>
+      typeof value.kind === "string"
+        ? serializeResourceAttribute(value.kind, key, attr, depth, parentKey)
+        : serializeAttribute(key, attr, depth, parentKey),
+    )
     .join("\n");
+}
+
+function serializeResourceAttribute(
+  kind: string,
+  key: string,
+  value: unknown,
+  depth: number,
+  parentKey?: string,
+): string {
+  const spec = getResourceKind(kind);
+  const site =
+    spec &&
+    dynamicFieldInventory(
+      spec.schema,
+      new Set(RESOURCE_KINDS.map((spec) => spec.schema)),
+    ).find((site) => site.path === key && site.contract.kind === "reference");
+  if (site) {
+    const ref = site.schema.parse(value) as { name: string };
+    return `${indent(depth)}${formatKey(key)} = ${ref.name}`;
+  }
+  return serializeAttribute(key, value, depth, parentKey);
 }
 
 function serializeAttribute(
