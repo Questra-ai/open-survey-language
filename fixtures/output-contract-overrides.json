@@ -12,5 +12,8 @@
     "choices": [true, true],
     "selected": [false, null],
     "entryTrace": [false, null]
+  },
+  "page": {
+    "telemetry": [true, false]
   }
 }

@@ -1,0 +1,13 @@
+page "Intro" {}
+
+scalar "Reflection" {
+  page = Intro
+  scalar = "text"
+  prompt = "What stood out?"
+  when = Intro.telemetry.elapsedSeconds != null && Intro.telemetry.elapsedSeconds >= 5
+}
+
+compute "Turnaround" {
+  type = "number"
+  expression = Intro.telemetry.elapsedSeconds
+}

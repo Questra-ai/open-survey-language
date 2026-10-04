@@ -10,13 +10,15 @@ HCL form: one quoted identifier label.
 
 Fields: `after`, `minDwellSeconds`.
 
-Output members accepted by kind checks: none.
+Output members accepted by kind checks: [telemetry](expressions.md#telemetry).
 
 Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/page.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/page.ts)
 
 Output schema: [page](outputs/page.json). Cross-field refinements remain normative in the resource module.
+
+- **telemetry**: Server-inferred page turnaround time. elapsedSeconds is number | null: null before a visit, grows from render-packet send until an accepted advancing response, then freezes. Includes network delay and time away; not reading or visibility evidence. Example: `Intro.telemetry.elapsedSeconds`.
 
 ## metadata
 

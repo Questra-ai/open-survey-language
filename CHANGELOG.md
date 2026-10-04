@@ -1,5 +1,7 @@
 # Changelog
 
+- Add implicit server-inferred `page.telemetry.elapsedSeconds` (`number | null`), a consolidated typed output schema and pure timing reference helpers. Same-visit retry/error/resume preserves start; accepted advancing response freezes duration; revisits start fresh. No client instrumentation or respondent-server integration. See [page timing](docs/pages.md#server-inferred-page-timing).
+
 - Remove `contested` reviewer annotations and their public schema/types from authored QSL. HCL rejects them with migration guidance; no review metadata is replaced or moved into another language field.
 
 - Remove authored questionnaire `source` provenance from resources, choices and configuration outputs, including the public DocSpan schema/type. HCL rejects removed metadata. Preserve internal HCL positions and real data/media asset sources. See [migration](docs/source-mapping-removal.md).

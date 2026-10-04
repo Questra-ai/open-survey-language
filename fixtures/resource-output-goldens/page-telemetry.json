@@ -1,0 +1,31 @@
+{
+  "source": "page \"Intro\" {}\ncompute \"Elapsed\" {\n  type = \"number\"\n  expression = Intro.telemetry.elapsedSeconds\n}\n",
+  "member": "elapsedSeconds",
+  "memberOffset": 85,
+  "hoverOffset": 87,
+  "referenceOffset": 71,
+  "expectedType": "number | null",
+  "forbidden": ["focus", "value", "answered"],
+  "invalid": "page \"Intro\" {}\ncompute \"Elapsed\" {\n  type = \"number\"\n  expression = Intro.telemetry.missing\n}\n",
+  "errorText": "does not expose",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 3,
+          "character": 15
+        },
+        "end": {
+          "line": 3,
+          "character": 38
+        }
+      },
+      "severity": "error",
+      "source": "questra-verify",
+      "code": "low",
+      "message": "page output \"Intro.telemetry.missing\" does not expose member \"missing\"",
+      "start": 69,
+      "end": 92
+    }
+  ]
+}

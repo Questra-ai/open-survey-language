@@ -79,7 +79,7 @@ describe("page authoring", () => {
     expect(cycles.every((d) => d.message.includes("cycle"))).toBe(true);
     expect(cycles.map((d) => d.range.start.line)).toEqual([0, 1]);
   });
-  it("does not offer removed placement fields or page expression outputs", () => {
+  it("offers page telemetry but no removed placement fields", () => {
     const text = 'oneOf "Q" {\n  ';
     const fields = service.completions(text, text.length).map((c) => c.label);
     expect(fields).toContain("page");
@@ -87,6 +87,10 @@ describe("page authoring", () => {
       expect(fields).not.toContain(removed);
     const expression =
       'page "Intro" {}\ncompute "C" {\n expression = Intro.\n}';
-    expect(service.completions(expression, expression.length - 2)).toEqual([]);
+    expect(
+      service
+        .completions(expression, expression.length - 2)
+        .map((c) => c.label),
+    ).toEqual(["telemetry"]);
   });
 });

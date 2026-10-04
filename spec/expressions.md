@@ -352,6 +352,16 @@ Kind: property. Example: `<video src="${clip.source}" data-duration="${clip.dura
 
 Resource kinds not ruled out by the registry: image, video, audio, file.
 
+### telemetry
+
+Legacy/default contract (resource-specific contracts below take precedence): Server-inferred page turnaround time. elapsedSeconds is number | null: null before a visit, grows from render-packet send until an accepted advancing response, then freezes. Includes network delay and time away; not reading or visibility evidence.
+
+Kind: property. Example: `Intro.telemetry.elapsedSeconds`.
+
+Resource kinds not ruled out by the registry: page.
+
+**page**: Server-inferred page turnaround time. elapsedSeconds is number | null: null before a visit, grows from render-packet send until an accepted advancing response, then freezes. Includes network delay and time away; not reading or visibility evidence. Example: `Intro.telemetry.elapsedSeconds`.
+
 ### otherText
 
 Legacy/default contract (resource-specific contracts below take precedence): Submitted other-specify text, or null.

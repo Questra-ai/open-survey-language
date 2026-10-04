@@ -27,6 +27,9 @@ import {
   type FunctionValueType,
 } from "../shared/function-value-type.ts";
 import type { Finding, Scope } from "../resources/registry.ts";
+import { PageOutputSchema } from "../resources/page-timing.ts";
+import { schemaValueType } from "../shared/schema-value-type.ts";
+import { memberType, type ValueType } from "../expressions/value-types.ts";
 import { scopeHasName, scopeLookupKind } from "./scope.ts";
 
 /**
@@ -72,7 +75,7 @@ export function expressionMentionsIdentifier(
   expr: string,
   name: string,
 ): boolean {
-  const parsed = parseExpression(expr);
+  const parsed = parseExpression(expr, { preserveComputedKeys: true });
   if (!parsed.ok) return false;
   return collectReferences(parsed.node).some((r) => r.root === name);
 }
@@ -93,7 +96,7 @@ export function checkExpressionScope(
   extraBuiltins?: ReadonlySet<string>,
   opts: ExpressionScopeOptions = {},
 ): void {
-  const parsed = parseExpression(expr);
+  const parsed = parseExpression(expr, { preserveComputedKeys: true });
   if (!parsed.ok) {
     findings.push({
       path,
@@ -121,7 +124,10 @@ export function checkExpressionScope(
   // Two-axis check: (a) every root identifier is in scope; (b) every
   // member access on a name uses a field that the resource's kind
   // exposes (`.presented` / `.value` / `.answered`).
-  const refs = collectReferences(parsed.node);
+  const refs = collectReferences(
+    parsed.node,
+    (name) => scopeLookupKind(scope, name) === "page",
+  );
   for (const ref of refs) {
     if (ref.root === SESSION_ROOT) {
       if (ref.member !== null && !sessionExposesMember(ref.member)) {
@@ -147,6 +153,25 @@ export function checkExpressionScope(
     if (ref.member !== null) {
       const kind = scopeLookupKind(scope, ref.root);
       if (kind === undefined) continue;
+      // Page telemetry is a closed structural output; derive every nested key
+      // from its owning schema, without tightening unrelated legacy contracts.
+      if (kind === "page" && ref.members && ref.members.length > 1) {
+        let type: ValueType = schemaValueType(PageOutputSchema);
+        if (resourceKindExposesMember(kind, ref.members[0]!) === true) {
+          for (const member of ref.members) {
+            const next = memberType(type, member);
+            if (next === "any") {
+              findings.push({
+                path,
+                level: "low",
+                reason: `page output "${ref.root}.${ref.members.join(".")}" does not expose member "${member}"`,
+              });
+              break;
+            }
+            type = next;
+          }
+        }
+      }
       // User functions are callables, not value bindings — `.value` etc. are invalid.
       if (kind === "function") {
         findings.push({
@@ -365,6 +390,7 @@ type ReferenceUse = {
    * member access over an array-returning member.
    */
   trailingMember?: string;
+  members?: string[];
 };
 
 /**
@@ -378,10 +404,14 @@ type ReferenceUse = {
  * - `Q1.selected.label.length` (4-deep) → recurses on the inner 3-deep
  *   chain and emits the same record as `Q1.selected.label`.
  *
- * The `trailingMember` is consumed by the array-broadcast check; deeper
- * property access beyond the second hop is not scope-checked.
+ * The `trailingMember` is consumed by the array-broadcast check. Full static
+ * chains additionally validate closed page output shapes. Other kinds retain
+ * their existing member policy.
  */
-function collectReferences(node: Node): ReferenceUse[] {
+function collectReferences(
+  node: Node,
+  pageRoot: (name: string) => boolean = () => false,
+): ReferenceUse[] {
   const out: ReferenceUse[] = [];
   const localScope: Set<string>[] = [];
 
@@ -398,6 +428,47 @@ function collectReferences(node: Node): ReferenceUse[] {
         if (!isLocal(n.name)) out.push({ root: n.name, member: null });
         return;
       case "member": {
+        const members: string[] = [];
+        let root: Node = n;
+        let computed = false;
+        while (
+          root.t === "member" &&
+          (!root.computed || root.computedKey?.t === "lit")
+        ) {
+          computed ||= root.computed;
+          members.unshift(
+            root.computed && root.computedKey?.t === "lit"
+              ? String(root.computedKey.v)
+              : root.prop,
+          );
+          root = root.obj;
+        }
+        if (computed && root.t === "ident" && pageRoot(root.name)) {
+          if (!isLocal(root.name))
+            out.push({
+              root: root.name,
+              member: members[0]!,
+              trailingMember: members[1],
+              members,
+            });
+          return;
+        }
+        members.length = 0;
+        root = n;
+        while (root.t === "member" && !root.computed) {
+          members.unshift(root.prop);
+          root = root.obj;
+        }
+        if (root.t === "ident") {
+          if (!isLocal(root.name))
+            out.push({
+              root: root.name,
+              member: members[0]!,
+              trailingMember: members[1],
+              members,
+            });
+          return;
+        }
         // 3-deep: identifier . member . NAMED-member — capture all three so
         // the array-broadcast detector can see the trailing property.
         // Skip when the outer hop is computed indexing (`X.selected[0]`)

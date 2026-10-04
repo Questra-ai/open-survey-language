@@ -5,6 +5,7 @@ import {
   readResourceReference,
 } from "../shared/resource-reference.ts";
 import { defineResource } from "./definition.ts";
+import { pageOutputs } from "./page-timing.ts";
 /** @public */
 export const PageResourceSchema = z
   .object({
@@ -22,7 +23,7 @@ export const pageKind = defineResource<PageResource>({
   authoring: "named",
   description:
     "Declared page. Resources reference it with page = Name; optional after = Other declares static ordering.",
-  members: {},
+  members: pageOutputs,
   outputPolicy: "closed",
   fromHcl(name, body, ctx) {
     return PageResourceSchema.parse({

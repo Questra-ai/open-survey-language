@@ -38,6 +38,7 @@ import {
   SESSION_ROOT,
   STANDARD_FUNCTIONS,
 } from "@qsl/core/expressions";
+import { expressionReferenceOffsets } from "./expression-reference-offsets.ts";
 import { authoringContext } from "./authoring-context.ts";
 import { hclAttributesForKind } from "./hcl-attributes.ts";
 import { structuralDiagnostics } from "./structural-diagnostics.ts";
@@ -406,7 +407,10 @@ export function hoverQuestra(
     declaration &&
     (declaration.kind !== "page" ||
       (declaration.labelRange &&
-        containsPosition(declaration.labelRange, position)))
+        containsPosition(declaration.labelRange, position)) ||
+      pageExpressionRanges(document, word.word).some((range) =>
+        containsPosition(range, position),
+      ))
   ) {
     return {
       range: word.range,
@@ -446,7 +450,14 @@ export function definitionQuestra(
     context.visible,
     resolveScopedName(context.scope, word.word) ?? word.word,
   );
-  if (!declaration?.labelRange || declaration.kind === "page") return undefined;
+  if (
+    !declaration?.labelRange ||
+    (declaration.kind === "page" &&
+      !pageExpressionRanges(document, word.word).some((range) =>
+        containsPosition(range, position),
+      ))
+  )
+    return undefined;
   return {
     ...(document.uri ? { uri: document.uri } : {}),
     range: declaration.labelRange,
@@ -468,9 +479,16 @@ export function referencesQuestra(
       block.labelRange &&
       containsPosition(block.labelRange, position),
   );
-  if (reference || declaration) {
+  const expressionPage = pageExpressionRanges(document, word.word).some(
+    (range) => containsPosition(range, position),
+  )
+    ? blocks.find((block) => block.kind === "page" && block.label === word.word)
+    : undefined;
+  if (reference || declaration || expressionPage) {
     const target =
-      (reference?.atValue ? reference.target : undefined) ?? declaration;
+      (reference?.atValue ? reference.target : undefined) ??
+      declaration ??
+      expressionPage;
     if (!target?.labelRange) return [];
     const ranges = [target.labelRange];
     for (const block of blocks)
@@ -484,6 +502,7 @@ export function referencesQuestra(
             ),
           });
       }
+    ranges.push(...pageExpressionRanges(document, target.label!));
     return ranges.map((range) => ({
       ...(document.uri ? { uri: document.uri } : {}),
       range,
@@ -516,6 +535,33 @@ export function referencesQuestra(
     });
   }
   return locations;
+}
+
+function pageExpressionRanges(
+  document: QuestraDocument,
+  name: string,
+): Range[] {
+  const index = createTextIndex(document.text);
+  const ranges: Range[] = [];
+  for (const block of scanProgramBlocksFlat(document.text))
+    for (const attr of block.attributes) {
+      if (!dynamicAttributeKeys(block.kind).has(attr.key)) continue;
+      const start = attr.valueOffset ?? attr.offset;
+      for (const relative of expressionReferenceOffsets(
+        document.text.slice(start, attr.endOffset),
+        name,
+      )) {
+        const offset = start + relative;
+        const context = authoringContext(document, offset);
+        if (context.scope.iterators.has(name)) continue;
+        const matches = context.visible.filter(
+          (candidate) => candidate.label === name,
+        );
+        if (matches.length === 1 && matches[0]?.kind === "page")
+          ranges.push(index.range(offset, offset + name.length));
+      }
+    }
+  return ranges;
 }
 
 function firstUsefulRange(text: string, scan: ScannedSourceBlock[]): Range {
@@ -755,7 +801,7 @@ function expressionCompletions(
       ];
   }
   const declarations = context.visible
-    .filter((block) => block.label && block.kind !== "page")
+    .filter((block) => block.label)
     .map((block) => ({
       label: block.label!,
       kind: "variable" as const,
