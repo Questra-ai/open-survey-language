@@ -1,30 +1,30 @@
-page "Intro" {}
-page "Preferences" {
-  after = Intro.id
+page "intro" {}
+page "preferences" {
+  after = intro.id
 }
 
-terminationReason "ScreenOut" {
+terminationReason "screenOut" {
   label = "Does not want to continue"
 }
 
-compute "Eligible" {
+compute "eligible" {
   type = "boolean"
   expression = true
 }
 
-compute "UseKnownAnswer" {
+compute "useKnownAnswer" {
   type = "boolean"
   expression = false
 }
 
-oneOf "Preference" {
-  page = Preferences.id
-  when = Eligible.value
+oneOf "preference" {
+  page = preferences.id
+  when = eligible.value
   prompt = "<p>Which option do you prefer?</p>"
   instructions = "Select one option. For Other, add a description."
   optional = true
   default = "first"
-  disabled = Preferences.telemetry.elapsedSeconds != null && Preferences.telemetry.elapsedSeconds < 3
+  disabled = preferences.telemetry.elapsedSeconds != null && preferences.telemetry.elapsedSeconds < 3
   tags = ["radio", "layout:compact"]
 
   choices = [
@@ -33,7 +33,7 @@ oneOf "Preference" {
       label = "First option"
       group = "standard"
       groupLabel = "Standard options"
-      showIf = Eligible.value
+      showIf = eligible.value
     },
     {
       value = "second"
@@ -60,7 +60,7 @@ oneOf "Preference" {
       group = "additional"
       groupLabel = "Additional options"
       terminate = {
-        code = "ScreenOut"
+        code = "screenOut"
         message = "Thank you for your time."
       }
     }
@@ -76,13 +76,13 @@ oneOf "Preference" {
 
   validation = [
     {
-      expression = Preference.value != "other" || Preference.otherText != null
+      expression = preference.value != "other" || preference.otherText != null
       message = "Please describe your other preference."
     }
   ]
 
   autoSet = {
-    when = UseKnownAnswer.value
+    when = useKnownAnswer.value
     value = "first"
   }
 
@@ -92,12 +92,12 @@ oneOf "Preference" {
   }
 }
 
-compute "RecordedLabel" {
+compute "recordedLabel" {
   type = "string"
-  expression = Preference.selected == null ? "No selected option" : Preference.selected.label
+  expression = preference.selected == null ? "No selected option" : preference.selected.label
 }
 
-compute "PageTurnaround" {
+compute "pageTurnaround" {
   type = "number"
-  expression = Preferences.telemetry.elapsedSeconds
+  expression = preferences.telemetry.elapsedSeconds
 }

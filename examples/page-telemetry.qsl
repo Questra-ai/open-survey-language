@@ -1,13 +1,13 @@
-page "Intro" {}
+page "intro" {}
 
-scalar "Reflection" {
-  page = Intro.id
+scalar "reflection" {
+  page = intro.id
   scalar = "text"
   prompt = "What stood out?"
-  when = Intro.telemetry.elapsedSeconds != null && Intro.telemetry.elapsedSeconds >= 5
+  when = intro.telemetry.elapsedSeconds != null && intro.telemetry.elapsedSeconds >= 5
 }
 
-compute "Turnaround" {
+compute "turnaround" {
   type = "number"
-  expression = Intro.telemetry.elapsedSeconds
+  expression = intro.telemetry.elapsedSeconds
 }

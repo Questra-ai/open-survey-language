@@ -85,9 +85,9 @@ const LEGACY_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     name: "value",
     kind: "property",
     description:
-      'The bound value of the resource. On `scalar` / `oneOf` inputs, `<X>.value` and bare `<X>` are interchangeable; the normalizer collapses them. On `videoResponse`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `oneOf` / `manyOf` / `orderOf` / `matrix` / `cardSort` / `maxdiffPick` / `conjointPick` / `videoResponse` / `textHighlight`), `compute`, and `receive`.',
+      'The bound value of the resource. On `scalar` / `oneOf` inputs, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `videoResponse`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `oneOf` / `manyOf` / `orderOf` / `matrix` / `cardSort` / `maxdiffPick` / `conjointPick` / `videoResponse` / `textHighlight`), `compute`, and `receive`.',
     appliesToKind: exposesValueByKind,
-    example: "S2.value === 1",
+    example: "s2.value === 1",
   },
   {
     name: "presented",
@@ -95,7 +95,7 @@ const LEGACY_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     description:
       "True when execution reached this resource (the page rendered, the input was shown, or an external value was received). Used to gate downstream resources on whether an upstream one was visible. Available on runtime-presentable kinds.",
     appliesToKind: exposesPresentedByKind,
-    example: "Q3.presented",
+    example: "q3.presented",
   },
   {
     name: "answered",
@@ -103,7 +103,7 @@ const LEGACY_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     description:
       "True when the respondent submitted or supplied a value for this binding (distinct from `.presented`, which is only that the resource ran). Available on input bindings and `receive`.",
     appliesToKind: exposesAnsweredByKind,
-    example: "Q1.answered",
+    example: "q1.answered",
   },
   {
     name: "entryTrace",
@@ -112,16 +112,16 @@ const LEGACY_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
       "On a supported choice `otherSpecify` follow-up with `entryTrace` enabled (scalar tracing is retired): ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.",
     appliesToKind: outputAvailable("entryTrace", false),
     returnsArrayOnKind: outputArray("entryTrace"),
-    example: "max(QC1.entryTrace)",
+    example: "max(qc1.entryTrace)",
   },
   {
     name: "selected",
     kind: "property",
     description:
-      "The selected Choice for `oneOf`/`scalar` (a single Choice — `Q.selected.label` accesses its label), or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`Q.selected.label` for a `manyOf`) is forbidden — use `[for c in Q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], Q.value)` predicates.",
+      "The selected Choice for `oneOf`/`scalar` (a single Choice — `q.selected.label` accesses its label), or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`q.selected.label` for a `manyOf`) is forbidden — use `[for c in q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], q.value)` predicates.",
     returnsArrayOnKind: outputArray("selected"),
     example:
-      "Q1.selected.label  // oneOf — single Choice; for manyOf use [for c in Q1.selected : c.label]",
+      "q1.selected.label  // oneOf — single Choice; for manyOf use [for c in q1.selected : c.label]",
   },
   {
     name: "assigned",
@@ -131,52 +131,52 @@ const LEGACY_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     appliesToKind: outputAvailable("assigned"),
     returnsArrayOnKind: outputArray("assigned"),
     example:
-      'forEach "claimsLoop" { over = claimSets.assigned, as = "claim"; maxdiffPick "Q1" { items = claim, ... } }',
+      'forEach "claimsLoop" { over = claimSets.assigned, as = "claim"; maxdiffPick "q1" { items = claim, ... } }',
   },
   {
     name: "most",
     kind: "property",
     description:
-      'On a `maxdiffPick` ask, the item the respondent picked as "most" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items` (typically the per-iteration `as` binding of an enclosing `forEach` over `<sample>.assigned`). When the sample\'s `items` are Choice-like records (`{ value, label, ... }`), `Q1.most` is one such record and `Q1.most.label` is the picked label. Read inside the body of the enclosing `forEach`. To get the array of picks across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.most]` — returns the per-screen picks as a `T[]` of length `rounds`.',
+      'On a `maxdiffPick` ask, the item the respondent picked as "most" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items` (typically the per-iteration `as` binding of an enclosing `forEach` over `<sample>.assigned`). When the sample\'s `items` are Choice-like records (`{ value, label, ... }`), `q1.most` is one such record and `q1.most.label` is the picked label. Read inside the body of the enclosing `forEach`. To get the array of picks across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.most]` — returns the per-screen picks as a `T[]` of length `rounds`.',
     appliesToKind: outputAvailable("most"),
     returnsArrayOnKind: outputArray("most"),
-    example: "Q1.most.label  // inside the enclosing forEach body",
+    example: "q1.most.label  // inside the enclosing forEach body",
   },
   {
     name: "least",
     kind: "property",
     description:
-      'On a `maxdiffPick` ask, the item the respondent picked as "least" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items`. When the sample\'s `items` are Choice-like records, `Q1.least.label` is the picked label. To get the array across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.least]`.',
+      'On a `maxdiffPick` ask, the item the respondent picked as "least" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items`. When the sample\'s `items` are Choice-like records, `q1.least.label` is the picked label. To get the array across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.least]`.',
     appliesToKind: outputAvailable("least"),
     returnsArrayOnKind: outputArray("least"),
-    example: "Q1.least.label  // inside the enclosing forEach body",
+    example: "q1.least.label  // inside the enclosing forEach body",
   },
   {
     name: "rows",
     kind: "property",
     description:
-      "On a `matrix`, the static array of row Choices — `{ value, label, ... }` records sourced directly from the matrix's `rows` ChoiceSource. Carries NO respondent data; this is the static dimension list, not the answers. To read the respondent's answer for a row, index into `<matrix>.value[row.value]` (shape varies by `answer.kind` — scalar `ColValue|null` for `pickOne`, `ColValue[]` for `pickMany`, `Record<colValue, scalar>` for `rate`/`allocate`). Bare member access on the array (`Q.rows.value`) is forbidden — use `[for r in Q.rows : r.value]` or iterate via `forEach { over = Q.rows, as = \"row\" }`.",
+      "On a `matrix`, the static array of row Choices — `{ value, label, ... }` records sourced directly from the matrix's `rows` ChoiceSource. Carries NO respondent data; this is the static dimension list, not the answers. To read the respondent's answer for a row, index into `<matrix>.value[row.value]` (shape varies by `answer.kind` — scalar `ColValue|null` for `pickOne`, `ColValue[]` for `pickMany`, `Record<colValue, scalar>` for `rate`/`allocate`). Bare member access on the array (`q.rows.value`) is forbidden — use `[for r in q.rows : r.value]` or iterate via `forEach { over = q.rows, as = \"row\" }`.",
     appliesToKind: outputAvailable("rows"),
     returnsArrayOnKind: outputArray("rows"),
     example:
-      'forEach "loop" { over = [for r in Q2.rows : r if Q2.value[r.value] == 1] as = "row" ... }',
+      'forEach "loop" { over = [for r in q2.rows : r if q2.value[r.value] == 1] as = "row" ... }',
   },
   {
     name: "cols",
     kind: "property",
     description:
-      'On a `matrix`, the static array of column Choices — `{ value, label, ... }` records sourced directly from the matrix\'s `cols` ChoiceSource. Mirror of `.rows`; carries NO respondent data. Use `[for c in Q.cols : c.label]` or iterate via `forEach { over = Q.cols, as = "col" }` instead of bare member access on the array.',
+      'On a `matrix`, the static array of column Choices — `{ value, label, ... }` records sourced directly from the matrix\'s `cols` ChoiceSource. Mirror of `.rows`; carries NO respondent data. Use `[for c in q.cols : c.label]` or iterate via `forEach { over = q.cols, as = "col" }` instead of bare member access on the array.',
     appliesToKind: outputAvailable("cols"),
     returnsArrayOnKind: outputArray("cols"),
-    example: "[for c in Q2.cols : c.label]",
+    example: "[for c in q2.cols : c.label]",
   },
   {
     name: "answerCount",
     kind: "method",
     description:
-      "On a `matrix`, the number of rows (statements) whose selected answer is the given column — mirrors Qualtrics `SelectedAnswerCount/<col>`. Argument is the column code. Contrast with per-row count `Q.row(n).value.length` (Qualtrics `SelectedChoicesCount/<row>`).",
+      "On a `matrix`, the number of rows (statements) whose selected answer is the given column — mirrors Qualtrics `SelectedAnswerCount/<col>`. Argument is the column code. Contrast with per-row count `q.row(n).value.length` (Qualtrics `SelectedChoicesCount/<row>`).",
     appliesToKind: outputAvailable("answerCount"),
-    example: 'Q1.answerCount("1") < 1',
+    example: 'q1.answerCount("1") < 1',
   },
   {
     name: "cards",
@@ -203,7 +203,7 @@ const LEGACY_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     description:
       'On a `textHighlight`, the tokens axis. When `tokens.kind = "text"`, this is the authored passage object (`{ kind, text, unit? }`) — platforms expand `text` into word units at runtime. When `tokens.kind = "static"`, this is the explicit choice list. Carries NO respondent highlight data; read paints through `<textHighlight>.value[unitKey]`.',
     appliesToKind: outputAvailable("tokens"),
-    example: 'Q4.tokens.kind == "text"',
+    example: 'q4.tokens.kind == "text"',
   },
   {
     name: "markers",
@@ -212,7 +212,7 @@ const LEGACY_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
       "On a `textHighlight`, the static array of marker pens — `{ value, label, color, ... }` records. Carries NO respondent data; use for iteration or labels. Each marker's `color` is the CSS paint used when that pen is active.",
     appliesToKind: outputAvailable("markers"),
     returnsArrayOnKind: outputArray("markers"),
-    example: '[for m in Q4.markers : m if m.color == "#39B54A"]',
+    example: '[for m in q4.markers : m if m.color == "#39B54A"]',
   },
   // ---------------------------------------------------------------------------
   // Asset members — exposed by the `image` / `video` / `audio` / `file`

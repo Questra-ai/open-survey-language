@@ -20,7 +20,7 @@ mutate the stored dictionary, but the returned plain data is not deeply frozen.
 This complete declaration works today:
 
 ```hcl
-choiceList "Dictionary" {
+choiceList "dictionary" {
   choices = [
     { value = "alpha", label = "Alpha" },
     { value = "beta", label = "Beta" }
@@ -33,7 +33,7 @@ Its current normalized input is:
 ```json
 {
   "kind": "choiceList",
-  "name": "Dictionary",
+  "name": "dictionary",
   "choices": [
     { "value": "alpha", "label": "Alpha" },
     { "value": "beta", "label": "Beta" }
@@ -59,7 +59,7 @@ The existing declaration already supports optional configuration. This separate
 complete example illustrates supported shape, not all enum/value combinations:
 
 ```hcl
-choiceList "ConfiguredDictionary" {
+choiceList "configuredDictionary" {
   choices = [
     {
       value = "alpha", label = "Alpha", lockPosition = true,
@@ -82,19 +82,19 @@ Baseline [choice-list.ts](../packages/qsl-core/src/resources/choice-list.ts) has
 `exposes: { presented: false, value: false, answered: false }` and no specialized
 output metadata. The [member catalog](../packages/qsl-core/src/expressions/members.ts)
 has no choices member. Permissive handling of unknown members is not a guarantee
-that Dictionary.choices exists or has a runtime type. The separately blocked
+that dictionary.choices exists or has a runtime type. The separately blocked
 local follow-up also does not declare this output.
 
 | Expression member    | Current contract                                                             | Proposed contract                                                                  |
 | -------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Dictionary.choices   | No declared or typed output                                                  | Read-only array of the declared Choice-shaped configuration records                |
-| Dictionary.value     | Explicitly not exposed                                                       | Remain unavailable                                                                 |
-| Dictionary.answered  | Explicitly not exposed                                                       | Remain unavailable                                                                 |
-| Dictionary.presented | Explicitly not exposed                                                       | Remain unavailable                                                                 |
-| Dictionary.selected  | No dictionary-specific output contract; legacy member handling is permissive | Reject for choiceList: selection belongs to an input                               |
+| dictionary.choices   | No declared or typed output                                                  | Read-only array of the declared Choice-shaped configuration records                |
+| dictionary.value     | Explicitly not exposed                                                       | Remain unavailable                                                                 |
+| dictionary.answered  | Explicitly not exposed                                                       | Remain unavailable                                                                 |
+| dictionary.presented | Explicitly not exposed                                                       | Remain unavailable                                                                 |
+| dictionary.selected  | No dictionary-specific output contract; legacy member handling is permissive | Reject for choiceList: selection belongs to an input                               |
 | Any unknown member   | May escape diagnostics today                                                 | Reject on a known choiceList contract; no automatic reflection of all input fields |
 
-The **complete proposed output-member set** for Dictionary is one member:
+The **complete proposed output-member set** for dictionary is one member:
 
 ```json
 {
@@ -105,12 +105,12 @@ The **complete proposed output-member set** for Dictionary is one member:
 }
 ```
 
-This illustrates bindings, not an OSP wire format. Dictionary.choices has type
+This illustrates bindings, not an OSP wire format. dictionary.choices has type
 `Array<{value: string, label: Content}>` for this declaration. A list with number
 and boolean values preserves those types as a union. Optional fields retain their
 structural types and presence; there is no framework-only ChoiceList value type.
 The same generic object, array and expression typing used by other values should
-represent this output. For ConfiguredDictionary the proposed output is:
+represent this output. For configuredDictionary the proposed output is:
 
 ```json
 {
@@ -142,12 +142,12 @@ These examples contain no questionnaire provenance, respondent selections, other
 The existing fromList form stays valid; no string migration is required here:
 
 ```hcl
-choiceList "Dictionary" {
+choiceList "dictionary" {
   choices = [{ value = "alpha", label = "Alpha" }, { value = "beta", label = "Beta" }]
 }
-oneOf "CurrentConsumer" {
+oneOf "currentConsumer" {
   prompt = "Choose a word."
-  choices = { kind = "fromList", listName = "Dictionary" }
+  choices = { kind = "fromList", listName = "dictionary" }
 }
 ```
 
@@ -155,19 +155,19 @@ With **only this choiceList proposal implemented**, an unchanged oneOf expressio
 source wrapper could consume the new output:
 
 ```hcl
-choiceList "Dictionary" {
+choiceList "dictionary" {
   choices = [{ value = "alpha", label = "Alpha" }, { value = "beta", label = "Beta" }]
 }
-oneOf "ExpressionConsumer" {
+oneOf "expressionConsumer" {
   prompt = "Choose a word."
   choices = {
     kind = "expression"
-    expression = [for option in Dictionary.choices : option if option.value != "beta"]
+    expression = [for option in dictionary.choices : option if option.value != "beta"]
   }
 }
 ```
 
-The proposed traversal resolves Dictionary as a choiceList symbol and choices as
+The proposed traversal resolves dictionary as a choiceList symbol and choices as
 its declared member; it does not look up a string or reinterpret a bare resource
 as an array. The result here is `[{value:"alpha",label:"Alpha"}]`. This example
 requires the new choiceList output, but **not** direct-expression oneOf syntax or
@@ -175,7 +175,7 @@ any proposed oneOf answer changes. It is not claimed to execute on today's main.
 
 Conversely, direct-expression oneOf syntax can be implemented using existing
 compute.value arrays without this proposal. Only the combined shorthand
-`choices = Dictionary.choices` depends on both PRs. Its oneOf receiving syntax is
+`choices = dictionary.choices` depends on both PRs. Its oneOf receiving syntax is
 owned by PR #2; its producer output is owned here.
 
 ## Evaluation, scope and consumer boundary
@@ -188,7 +188,7 @@ behavior explicitly. Repeated use must not share mutable respondent state.
 Content and predicates inside records remain authored configuration, not ordinary
 already-evaluated respondent values. Decide lexical binding before implementation:
 prefer definition-site resolution for embedded references so moving a record does
-not silently retarget a name. Filters around Dictionary.choices use their ordinary
+not silently retarget a name. Filters around dictionary.choices use their ordinary
 expression scope. Reject unresolved/wrong-kind symbols and member typos; test
 forward references, groups, loops and cycles against the accepted language scope
 policy rather than introducing an unrelated namespace.
@@ -198,7 +198,7 @@ The expression output contract is separate from respondent packets and persisten
 ## Decisions, alternatives and migration
 
 - **Member spelling:** recommend explicit `.choices`; alternative `.value` would
-  change the meaning of a capability explicitly absent today. Bare Dictionary
+  change the meaning of a capability explicitly absent today. Bare dictionary
   conflates resource identity and array data; a helper call adds another convention.
 - **Output projection:** recommend configuration records, not just value/label;
   otherwise dictionary consumers lose optional behavior. A separate minimal

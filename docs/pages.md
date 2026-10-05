@@ -1,17 +1,17 @@
 # Declared pages and native references
 
 A page is a named, top-level declaration. Assign a resource with a native HCL
-identity access (`Preferences.id`); bare names, quoted strings and computed
+identity access (`preferences.id`); bare names, quoted strings and computed
 references are rejected.
 
 ```hcl
-page "Intro" {}
-page "Preferences" {
-  after = Intro.id
+page "intro" {}
+page "preferences" {
+  after = intro.id
 }
 
-oneOf "Preference" {
-  page = Preferences.id
+oneOf "preference" {
+  page = preferences.id
   prompt = "Which option do you prefer?"
   choices = [
     { value = "a", label = "First option" },
@@ -20,8 +20,8 @@ oneOf "Preference" {
 }
 ```
 
-Declarations may follow their references. `page = Preferences.id` creates a
-membership edge; `after = Intro.id` creates an ordering prerequisite between pages.
+Declarations may follow their references. `page = preferences.id` creates a
+membership edge; `after = intro.id` creates an ordering prerequisite between pages.
 Both resolve only against top-level declarations, irrespective of local loop
 bindings. A reference must have exactly one target of kind `page`. Missing,
 duplicate, wrong-kind and self/cyclic ordering relationships produce errors.
@@ -57,14 +57,14 @@ The parser preserves a reference as typed IR:
 {
   "kind": "resourceReference",
   "targetKind": "page",
-  "name": "Preferences"
+  "name": "preferences"
 }
 ```
 
 Schema-linked reference metadata identifies relationship fields. Graph checking
 and serialization operate on those declared sites, not on arbitrary equal strings
-or arbitrary objects resembling this shape. Serialization emits canonical native HCL identity access (`Preferences.id`).
-The normalized reference name stays `Preferences`, not `Preferences.id`.
+or arbitrary objects resembling this shape. Serialization emits canonical native HCL identity access (`preferences.id`).
+The normalized reference name stays `preferences`, not `preferences.id`.
 The shared language service supplies target-filtered completion, relationship
 hover, definition and references in both Monaco and VS Code. A choice label or
 prompt equal to a page name is not a page reference.
@@ -74,7 +74,7 @@ prompt equal to a page name is not a page reference.
 Before:
 
 ```hcl
-oneOf "Preference" {
+oneOf "preference" {
   section = "main"
   page = "preferences"
   slot = "main"
@@ -84,7 +84,7 @@ oneOf "Preference" {
 }
 ```
 
-After: declare `page "Preferences" {}` and retain only `page = Preferences.id` as
+After: declare `page "preferences" {}` and retain only `page = preferences.id` as
 placement. Remove resource-level `section`, `slot` and reviewer `label`; the HCL
 compiler rejects them with a migration message. `section` had no separate declared
 entity or checked dependency and duplicated grouping metadata. Preserve prompt,
@@ -102,9 +102,9 @@ Native termination references are a separate, deferred migration.
 
 ## Server-inferred page timing
 
-Every declared page implicitly exposes `PageName.telemetry.elapsedSeconds` as
+Every declared page implicitly exposes `pageName.telemetry.elapsedSeconds` as
 `number | null`, in seconds (fractional values allowed). The output snapshot is
-`{ id: "Intro", telemetry: { elapsedSeconds: null } }` for Intro before a visit
+`{ id: "intro", telemetry: { elapsedSeconds: null } }` for intro before a visit
 is instantiated; zero
 means a known zero duration. Telemetry is an output, never an authored page field.
 Unknown page names and unavailable members are errors, not null outputs.
@@ -126,12 +126,12 @@ telemetry reporting obligation, client timestamp, typing/focus/media metric or
 separate question clock. Resources on a page reference that page's clock:
 
 ```hcl
-page "Intro" {}
-scalar "Reflection" {
-  page = Intro.id
+page "intro" {}
+scalar "reflection" {
+  page = intro.id
   scalar = "text"
   prompt = "What stood out?"
-  when = Intro.telemetry.elapsedSeconds != null && Intro.telemetry.elapsedSeconds >= 5
+  when = intro.telemetry.elapsedSeconds != null && intro.telemetry.elapsedSeconds >= 5
 }
 ```
 
@@ -175,7 +175,7 @@ This is an additive pre-release QSL output contract. OSP is unchanged.
 
 ## Explicit identity migration
 
-`PageName` is the resource namespace. `PageName.id` is its stable declared identity,
+`pageName` is the resource namespace. `pageName.id` is its stable declared identity,
 equal to the page declaration's name. It exists before a visit and does not change
 on retry, resume or revisit. It is not the per-visit identity used by timing helpers.
 Renaming a declaration changes its identity and requires updating references.
@@ -183,10 +183,10 @@ In ordinary expressions `.id` has type `string`; in relationship fields the comp
 requires native page identity syntax and resolves the target kind, rather than
 accepting any expression that happens to produce an equal string.
 
-Migrate every authored page membership from `page = Intro` to `page = Intro.id`,
-and every ordering prerequisite from `after = Intro` to `after = Intro.id`.
+Migrate every authored page membership from `page = intro` to `page = intro.id`,
+and every ordering prerequisite from `after = intro` to `after = intro.id`.
 This includes nested resources and all existing shared page-reference sites.
-The bare namespace, `"Intro"`, `"Intro.id"`, `"${Intro.id}"`, `Intro["id"]`,
+The bare namespace, `"intro"`, `"intro.id"`, `"${intro.id}"`, `intro["id"]`,
 other members and conditional/computed references are not relationship substitutes.
 Unknown, wrong-kind and ambiguous declarations and cyclic ordering still fail.
 Already-normalized typed reference objects keep their existing shape and meaning;
@@ -202,12 +202,12 @@ For a question whose editing should depend on page turnaround, an explicit exist
 input expression can express that choice:
 
 ```hcl
-page "Intro" {}
-scalar "Reflection" {
-  page = Intro.id
+page "intro" {}
+scalar "reflection" {
+  page = intro.id
   scalar = "text"
   prompt = "What stood out?"
-  disabled = Intro.telemetry.elapsedSeconds != null && Intro.telemetry.elapsedSeconds < 5
+  disabled = intro.telemetry.elapsedSeconds != null && intro.telemetry.elapsedSeconds < 5
 }
 ```
 

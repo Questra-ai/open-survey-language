@@ -58,23 +58,23 @@ dynamic fields.
 Run [examples/oneof-contract.qsl](../examples/oneof-contract.qsl). It includes:
 
 ```hcl
-compute "AnswerOptions" {
+compute "answerOptions" {
   type = "array"
   expression = [{ value = true, label = "Yes" }, { value = false, label = "No" }]
 }
-oneOf "Consent" {
+oneOf "consent" {
   prompt = "May we continue?"
-  choices = { kind = "expression", expression = AnswerOptions.value }
+  choices = { kind = "expression", expression = answerOptions.value }
 }
-compute "ConsentCopy" {
+compute "consentCopy" {
   type = "boolean"
-  expression = Consent.value
+  expression = consent.value
 }
 ```
 
-The declared output is `boolean | null`; changing ConsentCopy to `type = "number"`
-produces a type error at `Consent.value`. The same file's numeric Rating choices
-produce `integer | null`, accepted by a numeric compute. `Consent.selected.label`
+The declared output is `boolean | null`; changing consentCopy to `type = "number"`
+produces a type error at `consent.value`. The same file's numeric rating choices
+produce `integer | null`, accepted by a numeric compute. `consent.selected.label`
 is string. The dynamic list is evaluated later by the consumer runtime.
 
 There is no new prior-answer-only restriction: global forward references remain

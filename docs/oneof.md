@@ -6,7 +6,7 @@ This is a language/package implementation, not a respondent engine or OSP integr
 
 ## Implementation and migration status
 
-- Direct `choices = Options.value` and comprehensions lower to the existing tagged expression IR. Canonical oneOf HCL emits the direct form; old wrappers remain readable.
+- Direct `choices = options.value` and comprehensions lower to the existing tagged expression IR. Canonical oneOf HCL emits the direct form; old wrappers remain readable.
 - `validation = [{ expression = ..., message = ... }]` lowers to tagged predicate IR. Other constraint kinds, unrelated input fields/widgets, conflicting ordering controls, nested noAnswer.optional, duplicate typed values, empty prompts now fail. Migrate min/max/regex checks to explicit boolean expressions.
 - `input.orderFrom` remains supported as an expression returning an array of choice values, matching the existing ordering helper. It has ordinary lexical scope, without implicit per-choice aliases. This resolves the earlier deferred type question without removing ordering support.
 - `default` initializes an unanswered input once and dynamic `disabled` controls input editability; see [input behavior](input-behavior.md). Choice `locked` remains accepted with its existing choice-level meaning; input-level disabled is not a drop-in replacement for it.
@@ -22,7 +22,7 @@ The remainder records the design rationale and outstanding consumer decisions. â
 The smallest useful authoring form already works and should remain canonical:
 
 ```hcl
-oneOf "Consent" {
+oneOf "consent" {
   prompt = "May we continue?"
   choices = [
     { value = true, label = "Yes" },
@@ -43,40 +43,40 @@ expression expected/produced types, union types and constraints.
 ### Independent dynamic-input example
 
 This proposal changes the receiving oneOf syntax, not the producer resource.
-`Options` below is an existing compute resource with an existing value output.
+`options` below is an existing compute resource with an existing value output.
 It therefore demonstrates the oneOf change without requiring a new choiceList
 member or accepting a separate resource proposal.
 
 Current main, complete declaration and wrapper-based consumer:
 
 ```hcl
-compute "Options" {
+compute "options" {
   type = "array"
   expression = [{ value = true, label = "Available" }, { value = false, label = "Unavailable" }]
 }
-oneOf "Dynamic" {
+oneOf "dynamic" {
   prompt = "Choose an option."
-  choices = { kind = "expression", expression = Options.value }
+  choices = { kind = "expression", expression = options.value }
 }
 ```
 
 Proposed oneOf syntax (not accepted by the current oneOf mapper):
 
 ```hcl
-compute "Options" {
+compute "options" {
   type = "array"
   expression = [{ value = true, label = "Available" }, { value = false, label = "Unavailable" }]
 }
-oneOf "Dynamic" {
+oneOf "dynamic" {
   prompt = "Choose an option."
-  choices = Options.value
+  choices = options.value
 }
 ```
 
 The existing producer supplies an ordinary array of records. The proposed oneOf
 receiving contract validates that shape, including dynamic results. Filtering can
 use a normal comprehension, for example
-`choices = [for option in Options.value : option if option.value == true]`.
+`choices = [for option in options.value : option if option.value == true]`.
 There are no magical choice/c/item aliases on the receiving field.
 
 | oneOf contract            | Current main                                                                                            | This proposal                                               |
@@ -90,14 +90,14 @@ There are no magical choice/c/item aliases on the receiving field.
 For carry-forward from a single prior oneOf, make cardinality and absence explicit:
 
 ```hcl
-oneOf "Previous" {
+oneOf "previous" {
   prompt = "Choose a word."
   choices = [{ value = "alpha", label = "Alpha" }, { value = "beta", label = "Beta" }]
 }
-oneOf "Confirm" {
+oneOf "confirm" {
   prompt = "Confirm your choice."
-  choices = Previous.selected == null ? [] : [Previous.selected]
-  when = Previous.selected != null
+  choices = previous.selected == null ? [] : [previous.selected]
+  when = previous.selected != null
 }
 ```
 
@@ -139,16 +139,16 @@ Proposed validation example (no `kind = "expression"` discriminator needed when
 oneOf accepts only predicate constraints):
 
 ```hcl
-oneOf "Rating" {
+oneOf "rating" {
   prompt = "Choose a rating."
   choices = [{ value = 1, label = "Low" }, { value = 2, label = "High" }]
-  validation = [{ expression = Rating.value >= 1, message = "Choose a valid rating." }]
+  validation = [{ expression = rating.value >= 1, message = "Choose a valid rating." }]
 }
 ```
 
-`Rating.value` refers to the proposed candidate answer while validating that input,
+`rating.value` refers to the proposed candidate answer while validating that input,
 not an earlier committed answer. `showIf` may depend on other available bindings,
-but not Rating's own answer. A typed expression alone does not prove a choice is
+but not rating's own answer. A typed expression alone does not prove a choice is
 available: membership, uniqueness, visibility and other-text constraints also need
 runtime checks. Empty available choices on an active required input should produce
 an explicit configuration failure, not silently skip or manufacture an answer.
@@ -377,7 +377,7 @@ The language/package subset is implemented and tested as described above. Consum
 The [independent choiceList proposal, PR #3](https://github.com/Questra-ai/qsl/pull/3)
 owns whether a named dictionary exposes a typed choices output, its complete
 configuration shape and evaluation semantics. This PR does not decide
-those questions. Current choiceList declarations exist, but Dictionary.choices is
+those questions. Current choiceList declarations exist, but dictionary.choices is
 not currently a declared expression output. Accepting this oneOf proposal alone
 must not make that traversal legal or invent its type.
 
@@ -385,12 +385,12 @@ The following **optional integration example requires both proposals**. It is
 included only to identify the dependency, not as the primary oneOf example:
 
 ```hcl
-choiceList "Dictionary" {
+choiceList "dictionary" {
   choices = [{ value = "alpha", label = "Alpha" }, { value = "beta", label = "Beta" }]
 }
-oneOf "FromDictionary" {
+oneOf "fromDictionary" {
   prompt = "Choose a word."
-  choices = [for option in Dictionary.choices : option if option.value != "beta"]
+  choices = [for option in dictionary.choices : option if option.value != "beta"]
 }
 ```
 

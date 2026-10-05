@@ -11,7 +11,7 @@ source = { startLine = 1, endLine = 5, excerpt = "Original wording" }
 
 The public `DocSpan` type and `DocSpanSchema` are removed. Resource/choice schemas,
 generated specification, completion fields and configuration outputs no longer
-declare questionnaire `source` metadata. `Dictionary.choices` contains the choice
+declare questionnaire `source` metadata. `dictionary.choices` contains the choice
 configuration only. HCL compilation rejects removed resource/choice provenance
 with a migration message, including legacy static choice wrappers and native
 computed-choice blocks.
@@ -38,7 +38,7 @@ The following are preserved:
 - Asset `source` values that identify real media/data, for example:
 
   ```hcl
-  image "Logo" {
+  image "logo" {
     source = { kind = "url", url = "https://example.com/logo.png" }
   }
   ```

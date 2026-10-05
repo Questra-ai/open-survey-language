@@ -1,0 +1,19 @@
+# `goto` — Route to a later question
+
+[Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
+
+Declares a conditional jump to a downstream input or presentation screen.
+
+## Inputs
+
+`target` names an allowed destination and `when` supplies the condition. A page declaration, termination directive, design or other logic resource is not a valid target. Forward target resolution is distinct from forward value access.
+
+## Outputs and dependencies
+
+`presented` is the supported state member. Reachability checks report statically detectable invalid paths; the host performs navigation.
+
+## Reference and example
+
+- [Authored fields, output-member applicability and canonical mapping](../fields.md#goto).
+- [Complete normalized input schema](../schemas/goto.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
+- [Complete synthetic example](../../examples/all-resources.qsl).

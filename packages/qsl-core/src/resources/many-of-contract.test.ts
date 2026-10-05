@@ -198,10 +198,10 @@ describe("manyOf aligned contract", () => {
   it("uses the closed contract for nested types, diagnostics and navigation", async () => {
     const service = createLanguageService(parse);
     const prefix = source + '\ncompute "Probe" {\n type="string"\n expression=';
-    const text = prefix + "PreferencesPick.selected[0].otherText\n}";
+    const text = prefix + "preferencesPick.selected[0].otherText\n}";
     expect((await service.diagnostics(text)).diagnostics).toEqual([]);
     const offset = text.indexOf(
-      "PreferencesPick.selected[0].otherText",
+      "preferencesPick.selected[0].otherText",
       source.length,
     );
     expect(service.definition(text, offset + 2)).toBeDefined();
@@ -214,7 +214,7 @@ describe("manyOf aligned contract", () => {
       "selected.label",
     ]) {
       expect(
-        (await service.diagnostics(prefix + `PreferencesPick.${member}\n}`))
+        (await service.diagnostics(prefix + `preferencesPick.${member}\n}`))
           .diagnostics.length,
       ).toBeGreaterThan(0);
     }

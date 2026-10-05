@@ -31,7 +31,7 @@ export const manyOfOutputs = {
     schema: z.array(ChoiceValueSchema).nullable(),
     description:
       "Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection on an optional question.",
-    example: "Pick.value",
+    example: "pick.value",
     type: (resource: ManyOfResource, ctx: OutputContext) =>
       unionType(arrayType(valueType(resource, ctx)), "null"),
   },
@@ -39,7 +39,7 @@ export const manyOfOutputs = {
     schema: z.array(selectedChoice),
     description:
       "Clean submitted value/resolved-label records in value order, with per-choice nullable otherText and entryTrace; [] when unanswered or opted out. No choice configuration.",
-    example: "Pick.selected[0].otherText",
+    example: "pick.selected[0].otherText",
     type: (resource: ManyOfResource, ctx: OutputContext) =>
       arrayType({
         type: "object" as const,
@@ -55,19 +55,19 @@ export const manyOfOutputs = {
     schema: z.boolean(),
     description:
       "An array (including empty) or explicit opt-out was submitted.",
-    example: "Pick.answered",
+    example: "pick.answered",
   },
   presented: {
     schema: z.boolean(),
     description:
       "Execution presented this resource; false also permits an auto-set answer.",
-    example: "Pick.presented",
+    example: "pick.presented",
   },
   noAnswer: {
     schema: z.string().nullable(),
     description:
       "Submitted opt-out code, or null. An explicit opt-out satisfies requiredness and bypasses value predicates and count bounds.",
-    example: "Pick.noAnswer",
+    example: "pick.noAnswer",
   },
 };
 

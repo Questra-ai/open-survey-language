@@ -31,7 +31,7 @@ describe("oneOf natural contract", () => {
       validation: [{ kind: "expression" }],
     });
     const serialized = serializeProgramToHcl(p);
-    expect(serialized).toContain("choices = [for option in Options.value");
+    expect(serialized).toContain("choices = [for option in options.value");
     expect(ProgramSchema.parse((await compileHcl(serialized)).program)).toEqual(
       p,
     );
@@ -51,8 +51,8 @@ describe("oneOf natural contract", () => {
       ProgramSchema.parse((await compileHcl(serializeProgramToHcl(p))).program),
     ).toEqual(p);
     const wrapped = source.replace(
-      "choices = [for option in Options.value : option]",
-      'choices = {kind="expression",expression=Options.value}',
+      "choices = [for option in options.value : option]",
+      'choices = {kind="expression",expression=options.value}',
     );
     expect(
       verifyProgram(ProgramSchema.parse((await compileHcl(wrapped)).program))
@@ -108,7 +108,7 @@ describe("oneOf natural contract", () => {
         'expression = [{ value = true, label = "Yes" }, { value = false, label = "No" }]',
         'expression = [{ label = "Missing value" }]',
       ),
-      source.replace("Consent.selected", "Consent.missing"),
+      source.replace("consent.selected", "consent.missing"),
     ];
     for (const text of invalidSources) {
       const result = await compileHcl(text);

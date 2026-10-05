@@ -23,7 +23,7 @@ export const pageKind = defineResource<PageResource>({
   schema: PageResourceSchema,
   authoring: "named",
   description:
-    "Declared page. Resources reference it with page = Name.id; optional after = Other.id declares static ordering.",
+    "Declared page. Resources reference it with page = name.id; optional after = other.id declares static ordering.",
   members: pageOutputs,
   outputPolicy: "closed",
   fromHcl(name, body, ctx) {

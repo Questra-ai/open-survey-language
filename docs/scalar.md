@@ -7,7 +7,7 @@ of a discriminator does not introduce a separate resource kind.
 ## Implemented: remove legacy scalar entryTrace
 
 Remove authored `entryTrace` from scalar declarations and expressions referencing
-`Question.entryTrace`. HCL compilation and output-member verification now reject
+`question.entryTrace`. HCL compilation and output-member verification now reject
 these with migration/availability errors. The property is absent from scalar
 configuration types, generated schemas and editor attribute completion. Existing
 normalized-schema unknown-key policy is preserved: migrate saved IR explicitly

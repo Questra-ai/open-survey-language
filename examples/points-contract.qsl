@@ -1,12 +1,12 @@
 // Non-choice object/array outputs use ordinary structural inference.
-compute "Points" {
+compute "points" {
   type = "array"
   expression = [{sku = "A", position = {x = 1, y = -2}, tags = ["blue"]}]
 }
-forEach "EachPoint" {
-  over = Points.value
+forEach "eachPoint" {
+  over = points.value
   as = "point"
-  compute "X" {
+  compute "x" {
     type = "number"
     expression = point.position.x
   }

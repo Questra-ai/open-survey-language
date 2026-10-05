@@ -1,6 +1,6 @@
 # References may precede page declarations.
-oneOf "Preference" {
-  page = Preferences.id
+oneOf "preference" {
+  page = preferences.id
   prompt = "Which option do you prefer?"
   choices = [
     { value = "a", label = "First option" },
@@ -8,7 +8,7 @@ oneOf "Preference" {
   ]
 }
 
-page "Intro" {}
-page "Preferences" {
-  after = Intro.id
+page "intro" {}
+page "preferences" {
+  after = intro.id
 }

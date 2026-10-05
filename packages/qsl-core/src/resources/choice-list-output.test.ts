@@ -33,7 +33,7 @@ describe("choiceList expression output", () => {
     const type = resourceTypeEnvironment(
       scopes,
       scopes.byPath.get("program[1]")!,
-    ).resolve("Dictionary", "choices");
+    ).resolve("dictionary", "choices");
     expect(formatValueType(type)).toContain("Array<");
     expect(formatValueType(type)).toContain("value: string");
   });
@@ -72,7 +72,7 @@ describe("choiceList expression output", () => {
       const p = ProgramSchema.parse(
         (
           await compileHcl(
-            source.replace("Dictionary.choices", `Dictionary.${member}`),
+            source.replace("dictionary.choices", `dictionary.${member}`),
           )
         ).program,
       );

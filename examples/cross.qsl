@@ -2,7 +2,7 @@ metadata {
   name = "Synthetic CBC design"
   locale = "en-US"
 }
-cross "ProductDesign" {
+cross "productDesign" {
   conceptsPerTask = 2
   tasksPerVersion = 4
   versions = 10
@@ -22,10 +22,10 @@ cross "ProductDesign" {
     price = 20
   }
 }
-forEach "ProductTasks" {
-  over = ProductDesign.assigned
+forEach "productTasks" {
+  over = productDesign.assigned
   as = "task"
-  conjointPick "PreferredProduct" {
+  conjointPick "preferredProduct" {
     prompt = "Which product would you choose?"
     profiles = task
     includeNoneOption = true
@@ -34,7 +34,7 @@ forEach "ProductTasks" {
     dualChoice = {question="Would you buy this product?"}
   }
 }
-compute "ChosenProducts" {
+compute "chosenProducts" {
   type = "number"
-  expression = length([for answer in ProductTasks.PreferredProduct : answer.value])
+  expression = length([for answer in productTasks.preferredProduct : answer.value])
 }

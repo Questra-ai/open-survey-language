@@ -32,6 +32,8 @@ await mkdir("spec/outputs", { recursive: true });
 const lines = [
   "# Resource catalog — working draft 0.2.0",
   "",
+  "[Specification overview](README.md) · [Shared language rules](language.md) · [Element reference](README.md#supported-element-types)",
+  "",
   `Generated from the canonical resource registry. All ${RESOURCE_KINDS.length} current resource kinds are included. Each linked JSON Schema describes the normalized IR, including nested types, required fields, bounds and defaults. HCL uses the listed attributes plus kind-specific blocks described in the specification. JSON Schema cannot express every semantic refinement; resource validators and verifier rules remain part of the normative contract.`,
   "",
 ];
@@ -49,6 +51,8 @@ for (const r of RESOURCE_KINDS) {
   );
   lines.push(
     `## ${r.kind}`,
+    "",
+    `[${r.kind} element guide](elements/${r.kind}.md)`,
     "",
     r.description,
     "",
@@ -121,6 +125,8 @@ const expr = [
   "# Expression reference — working draft 0.2.0",
   "",
   "Generated from the same registries used by verification and editor tooling. Applicability that depends on a binding’s data type is checked by the verifier, rather than inferred solely from its resource kind.",
+  "",
+  "[Specification overview](README.md) · [Expression and scope rules](language.md#expressions-and-references) · [Element reference](README.md#supported-element-types)",
   "",
   "## Functions",
   "",

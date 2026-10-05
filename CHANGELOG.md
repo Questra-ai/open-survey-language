@@ -1,9 +1,11 @@
 # Changelog
 
+- Reorganize the specification around its goals, shared language machinery, individual element guides, survey examples and governance. Use lower camel case resource IDs throughout authoring examples and their references; language semantics are unchanged.
+
 - Retire scalar entryTrace configuration/output with migration diagnostics; choice-level traces remain unchanged while scalar answer and companion-input semantics are reviewed.
 - Require positive manyOf min (default 1); only optional questions permit empty selections, consistently across declarations, defaults and resolved-answer validation.
 - Align manyOf with oneOf authoring and closed clean answer contracts, including typed per-choice other text/traces, explicit opt-out and pure resolved-choice validation.
-- Remove authored `minDwellSeconds` from pages and shared resource fields. Page relationships now require explicit identity access (`page = Preferences.id`, `after = Intro.id`); bare/quoted/computed alternatives are rejected. Pages expose stable `id` alongside telemetry, with typed graph identity retained. See [page identity migration](docs/pages.md#explicit-identity-migration).
+- Remove authored `minDwellSeconds` from pages and shared resource fields. Page relationships now require explicit identity access (`page = preferences.id`, `after = intro.id`); bare/quoted/computed alternatives are rejected. Pages expose stable `id` alongside telemetry, with typed graph identity retained. See [page identity migration](docs/pages.md#explicit-identity-migration).
 
 - Add typed input `default` initialization and dynamic server-authoritative `disabled` editability. Add opaque resource `tags` and replace the presentation-only `input.widget` enum with documented tag migration. Preserve autoSet, choice locking, ordering and genuine input semantics. See [input behavior](docs/input-behavior.md).
 
@@ -13,7 +15,7 @@
 
 - Remove authored questionnaire `source` provenance from resources, choices and configuration outputs, including the public DocSpan schema/type. HCL rejects removed metadata. Preserve internal HCL positions and real data/media asset sources. See [migration](docs/source-mapping-removal.md).
 
-- Pre-release page migration: declare top-level pages, use native typed `page = Name` membership and optional `after = Name` ordering. Check missing/wrong-kind/ambiguous/cyclic relationships and expose a static graph. Remove placement section/slot/reviewer-label fields while preserving meaningful labels and source provenance. Shared editor completion/hover/navigation and migration examples are covered in [pages](docs/pages.md).
+- Pre-release page migration: declare top-level pages, use native typed `page = name` membership and optional `after = Name` ordering. Check missing/wrong-kind/ambiguous/cyclic relationships and expose a static graph. Remove placement section/slot/reviewer-label fields while preserving meaningful labels and source provenance. Shared editor completion/hover/navigation and migration examples are covered in [pages](docs/pages.md).
 
 - Draft oneOf contract: direct expression choices and predicate shorthand; resource-specific input validation, provenance retention, closed typed answer outputs and exported snapshot schema. See docs/oneof.md for intentional migration effects and consumer-runtime limitations. No termination migration.
 

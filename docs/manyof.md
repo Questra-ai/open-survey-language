@@ -20,7 +20,7 @@ Shared behavior matches oneOf: resource `when` controls visibility, `default`
 initializes an unanswered draft once, `disabled` controls editing without clearing
 or hiding, and `autoSet` conditionally skips presentation and binds an array value.
 Defaults preserve edits/clears on retry or resume; they are not submitted answers.
-Opaque `tags` describe frontend presentation. `page = Preferences.id` references a
+Opaque `tags` describe frontend presentation. `page = preferences.id` references a
 page namespace whose telemetry is shared by the question. There is no question
 clock, minimum-dwell field or automatic reevaluation schedule.
 
@@ -82,9 +82,9 @@ not a ranking claim. Display-order randomization does not change choice identiti
 
 Per-choice records avoid object-key coercion: number `1` and string `"1"` can each
 have their own text and trace. Top-level `otherText`/`entryTrace` are not members.
-Use `Pick.selected[0].otherText` (after checking length), or a comprehension such
-as `[for c in Pick.selected : c.otherText]`. Direct array broadcasting like
-`Pick.selected.label` remains invalid.
+Use `pick.selected[0].otherText` (after checking length), or a comprehension such
+as `[for c in pick.selected : c.otherText]`. Direct array broadcasting like
+`pick.selected.label` remains invalid.
 
 | State                           | value          | selected               | answered | noAnswer        |
 | ------------------------------- | -------------- | ---------------------- | -------- | --------------- |

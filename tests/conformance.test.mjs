@@ -108,7 +108,7 @@ test("cross generate/import constraints and expression references share diagnost
   for (const [a, b, expected] of [
     ["versions = 10", "versions = 1000", "schema"],
     ["versions = 10", "pickN = 10", "parse"],
-    ["ProductDesign.assigned", "MissingDesign.assigned", "low"],
+    ["productDesign.assigned", "missingDesign.assigned", "low"],
     [
       'strategy = { algorithm = "balancedOverlap" }',
       'strategy = {algorithm="fictional"}',
@@ -189,15 +189,15 @@ test("CLI exit codes and .qsl-only recognition", () => {
 
 test("shared resource member completion, hover and navigation", async () => {
   const source = await readFile("examples/cross.qsl", "utf8");
-  const at = source.indexOf("ProductDesign.assigned");
+  const at = source.indexOf("productDesign.assigned");
   assert(
     service
-      .completions(source, at + "ProductDesign.".length)
+      .completions(source, at + "productDesign.".length)
       .some((c) => c.label === "assigned"),
   );
   assert(
     service
-      .hover(source, at + "ProductDesign.ass".length)
+      .hover(source, at + "productDesign.ass".length)
       .markdown.includes("assigned"),
   );
   assert(service.definition(source, at + 3));

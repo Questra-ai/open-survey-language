@@ -1,5 +1,7 @@
 # Diagnostics — working draft 0.2.0
 
+[Specification overview](README.md) · [Shared language rules](language.md)
+
 The shared service runs structural checks, HCL mapping, normalized schema validation,
 then the canonical verifier. CLI and both editors consume these results.
 

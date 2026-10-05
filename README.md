@@ -1,6 +1,8 @@
 # QSL
 
-QSL language specification, verification utilities and shared editor tooling.
+QSL is a declarative survey language built on HCL2. It connects typed questions,
+answers, content and research designs through checked expressions and dependencies.
+This repository contains its specification, verification utilities and shared editor tooling.
 **Private incubation · working draft 0.2.0 · license decision pending.**
 
 This repository contains the full current QSL language: all 30 resource kinds,
@@ -9,6 +11,16 @@ The authoritative language modules are maintained here alongside the
 [specification](spec/README.md). It supersedes the initial teaching dialect.
 Specification and implementations evolve in the same PR; [governance](GOVERNANCE.md)
 and [contributing](CONTRIBUTING.md) define acceptance and release policy.
+
+## Read the specification
+
+Start with the [specification overview](spec/README.md) for the language’s goals,
+HCL foundation and end-to-end type-safety model. Continue with:
+
+- [Shared language machinery](spec/language.md): identities, input/output contracts, piping, expressions and composition.
+- [Element reference](spec/README.md#supported-element-types): a dedicated page for each of the 30 supported types.
+- [Survey examples](spec/examples.md): common combinations for screening, carry-forward, feedback, MaxDiff and conjoint.
+- [Governance and status](spec/README.md#governance-and-status): the working draft, conformance and change process.
 
 ## Architecture
 

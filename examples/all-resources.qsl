@@ -2,116 +2,116 @@ metadata {
  name = "Synthetic language conformance"
  totalRespondents = 100
 }
-image "Logo" {
+image "logo" {
   source="https://example.com/logo.png"
  mimeType="image/png"
  alt="Synthetic logo"
 }
-video "Clip" {
+video "clip" {
   source="https://example.com/clip.mp4"
  mimeType="video/mp4"
 }
-audio "Sound" {
+audio "sound" {
   source="https://example.com/sound.mp3"
  mimeType="audio/mp3"
 }
-file "DesignFile" {
+file "designFile" {
   source="https://example.com/design.csv"
  mimeType="text/csv"
 }
-choiceList "Options" {
+choiceList "options" {
   choices=[{value="a",label="A"},{value="b",label="B"}]
 }
-table "Lookup" {
+table "lookup" {
   rows=[{code="a",score=1},{code="b",score=2}]
 }
-receive "Region" {
+receive "region" {
   type="text"
  from={kind="queryString",key="region"}
  default="unknown"
 }
-function "Double" {
+function "double" {
  returns="number"
  param "n" {
   type="number"
 }
  return=n * 2
 }
-scalar "Age" {
+scalar "age" {
   scalar="integer"
  prompt="Your age?"
 }
-oneOf "Pick" {
+oneOf "pick" {
   prompt="Pick one"
- choices={kind="fromList",listName="Options"}
+ choices={kind="fromList",listName="options"}
  input={randomize="rotate"}
 }
-manyOf "Picks" {
+manyOf "picks" {
   prompt="Pick several"
- choices={kind="fromList",listName="Options"}
+ choices={kind="fromList",listName="options"}
  min=1
  max=2
 }
-orderOf "Rank" {
+orderOf "rank" {
   prompt="Rank the options"
- choices={kind="fromSelections",sourceName="Picks",order="sourceOrder"}
+ choices={kind="fromSelections",sourceName="picks",order="sourceOrder"}
 }
-matrix "Ratings" {
+matrix "ratings" {
   prompt="Rate each item"
  rows=[{value="r1",label="One"}]
  cols=[{value=1,label="Low"},{value=2,label="High"}]
  answer={kind="pickOne"}
 }
-cardSort "Sort" {
+cardSort "sort" {
   prompt="Assign a category"
  cards=[{value="c",label="Card"},{value="d",label="Other"}]
  categories=[{value="yes",label="Yes"},{value="no",label="No"}]
  answer={kind="assignOne"}
 }
-videoResponse "Recording" {
+videoResponse "recording" {
   prompt="Record your thoughts"
  recording={maxSeconds=30}
  optional=true
 }
-textHighlight "Highlight" {
+textHighlight "highlight" {
   prompt="Mark useful words"
  tokens={kind="text",text="Simple clear useful",unit="word"}
  markers=[{value="useful",label="Useful",color="#228833"}]
 }
-present "Media" {
-  content="<p>${Logo.source} ${Clip.source} ${Sound.source}</p>"
+present "media" {
+  content="<p>${logo.source} ${clip.source} ${sound.source}</p>"
 }
-compute "Score" {
+compute "score" {
   type="number"
- expression=Double(Age.value)
+ expression=double(age.value)
 }
-quota "Targets" {
- bucket "Adults" {
- when=Age.value >= 18
+quota "targets" {
+ bucket "adults" {
+ when=age.value >= 18
  target=50
  }
 }
-sample "SampleDesign" {
+sample "sampleDesign" {
   pickN=2
  rounds=2
  items=[{value="a",label="A"},{value="b",label="B"},{value="c",label="C"}]
  strategy={algorithm="random"}
 }
-forEach "SampleTasks" {
-  over=SampleDesign.assigned
+forEach "sampleTasks" {
+  over=sampleDesign.assigned
  as="task"
- maxdiffPick "BestWorst" {
+ maxdiffPick "bestWorst" {
   prompt="Most and least?"
  items=task
  leftLabel="Most"
  rightLabel="Least"
  }
 }
-cross "ImportedDesign" {
+cross "importedDesign" {
  conceptsPerTask=2
  tasksPerVersion=4
  versions=10
- designFile=DesignFile
+ designFile=designFile
  attribute "format" {
   levels=[{value="a"},{value="b"}]
 }
@@ -119,29 +119,29 @@ cross "ImportedDesign" {
   levels=[{value=1},{value=2}]
 }
 }
-forEach "CrossTasks" {
-  over=ImportedDesign.assigned
+forEach "crossTasks" {
+  over=importedDesign.assigned
  as="profiles"
- conjointPick "Product" {
+ conjointPick "product" {
   prompt="Choose"
  profiles=profiles
  }
 }
-group "Closing" {
- present "Thanks" {
+group "closing" {
+ present "thanks" {
   content="<p>Thank you.</p>"
 }
 }
-goto "Jump" {
-  target="Thanks"
- when=Age.value < 0
+goto "jump" {
+  target="thanks"
+ when=age.value < 0
 }
-terminationReason "Done" {
+terminationReason "done" {
   disposition="complete"
 }
-terminate "Finish" {
-  code="Done"
+terminate "finish" {
+  code="done"
  message="Thank you."
 }
 
-page "Overview" {}
+page "overview" {}

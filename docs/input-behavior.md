@@ -8,16 +8,16 @@ a boolean. In HCL these are expressions, including literal values (`default = 0`
 They are resource fields, not a `selection` wrapper or an `input.widget` setting.
 
 ```hcl
-page "Intro" {}
-oneOf "Preference" {
-  page = Intro.id
+page "intro" {}
+oneOf "preference" {
+  page = intro.id
   prompt = "Which option do you prefer?"
   choices = [
     { value = "a", label = "First option" },
     { value = "b", label = "Second option" }
   ]
   default = "a"
-  disabled = Intro.telemetry.elapsedSeconds != null && Intro.telemetry.elapsedSeconds < 5
+  disabled = intro.telemetry.elapsedSeconds != null && intro.telemetry.elapsedSeconds < 5
   tags = ["radio", "layout:compact"]
 }
 ```

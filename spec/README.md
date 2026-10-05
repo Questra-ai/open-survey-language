@@ -1,184 +1,196 @@
-# QSL — working draft 0.2.0
+# QSL specification
 
-This is the current full QSL language contract, based on the authoritative language
-schema, HCL mapping, expressions and verifier at source snapshot
-`abc1b1decae20848ba615e8df18d5450b74d76b0`. It replaces the 0.1 teaching dialect.
-`main` is the accepted working draft; no release tag or public standard is implied.
-The 30 registered resource kinds are supported, including cross designs, all input
-forms, functions, loops and the complete registered expression vocabulary.
+QSL is a declarative language for defining surveys: the questions people answer,
+the data those answers produce, and the logic that connects them. A definition
+can describe a short questionnaire, an adaptive interview, or a research design
+with repeated choice tasks in the same language.
 
-The normative contract consists of this document, the generated [resource schemas
-and catalog](fields.md), [expression reference](expressions.md), and the canonical
-mapping/refinement/verification rules linked by the catalog. JSON Schema alone
-cannot encode cross-field refinements. Those rules and executable conformance tests
-are part of this draft, not optional implementation advice. A prose/code conflict
-is a defect to fix in the same PR. MUST and MUST NOT express requirements.
+QSL builds on HashiCorp Configuration Language (HCL2). It uses HCL's readable
+blocks, attributes, literals and expressions as an authoring foundation, then
+adds survey-specific element types, output contracts and verification rules.
+A `.qsl` file describes what the survey asks and how its parts depend on one
+another. A host application interprets that definition to conduct the survey.
+HCL syntax acceptance alone does not make a definition valid QSL.
 
-## Text and normalized representation
+**Working draft 0.2.0 · private incubation.** This is the specification for the
+current language maintained in this repository.
 
-The sole document extension is `.qsl`. The syntax is HCL2: resource blocks,
-`key = value` attributes, quoted strings and heredocs, lists, object maps, numbers,
-booleans, null, and `#`, `//` or block comments. Attributes obey HCL newline rules.
-The pinned HCL parser supplies syntax diagnostics; the QSL mapping then constructs
-an ordered program array. HCL acceptance alone does not imply QSL validity.
+## Goals
 
-`metadata { ... }` is anonymous. Other resource declarations have one quoted name,
-for example `scalar "Age" { ... }`. Names MUST start with an ASCII letter,
-contain only letters/digits/underscores, and be at most 64 characters. Resource
-names and choice values are stable identities; display labels are not identities.
-The verifier checks duplicate names in composition scopes. Each normalized resource
-has a `kind` discriminator; named resources also have `name`. The serializer emits
-canonical HCL rather than preserving comments or original formatting.
+- **A common language for advanced surveys.** Provide one authoring syntax for
+  sophisticated survey research, from adaptive questionnaires and complex routing
+  to repeated tasks, MaxDiff and conjoint studies. Questions, data and research
+  logic should fit together in a shared definition.
+- **First-class, type-safe piping and logic.** Make answers and other element
+  outputs directly usable in question text, conditions, calculations and dynamic
+  choices. Carry their types through these connections so tools can catch invalid
+  references and incompatible values before a survey is fielded.
+- **Portable and open source.** Enable any survey platform to adopt the language
+  and implement its contracts. The goal is an openly available specification and
+  open-source tooling that let definitions move between compatible platforms
+  while preserving their meaning. Licensing and contribution terms are still
+  pending during private incubation; see [governance and status](#governance-and-status).
+- **Headless by design.** Define survey content, behavior and data independently
+  of the respondent interface. Platforms can build different layouts, interaction
+  styles and delivery experiences while honoring the same survey contracts.
+- **Simple and human-readable.** Use clear names, familiar HCL blocks and concise
+  expressions so people can read, write and review definitions directly. Advanced
+  survey behavior should remain understandable without unnecessary boilerplate.
+- **Efficient for agent authoring.** Keep definitions compact and consistent so
+  AI agents can generate, inspect and revise surveys with fewer tokens and less
+  repetitive structure, while keeping the same definitions easy for people to
+  review.
 
-Each resource's `fromHcl` mapping specifies its surface syntax. Notably, `choice`,
-`attribute`, `holdout`, `bucket`, `param` and function statement blocks are nested
-syntax, not extra top-level resource kinds. `group` and `forEach` contain resource
-bodies. Normalized `kind`, `name` and `body` fields are supplied by block structure,
-not authored as ordinary attributes (metadata has its own authored `name`).
-See [all-resources.qsl](../examples/all-resources.qsl) for every resource kind and
-[cross.qsl](../examples/cross.qsl) for a complete generated cross design consumer.
+## Shared language machinery
 
-## Resources, types and answers
+### Elements have identities and types
 
-The [generated catalog](fields.md) enumerates every field, nested union, required
-value, default and bound. The kinds form these families:
+A survey is an ordered collection of **elements**, called **resources** in the
+schemas and tooling. The block type selects the element kind, and its quoted name
+is its stable identifier:
 
-- Study/data: `metadata`, `choiceList`, `table`, `image`, `video`, `audio`, `file`.
-- Inputs: `scalar`, `oneOf`, `manyOf`, `orderOf`, `matrix`, `cardSort`,
-  `maxdiffPick`, `conjointPick`, `videoResponse`, `textHighlight`.
-- Presentation/data flow: `present`, `receive`, `compute`, `function`.
-- Composition/control: `group`, `forEach`, `goto`, `quota`, `terminate`,
-  `terminationReason`.
-- Assignment/design: `sample`, `cross`.
+```hcl
+scalar "age" {
+  scalar = "integer"
+  prompt = "How old are you?"
+}
+```
 
-Scalar data types include text, paragraph, number, integer, boolean and date. Selection resources
-retain typed choice values and labels. Multi-selection and ranking produce arrays;
-matrices use their declared answer modes. Card sorting, conjoint and MaxDiff use
-their own schema-defined shapes, rather than being aliases of single selection.
-Text highlights map token keys to markers; video responses bind recording IDs.
-Input rendering options, validation constraints, exclusive/other-specify choices,
-selection order, randomization and resource tags are defined in the nested schemas.
-These authoring contracts do not require this repository to implement respondent UI.
+Here `scalar` is the element type, `age` is its identifier, and `scalar = "integer"`
+configures its value type. Names must start with an ASCII letter, contain only
+letters, digits and underscores, and be at most 64 characters. They must be unique
+within the applicable composition scope. `metadata` is the anonymous exception.
+Display labels are separate from identities; changing a choice label does not
+change its typed value.
 
-Choice sources support literal choices, named lists, prior selections, filtering,
-alignment and runtime expressions. Carry-forward checks resolve compatible bindings;
-choice values must satisfy their source and answer schemas. Ordering and randomization
-must retain pinned/excluded/grouped choice semantics in the shared expansion utilities.
-`compute` binds typed derived values; `receive` declares externally supplied values.
-Assets are named typed references; media checks validate existence, kind and MIME.
-Tables declare typed tabular data. Content is HTML-bearing text with `${...}` piping;
-pipe references and tag balance are checked. Validation is not an HTML sanitizer.
+Every element type defines its own **inputs** and **outputs**. Inputs are the
+configuration authored in its block, including any expressions it consumes.
+Outputs are the values or state another element can reference. A `oneOf` exposes
+a submitted choice; a `choiceList` exposes reusable choice configuration; a
+`sample` exposes assignment rounds. Declaring a field does not automatically make
+it an expression-visible output, and not every element collects an answer.
 
-## Expressions and references
+### Expressions wire elements together
 
-Runtime-expression attributes are parsed to the shared Acorn-based expression AST;
-HCL interpolation wrappers are normalized by the mapping. Supported constructs include
-literals, resource references and members, arithmetic/comparison/logical operators,
-conditional expressions, arrays/objects, indexing, registered function/method calls,
-arrow expressions, HCL splats and list/object comprehensions. These are language
-expressions, not permission to execute arbitrary JavaScript statements or globals.
-The AST parser and verifier reject unsupported syntax, unknown helpers and invalid
-member use. [The complete registry](expressions.md) defines callable signatures,
-member meaning and session fields. There is no invented `join` or `anyContains` helper.
+Expressions let one element consume another's outputs. Content piping uses
+`${...}` to insert values into text; expression fields can use those same bindings
+for conditions, validation, calculations and choice sources.
 
-`.value`, `.presented` and `.answered` have distinct capabilities determined by kind.
-Selection members preserve scalar versus array shapes. Array property broadcasting
-is not implicit: use comprehensions to extract fields. Scope checks also distinguish
-lexical loop iterators from named loop resources. Outside a loop, its body bindings
-are accessed through the loop name and represent per-iteration arrays; bare body
-names do not escape. Nested loop arrays require explicit traversal.
+```hcl
+oneOf "destination" {
+  prompt = "Where would you spend a free afternoon?"
+  choices = [
+    { value = "park", label = "At a park" },
+    { value = "museum", label = "At a museum" }
+  ]
+}
 
-Ordinary references follow resource scope and execution order. Hidden/data resources
-have the dependency ordering and allowed forward references implemented in
-`order-hidden-resources.ts` and verifier scope rules; the blanket prior-only rule of
-0.1 no longer applies. Dependencies, unavailable values, incompatible access,
-undefined references and type/arity mismatches are checked where statically decidable.
-Custom `function` resources declare typed parameters and return types with imperative
-HCL statements: `param`, `local`, `set`, `if`/`elseif`/`else`, `for`, `while`,
-`try`/`catch`, `raise`, nested `function`, `break`, `continue` and `call` blocks,
-plus a `return = expression` attribute. Function value types are string, number,
-integer, boolean, null, any and void (where allowed); arrays require an explicit
-recursive `items` type. Root functions may contain one level of nested helpers;
-deeper nesting is rejected. Their statement union and validation are in the function schema;
-function calls participate in expression verification. This repository includes the
-language contract, not a general-purpose JavaScript runtime.
+scalar "reason" {
+  scalar = "text"
+  prompt = "You chose ${destination.selected.label}. What appeals to you?"
+  when = destination.answered
+}
+```
 
-## Composition and control
+The second element depends on the first element's answer state and selected label.
+The verifier checks supported members and references using their scope and types.
+Expressions also support operators, registered calls, indexing and comprehensions;
+arrays require explicit traversal rather than implicit property broadcasting.
 
-`group` groups nested resources and ordering behavior. `forEach` iterates its declared
-source with a lexical iterator and a resource body. Static source/choice/loop expansion
-utilities are provided by the core. `goto` targets must resolve to allowed destinations;
-forward target existence is distinct from a forward value reference. `when` conditions
-control resource participation. Quota buckets define named predicates and absolute or
-percentage targets; percentages require a study respondent goal. Termination references
-use the `terminate.code` identifier string. HCL mapping defaults an omitted code to
-`screenOut`. If the program declares any `terminationReason` resources, the verifier
-requires the code to match one; it preserves the current permissive behavior when
-no reason registry is declared. The normalized IR does not yet contain a native
-reference node for this link. Reachability and termination checks report
-statically detectable blocked or inconsistent paths.
+### Composition connects data, presentation and flow
 
-Verification is conservative static analysis, not exhaustive execution of every survey
-path, a quota service or proof that every expression evaluates successfully for all
-respondents. Dynamic values, external assets, quota state and fielding assignments are
-runtime responsibilities. Core confidence findings map to editor severities as described
-in [diagnostics](diagnostics.md).
+`group` composes related elements and `forEach` repeats a body over a collection.
+`page` declares a stable presentation identity; `page = intro.id` assigns membership
+and `after = intro.id` declares page ordering. Conditional participation uses
+`when`; `goto` and `terminate` express routing and outcomes. Data elements such as
+`receive` and `compute` make external and derived values available to the flow.
 
-## Sample and cross designs
+Respondent inputs distinguish visibility, initial values, editability and submitted
+answers. `default` initializes a draft once, `disabled` controls editing, and
+`autoSet` has separate skip-and-bind semantics. Presentation `tags` are opaque
+preferences and cannot alter those rules.
 
-`sample` declares flat-pool selection. `pickN >= 1` and `rounds >= 1` determine output
-shape `[rounds][pickN]`. Strategies are balanced, sparse, rotational, leastFill, random
-and weighted. Least-fill can declare balancing expressions and a quota sheet;
-weighted designs carry item weights. `.assigned` exposes the selection rounds.
+Read [Shared language machinery](language.md) for HCL mapping, identity and scope,
+types, choice sources, piping, expression rules, composition and conformance.
+Use the [expression reference](expressions.md) for callable signatures and member
+contracts, and [diagnostics](diagnostics.md) to interpret validation results.
 
-`cross` declares choice-based conjoint designs. `conceptsPerTask >= 1`,
-`tasksPerVersion >= 1` and `versions` in 1–999 determine the design dimensions.
-There must be at least two attributes, each with at least two typed levels. Attribute
-labels, level randomization and overlap preferences belong to the attribute schema.
-Generated designs select balancedOverlap (default), completeEnumeration, shortcut
-or random. Fielding versionAssignment is independently leastFill (default) or quota.
+## Supported element types
 
-Generation supports prohibited attribute-value combinations, partial profiles with
-attributesShown/alwaysShow, fixed holdout concepts, and alternative-specific rules
-mapping a primary attribute's levels to visible attributes. Refinements validate
-references, levels, counts, primary-before-dependent ordering and incompatible
-combinations. Each prohibit is a nonempty sparse attribute-to-level map; matching all entries
-forbids a concept, and multiple prohibits compose disjunctively. Holdouts are authored as `holdout`
-blocks and normalized to the `holdouts` array.
+Each page explains the element's purpose, configuration inputs, outputs and
+dependencies, with links to complete schemas and synthetic examples. The
+[generated field catalog](fields.md) remains the exhaustive field index for all
+30 registered types.
 
-Import mode sets `designFile` to a named `file` resource with CSV, TSV or plain-text
-MIME. Dimensions remain explicitly authored. Imported designs exclude generation
-strategy, prohibits, partial profiles, holdouts and alternative-specific rules; they
-are not silently treated as generated designs. This language tool validates the
-reference and declared contract, not the downloaded file's statistical quality.
+| Area                 | Element                                            | Purpose                                           |
+| -------------------- | -------------------------------------------------- | ------------------------------------------------- |
+| Study and structure  | [metadata](elements/metadata.md)                   | Study name, locale and respondent goal            |
+|                      | [page](elements/page.md)                           | Page identity, membership, ordering and telemetry |
+|                      | [group](elements/group.md)                         | Compose related elements and their ordering       |
+|                      | [forEach](elements/forEach.md)                     | Repeat elements over a collection                 |
+| Respondent inputs    | [scalar](elements/scalar.md)                       | Text, numeric, boolean and date values            |
+|                      | [oneOf](elements/oneOf.md)                         | One selected choice                               |
+|                      | [manyOf](elements/manyOf.md)                       | Multiple selected choices                         |
+|                      | [orderOf](elements/orderOf.md)                     | Ranked choices                                    |
+|                      | [matrix](elements/matrix.md)                       | Answers across row and column dimensions          |
+|                      | [cardSort](elements/cardSort.md)                   | Card-to-category assignments                      |
+|                      | [maxdiffPick](elements/maxdiffPick.md)             | Most/least choices within a task                  |
+|                      | [conjointPick](elements/conjointPick.md)           | A profile choice within a conjoint task           |
+|                      | [videoResponse](elements/videoResponse.md)         | Respondent video or audio recordings              |
+|                      | [textHighlight](elements/textHighlight.md)         | Passage annotations with markers                  |
+| Content and data     | [present](elements/present.md)                     | Display content without collecting an answer      |
+|                      | [choiceList](elements/choiceList.md)               | Reusable choice configuration                     |
+|                      | [table](elements/table.md)                         | Tabular lookup data                               |
+|                      | [image](elements/image.md)                         | Image assets                                      |
+|                      | [video](elements/video.md)                         | Playback video assets                             |
+|                      | [audio](elements/audio.md)                         | Audio assets                                      |
+|                      | [file](elements/file.md)                           | Data files and downloads                          |
+|                      | [receive](elements/receive.md)                     | Typed external bindings                           |
+|                      | [compute](elements/compute.md)                     | Typed derived values                              |
+|                      | [function](elements/function.md)                   | Typed custom callables for migration              |
+| Routing and outcomes | [goto](elements/goto.md)                           | Jump to a downstream question or screen           |
+|                      | [quota](elements/quota.md)                         | Recruitment buckets and constraints               |
+|                      | [terminate](elements/terminate.md)                 | End a survey path                                 |
+|                      | [terminationReason](elements/terminationReason.md) | Named outcome codes and dispositions              |
+| Research designs     | [sample](elements/sample.md)                       | Assign sets of items from a pool                  |
+|                      | [cross](elements/cross.md)                         | Declare generated or imported conjoint designs    |
 
-`cross.assigned` has shape `[tasksPerVersion][conceptsPerTask]`. A `forEach` consumes
-tasks and a `conjointPick` consumes each task's profiles. The language and verifier
-cover design declaration and consumption; constructing statistical designs and
-assigning versions across respondents require a separate execution implementation.
+## Survey examples
 
-## Conformance and evolution
+The [example guide](examples.md) explains how the elements work together in each
+case and links to complete `.qsl` definitions. These are synthetic authoring and
+conformance examples.
 
-A conforming authoring tool must use these mappings, schemas and verification rules,
-and preserve diagnostic source ranges. Both editor adapters use the same service.
-Golden tests pin completion, hover and diagnostic behavior; full core tests pin
-parsing, serialization, expressions, composition and design constraints. Normalized
-IR roundtrips are required for the synthetic examples.
+| Survey strategy                                   | Elements working together                      | Guide                                                                    |
+| ------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------ |
+| A short preference survey                         | metadata, oneOf, manyOf                        | [Basic preferences](examples.md#basic-preferences)                       |
+| Screen eligibility, then follow up on selections  | oneOf, manyOf, terminate, terminationReason    | [Screening and carry-forward](examples.md#screening-and-carry-forward)   |
+| Personalize prompts and record outcomes           | Selection outputs, content piping, termination | [Piping and completion](examples.md#piping-and-completion)               |
+| Compare several ideas on one grid                 | matrix, oneOf                                  | [Multi-item feedback](examples.md#multi-item-feedback)                   |
+| Reuse and filter a choice dictionary              | choiceList, oneOf, expressions                 | [Reusable and dynamic choices](examples.md#reusable-and-dynamic-choices) |
+| Organize questions and initialize editable drafts | page, scalar, oneOf, manyOf                    | [Pages and input behavior](examples.md#pages-and-input-behavior)         |
+| Prioritize features with best/worst tasks         | sample, forEach, maxdiffPick                   | [MaxDiff](examples.md#maxdiff)                                           |
+| Evaluate attribute trade-offs                     | cross, forEach, conjointPick, compute          | [Choice-based conjoint](examples.md#choice-based-conjoint)               |
+| Explore the complete element vocabulary           | All registered types                           | [Language coverage](examples.md#language-coverage)                       |
 
-This draft covers all currently registered authoritative language kinds and shared
-language utilities. It intentionally excludes product servers, respondent rendering,
-AI authoring instructions, vendor migration guidance and deployment integrations.
-Future language features require coordinated spec/schema/parser/verifier/editor/test
-changes as applicable; see [contributing](../CONTRIBUTING.md) and
-[governance](../GOVERNANCE.md).
+## Governance and status
 
-## Non-normative design discussion
+`main` is the accepted working draft. Questra is the steward and release authority
+during private incubation; independent governance is a future intent, not an
+existing committee. Specification and implementation changes are reviewed together
+through pull requests under the [contribution rules](../CONTRIBUTING.md).
 
-The [oneOf authoring and answer proposal](../docs/oneof.md) is a draft for review.
-It does not change this specification, generated schemas, accepted syntax or
-runtime behavior. Proposed examples require a separate matching implementation
-and migration decision before becoming normative.
+The normative contract includes these specification pages, generated schemas and
+catalogs, linked accepted behavior contracts, and the canonical HCL mappings,
+semantic refinements and verifier rules. JSON Schema alone cannot express every
+requirement. Executable conformance tests pin the contract; prose/code conflicts
+are defects to resolve together. MUST and MUST NOT express requirements. Historical
+design discussions and pending proposals do not override implemented contracts.
 
-Declared page identity, membership and static ordering are specified in [pages](../docs/pages.md). Page references use native HCL identity access (`PageName.id`); section/slot/resource reviewer-label annotations are removed. Meaningful labels remain. Questionnaire provenance is removed; internal HCL diagnostic/navigation ranges and data/media asset locations remain. See [migration](../docs/source-mapping-removal.md).
-
-Input defaults, dynamic editability and opaque presentation tags are specified in [input behavior](../docs/input-behavior.md).
+The language originated from the authoritative modules at snapshot
+`abc1b1decae20848ba615e8df18d5450b74d76b0`, superseding the initial 0.1 teaching
+dialect, and is now maintained here. See [provenance](../docs/provenance.md) for
+that history and [governance](../GOVERNANCE.md) for versioning, release criteria and
+acceptance policy. A working draft is not a release tag or a public standard.
+Licensing and contribution terms remain pending; public release and publishing
+require separate explicit authorization.

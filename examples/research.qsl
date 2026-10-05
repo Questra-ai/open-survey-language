@@ -1,14 +1,14 @@
 metadata { name = "Synthetic MaxDiff design" }
-sample "FeatureDesign" {
+sample "featureDesign" {
   pickN = 3
   rounds = 4
   strategy = {algorithm="balanced"}
   items = [{value="quiet",label="Quiet"},{value="compact",label="Compact"},{value="bright",label="Bright"},{value="durable",label="Durable"}]
 }
-forEach "FeatureTasks" {
-  over = FeatureDesign.assigned
+forEach "featureTasks" {
+  over = featureDesign.assigned
   as = "task"
-  maxdiffPick "Priorities" {
+  maxdiffPick "priorities" {
     prompt = "Which matters most and least?"
     items = task
     leftLabel = "Most"

@@ -9,8 +9,8 @@ export const pageOutputs = {
   [RESOURCE_ID_MEMBER]: {
     schema: IdentifierSchema,
     description:
-      "Stable declared page identity, equal to its name. Available before any visit; use PageName.id in native page/after relationships. This is not a visit ID.",
-    example: "Intro.id",
+      "Stable declared page identity, equal to its name. Available before any visit; use pageName.id in native page/after relationships. This is not a visit ID.",
+    example: "intro.id",
   },
   telemetry: {
     schema: z
@@ -18,7 +18,7 @@ export const pageOutputs = {
       .strict(),
     description:
       "Server-inferred page turnaround time. elapsedSeconds is number | null: null before a visit, grows from render-packet send until an accepted advancing response, then freezes. Includes network delay and time away; not reading or visibility evidence.",
-    example: "Intro.telemetry.elapsedSeconds",
+    example: "intro.telemetry.elapsedSeconds",
   },
 };
 /** @public */

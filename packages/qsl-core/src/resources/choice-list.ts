@@ -44,7 +44,7 @@ const members = {
     schema: ChoiceListResourceSchema.shape.choices,
     description:
       "Detached unevaluated choice configuration. No respondent state or template evaluation.",
-    example: "Dictionary.choices",
+    example: "dictionary.choices",
     type: (resource: ChoiceListResource) =>
       arrayType(
         resource.choices.length

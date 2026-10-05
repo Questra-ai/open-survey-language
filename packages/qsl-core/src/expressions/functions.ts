@@ -36,14 +36,14 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: "number",
     signature: "min(items: number[] | ...number) -> number",
     description:
-      "Smallest of the supplied numbers (array or rest args). Use `min(Q.entryTrace)` for the lowest length sample on an open-end entry trace.",
+      "Smallest of the supplied numbers (array or rest args). Use `min(q.entryTrace)` for the lowest length sample on an open-end entry trace.",
   },
   {
     name: "max",
     resultType: "number",
     signature: "max(items: number[] | ...number) -> number",
     description:
-      "Largest of the supplied numbers (array or rest args). Use `max(Q.entryTrace)` for the peak character length on an open-end entry trace.",
+      "Largest of the supplied numbers (array or rest args). Use `max(q.entryTrace)` for the peak character length on an open-end entry trace.",
   },
   {
     name: "abs",
@@ -62,35 +62,35 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: "number",
     signature: "length(items: any[]) -> number",
     description:
-      "Number of items in an array. On a manyOf / orderOf binding `length(Q)` is the count of selected choices.",
+      "Number of items in an array. On a manyOf / orderOf binding `length(q)` is the count of selected choices.",
   },
   {
     name: "contains",
     resultType: "boolean",
     signature: "contains(items: T[], value: T) -> boolean",
     description:
-      'Whether `items` contains `value`. On manyOf / orderOf bindings this is the canonical "did the respondent pick this choice" predicate; on oneOf the normalizer collapses it to `<binding> == <value>`. For multi-value membership write an OR chain (`contains(Q, 1) || contains(Q, 2) || …`) — there is no `anyContains` sugar.',
+      'Whether `items` contains `value`. On manyOf / orderOf bindings this is the canonical "did the respondent pick this choice" predicate; on oneOf the normalizer collapses it to `<binding> == <value>`. For multi-value membership write an OR chain (`contains(q, 1) || contains(q, 2) || …`) — there is no `anyContains` sugar.',
   },
   {
     name: "except",
     resultType: (args) => args[0] ?? "any",
     signature: "except(items: T[], exclude: T | T[]) -> T[]",
     description:
-      'Set difference. Returns `items` with every value in `exclude` removed. `exclude` is either a single value or an array of values. Works on raw value arrays (`except(Q1, [9, 10])`) and on Choice arrays (`except(Q.selected, 8)` filters by `.value`). Use to strip sentinel codes before counting — e.g. `length(except(Q1_NEW, [9, 10]))` counts only the real selections, ignoring "Other" (9) and "None of these" (10).',
+      'Set difference. Returns `items` with every value in `exclude` removed. `exclude` is either a single value or an array of values. Works on raw value arrays (`except(q1, [9, 10])`) and on Choice arrays (`except(q.selected, 8)` filters by `.value`). Use to strip sentinel codes before counting — e.g. `length(except(q1New, [9, 10]))` counts only the real selections, ignoring "Other" (9) and "None of these" (10).',
   },
   {
     name: "top",
     resultType: (args) => args[0] ?? "any",
     signature: "top(items: T[], n: number) -> T[]",
     description:
-      "First `n` items of an already-ranked list (no re-sorting). On `orderOf` bindings, `top(Q, n)` is the first `n` ranked selections. On any array, returns a slice of the first `n` elements.",
+      "First `n` items of an already-ranked list (no re-sorting). On `orderOf` bindings, `top(q, n)` is the first `n` ranked selections. On any array, returns a slice of the first `n` elements.",
   },
   {
     name: "recode",
     resultType: arrayType("any"),
     signature: "recode(items: T[], mapping: { [from]: to }) -> T[]",
     description:
-      'Map each item through a lookup table, returning a new array of the same length. `mapping` is an object literal whose keys are source values and values are the replacements (`recode(Q1, { 7: 10, 8: 11 })`). Items not present in the mapping pass through unchanged. Use this for source-to-display value remapping in `orderFrom` / `expression` fields where the prose declares an explicit recode (e.g. "code 7 in Q1_NEW maps to choice 10 here, code 8 maps to 11"); replaces JS-arrow `.map(v => v == 7 ? 10 : v == 8 ? 11 : v)` chains.',
+      'Map each item through a lookup table, returning a new array of the same length. `mapping` is an object literal whose keys are source values and values are the replacements (`recode(q1, { 7: 10, 8: 11 })`). Items not present in the mapping pass through unchanged. Use this for source-to-display value remapping in `orderFrom` / `expression` fields where the prose declares an explicit recode (e.g. "code 7 in q1New maps to choice 10 here, code 8 maps to 11"); replaces JS-arrow `.map(v => v == 7 ? 10 : v == 8 ? 11 : v)` chains.',
   },
   {
     name: "shuffle",
@@ -103,7 +103,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: (args) => elementType(args[0] ?? "any"),
     signature: "flatten(items: T[][]) -> T[]",
     description:
-      'Collapse a length-N array of length-M arrays into a single length-(N*M) array, preserving order. Canonical use is to flatten a single-round `sample` / `cross` assignment (where `<name>.assigned` is `T[][]` of shape `[1][pickN]`) into a flat `T[]` for storage in a `compute` — e.g. `compute "Q0A" { type = "array", expression = flatten(productCells.assigned) }`. For multi-round selections, prefer wrapping the per-screen ask in a `forEach` over `<name>.assigned` so the per-iteration `T[]` is the loop binding directly.',
+      'Collapse a length-N array of length-M arrays into a single length-(N*M) array, preserving order. Canonical use is to flatten a single-round `sample` / `cross` assignment (where `<name>.assigned` is `T[][]` of shape `[1][pickN]`) into a flat `T[]` for storage in a `compute` — e.g. `compute "q0A" { type = "array", expression = flatten(productCells.assigned) }`. For multi-round selections, prefer wrapping the per-screen ask in a `forEach` over `<name>.assigned` so the per-iteration `T[]` is the loop binding directly.',
   },
   {
     name: "concat",
@@ -174,7 +174,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: "number",
     signature: "year(at?: number) -> number",
     description:
-      "Calendar year (four digits). With no argument, the year at evaluation time. With an optional `at` Unix-epoch-seconds timestamp (from `now()`), the year of that instant — e.g. birth-year QC: `abs(year() - E11.value - S2a.value) > 1`.",
+      "Calendar year (four digits). With no argument, the year at evaluation time. With an optional `at` Unix-epoch-seconds timestamp (from `now()`), the year of that instant — e.g. birth-year QC: `abs(year() - e11.value - s2a.value) > 1`.",
   },
   {
     name: "month",
@@ -195,14 +195,14 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     signature:
       "lookup(table, matchColumn: string, matchValue: any, returnColumn: string) -> scalar | null",
     description:
-      'First matching cell on a `table` resource. Finds the first row where `matchColumn == matchValue` and returns `returnColumn`. Use for Excel-style punches: `lookup(brandSegments, "BrandCode", QP3.value, "Luxury")`.',
+      'First matching cell on a `table` resource. Finds the first row where `matchColumn == matchValue` and returns `returnColumn`. Use for Excel-style punches: `lookup(brandSegments, "BrandCode", qp3.value, "Luxury")`.',
   },
   {
     name: "lookupRow",
     signature:
       "lookupRow(table, matchColumn: string, matchValue: any) -> object | null",
     description:
-      'First matching row on a `table` as `{ column: value, … }`. Member access works: `lookupRow(brandSegments, "BrandCode", QP3.value).Luxury`.',
+      'First matching row on a `table` as `{ column: value, … }`. Member access works: `lookupRow(brandSegments, "BrandCode", qp3.value).Luxury`.',
   },
   {
     name: "lookupRows",

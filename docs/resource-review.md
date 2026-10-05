@@ -45,7 +45,7 @@ it is not a special ChoiceList type system. See
    visits `when`, `autoSet`, prompt/instructions and `input.orderFrom`, but never
    traverses `validation`. [ConstraintSchema](../packages/qsl-core/src/shared/constraint.ts)
    accepts expression predicates and expression-valued numeric bounds. A valid
-   scalar with `validation = [{ kind = "expression", expression = Missing.value > 0 }]`
+   scalar with `validation = [{ kind = "expression", expression = missing.value > 0 }]`
    produces no scope finding. This is source parity, not complete validation.
    Add a dedicated constraint visitor with self-value scope, expression bounds,
    message piping and exact diagnostic locations. Decide the implicit self-value
@@ -146,12 +146,12 @@ terminationReason "screenOut" {
   label = "Not eligible"
   disposition = "screenOut"
 }
-terminate "Exit" {
+terminate "exit" {
   code = "screenOut"
 }
 
 # Proposed canonical authoring; same declaration and label
-terminate "Exit" {
+terminate "exit" {
   code = screenOut
 }
 ```
@@ -159,7 +159,7 @@ terminate "Exit" {
 Bare identifiers are variable expressions in HCL; the application defines their
 bindings. HCL does not require a Terraform-style resource-type namespace.
 See the [HCL native syntax specification](https://github.com/hashicorp/hcl/blob/main/hclsyntax/spec.md#expressions).
-Use QSL's existing bare resource-name convention, as with `designFile = DesignCsv`,
+Use QSL's existing bare resource-name convention, as with `designFile = designCsv`,
 rather than inventing a competing `reason.*` registry or a second declaration.
 
 | Layer                     | Today                                                                                                                                                                                       | Proposed change and impact                                                                                                                                                                                                                                                                                                                                 |
@@ -179,8 +179,8 @@ No native-reference migration is part of this commit.
 
 ## Other simplification opportunities (proposals only)
 
-- **Apply typed resource references consistently.** Before: `designFile = "DesignCsv"`;
-  preferred canonical form: `designFile = DesignCsv`. Cross already accepts a bare
+- **Apply typed resource references consistently.** Before: `designFile = "designCsv"`;
+  preferred canonical form: `designFile = designCsv`. Cross already accepts a bare
   file name and verifies file kind, resolved source and allowed MIME through
   [media-references.ts](../packages/qsl-core/src/verifier/media-references.ts).
   Reuse the eventual reference mechanism for `table.from`, choice-list sources
@@ -198,8 +198,8 @@ No native-reference migration is part of this commit.
   `Tuple[tasksPerVersion][conceptsPerTask]`. Shared array metadata does not make
   these resources semantically interchangeable.
 - **Prefer native expressions only in expression-valued fields.** Before:
-  `when = "${Q1.value > 18}"`; after: `when = Q1.value > 18`. Both unwrap today.
-  A plain quoted `"Q1.value > 18"` is a string literal, not the same predicate.
+  `when = "${q1.value > 18}"`; after: `when = q1.value > 18`. Both unwrap today.
+  A plain quoted `"q1.value > 18"` is a string literal, not the same predicate.
   Keep content/template strings and identifiers distinct. HCL parsing and the
   Acorn-backed normalized expression pipeline are separate layers; accepting HCL
   syntax does not establish complete HCL evaluation semantics. Audit operator,

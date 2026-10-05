@@ -13,7 +13,7 @@ export const oneOfOutputs = {
   value: {
     schema: ChoiceValueSchema.nullable(),
     description: "Submitted typed value or null.",
-    example: "Pick.value",
+    example: "pick.value",
     type: (resource: OneOfResource, ctx: OutputContext) =>
       unionType(
         memberType(choiceSourceType(resource.choices, ctx), "value"),
@@ -27,7 +27,7 @@ export const oneOfOutputs = {
       .nullable(),
     description:
       "Nullable submitted value/resolved-label snapshot; configuration is separate.",
-    example: "Pick.selected.label",
+    example: "pick.selected.label",
     type: (resource: OneOfResource, ctx: OutputContext) =>
       unionType(
         {
@@ -43,28 +43,28 @@ export const oneOfOutputs = {
   answered: {
     schema: z.boolean(),
     description: "A choice or explicit opt-out was submitted.",
-    example: "Pick.answered",
+    example: "pick.answered",
   },
   presented: {
     schema: z.boolean(),
     description: "Execution presented this resource.",
-    example: "Pick.presented",
+    example: "pick.presented",
   },
   otherText: {
     schema: z.string().nullable(),
     description: "Submitted other-specify text, or null.",
-    example: "Pick.otherText",
+    example: "pick.otherText",
   },
   noAnswer: {
     schema: z.string().nullable(),
     description: "Submitted opt-out code, or null.",
-    example: "Pick.noAnswer",
+    example: "pick.noAnswer",
   },
   entryTrace: {
     schema: z.array(z.number().int().nonnegative()).nullable(),
     description:
       "Character-length samples; null when disabled, empty before sampling.",
-    example: "Pick.entryTrace",
+    example: "pick.entryTrace",
   },
 };
 
