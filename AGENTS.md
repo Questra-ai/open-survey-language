@@ -1,7 +1,7 @@
-# QSL repository boundaries
+# OSL repository boundaries
 
-Keep normative QSL semantics in qsl-core; keep editor features in the host-neutral
-qsl-language-service. VS Code and Monaco adapters translate editor APIs only.
+Keep normative OSL semantics in osl-core; keep editor features in the host-neutral
+osl-language-service. VS Code and Monaco adapters translate editor APIs only.
 Browser imports must not pull in Node loaders or VS Code. Only audited language schema/parser/verifier/service modules may be ported from
 the authoritative source. No AI knowledge, prompts, customer fixtures, secrets,
 unrelated product code, or survey runtime/server/UI here.

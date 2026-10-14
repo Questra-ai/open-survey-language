@@ -1,5 +1,7 @@
 # Changelog
 
+- Rename Questra Survey Language (QSL) to Open Survey Language (OSL) in the unreleased 0.2.0 alpha. Source files use `.osl` exclusively; packages/imports use `@osl/*`, directories use `osl-*`, and the CLI is `osl-verify`. Rename editor IDs, commands, syntax scopes, diagnostics, language-service APIs, Monaco registration and test environment variables to OSL. This is a breaking rename with no old-extension or API aliases; survey semantics and licensing are unchanged.
+
 - Reorganize the specification around its goals, shared language machinery, individual element guides, survey examples and governance. Use lower camel case resource IDs throughout authoring examples and their references; language semantics are unchanged.
 
 - Retire scalar entryTrace configuration/output with migration diagnostics; choice-level traces remain unchanged while scalar answer and companion-input semantics are reviewed.
@@ -11,7 +13,7 @@
 
 - Add implicit server-inferred `page.telemetry.elapsedSeconds` (`number | null`), a consolidated typed output schema and pure timing reference helpers. Same-visit retry/error/resume preserves start; accepted advancing response freezes duration; revisits start fresh. No client instrumentation or respondent-server integration. See [page timing](docs/pages.md#server-inferred-page-timing).
 
-- Remove `contested` reviewer annotations and their public schema/types from authored QSL. HCL rejects them with migration guidance; no review metadata is replaced or moved into another language field.
+- Remove `contested` reviewer annotations and their public schema/types from authored OSL. HCL rejects them with migration guidance; no review metadata is replaced or moved into another language field.
 
 - Remove authored questionnaire `source` provenance from resources, choices and configuration outputs, including the public DocSpan schema/type. HCL rejects removed metadata. Preserve internal HCL positions and real data/media asset sources. See [migration](docs/source-mapping-removal.md).
 
@@ -27,7 +29,7 @@ definitions. Preserve syntax, IR, public member contracts and diagnostic behavio
 Add input/output contributor guidance, per-kind contract regression coverage, and
 separate proposals for typed termination references and known validation gaps.
 
-Replace the initial teaching dialect with the full current QSL language contract
+Replace the initial teaching dialect with the full current OSL language contract
 from the authoritative snapshot. All 29 resource kinds, full cross/sample designs,
 expressions, composition and function statements share schema/parser/verification
 between CLI and editors. Both adapters use the host-neutral service; browser parsing
@@ -38,7 +40,7 @@ source licensing; new material and external contribution terms remain pending.
 
 ## 0.1.0 — unreleased working draft
 
-QSL source files now use `.qsl` exclusively in CLI, editor associations and examples.
+At this stage, QSL source files used `.qsl` exclusively in CLI, editor associations and examples; the 0.2.0 alpha rename above supersedes this.
 HCL remains the underlying syntax.
 
 Initial private specification and tooling repository. Extracted the bounded

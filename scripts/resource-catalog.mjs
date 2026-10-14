@@ -2,7 +2,7 @@
 import ts from "typescript";
 import { readFile, readdir, writeFile } from "node:fs/promises";
 import prettier from "prettier";
-const root = "packages/qsl-core/src/resources";
+const root = "packages/osl-core/src/resources";
 const parse = async (name) =>
   ts.createSourceFile(
     name,

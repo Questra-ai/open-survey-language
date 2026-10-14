@@ -21,7 +21,7 @@
         }
       },
       "severity": "error",
-      "source": "questra-hcl",
+      "source": "osl-hcl",
       "code": "unknown-attribute",
       "message": "Unknown attribute \"source\" on scalar \"Q\".",
       "start": 15,
@@ -39,9 +39,9 @@
         }
       },
       "severity": "error",
-      "source": "questra-hcl",
+      "source": "osl-hcl",
       "code": "parse",
-      "message": "HCL compile error: Questionnaire provenance source was removed from QSL; remove authored source metadata",
+      "message": "HCL compile error: Questionnaire provenance source was removed from OSL; remove authored source metadata",
       "start": 0,
       "end": 109
     }

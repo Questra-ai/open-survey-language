@@ -20,7 +20,7 @@
         }
       },
       "severity": "error",
-      "source": "questra-verify",
+      "source": "osl-verify",
       "code": "low",
       "message": "expression produces integer but this field expects boolean",
       "start": 144,

@@ -18,7 +18,7 @@ Output members accepted by kind checks: [id](expressions.md#id), [telemetry](exp
 
 Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/page.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/page.ts)
+[Complete normalized schema](schemas/page.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/page.ts)
 
 Output schema: [page](outputs/page.json). Cross-field refinements remain normative in the resource module.
 
@@ -40,7 +40,7 @@ Output members accepted by kind checks: none.
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/metadata.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/metadata.ts)
+[Complete normalized schema](schemas/metadata.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/metadata.ts)
 
 ## image
 
@@ -56,7 +56,7 @@ Output members accepted by kind checks: [source](expressions.md#source), [alt](e
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/image.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/asset.ts)
+[Complete normalized schema](schemas/image.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/asset.ts)
 
 ## video
 
@@ -72,7 +72,7 @@ Output members accepted by kind checks: [source](expressions.md#source), [alt](e
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/video.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/asset.ts)
+[Complete normalized schema](schemas/video.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/asset.ts)
 
 ## audio
 
@@ -88,7 +88,7 @@ Output members accepted by kind checks: [source](expressions.md#source), [alt](e
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/audio.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/asset.ts)
+[Complete normalized schema](schemas/audio.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/asset.ts)
 
 ## file
 
@@ -104,7 +104,7 @@ Output members accepted by kind checks: [source](expressions.md#source), [alt](e
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/file.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/asset.ts)
+[Complete normalized schema](schemas/file.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/asset.ts)
 
 ## scalar
 
@@ -120,7 +120,7 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/scalar.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/scalar.ts)
+[Complete normalized schema](schemas/scalar.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/scalar.ts)
 
 ## videoResponse
 
@@ -136,7 +136,7 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/videoResponse.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/video-response.ts)
+[Complete normalized schema](schemas/videoResponse.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/video-response.ts)
 
 ## oneOf
 
@@ -152,7 +152,7 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/oneOf.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/one-of.ts)
+[Complete normalized schema](schemas/oneOf.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/one-of.ts)
 
 Output schema: [oneOf](outputs/oneOf.json). Cross-field refinements remain normative in the resource module.
 
@@ -184,7 +184,7 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/manyOf.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/many-of.ts)
+[Complete normalized schema](schemas/manyOf.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/many-of.ts)
 
 Output schema: [manyOf](outputs/manyOf.json). Cross-field refinements remain normative in the resource module.
 
@@ -212,7 +212,7 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/orderOf.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/order-of.ts)
+[Complete normalized schema](schemas/orderOf.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/order-of.ts)
 
 ## matrix
 
@@ -228,7 +228,7 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/matrix.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/matrix.ts)
+[Complete normalized schema](schemas/matrix.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/matrix.ts)
 
 ## cardSort
 
@@ -244,7 +244,7 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/cardSort.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/card-sort.ts)
+[Complete normalized schema](schemas/cardSort.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/card-sort.ts)
 
 ## maxdiffPick
 
@@ -260,7 +260,7 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/maxdiffPick.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/maxdiff-pick.ts)
+[Complete normalized schema](schemas/maxdiffPick.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/maxdiff-pick.ts)
 
 ## conjointPick
 
@@ -276,7 +276,7 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/conjointPick.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/conjoint-pick.ts)
+[Complete normalized schema](schemas/conjointPick.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/conjoint-pick.ts)
 
 ## textHighlight
 
@@ -292,7 +292,7 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/textHighlight.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/text-highlight.ts)
+[Complete normalized schema](schemas/textHighlight.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text-highlight.ts)
 
 ## present
 
@@ -308,7 +308,7 @@ Output members accepted by kind checks: [presented](expressions.md#presented).
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/present.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/present.ts)
+[Complete normalized schema](schemas/present.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/present.ts)
 
 ## receive
 
@@ -324,7 +324,7 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/receive.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/receive.ts)
+[Complete normalized schema](schemas/receive.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/receive.ts)
 
 ## compute
 
@@ -340,7 +340,7 @@ Output members accepted by kind checks: [value](expressions.md#value).
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/compute.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/compute.ts)
+[Complete normalized schema](schemas/compute.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/compute.ts)
 
 ## function
 
@@ -356,7 +356,7 @@ Output members accepted by kind checks: none.
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/function.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/function.ts)
+[Complete normalized schema](schemas/function.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/function.ts)
 
 ## terminate
 
@@ -372,7 +372,7 @@ Output members accepted by kind checks: [presented](expressions.md#presented).
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/terminate.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/terminate.ts)
+[Complete normalized schema](schemas/terminate.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/terminate.ts)
 
 ## terminationReason
 
@@ -388,7 +388,7 @@ Output members accepted by kind checks: none.
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/terminationReason.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/termination-reason.ts)
+[Complete normalized schema](schemas/terminationReason.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/termination-reason.ts)
 
 ## choiceList
 
@@ -404,7 +404,7 @@ Output members accepted by kind checks: [choices](expressions.md#choices).
 
 Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/choiceList.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/choice-list.ts)
+[Complete normalized schema](schemas/choiceList.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/choice-list.ts)
 
 Output schema: [choiceList](outputs/choiceList.json). Cross-field refinements remain normative in the resource module.
 
@@ -424,7 +424,7 @@ Output members accepted by kind checks: none.
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/table.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/table.ts)
+[Complete normalized schema](schemas/table.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/table.ts)
 
 ## goto
 
@@ -440,7 +440,7 @@ Output members accepted by kind checks: [presented](expressions.md#presented).
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/goto.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/goto.ts)
+[Complete normalized schema](schemas/goto.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/goto.ts)
 
 ## quota
 
@@ -456,7 +456,7 @@ Output members accepted by kind checks: none.
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/quota.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/quota.ts)
+[Complete normalized schema](schemas/quota.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/quota.ts)
 
 ## sample
 
@@ -472,7 +472,7 @@ Output members accepted by kind checks: [assigned](expressions.md#assigned).
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/sample.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/sample.ts)
+[Complete normalized schema](schemas/sample.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/sample.ts)
 
 ## cross
 
@@ -488,7 +488,7 @@ Output members accepted by kind checks: [assigned](expressions.md#assigned).
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/cross.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/cross.ts)
+[Complete normalized schema](schemas/cross.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/cross.ts)
 
 ## forEach
 
@@ -504,7 +504,7 @@ Output members accepted by kind checks: [presented](expressions.md#presented).
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/forEach.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/for-each.ts)
+[Complete normalized schema](schemas/forEach.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/for-each.ts)
 
 ## group
 
@@ -520,4 +520,4 @@ Output members accepted by kind checks: [presented](expressions.md#presented).
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/group.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/group.ts)
+[Complete normalized schema](schemas/group.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/group.ts)

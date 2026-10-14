@@ -1,6 +1,6 @@
 # Questionnaire provenance removal
 
-Authored QSL describes questionnaire content, logic and declared behavior. It no
+Authored OSL describes questionnaire content, logic and declared behavior. It no
 longer carries mappings back to an originating questionnaire document.
 
 Remove resource and choice metadata such as:
@@ -25,16 +25,16 @@ serializer expects schema-validated input and is not a sanitizer for arbitrary
 unvalidated legacy objects.
 
 If an import pipeline still needs a mapping to questionnaire pages or excerpts,
-keep it in a separate artifact keyed by stable resource identity. It is not a QSL
+keep it in a separate artifact keyed by stable resource identity. It is not a OSL
 runtime/configuration field. No replacement mapping service is introduced here.
 
 The following are preserved:
 
 - Internal HCL source text, offsets, line/column ranges and parser source paths.
   These locate errors and power navigation, references and editor diagnostics.
-  They are spans in the QSL document only, with no assumed questionnaire or other
+  They are spans in the OSL document only, with no assumed questionnaire or other
   external document origin. Diagnostic `source` strings identify the diagnostic
-  producer (for example `questra-hcl`), not an upstream document.
+  producer (for example `osl-hcl`), not an upstream document.
 - Asset `source` values that identify real media/data, for example:
 
   ```hcl

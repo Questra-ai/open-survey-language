@@ -18,4 +18,4 @@ Collects a best/worst judgment for one set of items.
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#maxdiffpick).
 - [Complete normalized input schema](../schemas/maxdiffPick.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/research.qsl).
+- [Complete synthetic example](../../examples/research.osl).

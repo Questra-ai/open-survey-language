@@ -20,4 +20,4 @@ See the full [page identity, membership, ordering and timing contract](../../doc
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#page).
 - [Complete normalized input schema](../schemas/page.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/declared-pages.qsl).
+- [Complete synthetic example](../../examples/declared-pages.osl).

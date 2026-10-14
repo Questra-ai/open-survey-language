@@ -97,7 +97,7 @@ For example `tags = ["disabled"]` has no editability effect; only the actual
 respect all normative input semantics.
 
 Migrate `input = { widget = "radio" }` to `tags = ["radio"]`. Do the same for any
-other widget preference; the string is a consumer convention, not a QSL enum.
+other widget preference; the string is a consumer convention, not a OSL enum.
 The old widget field is rejected with migration guidance. Existing genuine input
 semantics such as `input.mask`, recording constraints, repeat bounds, validation
 and ordering remain in their existing fields. This change does not turn them into

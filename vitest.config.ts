@@ -5,20 +5,20 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: "@qsl/core/portable",
-        replacement: path.join(root, "packages/qsl-core/src/portable.ts"),
+        find: "@osl/core/portable",
+        replacement: path.join(root, "packages/osl-core/src/portable.ts"),
       },
       {
-        find: "@qsl/core/source",
-        replacement: path.join(root, "packages/qsl-core/src/source.ts"),
+        find: "@osl/core/source",
+        replacement: path.join(root, "packages/osl-core/src/source.ts"),
       },
       {
-        find: "@qsl/core/expressions",
-        replacement: path.join(root, "packages/qsl-core/src/expressions.ts"),
+        find: "@osl/core/expressions",
+        replacement: path.join(root, "packages/osl-core/src/expressions.ts"),
       },
       {
-        find: "@qsl/core/contracts",
-        replacement: path.join(root, "packages/qsl-core/src/contracts.ts"),
+        find: "@osl/core/contracts",
+        replacement: path.join(root, "packages/osl-core/src/contracts.ts"),
       },
     ],
   },

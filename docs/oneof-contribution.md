@@ -1,6 +1,6 @@
 # A real oneOf contribution example
 
-This uses the registered [one-of.ts](../packages/qsl-core/src/resources/one-of.ts),
+This uses the registered [one-of.ts](../packages/osl-core/src/resources/one-of.ts),
 using the shared `defineResource` API. Its normalized input schema composes shared fields and overrides oneOf-specific contracts:
 
 ```ts
@@ -40,7 +40,7 @@ The resource connects one output declaration map:
   outputPolicy: "closed",
 ```
 
-[one-of-answer.ts](../packages/qsl-core/src/resources/one-of-answer.ts) owns that map.
+[one-of-answer.ts](../packages/osl-core/src/resources/one-of-answer.ts) owns that map.
 Every field declares its schema, description, example and optional dependent type.
 The same map builds `OneOfAnswerSchema`; cross-field consistency is refined there.
 No member catalog or central serializer edit is required. `toHcl` in the resource
@@ -55,7 +55,7 @@ the resource. The mapper remains resource-owned. The custom verifier retains
 choice-domain rules; it does not manually walk prompt, constraints or other common
 dynamic fields.
 
-Run [examples/oneof-contract.qsl](../examples/oneof-contract.qsl). It includes:
+Run [examples/oneof-contract.osl](../examples/oneof-contract.osl). It includes:
 
 ```hcl
 compute "answerOptions" {

@@ -20,4 +20,4 @@ See the [output schema](../outputs/choiceList.json) and [implementation status a
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#choicelist).
 - [Complete normalized input schema](../schemas/choiceList.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/choicelist-output.qsl).
+- [Complete synthetic example](../../examples/choicelist-output.osl).

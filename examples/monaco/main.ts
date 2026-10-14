@@ -1,16 +1,16 @@
 import "monaco-editor/esm/vs/editor/editor.all.js";
 import * as monaco from "monaco-editor/esm/vs/editor/editor.api";
-import { createBrowserParser } from "@qsl/browser-parser";
-import { registerQsl } from "@qsl/monaco";
+import { createBrowserParser } from "@osl/browser-parser";
+import { registerOsl } from "@osl/monaco";
 (self as unknown as { MonacoEnvironment: unknown }).MonacoEnvironment = {
   getWorker: () => new Worker("./dist/editor.worker.js"),
 };
 const status = document.querySelector("#status")!;
 try {
   const parser = await createBrowserParser("./dist/parser.wasm");
-  const adapter = registerQsl(monaco, parser);
-  const source = await (await fetch("../recording.qsl")).text();
-  const model = monaco.editor.createModel(source, "qsl");
+  const adapter = registerOsl(monaco, parser);
+  const source = await (await fetch("../recording.osl")).text();
+  const model = monaco.editor.createModel(source, "osl");
   const editor = monaco.editor.create(
     document.querySelector("#editor") as HTMLElement,
     {
@@ -27,13 +27,13 @@ try {
     const markers = monaco.editor.getModelMarkers({ resource: model.uri });
     status.textContent = markers.length
       ? markers.map((m) => `${m.code}: ${m.message}`).join("\n")
-      : "Valid QSL · shared verification passed";
+      : "Valid OSL · shared verification passed";
   }
   model.onDidChangeContent(() => void update());
   await update();
   // Exposed only by this local demonstration for deterministic integration tests.
   Object.assign(window, {
-    qslDemo: { model, adapter, monaco, editor, ready: true },
+    oslDemo: { model, adapter, monaco, editor, ready: true },
   });
 } catch (error) {
   status.textContent = String(error);

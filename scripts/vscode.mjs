@@ -16,7 +16,7 @@ const profileBase = path.join(
   os.tmpdir() === "/tmp" || process.platform === "darwin"
     ? "/tmp"
     : os.tmpdir(),
-  `qsl-${createHash("sha256").update(root).digest("hex").slice(0, 8)}-${test ? "test" : "demo"}`,
+  `osl-${createHash("sha256").update(root).digest("hex").slice(0, 8)}-${test ? "test" : "demo"}`,
 );
 const profile = test ? await mkdtemp(profileBase + "-") : profileBase;
 await mkdir(path.join(profile, "User"), { recursive: true });
@@ -29,19 +29,19 @@ await writeFile(
     "extensions.autoUpdate": false,
     "workbench.startupEditor": "none",
     "workbench.enableExperiments": false,
-    "window.title": `QSL — \${activeEditorShort}`,
+    "window.title": `OSL — \${activeEditorShort}`,
     "editor.fontSize": 18,
   }),
 );
 const binary =
-  process.env.QSL_VSCODE_BINARY ??
+  process.env.OSL_VSCODE_BINARY ??
   (process.platform === "darwin"
     ? "/Applications/Visual Studio Code.app/Contents/MacOS/Code"
     : "code");
 const args = [
   `--user-data-dir=${profile}`,
   `--extensions-dir=${path.join(profile, "extensions")}`,
-  `--extensionDevelopmentPath=${process.env.QSL_EXTENSION_PATH ?? path.join(root, "packages/qsl-vscode")}`,
+  `--extensionDevelopmentPath=${process.env.OSL_EXTENSION_PATH ?? path.join(root, "packages/osl-vscode")}`,
   "--disable-extensions",
   "--disable-updates",
   "--skip-welcome",
@@ -53,7 +53,7 @@ const args = [
     : []),
   path.join(root, "fixtures/vscode"),
 ];
-const env = { ...process.env, QSL_REPO: root };
+const env = { ...process.env, OSL_REPO: root };
 env.VSCODE_CLI = "1"; // Use this process environment; do not resolve a user's login shell.
 delete env.ELECTRON_RUN_AS_NODE;
 delete env.VSCODE_IPC_HOOK_CLI;

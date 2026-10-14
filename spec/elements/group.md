@@ -16,4 +16,4 @@ Nested resource blocks supply the body. Optional `randomize` changes child displ
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#group).
 - [Complete normalized input schema](../schemas/group.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/all-resources.qsl).
+- [Complete synthetic example](../../examples/all-resources.osl).

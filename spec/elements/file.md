@@ -16,4 +16,4 @@ Declares a named asset for downloads, lookup tables or imported designs.
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#file).
 - [Complete normalized input schema](../schemas/file.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/all-resources.qsl).
+- [Complete synthetic example](../../examples/all-resources.osl).

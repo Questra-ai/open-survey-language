@@ -16,4 +16,4 @@ Ends participation with a reason code and optional respondent-facing message.
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#terminate).
 - [Complete normalized input schema](../schemas/terminate.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/connected.qsl).
+- [Complete synthetic example](../../examples/connected.osl).

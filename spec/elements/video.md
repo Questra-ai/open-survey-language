@@ -16,4 +16,4 @@ Declares a named asset for video playback.
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#video).
 - [Complete normalized input schema](../schemas/video.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/all-resources.qsl).
+- [Complete synthetic example](../../examples/all-resources.osl).

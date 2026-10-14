@@ -16,4 +16,4 @@ Use registered `lookup`, `lookupRow`, `lookupRows`, `column` and `rows` function
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#table).
 - [Complete normalized input schema](../schemas/table.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/all-resources.qsl).
+- [Complete synthetic example](../../examples/all-resources.osl).

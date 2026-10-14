@@ -4,15 +4,15 @@ import {
   outputSchema,
   dynamicFieldInventory,
   describeDynamicContract,
-} from "@qsl/core/portable";
+} from "@osl/core/portable";
 import {
   STANDARD_FUNCTIONS,
   EXPRESSION_MEMBERS,
   resourceMembers,
   resourceKindExposesMember,
   SESSION_MEMBER_SPECS,
-} from "@qsl/core/expressions";
-import { hclAttributesForKind } from "@qsl/language-service";
+} from "@osl/core/expressions";
+import { hclAttributesForKind } from "@osl/language-service";
 import { z } from "zod";
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import prettier from "prettier";
@@ -79,7 +79,7 @@ for (const r of RESOURCE_KINDS) {
         .join(", ") || "none"
     }. Acceptance is not a complete runtime answer type; see the linked member contracts.`,
     "",
-    `[Complete normalized schema](schemas/${r.kind}.json) · [Mapping and semantic constraints](../packages/qsl-core/src/resources/${RESOURCE_SOURCE_PATHS[r.kind]})`,
+    `[Complete normalized schema](schemas/${r.kind}.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/${RESOURCE_SOURCE_PATHS[r.kind]})`,
     "",
   );
   if (r.members)
@@ -179,12 +179,12 @@ for (const m of SESSION_MEMBER_SPECS)
   );
 await output("spec/expressions.md", expr.join("\n"));
 const grammar = JSON.parse(
-  await readFile("packages/qsl-vscode/syntaxes/qsl.tmLanguage.json", "utf8"),
+  await readFile("packages/osl-vscode/syntaxes/osl.tmLanguage.json", "utf8"),
 );
-grammar.patterns.find((p) => p.name === "keyword.control.qsl").match =
+grammar.patterns.find((p) => p.name === "keyword.control.osl").match =
   "\\b(" + RESOURCE_KINDS.map((r) => r.kind).join("|") + ")\\b";
 await output(
-  "packages/qsl-vscode/syntaxes/qsl.tmLanguage.json",
+  "packages/osl-vscode/syntaxes/osl.tmLanguage.json",
   grammar,
   "json",
 );

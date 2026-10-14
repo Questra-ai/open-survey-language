@@ -3,7 +3,7 @@
 For the consolidated workflow, start with [resource contracts](resource-contracts.md).
 The legacy notes below describe unmigrated resources.
 
-Start in `packages/qsl-core/src/resources/<kind>.ts`. A resource has both authored
+Start in `packages/osl-core/src/resources/<kind>.ts`. A resource has both authored
 inputs and exposed outputs; adding only a Zod schema is insufficient.
 
 1. Define the normalized schema and exported TypeScript type. Reuse `INPUT_FIELDS`
@@ -37,7 +37,7 @@ inputs and exposed outputs; adding only a Zod schema is insufficient.
    Review semantic families that are intentionally separate: goto target kinds,
    media references, reachability, hidden ordering, choice expansion, synthesis
    and loop lifting. Do not add a resource to those families by similarity alone.
-6. Add a synthetic valid instance to `examples/all-resources.qsl`; add focused
+6. Add a synthetic valid instance to `examples/all-resources.osl`; add focused
    parser/schema/verification cases for required/type errors, default behavior,
    wrong references, each meaningful output shape and nested scope. Check
    HCL → IR → HCL → IR stability. If changing authoring behavior, add exact code,

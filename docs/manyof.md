@@ -1,7 +1,7 @@
 # manyOf authoring and answer contract
 
 `manyOf` is the multi-select counterpart of `oneOf`. See the complete runnable
-[example](../examples/manyof-answer.qsl). This pre-release alignment changes QSL
+[example](../examples/manyof-answer.osl). This pre-release alignment changes OSL
 language/tooling and pure validation libraries, not a respondent server or OSP.
 
 ## Authoring

@@ -21,9 +21,9 @@
         }
       },
       "severity": "error",
-      "source": "questra-hcl",
+      "source": "osl-hcl",
       "code": "parse",
-      "message": "HCL compile error: survey.qsl:2,10-15: page requires a native page identity reference (Intro.id), without quotes; bare page references must use .id",
+      "message": "HCL compile error: survey.osl:2,10-15: page requires a native page identity reference (Intro.id), without quotes; bare page references must use .id",
       "start": 22,
       "end": 27
     }

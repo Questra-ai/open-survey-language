@@ -18,4 +18,4 @@ Declare `cards`, `categories` and `answer` with `assignOne` or `assignMany`. Per
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#cardsort).
 - [Complete normalized input schema](../schemas/cardSort.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/all-resources.qsl).
+- [Complete synthetic example](../../examples/all-resources.osl).

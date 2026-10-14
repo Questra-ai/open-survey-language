@@ -22,4 +22,4 @@ The [complete output schema](../outputs/oneOf.json) describes the snapshot shape
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#oneof).
 - [Complete normalized input schema](../schemas/oneOf.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/oneof-natural.qsl).
+- [Complete synthetic example](../../examples/oneof-natural.osl).

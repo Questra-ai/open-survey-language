@@ -2,7 +2,7 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { readFile, writeFile, mkdir, readdir } from "node:fs/promises";
 import { serve } from "./serve.mjs";
-import { createLanguageService } from "@qsl/language-service";
+import { createLanguageService } from "@osl/language-service";
 import { parse } from "@cdktf/hcl2json";
 const server = await serve(0);
 let browser;
@@ -15,7 +15,7 @@ try {
   page.on("pageerror", (e) => errors.push(String(e)));
   await page.goto(`http://127.0.0.1:${server.address().port}/monaco/`);
   await page
-    .waitForFunction(() => window.qslDemo?.ready)
+    .waitForFunction(() => window.oslDemo?.ready)
     .catch(async (error) => {
       throw new Error(
         `${error}\n${await page.locator("#status").textContent()}\n${errors.join("\n")}`,
@@ -25,13 +25,29 @@ try {
     await readFile("fixtures/editor-golden.json", "utf8"),
   );
   const result = await page.evaluate(async (g) => {
-    const { model, adapter, monaco } = window.qslDemo;
+    const { model, adapter, monaco } = window.oslDemo;
     if (
       JSON.stringify(
-        monaco.languages.getLanguages().find((l) => l.id === "qsl").extensions,
-      ) !== JSON.stringify([".qsl"])
+        monaco.languages.getLanguages().find((l) => l.id === "osl").extensions,
+      ) !== JSON.stringify([".osl"])
     )
-      throw new Error("Unexpected QSL extensions");
+      throw new Error("Unexpected OSL extensions");
+    for (const [extension, expected] of [
+      ["osl", "osl"],
+      ["qsl", "plaintext"],
+    ]) {
+      const associated = monaco.editor.createModel(
+        "",
+        undefined,
+        monaco.Uri.parse(`file:///association.${extension}`),
+      );
+      try {
+        if (associated.getLanguageId() !== expected)
+          throw new Error(`Unexpected language association for .${extension}`);
+      } finally {
+        associated.dispose();
+      }
+    }
     const c = adapter.service.completions(
       g.completion.source,
       g.completion.offset,
@@ -56,9 +72,9 @@ try {
       .diagnostics,
   );
   for (const name of ["all-resources", "cross", "research", "matrix"]) {
-    const source = await readFile(`examples/${name}.qsl`, "utf8");
+    const source = await readFile(`examples/${name}.osl`, "utf8");
     const actual = await page.evaluate(async (text) => {
-      const { model, adapter } = window.qslDemo;
+      const { model, adapter } = window.oslDemo;
       model.setValue(text);
       await adapter.check(model);
       return (await adapter.service.diagnostics(text)).diagnostics;
@@ -74,7 +90,7 @@ try {
     await readFile("fixtures/dynamic-golden.json", "utf8"),
   );
   const dynamicResult = await page.evaluate(async (g) => {
-    const { model, adapter, monaco } = window.qslDemo;
+    const { model, adapter, monaco } = window.oslDemo;
     model.setValue(g.source);
     await adapter.check(model);
     const completion = adapter.service.completions(g.source, g.memberOffset);
@@ -110,7 +126,7 @@ try {
       await readFile(`fixtures/resource-output-goldens/${file}`, "utf8"),
     );
     const result = await page.evaluate(async (g) => {
-      const { model, adapter, monaco } = window.qslDemo;
+      const { model, adapter, monaco } = window.oslDemo;
       model.setValue(g.source);
       await adapter.check(model);
       const valid = monaco.editor.getModelMarkers({ resource: model.uri });
@@ -146,16 +162,16 @@ try {
     );
     assert(result.diagnostics.some((d) => d.message.includes(g.errorText)));
   }
-  const recording = await readFile("examples/recording.qsl", "utf8");
+  const recording = await readFile("examples/recording.osl", "utf8");
   await page.evaluate(async (source) => {
-    window.qslDemo.model.setValue(source);
-    await window.qslDemo.adapter.check(window.qslDemo.model);
+    window.oslDemo.model.setValue(source);
+    await window.oslDemo.adapter.check(window.oslDemo.model);
   }, recording);
   await page.waitForFunction(() =>
     document.querySelector("#status").textContent.startsWith("Valid"),
   );
   await page.evaluate(() => {
-    const { model, editor } = window.qslDemo;
+    const { model, editor } = window.oslDemo;
     model.setValue("cro");
     editor.setPosition({ lineNumber: 1, column: 4 });
     editor.focus();
@@ -169,11 +185,11 @@ try {
   );
   await page.keyboard.press("Enter");
   await page.waitForFunction(() =>
-    window.qslDemo.model.getValue().startsWith('cross "'),
+    window.oslDemo.model.getValue().startsWith('cross "'),
   );
   await page.keyboard.press("Escape");
   await page.evaluate(() => {
-    const { editor } = window.qslDemo;
+    const { editor } = window.oslDemo;
     editor.setPosition({ lineNumber: 1, column: 3 });
     editor.trigger("test", "editor.action.showHover", {});
   });
@@ -184,13 +200,13 @@ try {
     .waitFor();
   await page.evaluate(
     async (source) => {
-      const { model, adapter, editor } = window.qslDemo;
+      const { model, adapter, editor } = window.oslDemo;
       model.setValue(source);
       await adapter.check(model);
       editor.setPosition({ lineNumber: 2, column: 3 });
       editor.trigger("test", "editor.action.showHover", {});
     },
-    await readFile("examples/cross.qsl", "utf8"),
+    await readFile("examples/cross.osl", "utf8"),
   );
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);

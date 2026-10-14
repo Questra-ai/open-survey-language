@@ -5,8 +5,11 @@ teaching project. Its `osp-code-2026-10-03` snapshot is commit
 `97561459a0fe4ce9c382aa56a3056592354b5682`; the checkout HEAD at inspection was
 `208c9698bc2470e80473deb13c66a240dcc0c02a` with unrelated ongoing OSP work.
 Every imported compiler, service and extension source file matched the newer
-snapshot before QSL-specific adapter edits. `source-provenance.json` records those
+snapshot before OSL-specific adapter edits. `source-provenance.json` records those
 initial file hashes. Formatting and subsequent edits intentionally change hashes.
+The initial snapshot's `source-provenance.json` paths retain their historical
+`qsl-*` names. Current destinations in `full-source-provenance.json` use `osl-*`
+after the Open Survey Language rename; original source paths and hashes are unchanged.
 The original Git history is not imported. Attribution remains Questra's teaching
 implementation; no upstream license for that authored code was assumed.
 

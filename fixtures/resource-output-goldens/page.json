@@ -21,7 +21,7 @@
         }
       },
       "severity": "error",
-      "source": "questra-verify",
+      "source": "osl-verify",
       "code": "low",
       "message": "reference target \"Missing\" is not declared",
       "start": 22,

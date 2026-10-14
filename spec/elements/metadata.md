@@ -16,4 +16,4 @@ No respondent answer or declared expression output. Metadata supplies context fo
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#metadata).
 - [Complete normalized input schema](../schemas/metadata.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/all-resources.qsl).
+- [Complete synthetic example](../../examples/all-resources.osl).

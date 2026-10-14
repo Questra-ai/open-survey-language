@@ -1,4 +1,4 @@
-# Full current QSL parity inventory
+# Full current OSL parity inventory
 
 Target: product source commit `abc1b1decae20848ba615e8df18d5450b74d76b0`, inspected read-only.
 Authoritative root: `plugins/publish-plugin/packages/schema/src`; editor behavior:
@@ -30,7 +30,7 @@ specifies and validates generation and assignment contracts; executing an
 experimental-design engine or fielding service is separate from language/editor
 tooling. Imported design references must remain real references, not demo arrays.
 
-Implementation sequence: (1) independently complete `.qsl` extension change;
+Implementation sequence: (1) independently complete `.osl` extension change;
 (2) port only the authoritative language schema/parser/verifier/registries and
 selected conformance tests, preserving existing Apache notices; (3) inject the HCL
 parser at a browser-safe boundary, share the complete service across CLI/VS Code/

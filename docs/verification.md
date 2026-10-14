@@ -15,7 +15,7 @@ TypeScript 5.9.3, Vitest 4.1.11, VS Code 1.112.0 and Playwright Chromium 153.0.8
   exact Node/browser diagnostics, all-resources/cross/research/matrix examples,
   invalid-edit markers, repair, actual suggestion insertion and hover widget pass.
 - `npm run test:vscode`: eight native integration checks pass, including exclusive
-  `.qsl` association, full resource vocabulary, cross schema edit/repair, shared
+  `.osl` association, full resource vocabulary, cross schema edit/repair, shared
   golden ranges, every example and the verified IR command.
 - `npm run package:vsix`, `npm run test:vsix`: installable local VSIX is built; the
   same eight native checks pass from an extracted temporary directory outside the
@@ -23,7 +23,7 @@ TypeScript 5.9.3, Vitest 4.1.11, VS Code 1.112.0 and Playwright Chromium 153.0.8
 - Clean installation audit reports zero vulnerabilities.
 
 Ignored `artifacts/` holds browser/source/VSIX JSON reports, the browser dependency
-input graph, screenshot and `qsl-0.2.0.vsix`. The screenshot was visually inspected
+input graph, screenshot and `osl-0.2.0.vsix`. The screenshot was visually inspected
 for editor rendering, valid cross source and diagnostics presentation. CI runs the
 same verification on Linux and is the remote acceptance gate.
 

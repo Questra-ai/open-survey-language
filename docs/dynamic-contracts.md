@@ -60,7 +60,7 @@ resolution context. No special `choice` scope or path-name heuristic exists in t
 visitor. Optional survey helpers in `shared/choice-bindings.ts` and
 `shared/answer-types.ts` compose these primitives for existing choice sources;
 new domains do not need either helper. See the executable non-choice tests in
-`shared/structural-contracts.test.ts` and [points example](../examples/points-contract.qsl).
+`shared/structural-contracts.test.ts` and [points example](../examples/points-contract.osl).
 
 ## Declare what the resource produces
 
@@ -95,7 +95,7 @@ proof of every operator, method or respondent-dependent domain invariant.
 
 ## Scope and specialized rules
 
-[resources/scopes.ts](../packages/qsl-core/src/resources/scopes.ts) is shared by
+[resources/scopes.ts](../packages/osl-core/src/resources/scopes.ts) is shared by
 verification and editor services. Global resources permit forward references;
 groups share their enclosing scope. Loop bodies are lexical, with the existing
 sequential visibility of body siblings, iterator names and loop counters. From

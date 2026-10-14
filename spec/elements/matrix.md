@@ -18,4 +18,4 @@ Declare `rows`, `cols` and an `answer` mode: `pickOne`, `pickMany`, `rate` or `a
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#matrix).
 - [Complete normalized input schema](../schemas/matrix.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/matrix.qsl).
+- [Complete synthetic example](../../examples/matrix.osl).

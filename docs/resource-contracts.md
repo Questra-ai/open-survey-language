@@ -1,6 +1,6 @@
 # Contributing a resource contract
 
-Keep core semantics in qsl-core, authoring in the host-neutral language service,
+Keep core semantics in osl-core, authoring in the host-neutral language service,
 and host API translation in the adapters. Resource changes do not require empty
 edits to every package.
 

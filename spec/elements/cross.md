@@ -44,4 +44,4 @@ assigning versions across respondents require a separate execution implementatio
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#cross).
 - [Complete normalized input schema](../schemas/cross.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/cross.qsl).
+- [Complete synthetic example](../../examples/cross.osl).

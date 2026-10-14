@@ -22,4 +22,4 @@ See the [complete answer contract](../../docs/manyof.md) and [output schema](../
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#manyof).
 - [Complete normalized input schema](../schemas/manyOf.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/manyof-answer.qsl).
+- [Complete synthetic example](../../examples/manyof-answer.osl).

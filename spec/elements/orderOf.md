@@ -18,4 +18,4 @@ Declare `choices`, a `prompt` and optional `min`/`max` ranking bounds. A source 
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#orderof).
 - [Complete normalized input schema](../schemas/orderOf.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/all-resources.qsl).
+- [Complete synthetic example](../../examples/all-resources.osl).

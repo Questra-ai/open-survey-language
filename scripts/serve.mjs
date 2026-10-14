@@ -39,5 +39,5 @@ export function serve(port = 4178) {
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await serve();
-  console.log("QSL Monaco: http://127.0.0.1:4178/monaco/");
+  console.log("OSL Monaco: http://127.0.0.1:4178/monaco/");
 }

@@ -16,4 +16,4 @@ No declared respondent answer output. Termination directives refer to the declar
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#terminationreason).
 - [Complete normalized input schema](../schemas/terminationReason.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/connected.qsl).
+- [Complete synthetic example](../../examples/connected.osl).

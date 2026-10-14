@@ -1,6 +1,6 @@
 # oneOf authoring and answer contract
 
-Implemented in this draft PR over shared prerequisite [PR #4](https://github.com/Questra-ai/qsl/pull/4): direct expression/comprehension choices, predicate shorthand, resource-specific input validation, minimal selected output, auxiliary answer members, and exported `OneOfAnswerSchema`. Tagged expression/fromList/fromSelections IR and legacy expression wrappers remain supported. Run `examples/oneof-natural.qsl`.
+Implemented in this draft PR over shared prerequisite [PR #4](https://github.com/Questra-ai/qsl/pull/4): direct expression/comprehension choices, predicate shorthand, resource-specific input validation, minimal selected output, auxiliary answer members, and exported `OneOfAnswerSchema`. Tagged expression/fromList/fromSelections IR and legacy expression wrappers remain supported. Run `examples/oneof-natural.osl`.
 
 This is a language/package implementation, not a respondent engine or OSP integration. The answer schema checks complete snapshot consistency; it cannot evaluate visibility, autoSet, content, membership, required other text or predicates. Consumers must perform those checks before publishing a snapshot. The lifecycle recommendations below remain consumer decisions, not tested runtime behavior. There is no termination migration.
 
@@ -321,7 +321,7 @@ choose only if a concrete use case requires it.
 
 ## 5. Representation boundaries
 
-Questionnaire line/excerpt provenance is outside authored QSL and its configuration outputs. Internal HCL locations remain available for diagnostics and navigation; see [migration](source-mapping-removal.md).
+Questionnaire line/excerpt provenance is outside authored OSL and its configuration outputs. Internal HCL locations remain available for diagnostics and navigation; see [migration](source-mapping-removal.md).
 
 Keep four distinct objects/concepts:
 
