@@ -12,58 +12,58 @@ const base = {
   logLevel: "info",
 };
 for (const name of [
-  "qsl-core",
-  "qsl-language-service",
-  "qsl-monaco",
-  "qsl-browser-parser",
+  "osl-core",
+  "osl-language-service",
+  "osl-monaco",
+  "osl-browser-parser",
 ]) {
   await build({
     ...base,
     entryPoints: [`packages/${name}/src/index.ts`],
     outfile: `packages/${name}/dist/index.js`,
     format: "esm",
-    external: ["@cdktf/hcl2json", "@qsl/core"],
+    external: ["@cdktf/hcl2json", "@osl/core"],
   });
 }
 await build({
   ...base,
-  entryPoints: ["packages/qsl-cli/src/cli.ts"],
-  outfile: "packages/qsl-cli/dist/cli.js",
+  entryPoints: ["packages/osl-cli/src/cli.ts"],
+  outfile: "packages/osl-cli/dist/cli.js",
   format: "esm",
-  external: ["@cdktf/hcl2json", "@qsl/core"],
+  external: ["@cdktf/hcl2json", "@osl/core"],
 });
 await build({
   ...base,
-  entryPoints: ["packages/qsl-core/src/portable.ts"],
-  outfile: "packages/qsl-core/dist/portable.js",
+  entryPoints: ["packages/osl-core/src/portable.ts"],
+  outfile: "packages/osl-core/dist/portable.js",
   platform: "browser",
   format: "esm",
 });
 for (const name of ["source", "expressions", "contracts"])
   await build({
     ...base,
-    entryPoints: [`packages/qsl-core/src/${name}.ts`],
-    outfile: `packages/qsl-core/dist/${name}.js`,
+    entryPoints: [`packages/osl-core/src/${name}.ts`],
+    outfile: `packages/osl-core/dist/${name}.js`,
     platform: "browser",
     format: "esm",
   });
 await build({
   ...base,
-  entryPoints: ["packages/qsl-language-service/src/index.ts"],
-  outfile: "packages/qsl-language-service/dist/browser.js",
+  entryPoints: ["packages/osl-language-service/src/index.ts"],
+  outfile: "packages/osl-language-service/dist/browser.js",
   platform: "browser",
   format: "esm",
 });
 await build({
   ...base,
-  entryPoints: ["packages/qsl-vscode/src/extension.ts"],
-  outfile: "packages/qsl-vscode/dist/extension.cjs",
+  entryPoints: ["packages/osl-vscode/src/extension.ts"],
+  outfile: "packages/osl-vscode/dist/extension.cjs",
   format: "cjs",
   external: ["vscode", "@cdktf/hcl2json"],
 });
 // Preserve the parser's own directory structure: its WASM loader uses __dirname.
 // Only registry dependency trees are copied; no local product packages are linked.
-const destination = path.join(root, "packages/qsl-vscode/dist/node_modules");
+const destination = path.join(root, "packages/osl-vscode/dist/node_modules");
 await rm(destination, { recursive: true, force: true });
 async function copyDependency(name, from, into) {
   const require = createRequire(path.join(from, "package.json"));
@@ -126,7 +126,7 @@ await build({
   format: "iife",
 });
 const forbidden = Object.keys(web.metafile.inputs).filter((f) =>
-  /qsl-vscode|qsl-core\/src\/index|hcl2json\/lib|node:/.test(f),
+  /osl-vscode|osl-core\/src\/index|hcl2json\/lib|node:/.test(f),
 );
 if (forbidden.length)
   throw new Error(`Browser boundary violation: ${forbidden}`);
@@ -142,7 +142,7 @@ await writeFile(
 
 await mkdir("examples/monaco/dist/notices", { recursive: true });
 await cp("third-party", "examples/monaco/dist/notices", { recursive: true });
-await cp("third-party", "packages/qsl-vscode/dist/notices", {
+await cp("third-party", "packages/osl-vscode/dist/notices", {
   recursive: true,
 });
 await cp(
@@ -155,12 +155,12 @@ await cp(
 );
 
 for (const [source, name] of [
-  ["packages/qsl-core/LICENSE", "QSL-imported-Apache-2.0.txt"],
+  ["packages/osl-core/LICENSE", "OSL-imported-Apache-2.0.txt"],
   ["node_modules/acorn/LICENSE", "Acorn-MIT.txt"],
   ["node_modules/zod/LICENSE", "Zod-MIT.txt"],
 ])
   for (const target of [
     "examples/monaco/dist/notices",
-    "packages/qsl-vscode/dist/notices",
+    "packages/osl-vscode/dist/notices",
   ])
     await cp(source, `${target}/${name}`);

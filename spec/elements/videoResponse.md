@@ -18,4 +18,4 @@ Configure `prompt` and `recording` constraints such as duration; shared input be
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#videoresponse).
 - [Complete normalized input schema](../schemas/videoResponse.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/all-resources.qsl).
+- [Complete synthetic example](../../examples/all-resources.osl).

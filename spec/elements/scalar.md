@@ -22,4 +22,4 @@ See [scalar review and trace retirement](../../docs/scalar.md) for implemented r
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#scalar).
 - [Complete normalized input schema](../schemas/scalar.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/all-resources.qsl).
+- [Complete synthetic example](../../examples/all-resources.osl).

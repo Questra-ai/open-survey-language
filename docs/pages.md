@@ -171,7 +171,7 @@ start and final endpoint together. No timestamp is accepted from the respondent.
 Deterministic library tests cover these snapshot and lifecycle rules. This language
 repository contains no production respondent-server integration; its tests do not
 claim that a host sends packets, persists visits or enforces dwell requirements.
-This is an additive pre-release QSL output contract. OSP is unchanged.
+This is an additive pre-release OSL output contract. OSP is unchanged.
 
 ## Explicit identity migration
 

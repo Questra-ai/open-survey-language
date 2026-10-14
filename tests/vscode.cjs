@@ -2,7 +2,7 @@ const vscode = require("vscode");
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const path = require("node:path");
-const root = process.env.QSL_REPO,
+const root = process.env.OSL_REPO,
   checks = [];
 const mark = (s) => {
   checks.push(s);
@@ -10,17 +10,17 @@ const mark = (s) => {
 };
 exports.run = async () => {
   try {
-    const extension = vscode.extensions.getExtension("questra.qsl");
+    const extension = vscode.extensions.getExtension("questra.osl");
     assert(extension);
     await extension.activate();
     const source = await fs.readFile(
-      path.join(root, "examples/cross.qsl"),
+      path.join(root, "examples/cross.osl"),
       "utf8",
     );
     const document = await vscode.workspace.openTextDocument(
-      vscode.Uri.file(path.join(root, "examples/cross.qsl")),
+      vscode.Uri.file(path.join(root, "examples/cross.osl")),
     );
-    assert.equal(document.languageId, "qsl");
+    assert.equal(document.languageId, "osl");
     const editor = await vscode.window.showTextDocument(document);
     await extension.exports.check(document);
     assert.equal(
@@ -29,23 +29,23 @@ exports.run = async () => {
         .filter((d) => d.severity === vscode.DiagnosticSeverity.Error).length,
       0,
     );
-    mark("Real .qsl file activates full-language verification");
-    for (const suffix of [".hcl", ".qsl.hcl", ".qstra"])
+    mark("Real .osl file activates full-language verification");
+    for (const suffix of [".qsl", ".hcl", ".osl.hcl", ".qsl.hcl", ".qstra"])
       assert.notEqual(
         (
           await vscode.workspace.openTextDocument(
             vscode.Uri.parse("untitled:legacy" + suffix),
           )
         ).languageId,
-        "qsl",
+        "osl",
       );
-    mark("Only .qsl associates with QSL");
+    mark("Only .osl associates with OSL");
     const golden = JSON.parse(
       await fs.readFile(path.join(root, "fixtures/editor-golden.json"), "utf8"),
     );
     for (const [kind, item] of Object.entries(golden)) {
       const doc = await vscode.workspace.openTextDocument({
-        language: "qsl",
+        language: "osl",
         content: item.source,
       });
       if (kind === "completion") {
@@ -91,7 +91,7 @@ exports.run = async () => {
       ),
     );
     const dynamicDoc = await vscode.workspace.openTextDocument({
-      language: "qsl",
+      language: "osl",
       content: dynamic.source,
     });
     await extension.exports.check(dynamicDoc);
@@ -125,7 +125,7 @@ exports.run = async () => {
       ),
     );
     const dynamicBad = await vscode.workspace.openTextDocument({
-      language: "qsl",
+      language: "osl",
       content: dynamic.invalid,
     });
     await extension.exports.check(dynamicBad);
@@ -151,7 +151,7 @@ exports.run = async () => {
         ),
       );
       const d = await vscode.workspace.openTextDocument({
-        language: "qsl",
+        language: "osl",
         content: g.source,
       });
       await extension.exports.check(d);
@@ -191,7 +191,7 @@ exports.run = async () => {
       );
       assert(defs.length);
       const bad = await vscode.workspace.openTextDocument({
-        language: "qsl",
+        language: "osl",
         content: g.invalid,
       });
       await extension.exports.check(bad);
@@ -205,7 +205,7 @@ exports.run = async () => {
       );
     }
     const all = await vscode.workspace.openTextDocument({
-      language: "qsl",
+      language: "osl",
       content: "",
     });
     const suggestions = await vscode.commands.executeCommand(
@@ -255,9 +255,9 @@ exports.run = async () => {
     assert.equal(vscode.languages.getDiagnostics(document.uri).length, 0);
     mark("Cross repair clears diagnostics");
     for (const file of await fs.readdir(path.join(root, "examples"))) {
-      if (!file.endsWith(".qsl")) continue;
+      if (!file.endsWith(".osl")) continue;
       const doc = await vscode.workspace.openTextDocument({
-        language: "qsl",
+        language: "osl",
         content: await fs.readFile(path.join(root, "examples", file), "utf8"),
       });
       await extension.exports.check(doc);
@@ -271,7 +271,7 @@ exports.run = async () => {
     }
     mark("All synthetic full-language examples verify in the extension host");
     await vscode.window.showTextDocument(document);
-    await vscode.commands.executeCommand("qsl.showProgram");
+    await vscode.commands.executeCommand("osl.showProgram");
     const program = JSON.parse(
       vscode.window.activeTextEditor.document.getText(),
     );

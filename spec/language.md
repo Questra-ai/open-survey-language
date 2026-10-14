@@ -2,15 +2,15 @@
 
 [Specification overview](README.md) · [Element reference](README.md#supported-element-types) · [Survey examples](examples.md)
 
-This page defines the rules shared by QSL elements (called resources in the schema and tooling). Individual element pages define their inputs, outputs and additional constraints.
+This page defines the rules shared by OSL elements (called resources in the schema and tooling). Individual element pages define their inputs, outputs and additional constraints.
 
 ## Text and normalized representation
 
-The sole document extension is `.qsl`. The syntax is HCL2: resource blocks,
+The sole document extension is `.osl`. The syntax is HCL2: resource blocks,
 `key = value` attributes, quoted strings and heredocs, lists, object maps, numbers,
 booleans, null, and `#`, `//` or block comments. Attributes obey HCL newline rules.
-The pinned HCL parser supplies syntax diagnostics; the QSL mapping then constructs
-an ordered program array. HCL acceptance alone does not imply QSL validity.
+The pinned HCL parser supplies syntax diagnostics; the OSL mapping then constructs
+an ordered program array. HCL acceptance alone does not imply OSL validity.
 
 `metadata { ... }` is anonymous. Other resource declarations have one quoted name,
 for example `scalar "age" { ... }`. Names MUST start with an ASCII letter,
@@ -26,8 +26,8 @@ Each resource's `fromHcl` mapping specifies its surface syntax. Notably, `choice
 syntax, not extra top-level resource kinds. `group` and `forEach` contain resource
 bodies. Normalized `kind`, `name` and `body` fields are supplied by block structure,
 not authored as ordinary attributes (metadata has its own authored `name`).
-See [all-resources.qsl](../examples/all-resources.qsl) for every resource kind and
-[cross.qsl](../examples/cross.qsl) for a complete generated cross design consumer.
+See [all-resources.osl](../examples/all-resources.osl) for every resource kind and
+[cross.osl](../examples/cross.osl) for a complete generated cross design consumer.
 
 ## Resources, types and answers
 

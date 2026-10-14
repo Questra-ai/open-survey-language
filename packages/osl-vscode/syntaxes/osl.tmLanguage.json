@@ -1,0 +1,25 @@
+{
+  "scopeName": "source.osl",
+  "patterns": [
+    { "name": "comment.line.number-sign.osl", "match": "(#|//).*$" },
+    { "name": "comment.block.osl", "begin": "/\\*", "end": "\\*/" },
+    {
+      "name": "string.quoted.double.osl",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        { "name": "constant.character.escape.osl", "match": "\\\\." }
+      ]
+    },
+    {
+      "name": "keyword.control.osl",
+      "match": "\\b(page|metadata|image|video|audio|file|scalar|videoResponse|oneOf|manyOf|orderOf|matrix|cardSort|maxdiffPick|conjointPick|textHighlight|present|receive|compute|function|terminate|terminationReason|choiceList|table|goto|quota|sample|cross|forEach|group)\\b"
+    },
+    { "name": "constant.language.osl", "match": "\\b(true|false|null)\\b" },
+    { "name": "constant.numeric.osl", "match": "\\b[0-9]+(?:\\.[0-9]+)?\\b" },
+    {
+      "name": "variable.other.property.osl",
+      "match": "\\b[A-Za-z][A-Za-z0-9_]*(?=\\s*=)"
+    }
+  ]
+}

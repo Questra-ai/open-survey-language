@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 const root = path.resolve(import.meta.dirname, "..");
-const unpacked = await mkdtemp(path.join(os.tmpdir(), "qsl-vsix-"));
+const unpacked = await mkdtemp(path.join(os.tmpdir(), "osl-vsix-"));
 // Repeated package runs must not relabel the last VSIX result as a source run.
 try {
   const source = JSON.parse(
@@ -14,7 +14,7 @@ try {
   );
   if (
     source.passed &&
-    source.extensionPath === path.join(root, "packages/qsl-vscode")
+    source.extensionPath === path.join(root, "packages/osl-vscode")
   ) {
     await writeFile(
       path.join(root, "artifacts/vscode-source-verification.json"),
@@ -24,7 +24,7 @@ try {
 } catch {}
 execFileSync("unzip", [
   "-q",
-  path.join(root, "artifacts/qsl-0.2.0.vsix"),
+  path.join(root, "artifacts/osl-0.2.0.vsix"),
   "-d",
   unpacked,
 ]);
@@ -34,7 +34,7 @@ const run = spawnSync(
   {
     env: {
       ...process.env,
-      QSL_EXTENSION_PATH: path.join(unpacked, "extension"),
+      OSL_EXTENSION_PATH: path.join(unpacked, "extension"),
     },
     stdio: "inherit",
   },

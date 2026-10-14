@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { parse } from "@cdktf/hcl2json";
-import { createLanguageService } from "@qsl/language-service";
+import { createLanguageService } from "@osl/language-service";
 const service = createLanguageService(parse);
 for (const file of (await readdir("fixtures/resource-output-goldens")).filter(
   (file) => file.endsWith(".json"),

@@ -1,16 +1,16 @@
-# QSL specification
+# Open Survey Language (OSL) specification
 
-QSL is a declarative language for defining surveys: the questions people answer,
+Open Survey Language (OSL) is a declarative language for defining surveys: the questions people answer,
 the data those answers produce, and the logic that connects them. A definition
 can describe a short questionnaire, an adaptive interview, or a research design
 with repeated choice tasks in the same language.
 
-QSL builds on HashiCorp Configuration Language (HCL2). It uses HCL's readable
+OSL builds on HashiCorp Configuration Language (HCL2). It uses HCL's readable
 blocks, attributes, literals and expressions as an authoring foundation, then
 adds survey-specific element types, output contracts and verification rules.
-A `.qsl` file describes what the survey asks and how its parts depend on one
+A `.osl` file describes what the survey asks and how its parts depend on one
 another. A host application interprets that definition to conduct the survey.
-HCL syntax acceptance alone does not make a definition valid QSL.
+HCL syntax acceptance alone does not make a definition valid OSL.
 
 **Working draft 0.2.0 · private incubation.** This is the specification for the
 current language maintained in this repository.
@@ -158,7 +158,7 @@ dependencies, with links to complete schemas and synthetic examples. The
 ## Survey examples
 
 The [example guide](examples.md) explains how the elements work together in each
-case and links to complete `.qsl` definitions. These are synthetic authoring and
+case and links to complete `.osl` definitions. These are synthetic authoring and
 conformance examples.
 
 | Survey strategy                                   | Elements working together                      | Guide                                                                    |

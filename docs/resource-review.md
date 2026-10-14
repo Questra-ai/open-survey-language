@@ -1,6 +1,6 @@
 # Resource organization and schema review
 
-Reviewed against private QSL `100b24fe068815007478ac6511f4a1c95f00c696` and the
+Reviewed against private OSL `100b24fe068815007478ac6511f4a1c95f00c696` and the
 read-only language schema modules at product `abc1b1decae20848ba615e8df18d5450b74d76b0`.
 This review does not certify a respondent runtime or all semantic combinations.
 This document records the initial audit and the subsequent approved prerequisite.
@@ -41,9 +41,9 @@ it is not a special ChoiceList type system. See
 ## Prioritized findings
 
 1. **P1 — Input constraint expressions bypass scope verification (open).**
-   [Common input verifier](../packages/qsl-core/src/verifier/input-resource.ts)
+   [Common input verifier](../packages/osl-core/src/verifier/input-resource.ts)
    visits `when`, `autoSet`, prompt/instructions and `input.orderFrom`, but never
-   traverses `validation`. [ConstraintSchema](../packages/qsl-core/src/shared/constraint.ts)
+   traverses `validation`. [ConstraintSchema](../packages/osl-core/src/shared/constraint.ts)
    accepts expression predicates and expression-valued numeric bounds. A valid
    scalar with `validation = [{ kind = "expression", expression = missing.value > 0 }]`
    produces no scope finding. This is source parity, not complete validation.
@@ -54,7 +54,7 @@ it is not a special ChoiceList type system. See
    balance but not references. The added characterization test intentionally
    records the gap; replace its expectation when the diagnostic fix ships.
 2. **P1 — Unknown termination codes silently pass without a registry (open decision).**
-   [terminate.ts](../packages/qsl-core/src/resources/terminate.ts) only checks codes
+   [terminate.ts](../packages/osl-core/src/resources/terminate.ts) only checks codes
    when `terminationCodes.size > 0`; omission defaults to `screenOut`. Adding one
    reason can therefore turn an unchanged terminate into an error in editor/CLI
    diagnostics (`low` verifier findings are rendered as errors). Neither absence
@@ -62,10 +62,10 @@ it is not a special ChoiceList type system. See
    compatibility now; explicitly choose strict references and/or legacy fallback
    for the migration described below.
 3. **P2 — Resource registration and input/output metadata were split (addressed).**
-   [resources/index.ts](../packages/qsl-core/src/resources/index.ts) separately
+   [resources/index.ts](../packages/osl-core/src/resources/index.ts) separately
    listed the same 29 schemas and kind specs. Input membership was repeated in a
    switch and the common verifier's private union. Output applicability and array
-   shape lived in [expressions/members.ts](../packages/qsl-core/src/expressions/members.ts).
+   shape lived in [expressions/members.ts](../packages/osl-core/src/expressions/members.ts).
    The schema union now derives from `RESOURCE_KINDS`; input membership and
    specialized `outputs` are owned by the resource spec; the verifier imports the
    public input union. The existing public member catalog delegates to these facts
@@ -85,12 +85,12 @@ it is not a special ChoiceList type system. See
    states, sample item type and cross tuple shape. No invented universal answer
    schema or runtime type validator is introduced by this refactor.
 5. **P2 — Scope rules and editor resolution differ (open).**
-   [collectNames/duplicate checks](../packages/qsl-core/src/verifier/index.ts)
+   [collectNames/duplicate checks](../packages/osl-core/src/verifier/index.ts)
    give loop bodies lexical expression visibility but collect termination reasons
    globally, including inside loops; groups share their enclosing scope. Duplicate
    resource names are rejected across the entire tree. Reasons use exact casing;
-   [expression lookup](../packages/qsl-core/src/verifier/scope.ts) has limited
-   case-insensitive Q-code recovery. [Editor lookup](../packages/qsl-language-service/src/language-service.ts)
+   [expression lookup](../packages/osl-core/src/verifier/scope.ts) has limited
+   case-insensitive Q-code recovery. [Editor lookup](../packages/osl-language-service/src/language-service.ts)
    scans flat declarations and finds a receiver by label; it is not the verifier's
    symbol resolver and does not fully type loop traversals. Native references need
    one explicit symbol policy for kind, scope, duplicates and casing, with matching
@@ -98,7 +98,7 @@ it is not a special ChoiceList type system. See
 6. **P2 — Compile/verify alone is weaker than the shared authoring service (open).**
    A scalar with valid `scalar = "text"`, `prompt`, and `typo = 3` compiles and
    verifies after the mapper drops `typo`. The shared service rejects it as
-   `unknown-attribute` via [structural diagnostics](../packages/qsl-language-service/src/structural-diagnostics.ts).
+   `unknown-attribute` via [structural diagnostics](../packages/osl-language-service/src/structural-diagnostics.ts).
    Consumers calling core directly must not infer that successful `compileHcl`
    means all authoring checks ran. Consider moving normative structural checks to
    core and keeping range presentation in the service; that is a separately tested
@@ -113,7 +113,7 @@ it is not a special ChoiceList type system. See
    kinds' completion/hover, all fixture schemas including nested bodies, input
    required/type failures and termination acceptance boundaries. Remaining holes
    above are not made correct by a green test count. The unregistered
-   [acbcPick schema draft](../packages/qsl-core/src/resources/acbc-pick.ts) is not
+   [acbcPick schema draft](../packages/osl-core/src/resources/acbc-pick.ts) is not
    a thirtieth supported kind: it has no mapper/verifier. Its obsolete parallel
    registration checklist now points to the current contributor recipe; no ACBC
    behavior is enabled.
@@ -159,12 +159,12 @@ terminate "exit" {
 Bare identifiers are variable expressions in HCL; the application defines their
 bindings. HCL does not require a Terraform-style resource-type namespace.
 See the [HCL native syntax specification](https://github.com/hashicorp/hcl/blob/main/hclsyntax/spec.md#expressions).
-Use QSL's existing bare resource-name convention, as with `designFile = designCsv`,
+Use OSL's existing bare resource-name convention, as with `designFile = designCsv`,
 rather than inventing a competing `reason.*` registry or a second declaration.
 
 | Layer                     | Today                                                                                                                                                                                       | Proposed change and impact                                                                                                                                                                                                                                                                                                                                 |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Syntax parser             | Both quoted `"screenOut"` and bare `screenOut` arrive through `stripInterp` as the same identifier string. `terminationReason.screenOut` parses as HCL but fails the QSL identifier schema. | Accept a direct traversal root for this field; preserve its expression identity before string flattening. No arbitrary conditional/function expressions initially.                                                                                                                                                                                         |
+| Syntax parser             | Both quoted `"screenOut"` and bare `screenOut` arrive through `stripInterp` as the same identifier string. `terminationReason.screenOut` parses as HCL but fails the OSL identifier schema. | Accept a direct traversal root for this field; preserve its expression identity before string flattening. No arbitrary conditional/function expressions initially.                                                                                                                                                                                         |
 | Resolution/type checking  | Exact string lookup in a global reason set, only if nonempty.                                                                                                                               | Resolve the referenced symbol and require kind `terminationReason`; reject a scalar of the same name, unknown roots and unsupported traversals with precise spans.                                                                                                                                                                                         |
 | Semantics                 | Omitted code means `screenOut`; empty registry bypasses resolution.                                                                                                                         | Decide whether omission is legal, whether built-in reasons exist, and whether undeclared legacy codes warn or error. These are semantic decisions, not HCL syntax fixes.                                                                                                                                                                                   |
 | IR/backward compatibility | `code: Identifier`; serialization quotes it; quoted/bare spelling is lost.                                                                                                                  | Prefer keeping canonical IR `code: Identifier` for downstream adapters. Add source reference metadata at the parser/source boundary, not a breaking runtime object, unless expressions are later required. Accept legacy quoted names during a deprecation window. Changing canonical HCL serialization will produce source diffs even if IR is unchanged. |
@@ -182,7 +182,7 @@ No native-reference migration is part of this commit.
 - **Apply typed resource references consistently.** Before: `designFile = "designCsv"`;
   preferred canonical form: `designFile = designCsv`. Cross already accepts a bare
   file name and verifies file kind, resolved source and allowed MIME through
-  [media-references.ts](../packages/qsl-core/src/verifier/media-references.ts).
+  [media-references.ts](../packages/osl-core/src/verifier/media-references.ts).
   Reuse the eventual reference mechanism for `table.from`, choice-list sources
   and goto targets, with distinct expected kinds. Do not treat enum literals such
   as `disposition = "screenOut"` or strategy algorithms as resource references.

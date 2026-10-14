@@ -18,4 +18,4 @@ Collects a choice among the profiles in one conjoint task.
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#conjointpick).
 - [Complete normalized input schema](../schemas/conjointPick.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/cross.qsl).
+- [Complete synthetic example](../../examples/cross.osl).

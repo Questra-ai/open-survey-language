@@ -6,8 +6,8 @@ import {
   serializeProgramToHcl,
   choiceListOutputs,
   OneOfAnswerSchema,
-} from "@qsl/core/portable";
-import { createLanguageService } from "@qsl/language-service";
+} from "@osl/core/portable";
+import { createLanguageService } from "@osl/language-service";
 import { parse } from "@cdktf/hcl2json";
 const source = `choiceList "Dictionary" {
  choices = [{ value = true, label = "Yes" }, {value = false, label = "No"}]

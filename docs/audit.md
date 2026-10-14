@@ -1,7 +1,7 @@
 # Private population audit — 0.2 working draft
 
 The initial 0.1 teaching import was replaced with an expressly authorized scoped
-port of authoritative QSL language modules. `full-source-provenance.json` records
+port of authoritative OSL language modules. `full-source-provenance.json` records
 the source snapshot and original file hashes. Imported schema/parser/verifier/service
 files retain Apache-2.0; new repository material remains license-decision pending.
 Product and teaching checkouts were read-only, and the parallel OSP checkout was

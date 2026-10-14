@@ -16,4 +16,4 @@ The loop supports `presented`. Outside its body, nested bindings are accessed th
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#foreach).
 - [Complete normalized input schema](../schemas/forEach.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/research.qsl).
+- [Complete synthetic example](../../examples/research.osl).

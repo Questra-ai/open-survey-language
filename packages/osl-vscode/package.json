@@ -1,0 +1,59 @@
+{
+  "name": "osl",
+  "displayName": "Open Survey Language (OSL)",
+  "description": "Open Survey Language working draft: verification and editor support for .osl files.",
+  "version": "0.2.0",
+  "publisher": "questra",
+  "private": true,
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "onLanguage:osl"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "osl",
+        "aliases": [
+          "Open Survey Language",
+          "OSL (HCL)",
+          "osl"
+        ],
+        "extensions": [
+          ".osl"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "osl",
+        "scopeName": "source.osl",
+        "path": "./syntaxes/osl.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "osl.showProgram",
+        "title": "OSL: Show Verified Definition"
+      }
+    ]
+  },
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Questra-ai/qsl.git",
+    "directory": "packages/osl-vscode"
+  }
+}

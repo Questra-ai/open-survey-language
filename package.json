@@ -1,5 +1,5 @@
 {
-  "name": "questra-qsl",
+  "name": "open-survey-language",
   "version": "0.2.0",
   "private": true,
   "license": "UNLICENSED",
@@ -19,7 +19,7 @@
     "test:vscode": "node scripts/vscode.mjs test",
     "test:vsix": "node scripts/test-vsix.mjs",
     "package:vsix": "npm run build && node scripts/package.mjs",
-    "verify": "node packages/qsl-cli/dist/cli.js",
+    "verify": "node packages/osl-cli/dist/cli.js",
     "demo:monaco": "node scripts/serve.mjs",
     "test:browser": "node scripts/browser-test.mjs",
     "spec:check": "node scripts/spec.mjs --check",

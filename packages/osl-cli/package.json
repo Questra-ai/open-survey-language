@@ -1,0 +1,14 @@
+{
+  "name": "@osl/cli",
+  "version": "0.2.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@osl/core": "0.2.0",
+    "@osl/language-service": "0.2.0"
+  },
+  "bin": {
+    "osl-verify": "./dist/cli.js"
+  }
+}

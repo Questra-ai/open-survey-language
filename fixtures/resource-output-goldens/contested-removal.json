@@ -21,7 +21,7 @@
         }
       },
       "severity": "error",
-      "source": "questra-hcl",
+      "source": "osl-hcl",
       "code": "unknown-attribute",
       "message": "Unknown attribute \"contested\" on scalar \"Q\".",
       "start": 15,
@@ -39,9 +39,9 @@
         }
       },
       "severity": "error",
-      "source": "questra-hcl",
+      "source": "osl-hcl",
       "code": "parse",
-      "message": "HCL compile error: Reviewer annotation contested was removed from QSL",
+      "message": "HCL compile error: Reviewer annotation contested was removed from OSL",
       "start": 0,
       "end": 138
     }

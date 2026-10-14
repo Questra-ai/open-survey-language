@@ -16,4 +16,4 @@ Defines a typed result from other elements and expressions.
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#compute).
 - [Complete normalized input schema](../schemas/compute.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/oneof-natural.qsl).
+- [Complete synthetic example](../../examples/oneof-natural.osl).

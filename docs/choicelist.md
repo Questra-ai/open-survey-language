@@ -6,7 +6,7 @@ typed-unique value checks, rejection of malformed entries rather than silent dat
 and `choiceListOutputs()` / `ChoiceListOutputsSchema` for consumers. The helper
 returns detached configuration data; it does not execute templates or predicates.
 Existing fromList and expression wrappers remain valid. No oneOf syntax or answer
-changes and no termination migration are included. Run `examples/choicelist-output.qsl`.
+changes and no termination migration are included. Run `examples/choicelist-output.osl`.
 
 The design discussion below records rationale and consumer decisions. References
 to proposed `.choices` refer to the now implemented language/package contract;
@@ -78,9 +78,9 @@ inventory; this example need not activate mutually unrelated choice behaviors.
 
 ## Current outputs versus proposed output
 
-Baseline [choice-list.ts](../packages/qsl-core/src/resources/choice-list.ts) has
+Baseline [choice-list.ts](../packages/osl-core/src/resources/choice-list.ts) has
 `exposes: { presented: false, value: false, answered: false }` and no specialized
-output metadata. The [member catalog](../packages/qsl-core/src/expressions/members.ts)
+output metadata. The [member catalog](../packages/osl-core/src/expressions/members.ts)
 has no choices member. Permissive handling of unknown members is not a guarantee
 that dictionary.choices exists or has a runtime type. The separately blocked
 local follow-up also does not declare this output.
@@ -207,7 +207,7 @@ The expression output contract is separate from respondent packets and persisten
 - **Templates and predicates:** approve definition-site binding and evaluation
   timing before promising dynamically resolved labels. The literal examples avoid
   unresolved runtime dependencies; they do not settle every dynamic case.
-- **Provenance:** removed from authored definitions and configuration outputs. Retain any external questionnaire mapping outside QSL.
+- **Provenance:** removed from authored definitions and configuration outputs. Retain any external questionnaire mapping outside OSL.
 - **Empty lists and duplicate codes:** define dictionary validation separately
   from a consuming input's requiredness. Recommend unique typed values; allow an
   empty reusable array, while a consuming active required input needs its own rule.

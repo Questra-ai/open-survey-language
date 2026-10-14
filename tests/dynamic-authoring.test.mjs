@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { parse } from "@cdktf/hcl2json";
-import { createLanguageService } from "@qsl/language-service";
+import { createLanguageService } from "@osl/language-service";
 
 test("the documented oneOf definition excerpts remain exact registered code", async () => {
   const source = await readFile(
-    "packages/qsl-core/src/resources/one-of.ts",
+    "packages/osl-core/src/resources/one-of.ts",
     "utf8",
   );
   const doc = await readFile("docs/oneof-contribution.md", "utf8");
@@ -19,7 +19,7 @@ test("the runnable oneOf recipe and both editors share one typed golden", async 
     await readFile("fixtures/dynamic-golden.json", "utf8"),
   );
   assert.equal(
-    await readFile("examples/oneof-contract.qsl", "utf8"),
+    await readFile("examples/oneof-contract.osl", "utf8"),
     golden.source,
   );
   const service = createLanguageService(parse);

@@ -27,8 +27,8 @@ Development dependencies are pinned by package-lock.json. Their licenses remain
 in node_modules; they are not relicensed by this repository. Build artifacts are
 local and ignored. Source dependencies are available from their upstream projects.
 
-The scoped authoritative language modules in `packages/qsl-core/src` and
-`packages/qsl-language-service/src` retain their existing Apache-2.0 license.
+The scoped authoritative language modules in `packages/osl-core/src` and
+`packages/osl-language-service/src` retain their existing Apache-2.0 license.
 See the package LICENSE files and `docs/full-source-provenance.json` for origin.
 The independent adapter/facade modifications are identified in provenance.
 

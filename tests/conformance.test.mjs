@@ -6,14 +6,14 @@ import { parse } from "@cdktf/hcl2json";
 import {
   createLanguageService,
   hclAttributesForKind,
-} from "@qsl/language-service";
+} from "@osl/language-service";
 import {
   RESOURCE_KINDS,
   ProgramSchema,
   compileHcl,
   serializeProgramToHcl,
   verifyProgram,
-} from "@qsl/core";
+} from "@osl/core";
 const service = createLanguageService(parse);
 const golden = JSON.parse(
   await readFile("fixtures/editor-golden.json", "utf8"),
@@ -41,7 +41,7 @@ test("shared full-language editor golden contract", async () => {
 });
 test("every example verifies and round-trips through full HCL parser", async () => {
   for (const file of await readdir("examples")) {
-    if (!file.endsWith(".qsl")) continue;
+    if (!file.endsWith(".osl")) continue;
     const source = await readFile("examples/" + file, "utf8");
     const r = await service.diagnostics(source);
     assert.deepEqual(
@@ -57,7 +57,7 @@ test("every example verifies and round-trips through full HCL parser", async () 
   }
 });
 test("all 30 current resource kinds appear in fixture, completion and hover", async () => {
-  const text = await readFile("examples/all-resources.qsl", "utf8");
+  const text = await readFile("examples/all-resources.osl", "utf8");
   const r = await service.diagnostics(text);
   const kinds = new Set();
   function visit(rs) {
@@ -104,7 +104,7 @@ test("schema-derived editor fields support complete cross and all new inputs", (
     assert(hclAttributesForKind(kind).has(field));
 });
 test("cross generate/import constraints and expression references share diagnostics", async () => {
-  const base = await readFile("examples/cross.qsl", "utf8");
+  const base = await readFile("examples/cross.osl", "utf8");
   for (const [a, b, expected] of [
     ["versions = 10", "versions = 1000", "schema"],
     ["versions = 10", "pickN = 10", "parse"],
@@ -169,26 +169,29 @@ test("cross generate/import constraints and expression references share diagnost
   );
   assert.equal(verifyProgram(valid).lowCount, 0);
 });
-test("CLI exit codes and .qsl-only recognition", () => {
+test("CLI exit codes and .osl-only recognition", () => {
   for (const [args, exit] of [
-    [["examples/cross.qsl"], 0],
-    [["fixtures/invalid-cross.qsl"], 1],
-    [["absent.qsl"], 2],
+    [["examples/cross.osl"], 0],
+    [["fixtures/invalid-cross.osl"], 1],
+    [["absent.osl"], 2],
     [[], 2],
-    [["example.qsl.hcl"], 2],
+    [["example.osl.hcl"], 2],
+    [["example.qsl"], 2],
     [["example.qstra"], 2],
   ]) {
     const r = spawnSync(
       process.execPath,
-      ["packages/qsl-cli/dist/cli.js", "--json", ...args],
+      ["packages/osl-cli/dist/cli.js", "--json", ...args],
       { encoding: "utf8" },
     );
     assert.equal(r.status, exit, r.stderr);
+    if (args.some((file) => file.endsWith(".qsl")))
+      assert.match(r.stderr, /Usage: osl-verify/);
   }
 });
 
 test("shared resource member completion, hover and navigation", async () => {
-  const source = await readFile("examples/cross.qsl", "utf8");
+  const source = await readFile("examples/cross.osl", "utf8");
   const at = source.indexOf("productDesign.assigned");
   assert(
     service

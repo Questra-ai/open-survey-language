@@ -11,16 +11,16 @@ import {
   compileHcl,
   verifyProgram,
   serializeProgramToHcl,
-} from "@qsl/core";
+} from "@osl/core";
 import {
   EXPRESSION_MEMBERS,
   resourceMembers,
   resourceKindExposesMember,
-} from "@qsl/core/expressions";
+} from "@osl/core/expressions";
 import {
   createLanguageService,
   hclAttributesForKind,
-} from "@qsl/language-service";
+} from "@osl/language-service";
 const service = createLanguageService(parse);
 const overrides = JSON.parse(
   await readFile("fixtures/output-contract-overrides.json", "utf8"),
@@ -87,7 +87,7 @@ test("registry schemas and input metadata cover every fixture resource, includin
     "textHighlight",
   ]);
   const program = ProgramSchema.parse(
-    (await compileHcl(await readFile("examples/all-resources.qsl", "utf8")))
+    (await compileHcl(await readFile("examples/all-resources.osl", "utf8")))
       .program,
   );
   const seen = new Set();

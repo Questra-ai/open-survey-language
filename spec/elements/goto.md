@@ -16,4 +16,4 @@ Declares a conditional jump to a downstream input or presentation screen.
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#goto).
 - [Complete normalized input schema](../schemas/goto.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/all-resources.qsl).
+- [Complete synthetic example](../../examples/all-resources.osl).

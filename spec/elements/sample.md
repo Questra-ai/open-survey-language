@@ -23,4 +23,4 @@ weighted designs carry item weights. `.assigned` exposes the selection rounds.
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#sample).
 - [Complete normalized input schema](../schemas/sample.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/research.qsl).
+- [Complete synthetic example](../../examples/research.osl).

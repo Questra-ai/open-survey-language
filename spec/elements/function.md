@@ -28,4 +28,4 @@ language contract, not a general-purpose JavaScript runtime.
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#function).
 - [Complete normalized input schema](../schemas/function.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/all-resources.qsl).
+- [Complete synthetic example](../../examples/all-resources.osl).

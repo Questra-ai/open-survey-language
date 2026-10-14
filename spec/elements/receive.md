@@ -16,4 +16,4 @@ Declares a typed value supplied from outside respondent input.
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#receive).
 - [Complete normalized input schema](../schemas/receive.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/all-resources.qsl).
+- [Complete synthetic example](../../examples/all-resources.osl).
