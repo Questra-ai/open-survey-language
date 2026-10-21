@@ -1,5 +1,7 @@
 # Changelog
 
+- Add the OSL logo (`brand/`): an "OSL" wordmark whose O is a radio button with form rows, built from Questra's own logo outlines by `npm run brand`, with SVG/PNG for light and dark backgrounds, the mark alone, a stacked Open / Survey / Language lockup and parts for animation. The README now leads with the logo, the case for OSL and a verified example. Language semantics and licensing are unchanged.
+
 - Rename Questra Survey Language (QSL) to Open Survey Language (OSL) in the unreleased 0.2.0 alpha. Source files use `.osl` exclusively; packages/imports use `@osl/*`, directories use `osl-*`, and the CLI is `osl-verify`. Rename editor IDs, commands, syntax scopes, diagnostics, language-service APIs, Monaco registration and test environment variables to OSL. This is a breaking rename with no old-extension or API aliases; survey semantics and licensing are unchanged.
 
 - Reorganize the specification around its goals, shared language machinery, individual element guides, survey examples and governance. Use lower camel case resource IDs throughout authoring examples and their references; language semantics are unchanged.
