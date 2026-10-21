@@ -3,3 +3,4 @@ dist
 artifacts
 fixtures/vscode
 package-lock.json
+brand/logo

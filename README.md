@@ -1,21 +1,71 @@
-# Open Survey Language (OSL)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo/osl-reversed.svg">
+    <img alt="Open Survey Language (OSL)" src="brand/logo/osl.svg" width="340">
+  </picture>
+</p>
 
-Open Survey Language (OSL) is a declarative survey language built on HCL2. It connects typed questions,
-answers, content and research designs through checked expressions and dependencies.
-This repository contains its specification, verification utilities and shared editor tooling.
-**Private incubation · working draft 0.2.0 · license decision pending.**
+<h3 align="center">One typed, readable language for defining surveys.<br>Mistakes show up as you write, not when a respondent reaches the page.</h3>
 
-The alpha rename from Questra Survey Language is a breaking tooling change:
-rename `.qsl` files to `.osl`, use `@osl/*` packages and `osl-verify`, and update
-editor integrations to the `osl` language ID and `registerOsl` Monaco API.
-Package directories now use `packages/osl-*`; VS Code uses `questra.osl`,
-the `osl.showProgram` command and `OSL_*` test environment variables.
-The prior extension and package/API aliases are not supported.
+<p align="center"><b>Private incubation</b> · working draft 0.2.0 · license decision pending</p>
 
-Questra remains the initial steward and VS Code publisher. Copyright notices,
-historical provenance and Questra-specific asset URI contracts retain their
-original identities. Repository links still point to the current GitHub location.
-The name “Open Survey Language” does not change the pending license status.
+---
+
+Every survey platform describes a questionnaire its own way: XML with embedded scripts, proprietary exports, spreadsheets that someone re-keys. The logic that matters most, piping answers forward, routing, screening, is usually checked only by running the survey and clicking through it.
+
+**Open Survey Language (OSL)** is one declarative language for the whole definition. It covers the questions people answer, the data those answers produce, and the logic that connects them. It is built on [HCL2](https://github.com/hashicorp/hcl), and every element and answer is typed. Editors and verifiers can therefore check a survey's piping and logic before it is fielded.
+
+## Why OSL
+
+- **Catch mistakes while you write.** Answers and element outputs are typed, and those types carry through question text, conditions, calculations and dynamic choices. A broken reference becomes a precise diagnostic in your editor, not an error page in field.
+- **Readable by people, compact for agents.** HCL's familiar blocks and concise expressions keep definitions short and reviewable. That same consistency is designed to let AI agents generate, check and revise surveys with less repetitive structure.
+- **One language for advanced research.** Its 30 element types cover adaptive questionnaires and complex routing, through screening and carry-forward, to repeated choice tasks, MaxDiff, conjoint, cross designs and sample assignment.
+- **Headless by design.** OSL defines content, behavior and data independently of the respondent interface. Any platform can build its own experience while honoring the same contracts.
+- **Built on a foundation, not from scratch.** OSL extends HCL, the configuration language behind Terraform, with survey-specific element types, output contracts and verification rules.
+- **Tooling included.** A host-neutral language service provides diagnostics, completion, hover, symbols and navigation. It powers a VS Code extension and a Monaco integration from the same code.
+
+## What it looks like
+
+```hcl
+terminationReason "inactive" {
+  disposition = "screenOut"
+}
+
+oneOf "frequency" {
+  prompt = "How often do you take part in local activities?"
+  choices = [
+    { value = "weekly", label = "Every week" },
+    { value = "monthly", label = "Every month" },
+    { value = "rarely", label = "Rarely" }
+  ]
+}
+
+manyOf "activities" {
+  prompt = "You said ${frequency.selected.label}. Which activities have you tried?"
+  choices = [
+    { value = "walking", label = "Walking" },
+    { value = "cycling", label = "Cycling" },
+    { value = "none", label = "None of these", exclusive = true }
+  ]
+}
+
+terminate "noActivities" {
+  when = contains(activities.value, "none")
+  code = "inactive"
+}
+```
+
+Each block is an element with a type (`oneOf`) and a stable name (`frequency`). Its outputs are typed: `frequency.selected.label` is the chosen option's label. Mistype it as `${frequency.label}` and the verifier stops you, without anyone taking the survey:
+
+```text
+survey.osl:15:12: low: expression references "frequency.label" but oneOf does not expose ".label"
+```
+
+The VS Code and Monaco integrations run the same verification through the shared language service, so the mistake is flagged as you type.
+
+## Status
+
+OSL is in **private incubation**. The specification is a working draft (0.2.0), and the language and its tooling evolve together in this repository. Its goal is an openly available specification and open-source tooling that any survey platform can adopt. Licensing, patent and contribution terms are **not yet decided**; see [license status](LICENSE-PENDING.md) and [governance](GOVERNANCE.md). Questra is the initial steward and VS Code publisher.
 
 This repository contains the full current OSL language: all 30 resource kinds,
 including cross designs, sample assignment, expressions, functions and composition.
@@ -47,6 +97,7 @@ HCL foundation and end-to-end type-safety model. Continue with:
 | `packages/osl-monaco`           | Monaco providers and marker lifecycle using the same service                         |
 | `examples/monaco`               | Local editor demonstration; no respondent application                                |
 | `tests`, `fixtures`             | Conformance, shared editor goldens and native integration checks                     |
+| `brand/`                        | The OSL logo and the script that builds it                                           |
 
 The service is a library, not an LSP transport. It has no editor imports or Node
 filesystem dependency. Both adapters call `createLanguageService(parser)`.
@@ -99,3 +150,24 @@ See [verification](docs/verification.md), [provenance](docs/provenance.md),
 [third-party notices](THIRD_PARTY_NOTICES.md) and [license status](LICENSE-PENDING.md).
 
 See [declared pages](docs/pages.md) for native page references and placement migration.
+
+## Migrating from Questra Survey Language (QSL)
+
+The alpha rename from Questra Survey Language is a breaking tooling change:
+rename `.qsl` files to `.osl`, use `@osl/*` packages and `osl-verify`, and update
+editor integrations to the `osl` language ID and `registerOsl` Monaco API.
+Package directories now use `packages/osl-*`; VS Code uses `questra.osl`,
+the `osl.showProgram` command and `OSL_*` test environment variables.
+The prior extension and package/API aliases are not supported.
+
+Copyright notices, historical provenance and Questra-specific asset URI contracts
+retain their original identities. Repository links still point to the current
+GitHub location. The name “Open Survey Language” does not change the pending
+license status.
+
+## Brand
+
+The logo is built from Questra's own logo outlines, so OSL reads as a sibling of
+the Questra mark: a radio-button O with form rows, in an accent of Questra coral
+shifted toward magenta. Files, colours and construction are in
+[brand/README.md](brand/README.md).

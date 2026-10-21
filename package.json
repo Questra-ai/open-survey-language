@@ -25,7 +25,8 @@
     "spec:check": "node scripts/spec.mjs --check",
     "spec:generate": "node scripts/spec.mjs",
     "resources:generate": "node scripts/resource-catalog.mjs",
-    "resources:check": "node scripts/resource-catalog.mjs --check"
+    "resources:check": "node scripts/resource-catalog.mjs --check",
+    "brand": "node brand/build.mjs"
   },
   "devDependencies": {
     "@types/node": "22.18.6",
