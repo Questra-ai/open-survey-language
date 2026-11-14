@@ -39,6 +39,7 @@ const COMPUTE_RESOURCE_TAG_FIELDS = {
   page: RESOURCE_TAG_FIELDS.page,
   tags: RESOURCE_TAG_FIELDS.tags,
   annotations: RESOURCE_TAG_FIELDS.annotations,
+  translations: RESOURCE_TAG_FIELDS.translations,
 };
 type ComputeResourceTags = Omit<ResourceTags, "when">;
 

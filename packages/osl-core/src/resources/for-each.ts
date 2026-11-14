@@ -1,4 +1,8 @@
 import {
+  TRANSLATION_FIELDS,
+  type Translations,
+} from "../shared/translations.ts";
+import {
   ANNOTATION_FIELDS,
   AnnotationTagsSchema,
   type Annotations,
@@ -101,6 +105,7 @@ export type ForEachResource = {
   page?: PageReference;
   tags?: string[];
   annotations?: Annotations;
+  translations?: Translations;
 };
 
 let resolveResourceSchema: () => z.ZodType<Resource> = () => {
@@ -134,6 +139,7 @@ export const ForEachResourceSchema = z.object({
   page: PageReferenceSchema.optional(),
   tags: AnnotationTagsSchema.optional(),
   ...ANNOTATION_FIELDS,
+  ...TRANSLATION_FIELDS,
 }) as z.ZodType<ForEachResource>;
 
 export const forEachKind: ResourceKindSpec<ForEachResource> = {

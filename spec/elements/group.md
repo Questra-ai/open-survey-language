@@ -8,7 +8,7 @@ Groups child resources into a presentation unit.
 
 Nested resource blocks supply the body. Optional `randomize` changes child display order without renaming children; `separator`, `when`, page membership and tags have their declared meanings. Page membership is not inherited by children.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
 
 ## Outputs and dependencies
 

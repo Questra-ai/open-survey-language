@@ -65,16 +65,18 @@ function serializeFunction(
   const params = resource.body.filter((item) => item.kind === "param");
   const rest = resource.body.filter((item) => item.kind !== "param");
   const parts = [
-    ...(resource.annotations !== undefined
-      ? [
-          serializeResourceAttribute(
-            "function",
-            "annotations",
-            resource.annotations,
-            depth + 1,
-          ),
-        ]
-      : []),
+    ...(["annotations", "translations"] as const).flatMap((key) =>
+      resource[key] !== undefined
+        ? [
+            serializeResourceAttribute(
+              "function",
+              key,
+              resource[key],
+              depth + 1,
+            ),
+          ]
+        : [],
+    ),
     ...params.map((item) => serializeFunctionBodyItem(item, depth + 1)),
     `${indent(depth + 1)}returns = ${serializeFunctionValueType(resource.returns, depth + 1)}`,
     ...rest.map((item) => serializeFunctionBodyItem(item, depth + 1)),
@@ -329,6 +331,8 @@ function serializeResourceAttribute(
 ): string {
   if (key === "annotations")
     return `${indent(depth)}annotations = ${serializeOpaque(value, depth)}`;
+  if (key === "translations")
+    return `${indent(depth)}translations = ${serializeTranslations(value, depth)}`;
   const spec = getResourceKind(kind);
   const site =
     spec &&
@@ -437,6 +441,28 @@ function serializeOpaque(value: unknown, depth: number): string {
       ([key, item]) =>
         `${indent(depth + 1)}${quoteOpaque(key)} = ${serializeOpaque(item, depth + 1)}`,
     )
+    .join("\n")}\n${indent(depth)}}`;
+}
+
+/** Locale → field key → templated text. Keys are quoted; text is content. */
+function serializeTranslations(value: unknown, depth: number): string {
+  const locales = Object.entries(
+    value as Record<string, Record<string, string>>,
+  );
+  if (locales.length === 0) return "{}";
+  return `{\n${locales
+    .map(([locale, fields]) => {
+      const entries = Object.entries(fields);
+      const body = entries.length
+        ? `{\n${entries
+            .map(
+              ([field, text]) =>
+                `${indent(depth + 2)}${quoteLiteral(field)} = ${quote(text)}`,
+            )
+            .join("\n")}\n${indent(depth + 1)}}`
+        : "{}";
+      return `${indent(depth + 1)}${quoteLiteral(locale)} = ${body}`;
+    })
     .join("\n")}\n${indent(depth)}}`;
 }
 

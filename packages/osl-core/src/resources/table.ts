@@ -1,3 +1,7 @@
+import {
+  TRANSLATION_FIELDS,
+  type Translations,
+} from "../shared/translations.ts";
 /**
  * `table` — rectangular lookup data bound to a `file` asset (or inline rows).
  *
@@ -43,6 +47,7 @@ export const TableResourceSchema = z
      */
     rows: z.array(z.record(z.string(), TableCellSchema)).optional(),
     ...ANNOTATION_FIELDS,
+    ...TRANSLATION_FIELDS,
   })
   .superRefine((resource, ctx) => {
     const hasFrom = resource.from !== undefined;
@@ -70,6 +75,7 @@ export type TableResource = {
   sheet?: string;
   rows?: Array<Record<string, string | number | boolean | null>>;
   annotations?: Annotations;
+  translations?: Translations;
 };
 
 export const TABLE_FILE_MIME_TYPES = [

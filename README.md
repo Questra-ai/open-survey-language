@@ -123,7 +123,8 @@ npm run demo:monaco
 
 `npm test` builds all packages and the real browser bundle first. CLI exit codes:
 0 valid, 1 language diagnostics, 2 usage/I/O failure. Multiple files and `--json`
-are supported. The verifier admits whole definitions; it is not a survey server.
+are supported; `--translations file.translations.json` checks translation files
+with a definition, and `--print program|hcl` writes the compiled definition. The verifier admits whole definitions; it is not a survey server.
 
 ```sh
 npx playwright install chromium
@@ -171,6 +172,7 @@ import {
   ProgramSchema,
   verifyProgram,
   serializeProgramToHcl,
+  createTranslationIndex,
   parseHcl,
 } from "open-survey-language/core";
 import { createLanguageService } from "open-survey-language/language-service";
@@ -179,6 +181,10 @@ const compiled = await compileHcl(source); // { program?, error? }
 const program = ProgramSchema.parse(compiled.program); // normalized program
 const result = verifyProgram(program); // confidence counts and triage by path
 const hcl = serializeProgramToHcl(program); // canonical HCL
+// Translations: per-locale report and localized text with fallback information.
+const translations = createTranslationIndex(program, translationFiles);
+translations.report().locales.fr?.missing;
+translations.resolve("frequency", "prompt", "fr");
 // Diagnostics with source positions, as the CLI and editors report them:
 const { diagnostics } =
   await createLanguageService(parseHcl).diagnostics(source);
@@ -200,8 +206,9 @@ See [verification](docs/verification.md), [provenance](docs/provenance.md),
 [third-party notices](THIRD_PARTY_NOTICES.md) and [license status](LICENSE-PENDING.md).
 
 See [declared pages](docs/pages.md) for native page references and placement migration,
-and [annotations](docs/annotations.md) for opaque key-value annotations and their
-relationship to presentation tags.
+[annotations](docs/annotations.md) for opaque key-value annotations and their
+relationship to presentation tags, and [translations](docs/translations.md) for
+source and target locales, inline translations and translation files.
 
 ## Migrating from Questra Survey Language (QSL)
 

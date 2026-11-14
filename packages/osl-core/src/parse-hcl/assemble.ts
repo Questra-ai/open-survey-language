@@ -10,6 +10,7 @@ import {
 } from "../shared/annotations.ts";
 import { RESOURCE_KINDS } from "../resources/index.ts";
 import { scanProgramBlocksFlat } from "./scanner.ts";
+import { readTranslations, type Translations } from "../shared/translations.ts";
 /**
  * Assembly — pair scanned ordering against hcl2json's structured tree
  * and emit a `Resource[]` in document order.
@@ -227,6 +228,20 @@ function assembleBlock(
     body = rest;
   }
 
+  // Inline translations are likewise one shared attribute on every kind.
+  let translations: Translations | undefined;
+  if (body.translations !== undefined) {
+    try {
+      translations = readTranslations(body.translations, readContent);
+    } catch (e) {
+      throw new Error(
+        `${attributeErrorLocation(source, block, "translations")}${e instanceof Error ? e.message : String(e)}`,
+      );
+    }
+    const { translations: _mapped, ...rest } = body;
+    body = rest;
+  }
+
   if (isNestedBodyKind(block.kind)) {
     const children = block.children ?? [];
     if (children.some((child) => child.kind === "page"))
@@ -254,7 +269,26 @@ function assembleBlock(
   }
 
   const resource = spec.fromHcl(block.label, body, ctx) as Resource;
-  return annotations === undefined ? resource : { ...resource, annotations };
+  return {
+    ...resource,
+    ...(annotations !== undefined ? { annotations } : {}),
+    ...(translations !== undefined ? { translations } : {}),
+  };
+}
+
+/** `survey.osl:L,C-C: ` prefix pointing at one attribute key of a block. */
+function attributeErrorLocation(
+  source: string | undefined,
+  block: ScannedBlock,
+  key: string,
+): string {
+  if (source === undefined) return "";
+  const range = scanProgramBlocksFlat(source)
+    .find((candidate) => candidate.offset === block.offset)
+    ?.attributes.find((candidate) => candidate.key === key)?.keyRange;
+  return range
+    ? `survey.osl:${range.start.line + 1},${range.start.character + 1}-${range.end.character + 1}: `
+    : "";
 }
 
 /**

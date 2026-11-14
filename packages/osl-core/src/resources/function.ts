@@ -1,3 +1,7 @@
+import {
+  TRANSLATION_FIELDS,
+  type Translations,
+} from "../shared/translations.ts";
 import type { ValueType } from "../expressions/value-types.ts";
 /**
  * `function` — named callable with typed params/returns and an imperative
@@ -36,6 +40,7 @@ export type FunctionResource = {
   returns: FunctionValueType;
   body: FunctionBodyItem[];
   annotations?: Annotations;
+  translations?: Translations;
 };
 
 export const FunctionResourceSchema: z.ZodType<FunctionResource> = dynamicField(
@@ -45,6 +50,7 @@ export const FunctionResourceSchema: z.ZodType<FunctionResource> = dynamicField(
     returns: FunctionValueTypeSchema,
     body: z.array(FunctionStatementSchema),
     ...ANNOTATION_FIELDS,
+    ...TRANSLATION_FIELDS,
   }),
   {
     kind: "specialized",

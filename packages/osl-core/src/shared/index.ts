@@ -28,4 +28,5 @@ export * from "./entry-trace.ts";
 export * from "./resource-reference.ts";
 
 export * from "./annotations.ts";
+export * from "./translations.ts";
 export * from "./input-default.ts";

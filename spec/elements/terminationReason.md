@@ -8,7 +8,7 @@ Declares a reusable termination code with reporting meaning.
 
 The block name is the code used by `terminate.code`. `disposition` classifies the outcome and optional `label` supplies meaningful display text.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
 
 ## Outputs and dependencies
 

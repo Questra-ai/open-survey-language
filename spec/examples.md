@@ -73,6 +73,17 @@ mannequin. It shows namespaced keys, structured values, an escaped literal
 annotations. Removing every annotation leaves the survey's values, validation
 and logic unchanged; see the [annotations contract](../docs/annotations.md).
 
+## Translations
+
+[Two-locale activities survey](../examples/translations.osl) is authored in
+English and offered in French and German. French is translated inline with
+`translations` on each element, using both dotted field keys and nested objects;
+German comes from the separate
+[translation file](../examples/translations.de.translations.json). A piped prompt
+keeps the same `${frequency.selected.label}` reference in every locale. Verified
+alone, the definition reports the German translations as missing; with the file,
+both locales are complete. See the [translations contract](../docs/translations.md).
+
 ## MaxDiff
 
 [Feature prioritization](../examples/research.osl) connects three elements:

@@ -1,3 +1,4 @@
+import { TRANSLATION_FIELDS } from "../shared/translations.ts";
 import {
   ANNOTATION_FIELDS,
   AnnotationTagsSchema,
@@ -17,6 +18,7 @@ export const PageResourceSchema = z
     name: IdentifierSchema,
     tags: AnnotationTagsSchema.optional(),
     ...ANNOTATION_FIELDS,
+    ...TRANSLATION_FIELDS,
     after: resourceReferenceSchema("page", "order").optional(),
   })
   .strict();

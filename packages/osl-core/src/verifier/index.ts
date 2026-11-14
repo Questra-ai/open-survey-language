@@ -38,6 +38,7 @@ import {
 import { buildResourceScopes } from "../resources/scopes.ts";
 import type { ChoiceValue } from "../shared/choice.ts";
 import { isNamespacedAnnotationKey } from "../shared/annotations.ts";
+import { createTranslationIndex } from "../translations.ts";
 
 import { verifyDynamicResource } from "./dynamic-fields.ts";
 import { visitDataType } from "./data-type-checks.ts";
@@ -138,6 +139,16 @@ export function verifyProgram(
   // an unconditional goto's skipped span, or behind a constant-`false`
   // gate). Operates purely on the IR's flow order.
   checkReachability(program, findings, visited);
+
+  // Translations: missing per target locale, orphaned entries, and translated
+  // text whose `${...}` references differ from its source.
+  for (const finding of createTranslationIndex(
+    program,
+    opts.translations ?? [],
+  ).findings()) {
+    findings.push(finding);
+    visited.add(finding.path);
+  }
 
   const byPath = new Map<string, Finding[]>();
   for (const f of findings) {

@@ -39,4 +39,9 @@ export type VerifyOptions = {
    * require resolved bytes.
    */
   strictPending?: boolean;
+  /**
+   * Translation files to combine with the program's inline translations
+   * when checking for missing, orphaned and mismatched translations.
+   */
+  translations?: ReadonlyArray<import("../translations.ts").TranslationFile>;
 };

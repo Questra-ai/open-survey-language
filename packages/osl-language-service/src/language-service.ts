@@ -64,6 +64,10 @@ export type OslDocument = {
 const FIELD_NOTES: Readonly<Record<string, string>> = {
   annotations:
     'Opaque key-value annotations, for example `annotations = { "ui/component" = "mannequin" }`. Keys are namespaced by convention (`namespace/name`); values are JSON-compatible literals (string, number, boolean, null, list, object). Annotations are not expressions and are not interpolated; they never change values, validation, logic or the data contract. Unknown annotations are valid and preserved in compiled output.',
+  translations:
+    'Inline translations: target locale, then field key, then translated text, for example `translations = { fr = { prompt = "Bonjour", "choices.yes.label" = "Oui" } }`. A field key addresses one human-readable field of this element; list items are addressed by value (`choices.<value>.label`). Nested objects are equivalent to dotted keys. Translated text must keep the same `${...}` references as its source. Translation files take precedence over inline translations.',
+  locales:
+    'Target locales the survey is translated into, besides the source locale `locale`, for example `locales = ["fr", "de"]`. The verifier reports missing translations per target locale.',
   tags: 'Opaque presentation tags (a list of strings), for example `tags = ["radio"]`. Unknown tags are valid and cannot change values, validation or logic. Prefer `annotations` for new key-value presentation data.',
 };
 
@@ -92,6 +96,10 @@ export async function parseOslDocument(
   text: string,
   metadata: { uri?: string } = {},
   parser: import("@osl/core/portable").HclParser,
+  options: {
+    /** Translation files checked together with inline translations. */
+    translations?: ReadonlyArray<import("@osl/core/portable").TranslationFile>;
+  } = {},
 ): Promise<OslDocument> {
   const scan = scanProgramSource(text);
   const diagnostics: Diagnostic[] = [...structuralDiagnostics(text)];
@@ -134,6 +142,7 @@ export async function parseOslDocument(
 
   const verifier = verifyProgram(parsed.data, {
     undeclaredIdentifierLevel: "low",
+    ...(options.translations ? { translations: options.translations } : {}),
   });
   for (const finding of verifier.triage) {
     diagnostics.push({
@@ -383,7 +392,7 @@ export function hoverOsl(
         range: field.keyRange,
         contents: {
           kind: "markdown",
-          value: `**${block.kind}.${field.key}**\n\n${contracts.map((site) => `- ${site.path}: ${site.contract.kind === "expression" ? `expression → ${site.contract.expected === "resourceValue" ? "this resource’s value type" : formatValueType(site.contract.expected)} (${site.contract.scope} scope)` : site.contract.kind === "content" ? "templated content (resource scope)" : site.contract.kind === "reference" ? `${site.contract.targetKind} reference (${site.contract.relation})` : site.contract.reason}`).join("\n")}`,
+          value: `**${block.kind}.${field.key}**\n\n${contracts.map((site) => `- ${site.path}: ${site.contract.kind === "expression" ? `expression → ${site.contract.expected === "resourceValue" ? "this resource’s value type" : formatValueType(site.contract.expected)} (${site.contract.scope} scope)` : site.contract.kind === "content" ? "templated content (resource scope)" : site.contract.kind === "reference" ? `${site.contract.targetKind} reference (${site.contract.relation})` : site.contract.kind === "text" ? "plain display text (translatable, not piped)" : site.contract.reason}`).join("\n")}`,
         },
       };
   }
@@ -1077,6 +1086,7 @@ function dynamicAttributeKeys(kind: string): ReadonlySet<string> {
           spec.schema,
           new Set(RESOURCE_KINDS.map((spec) => spec.schema)),
         )
+          .filter((site) => site.contract.kind !== "text")
           .map((site) => site.path.split(/[.\[]/)[0]!)
           .filter(Boolean)
       : [],

@@ -8,7 +8,7 @@ Provides named callable logic with typed parameters and a statement body. The re
 
 Declare typed `param` blocks, `returns` and statements. Callables use the same expression verification as other language expressions.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
 
 ## Outputs and dependencies
 

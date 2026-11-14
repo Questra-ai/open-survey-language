@@ -1,3 +1,4 @@
+import { TRANSLATION_FIELDS } from "../shared/translations.ts";
 /**
  * `terminationReason` — declares one entry in the program's termination
  * registry. Every `terminate.code` resolves to one of these by `name`.
@@ -15,6 +16,7 @@ export const TerminationReasonResourceSchema = z.object({
   label: ContentSchema.optional(),
   disposition: z.enum(["complete", "screenOut", "overQuota"]).optional(),
   ...ANNOTATION_FIELDS,
+  ...TRANSLATION_FIELDS,
 });
 export type TerminationReasonResource = z.infer<
   typeof TerminationReasonResourceSchema

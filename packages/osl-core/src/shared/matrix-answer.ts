@@ -1,3 +1,4 @@
+import { DisplayTextSchema } from "./translations.ts";
 /**
  * Matrix answer kinds — names every common grid pattern explicitly:
  *   pickOne   — single-select per row; cols are the answer space
@@ -86,8 +87,8 @@ export const MatrixAnswerSchema = z.discriminatedUnion("kind", [
       rowSum: AllocSumSchema.optional(),
       colSum: AllocSumSchema.optional(),
       valueRange: ValueRangeSchema.optional(),
-      prefix: z.string().optional(),
-      suffix: z.string().optional(),
+      prefix: DisplayTextSchema.optional(),
+      suffix: DisplayTextSchema.optional(),
     })
     .refine((v) => v.rowSum !== undefined || v.colSum !== undefined, {
       message: "allocate requires at least one of rowSum or colSum",

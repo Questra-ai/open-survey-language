@@ -8,7 +8,7 @@ Instantiates a resource body for each item in a source expression.
 
 `over` supplies the collection and `as` names a lexical iterator. Nested resource blocks supply the body. Assignment arrays from sample/cross naturally produce one iteration per task.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
 
 ## Outputs and dependencies
 

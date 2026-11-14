@@ -38,6 +38,18 @@
       "type": "object",
       "propertyNames": { "type": "string", "minLength": 1 },
       "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+    },
+    "translations": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": { "type": "string", "minLength": 1 },
+        "additionalProperties": { "type": "string" }
+      }
     }
   },
   "required": ["kind", "name", "over", "as", "body"],
@@ -60,6 +72,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             },
             "after": {
               "type": "object",
@@ -86,6 +110,13 @@
             "kind": { "type": "string", "const": "metadata" },
             "name": { "type": "string", "minLength": 1 },
             "locale": { "default": "en-US", "type": "string" },
+            "locales": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              }
+            },
             "totalRespondents": {
               "type": "integer",
               "minimum": 1,
@@ -95,6 +126,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             }
           },
           "required": ["kind", "name", "locale"],
@@ -184,6 +227,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             }
           },
           "required": ["kind", "name", "source"],
@@ -273,6 +328,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             }
           },
           "required": ["kind", "name", "source"],
@@ -362,6 +429,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             }
           },
           "required": ["kind", "name", "source"],
@@ -451,6 +530,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             }
           },
           "required": ["kind", "name", "source"],
@@ -725,6 +816,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             },
             "page": {
               "type": "object",
@@ -1001,6 +1104,18 @@
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -1243,6 +1358,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             },
             "page": {
               "type": "object",
@@ -1498,6 +1625,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             },
             "page": {
               "type": "object",
@@ -1892,6 +2031,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             },
             "page": {
               "type": "object",
@@ -2516,6 +2667,18 @@
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -3081,6 +3244,18 @@
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -3385,6 +3560,18 @@
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -3658,6 +3845,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             },
             "page": {
               "type": "object",
@@ -4031,6 +4230,18 @@
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -4067,6 +4278,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             },
             "page": {
               "type": "object",
@@ -4161,6 +4384,18 @@
                   "type": "object",
                   "propertyNames": { "type": "string", "minLength": 1 },
                   "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+                },
+                "translations": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "propertyNames": { "type": "string", "minLength": 1 },
+                    "additionalProperties": { "type": "string" }
+                  }
                 },
                 "page": {
                   "type": "object",
@@ -4264,6 +4499,18 @@
                   "type": "object",
                   "propertyNames": { "type": "string", "minLength": 1 },
                   "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+                },
+                "translations": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "propertyNames": { "type": "string", "minLength": 1 },
+                    "additionalProperties": { "type": "string" }
+                  }
                 },
                 "page": {
                   "type": "object",
@@ -4487,6 +4734,18 @@
                   "type": "object",
                   "propertyNames": { "type": "string", "minLength": 1 },
                   "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+                },
+                "translations": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "propertyNames": { "type": "string", "minLength": 1 },
+                    "additionalProperties": { "type": "string" }
+                  }
                 },
                 "page": {
                   "type": "object",
@@ -4674,6 +4933,18 @@
                   "propertyNames": { "type": "string", "minLength": 1 },
                   "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
                 },
+                "translations": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "propertyNames": { "type": "string", "minLength": 1 },
+                    "additionalProperties": { "type": "string" }
+                  }
+                },
                 "type": {
                   "type": "string",
                   "enum": ["string", "number", "integer", "boolean", "null"]
@@ -4713,6 +4984,18 @@
                   "type": "object",
                   "propertyNames": { "type": "string", "minLength": 1 },
                   "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+                },
+                "translations": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "propertyNames": { "type": "string", "minLength": 1 },
+                    "additionalProperties": { "type": "string" }
+                  }
                 },
                 "type": { "type": "string", "const": "array" },
                 "items": {
@@ -4754,6 +5037,18 @@
                   "type": "object",
                   "propertyNames": { "type": "string", "minLength": 1 },
                   "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+                },
+                "translations": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "propertyNames": { "type": "string", "minLength": 1 },
+                    "additionalProperties": { "type": "string" }
+                  }
                 },
                 "type": { "type": "string", "const": "single" },
                 "choices": {
@@ -4920,6 +5215,18 @@
                   "type": "object",
                   "propertyNames": { "type": "string", "minLength": 1 },
                   "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+                },
+                "translations": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "propertyNames": { "type": "string", "minLength": 1 },
+                    "additionalProperties": { "type": "string" }
+                  }
                 },
                 "type": { "type": "string", "const": "multi" },
                 "choices": {
@@ -5077,6 +5384,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             }
           },
           "required": ["kind", "name", "returns", "body"],
@@ -5104,6 +5423,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             },
             "page": {
               "type": "object",
@@ -5144,6 +5475,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             }
           },
           "required": ["kind", "name"],
@@ -5225,6 +5568,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             }
           },
           "required": ["kind", "name", "choices"],
@@ -5266,6 +5621,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             }
           },
           "required": ["kind", "name"],
@@ -5292,6 +5659,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             },
             "page": {
               "type": "object",
@@ -5371,6 +5750,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             },
             "page": {
               "type": "object",
@@ -5490,6 +5881,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             },
             "page": {
               "type": "object",
@@ -5704,6 +6107,18 @@
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -5789,6 +6204,18 @@
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "translations": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+              },
+              "additionalProperties": {
+                "type": "object",
+                "propertyNames": { "type": "string", "minLength": 1 },
+                "additionalProperties": { "type": "string" }
+              }
             }
           },
           "required": ["kind", "name", "body"],

@@ -1,3 +1,8 @@
+import { DisplayTextSchema } from "../shared/translations.ts";
+import {
+  TRANSLATION_FIELDS,
+  type Translations,
+} from "../shared/translations.ts";
 /**
  * Asset resources — `image`, `video`, `audio`, and `file`.
  *
@@ -100,7 +105,7 @@ function assetSchemaFor<K extends AssetKind>(kind: K) {
      */
     mimeType: MimeTypeSchema.optional(),
     /** Accessibility text. Strongly recommended; not required. */
-    alt: z.string().optional(),
+    alt: DisplayTextSchema.optional(),
     /** Pixel width (image / video). */
     width: z.number().int().positive().optional(),
     /** Pixel height (image / video). */
@@ -108,6 +113,7 @@ function assetSchemaFor<K extends AssetKind>(kind: K) {
     /** Duration in milliseconds (audio / video). */
     durationMs: z.number().int().positive().optional(),
     ...ANNOTATION_FIELDS,
+    ...TRANSLATION_FIELDS,
   });
 }
 
@@ -126,6 +132,7 @@ export type AssetResourceOf<K extends AssetKind> = {
   height?: number;
   durationMs?: number;
   annotations?: Annotations;
+  translations?: Translations;
 };
 
 export type ImageResource = AssetResourceOf<"image">;

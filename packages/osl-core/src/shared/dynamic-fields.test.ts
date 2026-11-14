@@ -81,7 +81,7 @@ describe("schema-linked dynamic contracts", () => {
       dynamicFieldInventory(getResourceKind("forEach")!.schema, boundaries).map(
         (site) => site.path,
       ),
-    ).toEqual(["over", "page"]);
+    ).toEqual(["over", "page", "translations[*][*]"]);
     expect(
       dynamicFieldInventory(getResourceKind("function")!.schema, boundaries)[0]
         ?.contract.kind,

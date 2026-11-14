@@ -112,6 +112,11 @@ preferences and cannot alter those rules. Freeform `annotations`, an opaque
 key-value bag on any element, are likewise stored and passed through without
 changing values, validation or logic.
 
+A definition is authored in a source locale (`metadata.locale`). `translations`
+on any element, or separate translation files, supply its human-readable text in
+the target locales listed in `metadata.locales`; the verifier reports what is
+missing or orphaned per locale.
+
 Read [Shared language machinery](language.md) for HCL mapping, identity and scope,
 types, choice sources, piping, expression rules, composition and conformance.
 Use the [expression reference](expressions.md) for callable signatures and member
@@ -126,7 +131,7 @@ dependencies, with links to complete schemas and synthetic examples. The
 
 | Area                 | Element                                            | Purpose                                           |
 | -------------------- | -------------------------------------------------- | ------------------------------------------------- |
-| Study and structure  | [metadata](elements/metadata.md)                   | Study name, locale and respondent goal            |
+| Study and structure  | [metadata](elements/metadata.md)                   | Study name, locales and respondent goal           |
 |                      | [page](elements/page.md)                           | Page identity, membership, ordering and telemetry |
 |                      | [group](elements/group.md)                         | Compose related elements and their ordering       |
 |                      | [forEach](elements/forEach.md)                     | Repeat elements over a collection                 |
@@ -172,6 +177,7 @@ conformance examples.
 | Reuse and filter a choice dictionary              | choiceList, oneOf, expressions                 | [Reusable and dynamic choices](examples.md#reusable-and-dynamic-choices) |
 | Organize questions and initialize editable drafts | page, scalar, oneOf, manyOf                    | [Pages and input behavior](examples.md#pages-and-input-behavior)         |
 | Give a front end opaque rendering hints           | Annotations on page, group, forEach, inputs    | [Annotations](examples.md#annotations)                                   |
+| Offer one survey in several languages             | metadata locales, inline and file translations | [Translations](examples.md#translations)                                 |
 | Prioritize features with best/worst tasks         | sample, forEach, maxdiffPick                   | [MaxDiff](examples.md#maxdiff)                                           |
 | Evaluate attribute trade-offs                     | cross, forEach, conjointPick, compute          | [Choice-based conjoint](examples.md#choice-based-conjoint)               |
 | Explore the complete element vocabulary           | All registered types                           | [Language coverage](examples.md#language-coverage)                       |

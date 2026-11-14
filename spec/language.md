@@ -148,6 +148,46 @@ Annotations sit alongside `tags`. `tags` remains valid in 0.x and is a candidate
 for deprecation; the [annotations contract](../docs/annotations.md) defines the
 full rules and the documented mapping from a tag to an annotation.
 
+## Translations
+
+`metadata.locale` is the source locale: the language of the text authored in the
+element fields. Optional `metadata.locales` lists the target locales; it MUST NOT
+contain the source locale or repeat a tag.
+
+Every element accepts an optional `translations` attribute mapping a target
+locale to field keys and translated text:
+
+```hcl
+oneOf "frequency" {
+  prompt  = "How often?"
+  choices = [{ value = "weekly", label = "Every week" }]
+  translations = {
+    fr = {
+      prompt                 = "À quelle fréquence ?"
+      "choices.weekly.label" = "Chaque semaine"
+    }
+  }
+}
+```
+
+A field key addresses one human-readable field of the element: a field the
+schema marks as content or plain display text. List items are addressed by
+identity (`choices.<value>.label`), not position. Nested objects are equivalent
+to dotted keys; the normalized resource stores flat keys in code-unit order.
+
+The same entries may be supplied in translation files: JSON documents named
+`*.translations.json`, one per target locale, keyed by element name and field
+key. Translation files take precedence over inline translations, and a later
+file over an earlier one. Text for a locale falls back to its parent locales
+(`fr-CA` → `fr`) and then to the source text.
+
+Translated text MUST keep the same set of `${...}` references as its source; a
+difference is a `low` finding. For each target locale the verifier reports
+missing translations (`medium`, once per element) and orphaned entries that match
+no element or human-readable field (`medium`). The
+[translations contract](../docs/translations.md) defines field keys, the file
+format, fallback, diagnostics and the localization API.
+
 [Pages](elements/page.md) declare identities, explicit membership and static
 ordering. Use `page = intro.id` and `after = intro.id` for native relationships.
 Page membership is not inherited from groups or loops. Page telemetry is an

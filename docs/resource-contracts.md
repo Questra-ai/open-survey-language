@@ -12,8 +12,10 @@ Infer the TypeScript input type with `z.infer<typeof ResourceSchema>` unless a
 recursive boundary needs an explicit interface. Decode the field in `fromHcl`;
 a schema alone cannot preserve an authored value omitted by a mapper.
 
-Use `ContentSchema` for template strings and `expressionField(resultSchema)` for
-expressions. Shared dynamic traversal resolves references and checks known result
+Use `ContentSchema` for template strings, `DisplayTextSchema` for plain
+human-readable strings without piping, and `expressionField(resultSchema)` for
+expressions. Content and display-text fields are translatable automatically; see
+[translations](translations.md). Shared dynamic traversal resolves references and checks known result
 types automatically; do not add another per-field reference walk. Field-local
 bindings belong in expression metadata. Literal result checking includes schema
 refinements; unknown runtime results cannot prove bounds, uniqueness or membership.

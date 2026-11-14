@@ -2,6 +2,7 @@
   "page": {
     "producedValue": "resource-owned",
     "fields": [
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "after",
         "kind": "reference",
@@ -10,11 +11,41 @@
       }
     ]
   },
-  "metadata": { "producedValue": "not exposed or unresolved", "fields": [] },
-  "image": { "producedValue": "not exposed or unresolved", "fields": [] },
-  "video": { "producedValue": "not exposed or unresolved", "fields": [] },
-  "audio": { "producedValue": "not exposed or unresolved", "fields": [] },
-  "file": { "producedValue": "not exposed or unresolved", "fields": [] },
+  "metadata": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "name", "kind": "text" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "image": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "alt", "kind": "text" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "video": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "alt", "kind": "text" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "audio": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "alt", "kind": "text" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "file": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "alt", "kind": "text" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  },
   "scalar": {
     "producedValue": "resource-owned",
     "fields": [
@@ -74,6 +105,7 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -147,6 +179,7 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -378,6 +411,7 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -612,6 +646,7 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -850,6 +885,7 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -1209,6 +1245,8 @@
         "expected": "number",
         "scope": "resource"
       },
+      { "path": "answer.prefix", "kind": "text" },
+      { "path": "answer.suffix", "kind": "text" },
       { "path": "endLabels.row.left", "kind": "content", "scope": "resource" },
       { "path": "endLabels.row.right", "kind": "content", "scope": "resource" },
       { "path": "endLabels.col.top", "kind": "content", "scope": "resource" },
@@ -1273,6 +1311,7 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -1677,6 +1716,7 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -1759,6 +1799,7 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -1843,6 +1884,7 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -1956,6 +1998,7 @@
         "scope": "resource"
       },
       { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -1974,6 +2017,7 @@
     "producedValue": "not exposed or unresolved",
     "fields": [
       { "path": "content", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -1997,6 +2041,7 @@
         "expected": "resourceValue",
         "scope": "resource"
       },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -2185,6 +2230,7 @@
         "targetKind": "page",
         "relation": "membership"
       },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "expression",
         "kind": "expression",
@@ -2373,6 +2419,7 @@
     "producedValue": "not exposed or unresolved",
     "fields": [
       { "path": "message", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -2389,7 +2436,10 @@
   },
   "terminationReason": {
     "producedValue": "not exposed or unresolved",
-    "fields": [{ "path": "label", "kind": "content", "scope": "resource" }]
+    "fields": [
+      { "path": "label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
   },
   "choiceList": {
     "producedValue": "resource-owned",
@@ -2421,13 +2471,20 @@
         "path": "choices[*].groupLabel",
         "kind": "content",
         "scope": "resource"
-      }
+      },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
     ]
   },
-  "table": { "producedValue": "not exposed or unresolved", "fields": [] },
+  "table": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  },
   "goto": {
     "producedValue": "not exposed or unresolved",
     "fields": [
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -2451,6 +2508,7 @@
         "expected": "boolean",
         "scope": "resource"
       },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -2475,6 +2533,7 @@
         "expected": "any",
         "scope": "resource"
       },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -2498,6 +2557,7 @@
         "kind": "content",
         "scope": "resource"
       },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -2526,7 +2586,8 @@
         "kind": "reference",
         "targetKind": "page",
         "relation": "membership"
-      }
+      },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
     ]
   },
   "group": {
@@ -2543,7 +2604,8 @@
         "kind": "reference",
         "targetKind": "page",
         "relation": "membership"
-      }
+      },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
     ]
   }
 }

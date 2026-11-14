@@ -36,6 +36,36 @@ test("root exports resolve to built bundles with declarations", async () => {
   }
 });
 
+test("root core export carries annotations and the translation APIs", async () => {
+  const core = await import("open-survey-language/core");
+  const annotated = core.ProgramSchema.parse(
+    (await core.compileHcl(await readFile("examples/annotations.osl", "utf8")))
+      .program,
+  );
+  assert.deepEqual(annotated[1].annotations, { "ui/layout": "split" });
+  const program = core.ProgramSchema.parse(
+    (await core.compileHcl(await readFile("examples/translations.osl", "utf8")))
+      .program,
+  );
+  const { file, errors } = core.parseTranslationFile(
+    await readFile("examples/translations.de.translations.json", "utf8"),
+    "de",
+  );
+  assert.deepEqual(errors, []);
+  assert.equal(core.translationReport(program).locales.de.missing.length, 12);
+  const index = core.createTranslationIndex(program, [file]);
+  assert.equal(index.report().complete, true);
+  assert.equal(
+    index.resolve("frequency", "choices.weekly.label", "de").text,
+    "Jede Woche",
+  );
+  assert.equal(index.localize("fr")[0].name, "Activités locales");
+  assert.equal(
+    core.verifyProgram(program, { translations: [file] }).triage.length,
+    0,
+  );
+});
+
 test("declarations type-check for a Node ESM consumer (module nodenext)", () => {
   const tsc = createRequire(import.meta.url).resolve("typescript/bin/tsc");
   const result = spawnSync(

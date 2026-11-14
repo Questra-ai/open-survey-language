@@ -38,6 +38,8 @@ describe("automatic dynamic field validation", () => {
           (site, value) => {
             if (
               site.contract.kind === "specialized" ||
+              // Plain display text is translatable but has no dynamic checks.
+              site.contract.kind === "text" ||
               typeof value !== "string"
             )
               return;

@@ -34,8 +34,16 @@ export function createLanguageService(parser: HclParser) {
     };
   };
   return {
-    async diagnostics(text: string) {
-      const document = await parseOslDocument(text, {}, parser);
+    async diagnostics(
+      text: string,
+      options: {
+        /** Translation files checked together with inline translations. */
+        translations?: ReadonlyArray<
+          import("@osl/core/portable").TranslationFile
+        >;
+      } = {},
+    ) {
+      const document = await parseOslDocument(text, {}, parser, options);
       documents.set(text, document);
       if (documents.size > 8) documents.delete(documents.keys().next().value!);
       return {

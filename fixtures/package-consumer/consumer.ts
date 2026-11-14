@@ -5,11 +5,17 @@ import {
   ProgramSchema,
   compileHcl,
   parseHcl,
+  createTranslationIndex,
+  parseTranslationFile,
   serializeProgramToHcl,
   sourceRangeForProgramPath,
   verifyProgram,
+  type Annotations,
+  type LocalizedText,
   type Program,
   type Range,
+  type TranslationFile,
+  type TranslationReport,
   type Resource,
   type VerifierResult,
 } from "open-survey-language/core";
@@ -38,4 +44,31 @@ export async function compileAndVerify(file: string) {
   }));
   const again = await compileHcl(serializeProgramToHcl(program));
   return { program, kinds, verified, ranges, positions, again };
+}
+
+export function localize(
+  program: Program,
+  translationJson: string,
+  locale: string,
+) {
+  const parsed = parseTranslationFile(translationJson, "consumer");
+  const files: TranslationFile[] = parsed.file ? [parsed.file] : [];
+  const index = createTranslationIndex(program, files);
+  const report: TranslationReport = index.report();
+  const missing = report.locales[locale]?.missing ?? [];
+  const texts: (LocalizedText | undefined)[] = index.fields.map((field) =>
+    index.resolve(field.element, field.field, locale),
+  );
+  const annotations: (Annotations | undefined)[] = program.map(
+    (resource) => resource.annotations,
+  );
+  const verified = verifyProgram(program, { translations: files });
+  return {
+    errors: parsed.errors,
+    missing,
+    texts,
+    annotations,
+    verified,
+    localized: index.localize(locale),
+  };
 }

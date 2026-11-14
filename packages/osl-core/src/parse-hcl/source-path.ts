@@ -196,10 +196,13 @@ export function sourceRangeForProgramPath(
           start + found.index + found[1]!.length,
         );
       }
-      if (!quoted[2]) return child.keyRange;
+      // Opaque annotation entries are reported at their key; other maps
+      // (translations) at the entry's value.
+      if (!quoted[2] && field[1] === "annotations") return child.keyRange;
       start = child.valueOffset ?? child.offset;
       end = child.endOffset;
-      rest = quoted[2];
+      while (end > start && /\s/.test(text[end - 1]!)) end -= 1;
+      rest = quoted[2] ?? "";
       continue;
     }
     const key = /^\.([A-Za-z][A-Za-z0-9_]*)(.*)$/.exec(rest);

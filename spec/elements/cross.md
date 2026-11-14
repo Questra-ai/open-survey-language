@@ -8,7 +8,7 @@ Declares tasks composed of attribute-level product profiles.
 
 Declare dimensions, typed attributes and either generation settings or an imported design file.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
 
 ## Outputs and dependencies
 

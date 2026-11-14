@@ -8,7 +8,7 @@ Declares a named asset for audio playback.
 
 `source` identifies the asset and `mimeType` declares MP3 or WAV. A source may be pending. Optional `alt`, dimensions and duration describe the asset; applicability and validation follow the asset schema.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
 
 ## Outputs and dependencies
 

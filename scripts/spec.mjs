@@ -4,6 +4,7 @@ import {
   outputSchema,
   dynamicFieldInventory,
   describeDynamicContract,
+  TranslationFileSchema,
 } from "@osl/core/portable";
 import {
   STANDARD_FUNCTIONS,
@@ -93,6 +94,11 @@ for (const r of RESOURCE_KINDS) {
     );
 }
 await output("spec/fields.md", lines.join("\n"));
+await output(
+  "spec/schemas/translation-file.json",
+  z.toJSONSchema(TranslationFileSchema, { unrepresentable: "any" }),
+  "json",
+);
 await output(
   "spec/dynamic-fields.json",
   Object.fromEntries(
