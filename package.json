@@ -23,6 +23,7 @@
     "dist",
     "spec",
     "examples/*.osl",
+    "examples/*.translations.json",
     "CHANGELOG.md",
     "LICENSE-PENDING.md",
     "THIRD_PARTY_NOTICES.md",
