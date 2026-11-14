@@ -97,6 +97,7 @@ HCL foundation and end-to-end type-safety model. Continue with:
 | `packages/osl-monaco`           | Monaco providers and marker lifecycle using the same service                         |
 | `examples/monaco`               | Local editor demonstration; no respondent application                                |
 | `tests`, `fixtures`             | Conformance, shared editor goldens and native integration checks                     |
+| `dist/` (built, not committed)  | Root package surface for a pinned git dependency: `core`, `language-service`, CLI    |
 | `brand/`                        | The OSL logo and the script that builds it                                           |
 
 The service is a library, not an LSP transport. It has no editor imports or Node
@@ -145,6 +146,55 @@ parser and passing it to `registerOsl(monaco, parser)`; see the runnable example
 Use one registration per Monaco instance, and call its `dispose()` on teardown.
 The pinned Go shim provides browser stubs for Go's filesystem/process interface;
 it does not import Node modules or grant filesystem access.
+
+## Use as a pinned git dependency
+
+OSL is not published to a registry. During private incubation an authorized
+project consumes it as a git dependency pinned to a commit:
+
+```json
+{
+  "dependencies": {
+    "open-survey-language": "git+ssh://git@github.com/Questra-ai/open-survey-language.git#<commit-sha>"
+  }
+}
+```
+
+npm clones that commit, installs its build tools and runs the root `prepare`
+script, which builds only the package surface in `dist/` (Node ESM bundles and
+`.d.ts` declarations). It does not build the editors or download browsers or
+VS Code. Installing with `--ignore-scripts` skips that build.
+
+```ts
+import {
+  compileHcl,
+  ProgramSchema,
+  verifyProgram,
+  serializeProgramToHcl,
+  parseHcl,
+} from "open-survey-language/core";
+import { createLanguageService } from "open-survey-language/language-service";
+
+const compiled = await compileHcl(source); // { program?, error? }
+const program = ProgramSchema.parse(compiled.program); // normalized program
+const result = verifyProgram(program); // confidence counts and triage by path
+const hcl = serializeProgramToHcl(program); // canonical HCL
+// Diagnostics with source positions, as the CLI and editors report them:
+const { diagnostics } =
+  await createLanguageService(parseHcl).diagnostics(source);
+```
+
+| Entry                                   | Contents                                                        |
+| --------------------------------------- | --------------------------------------------------------------- |
+| `open-survey-language/core`             | Schema, HCL compiler, verifier, serializer, expression tooling  |
+| `open-survey-language/language-service` | Diagnostics with ranges, completion, hover, symbols, navigation |
+| `osl-verify` (bin)                      | The verifier CLI                                                |
+
+The package is ESM only and needs Node 22.13+ or 24+. Its runtime dependencies
+are `@cdktf/hcl2json` (the pinned HCL parser, loaded as WASM on first use),
+`acorn` and `zod`. The manifest stays `private` and `UNLICENSED`: this is
+packaging for authorized private consumption, not publication, and it grants no
+license. `npm run build:package` rebuilds the surface in a checkout.
 
 See [verification](docs/verification.md), [provenance](docs/provenance.md),
 [third-party notices](THIRD_PARTY_NOTICES.md) and [license status](LICENSE-PENDING.md).

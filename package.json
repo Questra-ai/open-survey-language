@@ -4,6 +4,30 @@
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
+  "description": "Open Survey Language (OSL) specification and tooling. Private incubation: consumable as a pinned git dependency only; not published.",
+  "exports": {
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "default": "./dist/core.js"
+    },
+    "./language-service": {
+      "types": "./dist/language-service.d.ts",
+      "default": "./dist/language-service.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "osl-verify": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "spec",
+    "examples/*.osl",
+    "CHANGELOG.md",
+    "LICENSE-PENDING.md",
+    "THIRD_PARTY_NOTICES.md",
+    "packages/osl-core/LICENSE"
+  ],
   "workspaces": [
     "packages/*"
   ],
@@ -11,7 +35,9 @@
     "node": "^22.13.0 || >=24.0.0"
   },
   "scripts": {
+    "prepare": "node scripts/prepare.mjs",
     "build": "npm run resources:check && node scripts/build.mjs",
+    "build:package": "node scripts/build-package.mjs",
     "check": "tsc --noEmit",
     "lint": "prettier --check .",
     "format": "prettier --write .",
@@ -27,6 +53,11 @@
     "resources:generate": "node scripts/resource-catalog.mjs",
     "resources:check": "node scripts/resource-catalog.mjs --check",
     "brand": "node brand/build.mjs"
+  },
+  "dependencies": {
+    "@cdktf/hcl2json": "0.21.0",
+    "acorn": "8.15.0",
+    "zod": "4.4.3"
   },
   "devDependencies": {
     "@types/node": "22.18.6",

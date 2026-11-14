@@ -1,5 +1,7 @@
 # Changelog
 
+- Make the repository consumable as a git dependency pinned to a commit. The root manifest now declares `exports` (`open-survey-language/core`, `open-survey-language/language-service`), the `osl-verify` bin, `files` and its runtime dependencies; a root `prepare` script builds only that surface (Node ESM bundles and `.d.ts` declarations in `dist/`) when it is absent. `@osl/core` additionally exports `parseHcl`, the pinned Node HCL parser. The manifest stays `private` and `UNLICENSED`; nothing is published. Language semantics are unchanged.
+
 - Add the OSL logo (`brand/`): an "OSL" wordmark whose O is a radio button with form rows, built from Questra's own logo outlines by `npm run brand`, with SVG/PNG for light and dark backgrounds, the mark alone, a stacked Open / Survey / Language lockup and parts for animation. The README now leads with the logo, the case for OSL and a verified example. Language semantics and licensing are unchanged.
 
 - Rename Questra Survey Language (QSL) to Open Survey Language (OSL) in the unreleased 0.2.0 alpha. Source files use `.osl` exclusively; packages/imports use `@osl/*`, directories use `osl-*`, and the CLI is `osl-verify`. Rename editor IDs, commands, syntax scopes, diagnostics, language-service APIs, Monaco registration and test environment variables to OSL. This is a breaking rename with no old-extension or API aliases; survey semantics and licensing are unchanged.

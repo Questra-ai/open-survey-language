@@ -2,8 +2,11 @@ import { build } from "esbuild";
 import { cp, mkdir, readFile, readdir, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { buildPackage } from "./build-package.mjs";
 const root = path.resolve(import.meta.dirname, "..");
 process.chdir(root);
+// Root package surface (git-dependency bundles and declarations).
+await buildPackage();
 const base = {
   bundle: true,
   platform: "node",

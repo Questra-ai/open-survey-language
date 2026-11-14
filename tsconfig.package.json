@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "packages",
+    "outDir": "dist/types"
+  },
+  "include": [],
+  "files": [
+    "packages/osl-core/src/index.ts",
+    "packages/osl-language-service/src/index.ts"
+  ]
+}
