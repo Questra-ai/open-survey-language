@@ -10,6 +10,8 @@ Declare `rows`, `cols` and an `answer` mode: `pickOne`, `pickMany`, `rate` or `a
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled`, `autoSet` and presentation tags. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `rows` and `cols` expose static dimensions, not answers. Read responses through `value[row.value]`: a column value/null for pickOne, an array for pickMany, or a column-keyed scalar record for rate/allocate. `answerCount`, `answered` and `presented` provide the documented additional access.

@@ -10,6 +10,8 @@ Collects one typed choice from a literal or dynamic choice source.
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled`, `autoSet` and presentation tags. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `value` is the submitted typed value or null. `selected` is a nullable `{ value, label }` snapshot with a resolved label, without choice configuration. Other outputs are `answered`, `presented`, `otherText`, `noAnswer` and `entryTrace`. An opt-out has no selected value and still counts as answered.

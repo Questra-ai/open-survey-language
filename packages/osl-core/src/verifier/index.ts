@@ -37,6 +37,7 @@ import {
 } from "../expressions/value-types.ts";
 import { buildResourceScopes } from "../resources/scopes.ts";
 import type { ChoiceValue } from "../shared/choice.ts";
+import { isNamespacedAnnotationKey } from "../shared/annotations.ts";
 
 import { verifyDynamicResource } from "./dynamic-fields.ts";
 import { visitDataType } from "./data-type-checks.ts";
@@ -545,4 +546,27 @@ function visitResource(
     scope.declared = new Map(resourceScope.declared);
   }
   verifyDynamicResource(resource, ctx);
+  verifyAnnotationKeys(resource, path, findings, visited);
+}
+
+/**
+ * Annotations are opaque: values are never inspected and unknown keys are
+ * valid. The only check is advisory, on the documented key convention.
+ */
+function verifyAnnotationKeys(
+  resource: Resource,
+  path: string,
+  findings: Finding[],
+  visited: Set<string>,
+): void {
+  for (const key of Object.keys(resource.annotations ?? {})) {
+    if (isNamespacedAnnotationKey(key)) continue;
+    const keyPath = `${path}.annotations[${JSON.stringify(key)}]`;
+    visited.add(keyPath);
+    findings.push({
+      path: keyPath,
+      level: "medium",
+      reason: `annotation key ${JSON.stringify(key)} is not namespaced; the convention is namespace/name, for example "ui/component". The annotation is still valid and preserved`,
+    });
+  }
 }

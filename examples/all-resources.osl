@@ -1,6 +1,7 @@
 metadata {
  name = "Synthetic language conformance"
  totalRespondents = 100
+ annotations = { "study/purpose" = "conformance" }
 }
 image "logo" {
   source="https://example.com/logo.png"
@@ -43,6 +44,7 @@ scalar "age" {
 }
 oneOf "pick" {
   prompt="Pick one"
+ annotations={ "ui/component"="cards", "ui/options"={columns=2} }
  choices={kind="fromList",listName="options"}
  input={randomize="rotate"}
 }
@@ -100,6 +102,7 @@ sample "sampleDesign" {
 forEach "sampleTasks" {
   over=sampleDesign.assigned
  as="task"
+ annotations={ "ui/progress"="tasks" }
  maxdiffPick "bestWorst" {
   prompt="Most and least?"
  items=task
@@ -128,6 +131,7 @@ forEach "crossTasks" {
  }
 }
 group "closing" {
+ annotations={ "ui/card"=true }
  present "thanks" {
   content="<p>Thank you.</p>"
 }
@@ -144,4 +148,6 @@ terminate "finish" {
  message="Thank you."
 }
 
-page "overview" {}
+page "overview" {
+ annotations={ "ui/layout"="wide" }
+}

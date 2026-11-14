@@ -38,7 +38,7 @@ their own schema-defined shapes, rather than being aliases of single selection.
 Text highlights map token keys to markers; video responses bind consumer-specific
 recording handles.
 Input configuration, validation constraints, exclusive/other-specify choices,
-selection order, randomization and resource tags are defined in the nested schemas.
+selection order, randomization, resource tags and annotations are defined in the nested schemas.
 These authoring contracts do not require this repository to implement respondent UI.
 
 Choice sources support literal choices, named lists, prior selections, filtering,
@@ -113,6 +113,40 @@ Opaque `tags` express presentation preferences on elements that support them.
 Unknown tags are valid and cannot change normative values, validation or logic.
 There is no universal widget registry. Configuration fields vary by element type;
 a field accepted on one input is not automatically accepted on another.
+
+## Annotations
+
+Every element, including `page`, `group`, `forEach` and `metadata`, accepts an
+optional `annotations` attribute: an opaque key-value bag that a front end can
+use to render the same canonical element differently.
+
+```hcl
+group "sizing" {
+  annotations = {
+    "ui/component" = "mannequin"
+    "ui/options"   = { zones = ["chest", "waist"] }
+  }
+}
+```
+
+Keys are non-empty strings, namespaced by convention as `namespace/name` (for
+example `ui/component`). The convention is recommended, not required: a key that
+does not follow it remains valid and preserved, and the verifier reports it as a
+`medium` finding. Values are JSON-compatible literals: string, number, boolean,
+null, list or object.
+
+Annotations MUST NOT change values, validation, logic or the data contract. They
+are not expressions and are not interpolated: no output member exposes them, a
+bare expression or a string containing an HCL template sequence (`${...}`,
+`%{...}`) is rejected, and the escapes `$${` and `%%{` produce a literal `${` and
+`%{`. Unknown annotations are valid. A conforming compiler preserves every
+annotation in the normalized resource exactly as authored, emitting object keys
+in code-unit order, and the serializer round-trips them. Annotations are not
+inherited by nested elements.
+
+Annotations sit alongside `tags`. `tags` remains valid in 0.x and is a candidate
+for deprecation; the [annotations contract](../docs/annotations.md) defines the
+full rules and the documented mapping from a tag to an annotation.
 
 [Pages](elements/page.md) declare identities, explicit membership and static
 ordering. Use `page = intro.id` and `after = intro.id` for native relationships.

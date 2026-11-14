@@ -3,6 +3,11 @@ import {
   resourceReferenceSource,
 } from "../shared/resource-reference.ts";
 import { dynamicFieldInventory } from "../shared/dynamic-fields.ts";
+import {
+  AnnotationLiteralError,
+  readAnnotations,
+  type Annotations,
+} from "../shared/annotations.ts";
 import { RESOURCE_KINDS } from "../resources/index.ts";
 import { scanProgramBlocksFlat } from "./scanner.ts";
 /**
@@ -206,6 +211,22 @@ function assembleBlock(
     }
   }
 
+  // Annotations are opaque literals on every kind; map them once, here, so no
+  // per-kind mapper can reinterpret them as expressions or content.
+  let annotations: Annotations | undefined;
+  if (body.annotations !== undefined) {
+    try {
+      annotations = readAnnotations(body.annotations);
+    } catch (e) {
+      if (!(e instanceof AnnotationLiteralError)) throw e;
+      throw new Error(
+        `${annotationErrorLocation(source, block, e.fragment)}${e.message}`,
+      );
+    }
+    const { annotations: _mapped, ...rest } = body;
+    body = rest;
+  }
+
   if (isNestedBodyKind(block.kind)) {
     const children = block.children ?? [];
     if (children.some((child) => child.kind === "page"))
@@ -232,7 +253,42 @@ function assembleBlock(
     (body as Record<string | symbol, unknown>)[FUNCTION_BODY_KEY] = items;
   }
 
-  return spec.fromHcl(block.label, body, ctx) as Resource;
+  const resource = spec.fromHcl(block.label, body, ctx) as Resource;
+  return annotations === undefined ? resource : { ...resource, annotations };
+}
+
+/**
+ * `survey.osl:L,C-C: ` prefix for an annotation mapping error. Points at the
+ * first unescaped template sequence inside the attribute when there is one,
+ * otherwise at the `annotations` key.
+ */
+function annotationErrorLocation(
+  source: string | undefined,
+  block: ScannedBlock,
+  fragment: string | undefined,
+): string {
+  if (source === undefined) return "";
+  const attr = scanProgramBlocksFlat(source)
+    .find((candidate) => candidate.offset === block.offset)
+    ?.attributes.find((candidate) => candidate.key === "annotations");
+  if (!attr) return "";
+  let range = attr.keyRange;
+  if (fragment !== undefined) {
+    const start = attr.valueOffset ?? attr.offset;
+    const text = source.slice(start, attr.endOffset);
+    const escape = fragment[0] === "$" ? "\\$" : "%";
+    const at = text.search(new RegExp(`(?<!${escape})${escape}\\{`));
+    if (at >= 0) {
+      const before = source.slice(0, start + at);
+      const line = before.split("\n").length - 1;
+      const character = before.length - (before.lastIndexOf("\n") + 1);
+      range = {
+        start: { line, character },
+        end: { line, character: character + fragment.length },
+      };
+    }
+  }
+  return `survey.osl:${range.start.line + 1},${range.start.character + 1}-${range.end.character + 1}: `;
 }
 
 /**

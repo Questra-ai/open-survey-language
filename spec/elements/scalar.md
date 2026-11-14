@@ -10,6 +10,8 @@ Collects text, paragraph, number, integer, boolean or date input.
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled`, `autoSet` and presentation tags. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `value` follows the declared scalar type, or its repeated array shape. `answered` and `presented` expose the supported state capabilities. Scalar `entryTrace` is retired; the remaining scalar answer contract is still under review.

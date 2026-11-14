@@ -8,6 +8,8 @@ Declares a typed value supplied from outside respondent input.
 
 `type`, `from`, optional `choices` and `default` describe the external binding, such as a query-string value. Its default contract is separate from respondent draft initialization; it has no input `disabled` field.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `value` exposes the typed binding; the existing kind also admits `answered` and `presented`. Hosts supply and validate external data against the declared contract.

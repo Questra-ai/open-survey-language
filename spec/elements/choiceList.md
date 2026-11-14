@@ -8,6 +8,8 @@ Defines a reusable dictionary of choices.
 
 `choices` is a literal array of choice records with typed unique values and content labels. Optional choice configuration remains attached to those records. This element has no respondent prompt or input state.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `choices` is the complete expression-visible member set. It returns detached, unevaluated configuration with no respondent state. Reading it does not filter, randomize or evaluate templates. `value`, `selected`, `answered` and `presented` are unavailable.

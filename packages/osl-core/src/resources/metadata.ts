@@ -10,6 +10,7 @@
  * number — there is no per-quota total.
  */
 import { z } from "zod";
+import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
 import type { ResourceKindSpec } from "./registry.ts";
 
 export const MetadataResourceSchema = z.object({
@@ -18,6 +19,7 @@ export const MetadataResourceSchema = z.object({
   name: z.string().min(1),
   locale: z.string().default("en-US"),
   totalRespondents: z.number().int().min(1).optional(),
+  ...ANNOTATION_FIELDS,
 });
 export type MetadataResource = z.infer<typeof MetadataResourceSchema>;
 

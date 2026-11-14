@@ -32,6 +32,7 @@
  * live in `verifier/media-references.ts`.
  */
 import { z } from "zod";
+import { ANNOTATION_FIELDS, type Annotations } from "../shared/annotations.ts";
 import { IdentifierSchema, type Identifier } from "../shared/identifier.ts";
 import {
   MediaSourceSchema,
@@ -106,6 +107,7 @@ function assetSchemaFor<K extends AssetKind>(kind: K) {
     height: z.number().int().positive().optional(),
     /** Duration in milliseconds (audio / video). */
     durationMs: z.number().int().positive().optional(),
+    ...ANNOTATION_FIELDS,
   });
 }
 
@@ -123,6 +125,7 @@ export type AssetResourceOf<K extends AssetKind> = {
   width?: number;
   height?: number;
   durationMs?: number;
+  annotations?: Annotations;
 };
 
 export type ImageResource = AssetResourceOf<"image">;

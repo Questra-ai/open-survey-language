@@ -12,7 +12,7 @@ Declared page. Resources reference it with page = name.id; optional after = othe
 
 HCL form: one quoted identifier label.
 
-Fields: `after`, `tags`.
+Fields: `after`, `annotations`, `tags`.
 
 Output members accepted by kind checks: [id](expressions.md#id), [telemetry](expressions.md#telemetry).
 
@@ -34,7 +34,7 @@ Survey envelope: name, locale, and optional study-wide sample-size goal.
 
 HCL form: anonymous block.
 
-Fields: `locale`, `name`, `totalRespondents`.
+Fields: `annotations`, `locale`, `name`, `totalRespondents`.
 
 Output members accepted by kind checks: none.
 
@@ -50,7 +50,7 @@ Image asset (PNG / JPEG / GIF / WebP / SVG). Rendered from content fields via `<
 
 HCL form: one quoted identifier label.
 
-Fields: `alt`, `durationMs`, `height`, `mimeType`, `source`, `width`.
+Fields: `alt`, `annotations`, `durationMs`, `height`, `mimeType`, `source`, `width`.
 
 Output members accepted by kind checks: [source](expressions.md#source), [alt](expressions.md#alt), [mimeType](expressions.md#mimetype), [width](expressions.md#width), [height](expressions.md#height), [durationMs](expressions.md#durationms).
 
@@ -66,7 +66,7 @@ Video asset SHOWN to the respondent (MP4 / WebM). Rendered via `<video>` / `<sou
 
 HCL form: one quoted identifier label.
 
-Fields: `alt`, `durationMs`, `height`, `mimeType`, `source`, `width`.
+Fields: `alt`, `annotations`, `durationMs`, `height`, `mimeType`, `source`, `width`.
 
 Output members accepted by kind checks: [source](expressions.md#source), [alt](expressions.md#alt), [mimeType](expressions.md#mimetype), [width](expressions.md#width), [height](expressions.md#height), [durationMs](expressions.md#durationms).
 
@@ -82,7 +82,7 @@ Audio asset (MP3 / WAV). Rendered via `<audio>` / `<source src="${name.source}" 
 
 HCL form: one quoted identifier label.
 
-Fields: `alt`, `durationMs`, `height`, `mimeType`, `source`, `width`.
+Fields: `alt`, `annotations`, `durationMs`, `height`, `mimeType`, `source`, `width`.
 
 Output members accepted by kind checks: [source](expressions.md#source), [alt](expressions.md#alt), [mimeType](expressions.md#mimetype), [width](expressions.md#width), [height](expressions.md#height), [durationMs](expressions.md#durationms).
 
@@ -98,7 +98,7 @@ Generic file asset — anything that is NOT an image, video, or audio (PDF, doc,
 
 HCL form: one quoted identifier label.
 
-Fields: `alt`, `durationMs`, `height`, `mimeType`, `source`, `width`.
+Fields: `alt`, `annotations`, `durationMs`, `height`, `mimeType`, `source`, `width`.
 
 Output members accepted by kind checks: [source](expressions.md#source), [alt](expressions.md#alt), [mimeType](expressions.md#mimetype), [width](expressions.md#width), [height](expressions.md#height), [durationMs](expressions.md#durationms).
 
@@ -114,7 +114,7 @@ Primitive-typed input. Binds the response to a scalar (text/paragraph/number/int
 
 HCL form: one quoted identifier label.
 
-Fields: `autoSet`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `repeat`, `scalar`, `tags`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `repeat`, `scalar`, `tags`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
 
@@ -130,7 +130,7 @@ In-browser video or audio response capture. Maps to Qualtrics Video Response (`F
 
 HCL form: one quoted identifier label.
 
-Fields: `autoSet`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `recording`, `tags`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `recording`, `tags`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
 
@@ -146,7 +146,7 @@ Single-select input. Respondent picks one choice from a ChoiceSource.
 
 HCL form: one quoted identifier label.
 
-Fields: `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `tags`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `tags`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected), [otherText](expressions.md#othertext), [noAnswer](expressions.md#noanswer).
 
@@ -178,7 +178,7 @@ Multi-select input. Requires at least one selection by default; optional permits
 
 HCL form: one quoted identifier label.
 
-Fields: `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `max`, `min`, `noAnswer`, `optional`, `page`, `prompt`, `tags`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `max`, `min`, `noAnswer`, `optional`, `page`, `prompt`, `tags`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [noAnswer](expressions.md#noanswer).
 
@@ -206,7 +206,7 @@ Ranked input. Respondent ranks choices from a ChoiceSource (optionally min/max b
 
 HCL form: one quoted identifier label.
 
-Fields: `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `max`, `min`, `noAnswer`, `optional`, `page`, `prompt`, `tags`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `max`, `min`, `noAnswer`, `optional`, `page`, `prompt`, `tags`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
 
@@ -222,7 +222,7 @@ Grid input. Rows × cols with per-cell semantics encoded in `answer` (pickOne/pi
 
 HCL form: one quoted identifier label.
 
-Fields: `answer`, `autoSet`, `cols`, `default`, `disabled`, `endLabels`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `rows`, `tags`, `validation`, `when`.
+Fields: `annotations`, `answer`, `autoSet`, `cols`, `default`, `disabled`, `endLabels`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `rows`, `tags`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [rows](expressions.md#rows), [cols](expressions.md#cols), [answerCount](expressions.md#answercount).
 
@@ -238,7 +238,7 @@ Card-to-category assignment input. Cards are assigned to one category (`assignOn
 
 HCL form: one quoted identifier label.
 
-Fields: `answer`, `autoSet`, `cardColumns`, `cards`, `categories`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `perCategory`, `prompt`, `tags`, `unassignedLabel`, `validation`, `when`.
+Fields: `annotations`, `answer`, `autoSet`, `cardColumns`, `cards`, `categories`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `perCategory`, `prompt`, `tags`, `unassignedLabel`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [cards](expressions.md#cards), [categories](expressions.md#categories).
 
@@ -254,7 +254,7 @@ MaxDiff most/least input ask. Reads sets from an upstream `sample` resource and 
 
 HCL form: one quoted identifier label.
 
-Fields: `anchor`, `autoSet`, `default`, `disabled`, `input`, `instructions`, `items`, `leftLabel`, `noAnswer`, `optional`, `page`, `prompt`, `rightLabel`, `tags`, `validation`, `when`.
+Fields: `anchor`, `annotations`, `autoSet`, `default`, `disabled`, `input`, `instructions`, `items`, `leftLabel`, `noAnswer`, `optional`, `page`, `prompt`, `rightLabel`, `tags`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [most](expressions.md#most), [least](expressions.md#least).
 
@@ -270,7 +270,7 @@ CBC input ask. Reads tasks from an upstream `cross` resource and collects one ch
 
 HCL form: one quoted identifier label.
 
-Fields: `autoSet`, `default`, `disabled`, `display`, `dualChoice`, `includeNoneOption`, `input`, `instructions`, `noAnswer`, `noneLabel`, `optional`, `page`, `profiles`, `prompt`, `tags`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `display`, `dualChoice`, `includeNoneOption`, `input`, `instructions`, `noAnswer`, `noneLabel`, `optional`, `page`, `profiles`, `prompt`, `tags`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
 
@@ -286,7 +286,7 @@ Text highlighter input. Respondents paint passage units with colored markers. Pr
 
 HCL form: one quoted identifier label.
 
-Fields: `autoSet`, `default`, `disabled`, `input`, `instructions`, `markers`, `maxHighlights`, `minHighlights`, `noAnswer`, `optional`, `page`, `prompt`, `tags`, `tokens`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `input`, `instructions`, `markers`, `maxHighlights`, `minHighlights`, `noAnswer`, `optional`, `page`, `prompt`, `tags`, `tokens`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [tokens](expressions.md#tokens), [markers](expressions.md#markers).
 
@@ -302,7 +302,7 @@ Display-only block. Renders HTML content; binds no value but is referenceable as
 
 HCL form: one quoted identifier label.
 
-Fields: `content`, `page`, `tags`, `when`.
+Fields: `annotations`, `content`, `page`, `tags`, `when`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented).
 
@@ -318,7 +318,7 @@ External binding. Pulls a value from a URL param, sample-source field, or consta
 
 HCL form: one quoted identifier label.
 
-Fields: `choices`, `default`, `from`, `page`, `tags`, `type`, `when`.
+Fields: `annotations`, `choices`, `default`, `from`, `page`, `tags`, `type`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
 
@@ -334,7 +334,7 @@ Derived binding. `expression` evaluates against scope; the result is bound to `<
 
 HCL form: one quoted identifier label.
 
-Fields: `choices`, `expression`, `items`, `page`, `tags`, `type`.
+Fields: `annotations`, `choices`, `expression`, `items`, `page`, `tags`, `type`.
 
 Output members accepted by kind checks: [value](expressions.md#value).
 
@@ -350,7 +350,7 @@ Named callable with typed params/returns and an imperative statement body. Migra
 
 HCL form: one quoted identifier label.
 
-Fields: `return`, `returns`.
+Fields: `annotations`, `return`, `returns`.
 
 Output members accepted by kind checks: none.
 
@@ -366,7 +366,7 @@ End-survey directive. References a `terminationReason` by `code`; optional `mess
 
 HCL form: one quoted identifier label.
 
-Fields: `code`, `message`, `page`, `tags`, `when`.
+Fields: `annotations`, `code`, `message`, `page`, `tags`, `when`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented).
 
@@ -382,7 +382,7 @@ Termination registry entry. Provides a code referenced by `terminate.code` plus 
 
 HCL form: one quoted identifier label.
 
-Fields: `disposition`, `label`.
+Fields: `annotations`, `disposition`, `label`.
 
 Output members accepted by kind checks: none.
 
@@ -398,7 +398,7 @@ Reusable list of choices. Spliced into any Ask via `ChoiceSource = { kind: "from
 
 HCL form: one quoted identifier label.
 
-Fields: `choices`.
+Fields: `annotations`, `choices`.
 
 Output members accepted by kind checks: [choices](expressions.md#choices).
 
@@ -418,7 +418,7 @@ Rectangular lookup table over a `file` asset (CSV/xlsx) or inline `rows`. Querie
 
 HCL form: one quoted identifier label.
 
-Fields: `from`, `rows`, `sheet`.
+Fields: `annotations`, `from`, `rows`, `sheet`.
 
 Output members accepted by kind checks: none.
 
@@ -434,7 +434,7 @@ Explicit jump to a named downstream question or present screen. Target must be a
 
 HCL form: one quoted identifier label.
 
-Fields: `page`, `tags`, `target`, `when`.
+Fields: `annotations`, `page`, `tags`, `target`, `when`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented).
 
@@ -450,7 +450,7 @@ Sample-management quota group. Buckets respondents into named cells; constraints
 
 HCL form: one quoted identifier label.
 
-Fields: `page`, `tags`, `when`.
+Fields: `annotations`, `page`, `tags`, `when`.
 
 Output members accepted by kind checks: none.
 
@@ -466,7 +466,7 @@ Flat-pool selection. Per-respondent assignment of `pickN` items × `rounds` from
 
 HCL form: one quoted identifier label.
 
-Fields: `items`, `page`, `pickN`, `rounds`, `strategy`, `tags`, `when`.
+Fields: `annotations`, `items`, `page`, `pickN`, `rounds`, `strategy`, `tags`, `when`.
 
 Output members accepted by kind checks: [assigned](expressions.md#assigned).
 
@@ -482,7 +482,7 @@ Sawtooth-aligned CBC design. Generate a matrix (`strategy` + dimensions) or impo
 
 HCL form: one quoted identifier label.
 
-Fields: `alternativeSpecific`, `attributes`, `conceptsPerTask`, `designFile`, `page`, `partialProfile`, `prohibits`, `strategy`, `tags`, `tasksPerVersion`, `versionAssignment`, `versions`, `when`.
+Fields: `alternativeSpecific`, `annotations`, `attributes`, `conceptsPerTask`, `designFile`, `page`, `partialProfile`, `prohibits`, `strategy`, `tags`, `tasksPerVersion`, `versionAssignment`, `versions`, `when`.
 
 Output members accepted by kind checks: [assigned](expressions.md#assigned).
 
@@ -498,7 +498,7 @@ Iterating block. Binds `<as>` to each item in `over` and renders `body` per iter
 
 HCL form: one quoted identifier label.
 
-Fields: `as`, `over`, `page`, `separator`, `tags`.
+Fields: `annotations`, `as`, `over`, `page`, `separator`, `tags`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented).
 
@@ -514,7 +514,7 @@ Presentation group. Renders `body` once; optional `randomize` reorders child dis
 
 HCL form: one quoted identifier label.
 
-Fields: `page`, `randomize`, `separator`, `tags`, `when`.
+Fields: `annotations`, `page`, `randomize`, `separator`, `tags`, `when`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented).
 

@@ -10,6 +10,8 @@ Collects annotations by painting text units with named markers.
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled`, `autoSet` and presentation tags. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `value` maps token keys to markers. `tokens` and `markers` expose the authored dimensions, not respondent annotations. `answered` and `presented` expose state.

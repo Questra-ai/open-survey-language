@@ -4,6 +4,7 @@
  * `<define>` + `<insert>` and ConfirmIt's reusable lists.
  */
 import { z } from "zod";
+import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
 import { checkChoiceGroupLabels } from "../verifier/choice-group-labels.ts";
 import {
   arrayType,
@@ -22,6 +23,7 @@ export const ChoiceListResourceSchema = z
     kind: z.literal("choiceList"),
     name: IdentifierSchema,
     choices: z.array(ChoiceSchema),
+    ...ANNOTATION_FIELDS,
   })
   .superRefine((resource, ctx) => {
     const seen = new Set<string>();

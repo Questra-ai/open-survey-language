@@ -57,6 +57,34 @@ export type OslDocument = {
   diagnostics: Diagnostic[];
 };
 
+/**
+ * Authoring notes for shared fields that are plain data rather than dynamic
+ * expression, content or reference sites.
+ */
+const FIELD_NOTES: Readonly<Record<string, string>> = {
+  annotations:
+    'Opaque key-value annotations, for example `annotations = { "ui/component" = "mannequin" }`. Keys are namespaced by convention (`namespace/name`); values are JSON-compatible literals (string, number, boolean, null, list, object). Annotations are not expressions and are not interpolated; they never change values, validation, logic or the data contract. Unknown annotations are valid and preserved in compiled output.',
+  tags: 'Opaque presentation tags (a list of strings), for example `tags = ["radio"]`. Unknown tags are valid and cannot change values, validation or logic. Prefer `annotations` for new key-value presentation data.',
+};
+
+/** Source spans of every `annotations` value: opaque data, not code. */
+function opaqueValueSpans(text: string): Array<{ start: number; end: number }> {
+  return scanProgramBlocksFlat(text).flatMap((block) =>
+    block.attributes
+      .filter((attr) => attr.key === "annotations")
+      .map((attr) => ({
+        start: attr.valueOffset ?? attr.offset,
+        end: attr.endOffset,
+      })),
+  );
+}
+
+function inOpaqueValue(text: string, offset: number): boolean {
+  return opaqueValueSpans(text).some(
+    (span) => offset >= span.start && offset <= span.end,
+  );
+}
+
 /** Resource kind keywords for syntax highlighting and validation. */
 export const OSL_RESOURCE_KINDS = RESOURCE_KINDS.map((spec) => spec.kind);
 
@@ -222,6 +250,14 @@ export function completeOsl(
     return resourceKindCompletions();
   }
 
+  // Annotation values are opaque literals: no expression or field completion.
+  const opaque = attributeAtOffset(block, offset);
+  if (
+    opaque?.key === "annotations" &&
+    offset > opaque.offset + opaque.key.length
+  )
+    return [];
+
   const reference = referenceSite(document, offset);
   if (
     reference &&
@@ -325,6 +361,15 @@ export function hoverOsl(
   const field = block?.attributes.find((attr) =>
     containsPosition(attr.keyRange, position),
   );
+  if (field && block && FIELD_NOTES[field.key])
+    return {
+      range: field.keyRange,
+      contents: {
+        kind: "markdown",
+        value: `**${block.kind}.${field.key}**\n\n${FIELD_NOTES[field.key]}`,
+      },
+    };
+  if (inOpaqueValue(document.text, offset)) return undefined;
   if (field && block) {
     const spec = RESOURCE_KINDS.find((spec) => spec.kind === block.kind);
     const contracts = spec
@@ -468,6 +513,13 @@ export function definitionOsl(
 ): Location | undefined {
   const word = wordAtPosition(document.text, position);
   if (!word) return undefined;
+  if (
+    inOpaqueValue(
+      document.text,
+      createTextIndex(document.text).offsetAt(position),
+    )
+  )
+    return undefined;
 
   const reference = referenceSite(
     document,
@@ -520,6 +572,9 @@ export function referencesOsl(
   const word = wordAtPosition(document.text, position);
   if (!word) return [];
   const offset = createTextIndex(document.text).offsetAt(position);
+  const opaqueSpans = opaqueValueSpans(document.text);
+  if (opaqueSpans.some((span) => offset >= span.start && offset <= span.end))
+    return [];
   const reference = referenceSite(document, offset);
   const blocks = scanProgramBlocksFlat(document.text);
   const declaration = blocks.find(
@@ -581,6 +636,9 @@ export function referencesOsl(
   const locations: Location[] = [];
   let match: RegExpExecArray | null;
   while ((match = matcher.exec(document.text)) !== null) {
+    const at = match.index;
+    if (opaqueSpans.some((span) => at >= span.start && at <= span.end))
+      continue;
     const candidate = authoringContext(document, match.index);
     if (resolveScopedName(candidate.scope, match[0]) !== target) continue;
     locations.push({
@@ -772,6 +830,14 @@ function fieldCompletions(kind: string): CompletionItem[] {
     label: field,
     kind: "field",
     insertText: `${field} = `,
+    ...(FIELD_NOTES[field]
+      ? {
+          documentation: {
+            kind: "markdown" as const,
+            value: FIELD_NOTES[field],
+          },
+        }
+      : {}),
   }));
 }
 

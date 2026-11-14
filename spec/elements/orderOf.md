@@ -10,6 +10,8 @@ Declare `choices`, a `prompt` and optional `min`/`max` ranking bounds. A source 
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled`, `autoSet` and presentation tags. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `value` is an array in rank order; `answered` and `presented` are supported. The expression member reference describes selection access and array traversal.

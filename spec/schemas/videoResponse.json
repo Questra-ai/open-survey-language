@@ -213,6 +213,11 @@
     },
     "optional": { "type": "boolean" },
     "tags": { "type": "array", "items": { "type": "string" } },
+    "annotations": {
+      "type": "object",
+      "propertyNames": { "type": "string", "minLength": 1 },
+      "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+    },
     "page": {
       "type": "object",
       "properties": {
@@ -231,5 +236,22 @@
     "when": { "type": "string", "minLength": 1 }
   },
   "required": ["kind", "name", "prompt"],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "AnnotationValue": {
+      "description": "Opaque JSON-compatible annotation value: string, number, boolean, null, list or object.",
+      "anyOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" },
+        { "type": "array", "items": { "$ref": "#/$defs/AnnotationValue" } },
+        {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+        }
+      ]
+    }
+  }
 }

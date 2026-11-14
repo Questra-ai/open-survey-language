@@ -8,6 +8,8 @@ Declares tasks composed of attribute-level product profiles.
 
 Declare dimensions, typed attributes and either generation settings or an imported design file.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `assigned` has shape `[tasksPerVersion][conceptsPerTask]`. A forEach consumes tasks and a conjointPick consumes each task’s profiles. Design construction and respondent version assignment require a separate execution implementation.

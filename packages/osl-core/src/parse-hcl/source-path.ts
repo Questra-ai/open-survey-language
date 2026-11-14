@@ -173,6 +173,35 @@ export function sourceRangeForProgramPath(
       rest = item[2] ?? "";
       continue;
     }
+    const quoted = /^\[("(?:[^"\\]|\\.)*")\](.*)$/.exec(rest);
+    if (quoted && text[start] === "{") {
+      // Opaque map entry addressed by its exact key: report the key itself.
+      const name = JSON.parse(quoted[1]!) as string;
+      const child = scanBlockAttributes(text, start + 1, end - 1, index).find(
+        (a) => a.key === name,
+      );
+      if (!child) {
+        // Comma-separated single-line entries are not split by the attribute
+        // scanner; locate the key text followed by `=` directly.
+        const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const forms = [escaped(quoted[1]!)];
+        if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name))
+          forms.push(`(?<![A-Za-z0-9_"])${name}`);
+        const found = new RegExp(`(${forms.join("|")})[ \\t]*=(?!=)`).exec(
+          text.slice(start, end),
+        );
+        if (!found || quoted[2]) break;
+        return index.range(
+          start + found.index,
+          start + found.index + found[1]!.length,
+        );
+      }
+      if (!quoted[2]) return child.keyRange;
+      start = child.valueOffset ?? child.offset;
+      end = child.endOffset;
+      rest = quoted[2];
+      continue;
+    }
     const key = /^\.([A-Za-z][A-Za-z0-9_]*)(.*)$/.exec(rest);
     if (key && text[start] === "{") {
       const child = scanBlockAttributes(text, start + 1, end - 1, index).find(

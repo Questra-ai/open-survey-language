@@ -199,7 +199,9 @@ license. `npm run build:package` rebuilds the surface in a checkout.
 See [verification](docs/verification.md), [provenance](docs/provenance.md),
 [third-party notices](THIRD_PARTY_NOTICES.md) and [license status](LICENSE-PENDING.md).
 
-See [declared pages](docs/pages.md) for native page references and placement migration.
+See [declared pages](docs/pages.md) for native page references and placement migration,
+and [annotations](docs/annotations.md) for opaque key-value annotations and their
+relationship to presentation tags.
 
 ## Migrating from Questra Survey Language (QSL)
 

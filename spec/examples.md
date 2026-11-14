@@ -63,6 +63,16 @@ defaults, conditional editability and presentation tags. A default initializes a
 draft; it is not a submitted response. Timing expressions require host
 reevaluation and are not automatic advancement barriers.
 
+## Annotations
+
+[Annotated fit survey](../examples/annotations.osl) attaches opaque
+`annotations` to `metadata`, a `page`, a `group`, a `forEach` loop and the inputs
+inside them, so a front end can render two ordinary `oneOf` questions as one
+mannequin. It shows namespaced keys, structured values, an escaped literal
+`${`, an unknown vendor annotation, and a `tags` list coexisting with
+annotations. Removing every annotation leaves the survey's values, validation
+and logic unchanged; see the [annotations contract](../docs/annotations.md).
+
 ## MaxDiff
 
 [Feature prioritization](../examples/research.osl) connects three elements:

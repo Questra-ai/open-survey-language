@@ -14,6 +14,12 @@ then the canonical verifier. CLI and both editors consume these results.
 | `low`               | error    | Low-confidence verifier finding, including invalid references, scope, shapes or control rules |
 | `medium`            | warning  | A verifier concern that needs author review                                                   |
 
+Annotation diagnostics: a bare expression or HCL template sequence inside
+`annotations` is a `parse` error located at the template sequence (or at the
+`annotations` key); a key that does not follow the `namespace/name` convention is
+a `medium` finding located at that key. Unknown annotations produce no
+diagnostic.
+
 `verifyProgram` returns high/medium/low confidence counts and triage by program path.
 High-confidence nodes are not emitted as editor diagnostics. The service treats
 undeclared identifiers as low confidence. Messages preserve the verifier reasons;

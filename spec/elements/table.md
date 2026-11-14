@@ -8,6 +8,8 @@ Declares rectangular data for expression lookups.
 
 Supply inline `rows` or a `from` file source, with `sheet` where applicable. Match columns are chosen by lookup calls.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 Use registered `lookup`, `lookupRow`, `lookupRows`, `column` and `rows` functions. A table does not supply an ordinary respondent `value` member. External file loading remains a host responsibility.

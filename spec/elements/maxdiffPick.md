@@ -10,6 +10,8 @@ Collects a best/worst judgment for one set of items.
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled`, `autoSet` and presentation tags. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `most` and `least` each expose one item with the upstream item shape. `value`, `answered` and `presented` are also supported. Outside a loop, traverse per-iteration answers explicitly, for example `[for answer in featureTasks.priorities : answer.most]`.

@@ -10,6 +10,8 @@ Collects a choice among the profiles in one conjoint task.
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled`, `autoSet` and presentation tags. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `value` is inferred from the element type of `profiles`, with an unanswered/null alternative; `answered` and `presented` expose state. Answers inside a loop are accessed through the loop binding outside its body.

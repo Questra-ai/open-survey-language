@@ -8,6 +8,8 @@ Declares per-respondent selection of items from a flat pool.
 
 `items` supplies the pool. `pickN >= 1`, `rounds >= 1` and `strategy` declare the assignment design.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `assigned` has shape `T[rounds][pickN]`. A forEach over this output receives one set per iteration, ready for a maxdiffPick or another input.

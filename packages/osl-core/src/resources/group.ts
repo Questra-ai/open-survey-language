@@ -1,4 +1,8 @@
-import { AnnotationTagsSchema } from "../shared/annotations.ts";
+import {
+  ANNOTATION_FIELDS,
+  AnnotationTagsSchema,
+  type Annotations,
+} from "../shared/annotations.ts";
 import {
   PageReferenceSchema,
   type PageReference,
@@ -70,6 +74,7 @@ export type GroupResource = {
 
   page?: PageReference;
   tags?: string[];
+  annotations?: Annotations;
 };
 
 let resolveResourceSchema: () => z.ZodType<Resource> = () => {
@@ -93,6 +98,7 @@ export const GroupResourceSchema = z.object({
   when: expressionField("boolean").optional(),
   page: PageReferenceSchema.optional(),
   tags: AnnotationTagsSchema.optional(),
+  ...ANNOTATION_FIELDS,
 }) as z.ZodType<GroupResource>;
 
 function readRandomizeSpec(

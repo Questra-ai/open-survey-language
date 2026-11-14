@@ -330,6 +330,35 @@ export function scanBlockAttributes(
       continue;
     }
 
+    if (depth === 0 && c === '"') {
+      // Quoted object key (`"ui/component" = ...`), as used by opaque maps.
+      const m = src
+        .slice(i, endOffset)
+        .match(/^("(?:[^"\\\n]|\\.)*")[ \t]*=(?!=)/);
+      let key: string | undefined;
+      try {
+        key = m ? (JSON.parse(m[1]!) as string) : undefined;
+      } catch {
+        key = undefined;
+      }
+      if (m && key !== undefined) {
+        const valueOffset = i + m[0].length;
+        const valueStart = skipInlineWhitespace(src, valueOffset, endOffset);
+        const valueEnd = scanAttributeValueEnd(src, valueStart, endOffset);
+        attrs.push({
+          key,
+          offset: i,
+          endOffset: valueEnd,
+          valueOffset: valueStart,
+          range: index.range(i, valueEnd),
+          keyRange: index.range(i, i + m[1]!.length),
+          valueRange: index.range(valueStart, valueEnd),
+        });
+        i = Math.max(valueEnd, i + m[0].length);
+        continue;
+      }
+    }
+
     if (depth === 0 && /[A-Za-z_]/.test(c)) {
       const m = src
         .slice(i, endOffset)

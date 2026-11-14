@@ -48,7 +48,12 @@
       "required": ["kind", "targetKind", "name"],
       "additionalProperties": false
     },
-    "tags": { "type": "array", "items": { "type": "string" } }
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "annotations": {
+      "type": "object",
+      "propertyNames": { "type": "string", "minLength": 1 },
+      "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+    }
   },
   "required": ["kind", "name", "body"],
   "additionalProperties": false,
@@ -66,6 +71,11 @@
               "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
             },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "after": {
               "type": "object",
               "properties": {
@@ -95,6 +105,11 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 9007199254740991
+            },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             }
           },
           "required": ["kind", "name", "locale"],
@@ -179,6 +194,11 @@
               "type": "integer",
               "exclusiveMinimum": 0,
               "maximum": 9007199254740991
+            },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             }
           },
           "required": ["kind", "name", "source"],
@@ -263,6 +283,11 @@
               "type": "integer",
               "exclusiveMinimum": 0,
               "maximum": 9007199254740991
+            },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             }
           },
           "required": ["kind", "name", "source"],
@@ -347,6 +372,11 @@
               "type": "integer",
               "exclusiveMinimum": 0,
               "maximum": 9007199254740991
+            },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             }
           },
           "required": ["kind", "name", "source"],
@@ -431,6 +461,11 @@
               "type": "integer",
               "exclusiveMinimum": 0,
               "maximum": 9007199254740991
+            },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             }
           },
           "required": ["kind", "name", "source"],
@@ -701,6 +736,11 @@
             },
             "optional": { "type": "boolean" },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -971,6 +1011,11 @@
             },
             "optional": { "type": "boolean" },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -1209,6 +1254,11 @@
             },
             "optional": { "type": "boolean" },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -1459,6 +1509,11 @@
             },
             "optional": { "type": "boolean" },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -1848,6 +1903,11 @@
             },
             "optional": { "type": "boolean" },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -2466,6 +2526,11 @@
             },
             "optional": { "type": "boolean" },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -3026,6 +3091,11 @@
             },
             "optional": { "type": "boolean" },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -3325,6 +3395,11 @@
             },
             "optional": { "type": "boolean" },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -3594,6 +3669,11 @@
             },
             "optional": { "type": "boolean" },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -3961,6 +4041,11 @@
             },
             "optional": { "type": "boolean" },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -3993,6 +4078,11 @@
             },
             "content": { "type": "string" },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -4082,6 +4172,11 @@
                 },
                 "default": { "type": "string", "minLength": 1 },
                 "tags": { "type": "array", "items": { "type": "string" } },
+                "annotations": {
+                  "type": "object",
+                  "propertyNames": { "type": "string", "minLength": 1 },
+                  "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+                },
                 "page": {
                   "type": "object",
                   "properties": {
@@ -4180,6 +4275,11 @@
                 },
                 "default": { "type": "string", "minLength": 1 },
                 "tags": { "type": "array", "items": { "type": "string" } },
+                "annotations": {
+                  "type": "object",
+                  "propertyNames": { "type": "string", "minLength": 1 },
+                  "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+                },
                 "page": {
                   "type": "object",
                   "properties": {
@@ -4398,6 +4498,11 @@
                 },
                 "default": { "type": "string", "minLength": 1 },
                 "tags": { "type": "array", "items": { "type": "string" } },
+                "annotations": {
+                  "type": "object",
+                  "propertyNames": { "type": "string", "minLength": 1 },
+                  "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+                },
                 "page": {
                   "type": "object",
                   "properties": {
@@ -4579,6 +4684,11 @@
                   "additionalProperties": false
                 },
                 "tags": { "type": "array", "items": { "type": "string" } },
+                "annotations": {
+                  "type": "object",
+                  "propertyNames": { "type": "string", "minLength": 1 },
+                  "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+                },
                 "type": {
                   "type": "string",
                   "enum": ["string", "number", "integer", "boolean", "null"]
@@ -4614,6 +4724,11 @@
                   "additionalProperties": false
                 },
                 "tags": { "type": "array", "items": { "type": "string" } },
+                "annotations": {
+                  "type": "object",
+                  "propertyNames": { "type": "string", "minLength": 1 },
+                  "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+                },
                 "type": { "type": "string", "const": "array" },
                 "items": {
                   "type": "string",
@@ -4650,6 +4765,11 @@
                   "additionalProperties": false
                 },
                 "tags": { "type": "array", "items": { "type": "string" } },
+                "annotations": {
+                  "type": "object",
+                  "propertyNames": { "type": "string", "minLength": 1 },
+                  "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+                },
                 "type": { "type": "string", "const": "single" },
                 "choices": {
                   "oneOf": [
@@ -4811,6 +4931,11 @@
                   "additionalProperties": false
                 },
                 "tags": { "type": "array", "items": { "type": "string" } },
+                "annotations": {
+                  "type": "object",
+                  "propertyNames": { "type": "string", "minLength": 1 },
+                  "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+                },
                 "type": { "type": "string", "const": "multi" },
                 "choices": {
                   "oneOf": [
@@ -4962,6 +5087,11 @@
             "body": {
               "type": "array",
               "items": { "$ref": "#/$defs/__schema2" }
+            },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             }
           },
           "required": ["kind", "name", "returns", "body"],
@@ -4985,6 +5115,11 @@
             },
             "message": { "type": "string" },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -5019,6 +5154,11 @@
             "disposition": {
               "type": "string",
               "enum": ["complete", "screenOut", "overQuota"]
+            },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             }
           },
           "required": ["kind", "name"],
@@ -5095,6 +5235,11 @@
                 "required": ["value", "label"],
                 "additionalProperties": false
               }
+            },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             }
           },
           "required": ["kind", "name", "choices"],
@@ -5131,6 +5276,11 @@
                   ]
                 }
               }
+            },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             }
           },
           "required": ["kind", "name"],
@@ -5153,6 +5303,11 @@
               "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
             },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -5227,6 +5382,11 @@
               }
             },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -5341,6 +5501,11 @@
               "maximum": 9007199254740991
             },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -5549,6 +5714,11 @@
               "additionalProperties": false
             },
             "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
             "page": {
               "type": "object",
               "properties": {
@@ -5613,12 +5783,32 @@
               "required": ["kind", "targetKind", "name"],
               "additionalProperties": false
             },
-            "tags": { "type": "array", "items": { "type": "string" } }
+            "tags": { "type": "array", "items": { "type": "string" } },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            }
           },
           "required": ["kind", "name", "over", "as", "body"],
           "additionalProperties": false
         },
         { "$ref": "#" }
+      ]
+    },
+    "AnnotationValue": {
+      "description": "Opaque JSON-compatible annotation value: string, number, boolean, null, list or object.",
+      "anyOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" },
+        { "type": "array", "items": { "$ref": "#/$defs/AnnotationValue" } },
+        {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+        }
       ]
     },
     "__schema1": {

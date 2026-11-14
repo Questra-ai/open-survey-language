@@ -8,6 +8,8 @@ Groups child resources into a presentation unit.
 
 Nested resource blocks supply the body. Optional `randomize` changes child display order without renaming children; `separator`, `when`, page membership and tags have their declared meanings. Page membership is not inherited by children.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `presented` is supported. Child bindings retain their own type-specific outputs and composition scope rules.

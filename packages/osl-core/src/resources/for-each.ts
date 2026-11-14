@@ -1,4 +1,8 @@
-import { AnnotationTagsSchema } from "../shared/annotations.ts";
+import {
+  ANNOTATION_FIELDS,
+  AnnotationTagsSchema,
+  type Annotations,
+} from "../shared/annotations.ts";
 import {
   PageReferenceSchema,
   type PageReference,
@@ -96,6 +100,7 @@ export type ForEachResource = {
 
   page?: PageReference;
   tags?: string[];
+  annotations?: Annotations;
 };
 
 let resolveResourceSchema: () => z.ZodType<Resource> = () => {
@@ -128,6 +133,7 @@ export const ForEachResourceSchema = z.object({
   // intentionally omitted (see file docstring).
   page: PageReferenceSchema.optional(),
   tags: AnnotationTagsSchema.optional(),
+  ...ANNOTATION_FIELDS,
 }) as z.ZodType<ForEachResource>;
 
 export const forEachKind: ResourceKindSpec<ForEachResource> = {

@@ -8,6 +8,8 @@ Declares a named asset for image content.
 
 `source` identifies the asset and `mimeType` declares PNG, JPEG, GIF, WebP or SVG. A source may be pending. Optional `alt`, dimensions and duration describe the asset; applicability and validation follow the asset schema.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `source`, `alt`, `mimeType`, `width`, `height` and `durationMs` are asset members. Pipe them into content or use the named asset where another element expects a file reference. These members describe an asset, not a respondent answer.

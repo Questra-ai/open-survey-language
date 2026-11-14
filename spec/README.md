@@ -108,7 +108,9 @@ and `after = intro.id` declares page ordering. Conditional participation uses
 Respondent inputs distinguish visibility, initial values, editability and submitted
 answers. `default` initializes a draft once, `disabled` controls editing, and
 `autoSet` has separate skip-and-bind semantics. Presentation `tags` are opaque
-preferences and cannot alter those rules.
+preferences and cannot alter those rules. Freeform `annotations`, an opaque
+key-value bag on any element, are likewise stored and passed through without
+changing values, validation or logic.
 
 Read [Shared language machinery](language.md) for HCL mapping, identity and scope,
 types, choice sources, piping, expression rules, composition and conformance.
@@ -169,6 +171,7 @@ conformance examples.
 | Compare several ideas on one grid                 | matrix, oneOf                                  | [Multi-item feedback](examples.md#multi-item-feedback)                   |
 | Reuse and filter a choice dictionary              | choiceList, oneOf, expressions                 | [Reusable and dynamic choices](examples.md#reusable-and-dynamic-choices) |
 | Organize questions and initialize editable drafts | page, scalar, oneOf, manyOf                    | [Pages and input behavior](examples.md#pages-and-input-behavior)         |
+| Give a front end opaque rendering hints           | Annotations on page, group, forEach, inputs    | [Annotations](examples.md#annotations)                                   |
 | Prioritize features with best/worst tasks         | sample, forEach, maxdiffPick                   | [MaxDiff](examples.md#maxdiff)                                           |
 | Evaluate attribute trade-offs                     | cross, forEach, conjointPick, compute          | [Choice-based conjoint](examples.md#choice-based-conjoint)               |
 | Explore the complete element vocabulary           | All registered types                           | [Language coverage](examples.md#language-coverage)                       |

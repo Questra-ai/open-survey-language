@@ -8,6 +8,8 @@ Ends participation with a reason code and optional respondent-facing message.
 
 `when` controls participation and `code` names a termination reason. Omitted code maps to `screenOut`. If any terminationReason declarations exist, the code must match one; otherwise the current verifier remains permissive.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `presented` is supported. `code` remains an identifier string, not a native resource-reference node. Host execution applies the termination.

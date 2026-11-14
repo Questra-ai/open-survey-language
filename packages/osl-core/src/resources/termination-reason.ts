@@ -4,6 +4,7 @@
  * `disposition` is optional reporting metadata only.
  */
 import { z } from "zod";
+import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
 import { ContentSchema } from "../shared/content.ts";
 import { IdentifierSchema } from "../shared/identifier.ts";
 import type { ResourceKindSpec } from "./registry.ts";
@@ -13,6 +14,7 @@ export const TerminationReasonResourceSchema = z.object({
   name: IdentifierSchema,
   label: ContentSchema.optional(),
   disposition: z.enum(["complete", "screenOut", "overQuota"]).optional(),
+  ...ANNOTATION_FIELDS,
 });
 export type TerminationReasonResource = z.infer<
   typeof TerminationReasonResourceSchema

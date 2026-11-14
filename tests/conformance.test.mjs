@@ -169,6 +169,52 @@ test("cross generate/import constraints and expression references share diagnost
   );
   assert.equal(verifyProgram(valid).lowCount, 0);
 });
+test("unknown annotations are valid and preserved in compiled output", async () => {
+  const source = await readFile("examples/annotations.osl", "utf8");
+  const result = await service.diagnostics(source);
+  assert.deepEqual(result.diagnostics, []);
+  const program = result.program;
+  const byName = new Map();
+  (function index(resources) {
+    for (const r of resources) {
+      byName.set(r.kind === "metadata" ? "metadata" : r.name, r);
+      if (Array.isArray(r.body) && ["group", "forEach"].includes(r.kind))
+        index(r.body);
+    }
+  })(program);
+  assert.deepEqual(byName.get("metadata").annotations, { "study/wave": 3 });
+  assert.deepEqual(byName.get("fit").annotations, { "ui/layout": "split" });
+  assert.deepEqual(byName.get("sizing").annotations, {
+    "ui/component": "mannequin",
+    "ui/options": { mirrored: false, zones: ["chest", "waist"] },
+  });
+  assert.deepEqual(byName.get("chest").tags, ["radio"]);
+  assert.deepEqual(byName.get("chest").annotations, { "ui/zone": "chest" });
+  assert.deepEqual(byName.get("followUps").annotations, {
+    "ui/carousel": true,
+  });
+  assert.deepEqual(byName.get("detail").annotations, {
+    "ui/placeholder": "For example: ${size} is too short",
+    "vendor.example/unknown": { anything: [1, "two", null] },
+  });
+  // Canonical HCL round trip preserves every annotation.
+  const again = await compileHcl(serializeProgramToHcl(program));
+  assert.equal(again.error, undefined);
+  assert.deepEqual(ProgramSchema.parse(again.program), program);
+  // Removing every annotation changes nothing else and no verifier finding.
+  const strip = (resources) =>
+    resources.map(({ annotations, ...rest }) =>
+      Array.isArray(rest.body) && ["group", "forEach"].includes(rest.kind)
+        ? { ...rest, body: strip(rest.body) }
+        : rest,
+    );
+  const bare = ProgramSchema.parse(strip(program));
+  assert.deepEqual(verifyProgram(bare), verifyProgram(program));
+  const authored = await compileHcl(
+    source.replace(/^\s*annotations = \{[^{}]*(\{[^{}]*\}[^{}]*)*\}\n/gm, ""),
+  );
+  assert.deepEqual(ProgramSchema.parse(authored.program), bare);
+});
 test("CLI exit codes and .osl-only recognition", () => {
   for (const [args, exit] of [
     [["examples/cross.osl"], 0],

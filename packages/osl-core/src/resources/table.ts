@@ -18,6 +18,7 @@
  *   }
  */
 import { z } from "zod";
+import { ANNOTATION_FIELDS, type Annotations } from "../shared/annotations.ts";
 import { IdentifierSchema, type Identifier } from "../shared/identifier.ts";
 import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
 
@@ -41,6 +42,7 @@ export const TableResourceSchema = z
      * Keys are column headers; values are cell scalars.
      */
     rows: z.array(z.record(z.string(), TableCellSchema)).optional(),
+    ...ANNOTATION_FIELDS,
   })
   .superRefine((resource, ctx) => {
     const hasFrom = resource.from !== undefined;
@@ -67,6 +69,7 @@ export type TableResource = {
   from?: Identifier;
   sheet?: string;
   rows?: Array<Record<string, string | number | boolean | null>>;
+  annotations?: Annotations;
 };
 
 export const TABLE_FILE_MIME_TYPES = [

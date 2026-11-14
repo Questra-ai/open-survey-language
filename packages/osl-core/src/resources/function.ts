@@ -8,6 +8,7 @@ import type { ValueType } from "../expressions/value-types.ts";
  * multi-step logic callable from expressions.
  */
 import { z } from "zod";
+import { ANNOTATION_FIELDS, type Annotations } from "../shared/annotations.ts";
 import { dynamicField } from "../shared/dynamic-fields.ts";
 import { STANDARD_FUNCTIONS } from "../expressions/functions.ts";
 import { IdentifierSchema, type Identifier } from "../shared/identifier.ts";
@@ -34,6 +35,7 @@ export type FunctionResource = {
   name: Identifier;
   returns: FunctionValueType;
   body: FunctionBodyItem[];
+  annotations?: Annotations;
 };
 
 export const FunctionResourceSchema: z.ZodType<FunctionResource> = dynamicField(
@@ -42,6 +44,7 @@ export const FunctionResourceSchema: z.ZodType<FunctionResource> = dynamicField(
     name: IdentifierSchema,
     returns: FunctionValueTypeSchema,
     body: z.array(FunctionStatementSchema),
+    ...ANNOTATION_FIELDS,
   }),
   {
     kind: "specialized",

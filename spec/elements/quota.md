@@ -8,6 +8,8 @@ Defines named quota buckets and their eligibility predicates.
 
 Nested `bucket` blocks contain `when` predicates and optional absolute or percentage target/min/max constraints. Bare buckets are tally counters. Percentage constraints require metadata.totalRespondents.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 No declared respondent answer output. The language checks the quota definition; tally persistence and enforcement require a host quota service.

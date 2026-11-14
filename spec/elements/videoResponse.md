@@ -10,6 +10,8 @@ Configure `prompt` and `recording` constraints such as duration; shared input be
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled`, `autoSet` and presentation tags. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `value` represents a consumer-specific recording handle (currently inferred as `any`, with no universal URI/object schema); `answered` and `presented` expose state. Capture, upload and storage require a host implementation.

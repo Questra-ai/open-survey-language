@@ -65,6 +65,16 @@ function serializeFunction(
   const params = resource.body.filter((item) => item.kind === "param");
   const rest = resource.body.filter((item) => item.kind !== "param");
   const parts = [
+    ...(resource.annotations !== undefined
+      ? [
+          serializeResourceAttribute(
+            "function",
+            "annotations",
+            resource.annotations,
+            depth + 1,
+          ),
+        ]
+      : []),
     ...params.map((item) => serializeFunctionBodyItem(item, depth + 1)),
     `${indent(depth + 1)}returns = ${serializeFunctionValueType(resource.returns, depth + 1)}`,
     ...rest.map((item) => serializeFunctionBodyItem(item, depth + 1)),
@@ -317,6 +327,8 @@ function serializeResourceAttribute(
   depth: number,
   parentKey?: string,
 ): string {
+  if (key === "annotations")
+    return `${indent(depth)}annotations = ${serializeOpaque(value, depth)}`;
   const spec = getResourceKind(kind);
   const site =
     spec &&
@@ -398,6 +410,52 @@ function serializeObject(
     )}`;
   });
   return `{\n${lines.join("\n")}\n${indent(depth)}}`;
+}
+
+/**
+ * Opaque annotation data: every string is a literal, whatever its key is
+ * called, so HCL template sequences are escaped and no key is treated as an
+ * expression. Keys are always quoted.
+ */
+function serializeOpaque(value: unknown, depth: number): string {
+  if (typeof value === "string") return quoteOpaque(value);
+  if (typeof value === "number" || typeof value === "boolean")
+    return String(value);
+  if (value === null || value === undefined) return "null";
+  if (Array.isArray(value)) {
+    if (value.length === 0) return "[]";
+    return `[\n${value
+      .map((item) => `${indent(depth + 1)}${serializeOpaque(item, depth + 1)},`)
+      .join("\n")}\n${indent(depth)}]`;
+  }
+  const entries = Object.entries(value as Record<string, unknown>).filter(
+    ([, item]) => item !== undefined,
+  );
+  if (entries.length === 0) return "{}";
+  return `{\n${entries
+    .map(
+      ([key, item]) =>
+        `${indent(depth + 1)}${quoteOpaque(key)} = ${serializeOpaque(item, depth + 1)}`,
+    )
+    .join("\n")}\n${indent(depth)}}`;
+}
+
+function quoteOpaque(value: string): string {
+  let out = '"';
+  for (let i = 0; i < value.length; i += 1) {
+    const char = value[i]!;
+    const code = char.charCodeAt(0);
+    if ((char === "$" || char === "%") && value[i + 1] === "{")
+      out += char + char;
+    else if (char === '"' || char === "\\") out += `\\${char}`;
+    else if (char === "\n") out += "\\n";
+    else if (char === "\r") out += "\\r";
+    else if (char === "\t") out += "\\t";
+    else if (code < 0x20 || code === 0x2028 || code === 0x2029)
+      out += `\\u${code.toString(16).padStart(4, "0")}`;
+    else out += char;
+  }
+  return `${out}"`;
 }
 
 function expressionKey(key: string, parentKey?: string): string {

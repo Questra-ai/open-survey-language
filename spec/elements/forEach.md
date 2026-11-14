@@ -8,6 +8,8 @@ Instantiates a resource body for each item in a source expression.
 
 `over` supplies the collection and `as` names a lexical iterator. Nested resource blocks supply the body. Assignment arrays from sample/cross naturally produce one iteration per task.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 The loop supports `presented`. Outside its body, nested bindings are accessed through the loop name as per-iteration arrays. Bare body names do not escape; nested loops require explicit array traversal.

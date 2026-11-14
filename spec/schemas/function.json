@@ -10,7 +10,12 @@
       "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
     },
     "returns": { "$ref": "#/$defs/__schema0" },
-    "body": { "type": "array", "items": { "$ref": "#/$defs/__schema1" } }
+    "body": { "type": "array", "items": { "$ref": "#/$defs/__schema1" } },
+    "annotations": {
+      "type": "object",
+      "propertyNames": { "type": "string", "minLength": 1 },
+      "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+    }
   },
   "required": ["kind", "name", "returns", "body"],
   "additionalProperties": false,
@@ -270,6 +275,21 @@
           },
           "required": ["kind", "name", "returns", "body"],
           "additionalProperties": false
+        }
+      ]
+    },
+    "AnnotationValue": {
+      "description": "Opaque JSON-compatible annotation value: string, number, boolean, null, list or object.",
+      "anyOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" },
+        { "type": "array", "items": { "$ref": "#/$defs/AnnotationValue" } },
+        {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
         }
       ]
     }

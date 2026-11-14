@@ -8,6 +8,8 @@ Defines a typed result from other elements and expressions.
 
 `type` and `expression` declare the derived binding. `items` and choice configuration apply where specified by the schema. Expression dependencies participate in scope and type checking.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `value` exposes the derived result. A compute binding does not collect a respondent answer or expose input presentation state.

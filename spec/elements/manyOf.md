@@ -10,6 +10,8 @@ Collects a set of choices while retaining submitted selection order.
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled`, `autoSet` and presentation tags. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
+
 ## Outputs and dependencies
 
 `value` is a typed array or null. `selected` is an array of `{ value, label, otherText, entryTrace }` answer records in the same order. `answered`, `presented` and `noAnswer` complete the output. Unanswered and opt-out states have null value and empty selected arrays; an optional submitted empty answer has `value = []`. Top-level otherText/entryTrace are not members.

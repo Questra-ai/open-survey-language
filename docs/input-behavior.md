@@ -96,6 +96,11 @@ For example `tags = ["disabled"]` has no editability effect; only the actual
 `disabled` expression controls that. A recognized visual preference still must
 respect all normative input semantics.
 
+Structured, namespaced presentation data belongs in the separate opaque
+`annotations` attribute; see [annotations](annotations.md) for its contract, its
+relationship to `tags` and the documented tag-to-annotation mapping. `tags`
+remains valid and unchanged.
+
 Migrate `input = { widget = "radio" }` to `tags = ["radio"]`. Do the same for any
 other widget preference; the string is a consumer convention, not a OSL enum.
 The old widget field is rejected with migration guidance. Existing genuine input
