@@ -130,6 +130,7 @@ export function registerOsl(monaco: typeof Monaco, parser: HclParser) {
       defaultToken: "",
       keywords: OSL_RESOURCE_KINDS,
       constants: ["true", "false", "null"],
+      controls: ["for", "in", "if", "else", "endif", "endfor"],
       brackets: [
         { open: "{", close: "}", token: "delimiter.curly" },
         { open: "[", close: "]", token: "delimiter.square" },
@@ -145,13 +146,27 @@ export function registerOsl(monaco: typeof Monaco, parser: HclParser) {
             { token: "string.heredoc.delimiter", next: "@heredoc.$1" },
           ],
           [/"/, "string", "@string"],
+          // What opens a block: a resource kind, or the name of a nested block,
+          // before its labels and its brace.
+          [
+            /[A-Za-z_][\w-]*(?=(?:\s+"[^"\n]*")*\s*\{)/,
+            { cases: { "@keywords": "keyword", "@default": "type" } },
+          ],
           // An attribute name is the identifier an `=` assigns to.
           [/[A-Za-z_][\w-]*(?=\s*=(?![=>]))/, "attribute.name"],
+          // A function is the identifier a parenthesis follows.
+          [
+            /[A-Za-z_]\w*(?=\s*\()/,
+            {
+              cases: { "@controls": "keyword.control", "@default": "function" },
+            },
+          ],
           [
             /[A-Za-z_]\w*/,
             {
               cases: {
                 "@keywords": "keyword",
+                "@controls": "keyword.control",
                 "@constants": "constant",
                 "@default": "identifier",
               },

@@ -96,6 +96,9 @@ try {
       "  required = true",
       "  min = 2 /* block",
       "  still */ max = 3",
+      "  validation {",
+      "    when = length([for r in rows : r if r.on]) == 0",
+      "  }",
       "}",
     ].join("\n");
     const lines = source.split("\n");
@@ -122,6 +125,12 @@ try {
   assert(
     tokens[4][0].type === "comment" && typeOf(4, "max") === "attribute.name",
   );
+  assert.equal(typeOf(5, "validation"), "type");
+  assert.equal(typeOf(6, "length"), "function");
+  assert.equal(typeOf(6, "for"), "keyword.control");
+  assert.equal(typeOf(6, "in"), "keyword.control");
+  assert.equal(typeOf(6, "if"), "keyword.control");
+  assert.equal(typeOf(6, "rows"), "identifier");
   const dynamic = JSON.parse(
     await readFile("fixtures/dynamic-golden.json", "utf8"),
   );
