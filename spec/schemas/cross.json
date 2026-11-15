@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": { "type": "string", "const": "cross" },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "attributes": {
+      "minItems": 2,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "label": { "type": "string" },
+          "levels": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "anyOf": [
+                    { "type": "string" },
+                    { "type": "number" },
+                    { "type": "boolean" }
+                  ]
+                },
+                "label": { "type": "string" }
+              },
+              "required": ["value"],
+              "additionalProperties": false
+            }
+          },
+          "randomize": { "type": "boolean" },
+          "overlap": {
+            "type": "string",
+            "enum": ["minimal", "balanced", "random"]
+          }
+        },
+        "required": ["name", "levels"],
+        "additionalProperties": false
+      }
+    },
+    "prohibits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "propertyNames": { "type": "string" },
+        "additionalProperties": {
+          "anyOf": [
+            { "type": "string" },
+            { "type": "number" },
+            { "type": "boolean" }
+          ]
+        }
+      }
+    },
+    "conceptsPerTask": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "tasksPerVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "versions": { "type": "integer", "minimum": 1, "maximum": 999 },
+    "strategy": {
+      "type": "object",
+      "properties": {
+        "algorithm": {
+          "default": "balancedOverlap",
+          "type": "string",
+          "enum": [
+            "balancedOverlap",
+            "completeEnumeration",
+            "shortcut",
+            "random"
+          ]
+        }
+      },
+      "required": ["algorithm"],
+      "additionalProperties": false
+    },
+    "designFile": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "versionAssignment": { "type": "string", "enum": ["leastFill", "quota"] },
+    "partialProfile": {
+      "type": "object",
+      "properties": {
+        "attributesShown": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "alwaysShow": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          }
+        }
+      },
+      "required": ["attributesShown"],
+      "additionalProperties": false
+    },
+    "holdouts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "concepts": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": { "type": "string" },
+              "additionalProperties": {
+                "anyOf": [
+                  { "type": "string" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              }
+            }
+          }
+        },
+        "required": ["concepts"],
+        "additionalProperties": false
+      }
+    },
+    "alternativeSpecific": {
+      "type": "object",
+      "properties": {
+        "rules": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "primary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "showWhen": {
+                "type": "object",
+                "propertyNames": { "type": "string" },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                  }
+                }
+              }
+            },
+            "required": ["primary", "showWhen"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["rules"],
+      "additionalProperties": false
+    },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "annotations": {
+      "type": "object",
+      "propertyNames": { "type": "string", "minLength": 1 },
+      "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+    },
+    "translations": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": { "type": "string", "minLength": 1 },
+        "additionalProperties": { "type": "string" }
+      }
+    },
+    "page": {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "const": "resourceReference" },
+        "targetKind": { "type": "string", "const": "page" },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        }
+      },
+      "required": ["kind", "targetKind", "name"],
+      "additionalProperties": false
+    },
+    "when": { "type": "string", "minLength": 1 }
+  },
+  "required": [
+    "kind",
+    "name",
+    "attributes",
+    "conceptsPerTask",
+    "tasksPerVersion",
+    "versions"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "AnnotationValue": {
+      "description": "Opaque JSON-compatible annotation value: string, number, boolean, null, list or object.",
+      "anyOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" },
+        { "type": "array", "items": { "$ref": "#/$defs/AnnotationValue" } },
+        {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+        }
+      ]
+    }
+  }
+}

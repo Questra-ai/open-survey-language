@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width"
+  /><title>Open Survey Language editor lab</title
+  ><link rel="stylesheet" href="./dist/app.css" /><style>
+    body {
+      margin: 0;
+      background: #161b24;
+      color: #e9edf5;
+      font: 15px system-ui;
+    }
+    header {
+      padding: 22px 30px;
+      border-bottom: 1px solid #354154;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+    p {
+      margin: 0;
+      color: #aebcd1;
+    }
+    #editor {
+      height: 70vh;
+    }
+    #status {
+      margin: 0;
+      padding: 18px 30px;
+      white-space: pre-wrap;
+      color: #a3e7cb;
+    }
+  </style>
+  <header>
+    <h1>Open Survey Language editor lab</h1>
+    <p>
+      Working draft 0.2.0 · Monaco using the shared OSL language service. Edit a
+      type or reference to inspect diagnostics.
+    </p>
+  </header>
+  <div id="editor" aria-label="OSL source editor"></div>
+  <pre id="status" role="status">Loading parser…</pre>
+  <script src="./dist/wasm_exec.js"></script>
+  <script type="module" src="./dist/app.js"></script>
+</html>

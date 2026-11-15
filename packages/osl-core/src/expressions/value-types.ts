@@ -1,0 +1,240 @@
+/** Static possibilities, not runtime evaluation. `any` means unresolved. */
+import { parseExpression, type Node } from "./parse.ts";
+import type { FunctionValueType } from "../shared/function-value-type.ts";
+
+export type ValueType =
+  | FunctionValueType
+  | { type: "array"; items: ValueType }
+  | { type: "record"; values: ValueType }
+  | {
+      type: "object";
+      fields: Readonly<Record<string, ValueType>>;
+      optional?: readonly string[];
+      open?: boolean;
+    }
+  | { type: "union"; options: readonly ValueType[] };
+
+export const arrayType = (items: ValueType): ValueType => ({
+  type: "array",
+  items,
+});
+export function unionType(...types: ValueType[]): ValueType {
+  const flat = types.flatMap((t) =>
+    typeof t === "object" && t.type === "union" ? t.options : [t],
+  );
+  if (flat.includes("any")) return "any";
+  const unique = [...new Map(flat.map((t) => [JSON.stringify(t), t])).values()];
+  return unique.length === 1
+    ? unique[0]!
+    : unique.length
+      ? { type: "union", options: unique }
+      : "any";
+}
+export const unanswered = (type: ValueType): ValueType =>
+  unionType(type, "null");
+export function valueTypeOf(value: unknown): ValueType {
+  if (value === null) return "null";
+  if (typeof value === "number")
+    return Number.isInteger(value) ? "integer" : "number";
+  if (typeof value === "string" || typeof value === "boolean")
+    return typeof value === "string" ? "string" : "boolean";
+  if (Array.isArray(value))
+    return arrayType(unionType(...value.map(valueTypeOf)));
+  if (value && typeof value === "object")
+    return {
+      type: "object",
+      fields: Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [key, valueTypeOf(item)]),
+      ),
+    };
+  return "any";
+}
+export function memberType(type: ValueType, member: string): ValueType {
+  if (typeof type === "object") {
+    if (type.type === "union")
+      return unionType(
+        ...type.options
+          .filter((t) => t !== "null")
+          .map((t) => memberType(t, member)),
+      );
+    if (type.type === "object") return type.fields[member] ?? "any";
+    if (type.type === "record") return type.values;
+    if (type.type === "array" && member === "length") return "integer";
+  }
+  if (type === "string" && member === "length") return "integer";
+  return "any";
+}
+export function elementType(type: ValueType): ValueType {
+  if (typeof type === "object" && type.type === "array") return type.items;
+  if (typeof type === "object" && type.type === "record") return type.values;
+  if (typeof type === "object" && type.type === "union")
+    return unionType(
+      ...type.options.filter((t) => t !== "null").map(elementType),
+    );
+  return "any";
+}
+/** Unknown data is deferred; known incompatible members of a union are rejected.
+ * Unanswered null on an otherwise compatible binding is deferred to runtime.
+ * A literal null remains incompatible with a non-null receiving contract. */
+export function valueTypeAssignable(
+  actual: ValueType,
+  expected: ValueType,
+): boolean {
+  if (actual === "any" || expected === "any") return true;
+  if (typeof actual === "object" && actual.type === "union") {
+    const values = actual.options.filter((t) => t !== "null");
+    return (values.length ? values : actual.options).every((t) =>
+      valueTypeAssignable(t, expected),
+    );
+  }
+  if (typeof expected === "object" && expected.type === "union")
+    return expected.options.some((t) => valueTypeAssignable(actual, t));
+  if (typeof actual === "string" || typeof expected === "string")
+    return (
+      actual === expected || (actual === "integer" && expected === "number")
+    );
+  if (actual.type === "record" && expected.type === "record")
+    return valueTypeAssignable(actual.values, expected.values);
+  if (actual.type === "array" && expected.type === "array")
+    return valueTypeAssignable(actual.items, expected.items);
+  if (actual.type === "object" && expected.type === "record")
+    return Object.values(actual.fields).every((type) =>
+      valueTypeAssignable(type, expected.values),
+    );
+  if (actual.type === "object" && expected.type === "object")
+    return Object.entries(expected.fields).every(([name, type]) =>
+      name in actual.fields
+        ? (!actual.optional?.includes(name) ||
+            expected.optional?.includes(name) === true) &&
+          valueTypeAssignable(actual.fields[name]!, type)
+        : actual.open === true || expected.optional?.includes(name) === true,
+    );
+  return false;
+}
+export function formatValueType(type: ValueType): string {
+  if (typeof type === "string") return type === "any" ? "unknown" : type;
+  if (type.type === "array") return `Array<${formatValueType(type.items)}>`;
+  if (type.type === "record")
+    return `Record<string, ${formatValueType(type.values)}>`;
+  if (type.type === "union")
+    return type.options.map(formatValueType).join(" | ");
+  return `{ ${Object.entries(type.fields)
+    .map(
+      ([k, v]) =>
+        `${k}${type.optional?.includes(k) ? "?" : ""}: ${formatValueType(v)}`,
+    )
+    .join(", ")}${type.open ? ", …" : ""} }`;
+}
+export type TypeEnvironment = {
+  resolve(name: string, member?: string): ValueType;
+  call(name: string, args: readonly ValueType[]): ValueType;
+  locals?: ReadonlyMap<string, ValueType>;
+  implicitParameterType?: ValueType;
+};
+export function inferExpressionType(
+  source: string,
+  env: TypeEnvironment,
+): ValueType {
+  const parsed = parseExpression(source);
+  return parsed.ok ? inferNodeType(parsed.node, env) : "any";
+}
+export function inferNodeType(node: Node, env: TypeEnvironment): ValueType {
+  const infer = (n: Node) => inferNodeType(n, env);
+  const localEnv = (names: string[], source: ValueType): TypeEnvironment => ({
+    ...env,
+    locals: new Map([
+      ...(env.locals ?? []),
+      ...names.map((name) => [name, source] as const),
+    ]),
+  });
+  switch (node.t) {
+    case "lit":
+      return valueTypeOf(node.v);
+    case "ident":
+      return env.locals?.get(node.name) ?? env.resolve(node.name);
+    case "tpl":
+      return "string";
+    case "unknown":
+      return "any";
+    case "arr":
+      return arrayType(unionType(...node.items.map(infer)));
+    case "obj":
+      return {
+        type: "object",
+        fields: Object.fromEntries(
+          node.entries.map(([key, val]) => [key, infer(val)]),
+        ),
+      };
+    case "member": {
+      if (
+        node.obj.t === "member" &&
+        node.obj.prop === "__splat__" &&
+        !node.obj.computed
+      )
+        return arrayType(
+          memberType(elementType(infer(node.obj.obj)), node.prop),
+        );
+      if (
+        node.obj.t === "ident" &&
+        !env.locals?.has(node.obj.name) &&
+        !node.computed
+      )
+        return env.resolve(node.obj.name, node.prop);
+      const base = infer(node.obj);
+      return node.computed ? elementType(base) : memberType(base, node.prop);
+    }
+    case "unary":
+      return node.op === "!" ? "boolean" : "number";
+    case "bin":
+      return ["==", "!=", "===", "!==", "<", ">", "<=", ">=", "in"].includes(
+        node.op,
+      )
+        ? "boolean"
+        : node.op === "+" &&
+            (infer(node.left) === "string" || infer(node.right) === "string")
+          ? "string"
+          : "number";
+    case "log":
+      return "boolean";
+    case "cond":
+      return unionType(infer(node.cons), infer(node.alt));
+    case "arrow":
+      return inferNodeType(
+        node.body,
+        localEnv(node.params, env.implicitParameterType ?? "any"),
+      );
+    case "call": {
+      if (node.callee.t === "ident")
+        return env.call(node.callee.name, node.args.map(infer));
+      if (node.callee.t === "member") {
+        const method = node.callee.prop;
+        const input = infer(node.callee.obj);
+        if (method === "filter" || method === "slice") return input;
+        if (method === "includes" || method === "contains") return "boolean";
+        const callback = node.args[0];
+        if (method === "map" && callback?.t === "arrow")
+          return arrayType(
+            inferNodeType(
+              callback.body,
+              localEnv(callback.params, elementType(input)),
+            ),
+          );
+        const known = infer(node.callee);
+        if (known !== "any") return known;
+      }
+      return "any";
+    }
+    case "listFor":
+      return arrayType(
+        inferNodeType(
+          node.body,
+          localEnv(
+            [node.valueVar, ...(node.keyVar ? [node.keyVar] : [])],
+            elementType(infer(node.source)),
+          ),
+        ),
+      );
+    case "objectFor":
+      return { type: "object", fields: {}, open: true };
+  }
+}

@@ -1,0 +1,28 @@
+name: Verify OSL
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run check && npm run lint && npm test && npm run spec:check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - run: npm run package:vsix
+      - name: Download isolated VS Code test host
+        run: |
+          curl -fL https://update.code.visualstudio.com/latest/linux-x64/stable -o /tmp/vscode.tar.gz
+          mkdir /tmp/osl-code
+          tar -xzf /tmp/vscode.tar.gz -C /tmp/osl-code --strip-components=1
+          sudo chown root:root /tmp/osl-code/chrome-sandbox
+          sudo chmod 4755 /tmp/osl-code/chrome-sandbox
+      - run: xvfb-run -a npm run test:vscode && xvfb-run -a npm run test:vsix
+        env:
+          OSL_VSCODE_BINARY: /tmp/osl-code/code

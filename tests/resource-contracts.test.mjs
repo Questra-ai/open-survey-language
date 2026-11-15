@@ -1,0 +1,211 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { parse } from "@cdktf/hcl2json";
+import {
+  RESOURCE_KINDS,
+  RESOURCE_SOURCE_PATHS,
+  ResourceSchema,
+  ProgramSchema,
+  isInputResource,
+  compileHcl,
+  verifyProgram,
+  serializeProgramToHcl,
+} from "@questra-ai/osl-core";
+import {
+  EXPRESSION_MEMBERS,
+  resourceMembers,
+  resourceKindExposesMember,
+} from "@questra-ai/osl-core/expressions";
+import {
+  createLanguageService,
+  hclAttributesForKind,
+} from "@questra-ai/osl-language-service";
+const service = createLanguageService(parse);
+const overrides = JSON.parse(
+  await readFile("fixtures/output-contract-overrides.json", "utf8"),
+);
+const baseline = JSON.parse(
+  await readFile("fixtures/resource-members-0.2.json", "utf8"),
+);
+
+test("every kind preserves the pre-review output applicability and cardinality contract", () => {
+  assert.deepEqual(
+    RESOURCE_KINDS.map((r) => r.kind),
+    ["page", ...Object.keys(baseline)],
+  );
+  for (const r of RESOURCE_KINDS) {
+    const expected = {
+      ...Object.fromEntries(
+        EXPRESSION_MEMBERS.map((m) => [m.name, [false, null]]),
+      ),
+      ...baseline[r.kind],
+      ...overrides[r.kind],
+    };
+    assert.deepEqual(
+      Object.fromEntries(
+        resourceMembers(r.kind).map((m) => [
+          m.name,
+          [
+            resourceKindExposesMember(r.kind, m.name) ?? null,
+            m.returnsArrayOnKind?.(r.kind) ?? null,
+          ],
+        ]),
+      ),
+      expected,
+      r.kind,
+    );
+    for (const name of Object.keys(r.outputs ?? {})) {
+      assert(
+        EXPRESSION_MEMBERS.some((m) => m.name === name),
+        `${r.kind}.${name} lacks member documentation`,
+      );
+    }
+    for (const m of EXPRESSION_MEMBERS)
+      assert.equal(
+        resourceKindExposesMember(r.kind, m.name) ?? null,
+        expected[m.name][0],
+      );
+  }
+});
+
+test("registry schemas and input metadata cover every fixture resource, including recursive bodies", async () => {
+  assert.equal(
+    new Set(RESOURCE_KINDS.map((r) => r.kind)).size,
+    RESOURCE_KINDS.length,
+  );
+  const inputKinds = new Set([
+    "scalar",
+    "oneOf",
+    "manyOf",
+    "orderOf",
+    "matrix",
+    "cardSort",
+    "maxdiffPick",
+    "conjointPick",
+    "videoResponse",
+    "textHighlight",
+  ]);
+  const program = ProgramSchema.parse(
+    (await compileHcl(await readFile("examples/all-resources.osl", "utf8")))
+      .program,
+  );
+  const seen = new Set();
+  function visit(resources) {
+    for (const r of resources) {
+      seen.add(r.kind);
+      const spec = RESOURCE_KINDS.find((k) => k.kind === r.kind);
+      assert.deepEqual(ResourceSchema.parse(r), spec.schema.parse(r));
+      assert.equal(isInputResource(r), inputKinds.has(r.kind), r.kind);
+      assert.equal(spec.inputBinding === true, inputKinds.has(r.kind), r.kind);
+      if (isInputResource(r)) {
+        const { prompt, ...withoutPrompt } = r;
+        assert.equal(
+          spec.schema.safeParse(withoutPrompt).success,
+          false,
+          r.kind,
+        );
+        assert.equal(
+          spec.schema.safeParse({ ...r, optional: "yes" }).success,
+          false,
+          r.kind,
+        );
+        for (const f of [
+          "prompt",
+          "input",
+          "validation",
+          "autoSet",
+          "noAnswer",
+          "optional",
+        ])
+          assert(hclAttributesForKind(r.kind).has(f), `${r.kind}.${f}`);
+      }
+      if (r.kind === "group" || r.kind === "forEach") visit(r.body);
+    }
+  }
+  visit(program);
+  assert.deepEqual([...seen].sort(), RESOURCE_KINDS.map((r) => r.kind).sort());
+});
+
+test("all kinds retain member completion and hover except explicit contract migrations", () => {
+  for (const r of RESOURCE_KINDS.filter((r) => r.authoring === "named")) {
+    const expected = {
+      ...Object.fromEntries(
+        EXPRESSION_MEMBERS.map((m) => [m.name, [false, null]]),
+      ),
+      ...baseline[r.kind],
+      ...overrides[r.kind],
+    };
+    const source = `${r.kind} "Subject" {}\ncompute "Probe" {\n expression = Subject.`;
+    assert.deepEqual(
+      service
+        .completions(source + "value\n}", source.length)
+        .map((c) => c.label),
+      EXPRESSION_MEMBERS.filter((m) => expected[m.name][0] !== false).map(
+        (m) => m.name,
+      ),
+      r.kind,
+    );
+    for (const [name, [available]] of Object.entries(expected)) {
+      if (available === false) continue;
+      const text = source + name + "\n}";
+      assert(
+        service.hover(text, source.length + 1)?.markdown.includes(name),
+        `${r.kind}.${name}`,
+      );
+    }
+  }
+});
+
+test("termination syntax acceptance remains distinct from typed reference resolution", async () => {
+  for (const code of ['"screenOut"', "screenOut"]) {
+    const result = await compileHcl(
+      `terminationReason "screenOut" {}\nterminate "Exit" { code = ${code} }`,
+    );
+    const program = ProgramSchema.parse(result.program);
+    assert.equal(program[1].code, "screenOut");
+    assert.equal(verifyProgram(program).lowCount, 0);
+    assert(serializeProgramToHcl(program).includes('code = "screenOut"'));
+  }
+  const noRegistry = ProgramSchema.parse(
+    (await compileHcl('terminate "Exit" { code = "unknown" }')).program,
+  );
+  assert.equal(verifyProgram(noRegistry).lowCount, 0); // Known compatibility behavior, not desired strict semantics.
+  const withRegistry = [
+    { kind: "terminationReason", name: "screenOut" },
+    ...noRegistry,
+  ];
+  assert(
+    verifyProgram(withRegistry).triage.some(
+      (f) => f.path === "program[1].code",
+    ),
+  );
+  const namespaced = await compileHcl(
+    'terminationReason "screenOut" {}\nterminate "Exit" { code = terminationReason.screenOut }',
+  );
+  assert.equal(ProgramSchema.safeParse(namespaced.program).success, false);
+  const omitted = ProgramSchema.parse(
+    (await compileHcl('terminate "Exit" {}')).program,
+  );
+  assert.equal(omitted[0].code, "screenOut");
+});
+
+test("schema-linked validation checks constraint expression references", async () => {
+  const result = await compileHcl(
+    'scalar "Q" {\n scalar = "text"\n prompt = "Q"\n validation = [{kind = "expression", expression = Missing.value > 0}]\n}',
+  );
+  const program = ProgramSchema.parse(result.program);
+  assert.equal(program[0].validation[0].expression, "Missing.value > 0");
+  assert(
+    verifyProgram(program).triage.some((f) =>
+      f.reasons.some((r) => r.includes("Missing")),
+    ),
+  ); // Preserve the verifier default severity.
+});
+
+test("manifest source catalog covers exactly the registered kinds", () => {
+  assert.deepEqual(
+    Object.keys(RESOURCE_SOURCE_PATHS).sort(),
+    RESOURCE_KINDS.map((r) => r.kind).sort(),
+  );
+});

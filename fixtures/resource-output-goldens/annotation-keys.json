@@ -1,0 +1,31 @@
+{
+  "source": "page \"intro\" {\n  annotations = { \"ui/layout\" = \"hero\" }\n}\ngroup \"sizing\" {\n  page = intro.id\n  annotations = {\n    \"ui/component\" = \"mannequin\"\n  }\n  oneOf \"size\" {\n    prompt = \"Which size fits?\"\n    choices = [{ value = \"s\", label = \"Small\" }, { value = \"m\", label = \"Medium\" }]\n\n  }\n}\n",
+  "member": "annotations",
+  "memberOffset": 281,
+  "hoverOffset": 100,
+  "referenceOffset": 86,
+  "expectedType": "Opaque key-value annotations",
+  "forbidden": ["intro", "session", "prompt"],
+  "invalid": "page \"intro\" {\n  annotations = { \"ui/layout\" = \"hero\" }\n}\ngroup \"sizing\" {\n  page = intro.id\n  annotations = {\n    component = \"mannequin\"\n  }\n  oneOf \"size\" {\n    prompt = \"Which size fits?\"\n    choices = [{ value = \"s\", label = \"Small\" }, { value = \"m\", label = \"Medium\" }]\n\n  }\n}\n",
+  "errorText": "is not namespaced",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 6,
+          "character": 4
+        },
+        "end": {
+          "line": 6,
+          "character": 13
+        }
+      },
+      "severity": "warning",
+      "source": "osl-verify",
+      "code": "medium",
+      "message": "annotation key \"component\" is not namespaced; the convention is namespace/name, for example \"ui/component\". The annotation is still valid and preserved",
+      "start": 115,
+      "end": 124
+    }
+  ]
+}

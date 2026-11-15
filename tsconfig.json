@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "baseUrl": ".",
+    "paths": {
+      "@questra-ai/osl-core": ["packages/osl-core/src/index.ts"],
+      "@questra-ai/osl-language-service": [
+        "packages/osl-language-service/src/index.ts"
+      ],
+      "@questra-ai/osl-core/portable": ["packages/osl-core/src/portable.ts"],
+      "@questra-ai/osl-monaco": ["packages/osl-monaco/src/index.ts"],
+      "@questra-ai/osl-browser-parser": [
+        "packages/osl-browser-parser/src/index.ts"
+      ],
+      "@questra-ai/osl-core/source": ["packages/osl-core/src/source.ts"],
+      "@questra-ai/osl-core/expressions": [
+        "packages/osl-core/src/expressions.ts"
+      ],
+      "@questra-ai/osl-core/contracts": ["packages/osl-core/src/contracts.ts"]
+    },
+    "allowImportingTsExtensions": true
+  },
+  "include": ["packages/*/src/**/*.ts", "examples/monaco/*.ts"],
+  "exclude": ["**/*.test.ts"]
+}

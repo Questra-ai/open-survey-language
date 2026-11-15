@@ -1,0 +1,14 @@
+# References may precede page declarations.
+oneOf "preference" {
+  page = preferences.id
+  prompt = "Which option do you prefer?"
+  choices = [
+    { value = "a", label = "First option" },
+    { value = "b", label = "Second option" }
+  ]
+}
+
+page "intro" {}
+page "preferences" {
+  after = intro.id
+}

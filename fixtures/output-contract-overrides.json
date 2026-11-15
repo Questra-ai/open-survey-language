@@ -1,0 +1,31 @@
+{
+  "oneOf": {
+    "selected": [true, false],
+    "entryTrace": [true, true],
+    "otherText": [true, false],
+    "noAnswer": [true, false],
+    "value": [true, false],
+    "answered": [true, false],
+    "presented": [true, false]
+  },
+  "choiceList": {
+    "choices": [true, true],
+    "selected": [false, null],
+    "entryTrace": [false, null]
+  },
+  "page": {
+    "telemetry": [true, false],
+    "id": [true, false]
+  },
+  "manyOf": {
+    "selected": [true, true],
+    "value": [true, true],
+    "answered": [true, false],
+    "presented": [true, false],
+    "noAnswer": [true, false],
+    "entryTrace": [false, null]
+  },
+  "scalar": {
+    "entryTrace": [false, null]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "source": "scalar \"Text\" {\n  scalar = \"text\"\n  prompt = \"Describe\"\n}\ncompute \"Echo\" {\n  type = \"string\"\n  expression = Text.value\n}\n",
+  "member": "value",
+  "memberOffset": 113,
+  "hoverOffset": 115,
+  "referenceOffset": 109,
+  "expectedType": "string | null",
+  "forbidden": ["entryTrace"],
+  "invalid": "scalar \"Text\" {\n  scalar = \"text\"\n  prompt = \"Describe\"\n}\ncompute \"Echo\" {\n  type = \"string\"\n  expression = Text.entryTrace\n}\n",
+  "errorText": "does not expose",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 6,
+          "character": 15
+        },
+        "end": {
+          "line": 6,
+          "character": 30
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "expression references \"Text.entryTrace\" but scalar does not expose \".entryTrace\"",
+      "start": 108,
+      "end": 123
+    }
+  ]
+}

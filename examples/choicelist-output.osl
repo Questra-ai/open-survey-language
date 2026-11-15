@@ -1,0 +1,10 @@
+choiceList "dictionary" {
+  choices = [
+    { value = "alpha", label = "Alpha" },
+    { value = "beta", label = "Beta" }
+  ]
+}
+oneOf "pick" {
+  prompt = "Pick a letter."
+  choices = { kind = "expression", expression = [for option in dictionary.choices : option if option.value != "beta"] }
+}

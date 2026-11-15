@@ -1,0 +1,31 @@
+{
+  "source": "scalar \"Q\" {\n  page = Intro.id\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" { after = Intro.id }\n",
+  "member": "Intro.id",
+  "memberOffset": 22,
+  "hoverOffset": 23,
+  "referenceOffset": 23,
+  "expectedType": "page reference",
+  "forbidden": ["Q", "session", "value"],
+  "invalid": "scalar \"Q\" {\n  page = Missing.id\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" { after = Intro.id }\n",
+  "errorText": "not declared",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 1,
+          "character": 9
+        },
+        "end": {
+          "line": 1,
+          "character": 19
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "reference target \"Missing\" is not declared",
+      "start": 22,
+      "end": 32
+    }
+  ]
+}

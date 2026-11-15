@@ -1,0 +1,29 @@
+{
+  "name": "@questra-ai/osl-language-service",
+  "version": "0.2.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "browser": "./dist/browser.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@questra-ai/osl-core": "0.2.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Questra-ai/open-survey-language.git",
+    "directory": "packages/osl-language-service"
+  },
+  "homepage": "https://github.com/Questra-ai/open-survey-language#readme",
+  "bugs": {
+    "url": "https://github.com/Questra-ai/open-survey-language/issues"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "telemetry": {
+      "type": "object",
+      "properties": {
+        "elapsedSeconds": {
+          "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+        }
+      },
+      "required": ["elapsedSeconds"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["id", "telemetry"],
+  "additionalProperties": false
+}

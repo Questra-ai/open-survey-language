@@ -1,0 +1,2611 @@
+{
+  "page": {
+    "producedValue": "resource-owned",
+    "fields": [
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "after",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "order"
+      }
+    ]
+  },
+  "metadata": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "name", "kind": "text" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "image": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "alt", "kind": "text" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "video": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "alt", "kind": "text" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "audio": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "alt", "kind": "text" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "file": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "alt", "kind": "text" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "scalar": {
+    "producedValue": "resource-owned",
+    "fields": [
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "input.orderFrom",
+        "kind": "expression",
+        "expected": "any",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of the input's choices"
+        }
+      },
+      {
+        "path": "validation[*].value",
+        "kind": "expression",
+        "expected": "number",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.value",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "videoResponse": {
+    "producedValue": "resource-owned",
+    "fields": [
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "input.orderFrom",
+        "kind": "expression",
+        "expected": "any",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of the input's choices"
+        }
+      },
+      {
+        "path": "validation[*].value",
+        "kind": "expression",
+        "expected": "number",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.value",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "oneOf": {
+    "producedValue": "resource-owned",
+    "fields": [
+      {
+        "path": "choices.choices[*].label",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].otherSpecify.prompt",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].showIf",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].groupLabel",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.filter",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of this survey choice source"
+        },
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "boolean"
+        }
+      },
+      {
+        "path": "choices.expression",
+        "kind": "expression",
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "value": {
+                "type": "union",
+                "options": ["string", "number", "boolean"]
+              },
+              "label": "string",
+              "lockPosition": "boolean",
+              "locked": "boolean",
+              "terminate": {
+                "type": "object",
+                "fields": { "code": "string", "message": "string" },
+                "optional": ["code", "message"]
+              },
+              "otherSpecify": {
+                "type": "object",
+                "fields": {
+                  "prompt": "string",
+                  "required": "boolean",
+                  "entryTrace": {
+                    "type": "object",
+                    "fields": { "intervalSeconds": "number" },
+                    "optional": []
+                  }
+                },
+                "optional": ["prompt", "required", "entryTrace"]
+              },
+              "showIf": "string",
+              "group": "string",
+              "groupLabel": "string"
+            },
+            "optional": [
+              "lockPosition",
+              "locked",
+              "terminate",
+              "otherSpecify",
+              "showIf",
+              "group",
+              "groupLabel"
+            ]
+          }
+        },
+        "scope": "resource",
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  { "type": "string" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              },
+              "label": { "type": "string" },
+              "lockPosition": { "type": "boolean", "const": true },
+              "locked": { "type": "boolean", "const": true },
+              "terminate": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                  },
+                  "message": { "type": "string" }
+                },
+                "additionalProperties": false
+              },
+              "otherSpecify": {
+                "type": "object",
+                "properties": {
+                  "prompt": { "type": "string" },
+                  "required": { "type": "boolean" },
+                  "entryTrace": {
+                    "type": "object",
+                    "properties": {
+                      "intervalSeconds": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": ["intervalSeconds"],
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "showIf": { "type": "string", "minLength": 1 },
+              "group": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "groupLabel": { "type": "string" }
+            },
+            "required": ["value", "label"],
+            "additionalProperties": false
+          }
+        }
+      },
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "input.orderFrom",
+        "kind": "expression",
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "union",
+            "options": ["string", "number", "boolean"]
+          }
+        },
+        "scope": "resource",
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
+          }
+        }
+      },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.value",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "manyOf": {
+    "producedValue": "resource-owned",
+    "fields": [
+      {
+        "path": "choices.choices[*].label",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].otherSpecify.prompt",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].showIf",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].groupLabel",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.filter",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of this survey choice source"
+        },
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "boolean"
+        }
+      },
+      {
+        "path": "choices.expression",
+        "kind": "expression",
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "value": {
+                "type": "union",
+                "options": ["string", "number", "boolean"]
+              },
+              "label": "string",
+              "lockPosition": "boolean",
+              "locked": "boolean",
+              "exclusive": "boolean",
+              "terminate": {
+                "type": "object",
+                "fields": { "code": "string", "message": "string" },
+                "optional": ["code", "message"]
+              },
+              "otherSpecify": {
+                "type": "object",
+                "fields": {
+                  "prompt": "string",
+                  "required": "boolean",
+                  "entryTrace": {
+                    "type": "object",
+                    "fields": { "intervalSeconds": "number" },
+                    "optional": []
+                  }
+                },
+                "optional": ["prompt", "required", "entryTrace"]
+              },
+              "showIf": "string",
+              "group": "string",
+              "groupLabel": "string"
+            },
+            "optional": [
+              "lockPosition",
+              "locked",
+              "exclusive",
+              "terminate",
+              "otherSpecify",
+              "showIf",
+              "group",
+              "groupLabel"
+            ]
+          }
+        },
+        "scope": "resource",
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  { "type": "string" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              },
+              "label": { "type": "string" },
+              "lockPosition": { "type": "boolean", "const": true },
+              "locked": { "type": "boolean", "const": true },
+              "exclusive": { "type": "boolean", "const": true },
+              "terminate": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                  },
+                  "message": { "type": "string" }
+                },
+                "additionalProperties": false
+              },
+              "otherSpecify": {
+                "type": "object",
+                "properties": {
+                  "prompt": { "type": "string" },
+                  "required": { "type": "boolean" },
+                  "entryTrace": {
+                    "type": "object",
+                    "properties": {
+                      "intervalSeconds": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": ["intervalSeconds"],
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "showIf": { "type": "string", "minLength": 1 },
+              "group": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "groupLabel": { "type": "string" }
+            },
+            "required": ["value", "label"],
+            "additionalProperties": false
+          }
+        }
+      },
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "input.orderFrom",
+        "kind": "expression",
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "union",
+            "options": ["string", "number", "boolean"]
+          }
+        },
+        "scope": "resource",
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
+          }
+        }
+      },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.value",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "orderOf": {
+    "producedValue": "resource-owned",
+    "fields": [
+      {
+        "path": "choices.choices[*].label",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].otherSpecify.prompt",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].showIf",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].groupLabel",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.filter",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of this survey choice source"
+        },
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "boolean"
+        }
+      },
+      {
+        "path": "choices.expression",
+        "kind": "expression",
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "value": {
+                "type": "union",
+                "options": ["string", "number", "boolean"]
+              },
+              "label": "string",
+              "lockPosition": "boolean",
+              "locked": "boolean",
+              "exclusive": "boolean",
+              "terminate": {
+                "type": "object",
+                "fields": { "code": "string", "message": "string" },
+                "optional": ["code", "message"]
+              },
+              "otherSpecify": {
+                "type": "object",
+                "fields": {
+                  "prompt": "string",
+                  "required": "boolean",
+                  "entryTrace": {
+                    "type": "object",
+                    "fields": { "intervalSeconds": "number" },
+                    "optional": []
+                  }
+                },
+                "optional": ["prompt", "required", "entryTrace"]
+              },
+              "showIf": "string",
+              "when": "string",
+              "group": "string",
+              "groupLabel": "string"
+            },
+            "optional": [
+              "lockPosition",
+              "locked",
+              "exclusive",
+              "terminate",
+              "otherSpecify",
+              "showIf",
+              "when",
+              "group",
+              "groupLabel"
+            ]
+          }
+        },
+        "scope": "resource",
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  { "type": "string" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              },
+              "label": { "type": "string" },
+              "lockPosition": { "type": "boolean", "const": true },
+              "locked": { "type": "boolean", "const": true },
+              "exclusive": { "type": "boolean", "const": true },
+              "terminate": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                  },
+                  "message": { "type": "string" }
+                },
+                "additionalProperties": false
+              },
+              "otherSpecify": {
+                "type": "object",
+                "properties": {
+                  "prompt": { "type": "string" },
+                  "required": { "type": "boolean" },
+                  "entryTrace": {
+                    "type": "object",
+                    "properties": {
+                      "intervalSeconds": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": ["intervalSeconds"],
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "showIf": { "type": "string", "minLength": 1 },
+              "when": { "type": "string", "minLength": 1 },
+              "group": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "groupLabel": { "type": "string" }
+            },
+            "required": ["value", "label"],
+            "additionalProperties": false
+          }
+        }
+      },
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "input.orderFrom",
+        "kind": "expression",
+        "expected": "any",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of the input's choices"
+        }
+      },
+      {
+        "path": "validation[*].value",
+        "kind": "expression",
+        "expected": "number",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.value",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "matrix": {
+    "producedValue": "resource-owned",
+    "fields": [
+      {
+        "path": "rows.choices[*].label",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "rows.choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "rows.choices[*].otherSpecify.prompt",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "rows.choices[*].showIf",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "rows.choices[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "rows.choices[*].groupLabel",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "rows.filter",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of this survey choice source"
+        },
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "boolean"
+        }
+      },
+      {
+        "path": "rows.expression",
+        "kind": "expression",
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "value": {
+                "type": "union",
+                "options": ["string", "number", "boolean"]
+              },
+              "label": "string",
+              "lockPosition": "boolean",
+              "locked": "boolean",
+              "exclusive": "boolean",
+              "terminate": {
+                "type": "object",
+                "fields": { "code": "string", "message": "string" },
+                "optional": ["code", "message"]
+              },
+              "otherSpecify": {
+                "type": "object",
+                "fields": {
+                  "prompt": "string",
+                  "required": "boolean",
+                  "entryTrace": {
+                    "type": "object",
+                    "fields": { "intervalSeconds": "number" },
+                    "optional": []
+                  }
+                },
+                "optional": ["prompt", "required", "entryTrace"]
+              },
+              "showIf": "string",
+              "when": "string",
+              "group": "string",
+              "groupLabel": "string"
+            },
+            "optional": [
+              "lockPosition",
+              "locked",
+              "exclusive",
+              "terminate",
+              "otherSpecify",
+              "showIf",
+              "when",
+              "group",
+              "groupLabel"
+            ]
+          }
+        },
+        "scope": "resource",
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  { "type": "string" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              },
+              "label": { "type": "string" },
+              "lockPosition": { "type": "boolean", "const": true },
+              "locked": { "type": "boolean", "const": true },
+              "exclusive": { "type": "boolean", "const": true },
+              "terminate": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                  },
+                  "message": { "type": "string" }
+                },
+                "additionalProperties": false
+              },
+              "otherSpecify": {
+                "type": "object",
+                "properties": {
+                  "prompt": { "type": "string" },
+                  "required": { "type": "boolean" },
+                  "entryTrace": {
+                    "type": "object",
+                    "properties": {
+                      "intervalSeconds": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": ["intervalSeconds"],
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "showIf": { "type": "string", "minLength": 1 },
+              "when": { "type": "string", "minLength": 1 },
+              "group": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "groupLabel": { "type": "string" }
+            },
+            "required": ["value", "label"],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "path": "cols.choices[*].label",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "cols.choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "cols.choices[*].otherSpecify.prompt",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "cols.choices[*].showIf",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "cols.choices[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "cols.choices[*].groupLabel",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "cols.filter",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of this survey choice source"
+        },
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "boolean"
+        }
+      },
+      {
+        "path": "cols.expression",
+        "kind": "expression",
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "value": {
+                "type": "union",
+                "options": ["string", "number", "boolean"]
+              },
+              "label": "string",
+              "lockPosition": "boolean",
+              "locked": "boolean",
+              "exclusive": "boolean",
+              "terminate": {
+                "type": "object",
+                "fields": { "code": "string", "message": "string" },
+                "optional": ["code", "message"]
+              },
+              "otherSpecify": {
+                "type": "object",
+                "fields": {
+                  "prompt": "string",
+                  "required": "boolean",
+                  "entryTrace": {
+                    "type": "object",
+                    "fields": { "intervalSeconds": "number" },
+                    "optional": []
+                  }
+                },
+                "optional": ["prompt", "required", "entryTrace"]
+              },
+              "showIf": "string",
+              "when": "string",
+              "group": "string",
+              "groupLabel": "string"
+            },
+            "optional": [
+              "lockPosition",
+              "locked",
+              "exclusive",
+              "terminate",
+              "otherSpecify",
+              "showIf",
+              "when",
+              "group",
+              "groupLabel"
+            ]
+          }
+        },
+        "scope": "resource",
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  { "type": "string" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              },
+              "label": { "type": "string" },
+              "lockPosition": { "type": "boolean", "const": true },
+              "locked": { "type": "boolean", "const": true },
+              "exclusive": { "type": "boolean", "const": true },
+              "terminate": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                  },
+                  "message": { "type": "string" }
+                },
+                "additionalProperties": false
+              },
+              "otherSpecify": {
+                "type": "object",
+                "properties": {
+                  "prompt": { "type": "string" },
+                  "required": { "type": "boolean" },
+                  "entryTrace": {
+                    "type": "object",
+                    "properties": {
+                      "intervalSeconds": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": ["intervalSeconds"],
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "showIf": { "type": "string", "minLength": 1 },
+              "when": { "type": "string", "minLength": 1 },
+              "group": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "groupLabel": { "type": "string" }
+            },
+            "required": ["value", "label"],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "path": "answer.rowSum.target",
+        "kind": "expression",
+        "expected": "number",
+        "scope": "resource"
+      },
+      {
+        "path": "answer.colSum.target",
+        "kind": "expression",
+        "expected": "number",
+        "scope": "resource"
+      },
+      { "path": "answer.prefix", "kind": "text" },
+      { "path": "answer.suffix", "kind": "text" },
+      { "path": "endLabels.row.left", "kind": "content", "scope": "resource" },
+      { "path": "endLabels.row.right", "kind": "content", "scope": "resource" },
+      { "path": "endLabels.col.top", "kind": "content", "scope": "resource" },
+      {
+        "path": "endLabels.col.bottom",
+        "kind": "content",
+        "scope": "resource"
+      },
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "input.orderFrom",
+        "kind": "expression",
+        "expected": "any",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of the input's choices"
+        }
+      },
+      {
+        "path": "validation[*].value",
+        "kind": "expression",
+        "expected": "number",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.value",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "cardSort": {
+    "producedValue": "resource-owned",
+    "fields": [
+      {
+        "path": "cards.choices[*].label",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "cards.choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "cards.choices[*].otherSpecify.prompt",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "cards.choices[*].showIf",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "cards.choices[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "cards.choices[*].groupLabel",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "cards.filter",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of this survey choice source"
+        },
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "boolean"
+        }
+      },
+      {
+        "path": "cards.expression",
+        "kind": "expression",
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "value": {
+                "type": "union",
+                "options": ["string", "number", "boolean"]
+              },
+              "label": "string",
+              "lockPosition": "boolean",
+              "locked": "boolean",
+              "exclusive": "boolean",
+              "terminate": {
+                "type": "object",
+                "fields": { "code": "string", "message": "string" },
+                "optional": ["code", "message"]
+              },
+              "otherSpecify": {
+                "type": "object",
+                "fields": {
+                  "prompt": "string",
+                  "required": "boolean",
+                  "entryTrace": {
+                    "type": "object",
+                    "fields": { "intervalSeconds": "number" },
+                    "optional": []
+                  }
+                },
+                "optional": ["prompt", "required", "entryTrace"]
+              },
+              "showIf": "string",
+              "when": "string",
+              "group": "string",
+              "groupLabel": "string"
+            },
+            "optional": [
+              "lockPosition",
+              "locked",
+              "exclusive",
+              "terminate",
+              "otherSpecify",
+              "showIf",
+              "when",
+              "group",
+              "groupLabel"
+            ]
+          }
+        },
+        "scope": "resource",
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  { "type": "string" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              },
+              "label": { "type": "string" },
+              "lockPosition": { "type": "boolean", "const": true },
+              "locked": { "type": "boolean", "const": true },
+              "exclusive": { "type": "boolean", "const": true },
+              "terminate": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                  },
+                  "message": { "type": "string" }
+                },
+                "additionalProperties": false
+              },
+              "otherSpecify": {
+                "type": "object",
+                "properties": {
+                  "prompt": { "type": "string" },
+                  "required": { "type": "boolean" },
+                  "entryTrace": {
+                    "type": "object",
+                    "properties": {
+                      "intervalSeconds": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": ["intervalSeconds"],
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "showIf": { "type": "string", "minLength": 1 },
+              "when": { "type": "string", "minLength": 1 },
+              "group": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "groupLabel": { "type": "string" }
+            },
+            "required": ["value", "label"],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "path": "categories.choices[*].label",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "categories.choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "categories.choices[*].otherSpecify.prompt",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "categories.choices[*].showIf",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "categories.choices[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "categories.choices[*].groupLabel",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "categories.filter",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of this survey choice source"
+        },
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "boolean"
+        }
+      },
+      {
+        "path": "categories.expression",
+        "kind": "expression",
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "value": {
+                "type": "union",
+                "options": ["string", "number", "boolean"]
+              },
+              "label": "string",
+              "lockPosition": "boolean",
+              "locked": "boolean",
+              "exclusive": "boolean",
+              "terminate": {
+                "type": "object",
+                "fields": { "code": "string", "message": "string" },
+                "optional": ["code", "message"]
+              },
+              "otherSpecify": {
+                "type": "object",
+                "fields": {
+                  "prompt": "string",
+                  "required": "boolean",
+                  "entryTrace": {
+                    "type": "object",
+                    "fields": { "intervalSeconds": "number" },
+                    "optional": []
+                  }
+                },
+                "optional": ["prompt", "required", "entryTrace"]
+              },
+              "showIf": "string",
+              "when": "string",
+              "group": "string",
+              "groupLabel": "string"
+            },
+            "optional": [
+              "lockPosition",
+              "locked",
+              "exclusive",
+              "terminate",
+              "otherSpecify",
+              "showIf",
+              "when",
+              "group",
+              "groupLabel"
+            ]
+          }
+        },
+        "scope": "resource",
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  { "type": "string" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              },
+              "label": { "type": "string" },
+              "lockPosition": { "type": "boolean", "const": true },
+              "locked": { "type": "boolean", "const": true },
+              "exclusive": { "type": "boolean", "const": true },
+              "terminate": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                  },
+                  "message": { "type": "string" }
+                },
+                "additionalProperties": false
+              },
+              "otherSpecify": {
+                "type": "object",
+                "properties": {
+                  "prompt": { "type": "string" },
+                  "required": { "type": "boolean" },
+                  "entryTrace": {
+                    "type": "object",
+                    "properties": {
+                      "intervalSeconds": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": ["intervalSeconds"],
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "showIf": { "type": "string", "minLength": 1 },
+              "when": { "type": "string", "minLength": 1 },
+              "group": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "groupLabel": { "type": "string" }
+            },
+            "required": ["value", "label"],
+            "additionalProperties": false
+          }
+        }
+      },
+      { "path": "unassignedLabel", "kind": "content", "scope": "resource" },
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "input.orderFrom",
+        "kind": "expression",
+        "expected": "any",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of the input's choices"
+        }
+      },
+      {
+        "path": "validation[*].value",
+        "kind": "expression",
+        "expected": "number",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.value",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "maxdiffPick": {
+    "producedValue": "resource-owned",
+    "fields": [
+      {
+        "path": "items",
+        "kind": "expression",
+        "expected": { "type": "array", "items": "any" },
+        "scope": "resource"
+      },
+      { "path": "leftLabel", "kind": "content", "scope": "resource" },
+      { "path": "rightLabel", "kind": "content", "scope": "resource" },
+      { "path": "anchor.label", "kind": "content", "scope": "resource" },
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "input.orderFrom",
+        "kind": "expression",
+        "expected": "any",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of the input's choices"
+        }
+      },
+      {
+        "path": "validation[*].value",
+        "kind": "expression",
+        "expected": "number",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.value",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "conjointPick": {
+    "producedValue": "resource-owned",
+    "fields": [
+      {
+        "path": "profiles",
+        "kind": "expression",
+        "expected": {
+          "type": "array",
+          "items": { "type": "object", "fields": {}, "open": true }
+        },
+        "scope": "resource"
+      },
+      { "path": "noneLabel", "kind": "content", "scope": "resource" },
+      { "path": "dualChoice.question", "kind": "content", "scope": "resource" },
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "input.orderFrom",
+        "kind": "expression",
+        "expected": "any",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of the input's choices"
+        }
+      },
+      {
+        "path": "validation[*].value",
+        "kind": "expression",
+        "expected": "number",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.value",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "textHighlight": {
+    "producedValue": "resource-owned",
+    "fields": [
+      { "path": "tokens.text", "kind": "content", "scope": "resource" },
+      {
+        "path": "tokens.choices[*].label",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "tokens.choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "tokens.choices[*].otherSpecify.prompt",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "tokens.choices[*].showIf",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "tokens.choices[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "tokens.choices[*].groupLabel",
+        "kind": "content",
+        "scope": "resource"
+      },
+      { "path": "markers[*].label", "kind": "content", "scope": "resource" },
+      {
+        "path": "markers[*].showIf",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "input.orderFrom",
+        "kind": "expression",
+        "expected": "any",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of the input's choices"
+        }
+      },
+      {
+        "path": "validation[*].value",
+        "kind": "expression",
+        "expected": "number",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.value",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "present": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "content", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "receive": {
+    "producedValue": "resource-owned",
+    "fields": [
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].label",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].otherSpecify.prompt",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].showIf",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].groupLabel",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.filter",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of this survey choice source"
+        },
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "boolean"
+        }
+      },
+      {
+        "path": "choices.expression",
+        "kind": "expression",
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "value": {
+                "type": "union",
+                "options": ["string", "number", "boolean"]
+              },
+              "label": "string",
+              "lockPosition": "boolean",
+              "locked": "boolean",
+              "exclusive": "boolean",
+              "terminate": {
+                "type": "object",
+                "fields": { "code": "string", "message": "string" },
+                "optional": ["code", "message"]
+              },
+              "otherSpecify": {
+                "type": "object",
+                "fields": {
+                  "prompt": "string",
+                  "required": "boolean",
+                  "entryTrace": {
+                    "type": "object",
+                    "fields": { "intervalSeconds": "number" },
+                    "optional": []
+                  }
+                },
+                "optional": ["prompt", "required", "entryTrace"]
+              },
+              "showIf": "string",
+              "when": "string",
+              "group": "string",
+              "groupLabel": "string"
+            },
+            "optional": [
+              "lockPosition",
+              "locked",
+              "exclusive",
+              "terminate",
+              "otherSpecify",
+              "showIf",
+              "when",
+              "group",
+              "groupLabel"
+            ]
+          }
+        },
+        "scope": "resource",
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  { "type": "string" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              },
+              "label": { "type": "string" },
+              "lockPosition": { "type": "boolean", "const": true },
+              "locked": { "type": "boolean", "const": true },
+              "exclusive": { "type": "boolean", "const": true },
+              "terminate": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                  },
+                  "message": { "type": "string" }
+                },
+                "additionalProperties": false
+              },
+              "otherSpecify": {
+                "type": "object",
+                "properties": {
+                  "prompt": { "type": "string" },
+                  "required": { "type": "boolean" },
+                  "entryTrace": {
+                    "type": "object",
+                    "properties": {
+                      "intervalSeconds": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": ["intervalSeconds"],
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "showIf": { "type": "string", "minLength": 1 },
+              "when": { "type": "string", "minLength": 1 },
+              "group": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "groupLabel": { "type": "string" }
+            },
+            "required": ["value", "label"],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "compute": {
+    "producedValue": "resource-owned",
+    "fields": [
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "expression",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].label",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].otherSpecify.prompt",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].showIf",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].groupLabel",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.filter",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource",
+        "bindings": {
+          "names": ["choice", "c", "item"],
+          "type": "dependent",
+          "parameter": true,
+          "description": "The current element of this survey choice source"
+        },
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "boolean"
+        }
+      },
+      {
+        "path": "choices.expression",
+        "kind": "expression",
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "value": {
+                "type": "union",
+                "options": ["string", "number", "boolean"]
+              },
+              "label": "string",
+              "lockPosition": "boolean",
+              "locked": "boolean",
+              "exclusive": "boolean",
+              "terminate": {
+                "type": "object",
+                "fields": { "code": "string", "message": "string" },
+                "optional": ["code", "message"]
+              },
+              "otherSpecify": {
+                "type": "object",
+                "fields": {
+                  "prompt": "string",
+                  "required": "boolean",
+                  "entryTrace": {
+                    "type": "object",
+                    "fields": { "intervalSeconds": "number" },
+                    "optional": []
+                  }
+                },
+                "optional": ["prompt", "required", "entryTrace"]
+              },
+              "showIf": "string",
+              "when": "string",
+              "group": "string",
+              "groupLabel": "string"
+            },
+            "optional": [
+              "lockPosition",
+              "locked",
+              "exclusive",
+              "terminate",
+              "otherSpecify",
+              "showIf",
+              "when",
+              "group",
+              "groupLabel"
+            ]
+          }
+        },
+        "scope": "resource",
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  { "type": "string" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              },
+              "label": { "type": "string" },
+              "lockPosition": { "type": "boolean", "const": true },
+              "locked": { "type": "boolean", "const": true },
+              "exclusive": { "type": "boolean", "const": true },
+              "terminate": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                  },
+                  "message": { "type": "string" }
+                },
+                "additionalProperties": false
+              },
+              "otherSpecify": {
+                "type": "object",
+                "properties": {
+                  "prompt": { "type": "string" },
+                  "required": { "type": "boolean" },
+                  "entryTrace": {
+                    "type": "object",
+                    "properties": {
+                      "intervalSeconds": {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      }
+                    },
+                    "required": ["intervalSeconds"],
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              },
+              "showIf": { "type": "string", "minLength": 1 },
+              "when": { "type": "string", "minLength": 1 },
+              "group": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "groupLabel": { "type": "string" }
+            },
+            "required": ["value", "label"],
+            "additionalProperties": false
+          }
+        }
+      }
+    ]
+  },
+  "function": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      {
+        "path": "",
+        "kind": "specialized",
+        "hook": "resource.verify",
+        "reason": "Function statements require ordered local binding, control-flow and return-type verification."
+      }
+    ]
+  },
+  "terminate": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "message", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "terminationReason": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "label", "kind": "content", "scope": "resource" },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "choiceList": {
+    "producedValue": "resource-owned",
+    "fields": [
+      { "path": "choices[*].label", "kind": "content", "scope": "resource" },
+      {
+        "path": "choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices[*].otherSpecify.prompt",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "choices[*].showIf",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "choices[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "choices[*].groupLabel",
+        "kind": "content",
+        "scope": "resource"
+      },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "table": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "goto": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "quota": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      {
+        "path": "buckets[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "sample": {
+    "producedValue": "resource-owned",
+    "fields": [
+      { "path": "items[*].label", "kind": "content", "scope": "resource" },
+      {
+        "path": "strategy.balanceOn[*]",
+        "kind": "expression",
+        "expected": "any",
+        "scope": "resource"
+      },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "cross": {
+    "producedValue": "resource-owned",
+    "fields": [
+      { "path": "attributes[*].label", "kind": "content", "scope": "resource" },
+      {
+        "path": "attributes[*].levels[*].label",
+        "kind": "content",
+        "scope": "resource"
+      },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
+  "forEach": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      {
+        "path": "over",
+        "kind": "expression",
+        "expected": { "type": "array", "items": "any" },
+        "scope": "resource"
+      },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "group": {
+    "producedValue": "not exposed or unresolved",
+    "fields": [
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
+    ]
+  }
+}

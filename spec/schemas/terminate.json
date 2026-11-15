@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": { "type": "string", "const": "terminate" },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "message": { "type": "string" },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "annotations": {
+      "type": "object",
+      "propertyNames": { "type": "string", "minLength": 1 },
+      "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+    },
+    "translations": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": { "type": "string", "minLength": 1 },
+        "additionalProperties": { "type": "string" }
+      }
+    },
+    "page": {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "const": "resourceReference" },
+        "targetKind": { "type": "string", "const": "page" },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        }
+      },
+      "required": ["kind", "targetKind", "name"],
+      "additionalProperties": false
+    },
+    "when": { "type": "string", "minLength": 1 }
+  },
+  "required": ["kind", "name", "code"],
+  "additionalProperties": false,
+  "$defs": {
+    "AnnotationValue": {
+      "description": "Opaque JSON-compatible annotation value: string, number, boolean, null, list or object.",
+      "anyOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" },
+        { "type": "array", "items": { "$ref": "#/$defs/AnnotationValue" } },
+        {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+        }
+      ]
+    }
+  }
+}

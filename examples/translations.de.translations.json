@@ -1,0 +1,31 @@
+{
+  "format": "osl-translations/0",
+  "locale": "de",
+  "source": "en",
+  "translations": {
+    "@metadata": {
+      "name": "Aktivitäten vor Ort"
+    },
+    "inactive": {
+      "label": "Keine Aktivitäten"
+    },
+    "frequency": {
+      "prompt": "Wie oft nehmen Sie an Aktivitäten vor Ort teil?",
+      "choices.weekly.label": "Jede Woche",
+      "choices.monthly.label": "Jeden Monat",
+      "choices.rarely.label": "Selten"
+    },
+    "activities": {
+      "prompt": "Sie haben ${frequency.selected.label} angegeben. Welche Aktivitäten haben Sie ausprobiert?",
+      "instructions": "Wählen Sie alle zutreffenden Antworten aus.",
+      "choices": {
+        "walking": { "label": "Spazierengehen" },
+        "cycling": { "label": "Radfahren" },
+        "none": { "label": "Nichts davon" }
+      }
+    },
+    "noActivities": {
+      "message": "Vielen Dank. In dieser Umfrage geht es um Aktivitäten, die Sie ausprobiert haben."
+    }
+  }
+}

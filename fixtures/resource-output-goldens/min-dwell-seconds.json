@@ -1,0 +1,49 @@
+{
+  "source": "scalar \"Q\" {\n  page = Intro.id\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" { after = Intro.id }\n",
+  "member": "id",
+  "memberOffset": 28,
+  "hoverOffset": 29,
+  "referenceOffset": 29,
+  "expectedType": "page reference",
+  "forbidden": ["telemetry", "value", "Intro"],
+  "invalid": "scalar \"Q\" {\n  page = Intro.id\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" { minDwellSeconds = 5 }\npage \"Outro\" { after = Intro.id }\n",
+  "errorText": "minDwellSeconds",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 5,
+          "character": 15
+        },
+        "end": {
+          "line": 5,
+          "character": 30
+        }
+      },
+      "severity": "error",
+      "source": "osl-hcl",
+      "code": "unknown-attribute",
+      "message": "Unknown attribute \"minDwellSeconds\" on page \"Intro\".",
+      "start": 85,
+      "end": 100
+    },
+    {
+      "range": {
+        "start": {
+          "line": 5,
+          "character": 15
+        },
+        "end": {
+          "line": 5,
+          "character": 30
+        }
+      },
+      "severity": "error",
+      "source": "osl-hcl",
+      "code": "parse",
+      "message": "HCL compile error: survey.osl:6,16-31: minDwellSeconds is not supported; use page telemetry elapsedSeconds in an existing expression where appropriate",
+      "start": 85,
+      "end": 100
+    }
+  ]
+}

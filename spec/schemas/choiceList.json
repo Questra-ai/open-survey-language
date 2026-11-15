@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": { "type": "string", "const": "choiceList" },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "choices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
+          },
+          "label": { "type": "string" },
+          "lockPosition": { "type": "boolean", "const": true },
+          "locked": { "type": "boolean", "const": true },
+          "exclusive": { "type": "boolean", "const": true },
+          "terminate": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "message": { "type": "string" }
+            },
+            "additionalProperties": false
+          },
+          "otherSpecify": {
+            "type": "object",
+            "properties": {
+              "prompt": { "type": "string" },
+              "required": { "type": "boolean" },
+              "entryTrace": {
+                "type": "object",
+                "properties": {
+                  "intervalSeconds": { "type": "number", "exclusiveMinimum": 0 }
+                },
+                "required": ["intervalSeconds"],
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "showIf": { "type": "string", "minLength": 1 },
+          "when": { "type": "string", "minLength": 1 },
+          "group": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "groupLabel": { "type": "string" }
+        },
+        "required": ["value", "label"],
+        "additionalProperties": false
+      }
+    },
+    "annotations": {
+      "type": "object",
+      "propertyNames": { "type": "string", "minLength": 1 },
+      "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+    },
+    "translations": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": { "type": "string", "minLength": 1 },
+        "additionalProperties": { "type": "string" }
+      }
+    }
+  },
+  "required": ["kind", "name", "choices"],
+  "additionalProperties": false,
+  "$defs": {
+    "AnnotationValue": {
+      "description": "Opaque JSON-compatible annotation value: string, number, boolean, null, list or object.",
+      "anyOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" },
+        { "type": "array", "items": { "$ref": "#/$defs/AnnotationValue" } },
+        {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+        }
+      ]
+    }
+  }
+}

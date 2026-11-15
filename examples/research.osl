@@ -1,0 +1,17 @@
+metadata { name = "Synthetic MaxDiff design" }
+sample "featureDesign" {
+  pickN = 3
+  rounds = 4
+  strategy = {algorithm="balanced"}
+  items = [{value="quiet",label="Quiet"},{value="compact",label="Compact"},{value="bright",label="Bright"},{value="durable",label="Durable"}]
+}
+forEach "featureTasks" {
+  over = featureDesign.assigned
+  as = "task"
+  maxdiffPick "priorities" {
+    prompt = "Which matters most and least?"
+    items = task
+    leftLabel = "Most"
+    rightLabel = "Least"
+  }
+}

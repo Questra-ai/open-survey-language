@@ -1,0 +1,31 @@
+{
+  "source": "manyOf \"Pick\" {\n  min = 2\n  optional = true\n  prompt = \"Choose\"\n  choices = [{ value = 1, label = \"One\" }]\n  noAnswer = { code = \"skip\", label = \"Skip\" }\n}\ncompute \"Text\" {\n  type = \"string\"\n  expression = Pick.selected[0].otherText\n}\n",
+  "member": "otherText",
+  "memberOffset": 223,
+  "hoverOffset": 228,
+  "referenceOffset": 208,
+  "expectedType": "string | null",
+  "forbidden": ["showIf", "group", "terminate", "exclusive"],
+  "invalid": "manyOf \"Pick\" {\n  min = 0\n  optional = true\n  prompt = \"Choose\"\n  choices = [{ value = 1, label = \"One\" }]\n  noAnswer = { code = \"skip\", label = \"Skip\" }\n}\ncompute \"Text\" {\n  type = \"string\"\n  expression = Pick.selected[0].otherText\n}\n",
+  "errorText": "Too small",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 1,
+          "character": 2
+        },
+        "end": {
+          "line": 1,
+          "character": 9
+        }
+      },
+      "severity": "error",
+      "source": "osl-hcl",
+      "code": "schema",
+      "message": "Too small: expected number to be >0",
+      "start": 18,
+      "end": 25
+    }
+  ]
+}

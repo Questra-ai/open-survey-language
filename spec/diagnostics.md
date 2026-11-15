@@ -1,0 +1,39 @@
+# Diagnostics — working draft 0.2.0
+
+[Specification overview](README.md) · [Shared language rules](language.md)
+
+The shared service runs structural checks, HCL mapping, normalized schema validation,
+then the canonical verifier. CLI and both editors consume these results.
+
+| Code                | Severity | Condition                                                                                     |
+| ------------------- | -------- | --------------------------------------------------------------------------------------------- |
+| `unknown-kind`      | error    | Unregistered resource block                                                                   |
+| `unknown-attribute` | error    | Attribute outside the kind's HCL field contract                                               |
+| `parse`             | error    | Invalid HCL or failed HCL-to-resource mapping                                                 |
+| `schema`            | error    | Required fields, types, bounds or semantic schema refinements fail                            |
+| `low`               | error    | Low-confidence verifier finding, including invalid references, scope, shapes or control rules |
+| `medium`            | warning  | A verifier concern that needs author review                                                   |
+
+Annotation diagnostics: a bare expression or HCL template sequence inside
+`annotations` is a `parse` error located at the template sequence (or at the
+`annotations` key); a key that does not follow the `namespace/name` convention is
+a `medium` finding located at that key. Unknown annotations produce no
+diagnostic.
+
+Translation diagnostics: for each target locale in `metadata.locales`, missing
+translations are a `medium` finding per element, located at its `translations`
+attribute or at the element; an orphaned entry (no such element or
+human-readable field) is `medium`; translated text whose `${...}` references
+differ from its source is `low`. Findings about a translation file name the file
+and have no source range. See [translations](../docs/translations.md#verifier-diagnostics).
+
+`verifyProgram` returns high/medium/low confidence counts and triage by program path.
+High-confidence nodes are not emitted as editor diagnostics. The service treats
+undeclared identifiers as low confidence. Messages preserve the verifier reasons;
+editor ranges resolve program/schema paths to source blocks or attributes, falling
+back to the relevant block where exact mapping is unavailable. Ranges use zero-based
+UTF-16 positions in the service and editor-native conversions in adapters.
+
+CLI exit 0 means no error diagnostics, 1 means a language error, and 2 means usage,
+unsupported filename, an unreadable or malformed translation file, or I/O failure. Warnings do not cause exit 1. Static success
+is not proof of runtime completion, external file validity or statistical design quality.

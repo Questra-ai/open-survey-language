@@ -1,0 +1,477 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "const": "compute" },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "resourceReference" },
+            "targetKind": { "type": "string", "const": "page" },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            }
+          },
+          "required": ["kind", "targetKind", "name"],
+          "additionalProperties": false
+        },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "annotations": {
+          "type": "object",
+          "propertyNames": { "type": "string", "minLength": 1 },
+          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+        },
+        "translations": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": { "type": "string", "minLength": 1 },
+            "additionalProperties": { "type": "string" }
+          }
+        },
+        "type": {
+          "type": "string",
+          "enum": ["string", "number", "integer", "boolean", "null"]
+        },
+        "expression": { "type": "string", "minLength": 1 }
+      },
+      "required": ["kind", "name", "type", "expression"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "const": "compute" },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "resourceReference" },
+            "targetKind": { "type": "string", "const": "page" },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            }
+          },
+          "required": ["kind", "targetKind", "name"],
+          "additionalProperties": false
+        },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "annotations": {
+          "type": "object",
+          "propertyNames": { "type": "string", "minLength": 1 },
+          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+        },
+        "translations": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": { "type": "string", "minLength": 1 },
+            "additionalProperties": { "type": "string" }
+          }
+        },
+        "type": { "type": "string", "const": "array" },
+        "items": {
+          "type": "string",
+          "enum": ["string", "number", "integer", "boolean", "null"]
+        },
+        "expression": { "type": "string", "minLength": 1 }
+      },
+      "required": ["kind", "name", "type", "expression"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "const": "compute" },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "resourceReference" },
+            "targetKind": { "type": "string", "const": "page" },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            }
+          },
+          "required": ["kind", "targetKind", "name"],
+          "additionalProperties": false
+        },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "annotations": {
+          "type": "object",
+          "propertyNames": { "type": "string", "minLength": 1 },
+          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+        },
+        "translations": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": { "type": "string", "minLength": 1 },
+            "additionalProperties": { "type": "string" }
+          }
+        },
+        "type": { "type": "string", "const": "single" },
+        "choices": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "static" },
+                "choices": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "anyOf": [
+                          { "type": "string" },
+                          { "type": "number" },
+                          { "type": "boolean" }
+                        ]
+                      },
+                      "label": { "type": "string" },
+                      "lockPosition": { "type": "boolean", "const": true },
+                      "locked": { "type": "boolean", "const": true },
+                      "exclusive": { "type": "boolean", "const": true },
+                      "terminate": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                          },
+                          "message": { "type": "string" }
+                        },
+                        "additionalProperties": false
+                      },
+                      "otherSpecify": {
+                        "type": "object",
+                        "properties": {
+                          "prompt": { "type": "string" },
+                          "required": { "type": "boolean" },
+                          "entryTrace": {
+                            "type": "object",
+                            "properties": {
+                              "intervalSeconds": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              }
+                            },
+                            "required": ["intervalSeconds"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "showIf": { "type": "string", "minLength": 1 },
+                      "when": { "type": "string", "minLength": 1 },
+                      "group": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                      },
+                      "groupLabel": { "type": "string" }
+                    },
+                    "required": ["value", "label"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["kind", "choices"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "fromSelections" },
+                "sourceName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                },
+                "align": {
+                  "type": "object",
+                  "properties": {
+                    "order": {
+                      "type": "string",
+                      "enum": ["sourceOrder", "random", "docOrder"]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "order": {
+                  "type": "string",
+                  "enum": ["sourceOrder", "random", "docOrder"]
+                },
+                "filter": { "type": "string", "minLength": 1 }
+              },
+              "required": ["kind", "sourceName"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "fromList" },
+                "listName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                },
+                "filter": { "type": "string", "minLength": 1 }
+              },
+              "required": ["kind", "listName"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "expression" },
+                "expression": { "type": "string", "minLength": 1 }
+              },
+              "required": ["kind", "expression"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": ["kind", "name", "type", "choices"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "const": "compute" },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "page": {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "resourceReference" },
+            "targetKind": { "type": "string", "const": "page" },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            }
+          },
+          "required": ["kind", "targetKind", "name"],
+          "additionalProperties": false
+        },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "annotations": {
+          "type": "object",
+          "propertyNames": { "type": "string", "minLength": 1 },
+          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+        },
+        "translations": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": { "type": "string", "minLength": 1 },
+            "additionalProperties": { "type": "string" }
+          }
+        },
+        "type": { "type": "string", "const": "multi" },
+        "choices": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "static" },
+                "choices": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "anyOf": [
+                          { "type": "string" },
+                          { "type": "number" },
+                          { "type": "boolean" }
+                        ]
+                      },
+                      "label": { "type": "string" },
+                      "lockPosition": { "type": "boolean", "const": true },
+                      "locked": { "type": "boolean", "const": true },
+                      "exclusive": { "type": "boolean", "const": true },
+                      "terminate": {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                          },
+                          "message": { "type": "string" }
+                        },
+                        "additionalProperties": false
+                      },
+                      "otherSpecify": {
+                        "type": "object",
+                        "properties": {
+                          "prompt": { "type": "string" },
+                          "required": { "type": "boolean" },
+                          "entryTrace": {
+                            "type": "object",
+                            "properties": {
+                              "intervalSeconds": {
+                                "type": "number",
+                                "exclusiveMinimum": 0
+                              }
+                            },
+                            "required": ["intervalSeconds"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "showIf": { "type": "string", "minLength": 1 },
+                      "when": { "type": "string", "minLength": 1 },
+                      "group": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                      },
+                      "groupLabel": { "type": "string" }
+                    },
+                    "required": ["value", "label"],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": ["kind", "choices"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "fromSelections" },
+                "sourceName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                },
+                "align": {
+                  "type": "object",
+                  "properties": {
+                    "order": {
+                      "type": "string",
+                      "enum": ["sourceOrder", "random", "docOrder"]
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "order": {
+                  "type": "string",
+                  "enum": ["sourceOrder", "random", "docOrder"]
+                },
+                "filter": { "type": "string", "minLength": 1 }
+              },
+              "required": ["kind", "sourceName"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "fromList" },
+                "listName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                },
+                "filter": { "type": "string", "minLength": 1 }
+              },
+              "required": ["kind", "listName"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "expression" },
+                "expression": { "type": "string", "minLength": 1 }
+              },
+              "required": ["kind", "expression"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "required": ["kind", "name", "type", "choices"],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "AnnotationValue": {
+      "description": "Opaque JSON-compatible annotation value: string, number, boolean, null, list or object.",
+      "anyOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" },
+        { "type": "array", "items": { "$ref": "#/$defs/AnnotationValue" } },
+        {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+        }
+      ]
+    }
+  }
+}

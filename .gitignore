@@ -1,0 +1,6 @@
+node_modules/
+dist/
+artifacts/
+fixtures/vscode/
+*.vsix
+.DS_Store

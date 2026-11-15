@@ -1,0 +1,30 @@
+{
+  "source": "compute \"Seed\" {\n type = \"integer\"\n expression = 0\n}\nscalar \"Amount\" {\n scalar = \"integer\"\n prompt = \"Amount\"\n default = Seed.value\n disabled = Seed.value == 0\n tags = [\"numeric\", \"future:custom\"]\n}\n",
+  "member": "value",
+  "memberOffset": 126,
+  "hoverOffset": 128,
+  "referenceOffset": 123,
+  "expectedType": "integer",
+  "invalid": "compute \"Seed\" {\n type = \"integer\"\n expression = 0\n}\nscalar \"Amount\" {\n scalar = \"integer\"\n prompt = \"Amount\"\n default = Seed.value\n disabled = Seed.value\n tags = [\"numeric\", \"future:custom\"]\n}\n",
+  "errorText": "expects boolean",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 8,
+          "character": 12
+        },
+        "end": {
+          "line": 8,
+          "character": 22
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "expression produces integer but this field expects boolean",
+      "start": 144,
+      "end": 154
+    }
+  ]
+}
