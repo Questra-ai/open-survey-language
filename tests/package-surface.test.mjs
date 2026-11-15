@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 
 // The root manifest is what a pinned git dependency resolves. Self-reference
 // exercises exactly the `exports` map and built files a consumer receives.
@@ -14,6 +15,9 @@ test("root exports resolve to built bundles with declarations", async () => {
   assert.deepEqual(Object.keys(manifest.exports), [
     "./core",
     "./language-service",
+    "./monaco",
+    "./browser-parser",
+    "./browser-parser/parser.wasm.gz",
     "./package.json",
   ]);
   const core = await import("@questra-ai/osl/core");
@@ -64,6 +68,105 @@ test("root core export carries annotations and the translation APIs", async () =
     core.verifyProgram(program, { translations: [file] }).triage.length,
     0,
   );
+});
+
+test("root browser parser export parses with the shipped WebAssembly", async () => {
+  assert.deepEqual(manifest.peerDependencies, { "monaco-editor": "^0.52.2" });
+  assert.equal(manifest.peerDependenciesMeta["monaco-editor"].optional, true);
+  // The entry loads the Go runtime shim itself; the gzip-compressed parser is
+  // the file a bundler serves for `…/browser-parser/parser.wasm.gz`.
+  const { createBrowserParser } =
+    await import("@questra-ai/osl/browser-parser");
+  const wasm = await readFile(
+    fileURLToPath(
+      import.meta.resolve("@questra-ai/osl/browser-parser/parser.wasm.gz"),
+    ),
+  );
+  assert.deepEqual([...wasm.subarray(0, 2)], [0x1f, 0x8b]);
+  const parser = await createBrowserParser(wasm);
+  const core = await import("@questra-ai/osl/core");
+  const source = await readFile("examples/research.osl", "utf8");
+  assert.deepEqual(
+    await parser("survey.osl", source),
+    await core.parseHcl("survey.osl", source),
+  );
+  await assert.rejects(parser("survey.osl", 'oneOf "q" {'));
+  const { diagnostics } = await (
+    await import("@questra-ai/osl/language-service")
+  )
+    .createLanguageService(parser)
+    .diagnostics(await readFile("fixtures/invalid-cross.osl", "utf8"));
+  assert(diagnostics.some((d) => d.severity === "error"));
+});
+
+test("root monaco export registers the language on a Monaco instance", async () => {
+  const text = await readFile("dist/monaco.js", "utf8");
+  // One language service for the page: the adapter imports the sibling bundle
+  // and never Monaco itself (the host application supplies it).
+  assert.match(text, /from "\.\/language-service\.js"/);
+  assert.doesNotMatch(text, /from "monaco-editor/);
+  const { registerOsl, OSL_LANGUAGE_ID } =
+    await import("@questra-ai/osl/monaco");
+  const core = await import("@questra-ai/osl/core");
+  const calls = [];
+  const disposable = () => ({ dispose() {} });
+  const record =
+    (name) =>
+    (...args) => {
+      calls.push([name, args[0]]);
+      return disposable();
+    };
+  const monaco = {
+    MarkerSeverity: { Error: 8, Warning: 4 },
+    languages: {
+      CompletionItemKind: { Snippet: 27 },
+      CompletionItemInsertTextRule: { InsertAsSnippet: 4 },
+      register: record("register"),
+      setLanguageConfiguration: record("configuration"),
+      setMonarchTokensProvider: record("tokens"),
+      registerCompletionItemProvider: record("completion"),
+      registerHoverProvider: record("hover"),
+      registerDefinitionProvider: record("definition"),
+      registerReferenceProvider: record("references"),
+    },
+    editor: {
+      onDidCreateModel: disposable,
+      onDidChangeModelLanguage: disposable,
+      getModels: () => [],
+      setModelMarkers() {},
+    },
+  };
+  const adapter = registerOsl(monaco, core.parseHcl);
+  assert.equal(OSL_LANGUAGE_ID, "osl");
+  assert.deepEqual(calls[0], ["register", calls[0][1]]);
+  assert.equal(calls[0][1].id, "osl");
+  for (const name of [
+    "configuration",
+    "tokens",
+    "completion",
+    "hover",
+    "definition",
+    "references",
+  ])
+    assert(
+      calls.some(([call, language]) => call === name && language === "osl"),
+      name,
+    );
+  assert.deepEqual(
+    adapter.service.completions("cro", 3).map((c) => c.label),
+    ["cross"],
+  );
+  adapter.dispose();
+});
+
+test("declarations type-check for a browser consumer (bundler resolution)", () => {
+  const tsc = createRequire(import.meta.url).resolve("typescript/bin/tsc");
+  const result = spawnSync(
+    process.execPath,
+    [tsc, "-p", "fixtures/package-consumer/tsconfig.browser.json"],
+    { encoding: "utf8" },
+  );
+  assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
 test("declarations type-check for a Node ESM consumer (module nodenext)", () => {

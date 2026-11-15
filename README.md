@@ -97,7 +97,7 @@ HCL foundation and end-to-end type-safety model. Continue with:
 | `packages/osl-monaco`           | Monaco providers and marker lifecycle using the same service                         |
 | `examples/monaco`               | Local editor demonstration; no respondent application                                |
 | `tests`, `fixtures`             | Conformance, shared editor goldens and native integration checks                     |
-| `dist/` (built, not committed)  | Root package surface for a pinned git dependency: `core`, `language-service`, CLI    |
+| `dist/` (built, not committed)  | Root package surface for a pinned git dependency: core, service, editor entries, CLI |
 | `brand/`                        | The OSL logo and the script that builds it                                           |
 
 The service is a library, not an LSP transport. It has no editor imports or Node
@@ -146,7 +146,9 @@ locally. Integration requires loading `wasm_exec.js`, then creating the browser
 parser and passing it to `registerOsl(monaco, parser)`; see the runnable example.
 Use one registration per Monaco instance, and call its `dispose()` on teardown.
 The pinned Go shim provides browser stubs for Go's filesystem/process interface;
-it does not import Node modules or grant filesystem access.
+it does not import Node modules or grant filesystem access. An application
+that installs the root package uses its editor entries instead; see
+[Monaco in a web application](#monaco-in-a-web-application).
 
 ## Use as a pinned git dependency
 
@@ -170,8 +172,9 @@ rules, but nothing is published yet.
 
 npm clones that commit, installs its build tools and runs the root `prepare`
 script, which builds only the package surface in `dist/` (Node ESM bundles and
-`.d.ts` declarations). It does not build the editors or download browsers or
-VS Code. Installing with `--ignore-scripts` skips that build.
+`.d.ts` declarations, the Monaco adapter, the browser parser and its
+WebAssembly). It does not build the demo or the VS Code extension, or download
+browsers or VS Code. Installing with `--ignore-scripts` skips that build.
 
 ```ts
 import {
@@ -201,13 +204,56 @@ const { diagnostics } =
 | ---------------------------------- | --------------------------------------------------------------- |
 | `@questra-ai/osl/core`             | Schema, HCL compiler, verifier, serializer, expression tooling  |
 | `@questra-ai/osl/language-service` | Diagnostics with ranges, completion, hover, symbols, navigation |
+| `@questra-ai/osl/monaco`           | `registerOsl(monaco, parser)`: the Monaco language adapter      |
+| `@questra-ai/osl/browser-parser`   | `createBrowserParser(wasm)`: the HCL parser for a browser       |
+| `…/browser-parser/parser.wasm.gz`  | The parser WebAssembly (gzip), to serve from your own origin    |
 | `osl-verify` (bin)                 | The verifier CLI                                                |
 
-The package is ESM only and needs Node 22.13+ or 24+. Its runtime dependencies
+The package is ESM only and needs Node 22.13+ or 24+ (the editor entries run
+in a browser). Its runtime dependencies
 are `@cdktf/hcl2json` (the pinned HCL parser, loaded as WASM on first use),
 `acorn` and `zod`. The manifest is marked `private` only so that it is not
 published to a registry by accident; the code is licensed under Apache-2.0.
 `npm run build:package` rebuilds the surface in a checkout.
+
+### Monaco in a web application
+
+`@questra-ai/osl/monaco` registers the `osl` language on a Monaco instance the
+application supplies (`monaco-editor` is an optional peer dependency, tested
+with 0.52): syntax colouring, bracket and comment configuration, live
+diagnostics as markers, completion, hover, go to definition and find
+references, all from the same language service as the CLI. It imports
+`@questra-ai/osl/language-service` rather than carrying a second copy.
+
+`@questra-ai/osl/browser-parser` is the HCL parser for a browser. The entry
+loads the parser's Go runtime shim itself; the application serves the parser
+WebAssembly from its own origin and passes its URL (or its bytes). The file is
+shipped gzip-compressed (1.7 MB; 6.5 MB inflated) and is inflated in the
+browser when the server has not already done so. With a bundler that turns an
+asset import into a URL (Vite shown):
+
+```ts
+import * as monaco from "monaco-editor";
+import { createBrowserParser } from "@questra-ai/osl/browser-parser";
+import parserUrl from "@questra-ai/osl/browser-parser/parser.wasm.gz?url";
+import { OSL_LANGUAGE_ID, registerOsl } from "@questra-ai/osl/monaco";
+
+const parser = await createBrowserParser(parserUrl);
+const osl = registerOsl(monaco, parser); // once per Monaco instance
+const model = monaco.editor.createModel(source, OSL_LANGUAGE_ID);
+monaco.editor.create(element, { model });
+// osl.check(model) re-runs diagnostics; osl.dispose() on teardown.
+```
+
+Nothing is fetched from another origin and nothing is evaluated from a string,
+so a strict Content-Security-Policy needs only `'wasm-unsafe-eval'` in
+`script-src` for the parser. The Go shim defines the globals `Go`, `fs` and
+`process` (browser stubs with no filesystem or process access) where it runs,
+and there is one parser instance per page or worker. An application that wants
+neither the globals nor the parse on its main thread can import
+`@questra-ai/osl/browser-parser` inside a Web Worker and pass `registerOsl` a
+parser function that posts the source to it: a parser is any
+`(filename, source) => Promise<unknown>`.
 
 See [verification](docs/verification.md) and
 [third-party notices](THIRD_PARTY_NOTICES.md).

@@ -5,9 +5,17 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
-const built = ["core.js", "core.d.ts", "language-service.js", "cli.js"].every(
-  (file) => existsSync(path.join(root, "dist", file)),
-);
+const built = [
+  "core.js",
+  "core.d.ts",
+  "language-service.js",
+  "cli.js",
+  "monaco.js",
+  "monaco.d.ts",
+  "browser-parser.js",
+  "wasm_exec.js",
+  "parser.wasm.gz",
+].every((file) => existsSync(path.join(root, "dist", file)));
 if (!built) {
   let tools = true;
   try {

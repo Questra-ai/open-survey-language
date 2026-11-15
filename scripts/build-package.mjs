@@ -1,9 +1,17 @@
 // Lean build of the root package surface consumed as a pinned git dependency:
-// self-contained Node ESM bundles plus declaration files. No browser, Monaco,
-// VS Code or Playwright work happens here; see scripts/build.mjs for those.
+// self-contained Node ESM bundles, the browser editor entries (Monaco adapter,
+// browser parser and its WebAssembly) and declaration files. No demo, VS Code
+// or Playwright work happens here; see scripts/build.mjs for those.
 import { build } from "esbuild";
 import { spawnSync } from "node:child_process";
-import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  mkdir,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 
@@ -45,6 +53,55 @@ export async function buildPackage() {
       alias,
       external,
     });
+
+  // Browser editor entries. The Monaco adapter shares the language service
+  // bundle instead of carrying a second copy; `monaco-editor` is a type-only
+  // import, so the host application supplies Monaco itself.
+  await build({
+    entryPoints: [source("osl-monaco/src/index.ts")],
+    outfile: path.join(out, "monaco.js"),
+    bundle: true,
+    platform: "browser",
+    target: "es2022",
+    format: "esm",
+    sourcemap: false,
+    logLevel: "warning",
+    plugins: [
+      {
+        name: "shared-language-service",
+        setup(pending) {
+          pending.onResolve(
+            { filter: /^@questra-ai\/osl-language-service$/ },
+            () => ({ path: "./language-service.js", external: true }),
+          );
+        },
+      },
+    ],
+  });
+  // The browser parser entry loads the Go runtime shim itself; the shim and
+  // the parser WebAssembly are the parser package's own files, unmodified.
+  await build({
+    entryPoints: [source("osl-browser-parser/src/index.ts")],
+    outfile: path.join(out, "browser-parser.js"),
+    bundle: true,
+    platform: "browser",
+    target: "es2022",
+    format: "esm",
+    sourcemap: false,
+    logLevel: "warning",
+    banner: { js: 'import "./wasm_exec.js";' },
+  });
+  const parserPackage = path.dirname(
+    createRequire(import.meta.url).resolve("@cdktf/hcl2json/package.json"),
+  );
+  await copyFile(
+    path.join(parserPackage, "wasm/wasm_exec.js"),
+    path.join(out, "wasm_exec.js"),
+  );
+  await copyFile(
+    path.join(parserPackage, "main.wasm.gz"),
+    path.join(out, "parser.wasm.gz"),
+  );
 
   const tsc = createRequire(import.meta.url).resolve("typescript/bin/tsc");
   const emitted = spawnSync(
@@ -88,6 +145,14 @@ export async function buildPackage() {
   await writeFile(
     path.join(out, "language-service.d.ts"),
     'export * from "./types/osl-language-service/src/index.js";\n',
+  );
+  await writeFile(
+    path.join(out, "monaco.d.ts"),
+    'export * from "./types/osl-monaco/src/index.js";\n',
+  );
+  await writeFile(
+    path.join(out, "browser-parser.d.ts"),
+    'export * from "./types/osl-browser-parser/src/index.js";\n',
   );
 }
 

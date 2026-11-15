@@ -10,6 +10,8 @@
   "include": [],
   "files": [
     "packages/osl-core/src/index.ts",
-    "packages/osl-language-service/src/index.ts"
+    "packages/osl-language-service/src/index.ts",
+    "packages/osl-monaco/src/index.ts",
+    "packages/osl-browser-parser/src/index.ts"
   ]
 }

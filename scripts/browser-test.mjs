@@ -86,6 +86,42 @@ try {
     );
     assert(!actual.some((d) => d.severity === "error"), name);
   }
+  // Syntax colouring: the Monarch grammar classifies the lexical categories
+  // a theme colours, including inside interpolations and block comments.
+  const tokens = await page.evaluate(() => {
+    const { monaco } = window.oslDemo;
+    const source = [
+      'oneOf "color" { # trailing',
+      '  prompt = "Pick ${intro.value} \\"now\\""',
+      "  required = true",
+      "  min = 2 /* block",
+      "  still */ max = 3",
+      "}",
+    ].join("\n");
+    const lines = source.split("\n");
+    return monaco.editor.tokenize(source, "osl").map((line, index) =>
+      line.map((token, at) => ({
+        text: lines[index].slice(token.offset, line[at + 1]?.offset),
+        type: token.type.replace(/\.osl$/, ""),
+      })),
+    );
+  });
+  const typeOf = (line, text) =>
+    tokens[line].find((token) => token.text === text)?.type;
+  assert.equal(typeOf(0, "oneOf"), "keyword");
+  assert.equal(typeOf(0, "# trailing"), "comment");
+  assert.equal(typeOf(0, "{"), "delimiter.curly");
+  assert.equal(typeOf(1, "prompt"), "attribute.name");
+  assert.equal(typeOf(1, '"Pick '), "string");
+  assert.equal(typeOf(1, "${"), "delimiter.bracket");
+  assert.equal(typeOf(1, "intro"), "identifier");
+  assert.equal(typeOf(1, '\\"'), "string.escape");
+  assert.equal(typeOf(2, "true"), "constant");
+  assert.equal(typeOf(3, "2"), "number");
+  assert.equal(typeOf(3, "/* block"), "comment");
+  assert(
+    tokens[4][0].type === "comment" && typeOf(4, "max") === "attribute.name",
+  );
   const dynamic = JSON.parse(
     await readFile("fixtures/dynamic-golden.json", "utf8"),
   );

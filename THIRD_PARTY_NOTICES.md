@@ -26,6 +26,13 @@ The browser demonstration also uses:
 - Go wasm_exec.js — The Go Authors; BSD-3-Clause; copied unmodified from the
   pinned parser package. See https://go.dev/LICENSE and the bundled license notice.
 
+The built root package (`dist/`, not committed) additionally carries two files
+copied unmodified from @cdktf/hcl2json 0.21.0 for the browser parser entry:
+`parser.wasm.gz` (the package's `main.wasm.gz`; MPL-2.0, source at the URL
+above) and `wasm_exec.js` (The Go Authors; BSD-3-Clause). An application that
+serves them redistributes them under those licenses. monaco-editor is an
+optional peer dependency of the root package and is not bundled into it.
+
 Development dependencies are pinned by package-lock.json. Their licenses remain
 in node_modules; they are not relicensed by this repository. Build artifacts are
 local and ignored. Source dependencies are available from their upstream projects.

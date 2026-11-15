@@ -4,6 +4,8 @@ import {
   OSL_RESOURCE_KINDS,
 } from "@questra-ai/osl-language-service";
 import type { HclParser, Span } from "@questra-ai/osl-core/portable";
+/** The Monaco language id every OSL provider is registered under. */
+export const OSL_LANGUAGE_ID = "osl";
 /** Register once per Monaco instance. The caller owns models and parser loading. */
 export function registerOsl(monaco: typeof Monaco, parser: HclParser) {
   const service = createLanguageService(parser);
@@ -102,17 +104,92 @@ export function registerOsl(monaco: typeof Monaco, parser: HclParser) {
     endColumn: r.end.character + 1,
   });
   disposables.push(
-    monaco.languages.setMonarchTokensProvider("osl", {
+    monaco.languages.setLanguageConfiguration(OSL_LANGUAGE_ID, {
+      comments: { lineComment: "#", blockComment: ["/*", "*/"] },
+      brackets: [
+        ["{", "}"],
+        ["[", "]"],
+        ["(", ")"],
+      ],
+      autoClosingPairs: [
+        { open: "{", close: "}" },
+        { open: "[", close: "]" },
+        { open: "(", close: ")" },
+        { open: '"', close: '"', notIn: ["string", "comment"] },
+      ],
+      surroundingPairs: [
+        { open: "{", close: "}" },
+        { open: "[", close: "]" },
+        { open: "(", close: ")" },
+        { open: '"', close: '"' },
+      ],
+    }),
+  );
+  disposables.push(
+    monaco.languages.setMonarchTokensProvider(OSL_LANGUAGE_ID, {
+      defaultToken: "",
       keywords: OSL_RESOURCE_KINDS,
+      constants: ["true", "false", "null"],
+      brackets: [
+        { open: "{", close: "}", token: "delimiter.curly" },
+        { open: "[", close: "]", token: "delimiter.square" },
+        { open: "(", close: ")", token: "delimiter.parenthesis" },
+      ],
       tokenizer: {
-        root: [
-          [
-            /[a-zA-Z_]\w*/,
-            { cases: { "@keywords": "keyword", "@default": "identifier" } },
-          ],
-          [/"(?:[^"\\]|\\.)*"/, "string"],
+        root: [{ include: "@common" }, [/[{}()[\]]/, "@brackets"]],
+        common: [
           [/#.*$|\/\/.*$/, "comment"],
-          [/\d+(?:\.\d+)?/, "number"],
+          [/\/\*/, "comment", "@comment"],
+          [
+            /<<-?\s*([A-Za-z_]\w*)\s*$/,
+            { token: "string.heredoc.delimiter", next: "@heredoc.$1" },
+          ],
+          [/"/, "string", "@string"],
+          // An attribute name is the identifier an `=` assigns to.
+          [/[A-Za-z_][\w-]*(?=\s*=(?![=>]))/, "attribute.name"],
+          [
+            /[A-Za-z_]\w*/,
+            {
+              cases: {
+                "@keywords": "keyword",
+                "@constants": "constant",
+                "@default": "identifier",
+              },
+            },
+          ],
+          [/\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/, "number"],
+          [/=>|\.\.\.|[=!<>]=?|&&|\|\||[-+*\/%?:]/, "operator"],
+          [/[,.]/, "delimiter"],
+        ],
+        comment: [
+          [/[^*/]+/, "comment"],
+          [/\*\//, "comment", "@pop"],
+          [/[*/]/, "comment"],
+        ],
+        string: [
+          [/\$\$\{|%%\{/, "string.escape"],
+          [/[$%]\{/, "delimiter.bracket", "@interpolation"],
+          [/\\./, "string.escape"],
+          [/"/, "string", "@pop"],
+          [/[^"\\$%]+|[$%]/, "string"],
+        ],
+        interpolation: [
+          [/\{/, "delimiter.curly", "@push"],
+          [/\}/, "delimiter.bracket", "@pop"],
+          { include: "@common" },
+          [/[()[\]]/, "@brackets"],
+        ],
+        heredoc: [
+          [
+            /^\s*([A-Za-z_]\w*)\s*$/,
+            {
+              cases: {
+                "$1==$S2": { token: "string.heredoc.delimiter", next: "@pop" },
+                "@default": "string",
+              },
+            },
+          ],
+          [/.+/, "string"],
         ],
       },
     }),
