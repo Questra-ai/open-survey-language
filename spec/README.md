@@ -122,6 +122,8 @@ Read [Shared language machinery](language.md) for HCL mapping, identity and scop
 types, choice sources, piping, expression rules, composition and conformance.
 Use the [expression reference](expressions.md) for callable signatures and member
 contracts, and [diagnostics](diagnostics.md) to interpret validation results.
+[Writing OSL: lean authoring](authoring.md) shows how to write the shortest
+correct definition, by hand or by tool.
 
 ## Supported element types
 
