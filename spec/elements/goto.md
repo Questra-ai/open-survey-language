@@ -8,6 +8,8 @@ Declares a conditional jump to a downstream input or presentation screen.
 
 `target` names an allowed destination and `when` supplies the condition. A page declaration, termination directive, design or other logic resource is not a valid target. Forward target resolution is distinct from forward value access.
 
+A `goto` takes effect where it is written in the survey's [order](page.md#order). When its target is on a declared page, it goes to that page, which sits where its `page` block is written.
+
 Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
 
 ## Outputs and dependencies

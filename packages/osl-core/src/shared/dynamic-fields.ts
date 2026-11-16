@@ -18,7 +18,7 @@ export type FieldBindings = {
   description?: string;
 };
 export type DynamicFieldContract =
-  | { kind: "reference"; targetKind: string; relation: "membership" | "order" }
+  | { kind: "reference"; targetKind: string; relation: "membership" }
   | { kind: "content"; scope: "resource" }
   /** Plain human-readable text: translatable, never piped or evaluated. */
   | { kind: "text" }

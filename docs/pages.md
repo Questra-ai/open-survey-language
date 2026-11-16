@@ -1,14 +1,17 @@
 # Declared pages and native references
 
-A page is a named, top-level declaration. Assign a resource with a native HCL
-identity access (`preferences.id`); bare names, quoted strings and computed
-references are rejected.
+A page is a named, top-level declaration. It exists to put several elements on
+one page: an element joins it with a native HCL identity access
+(`page = preferences.id`); bare names, quoted strings and computed references
+are rejected. An element that names no page is a page of its own, so a question
+alone on its page needs no declaration.
 
 ```hcl
-page "intro" {}
-page "preferences" {
-  after = intro.id
+present "welcome" {
+  content = "<p>Thank you for taking part.</p>"
 }
+
+page "preferences" {}
 
 oneOf "preference" {
   page = preferences.id
@@ -18,31 +21,111 @@ oneOf "preference" {
     { value = "b", label = "Second option" }
   ]
 }
+
+scalar "reason" {
+  page = preferences.id
+  scalar = "text"
+  prompt = "Why do you prefer it?"
+}
 ```
 
-Declarations may follow their references. `page = preferences.id` creates a
-membership edge; `after = intro.id` creates an ordering prerequisite between pages.
-Both resolve only against top-level declarations, irrespective of local loop
-bindings. A reference must have exactly one target of kind `page`. Missing,
-duplicate, wrong-kind and self/cyclic ordering relationships produce errors.
-Pages cannot be declared inside groups or loops. Nested resources may reference
-top-level pages. Page declarations expose `id` and `telemetry.elapsedSeconds` and are not goto
-destinations; existing goto question/screen rules remain unchanged.
+This survey has two pages: `welcome`, then `preferences` with both questions.
+
+`page = preferences.id` creates a membership edge. It resolves only against
+top-level declarations, irrespective of local loop bindings, and must have
+exactly one target of kind `page`. Missing, duplicate, ambiguous and wrong-kind
+relationships produce errors. Declarations may follow their references. Pages
+cannot be declared inside groups or loops; nested resources may reference
+top-level pages. Page declarations expose `id` and `telemetry.elapsedSeconds`
+and are not goto destinations.
+
+## Order
+
+A survey's order is the document's order of page positions. There is no
+ordering attribute.
+
+1. **A declared page sits where its `page` block is written.** Moving the block
+   moves the page.
+2. **A presented element that names no page is a page of its own**, where the
+   element is written. Presented elements are the questions (`scalar`, `oneOf`,
+   `manyOf`, `orderOf`, `matrix`, `cardSort`, `maxdiffPick`, `conjointPick`,
+   `videoResponse`, `textHighlight`), `present`, `group` and `forEach`.
+3. **The elements of a declared page are ordered among themselves by where they
+   are written.** Where they are written relative to other pages' content does
+   not matter: they are still part of their page. Writing them right after the
+   declaration is the convention, not a requirement.
+
+A declared page with no element on it shows nothing.
+
+`after` is not a page attribute. HCL compilation reports it at the attribute
+with this message, and a normalized page that still carries `after` fails schema
+validation with the same message:
+
+> `after` is not a page attribute; pages are ordered by where they are declared —
+> remove `after` and move this page declaration to where the page belongs in the
+> survey
+
+### Routing, data and declarations
+
+`goto`, `terminate` and `quota` take effect where they are written: after the
+page positions before them and before the positions after them. Their `page`
+attribute, when present, does not move them. A `goto` to an element on a
+declared page goes to that page, at the page's position; the target is still the
+element, never the page. Data elements (`receive`, `compute`, `sample`,
+`cross`) and declarations (assets, `function`, `terminationReason`,
+`choiceList`, `table`, `metadata`) are not pages, and their place in the
+document does not change the order.
+
+The verifier judges reachability at positions. An element on a declared page is
+unreachable when its page is declared after an unconditional `terminate` or
+inside the span an unconditional `goto` skips, wherever the element is written;
+a `goto` whose target is on a page declared before the `goto` is not judged.
+
+### Groups and loops
+
+A `group` is one element. Its `separator` decides how its children are paged:
+
+- `merge`, the default, shows all its children together on one page. A merged
+  group that names no page is a page of its own where it is written; one that
+  names a page is shown on that page.
+- `segment` gives each child a page of its own, in the group's order. A
+  segmented group that names no page sits where it is written, its children's
+  pages one after another. A group that names a page is one page, so a
+  segmented group that names a page is shown on that page like a merged one.
+
+A `forEach` that names no page sits where it is written; each iteration shows
+its body in order, each child a page of its own. Iterations cannot share one
+page, so a `forEach` that names a page sits at that page's position, right after
+the page itself, and its iterations are paged as if it named none.
+
+Pages can only be declared at the top level, so a page cannot sit inside a body.
+Inside a segmented group or a loop body, children that name the same declared
+page share one page, which sits where the first of them is written in that body;
+inside a merged group, every child is on the group's page. Page membership is
+still explicit and never inherited: a group or loop's page is not its children's
+membership.
+
+### Randomization
+
+`randomize` on a segmented group shuffles its children, and with them their
+pages. On a merged group it shuffles the children within the group's page. The
+elements of a declared page keep their written order: there is no page-level
+shuffle. To shuffle questions that share a page, put them in a merged group
+with `randomize`. Choice randomization is unaffected.
+
+### Graph
 
 `resourceReferenceGraph(program)` exports nodes with normalized program paths,
-typed membership/order edges, findings and a stable `pageOrder` of node paths.
-`after` prerequisites come first, with declaration order breaking ties between
-available pages. Invalid relationships yield no `pageOrder`. Membership does not
-create an execution-order edge. The graph is static language information, not a
-respondent scheduler or runtime implementation.
+typed membership edges, findings and a `pageOrder` of node paths: the top-level
+positions in document order, each a `page` declaration or a top-level presented
+element that names no page. Invalid relationships yield no `pageOrder`. The
+graph is static language information, not a respondent scheduler or runtime
+implementation.
 
-Page membership is optional and explicit on each resource that supports `page`.
-An unassigned resource remains unassigned; a group or loop page does not silently
-assign its children. Existing group nesting, randomization, separator and loop
-iteration semantics are independent. Consumers must decide presentation behavior
-for mixed assigned/unassigned resources; this change does not infer it from source
-order or duplicate page names. Group `separator` is retained because it controls
-child presentation, unlike the removed unvalidated grouping strings.
+Groups' and loops' internal paging is described above; `pageOrder` lists only
+top-level positions. Existing group nesting, separator and loop iteration
+semantics are otherwise unchanged. Group `separator` is retained because it
+controls child presentation, unlike the removed unvalidated grouping strings.
 
 `minDwellSeconds` is removed from pages and all shared resource fields. Use
 existing expressions over page telemetry where the intended behavior calls for
@@ -94,7 +177,7 @@ resource names) also remain. Repeated-answer/loop slots are unrelated and unchan
 
 There is no automatic string-to-page migration: converting arbitrary old names
 could create invalid identifiers or merge distinct intended pages. Authors choose
-explicit identifiers and update references. Normalized page/after strings now fail
+explicit identifiers and update references. Normalized page strings now fail
 schema validation. Removed extra keys follow each existing resource schema's
 unknown-key policy (many strip extras); consumers should run source diagnostics
 and migrate saved normalized data explicitly rather than rely on silent stripping.
@@ -183,12 +266,11 @@ In ordinary expressions `.id` has type `string`; in relationship fields the comp
 requires native page identity syntax and resolves the target kind, rather than
 accepting any expression that happens to produce an equal string.
 
-Migrate every authored page membership from `page = intro` to `page = intro.id`,
-and every ordering prerequisite from `after = intro` to `after = intro.id`.
+Migrate every authored page membership from `page = intro` to `page = intro.id`.
 This includes nested resources and all existing shared page-reference sites.
 The bare namespace, `"intro"`, `"intro.id"`, `"${intro.id}"`, `intro["id"]`,
 other members and conditional/computed references are not relationship substitutes.
-Unknown, wrong-kind and ambiguous declarations and cyclic ordering still fail.
+Unknown, wrong-kind and ambiguous declarations still fail.
 Already-normalized typed reference objects keep their existing shape and meaning;
 there is no migration of termination codes or choice-group strings in this change.
 
@@ -217,3 +299,22 @@ expression is an automatic timer: hosts decide reevaluation and enforce the reso
 input rules. Duration still includes network delay and time away, and proves neither
 visibility nor reading. Page output snapshots now require `id`; consumers of the
 pure timing helper must supply the declaration argument noted above.
+
+## Order migration
+
+Earlier drafts ordered pages with `after = other.id` and left elements without a
+page to the consumer. `after` is now an error, and page order is the document's
+order. To migrate a definition:
+
+1. Remove every `after` attribute.
+2. Move each `page` block to where the page belongs in the survey. Following the
+   old `after` chain gives the intended order: a page goes after the page its
+   `after` named.
+3. Remove `page` blocks that carry a single element, and that element's `page`
+   attribute, unless something refers to the page's identity or telemetry: the
+   element is then a page of its own where it is written.
+
+A definition whose declarations were already written in their `after` order needs
+only step 1. There is no automatic rewrite: when `after` disagreed with the
+document's order, only the author knows whether the declaration or the
+attribute was right.

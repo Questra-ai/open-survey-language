@@ -3,7 +3,7 @@ import { parse } from "@cdktf/hcl2json";
 import { createLanguageService } from "./index.ts";
 const service = createLanguageService(parse);
 const source =
-  'scalar "Q" {\n  page = Intro.id\n  scalar = "text"\n  prompt = "Intro"\n}\npage "Intro" {}\npage "Outro" { after = Intro.id }\n';
+  'scalar "Q" {\n  page = Intro.id\n  scalar = "text"\n  prompt = "Intro"\n}\npage "Intro" {}\npage "Outro" {}\n';
 describe("page authoring", () => {
   it("offers only page targets and navigates typed references, excluding equal content strings", async () => {
     expect((await service.diagnostics(source)).diagnostics).toEqual([]);
@@ -21,7 +21,7 @@ describe("page authoring", () => {
     });
     expect(
       service.references(source, offset + 1).map((r) => r.range.start.line),
-    ).toEqual([5, 1, 6]);
+    ).toEqual([5, 1]);
     expect(
       service.definition(source, source.indexOf('"Intro"') + 2),
     ).toBeUndefined();
@@ -33,13 +33,32 @@ describe("page authoring", () => {
     ).toBeUndefined();
     expect(
       service.references(source, source.indexOf('page "Intro"') + 7).length,
-    ).toBe(3);
-    const incomplete = 'page "Intro" {}\npage "Outro" {\n after = \n}';
+    ).toBe(2);
+    const incomplete = 'page "Intro" {}\nscalar "Q" {\n page = \n}';
     expect(
       service
         .completions(incomplete, incomplete.length - 2)
         .map((c) => c.label),
     ).toContain("Intro.id");
+  });
+  it("offers no `after` in a page and reports one at its key, with what to do instead", async () => {
+    const inPage = 'page "Intro" {\n  ';
+    expect(
+      service.completions(inPage, inPage.length).map((c) => c.label),
+    ).not.toContain("after");
+    const text = 'page "Intro" {}\npage "Outro" {\n  after = Intro.id\n}\n';
+    const reported = (await service.diagnostics(text)).diagnostics.find((d) =>
+      d.message.includes("`after` is not a page attribute"),
+    );
+    expect(reported).toMatchObject({
+      range: {
+        start: { line: 2, character: 2 },
+        end: { line: 2, character: 7 },
+      },
+      severity: "error",
+      message:
+        "HCL compile error: survey.osl:3,3-8: `after` is not a page attribute; pages are ordered by where they are declared — remove `after` and move this page declaration to where the page belongs in the survey",
+    });
   });
   it("does not navigate quoted, wrong-kind, or ambiguous targets", () => {
     for (const text of [
@@ -52,7 +71,7 @@ describe("page authoring", () => {
       ).toBeUndefined();
     }
   });
-  it("localizes unresolved references and cycles", async () => {
+  it("localizes unresolved references", async () => {
     const diagnostics = (
       await service.diagnostics(
         source.replace("page = Intro.id", "page = Missing.id"),
@@ -72,14 +91,6 @@ describe("page authoring", () => {
         end: 32,
       },
     ]);
-    const cycles = (
-      await service.diagnostics(
-        'page "A" {after = B.id}\npage "B" {after = A.id}',
-      )
-    ).diagnostics;
-    expect(cycles.length).toBe(2);
-    expect(cycles.every((d) => d.message.includes("cycle"))).toBe(true);
-    expect(cycles.map((d) => d.range.start.line)).toEqual([0, 1]);
   });
   it("offers page telemetry but no removed placement fields", () => {
     const text = 'oneOf "Q" {\n  ';
@@ -112,7 +123,7 @@ it("completes, hovers and navigates the identity member at both relationship and
   expect(service.definition(source, identity + 1)?.range.start.line).toBe(5);
   expect(
     service.references(source, identity + 1).map((r) => r.range.start.line),
-  ).toEqual([5, 1, 6]);
+  ).toEqual([5, 1]);
   const expression =
     source +
     'compute "Identity" {\n type = "string"\n expression = Intro.id\n}\n';
@@ -122,5 +133,5 @@ it("completes, hovers and navigates the identity member at both relationship and
   expect(service.definition(expression, offset + 1)?.range.start.line).toBe(5);
   expect(
     service.references(expression, offset + 1).map((r) => r.range.start.line),
-  ).toEqual([5, 1, 6, 9]);
+  ).toEqual([5, 1, 9]);
 });

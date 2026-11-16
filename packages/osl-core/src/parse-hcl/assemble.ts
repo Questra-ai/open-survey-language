@@ -28,6 +28,7 @@ import { readTranslations, type Translations } from "../shared/translations.ts";
  */
 import { FOREACH_BODY_KEY } from "../resources/for-each.ts";
 import { GROUP_BODY_KEY } from "../resources/group.ts";
+import { PAGE_AFTER_MESSAGE } from "../resources/page.ts";
 import {
   FUNCTION_BODY_KEY,
   mapFunctionBodyItems,
@@ -176,6 +177,10 @@ function assembleBlock(
       `${location}minDwellSeconds is not supported; use page telemetry elapsedSeconds in an existing expression where appropriate`,
     );
   }
+  if (block.kind === "page" && body.after !== undefined)
+    throw new Error(
+      `${attributeErrorLocation(source, block, "after")}${PAGE_AFTER_MESSAGE}`,
+    );
   if (body.contested !== undefined)
     throw new Error(
       "`contested` is not an OSL attribute; reviewer annotations are not part of a definition — remove it",

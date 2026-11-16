@@ -2,13 +2,7 @@
   "page": {
     "producedValue": "resource-owned",
     "fields": [
-      { "path": "translations[*][*]", "kind": "content", "scope": "resource" },
-      {
-        "path": "after",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "order"
-      }
+      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
     ]
   },
   "metadata": {

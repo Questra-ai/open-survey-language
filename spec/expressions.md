@@ -364,13 +364,13 @@ Resource kinds not ruled out by the registry: image, video, audio, file.
 
 ### id
 
-Legacy/default contract (resource-specific contracts below take precedence): Stable declared page identity, equal to its name. Available before any visit; use pageName.id in native page/after relationships. This is not a visit ID.
+Legacy/default contract (resource-specific contracts below take precedence): Stable declared page identity, equal to its name. Available before any visit; use pageName.id in page membership (page = pageName.id). This is not a visit ID.
 
 Kind: property. Example: `intro.id`.
 
 Resource kinds not ruled out by the registry: page.
 
-**page**: Stable declared page identity, equal to its name. Available before any visit; use pageName.id in native page/after relationships. This is not a visit ID. Example: `intro.id`.
+**page**: Stable declared page identity, equal to its name. Available before any visit; use pageName.id in page membership (page = pageName.id). This is not a visit ID. Example: `intro.id`.
 
 ### telemetry
 

@@ -15,7 +15,7 @@ export function resourceReferenceName(source: string): string | undefined {
 }
 export function resourceReferenceSchema<const K extends string>(
   targetKind: K,
-  relation: "membership" | "order",
+  relation: "membership",
 ) {
   return dynamicField(
     z

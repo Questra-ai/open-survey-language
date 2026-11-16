@@ -1,12 +1,12 @@
 {
-  "source": "scalar \"Q\" {\n  page = Intro.id\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" { after = Intro.id }\n",
+  "source": "scalar \"Q\" {\n  page = Intro.id\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" {}\n",
   "member": "Intro.id",
   "memberOffset": 22,
   "hoverOffset": 23,
   "referenceOffset": 23,
   "expectedType": "page reference",
   "forbidden": ["Q", "session", "value"],
-  "invalid": "scalar \"Q\" {\n  page = Missing.id\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" { after = Intro.id }\n",
+  "invalid": "scalar \"Q\" {\n  page = Missing.id\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" {}\n",
   "errorText": "not declared",
   "expectedDiagnostics": [
     {

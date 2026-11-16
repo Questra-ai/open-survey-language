@@ -8,11 +8,11 @@ Generated from the canonical resource registry. All 30 current resource kinds ar
 
 [page element guide](elements/page.md)
 
-Declared page. Resources reference it with page = name.id; optional after = other.id declares static ordering.
+Declared page. Elements join it with page = name.id. The page sits in the survey where it is declared.
 
 HCL form: one quoted identifier label.
 
-Fields: `after`, `annotations`, `tags`, `translations`.
+Fields: `annotations`, `tags`, `translations`.
 
 Output members accepted by kind checks: [id](expressions.md#id), [telemetry](expressions.md#telemetry).
 
@@ -22,7 +22,7 @@ Output members with unresolved applicability: none. Acceptance is not a complete
 
 Output schema: [page](outputs/page.json). Cross-field refinements remain normative in the resource module.
 
-- **id**: Stable declared page identity, equal to its name. Available before any visit; use pageName.id in native page/after relationships. This is not a visit ID. Example: `intro.id`.
+- **id**: Stable declared page identity, equal to its name. Available before any visit; use pageName.id in page membership (page = pageName.id). This is not a visit ID. Example: `intro.id`.
 
 - **telemetry**: Server-inferred page turnaround time. elapsedSeconds is number | null: null before a visit, grows from render-packet send until an accepted advancing response, then freezes. Includes network delay and time away; not reading or visibility evidence. Example: `intro.telemetry.elapsedSeconds`.
 

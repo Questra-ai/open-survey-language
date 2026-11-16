@@ -1,12 +1,12 @@
 {
-  "source": "scalar \"Q\" {\n  page = Intro.id\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" { after = Intro.id }\n",
+  "source": "scalar \"Q\" {\n  page = Intro.id\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" {}\n",
   "member": "id",
   "memberOffset": 28,
   "hoverOffset": 29,
   "referenceOffset": 29,
   "expectedType": "page reference",
   "forbidden": ["telemetry", "value", "Intro"],
-  "invalid": "scalar \"Q\" {\n  page = Intro\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" { after = Intro.id }\n",
+  "invalid": "scalar \"Q\" {\n  page = Intro\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" {}\n",
   "errorText": "must use .id",
   "expectedDiagnostics": [
     {

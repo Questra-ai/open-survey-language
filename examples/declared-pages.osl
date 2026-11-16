@@ -1,4 +1,14 @@
-# References may precede page declarations.
+# The survey's order is the document's order of page positions.
+
+# Alone on its page: no page declaration is needed.
+present "welcome" {
+  content = "<p>Thank you for taking part.</p>"
+}
+
+# A declared page sits where it is declared. It puts several elements on one
+# page; they are ordered among themselves by where they are written.
+page "preferences" {}
+
 oneOf "preference" {
   page = preferences.id
   prompt = "Which option do you prefer?"
@@ -8,7 +18,15 @@ oneOf "preference" {
   ]
 }
 
-page "intro" {}
-page "preferences" {
-  after = intro.id
+scalar "reason" {
+  page = preferences.id
+  scalar = "text"
+  prompt = "Why do you prefer it?"
+}
+
+# Alone on its page again, after the preferences page.
+scalar "comments" {
+  scalar = "text"
+  prompt = "Anything else to add?"
+  optional = true
 }

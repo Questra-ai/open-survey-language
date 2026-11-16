@@ -1,5 +1,5 @@
 page "intro" {}
-page "preferences" { after = intro.id }
+page "preferences" {}
 terminationReason "screenOut" { label = "Does not want to continue" }
 compute "eligible" {
   type = "boolean"

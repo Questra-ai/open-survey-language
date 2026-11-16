@@ -100,8 +100,9 @@ arrays require explicit traversal rather than implicit property broadcasting.
 ### Composition connects data, presentation and flow
 
 `group` composes related elements and `forEach` repeats a body over a collection.
-`page` declares a stable presentation identity; `page = intro.id` assigns membership
-and `after = intro.id` declares page ordering. Conditional participation uses
+`page` declares a page that several elements share; `page = intro.id` assigns
+membership. An element that names no page is a page of its own, and the survey's
+order is the order the pages and elements are written in. Conditional participation uses
 `when`; `goto` and `terminate` express routing and outcomes. Data elements such as
 `receive` and `compute` make external and derived values available to the flow.
 

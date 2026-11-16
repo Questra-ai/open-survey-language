@@ -9,7 +9,7 @@ export const pageOutputs = {
   [RESOURCE_ID_MEMBER]: {
     schema: IdentifierSchema,
     description:
-      "Stable declared page identity, equal to its name. Available before any visit; use pageName.id in native page/after relationships. This is not a visit ID.",
+      "Stable declared page identity, equal to its name. Available before any visit; use pageName.id in page membership (page = pageName.id). This is not a visit ID.",
     example: "intro.id",
   },
   telemetry: {

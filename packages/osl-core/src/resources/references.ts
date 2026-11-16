@@ -7,11 +7,18 @@ import {
   type Finding,
 } from "./index.ts";
 import { visitDynamicFields } from "../shared/dynamic-fields.ts";
+import { GOTO_TARGET_KINDS } from "./goto-targets.ts";
+/** Kinds a respondent is shown: questions and content, and the containers that hold them. */
+const PRESENTED_KINDS: ReadonlySet<string> = new Set<string>([
+  ...GOTO_TARGET_KINDS,
+  "group",
+  "forEach",
+]);
 export type ResourceRelationship = {
   from: string;
   to: string;
   path: string;
-  relation: "membership" | "order";
+  relation: "membership";
   targetKind: string;
 };
 export function resourceReferenceGraph(program: Program) {
@@ -103,41 +110,18 @@ export function resourceReferenceGraph(program: Program) {
       emit(node.id, `duplicate page declaration "${name}"`);
     pageNames.add(name);
   }
-  const orderEdges = edges.filter((edge) => edge.relation === "order");
-  // Report each cyclic ordering edge; membership is not execution order.
-  const reaches = (
-    from: string,
-    to: string,
-    seen = new Set<string>(),
-  ): boolean => {
-    if (from === to) return true;
-    if (seen.has(from)) return false;
-    seen.add(from);
-    return orderEdges.some(
-      (edge) => edge.from === from && reaches(edge.to, to, seen),
-    );
-  };
-  for (const edge of orderEdges)
-    if (reaches(edge.to, edge.from))
-      emit(
-        edge.path,
-        "page ordering cycle: after relationships must be acyclic",
-      );
-  const pages = nodes.filter((node) => node.resource.kind === "page");
-  const remaining = new Set(pages.map((node) => node.id));
-  const pageOrder: string[] = [];
-  while (remaining.size) {
-    const ready = pages.find(
+  // The survey's order is the document's order of page positions: a declared
+  // page sits where it is declared, and a presented element that names no page
+  // is a page of its own, where it is written. Membership never moves a page.
+  const pageOrder = nodes
+    .filter(
       (node) =>
-        remaining.has(node.id) &&
-        !orderEdges.some(
-          (edge) => edge.from === node.id && remaining.has(edge.to),
-        ),
-    );
-    if (!ready) break;
-    remaining.delete(ready.id);
-    pageOrder.push(ready.id);
-  }
+        /^program\[\d+\]$/.test(node.id) &&
+        (node.resource.kind === "page" ||
+          (PRESENTED_KINDS.has(node.resource.kind) &&
+            !("page" in node.resource && node.resource.page !== undefined))),
+    )
+    .map((node) => node.id);
   return {
     nodes,
     edges,
