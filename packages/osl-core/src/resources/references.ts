@@ -8,11 +8,10 @@ import {
 } from "./index.ts";
 import { visitDynamicFields } from "../shared/dynamic-fields.ts";
 import { GOTO_TARGET_KINDS } from "./goto-targets.ts";
-/** Kinds a respondent is shown: questions and content, and the containers that hold them. */
+/** Kinds shown on a page: questions, content and groups. */
 const PRESENTED_KINDS: ReadonlySet<string> = new Set<string>([
   ...GOTO_TARGET_KINDS,
   "group",
-  "forEach",
 ]);
 export type ResourceRelationship = {
   from: string;
@@ -112,12 +111,14 @@ export function resourceReferenceGraph(program: Program) {
   }
   // The survey's order is the document's order of page positions: a declared
   // page sits where it is declared, and a presented element that names no page
-  // is a page of its own, where it is written. Membership never moves a page.
+  // is a page of its own, where it is written. A loop is never on a page: it
+  // sits where it is written. Membership never moves a page.
   const pageOrder = nodes
     .filter(
       (node) =>
         /^program\[\d+\]$/.test(node.id) &&
         (node.resource.kind === "page" ||
+          node.resource.kind === "forEach" ||
           (PRESENTED_KINDS.has(node.resource.kind) &&
             !("page" in node.resource && node.resource.page !== undefined))),
     )

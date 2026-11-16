@@ -49,7 +49,9 @@ ordering attribute.
 2. **A presented element that names no page is a page of its own**, where the
    element is written. Presented elements are the questions (`scalar`, `oneOf`,
    `manyOf`, `orderOf`, `matrix`, `cardSort`, `maxdiffPick`, `conjointPick`,
-   `videoResponse`, `textHighlight`), `present`, `group` and `forEach`.
+   `videoResponse`, `textHighlight`), `present` and `group`. A `forEach` is a
+   position too, where it is written; its iterations are paged as described
+   under [groups and loops](#groups-and-loops).
 3. **The elements of a declared page are ordered among themselves by where they
    are written.** Where they are written relative to other pages' content does
    not matter: they are still part of their page. Writing them right after the
@@ -93,10 +95,9 @@ A `group` is one element. Its `separator` decides how its children are paged:
   pages one after another. A group that names a page is one page, so a
   segmented group that names a page is shown on that page like a merged one.
 
-A `forEach` that names no page sits where it is written; each iteration shows
-its body in order, each child a page of its own. Iterations cannot share one
-page, so a `forEach` that names a page sits at that page's position, right after
-the page itself, and its iterations are paged as if it named none.
+A `forEach` sits where it is written; each iteration shows its body in order,
+each child a page of its own. Iterations cannot share one page, so a loop is
+never on a page: its `page`, if it has one, does not move it.
 
 Pages can only be declared at the top level, so a page cannot sit inside a body.
 Inside a segmented group or a loop body, children that name the same declared
@@ -117,8 +118,8 @@ with `randomize`. Choice randomization is unaffected.
 
 `resourceReferenceGraph(program)` exports nodes with normalized program paths,
 typed membership edges, findings and a `pageOrder` of node paths: the top-level
-positions in document order, each a `page` declaration or a top-level presented
-element that names no page. Invalid relationships yield no `pageOrder`. The
+positions in document order: each `page` declaration, each top-level presented
+element that names no page, and each top-level `forEach`. Invalid relationships yield no `pageOrder`. The
 graph is static language information, not a respondent scheduler or runtime
 implementation.
 

@@ -189,8 +189,8 @@ format, fallback, diagnostics and the localization API.
 
 A survey's order is the document's order of page positions. A declared
 [page](elements/page.md) sits where its `page` block is written; a presented
-element (a question, `present`, `group` or `forEach`) that names no page is a
-page of its own, where it is written. Elements join a declared page with
+element (a question, `present` or `group`) that names no page is a page of its
+own, where it is written, and a `forEach` sits where it is written. Elements join a declared page with
 `page = intro.id` and are ordered on it by where they are written, wherever that
 is relative to other pages' content. There is no ordering attribute: `after` on
 a page is an error. Routing and quotas take effect where they are written. Page

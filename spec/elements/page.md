@@ -17,7 +17,7 @@ Like every element, it accepts opaque [`annotations`](../language.md#annotations
 A survey's order is the document's order of page positions:
 
 1. A declared page sits where its `page` block is written.
-2. A presented element (a question, `present`, `group` or `forEach`) that names no page is a page of its own, where the element is written. A question alone on its page needs no `page` block.
+2. A presented element (a question, `present` or `group`) that names no page is a page of its own, where the element is written. A question alone on its page needs no `page` block. A `forEach` sits where it is written and is never on a page.
 3. The elements of a declared page are ordered among themselves by where they are written. Where they are written relative to other pages' content does not matter; writing them right after the declaration is the convention.
 
 ```hcl

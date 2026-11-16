@@ -26,7 +26,7 @@
  *     predicate truth, so false positives stay off.
  *
  * Flow order is the document's order of positions. At the top level a
- * presented element (a question, `present`, `group` or `forEach`) that names
+ * presented element (a question, `present` or `group`) that names
  * a declared page sits at that page's position, where its `page` block is,
  * not where the element is written; it is judged there, and a `goto` to it
  * lands there. Everything else sits where it is written. Pages are declared
@@ -216,9 +216,9 @@ function isRespondentFacing(kind: Resource["kind"]): boolean {
   return GOTO_TARGET_KINDS.has(kind);
 }
 
-/** What a respondent is shown: a page position of its own unless it names a page. */
+/** Shown on a page: at its page's position when it names one. A loop never is. */
 function isPresented(kind: Resource["kind"]): boolean {
-  return isRespondentFacing(kind) || kind === "group" || kind === "forEach";
+  return isRespondentFacing(kind) || kind === "group";
 }
 
 /** The page a resource names, if any. */

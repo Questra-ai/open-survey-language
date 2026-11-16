@@ -168,6 +168,21 @@ describe("page order is document order", () => {
     ).toEqual(["program[4]", "program[6]"]);
     expect(verifyProgram(p).lowCount).toBe(0);
   });
+  it("never puts a loop on a page: it sits where it is written", async () => {
+    const p = await program(
+      [
+        'page "Details" {}', // 0
+        text("a", "Details"), // 1
+        'forEach "Each" {\n over = ["x", "y"]\n as = item\n page = Details.id\n' +
+          text("inner") +
+          "\n}", // 2
+        'group "G" {\n page = Details.id\n' + text("grouped") + "\n}", // 3: on Details
+      ].join("\n"),
+    );
+    const graph = resourceReferenceGraph(p);
+    expect(graph.findings).toEqual([]);
+    expect(graph.pageOrder).toEqual(["program[0]", "program[2]"]);
+  });
   it("judges reachability at the page's position, not where its elements are written", async () => {
     const unreachable = async (source: string) =>
       verifyProgram(await program(source))
