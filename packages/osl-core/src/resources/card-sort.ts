@@ -178,7 +178,7 @@ export const cardSortKind: ResourceKindSpec<CardSortResource> & {
         resource.unassignedLabel,
         `${ctx.path}.unassignedLabel`,
       );
-      ctx.checkHtmlBalance(
+      ctx.checkContentMarkup(
         resource.unassignedLabel,
         `${ctx.path}.unassignedLabel`,
       );

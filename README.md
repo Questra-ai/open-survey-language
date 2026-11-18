@@ -19,7 +19,7 @@ Every survey platform describes a questionnaire its own way: XML with embedded s
 
 - **Catch mistakes while you write.** Answers and element outputs are typed, and those types carry through question text, conditions, calculations and dynamic choices. A broken reference becomes a precise diagnostic in your editor, not an error page in field.
 - **Readable by people, compact for agents.** HCL's familiar blocks and concise expressions keep definitions short and reviewable. That same consistency is designed to let AI agents generate, check and revise surveys with less repetitive structure.
-- **One language for advanced research.** Its 30 element types cover adaptive questionnaires and complex routing, through screening and carry-forward, to repeated choice tasks, MaxDiff, conjoint, cross designs and sample assignment.
+- **One language for advanced research.** Its 26 element types cover adaptive questionnaires and complex routing, through screening and carry-forward, to repeated choice tasks, MaxDiff, conjoint, cross designs and sample assignment.
 - **Headless by design.** OSL defines content, behavior and data independently of the respondent interface. Any platform can build its own experience while honoring the same contracts.
 - **Built on a foundation, not from scratch.** OSL extends HCL, the configuration language behind Terraform, with survey-specific element types, output contracts and verification rules.
 - **Tooling included.** A host-neutral language service provides diagnostics, completion, hover, symbols and navigation. It powers a VS Code extension and a Monaco integration from the same code.
@@ -67,7 +67,7 @@ The VS Code and Monaco integrations run the same verification through the shared
 
 OSL is open source under the [Apache License 2.0](LICENSE). The specification is a **working draft (0.2.0)** and is **not feature complete**: the language and its tooling evolve together in this repository, and incompatible changes can still happen before 1.0. Its goal is an openly available specification and open-source tooling that any survey platform can adopt. Questra is the initial steward and VS Code publisher; see [governance](GOVERNANCE.md).
 
-This repository contains the full current OSL language: all 30 resource kinds,
+This repository contains the full current OSL language: all 26 resource kinds,
 including cross designs, sample assignment, expressions, functions and composition.
 The language modules are maintained here alongside the
 [specification](spec/README.md).
@@ -80,7 +80,7 @@ Start with the [specification overview](spec/README.md) for the language’s goa
 HCL foundation and end-to-end type-safety model. Continue with:
 
 - [Shared language machinery](spec/language.md): identities, input/output contracts, piping, expressions and composition.
-- [Element reference](spec/README.md#supported-element-types): a dedicated page for each of the 30 supported types.
+- [Element reference](spec/README.md#supported-element-types): a dedicated page for each of the 26 supported types.
 - [Survey examples](spec/examples.md): common combinations for screening, carry-forward, feedback, MaxDiff and conjoint.
 - [Governance and status](spec/README.md#governance-and-status): the working draft, conformance and change process.
 
@@ -183,6 +183,7 @@ import {
   verifyProgram,
   serializeProgramToHcl,
   createTranslationIndex,
+  referencedFiles,
   parseHcl,
 } from "@questra-ai/osl/core";
 import { createLanguageService } from "@questra-ai/osl/language-service";
@@ -195,6 +196,8 @@ const hcl = serializeProgramToHcl(program); // canonical HCL
 const translations = createTranslationIndex(program, translationFiles);
 translations.report().locales.fr?.missing;
 translations.resolve("frequency", "prompt", "fr");
+// Files: every name the definition refers to with file("…"), and where.
+const { files, findings } = referencedFiles(program, translationFiles);
 // Diagnostics with source positions, as the CLI and editors report them:
 const { diagnostics } =
   await createLanguageService(parseHcl).diagnostics(source);

@@ -3,23 +3,6 @@ metadata {
  totalRespondents = 100
  annotations = { "study/purpose" = "conformance" }
 }
-image "logo" {
-  source="https://example.com/logo.png"
- mimeType="image/png"
- alt="Synthetic logo"
-}
-video "clip" {
-  source="https://example.com/clip.mp4"
- mimeType="video/mp4"
-}
-audio "sound" {
-  source="https://example.com/sound.mp3"
- mimeType="audio/mp3"
-}
-file "designFile" {
-  source="https://example.com/design.csv"
- mimeType="text/csv"
-}
 choiceList "options" {
   choices=[{value="a",label="A"},{value="b",label="B"}]
 }
@@ -81,7 +64,7 @@ textHighlight "highlight" {
  markers=[{value="useful",label="Useful",color="#228833"}]
 }
 present "media" {
-  content="<p>${logo.source} ${clip.source} ${sound.source}</p>"
+  content="![Synthetic logo](${file("logo.png")}) ![Clip](${file("clip.mp4")}) <u>Listen</u> to [the sound](${file("sound.mp3")})."
 }
 compute "score" {
   type="number"
@@ -114,7 +97,7 @@ cross "importedDesign" {
  conceptsPerTask=2
  tasksPerVersion=4
  versions=10
- designFile=designFile
+ designFile=file("design.csv")
  attribute "format" {
   levels=[{value="a"},{value="b"}]
 }
@@ -133,7 +116,7 @@ forEach "crossTasks" {
 group "closing" {
  annotations={ "ui/card"=true }
  present "thanks" {
-  content="<p>Thank you.</p>"
+  content="**Thank you.**"
 }
 }
 goto "jump" {

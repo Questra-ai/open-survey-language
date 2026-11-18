@@ -3,7 +3,7 @@ import { parse } from "@cdktf/hcl2json";
 import { createLanguageService, hclAttributesForKind } from "./index.ts";
 const service = createLanguageService(parse);
 describe("`source` attribute authoring boundary", () => {
-  it("offers `source` only on asset resources", () => {
+  it("offers `source` on no resource", () => {
     for (const kind of [
       "metadata",
       "terminationReason",
@@ -14,10 +14,10 @@ describe("`source` attribute authoring boundary", () => {
       "group",
       "forEach",
       "compute",
+      "table",
+      "cross",
     ])
       expect(hclAttributesForKind(kind).has("source"), kind).toBe(false);
-    for (const kind of ["image", "video", "audio", "file"])
-      expect(hclAttributesForKind(kind).has("source"), kind).toBe(true);
     const text = 'oneOf "Q" {\n  \n}';
     expect(
       service.completions(text, text.indexOf("  ") + 2).map((c) => c.label),

@@ -96,8 +96,8 @@
     "designFile": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 64,
-      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+      "maxLength": 255,
+      "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f-\\u009f]*$"
     },
     "versionAssignment": { "type": "string", "enum": ["leastFill", "quota"] },
     "partialProfile": {

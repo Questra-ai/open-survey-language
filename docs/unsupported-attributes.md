@@ -28,14 +28,6 @@ input and is not a sanitizer for arbitrary objects.
 
 These uses of `source` are part of the language and are unaffected:
 
-- Asset `source` values that identify real media or data:
-
-  ```hcl
-  image "logo" {
-    source = { kind = "url", url = "https://example.com/logo.png" }
-  }
-  ```
-
 - Data and expression sources, such as `receive.from`, choice source references,
   comprehensions and user-defined object properties named `source`.
 - HCL source text, offsets, line/column ranges and parser source paths. These

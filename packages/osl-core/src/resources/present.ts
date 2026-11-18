@@ -1,5 +1,5 @@
 /**
- * `present` — display-only block (HTML content, no answer).
+ * `present` — display-only block (Markdown content, no answer).
  *
  * Named so it can be referenced via `<name>.presented` from downstream
  * `when` expressions.
@@ -29,7 +29,7 @@ export const presentKind: ResourceKindSpec<PresentResource> = {
   kind: "present",
   schema: PresentResourceSchema,
   description:
-    "Display-only block. Renders HTML content; binds no value but is referenceable as `<name>.presented`.",
+    "Display-only block. Renders Markdown content; binds no value but is referenceable as `<name>.presented`.",
   authoring: "named",
   exposes: { presented: true, value: false, answered: false },
   fromHcl(label, body, ctx) {
@@ -45,7 +45,7 @@ export const presentKind: ResourceKindSpec<PresentResource> = {
       ctx.checkExpressionScope(resource.when, `${ctx.path}.when`);
     }
     ctx.checkPipeReferences(resource.content, `${ctx.path}.content`);
-    ctx.checkHtmlBalance(resource.content, `${ctx.path}.content`);
+    ctx.checkContentMarkup(resource.content, `${ctx.path}.content`);
     ctx.scope.declared.set(resource.name, "present");
   },
 };

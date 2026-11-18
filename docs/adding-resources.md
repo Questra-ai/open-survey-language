@@ -35,7 +35,7 @@ inputs and exposed outputs; adding only a Zod schema is insufficient.
    The runtime schema union now derives from the registry, including recursive
    group/forEach bodies. There is no separate runtime schema list to update.
    Review semantic families that are intentionally separate: goto target kinds,
-   media references, reachability, hidden ordering, choice expansion, synthesis
+   file references, reachability, hidden ordering, choice expansion, synthesis
    and loop lifting. Do not add a resource to those families by similarity alone.
 6. Add a synthetic valid instance to `examples/all-resources.osl`; add focused
    parser/schema/verification cases for required/type errors, default behavior,
@@ -47,7 +47,7 @@ inputs and exposed outputs; adding only a Zod schema is insufficient.
    every named kind's member editor behavior. Its `resource-members-0.2.json`
    baseline freezes the pre-review contract (`null` = unknown). Extend deliberately
    for a new kind/member; do not regenerate blindly to make failures disappear.
-   Update the explicit 30-kind inventory assertions and docs when adding a kind.
+   Update the explicit 26-kind inventory assertions and docs when adding a kind.
 8. Run `npm run spec:generate`, review generated schema and input/output catalogs,
    then `npm run check`, `npm run lint`, `npm run spec:check`, `npm run test:browser`,
    `npm run test:vscode`, `npm run package:vsix`, and `npm run test:vsix`. `npm test`

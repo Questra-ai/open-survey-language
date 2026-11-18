@@ -23,16 +23,12 @@ import { arrayType } from "../expressions/value-types.ts";
  *     …
  *   }
  *
- * Import mode (matrix from a resolved `file` asset). Dimensions are
- * still authored — consumers use them without
- * opening the file:
+ * Import mode (matrix from a file the host stores for the survey).
+ * Dimensions are still authored — consumers use them without opening the
+ * file:
  *
- *   file "pricingCbcDesign" {
- *     source   = "questra://files/…"
- *     mimeType = "text/csv"
- *   }
  *   cross "pricingDesign" {
- *     designFile        = pricingCbcDesign
+ *     designFile        = file("pricing-design.csv")
  *     conceptsPerTask   = 3
  *     tasksPerVersion   = 12
  *     versions          = 100
@@ -45,6 +41,11 @@ import { z } from "zod";
 import { ChoiceValueSchema, type ChoiceValue } from "../shared/choice.ts";
 import { ContentSchema, type Content } from "../shared/content.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
+import {
+  FileNameSchema,
+  readFileCall,
+  type FileName,
+} from "../shared/file-name.ts";
 import {
   RESOURCE_TAG_FIELDS,
   type ResourceTags,
@@ -140,17 +141,6 @@ export type CrossAlternativeSpecific = {
   rules: CrossAlternativeSpecificRule[];
 };
 
-/** MIME types accepted for `cross.designFile` assets. */
-export const CROSS_DESIGN_FILE_MIME_TYPES = [
-  "text/csv",
-  "text/tab-separated-values",
-  "text/plain",
-] as const;
-
-export const CROSS_DESIGN_FILE_MIME_SET: ReadonlySet<string> = new Set(
-  CROSS_DESIGN_FILE_MIME_TYPES,
-);
-
 export const CrossResourceSchema = z
   .object({
     kind: z.literal("cross"),
@@ -169,12 +159,13 @@ export const CrossResourceSchema = z
      */
     strategy: CrossStrategySchema.optional(),
     /**
-     * Import mode: name of a program `file` asset holding the design-file
-     * body. Mutually exclusive with `strategy` / generation knobs.
-     * Dimensions above must still be authored (adapters reference the
-     * file; they do not parse it for structural metadata).
+     * Import mode: name of the file holding the design, authored as
+     * `designFile = file("design.csv")`. Mutually exclusive with
+     * `strategy` / generation knobs. Dimensions above must still be
+     * authored (consumers reference the file; they do not parse it for
+     * structural metadata). The host reads and validates the file.
      */
-    designFile: IdentifierSchema.optional(),
+    designFile: FileNameSchema.optional(),
     /**
      * How respondents are mapped onto design versions at fielding.
      * Orthogonal to `strategy`. Omitted means `"leastFill"`.
@@ -450,8 +441,8 @@ export type CrossResource = {
   tasksPerVersion: number;
   versions: number;
   strategy?: CrossStrategy;
-  /** Import mode: `file` asset name holding the design-file body. */
-  designFile?: Identifier;
+  /** Import mode: name of the file holding the design. */
+  designFile?: FileName;
   versionAssignment?: CrossVersionAssignment;
   partialProfile?: CrossPartialProfile;
   holdouts?: CrossHoldout[];
@@ -462,7 +453,7 @@ export const crossKind: ResourceKindSpec<CrossResource> = {
   kind: "cross",
   schema: CrossResourceSchema as unknown as z.ZodType<CrossResource>,
   description:
-    "Choice-based conjoint (CBC) design. Generate a matrix (`strategy` + dimensions) or import one via `designFile` (a resolved `file` asset). Downstream consumers reference `<name>.assigned`.",
+    'Choice-based conjoint (CBC) design. Generate a matrix (`strategy` + dimensions) or import one via `designFile = file("design.csv")`. Downstream consumers reference `<name>.assigned`.',
   authoring: "named",
   exposes: { presented: false, value: false, answered: false },
   outputs: { assigned: { available: true, array: true } },
@@ -478,13 +469,11 @@ export const crossKind: ResourceKindSpec<CrossResource> = {
 
     const designFile =
       body["designFile"] !== undefined
-        ? (ctx.stripInterp(body["designFile"]) as string | undefined)
+        ? readFileCall(
+            ctx.stripInterp(body["designFile"]),
+            `cross "${name}" designFile`,
+          )
         : undefined;
-    if (body["designFile"] !== undefined && !designFile) {
-      throw new Error(
-        `cross "${name}" designFile must be a non-empty file asset name`,
-      );
-    }
 
     const importMode = designFile !== undefined;
     if (importMode) {
@@ -552,22 +541,6 @@ export const crossKind: ResourceKindSpec<CrossResource> = {
   verify(resource, ctx) {
     if (resource.when !== undefined) {
       ctx.checkExpressionScope(resource.when, `${ctx.path}.when`);
-    }
-    if (resource.designFile !== undefined) {
-      const kind = ctx.scope.declared.get(resource.designFile);
-      if (kind === undefined) {
-        ctx.emit({
-          path: `${ctx.path}.designFile`,
-          level: "low",
-          reason: `cross.designFile "${resource.designFile}" is not a declared resource`,
-        });
-      } else if (kind !== "file") {
-        ctx.emit({
-          path: `${ctx.path}.designFile`,
-          level: "low",
-          reason: `cross.designFile "${resource.designFile}" must reference a file asset (found kind "${kind}")`,
-        });
-      }
     }
     ctx.scope.declared.set(resource.name, "cross");
   },

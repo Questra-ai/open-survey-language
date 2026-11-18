@@ -1,6 +1,6 @@
 import type { Choice } from "../shared/choice.ts";
 import type { Finding } from "../resources/registry.ts";
-import { checkHtmlBalance } from "./html.ts";
+import { checkContentMarkup } from "./content-markup.ts";
 
 export function checkChoiceGroupLabels(
   choices: readonly Choice[],
@@ -28,6 +28,6 @@ export function checkChoiceGroupLabels(
       }
       groupLabels.set(choice.group, choice.groupLabel);
     }
-    checkHtmlBalance(choice.groupLabel, labelPath, findings);
+    checkContentMarkup(choice.groupLabel, labelPath, findings);
   });
 }

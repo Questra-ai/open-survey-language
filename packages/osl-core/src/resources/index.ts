@@ -48,27 +48,7 @@ export type { GotoResource } from "./goto.ts";
 export type { ManyOfResource } from "./many-of.ts";
 export type { MatrixResource } from "./matrix.ts";
 export type { MaxdiffAnchor, MaxdiffPickResource } from "./maxdiff-pick.ts";
-export type {
-  AssetKind,
-  AssetResource,
-  AssetResourceOf,
-  ImageResource,
-  VideoResource,
-  AudioResource,
-  FileResource,
-} from "./asset.ts";
 export type { MetadataResource } from "./metadata.ts";
-
-// Re-export asset program-level helpers for tooling that needs to walk the
-// asset surface without going through individual resource imports.
-export {
-  ASSET_KINDS,
-  assetKindForMime,
-  getAssetResources,
-  getPendingAssets,
-  isAssetKind,
-  isAssetResource,
-} from "./asset.ts";
 export type { OrderOfResource } from "./order-of.ts";
 export type { PresentResource } from "./present.ts";
 export type { QuotaBucket, QuotaResource } from "./quota.ts";
@@ -96,23 +76,13 @@ export {
 } from "./card-sort.ts";
 export { ComputeResourceSchema } from "./compute.ts";
 export { ConjointPickResourceSchema } from "./conjoint-pick.ts";
-export {
-  CROSS_DESIGN_FILE_MIME_SET,
-  CROSS_DESIGN_FILE_MIME_TYPES,
-  CrossResourceSchema,
-} from "./cross.ts";
+export { CrossResourceSchema } from "./cross.ts";
 export { ForEachResourceSchema } from "./for-each.ts";
 export { GroupResourceSchema } from "./group.ts";
 export { GotoResourceSchema } from "./goto.ts";
 export { ManyOfResourceSchema } from "./many-of.ts";
 export { MatrixResourceSchema } from "./matrix.ts";
 export { MaxdiffPickResourceSchema } from "./maxdiff-pick.ts";
-export {
-  ImageResourceSchema,
-  VideoResourceSchema,
-  AudioResourceSchema,
-  FileResourceSchema,
-} from "./asset.ts";
 export { MetadataResourceSchema } from "./metadata.ts";
 export { OrderOfResourceSchema } from "./order-of.ts";
 export { PresentResourceSchema } from "./present.ts";
@@ -120,11 +90,7 @@ export { QuotaResourceSchema } from "./quota.ts";
 export { ReceiveResourceSchema } from "./receive.ts";
 export { SampleResourceSchema } from "./sample.ts";
 export { ScalarResourceSchema } from "./scalar.ts";
-export {
-  TABLE_FILE_MIME_SET,
-  TABLE_FILE_MIME_TYPES,
-  TableResourceSchema,
-} from "./table.ts";
+export { TableResourceSchema } from "./table.ts";
 export {
   VideoRecordingSpecSchema,
   VideoResponseResourceSchema,

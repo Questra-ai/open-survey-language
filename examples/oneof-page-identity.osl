@@ -18,7 +18,7 @@ compute "useKnownAnswer" {
 oneOf "preference" {
   page = preferences.id
   when = eligible.value
-  prompt = "<p>Which option do you prefer?</p>"
+  prompt = "Which option do you prefer?"
   instructions = "Select one option. For Other, add a description."
   optional = true
   default = "first"

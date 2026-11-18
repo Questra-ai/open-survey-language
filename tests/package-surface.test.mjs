@@ -70,6 +70,26 @@ test("root core export carries annotations and the translation APIs", async () =
   );
 });
 
+test("root core export lists the files a definition refers to", async () => {
+  const core = await import("@questra-ai/osl/core");
+  const program = core.ProgramSchema.parse(
+    (
+      await core.compileHcl(
+        await readFile("examples/all-resources.osl", "utf8"),
+      )
+    ).program,
+  );
+  const { files, findings } = core.referencedFiles(program);
+  assert.deepEqual(findings, []);
+  assert.deepEqual(
+    files.map((file) => file.name),
+    ["logo.png", "clip.mp4", "sound.mp3", "design.csv"],
+  );
+  assert.deepEqual(core.contentMarkupIssues("<u>fine</u>"), []);
+  assert.equal(core.contentMarkupIssues("<p>no</p>").length, 1);
+  assert.equal(core.fileNameIssue("a/b.png") !== undefined, true);
+});
+
 test("root browser parser export parses with the shipped WebAssembly", async () => {
   assert.deepEqual(manifest.peerDependencies, { "monaco-editor": "^0.52.2" });
   assert.equal(manifest.peerDependenciesMeta["monaco-editor"].optional, true);

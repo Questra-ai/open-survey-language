@@ -1,24 +1,23 @@
 /**
- * Content is an HTML string with `${expression}` piping slots. The runtime
- * substitutes slot values at render time. Example:
- *   "What do you think about <strong>${Q1.selected.label}</strong>?"
- *
- * HTML rather than markdown is used because survey platforms consume HTML
- * for question/prompt/instruction content; authoring HTML up front avoids
- * a lossy markdown→HTML conversion later.
+ * Content is Markdown (CommonMark) with `${expression}` piping slots. The
+ * host substitutes slot values at render time and converts the Markdown to
+ * whatever it shows the respondent. Example:
+ *   "What do you think about **${Q1.selected.label}**?"
  *
  * Conventions:
- *   - Plain single-line text → no tags needed: "What is your age?"
- *   - Inline emphasis from the source → preserve as `<strong>`/`<em>`/`<u>`:
- *       "You consider these <em>least</em> motivating"
- *   - Multi-paragraph content → wrap each paragraph in `<p>…</p>`
- *       (no bare "\n\n" separators).
- *   - Soft line breaks within a single paragraph → `<br>`.
+ *   - Plain single-line text needs no markup: "What is your age?"
+ *   - Emphasis is Markdown: `**strong**`, `*emphasis*`.
+ *   - Paragraphs are separated by a blank line.
+ *   - `![alternative text](${file("logo.png")})` embeds a stored file at that
+ *     place, whatever its type (image, video, audio).
+ *   - Raw HTML is not allowed, except `<u>…</u>`, `<br>` and
+ *     `<span style="…">…</span>` whose style declares only `color` and
+ *     `background-color`. See `./content-markup.ts`; the verifier reports
+ *     anything else.
  *   - Pipe slots (`${…}`) are NOT escaped — they hold expression source,
- *     not user input. Substitution and HTML escaping happen at render time.
+ *     not user input. Substitution and escaping happen at render time.
  *
- * Validation is intentionally permissive (any string). Compilers downstream
- * may sanitize or restrict the tag set; the AST itself does not.
+ * The schema accepts any string; the markup rule is a verifier rule.
  */
 import { z } from "zod";
 import { dynamicField } from "./dynamic-fields.ts";

@@ -110,8 +110,8 @@ design uses a named `file` and the separate import-mode constraints described in
 
 ## Language coverage
 
-[All resources](../examples/all-resources.osl) contains all 30 registered types,
-including media, lookup data, external bindings, a typed function, ranking,
+[All resources](../examples/all-resources.osl) contains all 26 registered types,
+including stored files, lookup data, external bindings, a typed function, ranking,
 card sorting, recording, highlighting, quotas, groups and routing. It is a
 vocabulary/conformance tour rather than a recommended single survey strategy.
 Use the focused examples above when learning how to combine elements for a

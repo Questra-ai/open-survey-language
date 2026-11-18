@@ -211,16 +211,10 @@ scalar "C4b" {
     const program: Program = [
       { kind: "metadata", name: "Template Attributes", locale: "en-US" },
       {
-        kind: "image",
-        name: "logo",
-        source: { kind: "url", url: "https://example.com/logo.png" },
-        mimeType: "image/png",
-        alt: "Logo",
-      },
-      {
         kind: "scalar",
         name: "Q1",
-        prompt: '<img src="${logo.source}" alt="${logo.alt}"> Describe it.',
+        prompt:
+          '<span style="color: #c00">Look</span> ![Logo](${file("logo.png")}) Describe it.',
         scalar: "paragraph",
       },
     ];
@@ -229,7 +223,7 @@ scalar "C4b" {
     const parsed = await compileHcl(hcl);
 
     expect(hcl).toContain(
-      'prompt = "<img src=\\"${logo.source}\\" alt=\\"${logo.alt}\\"> Describe it."',
+      'prompt = "<span style=\\"color: #c00\\">Look</span> ![Logo](${file("logo.png")}) Describe it."',
     );
     expect(parsed.error).toBeUndefined();
     expect(parsed.program).toEqual(program);
@@ -441,19 +435,14 @@ scalar "C4b" {
     expect(reparsed.program).toEqual(without);
   });
 
-  it("round-trips cross import mode with designFile as a bare identifier", async () => {
+  it("round-trips cross import mode with designFile as a file() call", async () => {
     const program: Program = [
       { kind: "metadata", name: "CBC", locale: "en-US" },
-      {
-        kind: "file",
-        name: "pricingCbcDesign",
-        source: { kind: "questra", fileId: "pricing-cbc.csv" },
-        mimeType: "text/csv",
-      },
+      { kind: "table", name: "prices", from: 'Price "list".csv', sheet: "A" },
       {
         kind: "cross",
         name: "pricingDesign",
-        designFile: "pricingCbcDesign",
+        designFile: "pricing-cbc.csv",
         conceptsPerTask: 2,
         tasksPerVersion: 8,
         versions: 50,
@@ -478,7 +467,8 @@ scalar "C4b" {
     ];
 
     const hcl = serializeProgramToHcl(program);
-    expect(hcl).toContain("designFile = pricingCbcDesign");
+    expect(hcl).toContain('designFile = file("pricing-cbc.csv")');
+    expect(hcl).toContain('from = file("Price \\"list\\".csv")');
     expect(hcl).toContain("conceptsPerTask = 2");
     expect(hcl).not.toContain("strategy");
     const parsed = await compileHcl(hcl);

@@ -23,7 +23,7 @@ A survey's order is the document's order of page positions:
 ```hcl
 # Page 1: alone on its page, so no page block.
 present "welcome" {
-  content = "<p>Thank you for taking part.</p>"
+  content = "Thank you for taking part."
 }
 
 # Page 2: two questions on one page.

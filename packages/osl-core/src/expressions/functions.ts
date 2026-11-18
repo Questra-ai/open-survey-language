@@ -191,6 +191,13 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
       "Day of month (1–31). With no argument, the day at evaluation time. With an optional `at` Unix-epoch-seconds timestamp (from `now()`), the day of that instant.",
   },
   {
+    name: "file",
+    resultType: "string",
+    signature: "file(name: string) -> string",
+    description:
+      'A file the host stores for this survey, by name. In content it renders as a URL the host supplies — `![Logo](${file("logo.png")})` embeds the file at that place, whatever its type; on `table.from` and `cross.designFile` the host reads the file. The argument is a string literal, so every file name is known before the survey runs. It may hold `${…}` slots only for `<iterator>.value` / `<iterator>.label` of an enclosing `forEach` over a finite static list (`file("pack-${brand.value}.png")`). A name is 1 to 255 characters with no `/`, `\\` or control character.',
+  },
+  {
     name: "lookup",
     signature:
       "lookup(table, matchColumn: string, matchValue: any, returnColumn: string) -> scalar | null",

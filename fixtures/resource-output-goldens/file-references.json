@@ -1,0 +1,31 @@
+{
+  "source": "choiceList \"brands\" {\n  choices = [\n    { value = \"acme\", label = \"Acme\" },\n    { value = \"zenith\", label = \"Zenith\" }\n  ]\n}\ntable \"segments\" {\n  from = file(\"segments.csv\")\n}\nforEach \"eachBrand\" {\n  over = brands\n  as = \"brand\"\n  present \"pack\" {\n    content = \"![${brand.label}](${file(\"pack-${brand.value}.png\")}) **${brand.label}** is <u>new</u>.\"\n  }\n}\n",
+  "member": "file",
+  "memberOffset": 283,
+  "hoverOffset": 285,
+  "referenceOffset": 209,
+  "expectedType": "file(name: string) -> string",
+  "forbidden": ["source", "mimeType"],
+  "invalid": "choiceList \"brands\" {\n  choices = [\n    { value = \"acme\", label = \"Acme\" },\n    { value = \"zenith\", label = \"Zenith\" }\n  ]\n}\ntable \"segments\" {\n  from = file(\"segments.csv\")\n}\nforEach \"eachBrand\" {\n  over = brands\n  as = \"brand\"\n  present \"pack\" {\n    content = \"<p>![${brand.label}](${file(\"pack-${loopIndex}.png\")}) <b>${brand.label}</b></p>\"\n  }\n}\n",
+  "errorText": "cannot be enumerated",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 13,
+          "character": 14
+        },
+        "end": {
+          "line": 13,
+          "character": 96
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "HTML tag <p> is not allowed in content; separate paragraphs with a blank line. Content is Markdown: the only HTML allowed in content is <u>…</u>, <br> and <span style=\"…\"> with `color` and `background-color`\nHTML tag <b> is not allowed in content; write **bold**. Content is Markdown: the only HTML allowed in content is <u>…</u>, <br> and <span style=\"…\"> with `color` and `background-color`\nfile(\"…\"): `${loopIndex}` cannot be enumerated. A slot in a file name must be `<iterator>.value` or `<iterator>.label` of an enclosing forEach over a finite static list, so that every file name is known before the survey runs",
+      "start": 262,
+      "end": 344
+    }
+  ]
+}

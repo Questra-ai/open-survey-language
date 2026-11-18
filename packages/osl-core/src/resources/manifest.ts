@@ -23,16 +23,6 @@ import { gotoKind, type GotoResource } from "./goto.ts";
 import { manyOfKind, type ManyOfResource } from "./many-of.ts";
 import { matrixKind, type MatrixResource } from "./matrix.ts";
 import { maxdiffPickKind, type MaxdiffPickResource } from "./maxdiff-pick.ts";
-import {
-  imageKind,
-  videoKind,
-  audioKind,
-  fileKind,
-  type ImageResource,
-  type VideoResource,
-  type AudioResource,
-  type FileResource,
-} from "./asset.ts";
 import { metadataKind, type MetadataResource } from "./metadata.ts";
 import { oneOfKind, type OneOfResource } from "./one-of.ts";
 import { orderOfKind, type OrderOfResource } from "./order-of.ts";
@@ -59,10 +49,6 @@ import {
 export const RESOURCE_MANIFEST = [
   pageKind,
   metadataKind,
-  imageKind,
-  videoKind,
-  audioKind,
-  fileKind,
   scalarKind,
   videoResponseKind,
   oneOfKind,

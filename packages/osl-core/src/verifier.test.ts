@@ -1494,14 +1494,31 @@ describe("verifyProgram", () => {
     });
   });
 
-  describe("html balance", () => {
-    it("flags unbalanced <strong> in prompt", () => {
+  describe("content markup", () => {
+    it("flags HTML outside the allowed tags in prompt", () => {
       const ask = baseOneOf({ prompt: "A <strong>bold thing." });
       const r = verifyProgram(program(ask));
       const finding = r.triage.find((t) =>
-        t.reasons.some((r) => r.includes("strong")),
+        t.reasons.some((r) => r.includes("<strong> is not allowed")),
       );
-      expect(finding?.level).toBe("medium");
+      expect(finding?.level).toBe("low");
+    });
+
+    it("flags an allowed tag that is never closed", () => {
+      const ask = baseOneOf({ prompt: "An <u>underlined thing." });
+      const r = verifyProgram(program(ask));
+      const finding = r.triage.find((t) =>
+        t.reasons.some((r) => r.includes("<u> is never closed")),
+      );
+      expect(finding?.level).toBe("low");
+    });
+
+    it("accepts Markdown with the allowed tags", () => {
+      const ask = baseOneOf({
+        prompt:
+          'A **bold** <u>underlined</u> <span style="color: #c00">red</span> thing.<br>Next line.',
+      });
+      expect(verifyProgram(program(ask)).triage).toEqual([]);
     });
   });
 
@@ -1721,132 +1738,50 @@ describe("verifyProgram", () => {
       }
     });
 
-    it("accepts designFile pointing at a resolved file asset", () => {
-      const file: Resource = {
-        kind: "file",
-        name: "pricingCbcDesign",
-        source: { kind: "questra", fileId: "pricing-cbc.csv" },
-        mimeType: "text/csv",
-      } as Resource;
+    it("accepts designFile naming a stored file", () => {
       const r = verifyProgram(
         program(
-          file,
           baseCross({
-            designFile: "pricingCbcDesign",
+            designFile: "pricing-cbc.csv",
             strategy: undefined,
           }),
         ),
       );
-      const designFindings = r.triage.filter((t) =>
-        t.path.includes("designFile"),
-      );
-      expect(designFindings).toEqual([]);
-      const unused = r.triage.find((t) =>
-        t.reasons.some(
-          (reason) =>
-            reason.includes("pricingCbcDesign") &&
-            reason.includes("declared but"),
-        ),
-      );
-      expect(unused).toBeUndefined();
+      expect(r.triage.filter((t) => t.path.includes("designFile"))).toEqual([]);
     });
 
-    it("accepts table.from pointing at a file asset", () => {
-      const file: Resource = {
-        kind: "file",
-        name: "brands",
-        source: { kind: "questra", fileId: "brands.csv" },
-        mimeType: "text/csv",
-      } as Resource;
+    it("accepts table.from naming a stored file", () => {
       const table: Resource = {
         kind: "table",
         name: "brandSegments",
-        from: "brands",
+        from: "brands.csv",
       } as Resource;
-      const r = verifyProgram(program(file, table));
-      const fromFindings = r.triage.filter((t) => t.path.endsWith(".from"));
-      expect(fromFindings).toEqual([]);
+      const r = verifyProgram(program(table));
+      expect(r.triage.filter((t) => t.path.endsWith(".from"))).toEqual([]);
     });
 
-    it("flags table.from that is not a file asset", () => {
-      const ask = baseOneOf({ name: "QP3" });
+    it("flags a table.from or designFile that is not a valid file name", () => {
       const table: Resource = {
         kind: "table",
         name: "brandSegments",
-        from: "QP3",
-      } as Resource;
-      const r = verifyProgram(program(ask, table));
-      const finding = r.triage.find(
-        (t) =>
-          t.path.endsWith(".from") &&
-          t.reasons.some((reason) => reason.includes("file asset")),
-      );
-      expect(finding?.level).toBe("low");
-    });
-
-    it("flags designFile that is not a declared resource", () => {
-      const r = verifyProgram(
-        program(
-          baseCross({
-            designFile: "missingDesign",
-            strategy: undefined,
-          }),
-        ),
-      );
-      const finding = r.triage.find(
-        (t) =>
-          t.path.endsWith(".designFile") &&
-          t.reasons.some((reason) => reason.includes("missingDesign")),
-      );
-      expect(finding?.level).toBe("low");
-    });
-
-    it("flags designFile that references a non-file asset", () => {
-      const image: Resource = {
-        kind: "image",
-        name: "logo",
-        source: { kind: "questra", fileId: "logo.png" },
-        mimeType: "image/png",
+        from: "data/brands.csv",
       } as Resource;
       const r = verifyProgram(
-        program(
-          image,
-          baseCross({
-            designFile: "logo",
-            strategy: undefined,
-          }),
-        ),
+        program(table, baseCross({ designFile: "", strategy: undefined })),
       );
-      const finding = r.triage.find(
-        (t) =>
-          t.path.endsWith(".designFile") &&
-          t.reasons.some((reason) => reason.includes("file asset")),
-      );
-      expect(finding?.level).toBe("low");
-    });
-
-    it("flags designFile with a pending file source", () => {
-      const file: Resource = {
-        kind: "file",
-        name: "pricingCbcDesign",
-        source: { kind: "pending", reason: "awaiting upload" },
-        mimeType: "text/csv",
-      } as Resource;
-      const r = verifyProgram(
-        program(
-          file,
-          baseCross({
-            designFile: "pricingCbcDesign",
-            strategy: undefined,
-          }),
-        ),
-      );
-      const finding = r.triage.find(
-        (t) =>
-          t.path.endsWith(".designFile") &&
-          t.reasons.some((reason) => reason.includes("pending")),
-      );
-      expect(finding?.level).toBe("low");
+      expect(
+        r.triage
+          .filter((t) => /\.(from|designFile)$/.test(t.path))
+          .map((t) => [t.level, t.reasons]),
+      ).toEqual([
+        [
+          "low",
+          [
+            'file("data/brands.csv"): a file name must not contain `/`, `\\` or a control character',
+          ],
+        ],
+        ["low", ['file(""): a file name must not be empty']],
+      ]);
     });
   });
 

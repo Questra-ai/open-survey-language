@@ -2,7 +2,7 @@
 
 [Specification overview](README.md) · [Shared language rules](language.md) · [Element reference](README.md#supported-element-types)
 
-Generated from the canonical resource registry. All 30 current resource kinds are included. Each linked JSON Schema describes the normalized IR, including nested types, required fields, bounds and defaults. HCL uses the listed attributes plus kind-specific blocks described in the specification. JSON Schema cannot express every semantic refinement; resource validators and verifier rules remain part of the normative contract.
+Generated from the canonical resource registry. All 26 current resource kinds are included. Each linked JSON Schema describes the normalized IR, including nested types, required fields, bounds and defaults. HCL uses the listed attributes plus kind-specific blocks described in the specification. JSON Schema cannot express every semantic refinement; resource validators and verifier rules remain part of the normative contract.
 
 ## page
 
@@ -41,70 +41,6 @@ Output members accepted by kind checks: none.
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/metadata.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/metadata.ts)
-
-## image
-
-[image element guide](elements/image.md)
-
-Image asset (PNG / JPEG / GIF / WebP / SVG). Rendered from content fields via `<img src="${name.source}" alt="${name.alt}">`. Source may be `pending` for images whose bytes are TBD.
-
-HCL form: one quoted identifier label.
-
-Fields: `alt`, `annotations`, `durationMs`, `height`, `mimeType`, `source`, `translations`, `width`.
-
-Output members accepted by kind checks: [source](expressions.md#source), [alt](expressions.md#alt), [mimeType](expressions.md#mimetype), [width](expressions.md#width), [height](expressions.md#height), [durationMs](expressions.md#durationms).
-
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
-
-[Complete normalized schema](schemas/image.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/asset.ts)
-
-## video
-
-[video element guide](elements/video.md)
-
-Video asset SHOWN to the respondent (MP4 / WebM). Rendered via `<video>` / `<source src="${name.source}" type="${name.mimeType}">`. Use the `videoResponse` question kind to CAPTURE a respondent recording — `video` is for playback only. Source may be `pending`.
-
-HCL form: one quoted identifier label.
-
-Fields: `alt`, `annotations`, `durationMs`, `height`, `mimeType`, `source`, `translations`, `width`.
-
-Output members accepted by kind checks: [source](expressions.md#source), [alt](expressions.md#alt), [mimeType](expressions.md#mimetype), [width](expressions.md#width), [height](expressions.md#height), [durationMs](expressions.md#durationms).
-
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
-
-[Complete normalized schema](schemas/video.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/asset.ts)
-
-## audio
-
-[audio element guide](elements/audio.md)
-
-Audio asset (MP3 / WAV). Rendered via `<audio>` / `<source src="${name.source}" type="${name.mimeType}">`. Source may be `pending`.
-
-HCL form: one quoted identifier label.
-
-Fields: `alt`, `annotations`, `durationMs`, `height`, `mimeType`, `source`, `translations`, `width`.
-
-Output members accepted by kind checks: [source](expressions.md#source), [alt](expressions.md#alt), [mimeType](expressions.md#mimetype), [width](expressions.md#width), [height](expressions.md#height), [durationMs](expressions.md#durationms).
-
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
-
-[Complete normalized schema](schemas/audio.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/asset.ts)
-
-## file
-
-[file element guide](elements/file.md)
-
-Generic file asset — anything that is NOT an image, video, or audio (PDF, doc, csv, zip, …). Usually rendered as a download link: `<a href="${name.source}">`. Source may be `pending`.
-
-HCL form: one quoted identifier label.
-
-Fields: `alt`, `annotations`, `durationMs`, `height`, `mimeType`, `source`, `translations`, `width`.
-
-Output members accepted by kind checks: [source](expressions.md#source), [alt](expressions.md#alt), [mimeType](expressions.md#mimetype), [width](expressions.md#width), [height](expressions.md#height), [durationMs](expressions.md#durationms).
-
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
-
-[Complete normalized schema](schemas/file.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/asset.ts)
 
 ## scalar
 
@@ -298,7 +234,7 @@ Output members with unresolved applicability: [entryTrace](expressions.md#entryt
 
 [present element guide](elements/present.md)
 
-Display-only block. Renders HTML content; binds no value but is referenceable as `<name>.presented`.
+Display-only block. Renders Markdown content; binds no value but is referenceable as `<name>.presented`.
 
 HCL form: one quoted identifier label.
 
@@ -414,7 +350,7 @@ Output schema: [choiceList](outputs/choiceList.json). Cross-field refinements re
 
 [table element guide](elements/table.md)
 
-Rectangular lookup table over a `file` asset (CSV/xlsx) or inline `rows`. Queried via `lookup` / `lookupRow` / `lookupRows` / `column` / `rows` — match columns are chosen at the call site, not on the table.
+Rectangular lookup table read from a stored file (`from = file("brands.csv")`) or inline `rows`. Queried via `lookup` / `lookupRow` / `lookupRows` / `column` / `rows` — match columns are chosen at the call site, not on the table.
 
 HCL form: one quoted identifier label.
 
@@ -478,7 +414,7 @@ Output members with unresolved applicability: [entryTrace](expressions.md#entryt
 
 [cross element guide](elements/cross.md)
 
-Choice-based conjoint (CBC) design. Generate a matrix (`strategy` + dimensions) or import one via `designFile` (a resolved `file` asset). Downstream consumers reference `<name>.assigned`.
+Choice-based conjoint (CBC) design. Generate a matrix (`strategy` + dimensions) or import one via `designFile = file("design.csv")`. Downstream consumers reference `<name>.assigned`.
 
 HCL form: one quoted identifier label.
 

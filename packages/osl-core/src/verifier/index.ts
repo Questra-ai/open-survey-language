@@ -38,13 +38,14 @@ import {
 import { buildResourceScopes } from "../resources/scopes.ts";
 import type { ChoiceValue } from "../shared/choice.ts";
 import { isNamespacedAnnotationKey } from "../shared/annotations.ts";
-import { createTranslationIndex } from "../translations.ts";
+import { createTranslationIndex, translatedTexts } from "../translations.ts";
+import { referencedFiles } from "../file-references.ts";
+import { contentMarkupIssues } from "../shared/content-markup.ts";
 
 import { verifyDynamicResource } from "./dynamic-fields.ts";
 import { visitDataType } from "./data-type-checks.ts";
 import { checkExpressionScope } from "./expression-checks.ts";
-import { checkHtmlBalance } from "./html.ts";
-import { checkMediaReferences } from "./media-references.ts";
+import { checkContentMarkup } from "./content-markup.ts";
 import { checkPipeReferences } from "./pipe.ts";
 import { checkReachability } from "./reachability.ts";
 import type {
@@ -126,13 +127,13 @@ export function verifyProgram(
 
   visitResources(program, "program", scope, findings, visited, opts);
 
-  // Cross-resource asset checks (dangling references, unused
-  // declarations, non-canonical MIMEs, optional strict-pending gate).
-  // Per-resource asset checks (mimeType-required-when-resolved) live
-  // in each asset kind's `verify` and ran during the per-resource walk above.
-  checkMediaReferences(program, findings, visited, {
-    strictPending: opts.strictPending ?? false,
-  });
+  // File references: every `file("…")` argument must be a string literal
+  // whose `${…}` slots, if any, can be enumerated statically.
+  for (const finding of referencedFiles(program, opts.translations ?? [])
+    .findings) {
+    findings.push(finding);
+    visited.add(finding.path);
+  }
 
   // Intrinsic flow-reachability checks — flags respondent-facing steps that
   // no respondent path can reach (after an unconditional terminate, inside
@@ -148,6 +149,20 @@ export function verifyProgram(
   ).findings()) {
     findings.push(finding);
     visited.add(finding.path);
+  }
+  // Translated content in translation files obeys the content markup rule;
+  // inline translations are content fields and were checked with the resource.
+  for (const entry of translatedTexts(program, opts.translations ?? [])) {
+    if (entry.origin !== "file" || !entry.translates?.templated) continue;
+    const from = entry.file ? ` in translation file ${entry.file}` : "";
+    for (const issue of contentMarkupIssues(entry.text)) {
+      findings.push({
+        path: entry.path,
+        level: "low",
+        reason: `${entry.locale} translation of "${entry.field}"${from}: ${issue}`,
+      });
+      visited.add(entry.path);
+    }
   }
 
   const byPath = new Map<string, Finding[]>();
@@ -522,8 +537,8 @@ function visitResource(
     checkPipeReferences(content, p) {
       checkPipeReferences(content, p, scope, findings, opts);
     },
-    checkHtmlBalance(content, p) {
-      checkHtmlBalance(content, p, findings);
+    checkContentMarkup(content, p) {
+      checkContentMarkup(content, p, findings);
     },
     visitDataType(type, p, selfRefName, choicePredicate) {
       visitDataType(

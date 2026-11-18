@@ -523,7 +523,7 @@ forEach "loop" {
   as   = "item"
 
   present "intro" {
-    content = "<p>Round \${loopIndex}</p>"
+    content = "Round \${loopIndex}"
   }
 
   oneOf "rating" {
@@ -567,7 +567,7 @@ forEach "A2_loop" {
 
   present "A2_intro" {
     when    = loopIndex == 0
-    content = "<p>Next, we'd like you to compare benefits.</p>"
+    content = "Next, we'd like you to compare benefits."
   }
 
   maxdiffPick "A2" {
@@ -601,7 +601,7 @@ forEach "outer" {
   as   = "product"
 
   present "header" {
-    content = "<p>\${product.label}</p>"
+    content = "\${product.label}"
   }
 
   forEach "inner" {
@@ -1174,50 +1174,10 @@ compute "PRI_TEXT" {
     expect(r.error).toContain("minDwellSeconds is not supported");
   });
 
-  it("parses local filename media sources", async () => {
-    const r = await compileHcl(`
-image "logo" {
-  source   = "embedded-001.png"
-  mimeType = "image/png"
-  alt      = "Logo"
-}
-
-file "brands" {
-  source   = "Vehicle Brands.xlsx"
-  mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-}
-`);
-    expect(r.error).toBeUndefined();
-    expect(
-      r.program?.find(
-        (resource) => resource.kind === "image" && resource.name === "logo",
-      ),
-    ).toMatchObject({
-      kind: "image",
-      name: "logo",
-      source: { kind: "local", filename: "embedded-001.png" },
-      mimeType: "image/png",
-    });
-    expect(
-      r.program?.find(
-        (resource) => resource.kind === "file" && resource.name === "brands",
-      ),
-    ).toMatchObject({
-      kind: "file",
-      name: "brands",
-      source: { kind: "local", filename: "Vehicle Brands.xlsx" },
-    });
-  });
-
   it("parses table from file and inline rows", async () => {
     const fromFile = await compileHcl(`
-file "vehicleBrandsXlsx" {
-  source   = "questra://files/brands"
-  mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-}
-
 table "brandSegments" {
-  from  = vehicleBrandsXlsx
+  from  = file("Vehicle Brands.xlsx")
   sheet = "Brands"
 }
 `);
@@ -1229,7 +1189,7 @@ table "brandSegments" {
     expect(table).toMatchObject({
       kind: "table",
       name: "brandSegments",
-      from: "vehicleBrandsXlsx",
+      from: "Vehicle Brands.xlsx",
       sheet: "Brands",
     });
 
@@ -1257,16 +1217,12 @@ table "tiny" {
 
   it("rejects table with both from and rows", async () => {
     const r = await compileHcl(`
-file "f" {
-  source   = "questra://files/x"
-  mimeType = "text/csv"
-}
 table "t" {
-  from = f
+  from = file("f.csv")
   rows = [{ A = 1 }]
 }
 `);
-    expect(r.error).toBeDefined();
+    expect(r.error).toContain("exactly one of `from` or `rows`");
   });
 
   it.each(["text", "paragraph"])(
@@ -1334,15 +1290,12 @@ scalar "R1" {
     expect(withRepeat.error).toBeDefined();
   });
 
+  // Content must not hold these tags (the verifier reports them), but the
+  // source is still repaired so the author sees that error, not a parse error.
   it("auto-repairs unescaped HTML attribute quotes in present video blocks", async () => {
     const hcl = `
-video "videoA_clip" {
-  source   = "questra://files/clip"
-  mimeType = "video/mp4"
-}
-
 present "VIDEOA" {
-  content = "<video controls><source src="\${videoA_clip.source}" type="\${videoA_clip.mimeType}"></video>"
+  content = "<video controls><source src="\${file("clip.mp4")}" type="video/mp4"></video>"
 }
 `;
     const r = await compileHcl(hcl);
@@ -1352,20 +1305,16 @@ present "VIDEOA" {
     );
     expect(present).toMatchObject({ kind: "present", name: "VIDEOA" });
     if (present?.kind === "present") {
-      expect(present.content).toContain('src="${videoA_clip.source}"');
-      expect(present.content).toContain('type="${videoA_clip.mimeType}"');
+      expect(present.content).toBe(
+        '<video controls><source src="${file("clip.mp4")}" type="video/mp4"></video>',
+      );
     }
   });
 
   it("auto-repairs unescaped HTML attribute quotes in long present img blocks", async () => {
     const hcl = `
-image "conceptMockupCombined" {
-  source = "questra://files/mockup"
-  alt    = "Concept mockup"
-}
-
 present "QC3" {
-  content = "<p>Please review the concept below.</p><img src="\${conceptMockupCombined.source}" alt="\${conceptMockupCombined.alt}">"
+  content = "Please review the concept below. <img src="\${file("concept-mockup.png")}" alt="Concept mockup">"
 }
 `;
     const r = await compileHcl(hcl);
@@ -1375,25 +1324,21 @@ present "QC3" {
     );
     if (present?.kind === "present") {
       expect(present.content).toContain(
-        'src="${conceptMockupCombined.source}"',
+        '<img src="${file("concept-mockup.png")}" alt="Concept mockup">',
       );
-      expect(present.content).toContain('alt="${conceptMockupCombined.alt}"');
     }
   });
 
   it("escapeHtmlAttributeQuotes repairs ternary img content lines", () => {
     const line =
-      '    content = "<p>${email.label}</p><img src="${email.value == 1 ? marketingEmail1.source : marketingEmail2.source}" alt="${email.label}">"';
+      '    content = "${email.label} <img src="${email.value == 1 ? file("email-1.png") : file("email-2.png")}" alt="${email.label}">"';
     const fixed = escapeHtmlAttributeQuotes(line);
-    expect(fixed).toContain('src=\\"${email.value == 1');
+    expect(fixed).toContain('src=\\"${email.value == 1 ? file("email-1.png")');
     expect(fixed).toContain('alt=\\"${email.label}\\"');
   });
 
   it("auto-repairs unescaped HTML attribute quotes inside forEach with ternary src", async () => {
     const hcl = `
-image "marketingEmail1" { source = "questra://files/e1" }
-image "marketingEmail2" { source = "questra://files/e2" }
-
 sample "emailOrder" {
   pickN  = 2
   rounds = 1
@@ -1409,7 +1354,7 @@ forEach "emailLoop" {
   as   = "email"
 
   present "emailStimulus" {
-    content = "<p>\${email.label}</p><img src="\${email.value == 1 ? marketingEmail1.source : marketingEmail2.source}" alt="\${email.label}">"
+    content = "\${email.label} <img src="\${email.value == 1 ? file("email-1.png") : file("email-2.png")}" alt="\${email.label}">"
   }
 }
 `;
@@ -1427,10 +1372,9 @@ forEach "emailLoop" {
       );
       if (present?.kind === "present") {
         expect(present.content).toContain("${email.label}");
-        expect(present.content).toContain("marketingEmail1.source");
-        expect(present.content).toContain("marketingEmail2.source");
+        expect(present.content).toContain("${email.label}");
         expect(present.content).toMatch(
-          /<img src="[^"]*marketingEmail1\.source/,
+          /<img src="[^"]*file\("email-1\.png"\)/,
         );
       }
     }
@@ -2074,13 +2018,8 @@ cross "bad" {
 
     it("parses import mode with designFile, required dimensions, and no strategy", async () => {
       const hcl = `
-file "pricingCbcDesign" {
-  source   = "questra://files/pricing-cbc.csv"
-  mimeType = "text/csv"
-}
-
 cross "pricingDesign" {
-  designFile        = pricingCbcDesign
+  designFile        = file("pricing-cbc.csv")
   conceptsPerTask   = 3
   tasksPerVersion   = 12
   versions          = 100
@@ -2119,7 +2058,7 @@ cross "pricingDesign" {
         versionAssignment?: string;
         attributes: unknown[];
       };
-      expect(cross.designFile).toBe("pricingCbcDesign");
+      expect(cross.designFile).toBe("pricing-cbc.csv");
       expect(cross.strategy).toBeUndefined();
       expect(cross.conceptsPerTask).toBe(3);
       expect(cross.tasksPerVersion).toBe(12);
@@ -2131,13 +2070,8 @@ cross "pricingDesign" {
 
     it("rejects designFile without conceptsPerTask", async () => {
       const hcl = `
-file "pricingCbcDesign" {
-  source   = "questra://files/pricing-cbc.csv"
-  mimeType = "text/csv"
-}
-
 cross "pricingDesign" {
-  designFile = pricingCbcDesign
+  designFile = file("pricing-cbc.csv")
   tasksPerVersion = 12
   versions = 100
   attribute "brand" {
@@ -2168,13 +2102,8 @@ cross "pricingDesign" {
 
     it("rejects designFile together with strategy", async () => {
       const hcl = `
-file "pricingCbcDesign" {
-  source   = "questra://files/pricing-cbc.csv"
-  mimeType = "text/csv"
-}
-
 cross "pricingDesign" {
-  designFile = pricingCbcDesign
+  designFile = file("pricing-cbc.csv")
   conceptsPerTask = 2
   tasksPerVersion = 4
   versions = 10
@@ -2207,13 +2136,8 @@ cross "pricingDesign" {
 
     it("rejects designFile together with prohibit", async () => {
       const hcl = `
-file "pricingCbcDesign" {
-  source   = "questra://files/pricing-cbc.csv"
-  mimeType = "text/csv"
-}
-
 cross "pricingDesign" {
-  designFile = pricingCbcDesign
+  designFile = file("pricing-cbc.csv")
   conceptsPerTask = 2
   tasksPerVersion = 4
   versions = 10

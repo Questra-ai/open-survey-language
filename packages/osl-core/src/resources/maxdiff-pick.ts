@@ -163,8 +163,8 @@ export const maxdiffPickKind: ResourceKindSpec<MaxdiffPickResource> & {
     ctx.checkExpressionScope(resource.items, `${ctx.path}.items`);
     ctx.checkPipeReferences(resource.leftLabel, `${ctx.path}.leftLabel`);
     ctx.checkPipeReferences(resource.rightLabel, `${ctx.path}.rightLabel`);
-    ctx.checkHtmlBalance(resource.leftLabel, `${ctx.path}.leftLabel`);
-    ctx.checkHtmlBalance(resource.rightLabel, `${ctx.path}.rightLabel`);
+    ctx.checkContentMarkup(resource.leftLabel, `${ctx.path}.leftLabel`);
+    ctx.checkContentMarkup(resource.rightLabel, `${ctx.path}.rightLabel`);
   },
 };
 

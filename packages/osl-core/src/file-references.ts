@@ -1,0 +1,462 @@
+/**
+ * File references — every file name a program refers to.
+ *
+ * A survey names a file with `file("name")`; the host stores the bytes. So
+ * that a host can check, before the survey runs, that every file exists, each
+ * name must be known statically. The argument of `file()` is therefore a
+ * string literal. It may hold `${…}` slots, but only ones the compiler can
+ * enumerate: `<iterator>.value` or `<iterator>.label`, where the iterator
+ * belongs to an enclosing `forEach` whose `over` expands to a finite static
+ * list (see `./loop-source-expansion.ts`). Anything else — an answer, a
+ * received value, a computation — is an error.
+ *
+ * Pure and portable: no file access and no expression evaluation.
+ */
+import {
+  expandLoopSource,
+  type LoopExpansionRegistry,
+  type LoopSlot,
+} from "./loop-source-expansion.ts";
+import { parseExpression, type Node } from "./expressions/parse.ts";
+import {
+  RESOURCE_KINDS,
+  type Finding,
+  type Program,
+  type Resource,
+} from "./resources/index.ts";
+import {
+  extractContentTemplateSlots,
+  findContentTemplateSlotEnd,
+} from "./shared/content.ts";
+import { visitDynamicFields } from "./shared/dynamic-fields.ts";
+import { FILE_FUNCTION, fileNameIssue } from "./shared/file-name.ts";
+import { translatedTexts, type TranslationFile } from "./translations.ts";
+
+/** One place where a program refers to a file by name. */
+export type ReferencedFile = {
+  /** The file name, as written (or enumerated) inside `file("…")`. */
+  name: string;
+  /**
+   * Where the reference is. A program path such as `program[3].prompt`,
+   * `program[5].from` or `program[2].translations["fr"]["prompt"]`; for a
+   * translation file entry, `translations["<locale>"]["<element>"]["<field>"]`.
+   */
+  path: string;
+  /** Name of the translation file the reference comes from, when it has one. */
+  translationFile?: string;
+};
+
+export type ReferencedFiles = {
+  /** Every (name, path) pair, in program order, without duplicates. */
+  files: ReferencedFile[];
+  /** `file()` calls whose argument is malformed or cannot be enumerated. */
+  findings: Finding[];
+};
+
+/** Most file names one `file()` call may enumerate to. */
+export const MAX_ENUMERATED_FILE_NAMES = 10_000;
+
+const BOUNDARIES = new Set(RESOURCE_KINDS.map((kind) => kind.schema));
+
+/** An enclosing `forEach`, innermost last. */
+type Loop = {
+  name: string;
+  iterator: string;
+  /** The loop's finite static items, or why it has none. */
+  slots: LoopSlot[] | string;
+};
+
+type Part = { literal: string } | { slot: string };
+
+/** Split a string literal into its text and its `${…}` slots. */
+function templateParts(text: string): Part[] {
+  const parts: Part[] = [];
+  let literal = "";
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === "$" && text[i + 1] === "{") {
+      const end = findContentTemplateSlotEnd(text, i);
+      if (end !== undefined) {
+        if (literal) parts.push({ literal });
+        literal = "";
+        parts.push({ slot: text.slice(i + 2, end) });
+        i = end;
+        continue;
+      }
+    }
+    literal += text[i];
+  }
+  if (literal) parts.push({ literal });
+  return parts;
+}
+
+function registryOf(program: Program): LoopExpansionRegistry {
+  const registry = {
+    choiceLists: new Map(),
+    choiceInputs: new Map(),
+    choiceComputes: new Map(),
+    matrices: new Map(),
+    samples: new Map(),
+    computes: new Map(),
+  } satisfies LoopExpansionRegistry;
+  const visit = (resources: ReadonlyArray<Resource>): void => {
+    for (const resource of resources) {
+      if (resource.kind === "choiceList")
+        registry.choiceLists.set(resource.name, resource);
+      else if (
+        resource.kind === "oneOf" ||
+        resource.kind === "manyOf" ||
+        resource.kind === "orderOf"
+      )
+        registry.choiceInputs.set(resource.name, resource);
+      else if (resource.kind === "matrix")
+        registry.matrices.set(resource.name, resource);
+      else if (resource.kind === "sample")
+        registry.samples.set(resource.name, resource);
+      else if (resource.kind === "compute") {
+        registry.computes.set(resource.name, resource);
+        if (resource.type === "single" || resource.type === "multi")
+          registry.choiceComputes.set(resource.name, resource);
+      } else if (resource.kind === "forEach" || resource.kind === "group")
+        visit(resource.body);
+    }
+  };
+  visit(program);
+  return registry;
+}
+
+function loopOf(
+  resource: Extract<Resource, { kind: "forEach" }>,
+  registry: LoopExpansionRegistry,
+): Loop {
+  const loop = { name: resource.name, iterator: resource.as };
+  let expansion: ReturnType<typeof expandLoopSource>;
+  try {
+    expansion = expandLoopSource(resource.over, resource.as, registry);
+  } catch (error) {
+    return {
+      ...loop,
+      slots: error instanceof Error ? error.message : String(error),
+    };
+  }
+  if (expansion.kind === "finite-slots")
+    return { ...loop, slots: expansion.slots };
+  return {
+    ...loop,
+    slots:
+      expansion.kind === "sample-assignment"
+        ? `it iterates the rounds of sample "${expansion.sampleName}", and each round is a list rather than one item`
+        : expansion.reason,
+  };
+}
+
+/**
+ * Every file name a program references — in content fields, in expressions,
+ * in inline `translations`, in the given translation files, and on
+ * `table.from` and `cross.designFile` — each with the path it came from, plus
+ * a finding for every `file()` argument that cannot be enumerated.
+ *
+ * A host resolves `files` to stored bytes; a non-empty `findings` means the
+ * list is incomplete. `verifyProgram` reports the same findings.
+ */
+export function referencedFiles(
+  program: Program,
+  translations: ReadonlyArray<TranslationFile> = [],
+): ReferencedFiles {
+  const files: ReferencedFile[] = [];
+  const findings: Finding[] = [];
+  const seen = new Set<string>();
+  const registry = registryOf(program);
+  const loopsByResource = new Map<string, ReadonlyArray<Loop>>();
+
+  const add = (name: string, path: string, translationFile?: string) => {
+    const key = `${path}\u0000${name}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    files.push({
+      name,
+      path,
+      ...(translationFile !== undefined ? { translationFile } : {}),
+    });
+  };
+  const report = (path: string, reason: string) => {
+    if (!findings.some((f) => f.path === path && f.reason === reason))
+      findings.push({ path, level: "low", reason });
+  };
+
+  /** The names one `file(…)` call denotes; reports why when there are none. */
+  const namesOf = (
+    call: Extract<Node, { t: "call" }>,
+    path: string,
+    loops: ReadonlyArray<Loop>,
+    shadowed: ReadonlySet<string>,
+  ): string[] => {
+    const argument = call.args[0];
+    if (call.args.length !== 1 || argument === undefined) {
+      report(
+        path,
+        `${FILE_FUNCTION}() takes exactly one argument, a string literal such as ${FILE_FUNCTION}("logo.png"); found ${call.args.length}`,
+      );
+      return [];
+    }
+    let parts: Part[];
+    if (argument.t === "lit" && typeof argument.v === "string")
+      parts = templateParts(argument.v);
+    else {
+      report(
+        path,
+        `the argument of ${FILE_FUNCTION}() must be a string literal, so that every file name is known before the survey runs; an answer, a received value or a computation cannot name a file`,
+      );
+      return [];
+    }
+
+    // Each slot must be `<iterator>.value` or `<iterator>.label` of an
+    // enclosing forEach with a finite static source.
+    const used: Loop[] = [];
+    const resolved: Array<
+      { literal: string } | { loop: Loop; member: "value" | "label" }
+    > = [];
+    let enumerable = true;
+    for (const part of parts) {
+      if ("literal" in part) {
+        resolved.push(part);
+        continue;
+      }
+      const parsed = parseExpression(part.slot);
+      const node = parsed.ok ? parsed.node : undefined;
+      const loop =
+        node?.t === "member" &&
+        !node.computed &&
+        node.obj.t === "ident" &&
+        (node.prop === "value" || node.prop === "label") &&
+        !shadowed.has(node.obj.name)
+          ? [...loops]
+              .reverse()
+              .find((l) => l.iterator === (node.obj as { name: string }).name)
+          : undefined;
+      if (!loop || node?.t !== "member") {
+        report(
+          path,
+          `${FILE_FUNCTION}("…"): \`\${${part.slot.trim()}}\` cannot be enumerated. A slot in a file name must be \`<iterator>.value\` or \`<iterator>.label\` of an enclosing forEach over a finite static list, so that every file name is known before the survey runs`,
+        );
+        enumerable = false;
+        continue;
+      }
+      if (typeof loop.slots === "string") {
+        report(
+          path,
+          `${FILE_FUNCTION}("…"): \`\${${part.slot.trim()}}\` cannot be enumerated because forEach "${loop.name}" does not iterate a finite static list (${loop.slots})`,
+        );
+        enumerable = false;
+        continue;
+      }
+      const member = node.prop as "value" | "label";
+      if (
+        member === "label" &&
+        loop.slots.some((slot) => /[$%]\{/.test(slot.label))
+      ) {
+        report(
+          path,
+          `${FILE_FUNCTION}("…"): \`\${${part.slot.trim()}}\` cannot be enumerated because a label of forEach "${loop.name}" is itself templated; use \`${loop.iterator}.value\``,
+        );
+        enumerable = false;
+        continue;
+      }
+      if (!used.includes(loop)) used.push(loop);
+      resolved.push({ loop, member });
+    }
+    if (!enumerable) return [];
+
+    const total = used.reduce(
+      (count, loop) => count * (loop.slots as LoopSlot[]).length,
+      1,
+    );
+    if (total > MAX_ENUMERATED_FILE_NAMES) {
+      report(
+        path,
+        `${FILE_FUNCTION}("…") enumerates to ${total} file names; the limit is ${MAX_ENUMERATED_FILE_NAMES}`,
+      );
+      return [];
+    }
+    // One name per combination of iterations. Slots of the same iterator
+    // always take the same iteration.
+    const names: string[] = [];
+    const pick = (index: number, chosen: Map<Loop, LoopSlot>): void => {
+      if (index < used.length) {
+        const loop = used[index]!;
+        for (const slot of loop.slots as LoopSlot[])
+          pick(index + 1, new Map(chosen).set(loop, slot));
+        return;
+      }
+      const name = resolved
+        .map((part) =>
+          "literal" in part
+            ? part.literal
+            : String(chosen.get(part.loop)![part.member]),
+        )
+        .join("");
+      if (!names.includes(name)) names.push(name);
+    };
+    pick(0, new Map());
+    const valid: string[] = [];
+    for (const name of names) {
+      const issue = fileNameIssue(name);
+      if (issue)
+        report(path, `${FILE_FUNCTION}(${JSON.stringify(name)}): ${issue}`);
+      else valid.push(name);
+    }
+    return valid;
+  };
+
+  /** Find the `file(…)` calls of one expression. */
+  const scan = (
+    source: string,
+    path: string,
+    loops: ReadonlyArray<Loop>,
+    translationFile?: string,
+  ): void => {
+    if (!source.includes(FILE_FUNCTION)) return;
+    const parsed = parseExpression(source);
+    if (!parsed.ok) return; // Reported by the expression checks.
+    const walk = (node: Node, shadowed: ReadonlySet<string>): void => {
+      const under = (...names: Array<string | null>) =>
+        new Set([...shadowed, ...names.filter((n) => n !== null)]);
+      switch (node.t) {
+        case "call":
+          if (node.callee.t === "ident" && node.callee.name === FILE_FUNCTION) {
+            for (const name of namesOf(node, path, loops, shadowed))
+              add(name, path, translationFile);
+            // A slot inside the name is not a call site of its own.
+            if (node.args.length === 1 && node.args[0]!.t === "lit") return;
+          } else walk(node.callee, shadowed);
+          for (const argument of node.args) walk(argument, shadowed);
+          return;
+        case "member":
+          walk(node.obj, shadowed);
+          if (node.computedKey) walk(node.computedKey, shadowed);
+          return;
+        case "unary":
+          return walk(node.arg, shadowed);
+        case "bin":
+          walk(node.left, shadowed);
+          return walk(node.right, shadowed);
+        case "log":
+          for (const child of node.children) walk(child, shadowed);
+          return;
+        case "cond":
+          walk(node.test, shadowed);
+          walk(node.cons, shadowed);
+          return walk(node.alt, shadowed);
+        case "arr":
+          for (const item of node.items) walk(item, shadowed);
+          return;
+        case "obj":
+          for (const [, value] of node.entries) walk(value, shadowed);
+          return;
+        case "arrow":
+          return walk(node.body, under(...node.params));
+        case "listFor": {
+          walk(node.source, shadowed);
+          const inner = under(node.keyVar, node.valueVar);
+          walk(node.body, inner);
+          if (node.filter) walk(node.filter, inner);
+          return;
+        }
+        case "objectFor": {
+          walk(node.source, shadowed);
+          const inner = under(node.keyVar, node.valueVar);
+          walk(node.keyExpr, inner);
+          walk(node.valueExpr, inner);
+          if (node.filter) walk(node.filter, inner);
+          return;
+        }
+        case "tpl":
+          for (const expression of node.exprs) walk(expression, shadowed);
+          return;
+        default:
+          return;
+      }
+    };
+    walk(parsed.node, new Set());
+  };
+
+  const scanContent = (
+    text: string,
+    path: string,
+    loops: ReadonlyArray<Loop>,
+    translationFile?: string,
+  ): void => {
+    for (const slot of extractContentTemplateSlots(text))
+      scan(slot, path, loops, translationFile);
+  };
+
+  /** Expressions of a `function` body: its statements are not dynamic fields. */
+  const scanStatements = (value: unknown, path: string): void => {
+    if (typeof value === "string") scan(value, path, []);
+    else if (Array.isArray(value))
+      value.forEach((item, i) => scanStatements(item, `${path}[${i}]`));
+    else if (value !== null && typeof value === "object")
+      for (const [key, item] of Object.entries(value))
+        if (!["kind", "name", "type", "as", "index", "returns"].includes(key))
+          scanStatements(item, `${path}.${key}`);
+  };
+
+  const visit = (
+    resources: ReadonlyArray<Resource>,
+    base: string,
+    loops: ReadonlyArray<Loop>,
+  ): void => {
+    resources.forEach((resource, i) => {
+      const path = `${base}[${i}]`;
+      loopsByResource.set(path, loops);
+      if (resource.kind === "table" && resource.from !== undefined)
+        addNamed(resource.from, `${path}.from`);
+      if (resource.kind === "cross" && resource.designFile !== undefined)
+        addNamed(resource.designFile, `${path}.designFile`);
+      if (resource.kind === "function")
+        scanStatements(resource.body, `${path}.body`);
+      const spec = RESOURCE_KINDS.find((kind) => kind.kind === resource.kind);
+      if (spec)
+        visitDynamicFields(
+          spec.schema,
+          resource,
+          (site, value) => {
+            if (typeof value !== "string") return;
+            // Translations are read below, against the field they translate.
+            if (/^translations\b/.test(site.path)) return;
+            const at = site.path ? `${path}.${site.path}` : path;
+            if (site.contract.kind === "content") scanContent(value, at, loops);
+            else if (site.contract.kind === "expression")
+              scan(value, at, loops);
+          },
+          BOUNDARIES,
+        );
+      if (resource.kind === "forEach")
+        visit(resource.body, `${path}.body`, [
+          ...loops,
+          loopOf(resource, registry),
+        ]);
+      else if (resource.kind === "group")
+        visit(resource.body, `${path}.body`, loops);
+    });
+  };
+  const addNamed = (name: string, path: string) => {
+    const issue = fileNameIssue(name);
+    if (issue)
+      report(path, `${FILE_FUNCTION}(${JSON.stringify(name)}): ${issue}`);
+    else add(name, path);
+  };
+  visit(program, "program", []);
+
+  // Translated content: a locale may show its own file. Plain display text is
+  // never piped, so only translations of content fields are read.
+  for (const entry of translatedTexts(program, translations)) {
+    if (!entry.translates?.templated) continue;
+    scanContent(
+      entry.text,
+      entry.path,
+      loopsByResource.get(entry.translates.resourcePath) ?? [],
+      entry.origin === "file" ? entry.file : undefined,
+    );
+  }
+  return { files, findings };
+}

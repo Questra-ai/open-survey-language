@@ -32,13 +32,6 @@ export type VerifyOptions = {
   /** Questionnaire conversion uses `low` to retry array/scalar comparisons. */
   arrayBindingScalarComparisonLevel?: Exclude<ConfidenceLevel, "high">;
   /**
-   * Treat pending media sources (`source.kind === 'pending'`) as `low`
-   * findings. Off by default — pending is a valid authoring state, and
-   * authoring tools run with this off. A consumer that requires
-   * resolved bytes opts in.
-   */
-  strictPending?: boolean;
-  /**
    * Translation files to combine with the program's inline translations
    * when checking for missing, orphaned and mismatched translations.
    */

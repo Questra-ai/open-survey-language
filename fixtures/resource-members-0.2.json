@@ -14,105 +14,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
-  },
-  "image": {
-    "value": [false, null],
-    "presented": [false, null],
-    "answered": [false, null],
-    "entryTrace": [null, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "cards": [false, null],
-    "categories": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null],
-    "source": [true, null],
-    "alt": [true, null],
-    "mimeType": [true, null],
-    "width": [true, null],
-    "height": [true, null],
-    "durationMs": [true, null]
-  },
-  "video": {
-    "value": [false, null],
-    "presented": [false, null],
-    "answered": [false, null],
-    "entryTrace": [null, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "cards": [false, null],
-    "categories": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null],
-    "source": [true, null],
-    "alt": [true, null],
-    "mimeType": [true, null],
-    "width": [true, null],
-    "height": [true, null],
-    "durationMs": [true, null]
-  },
-  "audio": {
-    "value": [false, null],
-    "presented": [false, null],
-    "answered": [false, null],
-    "entryTrace": [null, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "cards": [false, null],
-    "categories": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null],
-    "source": [true, null],
-    "alt": [true, null],
-    "mimeType": [true, null],
-    "width": [true, null],
-    "height": [true, null],
-    "durationMs": [true, null]
-  },
-  "file": {
-    "value": [false, null],
-    "presented": [false, null],
-    "answered": [false, null],
-    "entryTrace": [null, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "cards": [false, null],
-    "categories": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null],
-    "source": [true, null],
-    "alt": [true, null],
-    "mimeType": [true, null],
-    "width": [true, null],
-    "height": [true, null],
-    "durationMs": [true, null]
+    "markers": [false, null]
   },
   "scalar": {
     "value": [true, null],
@@ -129,13 +31,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "videoResponse": {
     "value": [true, null],
@@ -152,13 +48,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "oneOf": {
     "value": [true, null],
@@ -175,13 +65,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "manyOf": {
     "value": [true, null],
@@ -198,13 +82,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "orderOf": {
     "value": [true, null],
@@ -221,13 +99,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "matrix": {
     "value": [true, null],
@@ -244,13 +116,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "cardSort": {
     "value": [true, null],
@@ -267,13 +133,7 @@
     "cards": [true, true],
     "categories": [true, true],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "maxdiffPick": {
     "value": [true, null],
@@ -290,13 +150,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "conjointPick": {
     "value": [true, null],
@@ -313,13 +167,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "textHighlight": {
     "value": [true, null],
@@ -336,13 +184,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [true, null],
-    "markers": [true, true],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [true, true]
   },
   "present": {
     "value": [false, null],
@@ -359,13 +201,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "receive": {
     "value": [true, null],
@@ -382,13 +218,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "compute": {
     "value": [true, null],
@@ -405,13 +235,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "function": {
     "value": [false, null],
@@ -428,13 +252,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "terminate": {
     "value": [false, null],
@@ -451,13 +269,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "terminationReason": {
     "value": [false, null],
@@ -474,13 +286,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "choiceList": {
     "value": [false, null],
@@ -497,13 +303,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "table": {
     "value": [false, null],
@@ -520,13 +320,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "goto": {
     "value": [false, null],
@@ -543,13 +337,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "quota": {
     "value": [false, null],
@@ -566,13 +354,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "sample": {
     "value": [false, null],
@@ -589,13 +371,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "cross": {
     "value": [false, null],
@@ -612,13 +388,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "forEach": {
     "value": [false, null],
@@ -635,13 +405,7 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   },
   "group": {
     "value": [false, null],
@@ -658,12 +422,6 @@
     "cards": [false, null],
     "categories": [false, null],
     "tokens": [false, null],
-    "markers": [false, null],
-    "source": [false, null],
-    "alt": [false, null],
-    "mimeType": [false, null],
-    "width": [false, null],
-    "height": [false, null],
-    "durationMs": [false, null]
+    "markers": [false, null]
   }
 }

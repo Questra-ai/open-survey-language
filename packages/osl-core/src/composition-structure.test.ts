@@ -16,7 +16,7 @@ group "MemberRoute" {
     randomize = "rotate"
     separator = "segment"
     group "FirstConcept" {
-      present "IntroA" { content = "<p>Concept A</p>" }
+      present "IntroA" { content = "Concept A" }
       group "RatingsA" {
         randomize = "flip"
         separator = "segment"
@@ -25,7 +25,7 @@ group "MemberRoute" {
       }
     }
     group "SecondConcept" {
-      present "IntroB" { content = "<p>Concept B</p>" }
+      present "IntroB" { content = "Concept B" }
       scalar "AppealB" { scalar = "integer" }
     }
   }
@@ -83,8 +83,8 @@ describe("composition structure", () => {
   it("round-trips visible headings separately from group identifiers through a shared list", async () => {
     const program = await parse(`choiceList "Services" {
       choices = [
-        { value = 10, label = "Telephone", group = "support", groupLabel = "<strong>Customer support & advice</strong>" },
-        { value = 30, label = "Web chat", group = "support", groupLabel = "<strong>Customer support & advice</strong>" },
+        { value = 10, label = "Telephone", group = "support", groupLabel = "**Customer support & advice**" },
+        { value = 30, label = "Web chat", group = "support", groupLabel = "**Customer support & advice**" },
         { value = 50, label = "Other", group = "other" }
       ]
     }
@@ -98,11 +98,11 @@ describe("composition structure", () => {
       choices: [
         {
           group: "support",
-          groupLabel: "<strong>Customer support & advice</strong>",
+          groupLabel: "**Customer support & advice**",
         },
         {
           group: "support",
-          groupLabel: "<strong>Customer support & advice</strong>",
+          groupLabel: "**Customer support & advice**",
         },
         { group: "other" },
       ],

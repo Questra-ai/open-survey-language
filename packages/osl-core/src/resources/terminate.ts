@@ -62,7 +62,7 @@ export const terminateKind: ResourceKindSpec<TerminateResource> = {
       ctx.checkExpressionScope(resource.when, `${ctx.path}.when`);
     }
     if (resource.message !== undefined) {
-      ctx.checkHtmlBalance(resource.message, `${ctx.path}.message`);
+      ctx.checkContentMarkup(resource.message, `${ctx.path}.message`);
     }
     ctx.scope.declared.set(resource.name, "terminate");
   },

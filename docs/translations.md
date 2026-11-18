@@ -56,8 +56,8 @@ A field is translatable exactly when its schema marks it as human-readable:
 
 - **content**: templated text that can pipe values with `${...}` (prompts,
   instructions, labels, messages, display content);
-- **text**: plain display text without piping (`metadata.name`, asset `alt`,
-  matrix `answer.prefix` and `answer.suffix`).
+- **text**: plain display text without piping (`metadata.name`, matrix
+  `answer.prefix` and `answer.suffix`).
 
 The list is derived from the schemas, not maintained by hand. The generated
 [dynamic-field inventory](../spec/dynamic-fields.json) lists every `content` and
@@ -81,7 +81,6 @@ are never translated.
 | `terminationReason`                                              | `label`                                                                                                                                                                                |
 | `sample`                                                         | `items.<value>.label`                                                                                                                                                                  |
 | `cross`                                                          | `attributes.<name>.label`, `attributes.<name>.levels.<value>.label`                                                                                                                    |
-| `image`, `video`, `audio`, `file`                                | `alt`                                                                                                                                                                                  |
 
 `page`, `group`, `forEach`, `goto`, `quota`, `table` and `function` have no
 human-readable fields today.
@@ -148,8 +147,9 @@ code-unit order:
 ```
 
 The serializer writes the flat form, so HCL → IR → HCL → IR is stable.
-Translated text is content: it may contain HTML and `${...}` references, which
-are checked like any other content.
+Translated text is content: Markdown with `${...}` references. Its references,
+its [markup](../spec/language.md#content-markup) and the
+[files](../spec/language.md#files) it names are checked like any other content.
 
 ## Translation files
 
@@ -233,8 +233,24 @@ Translated text MUST keep the same typed references as its source: the set of
 References are compared as expressions, so spacing does not matter; order and
 repetition do not matter either. A translation that adds, drops or changes a
 reference is a `low` (error) finding, because it would change what is piped.
-Plain display text (`alt`, `metadata.name`) has no references, so its
-translation must have none.
+Plain display text (`metadata.name`) has no references, so its translation must
+have none.
+
+A slot that is exactly a [`file("name")`](../spec/language.md#files) call is not
+compared, so a locale can show its own file:
+
+```hcl
+present "welcome" {
+  content = "![Our logo](${file("logo.png")}) Welcome, ${firstName.value}."
+  translations = {
+    fr = { content = "![Notre logo](${file("logo-fr.png")}) Bienvenue, ${firstName.value}." }
+  }
+}
+```
+
+`${firstName.value}` must appear in both; the two `file()` slots need not match.
+A file named in a translation, inline or in a translation file, is enumerated
+and checked like any other file reference, and `referencedFiles` lists it.
 
 Because the references are the same expressions, they have the same types as in
 the source; inline translated text is additionally scope- and type-checked like

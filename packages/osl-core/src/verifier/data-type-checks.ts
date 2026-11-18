@@ -15,7 +15,7 @@ import {
   checkExpressionScope,
   expressionMentionsIdentifier,
 } from "./expression-checks.ts";
-import { checkHtmlBalance } from "./html.ts";
+import { checkContentMarkup } from "./content-markup.ts";
 import { checkChoiceGroupLabels } from "./choice-group-labels.ts";
 import { scopeHasName } from "./scope.ts";
 
@@ -148,7 +148,7 @@ function visitChoiceSource(
           });
         }
         if (typeof c.label === "string") {
-          checkHtmlBalance(c.label, `${choicePath}.label`, ctx.findings);
+          checkContentMarkup(c.label, `${choicePath}.label`, ctx.findings);
         }
         if (choicePredicate === "showIf") {
           if (c.when !== undefined) {

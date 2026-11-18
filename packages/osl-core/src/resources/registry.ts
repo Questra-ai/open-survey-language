@@ -185,10 +185,10 @@ export type VerifyContext = {
     >,
     implicitParameterType?: import("../expressions/value-types.ts").ValueType,
   ): void;
-  /** Check `${ident}` interpolations in HTML content resolve to declared bindings. */
+  /** Check `${ident}` interpolations in content resolve to declared bindings. */
   checkPipeReferences(content: string, path: string): void;
-  /** Check HTML tags in content are balanced (paired open/close). */
-  checkHtmlBalance(content: string, path: string): void;
+  /** Check content holds Markdown and only the HTML the language allows. */
+  checkContentMarkup(content: string, path: string): void;
   /** Recurse into a DataType (oneOf/manyOf/orderOf/matrix/experiment) checking its choices. */
   visitDataType(
     type: DataType,
@@ -218,7 +218,7 @@ export type HclMapContext = {
   unwrapRuntimeExpression(raw: unknown, attr: string): Expression | undefined;
   requireRuntimeExpression(raw: unknown, attr: string): Expression;
   /**
-   * Read a Content-typed attribute (HTML with `${...}` template slots).
+   * Read a Content-typed attribute (Markdown with `${...}` template slots).
    * Returns the raw template-bearing string verbatim — no interpolation
    * stripping, no escaping.
    */

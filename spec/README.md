@@ -130,7 +130,7 @@ correct definition, by hand or by tool.
 Each page explains the element's purpose, configuration inputs, outputs and
 dependencies, with links to complete schemas and synthetic examples. The
 [generated field catalog](fields.md) remains the exhaustive field index for all
-30 registered types.
+26 registered types.
 
 | Area                 | Element                                            | Purpose                                           |
 | -------------------- | -------------------------------------------------- | ------------------------------------------------- |
@@ -151,10 +151,6 @@ dependencies, with links to complete schemas and synthetic examples. The
 | Content and data     | [present](elements/present.md)                     | Display content without collecting an answer      |
 |                      | [choiceList](elements/choiceList.md)               | Reusable choice configuration                     |
 |                      | [table](elements/table.md)                         | Tabular lookup data                               |
-|                      | [image](elements/image.md)                         | Image assets                                      |
-|                      | [video](elements/video.md)                         | Playback video assets                             |
-|                      | [audio](elements/audio.md)                         | Audio assets                                      |
-|                      | [file](elements/file.md)                           | Data files and downloads                          |
 |                      | [receive](elements/receive.md)                     | Typed external bindings                           |
 |                      | [compute](elements/compute.md)                     | Typed derived values                              |
 |                      | [function](elements/function.md)                   | Typed custom callables                            |

@@ -144,6 +144,12 @@ Calendar month (1–12). With no argument, the month at evaluation time. With an
 
 Day of month (1–31). With no argument, the day at evaluation time. With an optional `at` Unix-epoch-seconds timestamp (from `now()`), the day of that instant.
 
+### file
+
+`file(name: string) -> string`
+
+A file the host stores for this survey, by name. In content it renders as a URL the host supplies — `![Logo](${file("logo.png")})` embeds the file at that place, whatever its type; on `table.from` and `cross.designFile` the host reads the file. The argument is a string literal, so every file name is known before the survey runs. It may hold `${…}` slots only for `<iterator>.value` / `<iterator>.label` of an enclosing `forEach` over a finite static list (`file("pack-${brand.value}.png")`). A name is 1 to 255 characters with no `/`, `\` or control character.
+
 ### lookup
 
 `lookup(table, matchColumn: string, matchValue: any, returnColumn: string) -> scalar | null`
@@ -218,7 +224,7 @@ Legacy/default contract (resource-specific contracts below take precedence): On 
 
 Kind: property. Example: `max(qc1.entryTrace)`.
 
-Resource kinds not ruled out by the registry: metadata, image, video, audio, file, videoResponse, oneOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, videoResponse, oneOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
 
 **oneOf**: Character-length samples; null when disabled, empty before sampling. Example: `pick.entryTrace`.
 
@@ -228,7 +234,7 @@ Legacy/default contract (resource-specific contracts below take precedence): The
 
 Kind: property. Example: `q1.selected.label  // oneOf — single Choice; for manyOf use [for c in q1.selected : c.label]`.
 
-Resource kinds not ruled out by the registry: metadata, image, video, audio, file, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
 
 **oneOf**: Nullable submitted value/resolved-label snapshot; configuration is separate. Example: `pick.selected.label`.
 
@@ -313,54 +319,6 @@ On a `textHighlight`, the static array of marker pens — `{ value, label, color
 Kind: property. Example: `[for m in q4.markers : m if m.color == "#39B54A"]`.
 
 Resource kinds not ruled out by the registry: textHighlight.
-
-### source
-
-On an asset resource (`image` / `video` / `audio` / `file`), the resolved URI (a `questra://files/{id}`, `https://...`, or `data:...` URL for concrete sources, or the canonical `questra://pending/<name>` placeholder URI for pending sources). Drop into HTML `src` / `href` attributes inside content fields (`<img src="${logo.source}">`).
-
-Kind: property. Example: `<img src="${logo.source}" alt="${logo.alt}">`.
-
-Resource kinds not ruled out by the registry: image, video, audio, file.
-
-### alt
-
-On an asset resource (`image` / `video` / `audio` / `file`), the accessibility text supplied at declaration. Empty string when omitted. Drop into the HTML `alt` attribute alongside `${name.source}`.
-
-Kind: property. Example: `<img src="${logo.source}" alt="${logo.alt}">`.
-
-Resource kinds not ruled out by the registry: image, video, audio, file.
-
-### mimeType
-
-On an asset resource (`image` / `video` / `audio` / `file`), the declared MIME type (e.g. `"image/png"`). Empty string when the source is pending and no MIME was declared. Useful for `<source type="${clip.mimeType}">` inside `<video>` / `<audio>` elements.
-
-Kind: property. Example: `<source src="${clip.source}" type="${clip.mimeType}">`.
-
-Resource kinds not ruled out by the registry: image, video, audio, file.
-
-### width
-
-On an asset resource (typically `image` / `video`), the declared pixel width (or `null` when omitted). Drop into the HTML `width` attribute.
-
-Kind: property. Example: `<img src="${logo.source}" width="${logo.width}">`.
-
-Resource kinds not ruled out by the registry: image, video, audio, file.
-
-### height
-
-On an asset resource (typically `image` / `video`), the declared pixel height (or `null` when omitted). Drop into the HTML `height` attribute.
-
-Kind: property. Example: `<img src="${logo.source}" height="${logo.height}">`.
-
-Resource kinds not ruled out by the registry: image, video, audio, file.
-
-### durationMs
-
-On an asset resource (typically `video` / `audio`), the declared duration in milliseconds (or `null` when omitted).
-
-Kind: property. Example: `<video src="${clip.source}" data-duration="${clip.durationMs}">`.
-
-Resource kinds not ruled out by the registry: image, video, audio, file.
 
 ### id
 

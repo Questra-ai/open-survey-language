@@ -8,7 +8,7 @@ alone on its page needs no declaration.
 
 ```hcl
 present "welcome" {
-  content = "<p>Thank you for taking part.</p>"
+  content = "Thank you for taking part."
 }
 
 page "preferences" {}
@@ -74,7 +74,7 @@ page positions before them and before the positions after them. Their `page`
 attribute, when present, does not move them. A `goto` to an element on a
 declared page goes to that page, at the page's position; the target is still the
 element, never the page. Data elements (`receive`, `compute`, `sample`,
-`cross`) and declarations (assets, `function`, `terminationReason`,
+`cross`) and declarations (`function`, `terminationReason`,
 `choiceList`, `table`, `metadata`) are not pages, and their place in the
 document does not change the order.
 

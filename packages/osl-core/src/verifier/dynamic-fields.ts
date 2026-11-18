@@ -41,7 +41,7 @@ export function verifyDynamicResource(
       ctx.visit(path);
       if (contract.kind === "content") {
         ctx.checkPipeReferences(value, path);
-        ctx.checkHtmlBalance(value, path);
+        ctx.checkContentMarkup(value, path);
         for (const slot of extractContentTemplateSlots(value))
           ctx.checkExpressionType(slot, path, "any");
       } else {

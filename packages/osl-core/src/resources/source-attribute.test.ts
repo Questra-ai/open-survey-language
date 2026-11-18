@@ -48,16 +48,13 @@ describe("questionnaire source mappings are not part of a definition", () => {
       expect(result.error).toContain("no questionnaire source mapping");
     },
   );
-  it("preserves asset locations, source-named data and internal HCL source ranges", async () => {
+  it("preserves source-named data and internal HCL source ranges", async () => {
     const source =
-      'image "Logo" {\n source = {kind = "url", url = "https://example.com/logo.png"}\n}\ncompute "Data" {\n type = "array"\n expression = [{source = "supplier"}]\n}';
+      'compute "Data" {\n type = "array"\n expression = [{source = "supplier"}]\n}';
     const result = await core.compileHcl(source);
     expect(result.error).toBeUndefined();
     const p = core.ProgramSchema.parse(result.program);
-    expect(p[0]).toMatchObject({
-      source: { kind: "url", url: "https://example.com/logo.png" },
-    });
-    expect(p[1]).toMatchObject({ expression: '[{source: "supplier"}]' });
+    expect(p[0]).toMatchObject({ expression: '[{source: "supplier"}]' });
     const text = core.serializeProgramToHcl(p);
     expect(
       core.ProgramSchema.parse((await core.compileHcl(text)).program),
@@ -65,7 +62,7 @@ describe("questionnaire source mappings are not part of a definition", () => {
     expect(
       core
         .scanProgramSource(source)[0]
-        ?.attributes.find((a) => a.key === "source")?.keyRange.start,
-    ).toEqual({ line: 1, character: 1 });
+        ?.attributes.find((a) => a.key === "expression")?.keyRange.start,
+    ).toEqual({ line: 2, character: 1 });
   });
 });

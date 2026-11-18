@@ -17,7 +17,6 @@ const CONTENT_ATTRS = new Set([
   "instructions",
   "message",
   "description",
-  "alt",
 ]);
 
 export function isComputeRootWhenCompileError(
@@ -83,7 +82,7 @@ export function escapeQuotesAtTemplateDepthZero(interior: string): string {
 }
 
 const CONTENT_ATTR_LINE_RE =
-  /^(\s*(?:content|prompt|label|instructions|message|description|alt)\s*=\s*)"(.*)$/;
+  /^(\s*(?:content|prompt|label|instructions|message|description)\s*=\s*)"(.*)$/;
 
 /**
  * Escape unescaped HTML attribute quotes in content-typed attributes

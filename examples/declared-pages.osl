@@ -2,7 +2,7 @@
 
 # Alone on its page: no page declaration is needed.
 present "welcome" {
-  content = "<p>Thank you for taking part.</p>"
+  content = "Thank you for taking part."
 }
 
 # A declared page sits where it is declared. It puts several elements on one

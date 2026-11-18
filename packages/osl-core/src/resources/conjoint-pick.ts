@@ -152,14 +152,14 @@ export const conjointPickKind: ResourceKindSpec<ConjointPickResource> & {
     ctx.checkExpressionScope(resource.profiles, `${ctx.path}.profiles`);
     if (resource.noneLabel !== undefined) {
       ctx.checkPipeReferences(resource.noneLabel, `${ctx.path}.noneLabel`);
-      ctx.checkHtmlBalance(resource.noneLabel, `${ctx.path}.noneLabel`);
+      ctx.checkContentMarkup(resource.noneLabel, `${ctx.path}.noneLabel`);
     }
     if (resource.dualChoice !== undefined) {
       ctx.checkPipeReferences(
         resource.dualChoice.question,
         `${ctx.path}.dualChoice.question`,
       );
-      ctx.checkHtmlBalance(
+      ctx.checkContentMarkup(
         resource.dualChoice.question,
         `${ctx.path}.dualChoice.question`,
       );

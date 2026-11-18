@@ -12,34 +12,6 @@
       { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
     ]
   },
-  "image": {
-    "producedValue": "not exposed or unresolved",
-    "fields": [
-      { "path": "alt", "kind": "text" },
-      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
-    ]
-  },
-  "video": {
-    "producedValue": "not exposed or unresolved",
-    "fields": [
-      { "path": "alt", "kind": "text" },
-      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
-    ]
-  },
-  "audio": {
-    "producedValue": "not exposed or unresolved",
-    "fields": [
-      { "path": "alt", "kind": "text" },
-      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
-    ]
-  },
-  "file": {
-    "producedValue": "not exposed or unresolved",
-    "fields": [
-      { "path": "alt", "kind": "text" },
-      { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
-    ]
-  },
   "scalar": {
     "producedValue": "resource-owned",
     "fields": [

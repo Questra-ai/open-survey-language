@@ -1,5 +1,6 @@
 import { resourceReferenceSource } from "./shared/resource-reference.ts";
 import { dynamicFieldInventory } from "./shared/dynamic-fields.ts";
+import { fileCallSource } from "./shared/file-name.ts";
 import { RESOURCE_KINDS, getResourceKind } from "./resources/index.ts";
 import type { Program, Resource } from "./types.ts";
 import type { FunctionBodyItem } from "./resources/function-statements.ts";
@@ -7,7 +8,6 @@ import type { FunctionValueType } from "./shared/function-value-type.ts";
 
 const EXPRESSION_KEYS = new Set([
   "default",
-  "designFile",
   "expression",
   "filter",
   "orderFrom",
@@ -333,6 +333,13 @@ function serializeResourceAttribute(
     return `${indent(depth)}annotations = ${serializeOpaque(value, depth)}`;
   if (key === "translations")
     return `${indent(depth)}translations = ${serializeTranslations(value, depth)}`;
+  // A file is named through the `file("…")` call; the IR keeps the bare name.
+  if (
+    typeof value === "string" &&
+    ((kind === "table" && key === "from") ||
+      (kind === "cross" && key === "designFile"))
+  )
+    return `${indent(depth)}${key} = ${fileCallSource(value)}`;
   const spec = getResourceKind(kind);
   const site =
     spec &&

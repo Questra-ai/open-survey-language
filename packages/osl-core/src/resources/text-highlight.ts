@@ -160,7 +160,7 @@ export const textHighlightKind: ResourceKindSpec<TextHighlightResource> & {
       const marker = resource.markers[i]!;
       const markerPath = `${ctx.path}.markers[${i}]`;
       ctx.checkPipeReferences(marker.label, `${markerPath}.label`);
-      ctx.checkHtmlBalance(marker.label, `${markerPath}.label`);
+      ctx.checkContentMarkup(marker.label, `${markerPath}.label`);
       if (!marker.color.trim()) {
         ctx.emit({
           path: `${markerPath}.color`,
@@ -175,7 +175,7 @@ export const textHighlightKind: ResourceKindSpec<TextHighlightResource> & {
 
     if (resource.tokens.kind === "text") {
       ctx.checkPipeReferences(resource.tokens.text, `${ctx.path}.tokens.text`);
-      ctx.checkHtmlBalance(resource.tokens.text, `${ctx.path}.tokens.text`);
+      ctx.checkContentMarkup(resource.tokens.text, `${ctx.path}.tokens.text`);
       if (!resource.tokens.text.trim()) {
         ctx.emit({
           path: `${ctx.path}.tokens.text`,

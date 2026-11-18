@@ -13,7 +13,7 @@ compute "useKnownAnswer" {
 manyOf "preferencesPick" {
   page = preferences.id
   when = eligible.value
-  prompt = "<p>Which options do you prefer?</p>"
+  prompt = "Which options do you prefer?"
   instructions = "Choose up to three. None and Stop must be selected alone."
   optional = true
   min = 1

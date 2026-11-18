@@ -59,10 +59,6 @@ describe("freeform annotations", () => {
   name = "Annotated"
 }
 page "intro" {}
-image "logo" {
-  source = "https://example.com/logo.png"
-  mimeType = "image/png"
-}
 choiceList "options" {
   choices = [{ value = "a", label = "A" }, { value = "b", label = "B" }]
 }
@@ -78,7 +74,7 @@ function "double" {
 }
 oneOf "size" {
   page = intro.id
-  prompt = "Which size fits? <img src=\\"\${logo.source}\\">"
+  prompt = "Which size fits? ![Size chart](\${file("sizes.png")})"
   choices = [{ value = "s", label = "Small" }, { value = "m", label = "Medium" }]
 }
 compute "score" {
@@ -95,7 +91,7 @@ forEach "loop" {
 }
 group "closing" {
   present "thanks" {
-    content = "<p>Thank you.</p>"
+    content = "Thank you."
   }
 }
 terminationReason "done" {

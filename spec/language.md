@@ -46,9 +46,9 @@ alignment and runtime expressions. Carry-forward checks resolve compatible bindi
 choice values must satisfy their source and answer schemas. Ordering and randomization
 must retain pinned/excluded/grouped choice semantics in the shared expansion utilities.
 `compute` binds typed derived values; `receive` declares externally supplied values.
-Assets are named typed references; media checks validate existence, kind and MIME.
-Tables declare typed tabular data. Content is HTML-bearing text with `${...}` piping;
-pipe references and tag balance are checked. Validation is not an HTML sanitizer.
+Tables declare typed tabular data. A survey refers to a stored file by name with
+[`file("name")`](#files); there is no asset element. Content is Markdown with
+`${...}` piping; pipe references and [content markup](#content-markup) are checked.
 
 ## Expressions and references
 
@@ -75,6 +75,122 @@ have the dependency ordering and allowed forward references implemented in
 undefined references and type/arity mismatches are checked where statically decidable.
 Custom callables and their statement/type rules are specified in [function](elements/function.md).
 
+## Files
+
+A survey never holds a file's bytes and never says where they are stored. It
+names a file with the global function `file(name)`, and the host that runs the
+survey maps the name to the bytes it stores for that survey.
+
+```hcl
+present "welcome" {
+  content = "![Our logo](${file("logo.png")}) Welcome. Read the [terms](${file("terms.pdf")})."
+}
+table "segments" {
+  from = file("segments.csv")
+}
+```
+
+- `file()` takes exactly one argument, a string literal.
+- In content and in other expressions the call produces a string: a URL the
+  host supplies when it renders the survey.
+- [`table.from`](elements/table.md) and [`cross.designFile`](elements/cross.md)
+  take a `file("name")` call with a fixed name. There the host reads the file's
+  bytes; the normalized resource stores the name. The host, not the language,
+  validates the file's type and contents.
+- A name is 1 to 255 characters and contains no `/`, no `\` and no control
+  character. Names are compared exactly, and a name is not a path.
+
+**Every file name is known statically.** A host can therefore list the files a
+survey needs, and refuse to run a survey whose file is missing, before any
+respondent arrives. To that end the string literal may contain `${...}` slots
+only where the compiler can enumerate them: a slot MUST be `<iterator>.value`
+or `<iterator>.label`, where the iterator is that of an enclosing `forEach`
+whose `over` expands to a finite static list (a literal list, a `choiceList`,
+the choices, rows or columns of a declared element, a selection from them, or
+a comprehension or conditional over those). The call then denotes one file per
+item, or per combination of items when it uses the iterators of nested loops.
+
+```hcl
+choiceList "brands" {
+  choices = [{ value = "acme", label = "Acme" }, { value = "zenith", label = "Zenith" }]
+}
+forEach "eachBrand" {
+  over = brands
+  as   = "brand"
+  present "pack" {
+    # pack-acme.png and pack-zenith.png
+    content = "![${brand.label}](${file("pack-${brand.value}.png")})"
+  }
+}
+```
+
+Any other argument is a `low` finding: a missing or extra argument, an argument
+that is not a string literal (an answer, a received value, a computation), a slot
+that is not such an iterator member, an iterator whose source is not finite and
+static (for example one that depends on a received value, or the rounds of a
+`sample` assignment), a label that is itself templated, or a resulting name that
+breaks the name rule. A lookup into an inline `table` is not enumerated.
+
+A conforming compiler exposes the list: the core's `referencedFiles(program,
+translationFiles)` returns every referenced name with the path of the field it
+came from — content fields, expressions, inline `translations`, translation
+files, `table.from` and `cross.designFile` — together with the findings above.
+A file that is referenced but absent is a host condition, not a language
+finding: the language does not know which files exist.
+
+## Content markup
+
+A content field (a prompt, instructions, a label, a message, `present.content`
+and every other field the [dynamic-field inventory](dynamic-fields.json) lists
+with kind `content`, including its translations) holds
+[CommonMark](https://spec.commonmark.org/) with `${...}` slots. Content carries
+meaning and discrete formatting; layout belongs to whatever renders the survey.
+
+Raw HTML is not part of content, with three exceptions for what Markdown cannot
+express:
+
+| Allowed                    | Meaning                                                                                                       |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `<u>…</u>`                 | Underline. No attributes.                                                                                     |
+| `<br>`                     | Line break (`<br/>` is accepted). No attributes.                                                              |
+| `<span style="…">…</span>` | Text colour. Exactly one attribute, a quoted `style` holding only `color` and `background-color` declarations |
+
+Any other HTML tag, any other attribute, any other style property, an HTML
+comment, a declaration or a processing instruction is a `low` finding. A `<u>` or
+`<span>` MUST be closed and properly nested. A style value is a plain colour
+(`red`, `#c00`, `rgb(200, 0, 0)`): letters, digits and `# ( ) , . % / -` only. A
+tag MUST NOT contain a `${...}` slot. Extensions to CommonMark, such as tables,
+are not part of content.
+
+The check skips `${...}` slots and `%{...}` directives, fenced code blocks and
+code spans, backslash-escaped `<`, and autolinks (`<https://example.com>`). A `<`
+that does not begin a tag (`3 < 5`) is text. A tag inside an indented code block
+is still reported; use a fenced block.
+
+The image form, `![alternative text](url)`, means "embed this file here",
+whatever the file's type: an image, a video or an audio clip. The alternative
+text belongs to the placement, not to the file. A link, `[text](url)`, offers
+the file or page without embedding it.
+
+```hcl
+prompt = "Watch the clip, then answer.\n\n![A person opening the box](${file("unboxing.mp4")})"
+```
+
+This specification does not include a Markdown renderer; producing what the
+respondent sees is the host's job. Informatively, a host that renders HTML maps
+content as CommonMark does, with these points fixed by this section:
+
+| Content                                  | HTML                                                                                |
+| ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| Paragraphs, separated by a blank line    | `<p>`                                                                               |
+| `**strong**`, `*emphasis*`, `` `code` `` | `<strong>`, `<em>`, `<code>`                                                        |
+| Headings, lists, block quotes, `---`     | `<h1>`–`<h6>`, `<ul>`/`<ol>`/`<li>`, `<blockquote>`, `<hr>`                         |
+| Fenced or indented code block            | `<pre><code>`                                                                       |
+| `[text](url)`, `<https://example.com>`   | `<a href="url">`                                                                    |
+| `![alt](url)`                            | The file embedded by its type: `<img src alt>`, or `<video>` / `<audio>` with `src` |
+| `<u>`, `<br>`, the restricted `<span>`   | Themselves                                                                          |
+| A slot value                             | Text, escaped by the host; a slot never introduces markup                           |
+
 ## Composition and control
 
 `group` groups nested resources and ordering behavior. `forEach` iterates its declared
@@ -92,7 +208,7 @@ statically detectable blocked or inconsistent paths.
 
 Verification is conservative static analysis, not exhaustive execution of every survey
 path, a quota service or proof that every expression evaluates successfully for all
-respondents. Dynamic values, external assets, quota state and fielding assignments are
+respondents. Dynamic values, stored files, quota state and fielding assignments are
 runtime responsibilities. Core confidence findings map to editor severities as described
 in [diagnostics](diagnostics.md).
 
@@ -181,7 +297,10 @@ file over an earlier one. Text for a locale falls back to its parent locales
 (`fr-CA` → `fr`) and then to the source text.
 
 Translated text MUST keep the same set of `${...}` references as its source; a
-difference is a `low` finding. For each target locale the verifier reports
+difference is a `low` finding. A slot that is exactly a [`file("name")`](#files)
+call is exempt, so a locale can show its own file; it is still enumerated and
+checked like any other file reference. Translated content obeys the
+[content markup](#content-markup) rule. For each target locale the verifier reports
 missing translations (`medium`, once per element) and orphaned entries that match
 no element or human-readable field (`medium`). The
 [translations contract](../docs/translations.md) defines field keys, the file

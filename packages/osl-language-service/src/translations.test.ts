@@ -11,19 +11,17 @@ const source = `metadata {
     fr = { name = "Étude" }
   }
 }
-image "logo" {
-  source = "https://example.com/logo.png"
-  mimeType = "image/png"
-  alt = "Logo"
+terminationReason "out" {
+  label = "Screened out"
   translations = {
-    fr = { alt = "Logotype" }
+    fr = { label = "Exclu" }
   }
 }
 present "note" {
-  content = "<img src=\\"\${logo.source}\\" alt=\\"\${logo.alt}\\"> Hello"
+  content = "![Logo](\${file("logo.png")}) Hello \${session.device_type}"
   translations = {
     fr = {
-      content = "<img src=\\"\${logo.source}\\" alt=\\"\${logo.alt}\\"> Bonjour"
+      content = "![Logo](\${file("logo-fr.png")}) Bonjour \${session.device_type}"
     }
   }
 }
@@ -46,15 +44,15 @@ describe("translations authoring", () => {
     ).toContain("**metadata.locales**");
     // Plain display text is documented as translatable and is not an expression site.
     expect(
-      service.hover(source, source.indexOf("alt =") + 1)?.markdown,
+      service.hover(source, source.indexOf("name =") + 1)?.markdown,
     ).toContain("plain display text (translatable, not piped)");
     expect(
-      service.completions(source, source.indexOf('"Logo"') + 2),
+      service.completions(source, source.indexOf('"Study"') + 2),
     ).not.toContainEqual(expect.objectContaining({ label: "session" }));
     // Translated text is content: references inside it complete like a prompt.
-    const slot = source.lastIndexOf("logo.alt") + "logo.".length;
+    const slot = source.lastIndexOf("session.device") + "session.".length;
     expect(service.completions(source, slot).map((c) => c.label)).toContain(
-      "alt",
+      "device_type",
     );
   });
 
@@ -66,32 +64,32 @@ describe("translations authoring", () => {
         text.slice(d.start, d.end),
         d.message.split(":")[0],
       ]);
-    expect(await at(source.replace('fr = { alt = "Logotype" }', ""))).toEqual([
+    expect(await at(source.replace('fr = { label = "Exclu" }', ""))).toEqual([
       [
         "warning",
         "medium",
         "{\n    \n  }",
-        'missing fr translation for 1 of 1 human-readable field of image "logo"',
+        'missing fr translation for 1 of 1 human-readable field of terminationReason "out"',
       ],
     ]);
     expect(
-      await at(source.replace('alt = "Logotype"', 'title = "Logotype"')),
+      await at(source.replace('label = "Exclu"', 'title = "Exclu"')),
     ).toEqual([
       [
         "warning",
         "medium",
-        '{ title = "Logotype" }',
-        'missing fr translation for 1 of 1 human-readable field of image "logo"',
+        '{ title = "Exclu" }',
+        'missing fr translation for 1 of 1 human-readable field of terminationReason "out"',
       ],
-      ["warning", "medium", '"Logotype"', "orphaned fr translation"],
+      ["warning", "medium", '"Exclu"', "orphaned fr translation"],
     ]);
     expect(
-      await at(source.replace("> Bonjour", "> Bonjour ${logo.width}")),
+      await at(source.replace("Bonjour", "Bonjour ${session.os}")),
     ).toEqual([
       [
         "error",
         "low",
-        '"<img src=\\"${logo.source}\\" alt=\\"${logo.alt}\\"> Bonjour ${logo.width}"',
+        '"![Logo](${file("logo-fr.png")}) Bonjour ${session.os} ${session.device_type}"',
         'fr translation of "content" must keep the same references as the source text of present "note"',
       ],
     ]);
@@ -116,9 +114,10 @@ describe("translations authoring", () => {
         locale: "fr",
         translations: {
           "@metadata": { name: "Étude" },
-          logo: { alt: "Logotype" },
+          out: { label: "Exclu" },
           note: {
-            content: '<img src="${logo.source}" alt="${logo.alt}"> Bonjour',
+            content:
+              '![Logo](${file("logo-fr.png")}) Bonjour ${session.device_type}',
           },
         },
       },
@@ -127,5 +126,41 @@ describe("translations authoring", () => {
     expect(
       (await service.diagnostics(bare, { translations: [file!] })).diagnostics,
     ).toEqual([]);
+  });
+
+  it("reports HTML and unenumerable file() arguments in content at the field", async () => {
+    const at = async (text: string) =>
+      (await service.diagnostics(text)).diagnostics.map((d) => [
+        d.severity,
+        d.code,
+        text.slice(d.start, d.end),
+        d.message.split("\n").map((reason) => reason.split(/[;,]/)[0]),
+      ]);
+    expect(
+      await at(
+        source.replace(
+          "Hello ${session.device_type}",
+          "<b>Hello</b> ${session.device_type} ${file(session.os)}",
+        ),
+      ),
+    ).toEqual([
+      [
+        "error",
+        "low",
+        '"![Logo](${file("logo.png")}) <b>Hello</b> ${session.device_type} ${file(session.os)}"',
+        [
+          "HTML tag <b> is not allowed in content",
+          "the argument of file() must be a string literal",
+        ],
+      ],
+    ]);
+    const call = source.indexOf("file(") + 2;
+    expect(service.hover(source, call)?.markdown).toContain(
+      "file(name: string) -> string",
+    );
+    const slot = source.indexOf("${file") + 2;
+    expect(service.completions(source, slot).map((c) => c.label)).toContain(
+      "file",
+    );
   });
 });

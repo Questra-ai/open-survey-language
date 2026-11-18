@@ -16,6 +16,7 @@ import {
   type Resource,
 } from "./resources/index.ts";
 import { extractContentTemplateSlots } from "./shared/content.ts";
+import { FILE_FUNCTION } from "./shared/file-name.ts";
 import { visitDynamicFields } from "./shared/dynamic-fields.ts";
 import {
   LocaleTagSchema,
@@ -368,18 +369,104 @@ export function localeFallbackChain(locale: string): string[] {
 }
 
 /** Canonical `${...}` references of templated text, sorted and de-duplicated. */
-export function templateReferences(text: string): string[] {
-  const references = extractContentTemplateSlots(text).map((slot) => {
-    const parsed = parseExpression(slot);
-    return parsed.ok
-      ? serialize(parsed.node)
-      : slot.replace(/\s+/g, " ").trim();
-  });
+export function templateReferences(
+  text: string,
+  include: (slot: string) => boolean = () => true,
+): string[] {
+  const references = extractContentTemplateSlots(text)
+    .filter(include)
+    .map((slot) => {
+      const parsed = parseExpression(slot);
+      return parsed.ok
+        ? serialize(parsed.node)
+        : slot.replace(/\s+/g, " ").trim();
+    });
   return [...new Set(references)].sort();
 }
 
+/** A slot that is exactly a `file("…")` call: it names a file, not a value. */
+function isFileSlot(slot: string): boolean {
+  const parsed = parseExpression(slot);
+  return (
+    parsed.ok &&
+    parsed.node.t === "call" &&
+    parsed.node.callee.t === "ident" &&
+    parsed.node.callee.name === FILE_FUNCTION
+  );
+}
+
+/**
+ * The references a translation must share with its source text: every
+ * `${...}` slot except `file("…")` slots, so a locale can show its own file.
+ */
+function comparableReferences(text: string): string[] {
+  return templateReferences(text, (slot) => !isFileSlot(slot));
+}
+
 function sourceReferences(field: TranslatableField): string[] {
-  return field.templated ? templateReferences(field.text) : [];
+  return field.templated ? comparableReferences(field.text) : [];
+}
+
+/** A translated text, inline or from a translation file. */
+export type TranslatedText = TranslationIssueOrigin & {
+  locale: string;
+  element: string;
+  field: string;
+  text: string;
+  /**
+   * Where the text is: a program path for inline text, and
+   * `translations["<locale>"]["<element>"]["<field>"]` for a file entry.
+   */
+  path: string;
+  /** The field this text translates, when the entry addresses one. */
+  translates?: TranslatableField;
+};
+
+/** Every translated text of the program and the given translation files. */
+export function translatedTexts(
+  program: Program,
+  files: ReadonlyArray<TranslationFile> = [],
+): TranslatedText[] {
+  const known = new Map<string, TranslatableField>();
+  for (const field of translatableFields(program)) {
+    const key = `${field.element}\u0000${field.field}`;
+    if (!known.has(key)) known.set(key, field);
+  }
+  const out: TranslatedText[] = [];
+  const translates = (element: string, field: string) => {
+    const found = known.get(`${element}\u0000${field}`);
+    return found ? { translates: found } : {};
+  };
+  visitResources(program, (resource, path) => {
+    const element = elementKey(resource);
+    for (const [locale, translated] of Object.entries(
+      (resource.translations ?? {}) as Translations,
+    ))
+      for (const [field, text] of Object.entries(translated))
+        out.push({
+          locale,
+          element,
+          field,
+          text,
+          origin: "inline",
+          path: `${path}.translations[${JSON.stringify(locale)}][${JSON.stringify(field)}]`,
+          ...translates(element, field),
+        });
+  });
+  for (const file of files)
+    for (const [element, translated] of Object.entries(file.translations))
+      for (const [field, text] of Object.entries(translated))
+        out.push({
+          locale: file.locale,
+          element,
+          field,
+          text,
+          origin: "file",
+          ...(file.name !== undefined ? { file: file.name } : {}),
+          path: `translations[${JSON.stringify(file.locale)}][${JSON.stringify(element)}][${JSON.stringify(field)}]`,
+          ...translates(element, field),
+        });
+  return out;
 }
 
 function setAtPath(root: unknown, path: string, value: string): void {
@@ -536,7 +623,7 @@ export function createTranslationIndex(
             continue;
           }
           const expected = sourceReferences(field);
-          const actual = templateReferences(entry.text);
+          const actual = comparableReferences(entry.text);
           if (expected.join("\u0000") !== actual.join("\u0000"))
             mismatched.push({
               element,

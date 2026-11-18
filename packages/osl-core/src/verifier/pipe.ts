@@ -1,5 +1,5 @@
 /**
- * Pipe-reference check — verifies `${expr}` interpolations in HTML
+ * Pipe-reference check — verifies `${expr}` interpolations in
  * Content fields resolve to in-scope bindings.
  *
  * Each `${...}` slot is parsed as a full expression (not just a bare

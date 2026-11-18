@@ -56,10 +56,6 @@ export const GROUP_BODY_KINDS = new Set([
   "textHighlight",
   "present",
   "compute",
-  "image",
-  "video",
-  "audio",
-  "file",
 ]);
 
 export type GroupResource = {
@@ -169,7 +165,7 @@ export const groupKind: ResourceKindSpec<GroupResource> = {
         ctx.emit({
           path: `${ctx.path}.body[${i}]`,
           level: "low",
-          reason: `group "${resource.name}" does not allow body kind "${child.kind}" — use group / input / present / compute / asset resources`,
+          reason: `group "${resource.name}" does not allow body kind "${child.kind}" — use group / input / present / compute resources`,
         });
       }
     }

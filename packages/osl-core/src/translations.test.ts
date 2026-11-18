@@ -48,16 +48,11 @@ describe("translatable fields", () => {
     const p = await program(`metadata {
   name = "Study"
 }
-image "logo" {
-  source = "https://example.com/logo.png"
-  mimeType = "image/png"
-  alt = "Company logo"
-}
 choiceList "brands" {
   choices = [{ value = 1, label = "One" }, { value = "two", label = "Two" }]
 }
 oneOf "pick" {
-  prompt = "Pick <img src=\\"\${logo.source}\\" alt=\\"\${logo.alt}\\">"
+  prompt = "Pick ![Company logo](\${file("logo.png")})"
   instructions = "Choose one."
   choices = [
     { value = true, label = "Yes", otherSpecify = { prompt = "Why?" } },
@@ -78,7 +73,7 @@ matrix "grid" {
 }
 group "g" {
   present "note" {
-    content = "<p>Thanks</p>"
+    content = "**Thanks**"
   }
 }
 terminationReason "out" {
@@ -88,7 +83,6 @@ terminationReason "out" {
     const fields = translatableFields(p);
     expect(fields.map((f) => `${f.element}:${f.field}`)).toEqual([
       "@metadata:name",
-      "logo:alt",
       "brands:choices.1.label",
       "brands:choices.two.label",
       "pick:choices.true.label",
@@ -108,20 +102,22 @@ terminationReason "out" {
     ]);
     expect(fields.find((f) => f.element === "note")).toMatchObject({
       kind: "present",
-      text: "<p>Thanks</p>",
+      text: "**Thanks**",
       templated: true,
-      resourcePath: "program[6].body[0]",
-      path: "program[6].body[0].content",
+      resourcePath: "program[5].body[0]",
+      path: "program[5].body[0].content",
     });
-    expect(fields.find((f) => f.field === "alt")?.templated).toBe(false);
+    expect(fields.find((f) => f.element === "@metadata")?.templated).toBe(
+      false,
+    );
     expect(fields.find((f) => f.field === "choices.true.label")?.path).toBe(
-      "program[3].choices.choices[0].label",
+      "program[2].choices.choices[0].label",
     );
     // No locales declared and no translations: nothing to report.
     expect(translationReport(p)).toMatchObject({
       sourceLocale: "en-US",
       targetLocales: [],
-      fields: 18,
+      fields: 17,
       locales: {},
       complete: true,
     });

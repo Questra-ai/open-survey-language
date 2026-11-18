@@ -157,7 +157,7 @@ export function requireRuntimeExpression(
 }
 
 /**
- * Read a Content-typed attribute (HTML with `${...}` template slots).
+ * Read a Content-typed attribute (Markdown with `${...}` template slots).
  * Returns the value verbatim — no template stripping, no escaping.
  *
  * hcl2json preserves quoted templates as-is, so a source like

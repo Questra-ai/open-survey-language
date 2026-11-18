@@ -214,63 +214,6 @@ const LEGACY_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     returnsArrayOnKind: outputArray("markers"),
     example: '[for m in q4.markers : m if m.color == "#39B54A"]',
   },
-  // ---------------------------------------------------------------------------
-  // Asset members — exposed by the `image` / `video` / `audio` / `file`
-  // resources. Authors render assets by interpolating these into HTML
-  // attributes inside content fields:
-  //   prompt = "<img src=\"${logo.source}\" alt=\"${logo.alt}\">"
-  // The runtime substitutes the slot with the asset's resolved URI / metadata
-  // (or, for pending sources, the canonical pending placeholder URI — so the
-  // markup stays valid even before the bytes are provided).
-  // ---------------------------------------------------------------------------
-  {
-    name: "source",
-    kind: "property",
-    description:
-      'On an asset resource (`image` / `video` / `audio` / `file`), the resolved URI (a `questra://files/{id}`, `https://...`, or `data:...` URL for concrete sources, or the canonical `questra://pending/<name>` placeholder URI for pending sources). Drop into HTML `src` / `href` attributes inside content fields (`<img src="${logo.source}">`).',
-    appliesToKind: outputAvailable("source"),
-    example: '<img src="${logo.source}" alt="${logo.alt}">',
-  },
-  {
-    name: "alt",
-    kind: "property",
-    description:
-      "On an asset resource (`image` / `video` / `audio` / `file`), the accessibility text supplied at declaration. Empty string when omitted. Drop into the HTML `alt` attribute alongside `${name.source}`.",
-    appliesToKind: outputAvailable("alt"),
-    example: '<img src="${logo.source}" alt="${logo.alt}">',
-  },
-  {
-    name: "mimeType",
-    kind: "property",
-    description:
-      'On an asset resource (`image` / `video` / `audio` / `file`), the declared MIME type (e.g. `"image/png"`). Empty string when the source is pending and no MIME was declared. Useful for `<source type="${clip.mimeType}">` inside `<video>` / `<audio>` elements.',
-    appliesToKind: outputAvailable("mimeType"),
-    example: '<source src="${clip.source}" type="${clip.mimeType}">',
-  },
-  {
-    name: "width",
-    kind: "property",
-    description:
-      "On an asset resource (typically `image` / `video`), the declared pixel width (or `null` when omitted). Drop into the HTML `width` attribute.",
-    appliesToKind: outputAvailable("width"),
-    example: '<img src="${logo.source}" width="${logo.width}">',
-  },
-  {
-    name: "height",
-    kind: "property",
-    description:
-      "On an asset resource (typically `image` / `video`), the declared pixel height (or `null` when omitted). Drop into the HTML `height` attribute.",
-    appliesToKind: outputAvailable("height"),
-    example: '<img src="${logo.source}" height="${logo.height}">',
-  },
-  {
-    name: "durationMs",
-    kind: "property",
-    description:
-      "On an asset resource (typically `video` / `audio`), the declared duration in milliseconds (or `null` when omitted).",
-    appliesToKind: outputAvailable("durationMs"),
-    example: '<video src="${clip.source}" data-duration="${clip.durationMs}">',
-  },
 ];
 
 export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
