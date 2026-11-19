@@ -148,7 +148,7 @@ Day of month (1–31). With no argument, the day at evaluation time. With an opt
 
 `file(name: string) -> string`
 
-A file the host stores for this survey, by name. In content it renders as a URL the host supplies — `![Logo](${file("logo.png")})` embeds the file at that place, whatever its type; on `table.from` and `cross.designFile` the host reads the file. The argument is a string literal, so every file name is known before the survey runs. It may hold `${…}` slots only for `<iterator>.value` / `<iterator>.label` of an enclosing `forEach` over a finite static list (`file("pack-${brand.value}.png")`). A name is 1 to 255 characters with no `/`, `\` or control character.
+A file the host stores for this survey, by name. In content it renders as a URL the host supplies — `![Logo](${file("logo.png")})` embeds the file at that place, whatever its type; on `table.from` and `cross.designFile` the host reads the file. The argument is a string literal, so every file name is known before the survey runs. It may hold `${…}` slots only for `<iterator>.value` / `<iterator>.label` of an enclosing `forEach` over a finite static list (`file("pack-${brand.value}.png")`). A name is 1 to 255 characters with no `\` or control character; it may be a path of `/`-separated segments (`file("images/logo.png")`), none of them empty, `.` or `..`.
 
 ### lookup
 

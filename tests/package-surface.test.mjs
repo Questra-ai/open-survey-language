@@ -87,7 +87,9 @@ test("root core export lists the files a definition refers to", async () => {
   );
   assert.deepEqual(core.contentMarkupIssues("<u>fine</u>"), []);
   assert.equal(core.contentMarkupIssues("<p>no</p>").length, 1);
-  assert.equal(core.fileNameIssue("a/b.png") !== undefined, true);
+  assert.equal(core.fileNameIssue("a/b.png"), undefined);
+  assert.equal(core.fileNameIssue("a//b.png") !== undefined, true);
+  assert.deepEqual(core.fileNameSegments("a/b.png"), ["a", "b.png"]);
 });
 
 test("root browser parser export parses with the shipped WebAssembly", async () => {

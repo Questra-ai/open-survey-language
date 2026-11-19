@@ -97,8 +97,12 @@ table "segments" {
   take a `file("name")` call with a fixed name. There the host reads the file's
   bytes; the normalized resource stores the name. The host, not the language,
   validates the file's type and contents.
-- A name is 1 to 255 characters and contains no `/`, no `\` and no control
-  character. Names are compared exactly, and a name is not a path.
+- A name is 1 to 255 characters and contains no `\` and no control character.
+  A name MAY be a path: segments separated by `/`, as in
+  `file("images/logo.png")`. Every segment MUST be non-empty and MUST NOT be
+  `.` or `..`, so a name never starts or ends with `/` and never climbs out of
+  the survey's files. Names are compared exactly, as whole strings: the
+  language attaches no meaning to a folder beyond its place in the name.
 
 **Every file name is known statically.** A host can therefore list the files a
 survey needs, and refuse to run a survey whose file is missing, before any

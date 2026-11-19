@@ -1764,7 +1764,7 @@ describe("verifyProgram", () => {
       const table: Resource = {
         kind: "table",
         name: "brandSegments",
-        from: "data/brands.csv",
+        from: "../brands.csv",
       } as Resource;
       const r = verifyProgram(
         program(table, baseCross({ designFile: "", strategy: undefined })),
@@ -1777,7 +1777,7 @@ describe("verifyProgram", () => {
         [
           "low",
           [
-            'file("data/brands.csv"): a file name must not contain `/`, `\\` or a control character',
+            'file("../brands.csv"): a file name is segments separated by `/`: it must not start or end with `/`, and no segment may be empty, `.` or `..`',
           ],
         ],
         ["low", ['file(""): a file name must not be empty']],

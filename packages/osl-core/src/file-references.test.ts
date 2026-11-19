@@ -5,6 +5,7 @@ import {
   Expressions,
   compileHcl,
   fileNameIssue,
+  fileNameSegments,
   parseTranslationFile,
   referencedFiles,
   serializeProgramToHcl,
@@ -82,18 +83,34 @@ describe("file(name)", () => {
     });
   });
 
-  it("limits a name to 1–255 characters without separators or control characters", () => {
+  it("limits a name to 1–255 characters, as `/`-separated segments without `\\` or control characters", () => {
     expect(fileNameIssue("logo.png")).toBeUndefined();
     expect(fileNameIssue("Été 2026 (final).pdf")).toBeUndefined();
     expect(fileNameIssue("a".repeat(255))).toBeUndefined();
     expect(fileNameIssue("")).toContain("must not be empty");
     expect(fileNameIssue("a".repeat(256))).toContain("at most 255");
-    for (const name of ["img/logo.png", "img\\logo.png", "a\nb", "a\u0000b"])
+    for (const name of ["img\\logo.png", "a\nb", "a\u0000b"])
       expect(fileNameIssue(name), JSON.stringify(name)).toContain(
         "must not contain",
       );
+    // A name may be a path: folders are segments of the name.
+    expect(fileNameIssue("img/logo.png")).toBeUndefined();
+    expect(fileNameIssue("brands/acme/pack shot.png")).toBeUndefined();
+    expect(fileNameSegments("img/logo.png")).toEqual(["img", "logo.png"]);
+    for (const name of [
+      "/logo.png",
+      "img/",
+      "img//logo.png",
+      "../logo.png",
+      "img/./logo.png",
+      "..",
+    ])
+      expect(fileNameIssue(name), JSON.stringify(name)).toContain(
+        "segments separated by",
+      );
     expect(FileNameSchema.safeParse("logo.png").success).toBe(true);
-    expect(FileNameSchema.safeParse("img/logo.png").success).toBe(false);
+    expect(FileNameSchema.safeParse("img/logo.png").success).toBe(true);
+    expect(FileNameSchema.safeParse("img//logo.png").success).toBe(false);
   });
 
   it("lists every referenced file with the path it came from", async () => {
@@ -183,7 +200,7 @@ describe("file(name)", () => {
     ['from = file("a.csv", "b.csv")', /takes exactly one string literal/],
     ["from = file(region.value)", /takes exactly one string literal/],
     ['from = file("seg-${region.value}.csv")', /the file name must be fixed/],
-    ['from = file("data/segments.csv")', /must not contain `\/`/],
+    ['from = file("data//segments.csv")', /segments separated by `\/`/],
     ['from = file("")', /must not be empty/],
   ])("rejects table %s", async (attribute, message) => {
     const result = await compileHcl(`table "t" {\n  ${attribute}\n}`);
@@ -238,7 +255,7 @@ forEach "rows" {
 }
 scalar "age" {
   scalar = "number"
-  prompt = "Age \${file()} \${file("a.png", "b.png")} \${file(region.value)} \${file("map-\${region.value}.png")} \${file("img/a.png")} \${file("ok.png")}"
+  prompt = "Age \${file()} \${file("a.png", "b.png")} \${file(region.value)} \${file("map-\${region.value}.png")} \${file("img//a.png")} \${file("ok.png")}"
 }
 compute "list" {
   type = "array"
@@ -279,7 +296,7 @@ compute "clip" {
       [
         "program[1].prompt",
         "low",
-        'file("img/a.png"): a file name must not contain `/`, `\\` or a control character',
+        'file("img//a.png"): a file name is segments separated by `/`: it must not start or end with `/`, and no segment may be empty, `.` or `..`',
       ],
       [
         "program[3].body[0].content",
