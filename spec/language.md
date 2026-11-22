@@ -22,21 +22,23 @@ has a `kind` discriminator; named resources also have `name`. The serializer emi
 canonical HCL rather than preserving comments or original formatting.
 
 Each resource's `fromHcl` mapping specifies its surface syntax. Notably, `choice`,
-`attribute`, `holdout` and `cell` blocks are nested syntax, not extra top-level
+`cell` blocks are nested syntax, not extra top-level
 resource kinds. `group` and `forEach` contain resource
 bodies. Normalized `kind`, `name` and `body` fields are supplied by block structure,
 not authored as ordinary attributes (metadata has its own authored `name`).
 See [all-resources.osl](../examples/all-resources.osl) for every resource kind and
-[cross.osl](../examples/cross.osl) for a complete generated cross design consumer.
+[research.osl](../examples/research.osl) for a MaxDiff, a conjoint and a text
+highlighter.
 
 ## Resources, types and answers
 
 The [typed inputs](#typed-inputs-and-validation) collect text, numbers, dates and
 times, alone or as lists. Selection resources retain typed choice values and labels. Multi-selection and ranking produce arrays;
-matrices use their declared answer modes. Conjoint and MaxDiff use
-their own schema-defined shapes, rather than being aliases of single selection.
-Text highlights map token keys to markers; video responses bind consumer-specific
-recording handles.
+matrices use their declared answer modes. A `maxdiff` answer is the items picked
+as most and least, each `{ value, label }`; a `conjoint` answer is the chosen
+profile; neither is an alias of single selection. A `textHighlight` answer maps
+each unit's key to the marker applied; a `recording` answer is `{ id, seconds }`,
+a reference the host resolves and the length.
 Input configuration, exclusive/other-specify choices, selection order,
 randomization and annotations are defined in the nested schemas.
 These authoring contracts do not require this repository to implement respondent UI.
@@ -94,8 +96,8 @@ table "segments" {
 - `file()` takes exactly one argument, a string literal.
 - In content and in other expressions the call produces a string: a URL the
   host supplies when it renders the survey.
-- [`table.from`](elements/table.md) and [`cross.designFile`](elements/cross.md)
-  take a `file("name")` call with a fixed name. There the host reads the file's
+- [`table.from`](elements/table.md) takes a `file("name")` call with a fixed
+  name. There the host reads the file's
   bytes; the normalized resource stores the name. The host, not the language,
   validates the file's type and contents.
 - A name is 1 to 255 characters and contains no `\` and no control character.
@@ -132,14 +134,14 @@ forEach "eachBrand" {
 Any other argument is a `low` finding: a missing or extra argument, an argument
 that is not a string literal (an answer, a received value, a computation), a slot
 that is not such an iterator member, an iterator whose source is not finite and
-static (for example one that depends on a received value, or the rounds of a
-`sample` assignment), a label that is itself templated, or a resulting name that
+static (for example one that depends on a received value, or the tasks of an
+`assign`), a label that is itself templated, or a resulting name that
 breaks the name rule. A lookup into an inline `table` is not enumerated.
 
 A conforming compiler exposes the list: the core's `referencedFiles(program,
 translationFiles)` returns every referenced name with the path of the field it
-came from — content fields, expressions, translation files, `table.from` and
-`cross.designFile` — together with the findings above.
+came from — content fields (a highlight passage among them), expressions,
+translation files and `table.from` — together with the findings above.
 A file that is referenced but absent is a host condition, not a language
 finding: the language does not know which files exist.
 
@@ -221,6 +223,16 @@ respondent who matches no cell carries on, uncounted; a study that wants such
 respondents removed says so with a `terminate`. Quotas hold counts, never
 percentages. Reachability and termination checks report statically detectable
 blocked or inconsistent paths.
+
+A research design — the versions of a MaxDiff or a conjoint and the tasks in
+each — is data, built before fielding and held in a `table`. The language never
+builds one. An [`assign`](elements/assign.md) names that table (`design`) and
+gives each respondent one version and its `tasks`; a `forEach` over the tasks
+shows one screen per task. A version is always chosen by least fill, and a
+version's count rises when a respondent assigned to it completes the survey. The
+values in a design must be values the question that shows them declares. Both
+rules bind whoever fields the survey; the verifier reads only the survey's own
+text and never a design file.
 
 Verification is conservative static analysis, not exhaustive execution of every survey
 path, a quota service or proof that every expression evaluates successfully for all
@@ -389,7 +401,7 @@ translation; they are not declared in the definition.
 ```
 
 A field key addresses one human-readable field of the element: a field the
-schema marks as content or plain display text. List items are addressed by
+schema marks as content, a highlight passage or plain display text. List items are addressed by
 identity (`choices.<value>.label`), not position. A choice in a group is still
 addressed by its value; the group's heading is addressed by its key
 (`choices.<key>.label`). A choice written literally inside a `choices` expression
@@ -401,7 +413,9 @@ text.
 Translated text MUST keep the same set of `${...}` references as its source; a
 difference is a `low` finding. A slot that is exactly a [`file("name")`](#files)
 call is exempt, so a locale can show its own file; it is still enumerated and
-checked like any other file reference. Translated content obeys the
+checked like any other file reference. A translated
+[highlight passage](elements/textHighlight.md) MUST keep the same set of unit
+keys as its source; a missing or extra key is a `low` finding that names it. Translated content obeys the
 [content markup](#content-markup) rule. For each target locale the verifier reports
 missing translations (`medium`, once per element) and orphaned entries that match
 no element or human-readable field (`medium`). The

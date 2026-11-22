@@ -80,14 +80,13 @@ respondents.
 | `radio`, `checkbox`, `rank`, `choiceList`              | per choice: `choices.<value>.label`, `.otherSpecify.prompt`; per choice group: `choices.<key>.label`                                                                                   |
 | `param`, `var`                                         | per choice: `choices.<value>.label`                                                                                                                                                    |
 | `matrix`                                               | per row and column: `rows.<value>.label`, `cols.<value>.label` (and the other choice fields), `endLabels.row.left/right`, `endLabels.col.top/bottom`, `answer.prefix`, `answer.suffix` |
-| `maxdiff`                                              | `leftLabel`, `rightLabel`                                                                                                                                                              |
-| `conjoint`                                             | `noneLabel`                                                                                                                                                                            |
-| `textHighlight`                                        | `tokens.text`, `tokens.<value>.label`, `markers.<value>.label`                                                                                                                         |
+| `maxdiff`                                              | `mostLabel`, `leastLabel`, `messages.required`, per item of a written-out list: `items.<value>.label`                                                                                  |
+| `conjoint`                                             | `noneLabel`, `messages.required`, per attribute: `attributes.<name>.label`, `attributes.<name>.levels.<value>.label`                                                                   |
+| `textHighlight`                                        | `text` (keeping its unit keys), `messages.<failure>`, per marker: `markers.<value>.label`                                                                                              |
+| `recording`                                            | `messages.<failure>`, per opt-out: `optOut.<value>.label`                                                                                                                              |
 | `display`                                              | `content`                                                                                                                                                                              |
 | `terminate`                                            | `message`                                                                                                                                                                              |
 | `outcome`                                              | `message` (its `label` is for reporting and is not translated)                                                                                                                         |
-| `sample`                                               | `items.<value>.label`                                                                                                                                                                  |
-| `cross`                                                | `attributes.<name>.label`, `attributes.<name>.levels.<value>.label`                                                                                                                    |
 
 `page`, `group`, `forEach`, `skip`, `quota` and `table` have no human-readable
 fields today.
@@ -102,7 +101,7 @@ of position:
   `choices.weekly.label`, `cols.1.label`, `choices.true.label`. A choice in a
   group is still addressed by its value alone;
 - a choice group by its `key`: `choices.domestic.label` is the group's heading;
-- a cross attribute by its `name`: `attributes.price.levels.10.label`;
+- a conjoint attribute by its `name`: `attributes.price.levels.10.label`;
 - any other list item by its zero-based index: `validation.0.message`.
 
 The key of a literal choice list is written as the author wrote the list
@@ -228,6 +227,14 @@ reference, and `referencedFiles` lists it.
 Because the references are the same expressions, they have the same types as in
 the source.
 
+A [highlight passage](../spec/elements/textHighlight.md) (the `text` of a
+`textHighlight`) writes its units as links, `[tough stains](#stains)`. A
+translator keeps the link syntax and may move a unit or change its wording, but
+the translation MUST keep the same set of unit keys as the source. A missing or
+extra key is a `low` (error) finding that names the unit, reported with the
+mismatched references; the report lists it as
+`units: { missing, extra }` on the mismatched entry.
+
 ## Verifier diagnostics
 
 The verifier checks the translation files it is given
@@ -237,7 +244,7 @@ The verifier checks the translation files it is given
 | ------------------------------------------------------------------------- | ------------------ | ---------------------------- |
 | **Missing**: a target locale lacks a translation for fields of an element | `medium` (warning) | the element                  |
 | **Orphaned**: an entry names no element, or no human-readable field of it | `medium` (warning) | the translation file by name |
-| **Mismatched references**                                                 | `low` (error)      | the translation file by name |
+| **Mismatched references** or highlight unit keys                          | `low` (error)      | the translation file by name |
 | A file for the source locale                                              | `medium` (warning) | the translation file         |
 | A file's `source` differs from `metadata.locale`                          | `medium` (warning) | the translation file         |
 | Two fields of an element share a field key                                | `low` (error)      | the element                  |
@@ -266,7 +273,7 @@ index.report().locales.de;
 // { locale, total, translated, inherited,
 //   missing: [{ element, kind, field, text, path }],
 //   orphaned: [{ element, field, reason, origin, file? }],
-//   mismatched: [{ element, field, expected, actual, origin, file? }],
+//   mismatched: [{ element, field, expected, actual, units?, origin, file? }],
 //   complete }
 
 index.localize("de"); // a copy of the program with every field in German

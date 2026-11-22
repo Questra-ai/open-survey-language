@@ -6,7 +6,7 @@ Instantiates a resource body for each item in a source expression.
 
 ## Inputs
 
-`over` supplies the collection and `as` names a lexical iterator. Nested resource blocks supply the body. Assignment arrays from sample/cross naturally produce one iteration per task.
+`over` supplies the collection and `as` names a lexical iterator. Nested resource blocks supply the body. Over an [`assign`](assign.md)'s `tasks` the loop runs once per task of the respondent's version.
 
 A loop sits in the survey's [order](page.md#order) where it is written. Each iteration shows its body in order, each child a page of its own; children that name the same declared page share one page, at the first of them. Iterations cannot share one page, so a loop is never on a page.
 

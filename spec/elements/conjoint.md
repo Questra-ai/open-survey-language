@@ -2,22 +2,48 @@
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-Collects a choice among the profiles in one conjoint task.
+One screen of a choice-based conjoint: the respondent sees several product profiles and chooses one, or none when the screen offers that.
 
 ## Inputs
 
-`profiles` supplies the current task, commonly from `cross.assigned` through a `forEach` iterator. Configure display and an optional none option through this kind’s schema. A follow-up such as "Would you actually buy this?" is an ordinary question after the `conjoint` inside the loop.
+```hcl
+conjoint "preferred" {
+  prompt     = "Which of these phones would you choose?"
+  profiles   = task
+  attributes = [
+    { name = "brand", label = "Brand", levels = [{ value = "acme", label = "Acme" }, { value = "bolt", label = "Bolt" }] },
+    { name = "price", label = "Price", levels = [{ value = 399, label = "$399" }, { value = 499, label = "$499" }] }
+  ]
+  noneLabel = "I would not choose any of these"
+}
+```
 
-[Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. Consult this kind’s schema for accepted configuration; input fields are not universal.
+`profiles` is required: an expression for the rows of the current task, usually the iterator of a [`forEach`](forEach.md) over an [`assign`](assign.md)'s `tasks`. `attributes` is required: the vocabulary the design's columns refer to, written out as a list. Each attribute has a `name` (its column in the design; unique, letters, digits and underscores), a `label` and `levels`, an ordinary list of `{ value, label }` with unique values. `noneLabel` is optional; when it is given the screen offers a none option with that wording, and when it is left out there is none.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
+The order of the profiles comes from the design, so the element has nothing to order. A conjoint screen is always answered: it takes no `optional`, `default`, `disabled` or `autoSet`. A follow-up such as "Would you actually buy this?" is an ordinary [`radio`](radio.md) after the `conjoint` inside the loop, with its own name, choices and data.
+
+It accepts `prompt`, `instructions`, `validation` (rules written as expressions) and `messages`, whose only key is `required`. A field this page does not list is an unknown attribute on this element.
+
+Showing the profiles as cards or as a table is presentation: the annotation `"osl/widget" = "card"` or `"osl/widget" = "table"` is the documented best practice. A host without that control shows the profiles its own way and collects the same data.
+
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations): `prompt`, `instructions`, `noneLabel`, `attributes.<name>.label`, `attributes.<name>.levels.<value>.label` and `messages.required`.
 
 ## Outputs and dependencies
 
-`value` is inferred from the element type of `profiles`, with an unanswered/null alternative; `answered` and `presented` expose state. Answers inside a loop are accessed through the loop binding outside its body.
+| Output      | What it is                                                                                                                                                 |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`     | The number the design gives the chosen profile; null when the none option was chosen or the screen was not answered.                                       |
+| `selected`  | The chosen profile as a record of attribute name to its level, each `{ value, label }`, as in `preferred.selected.brand.label`; null when none was chosen. |
+| `none`      | The respondent chose the none option. Only on a conjoint with `noneLabel`; reading it elsewhere is an error.                                               |
+| `answered`  | An answer was submitted.                                                                                                                                   |
+| `presented` | The screen was shown.                                                                                                                                      |
+
+Outside the loop, read every screen's answer through the loop, for example `[for answer in phoneTasks.preferred : answer if answer.none]`.
+
+**Open item.** The outputs of `conjoint` are provisional and still to be confirmed: what `value` numbers (how a design numbers the profiles of a task), the shape of `selected`, and `none`.
 
 ## Reference and example
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#conjoint).
-- [Complete normalized input schema](../schemas/conjoint.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/cross.osl).
+- [Complete normalized input schema](../schemas/conjoint.json) and [output schema](../outputs/conjoint.json). Mapping and semantic refinements remain part of the contract.
+- [Complete synthetic example](../../examples/research.osl).

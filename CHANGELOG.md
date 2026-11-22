@@ -12,7 +12,7 @@ so this entry describes the language as it is, not how it got here.
   `conjoint`, `recording` and `textHighlight` for answers; `display`,
   `choiceList`, `table`, `param` and `var` for content and
   data; `skip`, `quota`, `terminate` and `outcome` for routing and
-  outcomes; `sample` and `cross` for research designs. See the
+  outcomes; `assign` for research designs. See the
   [specification](spec/README.md).
 - **Routing and data.** An `outcome` states its `disposition`, a reporting
   `label` and the translated closing `message`; every `terminate` names one as a
@@ -24,6 +24,17 @@ so this entry describes the language as it is, not how it got here.
   has one form, an `expression` with an optional, inferred `type`, and may hold a
   record. A `table` may declare its `columns`, against which every lookup is
   checked without opening the file.
+- **Research elements.** A design is data in a `table`; `assign` names it
+  (`design = claimDesign`) and gives each respondent one version, by least fill,
+  with outputs `version` and `tasks`. A `forEach` over the tasks shows one screen
+  each: `maxdiff` (`set`, `items`, `mostLabel`, `leastLabel`; outputs `most` and
+  `least`) or `conjoint` (`profiles`, `attributes` with their levels,
+  `noneLabel`; outputs `value`, `selected` and `none`, still to be confirmed).
+  Both are always answered. `textHighlight` writes its units as Markdown links
+  in `text` (`[tough stains](#stains)`), with pens of an optional hex `color`,
+  and a translation keeps the same unit keys. `recording` takes `audioOnly`,
+  `minSeconds`, `maxSeconds` and `optOut`; its value is `{ id, seconds }` and it
+  outputs a `transcript`. Each takes `messages` for the failures it can have.
 - **Expressions.** HCL expressions with a fixed function library, typed element
   outputs (`value`, `selected`, `answered`, `presented` and element-specific
   members), `for` comprehensions and `${…}` piping in content. A survey names a
