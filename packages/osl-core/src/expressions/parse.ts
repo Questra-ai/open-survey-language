@@ -114,8 +114,8 @@ export function parseExpression(
     );
     // Lift any leftover splat markers into typed `listFor` nodes.
     node = liftSplats(node);
-    // Legacy consumers use serialized prop; compilers need the actual key AST
-    // to distinguish obj["name"] from obj[name].
+    // Most consumers use the serialized prop; compilers need the actual key
+    // AST to distinguish obj["name"] from obj[name].
     if (!options.preserveComputedKeys) node = stripComputedKeys(node);
     return { ok: true, node };
   } catch (error) {
@@ -129,8 +129,8 @@ export function parseExpression(
 function stripComputedKeys(node: Node): Node {
   const mapped = mapChildren(node, stripComputedKeys);
   if (mapped.t === "member") {
-    const { computedKey: _key, ...legacy } = mapped;
-    return legacy;
+    const { computedKey: _key, ...plain } = mapped;
+    return plain;
   }
   return mapped;
 }

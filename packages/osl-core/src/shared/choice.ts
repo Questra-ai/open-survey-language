@@ -59,8 +59,7 @@ export const ChoiceSchema = z.object({
   /**
    * Pin this choice to its current index in the `choices` array when the
    * parent input randomizes. The position is implicit — wherever the choice
-   * sits in the declared array is where it stays. Replaces the legacy
-   * `anchorTop` / `anchorBottom` / `randomizeExempt` trio.
+   * sits in the declared array is where it stays.
    *
    * Only emit when prose explicitly marks the choice as `(Anchor)`,
    * `(Anchor bottom)`, `(Anchor top)`, `[ANCHOR]`, or `[PN: ANCHOR]`.

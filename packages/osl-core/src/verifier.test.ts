@@ -139,55 +139,6 @@ describe("verifyProgram", () => {
     });
   });
 
-  describe("entryTrace", () => {
-    it("flags entryTrace on non-text scalars", () => {
-      const ask = {
-        kind: "scalar",
-        name: "N1",
-        prompt: "Age",
-        scalar: "integer",
-        entryTrace: { intervalSeconds: 0.5 },
-      } as Resource;
-      const r = verifyProgram(program(ask));
-      const finding = r.triage.find((t) => t.path.endsWith(".entryTrace"));
-      expect(finding?.level).toBe("low");
-      expect(
-        finding?.reasons.some((reason) => reason.includes("is not supported")),
-      ).toBe(true);
-    });
-
-    it("flags entryTrace together with repeat", () => {
-      const ask = {
-        kind: "scalar",
-        name: "R1",
-        prompt: "Reasons",
-        scalar: "text",
-        repeat: { min: 1, max: 3 },
-        entryTrace: { intervalSeconds: 0.5 },
-      } as Resource;
-      const r = verifyProgram(program(ask));
-      const finding = r.triage.find(
-        (t) =>
-          t.path.endsWith(".entryTrace") &&
-          t.reasons.some((reason) => reason.includes("is not supported")),
-      );
-      expect(finding?.level).toBe("low");
-    });
-
-    it("flags retired entryTrace on paragraph scalars", () => {
-      const ask = {
-        kind: "scalar",
-        name: "QC1",
-        prompt: "Describe",
-        scalar: "paragraph",
-        entryTrace: { intervalSeconds: 0.5 },
-      } as Resource;
-      const r = verifyProgram(program(ask));
-      const finding = r.triage.find((t) => t.path.endsWith(".entryTrace"));
-      expect(finding?.level).toBe("low");
-    });
-  });
-
   describe("expression scope", () => {
     it("flags `when` referencing an undeclared identifier", () => {
       const ask = baseOneOf({

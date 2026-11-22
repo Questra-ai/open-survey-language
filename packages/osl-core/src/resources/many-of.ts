@@ -85,7 +85,6 @@ export const manyOfKind = defineResource<ManyOfResource>({
   authoring: "named",
   inputBinding: true,
   members: manyOfOutputs,
-  outputPolicy: "closed",
   toHcl(resource, ctx) {
     return ctx.block(
       Object.entries(resource)
@@ -116,10 +115,6 @@ export const manyOfKind = defineResource<ManyOfResource>({
     }
     if (body.prompt === undefined)
       throw new Error(`manyOf "${name}" requires prompt`);
-    if (ctx.isObject(body.noAnswer) && body.noAnswer.optional !== undefined)
-      throw new Error(
-        "manyOf.noAnswer.optional is not supported; an explicit opt-out satisfies requiredness and bypasses value predicates",
-      );
     if (body.validation !== undefined && !Array.isArray(body.validation))
       throw new Error(
         "manyOf.validation must be an array of boolean predicates",

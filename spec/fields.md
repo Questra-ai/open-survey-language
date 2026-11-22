@@ -1,4 +1,4 @@
-# Resource catalog — working draft 0.2.0
+# Resource catalog — working draft 0.1.0
 
 [Specification overview](README.md) · [Shared language rules](language.md) · [Element reference](README.md#supported-element-types)
 

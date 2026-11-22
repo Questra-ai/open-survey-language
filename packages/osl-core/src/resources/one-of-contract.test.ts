@@ -36,7 +36,7 @@ describe("oneOf natural contract", () => {
       p,
     );
   });
-  it("retains static choices and legacy expression wrappers", async () => {
+  it("retains static choices and tagged expression choices", async () => {
     const p = ProgramSchema.parse(
       (
         await compileHcl(
@@ -86,11 +86,7 @@ describe("oneOf natural contract", () => {
       false,
     );
   });
-  it.each([
-    "validation = 42",
-    'validation = [{kind="min",value=1}]',
-    'noAnswer = {code="skip",label="Skip",optional=true}',
-  ])(
+  it.each(["validation = 42", 'validation = [{kind="min",value=1}]'])(
     "rejects authored configuration instead of dropping it: %s",
     async (extra) => {
       expect(

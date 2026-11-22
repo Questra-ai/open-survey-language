@@ -131,12 +131,12 @@ to an unknown reference, then replace typed expressions with incompatible values
 Focused cases cover optional choice text, constraints, implicit filter parameters,
 nullable/mixed answers, dynamic choices, function statements and composed scopes.
 The shared editor tests and native/browser golden verify output typing and precise
-diagnostics; the [oneOf recipe](oneof-contribution.md) uses actual registered code.
+diagnostics.
 
 Imported cross tuple contents, recording handles, arbitrary external data, some
-built-in/method results and dependent legacy member applicability remain unknown.
+built-in/method results and some dependent member applicability remain unknown.
 Cross task/profile dimensions and recording member capabilities are known, but
 this repository does not invent consumer-specific payloads. Unknown generic member
-names and legacy `selected`/`entryTrace` applicability retain prior permissiveness.
-Use runtime validation in consumers; tightening those remaining compatibility
-rules is a distinct language decision, not an accidental consequence of inference.
+names and the applicability of `selected` and `entryTrace` on resources that do
+not declare their own members are permissive. Use runtime validation in consumers;
+tightening those rules is a language decision, not a consequence of inference.

@@ -26,8 +26,7 @@ import { elementType, unanswered } from "../expressions/value-types.ts";
  *       leftLabel  = "Most Motivating"
  *       rightLabel = "Least Motivating"
  *
- *       # Optional anchored MaxDiff (replaces the legacy
- *       # `conjoint.method = "maxdiffPrice"` shape):
+ *       # Optional anchored MaxDiff:
  *       anchor = {
  *         kind  = "scale"
  *         min   = 1

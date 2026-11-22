@@ -4,8 +4,7 @@ The implementation provides `.choices` metadata/inference, a closed top-level me
 typed-unique value checks, rejection of malformed entries rather than silent data loss,
 and `choiceListOutputs()` / `ChoiceListOutputsSchema` for consumers. The helper
 returns detached configuration data; it does not execute templates or predicates.
-Existing fromList and expression wrappers remain valid. No oneOf syntax or answer
-changes and no termination migration are included. Run `examples/choicelist-output.osl`.
+The fromList and expression forms are also accepted. Run `examples/choicelist-output.osl`.
 
 The design discussion below records rationale and consumer decisions. References
 to proposed `.choices` refer to the now implemented language/package contract;
@@ -50,7 +49,7 @@ change does not require a different declaration or a new resource type.
 | Choice value           | string, number or boolean                                                          | Preserve actual types; do not coerce codes to strings                                              |
 | Choice label           | Content string                                                                     | Retain authored content; do not resolve templates merely by reading the dictionary                 |
 | Optional Choice fields | lockPosition, locked, exclusive, terminate, otherSpecify, showIf, group/groupLabel | Preserve configuration structurally; dictionary read does not execute its behavior                 |
-| Choice nested fields   | terminate.code/message; otherSpecify.prompt/required/entryTrace.intervalSeconds    | Retain existing authoring conventions; termination migration is explicitly out of scope            |
+| Choice nested fields   | terminate.code/message; otherSpecify.prompt/required/entryTrace.intervalSeconds    | Retain existing authoring conventions                                                              |
 | Choice when            | Present in shared normalized schema, rejected by presented-choice HCL mapper       | Do not newly advertise it as valid dictionary authoring; address schema/authoring drift explicitly |
 | Other resource fields  | No prompt, widget, answered state, resource when or autoSet                        | Do not add them by inheriting respondent-input behavior                                            |
 
@@ -72,7 +71,7 @@ choiceList "configuredDictionary" {
 }
 ```
 
-Definitions and outputs carry no questionnaire source mapping; see [unsupported attributes](unsupported-attributes.md). The inputs table is the full resource-field
+The inputs table is the full resource-field
 inventory; this example need not activate mutually unrelated choice behaviors.
 
 ## Current outputs versus proposed output
@@ -84,14 +83,14 @@ has no choices member. Permissive handling of unknown members is not a guarantee
 that dictionary.choices exists or has a runtime type. The separately blocked
 local follow-up also does not declare this output.
 
-| Expression member    | Current contract                                                             | Proposed contract                                                                  |
-| -------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| dictionary.choices   | No declared or typed output                                                  | Read-only array of the declared Choice-shaped configuration records                |
-| dictionary.value     | Explicitly not exposed                                                       | Remain unavailable                                                                 |
-| dictionary.answered  | Explicitly not exposed                                                       | Remain unavailable                                                                 |
-| dictionary.presented | Explicitly not exposed                                                       | Remain unavailable                                                                 |
-| dictionary.selected  | No dictionary-specific output contract; legacy member handling is permissive | Reject for choiceList: selection belongs to an input                               |
-| Any unknown member   | May escape diagnostics today                                                 | Reject on a known choiceList contract; no automatic reflection of all input fields |
+| Expression member    | Current contract                                                      | Proposed contract                                                                  |
+| -------------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| dictionary.choices   | No declared or typed output                                           | Read-only array of the declared Choice-shaped configuration records                |
+| dictionary.value     | Explicitly not exposed                                                | Remain unavailable                                                                 |
+| dictionary.answered  | Explicitly not exposed                                                | Remain unavailable                                                                 |
+| dictionary.presented | Explicitly not exposed                                                | Remain unavailable                                                                 |
+| dictionary.selected  | No dictionary-specific output contract; member handling is permissive | Reject for choiceList: selection belongs to an input                               |
+| Any unknown member   | May escape diagnostics today                                          | Reject on a known choiceList contract; no automatic reflection of all input fields |
 
 The **complete proposed output-member set** for dictionary is one member:
 
@@ -138,7 +137,7 @@ These examples contain no questionnaire source mapping, respondent selections, o
 
 ## Native references without the oneOf syntax change
 
-The existing fromList form stays valid; no string migration is required here:
+The fromList form is also accepted:
 
 ```hcl
 choiceList "dictionary" {
@@ -193,36 +192,6 @@ forward references, groups, loops and cycles against the accepted language scope
 policy rather than introducing an unrelated namespace.
 
 The expression output contract is separate from respondent packets and persistence. A consumer must decide when to resolve Content and how to bind embedded references. This repository does not implement or certify respondent packet shapes or a respondent runtime. A questionnaire source mapping is not part of definitions or outputs.
-
-## Decisions, alternatives and migration
-
-- **Member spelling:** recommend explicit `.choices`; alternative `.value` would
-  change the meaning of a capability explicitly absent today. Bare dictionary
-  conflates resource identity and array data; a helper call adds another convention.
-- **Output projection:** recommend configuration records, not just value/label;
-  otherwise dictionary consumers lose optional behavior. A separate minimal
-  projection can be an ordinary comprehension. This is independent of whether
-  oneOf.selected should expose answer-only snapshots.
-- **Templates and predicates:** approve definition-site binding and evaluation
-  timing before promising dynamically resolved labels. The literal examples avoid
-  unresolved runtime dependencies; they do not settle every dynamic case.
-- **Source mapping:** not part of authored definitions or configuration outputs. Keep any external questionnaire mapping outside OSL.
-- **Empty lists and duplicate codes:** define dictionary validation separately
-  from a consuming input's requiredness. Recommend unique typed values; allow an
-  empty reusable array, while a consuming active required input needs its own rule.
-- **Compatibility:** adding choices can be additive; rejecting previously unchecked
-  unknown members is a diagnostic tightening. Keep fromList and existing serialized
-  input, choose version/warning policy explicitly, and audit consumer expectations.
-
-A future implementation needs matching resource output metadata, structural typing,
-symbol resolution, serialization and source-attribute tests, runtime consumer agreement and
-shared completion/hover/definition/reference tests in both editors. Test literal,
-mixed-value and configured arrays, rejected members, wrong kinds and nested scopes.
-The package implementation passes build, conformance, browser, source VS Code and
-packaged VSIX gates. The output helper and typed member have executable tests.
-Worked consumer evaluation and OSP transport examples remain illustrative, not
-runtime captures. The historical current-output comparison above refers to the
-pre-migration contract; the implemented member set is the single choices output.
 
 ## Resource declaration
 

@@ -265,13 +265,6 @@ function readComputeChoices(
 
 function normalizeComputeKind(raw: string): ComputeKindStr {
   if (raw === "text") return "string";
-  if (raw === "oneOf") return "single";
-  if (raw === "manyOf") return "multi";
-  if (raw === "scalar") {
-    throw new Error(
-      'compute.type does not accept "scalar"; use the underlying scalar kind directly (e.g. type = "text")',
-    );
-  }
   if (
     raw === "string" ||
     raw === "number" ||
@@ -331,10 +324,10 @@ function normalizeComputeChoiceLabel(
   ctx: HclMapContext,
 ): unknown {
   if (!ctx.isObject(choice)) return choice;
-  const description = choice["description"];
+  const { description, ...rest } = choice;
   const value = choice["value"];
   return {
-    ...choice,
+    ...rest,
     ...(choice["label"] === undefined
       ? { label: description ?? String(ctx.stripInterp(value) ?? "") }
       : {}),

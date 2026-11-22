@@ -1,6 +1,6 @@
 {
   "name": "@questra-ai/osl-monaco",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -11,7 +11,7 @@
     }
   },
   "dependencies": {
-    "@questra-ai/osl-language-service": "0.2.0"
+    "@questra-ai/osl-language-service": "0.1.0"
   },
   "peerDependencies": {
     "monaco-editor": "^0.52.2"

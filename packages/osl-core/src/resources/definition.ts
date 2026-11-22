@@ -41,7 +41,11 @@ export function outputIsArray(type: ValueType): boolean | undefined {
   return typeof type === "object" && type.type === "array";
 }
 
-/** Normalized schemas own TS input types; output maps own all public member facts. */
+/**
+ * Normalized schemas own TS input types; output maps own all public member facts.
+ * A resource defined here exposes exactly its declared members: an expression
+ * reading any other member is rejected.
+ */
 export function defineResource<R extends { kind: string }>(
   spec: Omit<
     ResourceKindSpec<R>,
@@ -49,14 +53,13 @@ export function defineResource<R extends { kind: string }>(
   > & {
     inputBinding: true;
     members: ResourceOutputs<R>;
-    outputPolicy: "closed" | "legacy";
   },
 ): ResourceKindSpec<R> & { inputBinding: true };
 export function defineResource<R extends { kind: string }>(
   spec: Omit<
     ResourceKindSpec<R>,
     "exposes" | "outputs" | "outputType" | "closedOutputs"
-  > & { members: ResourceOutputs<R>; outputPolicy: "closed" | "legacy" },
+  > & { members: ResourceOutputs<R> },
 ): ResourceKindSpec<R>;
 export function defineResource<R extends { kind: string }>(
   spec: Omit<
@@ -64,10 +67,9 @@ export function defineResource<R extends { kind: string }>(
     "exposes" | "outputs" | "outputType" | "closedOutputs"
   > & {
     members: ResourceOutputs<R>;
-    outputPolicy: "closed" | "legacy";
   },
 ): ResourceKindSpec<R> {
-  const { members, outputPolicy, ...rest } = spec;
+  const { members, ...rest } = spec;
   return {
     ...rest,
     members,
@@ -76,7 +78,7 @@ export function defineResource<R extends { kind: string }>(
       presented: "presented" in members,
       answered: "answered" in members,
     },
-    ...(outputPolicy === "closed" ? { closedOutputs: true as const } : {}),
+    closedOutputs: true as const,
     outputs: Object.fromEntries(
       Object.entries(members).map(([name, member]) => [
         name,

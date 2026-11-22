@@ -41,25 +41,6 @@ describe("page authoring", () => {
         .map((c) => c.label),
     ).toContain("Intro.id");
   });
-  it("offers no `after` in a page and reports one at its key, with what to do instead", async () => {
-    const inPage = 'page "Intro" {\n  ';
-    expect(
-      service.completions(inPage, inPage.length).map((c) => c.label),
-    ).not.toContain("after");
-    const text = 'page "Intro" {}\npage "Outro" {\n  after = Intro.id\n}\n';
-    const reported = (await service.diagnostics(text)).diagnostics.find((d) =>
-      d.message.includes("`after` is not a page attribute"),
-    );
-    expect(reported).toMatchObject({
-      range: {
-        start: { line: 2, character: 2 },
-        end: { line: 2, character: 7 },
-      },
-      severity: "error",
-      message:
-        "HCL compile error: survey.osl:3,3-8: `after` is not a page attribute; pages are ordered by where they are declared — remove `after` and move this page declaration to where the page belongs in the survey",
-    });
-  });
   it("does not navigate quoted, wrong-kind, or ambiguous targets", () => {
     for (const text of [
       source.replace("page = Intro.id", 'page = "Intro"'),
@@ -92,12 +73,10 @@ describe("page authoring", () => {
       },
     ]);
   });
-  it("offers page telemetry but no removed placement fields", () => {
+  it("offers page membership and page outputs", () => {
     const text = 'oneOf "Q" {\n  ';
     const fields = service.completions(text, text.length).map((c) => c.label);
     expect(fields).toContain("page");
-    for (const removed of ["section", "slot", "label", "minDwellSeconds"])
-      expect(fields).not.toContain(removed);
     const expression =
       'page "Intro" {}\ncompute "C" {\n expression = Intro.\n}';
     expect(

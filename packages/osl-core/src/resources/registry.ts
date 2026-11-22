@@ -278,7 +278,7 @@ export type ResourceKindSpec<
   outputType?: OutputContract<TResource>;
   /** Opt in to rejecting expression members absent from this resource contract. */
   closedOutputs?: true;
-  /** Canonical output declarations for migrated resources; legacy facts are derived. */
+  /** Canonical output declarations; `exposes` and `outputs` are derived from them. */
   members?: ResourceOutputs<TResource>;
   /** Resource-local special encoding, using the shared HCL renderer. */
   toHcl?: (

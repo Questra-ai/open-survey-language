@@ -31,7 +31,7 @@ async function output(file, value, parser = "markdown") {
 await mkdir("spec/schemas", { recursive: true });
 await mkdir("spec/outputs", { recursive: true });
 const lines = [
-  "# Resource catalog — working draft 0.2.0",
+  "# Resource catalog — working draft 0.1.0",
   "",
   "[Specification overview](README.md) · [Shared language rules](language.md) · [Element reference](README.md#supported-element-types)",
   "",
@@ -128,7 +128,7 @@ await output(
   "json",
 );
 const expr = [
-  "# Expression reference — working draft 0.2.0",
+  "# Expression reference — working draft 0.1.0",
   "",
   "Generated from the same registries used by verification and editor tooling. Applicability that depends on a binding’s data type is checked by the verifier, rather than inferred solely from its resource kind.",
   "",
@@ -153,7 +153,7 @@ for (const m of EXPRESSION_MEMBERS) {
     `### ${m.name}`,
     "",
     owners.length
-      ? `Legacy/default contract (resource-specific contracts below take precedence): ${m.description}`
+      ? `Shared contract (resource-specific contracts below take precedence): ${m.description}`
       : m.description,
     "",
     `Kind: ${m.kind}. Example: \`${m.example}\`.`,

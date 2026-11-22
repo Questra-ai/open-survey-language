@@ -34,7 +34,7 @@ exports.run = async () => {
       assert.notEqual(
         (
           await vscode.workspace.openTextDocument(
-            vscode.Uri.parse("untitled:legacy" + suffix),
+            vscode.Uri.parse("untitled:other" + suffix),
           )
         ).languageId,
         "osl",

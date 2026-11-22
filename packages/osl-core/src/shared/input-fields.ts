@@ -35,7 +35,7 @@ import type { HclMapContext } from "../resources/registry.ts";
  * Authoring guidance:
  *   - `choice` — canonical name for `ChoiceSource.filter` predicates.
  *   - `c`      — short alias; accepted everywhere.
- *   - `item`   — also accepted (legacy alias).
+ *   - `item`   — also accepted.
  *
  * Diff normalization: when the predicate is an arrow expression, the
  * normalizer in `../expressions/normalize.ts` renames the arrow's

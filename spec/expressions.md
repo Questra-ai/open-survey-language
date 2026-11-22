@@ -1,4 +1,4 @@
-# Expression reference — working draft 0.2.0
+# Expression reference — working draft 0.1.0
 
 Generated from the same registries used by verification and editor tooling. Applicability that depends on a binding’s data type is checked by the verifier, rather than inferred solely from its resource kind.
 
@@ -184,7 +184,7 @@ Entire `table` as an array of row objects `{ column: value, … }` in sheet orde
 
 ### value
 
-Legacy/default contract (resource-specific contracts below take precedence): The bound value of the resource. On `scalar` / `oneOf` inputs, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `videoResponse`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `oneOf` / `manyOf` / `orderOf` / `matrix` / `cardSort` / `maxdiffPick` / `conjointPick` / `videoResponse` / `textHighlight`), `compute`, and `receive`.
+Shared contract (resource-specific contracts below take precedence): The bound value of the resource. On `scalar` / `oneOf` inputs, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `videoResponse`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `oneOf` / `manyOf` / `orderOf` / `matrix` / `cardSort` / `maxdiffPick` / `conjointPick` / `videoResponse` / `textHighlight`), `compute`, and `receive`.
 
 Kind: property. Example: `s2.value === 1`.
 
@@ -196,7 +196,7 @@ Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, many
 
 ### presented
 
-Legacy/default contract (resource-specific contracts below take precedence): True when execution reached this resource (the page rendered, the input was shown, or an external value was received). Used to gate downstream resources on whether an upstream one was visible. Available on runtime-presentable kinds.
+Shared contract (resource-specific contracts below take precedence): True when execution reached this resource (the page rendered, the input was shown, or an external value was received). Used to gate downstream resources on whether an upstream one was visible. Available on runtime-presentable kinds.
 
 Kind: property. Example: `q3.presented`.
 
@@ -208,7 +208,7 @@ Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, many
 
 ### answered
 
-Legacy/default contract (resource-specific contracts below take precedence): True when the respondent submitted or supplied a value for this binding (distinct from `.presented`, which is only that the resource ran). Available on input bindings and `receive`.
+Shared contract (resource-specific contracts below take precedence): True when the respondent submitted or supplied a value for this binding (distinct from `.presented`, which is only that the resource ran). Available on input bindings and `receive`.
 
 Kind: property. Example: `q1.answered`.
 
@@ -220,7 +220,7 @@ Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, many
 
 ### entryTrace
 
-Legacy/default contract (resource-specific contracts below take precedence): On a supported choice `otherSpecify` follow-up with `entryTrace` enabled (scalar tracing is retired): ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.
+Shared contract (resource-specific contracts below take precedence): On a supported choice `otherSpecify` follow-up with `entryTrace` enabled (scalar tracing is retired): ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.
 
 Kind: property. Example: `max(qc1.entryTrace)`.
 
@@ -230,7 +230,7 @@ Resource kinds not ruled out by the registry: metadata, videoResponse, oneOf, or
 
 ### selected
 
-Legacy/default contract (resource-specific contracts below take precedence): The selected Choice for `oneOf`/`scalar` (a single Choice — `q.selected.label` accesses its label), or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`q.selected.label` for a `manyOf`) is forbidden — use `[for c in q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], q.value)` predicates.
+Shared contract (resource-specific contracts below take precedence): The selected Choice for `oneOf`/`scalar` (a single Choice — `q.selected.label` accesses its label), or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`q.selected.label` for a `manyOf`) is forbidden — use `[for c in q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], q.value)` predicates.
 
 Kind: property. Example: `q1.selected.label  // oneOf — single Choice; for manyOf use [for c in q1.selected : c.label]`.
 
@@ -322,7 +322,7 @@ Resource kinds not ruled out by the registry: textHighlight.
 
 ### id
 
-Legacy/default contract (resource-specific contracts below take precedence): Stable declared page identity, equal to its name. Available before any visit; use pageName.id in page membership (page = pageName.id). This is not a visit ID.
+Shared contract (resource-specific contracts below take precedence): Stable declared page identity, equal to its name. Available before any visit; use pageName.id in page membership (page = pageName.id). This is not a visit ID.
 
 Kind: property. Example: `intro.id`.
 
@@ -332,7 +332,7 @@ Resource kinds not ruled out by the registry: page.
 
 ### telemetry
 
-Legacy/default contract (resource-specific contracts below take precedence): Server-inferred page turnaround time. elapsedSeconds is number | null: null before a visit, grows from render-packet send until an accepted advancing response, then freezes. Includes network delay and time away; not reading or visibility evidence.
+Shared contract (resource-specific contracts below take precedence): Server-inferred page turnaround time. elapsedSeconds is number | null: null before a visit, grows from render-packet send until an accepted advancing response, then freezes. Includes network delay and time away; not reading or visibility evidence.
 
 Kind: property. Example: `intro.telemetry.elapsedSeconds`.
 
@@ -342,7 +342,7 @@ Resource kinds not ruled out by the registry: page.
 
 ### otherText
 
-Legacy/default contract (resource-specific contracts below take precedence): Submitted other-specify text, or null.
+Shared contract (resource-specific contracts below take precedence): Submitted other-specify text, or null.
 
 Kind: property. Example: `pick.otherText`.
 
@@ -352,7 +352,7 @@ Resource kinds not ruled out by the registry: oneOf.
 
 ### noAnswer
 
-Legacy/default contract (resource-specific contracts below take precedence): Submitted opt-out code, or null. An explicit opt-out satisfies requiredness and bypasses value predicates and count bounds.
+Shared contract (resource-specific contracts below take precedence): Submitted opt-out code, or null. An explicit opt-out satisfies requiredness and bypasses value predicates and count bounds.
 
 Kind: property. Example: `pick.noAnswer`.
 
@@ -364,7 +364,7 @@ Resource kinds not ruled out by the registry: oneOf, manyOf.
 
 ### choices
 
-Legacy/default contract (resource-specific contracts below take precedence): Detached unevaluated choice configuration. No respondent state or template evaluation.
+Shared contract (resource-specific contracts below take precedence): Detached unevaluated choice configuration. No respondent state or template evaluation.
 
 Kind: property. Example: `dictionary.choices`.
 

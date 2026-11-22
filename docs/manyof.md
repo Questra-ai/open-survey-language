@@ -49,12 +49,12 @@ meaning; hosts enforce it separately from `lockPosition` display ordering.
 `kind = "expression"` wrapper remains accepted). During submission predicates
 address the candidate value. `noAnswer = { code, label }` is a separate explicit
 opt-out: it satisfies requiredness and bypasses selection-count/value predicates.
-Nested `noAnswer.optional` is rejected, as on oneOf. Opt-out is not an exclusive
+Opt-out is not an exclusive
 ordinary choice: the latter still has a selected value and is subject to bounds.
 
 `input` accepts only choice-order fields: `randomize`, `alphabetize`, `orderFrom`.
-Choose at most one active ordering mechanism. The legacy boolean/string/structured
-randomize forms remain, including grouped ordering. `orderFrom` must produce an
+Choose at most one active ordering mechanism. The boolean, string and structured
+randomize forms include grouped ordering. `orderFrom` must produce an
 array of typed choice values. Matrix axes, masks and widget fields are rejected.
 The pending global ordering redesign is not implemented. Choice group/groupLabel
 and termination-code strings retain their current contracts.
@@ -127,28 +127,3 @@ and map transports/exports. Value-only default/autoSet cannot manufacture requir
 other text or an opt-out; a host must reject such an invalid resolved candidate.
 The library helpers and worked JSON fixtures are deterministic validations, not
 runtime captures or evidence of production integration. OSP is unchanged.
-
-## Breaking pre-release migration
-
-- Replace config-shaped selected records with the five-member answer envelope and
-  four-field clean selected records. Preserve resolved labels and typed values.
-- Move retained other text/trace samples onto their corresponding selected record;
-  do not coerce choice values into string dictionary keys.
-- Represent opt-out explicitly with `noAnswer`; it is not an empty ordinary answer.
-- Remove `noAnswer.optional`; opt-out always satisfies requiredness and bypasses
-  value/count validation. Remove non-choice input fields and replace generic
-  constraints with predicates, retaining dedicated min/max count fields.
-- Supply nonempty prompts. Migrate duplicate choices and leaked selected-property
-  expressions. Serialized direct expressions/predicate shorthand retain normalized
-  tagged IR compatibility where the underlying contract remains valid.
-
-See [worked output states](../fixtures/manyof-answer-states.json), all validated by
-source tests against both the structural schema and resolved-choice helper.
-
-## Positive minimum migration
-
-Remove old `min = 0`. If zero selections must be permitted, use `optional = true`
-and omit min (default 1), or specify a positive minimum for nonempty answers.
-This change is limited to manyOf; other resource minimum semantics are unchanged.
-Explicit opt-out remains `value: null`, `selected: []`, `answered: true`, and a
-configured `noAnswer` code; it is not an ordinary empty selection.

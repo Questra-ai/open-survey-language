@@ -28,7 +28,6 @@ describe("resource declaration contract", () => {
     authoring: "named",
     description: "Synthetic",
     members,
-    outputPolicy: "closed",
     fromHcl: () => ({ kind: "synthetic", amount: "1" }),
   });
   it("derives snapshot validation and nullable array/member facts without parallel declarations", () => {

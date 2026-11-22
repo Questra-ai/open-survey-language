@@ -406,64 +406,6 @@ group "TourismBlock" {
     expect(g.body.map((b) => b.name)).toEqual(["Q18", "Q19"]);
   });
 
-  it("rejects body = [...] array syntax on group", async () => {
-    const hcl = `
-group "TourismBlock" {
-  randomize = true
-  body = [{ kind = "manyOf", name = "Q18" }]
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeDefined();
-    expect(r.error).toContain("native nested blocks");
-  });
-
-  it("rejects `forEach.where` with a migration message pointing at a list comprehension", async () => {
-    // `where` was hard-removed: per-item filtering moved into `over` via
-    // a list comprehension `[for x in src : x if pred]` so iteration
-    // count and gating are both expressed by what `over` evaluates to.
-    // The fromHcl error must mention `for` so the migration target is
-    // unambiguous.
-    const hcl = `
-forEach "loop" {
-  over  = Q1.selected
-  as    = "brand"
-  where = brand.value != 99
-
-  scalar "rating" {
-    prompt = "Rate?"
-    scalar = "integer"
-  }
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeDefined();
-    expect(r.error).toContain("`where` is not accepted");
-    expect(r.error).toContain("for x in");
-  });
-
-  it("rejects `forEach.when` with a migration message pointing at ternary `over`", async () => {
-    // `when` was hard-removed on `forEach` only. Whole-loop gating now
-    // lives in `over` via `condition ? source : null` (null/undefined
-    // skips the loop entirely).
-    const hcl = `
-forEach "loop" {
-  over = Q1.selected
-  as   = "brand"
-  when = Q0.value == 1
-
-  scalar "rating" {
-    prompt = "Rate?"
-    scalar = "integer"
-  }
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeDefined();
-    expect(r.error).toContain("`when` is not accepted");
-    expect(r.error).toContain("null");
-  });
-
   it("accepts `over = condition ? source : null` for whole-loop gating", async () => {
     const hcl = `
 forEach "loop" {
@@ -632,22 +574,6 @@ forEach "outer" {
     const inner = outer.body[1]!;
     expect(inner.name).toBe("inner");
     expect(inner.body?.map((b) => b.name)).toEqual(["rating"]);
-  });
-
-  it("rejects `body = [...]` array syntax on forEach with a clear error", async () => {
-    const hcl = `
-forEach "loop" {
-  over = items
-  as   = "item"
-  body = [
-    { kind = "scalar", name = "Q1", prompt = "?", scalar = "text" }
-  ]
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeDefined();
-    expect(r.error).toContain("`body = [");
-    expect(r.error).toContain("native nested blocks");
   });
 
   it("keeps top-level and forEach-body label cursors independent", async () => {
@@ -965,32 +891,6 @@ oneOf "Q1" {
     expect(q1?.input?.orderFrom).toBe("[3, 1, 2]");
   });
 
-  it("rejects `selectedIf` in HCL on compute choices", async () => {
-    const hcl = `
-oneOf "Q1" {
-  prompt  = "Pick one"
-  choices = { kind = "static", choices = [
-    { value = 1, label = "A" },
-    { value = 2, label = "B" }
-  ]}
-}
-
-compute "Derived" {
-  type = "multi"
-  choices = {
-    kind = "static"
-    choices = [
-      { value = 10, label = "A-derived", selectedIf = Q1.value == 1 },
-      { value = 20, label = "B-derived", selectedIf = Q1.value == 2 }
-    ]
-  }
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeDefined();
-    expect(r.error).toContain("`selectedIf` is not valid HCL");
-  });
-
   it("accepts flat compute coded values with descriptions", async () => {
     const hcl = `
 oneOf "Q1" {
@@ -1167,13 +1067,6 @@ compute "PRI_TEXT" {
     }
   });
 
-  it("rejects removed minDwellSeconds on present resources", async () => {
-    const r = await compileHcl(
-      'present "Concept" {\n minDwellSeconds = 10\n content = "Read"\n}',
-    );
-    expect(r.error).toContain("minDwellSeconds is not supported");
-  });
-
   it("parses table from file and inline rows", async () => {
     const fromFile = await compileHcl(`
 table "brandSegments" {
@@ -1225,20 +1118,6 @@ table "t" {
     expect(r.error).toContain("exactly one of `from` or `rows`");
   });
 
-  it.each(["text", "paragraph"])(
-    "rejects removed entryTrace on %s",
-    async (scalar) => {
-      for (const entryTrace of ["true", "{ intervalSeconds = 0.5 }"])
-        expect(
-          (
-            await compileHcl(
-              `scalar "Q" {\n scalar="${scalar}"\n prompt="Describe"\n entryTrace=${entryTrace}\n}`,
-            )
-          ).error,
-        ).toContain("scalar.entryTrace is not supported");
-    },
-  );
-
   it("preserves otherSpecify.entryTrace outside the scalar retirement", async () => {
     const hcl = `
 oneOf "QV1" {
@@ -1267,27 +1146,6 @@ oneOf "QV1" {
         entryTrace: { intervalSeconds: 0.5 },
       });
     }
-  });
-
-  it("rejects entryTrace on non-text scalars and with repeat", async () => {
-    const badKind = await compileHcl(`
-scalar "N1" {
-  scalar     = "integer"
-  prompt     = "Age"
-  entryTrace = true
-}
-`);
-    expect(badKind.error).toBeDefined();
-
-    const withRepeat = await compileHcl(`
-scalar "R1" {
-  scalar     = "text"
-  prompt     = "Reasons"
-  repeat     = { min = 1, max = 3 }
-  entryTrace = true
-}
-`);
-    expect(withRepeat.error).toBeDefined();
   });
 
   // Content must not hold these tags (the verifier reports them), but the
@@ -1430,34 +1288,6 @@ matrix "S11" {
     ]);
   });
 
-  it("rejects `anchorBottom = true` with a migration message pointing to `lockPosition`", async () => {
-    const hcl = `
-oneOf "Q1" {
-  prompt = "Pick one:"
-  choices = { kind = "static", choices = [
-    { value = 1, label = "Alpha" },
-    { value = 99, label = "None", anchorBottom = true }
-  ]}
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toContain("lockPosition");
-  });
-
-  it("rejects per-choice `attributes` (lookup tables must be modeled as a separate compute)", async () => {
-    const hcl = `
-oneOf "S4a" {
-  prompt = "In which state do you reside?"
-  choices = { kind = "static", choices = [
-    { value = "CT", label = "Connecticut", attributes = { region = "Northeast" } },
-    { value = "AL", label = "Alabama",     attributes = { region = "South" } }
-  ]}
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toContain("Per-choice `attributes` is not supported");
-  });
-
   describe("sample resource", () => {
     it("parses an inline-array form sample with leastFill strategy", async () => {
       const hcl = `
@@ -1544,22 +1374,6 @@ sample "claimSets" {
       expect(sample.strategy).toEqual({
         algorithm: "balanced",
       });
-    });
-
-    it("rejects legacy strategy.family / method", async () => {
-      const hcl = `
-sample "bad" {
-  pickN = 2
-  rounds = 1
-  strategy = { family = "designBalance", method = "balanced" }
-  items = [
-    { value = 1, label = "A" },
-    { value = 2, label = "B" }
-  ]
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toContain("strategy does not use `family` / `method`");
     });
 
     it("rejects an unknown strategy.algorithm", async () => {
@@ -1725,133 +1539,6 @@ cross "vacationDesign" {
       expect(cross.versions).toBe(50);
       expect(cross.strategy).toEqual({ algorithm: "random" });
       expect(cross.versionAssignment).toBe("quota");
-    });
-
-    it("rejects removed contested.attributes on cross (placeholder CBC levels)", async () => {
-      const hcl = `
-cross "sbgDesign" {
-  conceptsPerTask   = 2
-  tasksPerVersion   = 4
-  versions          = 10
-  strategy          = { algorithm = "balancedOverlap" }
-  contested = {
-    attributes = {
-      alternates = ["placeholder"]
-      reason     = "CBC levels not authored in questionnaire"
-    }
-  }
-  attribute "brand" {
-    level {
-      value = "a"
-      label = "A"
-    }
-    level {
-      value = "b"
-      label = "B"
-    }
-  }
-  attribute "price" {
-    level {
-      value = "p1"
-      label = "$1"
-    }
-    level {
-      value = "p2"
-      label = "$2"
-    }
-  }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toContain("`contested` is not an OSL attribute");
-    });
-
-    it("rejects removed contested.when on terminate (placeholder poison-pill predicates)", async () => {
-      const hcl = `
-terminationReason "TermQual" {
-  disposition = "screenOut"
-}
-
-terminate "PoisonPill" {
-  code = "TermQual"
-  when = false
-  contested = {
-    when = {
-      alternates = ["placeholder"]
-      reason     = "string-match poison pill not expressible yet"
-    }
-  }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toContain("`contested` is not an OSL attribute");
-    });
-
-    it("rejects legacy pickN on cross", async () => {
-      const hcl = `
-cross "bad" {
-  pickN           = 2
-  tasksPerVersion = 1
-  versions        = 1
-  strategy        = { algorithm = "random" }
-
-  attribute "color" {
-    level { value = "red" }
-    level { value = "blue" }
-  }
-  attribute "size" {
-    level { value = "s" }
-    level { value = "l" }
-  }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toContain("does not accept `pickN`");
-    });
-
-    it("rejects legacy assignmentStrategy on cross", async () => {
-      const hcl = `
-cross "bad" {
-  conceptsPerTask    = 2
-  tasksPerVersion    = 1
-  versions           = 1
-  strategy           = { algorithm = "random" }
-  assignmentStrategy = { family = "quota" }
-
-  attribute "color" {
-    level { value = "red" }
-    level { value = "blue" }
-  }
-  attribute "size" {
-    level { value = "s" }
-    level { value = "l" }
-  }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toContain("does not accept `assignmentStrategy`");
-    });
-
-    it("rejects legacy strategy.family / method on cross", async () => {
-      const hcl = `
-cross "bad" {
-  conceptsPerTask = 2
-  tasksPerVersion = 1
-  versions        = 1
-  strategy        = { family = "designBalance", method = "dOptimal" }
-
-  attribute "color" {
-    level { value = "red" }
-    level { value = "blue" }
-  }
-  attribute "size" {
-    level { value = "s" }
-    level { value = "l" }
-  }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toContain("strategy does not use `family` / `method`");
     });
 
     it("rejects an unknown versionAssignment", async () => {

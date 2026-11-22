@@ -14,11 +14,7 @@ Like every element, it accepts opaque [`annotations`](../language.md#annotations
 
 ## Outputs and dependencies
 
-`value` follows the declared scalar type, or its repeated array shape. `answered` and `presented` expose the supported state capabilities. Scalar `entryTrace` is retired; the remaining scalar answer contract is still under review.
-
-## Contract details
-
-See [scalar review and trace retirement](../../docs/scalar.md) for implemented removals and explicitly pending answer-contract decisions.
+`value` follows the declared scalar type, or its repeated array shape. `answered` and `presented` expose the supported state capabilities.
 
 ## Reference and example
 

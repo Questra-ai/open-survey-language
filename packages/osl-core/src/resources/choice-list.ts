@@ -65,7 +65,6 @@ export const choiceListKind = defineResource<ChoiceListResource>({
     'Reusable list of choices. Spliced into any Ask via `ChoiceSource = { kind: "fromList", listName: "<name>" }`.',
   authoring: "named",
   members,
-  outputPolicy: "closed",
   fromHcl(label, body, ctx) {
     const choicesRaw = body["choices"];
     if (!Array.isArray(choicesRaw)) {

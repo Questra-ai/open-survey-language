@@ -125,12 +125,6 @@ export const groupKind: ResourceKindSpec<GroupResource> = {
   authoring: "named",
   exposes: { presented: true, value: false, answered: false },
   fromHcl(label, body, ctx) {
-    if (body["body"] !== undefined) {
-      throw new Error(
-        `group "${label ?? ""}": \`body = [{ kind = "...", ... }]\` is not supported. Author child resources as native nested blocks (e.g. \`manyOf "Q18" {}\`) directly inside the \`group\` block.`,
-      );
-    }
-
     const carrier = body as Record<string | symbol, unknown>;
     const childRaw = carrier[GROUP_BODY_KEY];
     const bodyResources = Array.isArray(childRaw)

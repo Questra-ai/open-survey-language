@@ -1,10 +1,10 @@
 {
   "name": "@questra-ai/osl",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
-  "description": "Open Survey Language (OSL): specification, parser, verifier and editor tooling. Working draft 0.2.0.",
+  "description": "Open Survey Language (OSL): specification, parser, verifier and editor tooling. Working draft 0.1.0.",
   "exports": {
     "./core": {
       "types": "./dist/core.d.ts",

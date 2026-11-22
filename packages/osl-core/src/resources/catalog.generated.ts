@@ -47,6 +47,5 @@ export type { PageVisitTiming } from "./page-timing.ts";
 export { startPageVisit } from "./page-timing.ts";
 export { finalizePageVisit } from "./page-timing.ts";
 export { pageTimingOutput } from "./page-timing.ts";
-export { PAGE_AFTER_MESSAGE } from "./page.ts";
 export { PageResourceSchema } from "./page.ts";
 export type { PageResource } from "./page.ts";

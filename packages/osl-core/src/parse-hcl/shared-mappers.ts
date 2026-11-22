@@ -75,25 +75,12 @@ export function mapChoiceSource(raw: unknown): ChoiceSource {
         : [];
       return { kind: "static", choices };
     }
-    case "fromAsk":
     case "fromSelections": {
       const filter = unwrapRuntimeExpression(node["filter"], "filter");
-      const legacySelection = readLegacyFromAskSelection(node["align"]);
-      if (
-        kind === "fromAsk" &&
-        legacySelection !== undefined &&
-        legacySelection !== "selected"
-      ) {
-        throw new Error(
-          `ChoiceSource kind "fromAsk" with align.selection = "${legacySelection}" has no "fromSelections" equivalent; use an expression source instead.`,
-        );
-      }
       const order = readSelectionSourceOrder(node);
       return {
         kind: "fromSelections",
-        sourceName: stripInterp(
-          node["sourceName"] ?? node["askName"],
-        ) as string,
+        sourceName: stripInterp(node["sourceName"]) as string,
         ...(order !== undefined ? { order } : {}),
         ...(filter !== undefined ? { filter } : {}),
       };
@@ -118,12 +105,6 @@ export function mapChoiceSource(raw: unknown): ChoiceSource {
   }
 }
 
-function readLegacyFromAskSelection(rawAlign: unknown): string | undefined {
-  if (!isObject(rawAlign)) return undefined;
-  const raw = rawAlign["selection"];
-  return raw === undefined ? undefined : String(stripInterp(raw));
-}
-
 function readSelectionSourceOrder(
   node: Record<string, unknown>,
 ): "sourceOrder" | "random" | "docOrder" | undefined {
@@ -137,38 +118,25 @@ function readSelectionSourceOrder(
     "sourceOrder" | "random" | "docOrder";
 }
 
+const CHOICE_ATTRIBUTES = new Set([
+  "value",
+  "label",
+  "showIf",
+  "lockPosition",
+  "locked",
+  "exclusive",
+  "group",
+  "groupLabel",
+  "terminate",
+  "otherSpecify",
+]);
+
 export function mapChoice(raw: unknown): Choice {
   if (!isObject(raw)) throw new Error("Choice must be an object");
   const node = raw;
-  if (node.source !== undefined)
-    throw new Error(
-      "`source` is not a choice attribute; a choice carries no questionnaire source mapping — remove it",
-    );
-  if (node["attributes"] !== undefined) {
-    throw new Error(
-      "Per-choice `attributes` is not supported. Move lookup data into a derived `compute` resource whose `choice {}` blocks use `when = contains([...], <Source>.value)` predicates.",
-    );
-  }
-  if (node["dispositions"] !== undefined) {
-    throw new Error(
-      'Per-choice `dispositions = [...]` is not supported. Use the discrete keys directly on the choice: `lockPosition = true`, `locked = true`, `exclusive = true`, `terminate = "<code>"` (or an object), `otherSpecify = true` (or an object).',
-    );
-  }
-  if (node["anchorTop"] !== undefined) {
-    throw new Error(
-      "Choice.anchorTop has been renamed to `lockPosition = true`. Place the choice at the top of the `choices` array and set `lockPosition = true`.",
-    );
-  }
-  if (node["anchorBottom"] !== undefined) {
-    throw new Error(
-      "Choice.anchorBottom has been renamed to `lockPosition = true`. Place the choice at the bottom of the `choices` array and set `lockPosition = true`.",
-    );
-  }
-  if (node["randomizeExempt"] !== undefined) {
-    throw new Error(
-      "Choice.randomizeExempt has been renamed to `lockPosition = true`.",
-    );
-  }
+  for (const key of Object.keys(node))
+    if (!CHOICE_ATTRIBUTES.has(key))
+      throw new Error(`Unknown attribute "${key}" on a choice.`);
   const choice: Choice = {
     value: stripInterp(node["value"]) as string | number | boolean,
     label: readContent(node["label"]) ?? "",
@@ -176,16 +144,6 @@ export function mapChoice(raw: unknown): Choice {
       ? { showIf: requireRuntimeExpression(node["showIf"], "showIf") }
       : {}),
   };
-  if (node["selectedIf"] !== undefined) {
-    throw new Error(
-      "`selectedIf` is not valid HCL. Use `showIf` on presented choice options, or `when` on `compute` `choice {}` blocks.",
-    );
-  }
-  if (node["when"] !== undefined) {
-    throw new Error(
-      "`when` on a choice object is only valid inside `compute` `choice {}` blocks. Use `showIf` to gate visibility on presented inputs.",
-    );
-  }
   if (readBooleanFlag(node["lockPosition"], "lockPosition"))
     choice.lockPosition = true;
   if (readBooleanFlag(node["locked"], "locked")) choice.locked = true;
@@ -216,18 +174,13 @@ function mapChoiceGroup(raw: unknown): string | undefined {
 /** Map a `compute` `choice {}` block (bucket predicate is `when` in HCL and IR). */
 export function mapComputeChoice(raw: unknown): Choice {
   if (!isObject(raw)) throw new Error("Choice must be an object");
-  if (raw["selectedIf"] !== undefined) {
-    throw new Error(
-      "`selectedIf` is not valid HCL. Use `when` on `compute` `choice {}` blocks for bucket predicates.",
-    );
-  }
   const when = raw["when"];
   if (when === undefined) {
     throw new Error(
       "Compute `choice {}` block must declare `when` for the bucket predicate.",
     );
   }
-  const { when: _when, selectedIf: _selectedIf, ...rest } = raw;
+  const { when: _when, ...rest } = raw;
   const choice = mapChoice(rest);
   return {
     ...choice,
@@ -439,19 +392,10 @@ export function readResourceTags(
 ): import("../shared/resource-tags.ts").ResourceTags {
   const out: ReturnType<typeof readResourceTags> = {};
   if (body.tags !== undefined) out.tags = AnnotationTagsSchema.parse(body.tags);
-  for (const key of ["section", "slot", "label"])
-    if (body[key] !== undefined)
-      throw new Error(
-        `Resource placement ${key} is not supported; declare a page and use page = Name.id`,
-      );
   if (body.page !== undefined)
     out.page = readResourceReference(body.page, "page");
   const when = unwrapRuntimeExpression(body.when, "when");
   if (when !== undefined) out.when = when;
-  if (body.minDwellSeconds !== undefined)
-    throw new Error(
-      "minDwellSeconds is not supported; use page telemetry elapsedSeconds in an existing expression where appropriate",
-    );
   return out;
 }
 
@@ -459,10 +403,6 @@ export function asInputSpec(raw: unknown): InputSpec | undefined {
   if (raw === undefined) return undefined;
   if (!isObject(raw)) return undefined;
   const out: Record<string, unknown> = {};
-  if (raw.widget !== undefined)
-    throw new Error(
-      'input.widget is not supported; use resource tags = ["radio"] (or another frontend annotation); unknown tags are allowed',
-    );
   for (const [k, v] of Object.entries(raw)) {
     if (k === "orderFrom") {
       const expr = unwrapRuntimeExpression(v, "orderFrom");

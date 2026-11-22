@@ -131,44 +131,6 @@ longer has to be encoded into a string. `tags` is a candidate for deprecation in
 a later draft; nothing is deprecated or removed by this change, and no diagnostic
 is reported for using `tags`.
 
-### Migrating a tag to an annotation
-
-There is no automatic rewrite: a tag's meaning is a consumer convention, so only
-the consumer that defined it can choose the key. Two mappings are documented.
-
-| Tag form                                 | Annotation                                |
-| ---------------------------------------- | ----------------------------------------- |
-| A component or widget name, `"radio"`    | `"ui/component" = "radio"`                |
-| A `key:value` string, `"layout:compact"` | `"ui/layout" = "compact"`                 |
-| A flag, `"numeric"`                      | `"ui/numeric" = true`                     |
-| Any list, mechanically and without loss  | `"ui/tags" = ["radio", "layout:compact"]` |
-
-The last row is the lossless mechanical mapping: the whole `tags` array becomes
-the value of one annotation, preserving order and duplicates. A consumer can read
-`annotations["ui/tags"]` exactly as it read `tags`. The `ui` namespace in this
-table is an example, not a reserved name.
-
-```hcl
-# Before
-oneOf "preference" {
-  prompt  = "Which option do you prefer?"
-  choices = [{ value = "a", label = "First option" }]
-  tags    = ["radio", "layout:compact"]
-}
-
-# After
-oneOf "preference" {
-  prompt  = "Which option do you prefer?"
-  choices = [{ value = "a", label = "First option" }]
-  annotations = {
-    "ui/component" = "radio"
-    "ui/layout"    = "compact"
-  }
-}
-```
-
-During a migration both may be present; consumers decide which they read.
-
 ## Tooling
 
 Completion offers `annotations` on every block and hover explains it. Inside an

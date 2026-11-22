@@ -92,7 +92,6 @@ export const oneOfKind = defineResource<OneOfResource>({
   authoring: "named",
   inputBinding: true,
   members: oneOfOutputs,
-  outputPolicy: "closed",
   toHcl(resource, ctx) {
     return ctx.block(
       Object.entries(resource)
@@ -123,10 +122,6 @@ export const oneOfKind = defineResource<OneOfResource>({
     }
     if (body.prompt === undefined)
       throw new Error(`oneOf "${name}" requires prompt`);
-    if (ctx.isObject(body.noAnswer) && body.noAnswer.optional !== undefined)
-      throw new Error(
-        "oneOf.noAnswer.optional is not supported; an explicit opt-out satisfies requiredness and bypasses value predicates",
-      );
     if (body.validation !== undefined && !Array.isArray(body.validation))
       throw new Error(
         "oneOf.validation must be an array of boolean predicates",

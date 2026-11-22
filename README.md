@@ -7,7 +7,7 @@
 
 <h3 align="center">One typed, readable language for defining surveys.<br>Mistakes show up as you write, not when a respondent reaches the page.</h3>
 
-<p align="center"><b>Open source</b> · Apache-2.0 · working draft 0.2.0 · not feature complete</p>
+<p align="center"><b>Open source</b> · Apache-2.0 · working draft 0.1.0 · not feature complete</p>
 
 ---
 
@@ -65,7 +65,7 @@ The VS Code and Monaco integrations run the same verification through the shared
 
 ## Status
 
-OSL is open source under the [Apache License 2.0](LICENSE). The specification is a **working draft (0.2.0)** and is **not feature complete**: the language and its tooling evolve together in this repository, and incompatible changes can still happen before 1.0. Its goal is an openly available specification and open-source tooling that any survey platform can adopt. Questra is the initial steward and VS Code publisher; see [governance](GOVERNANCE.md).
+OSL is open source under the [Apache License 2.0](LICENSE). The specification is a **working draft (0.1.0)** and is **not feature complete**: the language and its tooling evolve together in this repository, and incompatible changes can still happen before 1.0. Its goal is an openly available specification and open-source tooling that any survey platform can adopt. Questra is the initial steward and VS Code publisher; see [governance](GOVERNANCE.md).
 
 This repository contains the full current OSL language: all 26 resource kinds,
 including cross designs, sample assignment, expressions, functions and composition.
@@ -132,7 +132,7 @@ npm run test:browser
 npm run test:vscode
 npm run package:vsix
 npm run test:vsix
-code --install-extension artifacts/osl-0.2.0.vsix
+code --install-extension artifacts/osl-0.1.0.vsix
 ```
 
 VS Code tests default to the macOS application path; elsewhere set

@@ -335,6 +335,6 @@ The generated [field catalog](fields.md), [expression reference](expressions.md)
 [dynamic-field inventory](dynamic-fields.json) and [diagnostics](diagnostics.md)
 connect these rules to the implementation. JSON Schema describes normalized data;
 HCL mappings, semantic refinements and verifier rules supply additional constraints.
-Some legacy output-member applicability remains unresolved: a member that the
+Some output-member applicability remains unresolved: a member that the
 registry does not rule out is not a complete, guaranteed runtime output contract.
 Resource-owned output contracts take precedence where provided.

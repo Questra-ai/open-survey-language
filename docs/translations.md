@@ -331,10 +331,3 @@ declares target locales or has translations. `--print program` and `--print hcl`
 write the compiled definition to standard output, with the given files merged
 inline, and send diagnostics to standard error; they take exactly one
 definition. An unreadable or malformed translation file is exit code 2.
-
-## Compatibility
-
-The translation file format tag is `osl-translations/0`; see [versioning](#versioning).
-
-Additive. `metadata.locale` keeps its meaning and default. Existing definitions
-gain no diagnostics. `locales`, `translations` and translation files are new.

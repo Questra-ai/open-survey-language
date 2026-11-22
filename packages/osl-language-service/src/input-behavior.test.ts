@@ -20,20 +20,11 @@ describe("input initialization authoring", () => {
     for (const key of ["default", "disabled", "tags"])
       expect(labels).toContain(key);
   });
-  it("localizes invalid defaults, disabled expressions and retired widgets", async () => {
+  it("localizes invalid defaults and disabled expressions", async () => {
     const text =
       'scalar "Q" {\n scalar = "integer"\n prompt = "Value"\n default = "bad"\n disabled = 1\n}';
     const diagnostics = (await service.diagnostics(text)).diagnostics;
     expect(diagnostics.map((d) => d.range.start.line)).toEqual([3, 4]);
     expect(diagnostics.every((d) => d.severity === "error")).toBe(true);
-    const retired = text.replace(
-      'default = "bad"\n disabled = 1',
-      'input = {widget = "numeric"}',
-    );
-    expect(
-      (await service.diagnostics(retired)).diagnostics.some((d) =>
-        d.message.includes("tags"),
-      ),
-    ).toBe(true);
   });
 });

@@ -67,7 +67,7 @@ const exposesValueByKind = (kind: Resource["kind"]): boolean =>
 const exposesAnsweredByKind = (kind: Resource["kind"]): boolean =>
   exposesAnswered({ kind } as Resource);
 
-/** Compatibility bridge: per-kind output facts live beside schemas and mappers.
+/** Per-kind output facts live beside schemas and mappers.
  * Undefined is deliberately not false: some outputs depend on the answer type.
  */
 const outputAvailable =
@@ -80,7 +80,12 @@ const outputArray =
   (kind: Resource["kind"]): boolean | undefined =>
     getResourceKind(kind)?.outputs?.[name]?.array;
 
-const LEGACY_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
+/**
+ * Members described once, for resources that declare no `members` map of
+ * their own. Applicability for those resources comes from their `exposes`
+ * and `outputs` facts; a resource with its own `members` overrides these.
+ */
+const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
   {
     name: "value",
     kind: "property",
@@ -217,7 +222,7 @@ const LEGACY_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
 ];
 
 export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
-  ...LEGACY_EXPRESSION_MEMBERS,
+  ...SHARED_EXPRESSION_MEMBERS,
   ...Array.from(
     new Map(
       RESOURCE_KINDS.flatMap((resource) =>
@@ -241,11 +246,11 @@ export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     ).values(),
   ).filter(
     (member) =>
-      !LEGACY_EXPRESSION_MEMBERS.some((old) => old.name === member.name),
+      !SHARED_EXPRESSION_MEMBERS.some((shared) => shared.name === member.name),
   ),
 ];
 
-/** One resource-aware view for docs, hosts and verifier, retaining legacy unknowns. */
+/** One resource-aware view for docs, hosts and verifier, keeping unknown applicability unknown. */
 export function resourceMembers(
   kind: Resource["kind"],
 ): readonly ExpressionMemberSpec[] {

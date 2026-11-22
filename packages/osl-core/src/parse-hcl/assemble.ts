@@ -28,7 +28,6 @@ import { readTranslations, type Translations } from "../shared/translations.ts";
  */
 import { FOREACH_BODY_KEY } from "../resources/for-each.ts";
 import { GROUP_BODY_KEY } from "../resources/group.ts";
-import { PAGE_AFTER_MESSAGE } from "../resources/page.ts";
 import {
   FUNCTION_BODY_KEY,
   mapFunctionBodyItems,
@@ -152,49 +151,6 @@ function assembleBlock(
     body = candidate;
   }
 
-  // Reject removed resource placement fields without touching meaningful nested labels.
-  const hasField = (schema: unknown, key: string): boolean => {
-    const s = schema as {
-      shape?: Record<string, unknown>;
-      options?: unknown[];
-    };
-    return (
-      !!s.shape?.[key] || !!s.options?.some((option) => hasField(option, key))
-    );
-  };
-  if (body.minDwellSeconds !== undefined) {
-    const range =
-      source === undefined
-        ? undefined
-        : scanProgramBlocksFlat(source)
-            .find((candidate) => candidate.offset === block.offset)
-            ?.attributes.find((attr) => attr.key === "minDwellSeconds")
-            ?.keyRange;
-    const location = range
-      ? `survey.osl:${range.start.line + 1},${range.start.character + 1}-${range.end.character + 1}: `
-      : "";
-    throw new Error(
-      `${location}minDwellSeconds is not supported; use page telemetry elapsedSeconds in an existing expression where appropriate`,
-    );
-  }
-  if (block.kind === "page" && body.after !== undefined)
-    throw new Error(
-      `${attributeErrorLocation(source, block, "after")}${PAGE_AFTER_MESSAGE}`,
-    );
-  if (body.contested !== undefined)
-    throw new Error(
-      "`contested` is not an OSL attribute; reviewer annotations are not part of a definition — remove it",
-    );
-  if (body.source !== undefined && !hasField(spec.schema, "source"))
-    throw new Error(
-      "`source` is not an attribute of this resource; a definition carries no questionnaire source mapping — remove it",
-    );
-  for (const key of ["section", "slot", "label"]) {
-    if (body[key] !== undefined && !hasField(spec.schema, key))
-      throw new Error(
-        `Resource placement ${key} is not supported; declare a page and use page = Name.id`,
-      );
-  }
   if (source !== undefined) {
     const scanned = scanProgramBlocksFlat(source).find(
       (candidate) => candidate.offset === block.offset,

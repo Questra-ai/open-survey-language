@@ -75,16 +75,14 @@ skips it). Dynamic choices, predicates and autoSet conditions can remain unresol
 consumers must perform those checks at runtime and report an actionable error.
 Static acceptance is not proof of a valid runtime answer.
 
-Existing choice `locked` means preselected and non-changeable. It is preserved in
-this checkpoint: replacing a locked choice with input-level `disabled` would also
-lock all other choices and change multi-select behavior. `lockPosition` is unrelated
-ordering metadata and remains unchanged. No typed choice-group or termination
-migration is included.
+Choice `locked` means preselected and non-changeable. It differs from input-level
+`disabled`, which locks every choice. `lockPosition` is unrelated ordering
+metadata.
 
 ## Presentation tags
 
 `tags` is an optional array of opaque strings on resources that accept shared
-annotations, and on pages/groups/loops. It replaces the fixed `input.widget` enum.
+annotations, and on pages/groups/loops.
 Unknown tags, duplicates and empty arrays are valid; values are preserved in the
 normalized resource and serialization. There is no global widget/tag registry,
 expression interpretation, inheritance, or normative meaning attached to a tag.
@@ -101,12 +99,8 @@ Structured, namespaced presentation data belongs in the separate opaque
 relationship to `tags` and the documented tag-to-annotation mapping. `tags`
 remains valid and unchanged.
 
-Migrate `input = { widget = "radio" }` to `tags = ["radio"]`. Do the same for any
-other widget preference; the string is a consumer convention, not a OSL enum.
-The old widget field is rejected with migration guidance. Existing genuine input
-semantics such as `input.mask`, recording constraints, repeat bounds, validation
-and ordering remain in their existing fields. This change does not turn them into
-tags or remove them. Empty `input` objects may be omitted after migration.
+Input semantics such as `input.mask`, recording constraints, repeat bounds,
+validation and ordering live in their own fields, not in tags.
 
 This repository defines language/tooling contracts and small pure helpers. Tests
 cover schema, typing, static diagnostics, roundtrips and initialization; they do

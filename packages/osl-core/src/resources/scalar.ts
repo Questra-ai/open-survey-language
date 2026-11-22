@@ -127,10 +127,6 @@ export const scalarKind: ResourceKindSpec<ScalarResource> & {
       );
     }
     const repeat = readRepeat(name, scalar, body["repeat"], ctx);
-    if (body.entryTrace !== undefined)
-      throw new Error(
-        "scalar.entryTrace is not supported; remove the sampling configuration and references to its output",
-      );
     return {
       kind: "scalar",
       name,
@@ -142,12 +138,6 @@ export const scalarKind: ResourceKindSpec<ScalarResource> & {
   },
   verify(resource, ctx) {
     verifyInputResourceCommon(resource, ctx);
-    if ("entryTrace" in resource)
-      ctx.emit({
-        level: "low",
-        path: `${ctx.path}.entryTrace`,
-        reason: "scalar.entryTrace is not supported",
-      });
   },
 };
 

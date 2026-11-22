@@ -1,18 +1,18 @@
 # oneOf authoring and answer contract
 
-Implemented: direct expression/comprehension choices, predicate shorthand, resource-specific input validation, minimal selected output, auxiliary answer members, and exported `OneOfAnswerSchema`. Tagged expression/fromList/fromSelections IR and legacy expression wrappers remain supported. Run `examples/oneof-natural.osl`.
+Implemented: direct expression/comprehension choices, predicate shorthand, resource-specific input validation, minimal selected output, auxiliary answer members, and exported `OneOfAnswerSchema`. The tagged expression, fromList and fromSelections forms are also accepted. Run `examples/oneof-natural.osl`.
 
-This is a language/package implementation, not a respondent engine or OSP integration. The answer schema checks complete snapshot consistency; it cannot evaluate visibility, autoSet, content, membership, required other text or predicates. Consumers must perform those checks before publishing a snapshot. The lifecycle recommendations below remain consumer decisions, not tested runtime behavior. There is no termination migration.
+This is a language/package implementation, not a respondent engine or OSP integration. The answer schema checks complete snapshot consistency; it cannot evaluate visibility, autoSet, content, membership, required other text or predicates. Consumers must perform those checks before publishing a snapshot. The lifecycle recommendations below remain consumer decisions, not tested runtime behavior.
 
-## Implementation and migration status
+## Implementation status
 
-- Direct `choices = options.value` and comprehensions lower to the existing tagged expression IR. Canonical oneOf HCL emits the direct form; old wrappers remain readable.
-- `validation = [{ expression = ..., message = ... }]` lowers to tagged predicate IR. Other constraint kinds, unrelated input fields/widgets, conflicting ordering controls, nested noAnswer.optional, duplicate typed values, empty prompts now fail. Migrate min/max/regex checks to explicit boolean expressions.
-- `input.orderFrom` remains supported as an expression returning an array of choice values, matching the existing ordering helper. It has ordinary lexical scope, without implicit per-choice aliases. This resolves the earlier deferred type question without removing ordering support.
+- Direct `choices = options.value` and comprehensions lower to the existing tagged expression IR. Canonical oneOf HCL emits the direct form; the tagged forms are also read.
+- `validation = [{ expression = ..., message = ... }]` lowers to tagged predicate IR. Other constraint kinds, unrelated input fields, conflicting ordering controls, duplicate typed values and empty prompts fail.
+- `input.orderFrom` remains supported as an expression returning an array of choice values, matching the existing ordering helper. It has ordinary lexical scope, without implicit per-choice aliases.
 - `default` initializes an unanswered input once and dynamic `disabled` controls input editability; see [input behavior](input-behavior.md). Choice `locked` remains accepted with its existing choice-level meaning; input-level disabled is not a drop-in replacement for it.
-- Top-level oneOf outputs are closed: value, selected, answered, presented, otherText, noAnswer and entryTrace. Selected now describes only value and resolved label. This is an intentional draft contract change; audit consumers that used configuration properties on selected. Nested unknown properties and external untyped results remain conservatively inferred and are not exhaustive runtime proof.
+- Top-level oneOf outputs are closed: value, selected, answered, presented, otherText, noAnswer and entryTrace. Selected now describes only value and resolved label. Nested unknown properties and external untyped results remain conservatively inferred and are not exhaustive runtime proof.
 - `OneOfAnswerSchema` checks value/selected agreement, answered state, exclusive opt-out, other-text attachment and trace sample shape. It is not a configuration-aware answer validator. Complete worked states below are schema-tested examples, not OSP captures.
-- A definition carries no questionnaire source mapping and no reviewer annotations (`contested`); see [unsupported attributes](unsupported-attributes.md). A fromSelections source must be a selection-producing resource when its kind is known.
+- A fromSelections source must be a selection-producing resource when its kind is known.
 - Both editors derive types and diagnostics from the shared language service. Forward global references and lexical loop scope remain unchanged.
 
 The remainder records the design rationale and outstanding consumer decisions. “Proposed” describes that discussion; the implemented subset and limitations above take precedence. No runtime lifecycle recommendation is silently implemented by the parser.
@@ -111,9 +111,8 @@ not invented static certainty.
 **Ordering caveat:** `selected` does not preserve every current fromSelections
 ordering/configuration behavior automatically. The proposed selected record below
 is a snapshot of value and resolved label, not a copy of validation/termination/
-other-specify rules. Carrying those rules forward must be deliberate. A sourceOrder
-migration requires a defined source ordering output or explicit ordering expression;
-this PR does not invent one. Preserve wrappers until that case has a lossless path.
+other-specify rules. Carrying those rules forward must be deliberate. Source order
+needs a defined source ordering output or an explicit ordering expression.
 
 ## 2. Keep shared fields only where their meaning is shared
 
@@ -123,17 +122,17 @@ Proposed oneOf surface:
 | ----------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Identity                | Named block; no authored kind/name fields                        | Retain                                                                                                                                  |
 | Content                 | Required nonempty prompt, optional instructions                  | Stop silently replacing omitted prompt with empty text; define rich-content emptiness validation                                        |
-| Choices                 | Literal or expression returning the same object array            | Remove wrapper requirement after migration; validate dynamic arrays at runtime                                                          |
+| Choices                 | Literal or expression returning the same object array            | Validate dynamic arrays at runtime                                                                                                      |
 | Optionality             | Retain `optional = true`; absence means required                 | Normalize false to absence                                                                                                              |
-| Presentation            | `tags`: opaque frontend annotations; omit for consumer default   | Reject removed input.widget, matrix row/column ordering and text masks on oneOf; unknown tags are allowed                               |
+| Presentation            | `tags`: opaque frontend annotations; omit for consumer default   | Reject matrix row/column ordering and text masks on oneOf; unknown tags are allowed                                                     |
 | Choice order            | Retain randomize and alphabetize as separate alternatives        | Reject conflicting controls instead of silent precedence; orderFrom deferred until typed ordering contract is agreed                    |
 | Choice controls         | Retain lockPosition, showIf, group/groupLabel, otherSpecify      | Reject presented-choice when; exclude exclusive from oneOf                                                                              |
 | Locked choice           | Do not silently retain or remove locked                          | Decide whether oneOf should allow a forced selection; prefer autoSet for skip-and-bind and a separate read-only presentation need       |
 | Validation              | Prefer an array of `{ expression, message? }` boolean predicates | oneOf should not advertise string-length/regex or numeric min/max constraint variants that implicitly operate on different answer types |
 | Lifecycle               | Retain when and autoSet with explicit ordering/state below       | Define behavior before changing runtime                                                                                                 |
 | No answer               | Retain `{ code, label }` as separate opt-out configuration       | Propose removing nested optional flag; explicit opt-out satisfies requiredness and bypasses value predicates; needs approval            |
-| Shared annotations      | Explicit page identity reference; optional frontend tags         | See pages.md: placement section/slot/reviewer-label removed; choice labels remain; no authored source mapping                           |
-| Termination annotations | Out of scope; retain current contract                            | No migration, native-reference implementation or consumer change in this PR                                                             |
+| Shared annotations      | Explicit page identity reference; optional frontend tags         | See pages.md                                                                                                                            |
+| Termination annotations | Out of scope; retain current contract                            | Out of scope                                                                                                                            |
 
 Proposed validation example (no `kind = "expression"` discriminator needed when
 oneOf accepts only predicate constraints):
@@ -321,8 +320,6 @@ choose only if a concrete use case requires it.
 
 ## 5. Representation boundaries
 
-A questionnaire line/excerpt mapping is outside authored OSL and its configuration outputs. Internal HCL locations remain available for diagnostics and navigation; see [unsupported attributes](unsupported-attributes.md).
-
 Keep four distinct objects/concepts:
 
 - Authored HCL: ergonomic syntax and typed references.
@@ -334,43 +331,6 @@ Keep four distinct objects/concepts:
   This repository cannot certify their shape. Implementing the proposal requires
   OSP/runtime owners to map configuration, atomic answer updates, opt-out state,
   other text, telemetry and label snapshots without losing existing export data.
-
-## 6. Alternatives and migration
-
-| Choice | Recommended direction | Alternative / unresolved cost |
-| ------ | --------------------- | ----------------------------- |
-
-| Carry-forward | Typed selected records/arrays with explicit null/cardinality | Keep source wrappers for ordering or preserving configuration until equivalent semantics exist |
-| Choice value types | Preserve string/number/boolean, infer their union | Uniform values per list simplify exports but reject currently valid mixed lists |
-| Other/opt-out outputs | Explicit otherText and noAnswer members | A tagged answer union is more extensible but would require wider value/member migration |
-| selected payload | Stable value/resolved-label snapshot | Full choice configuration preserves some carry-forward behavior but mixes configuration with answers |
-| Validation | Predicate array without discriminator on oneOf | Keep generic tagged constraints but enforce applicability; less migration, more authored ceremony |
-| Unknown members | Reject typos on known contracts | Escape hatch for external untyped data must be explicit; permissive unknown is not a verified member |
-
-Use a versioned migration or explicit draft-breaking release decision, not silent
-parser reinterpretation. Initially accept old wrappers and lower both surfaces to
-one internal contract. Warn with exact source ranges; offer automatic rewrites
-only when semantics are preserved. Plain expression wrappers have a direct path.
-Keep fromList unless a separately approved dictionary output supplies an equivalent
-replacement; this proposal does not approve that output. Carry-forward order, filters using implicit aliases,
-locked behavior, auxiliary outputs and selected configuration require review.
-Keep serialized IR compatibility where possible; changing output semantics still
-requires consumer migration even if the IR remains byte-compatible.
-
-Before any normative change lands, implementation acceptance must include:
-
-- Parser/mapping positive and negative cases for direct arrays, native traversals,
-  comprehensions, malformed/unknown properties and rejected questionnaire source mappings.
-- Symbol resolution and structural typing for accepted source expressions, selected cardinality,
-  dynamic object fields, wrong kinds, unknown members, nullable values and cycles.
-- Runtime validation for dynamic uniqueness/membership/visibility, other text and
-  opt-out branches; agreement on ordering and attempt/re-entry semantics.
-- Completion, hover, definition and rename/reference behavior from the same typed
-  symbols in Monaco and VS Code; HCL syntax acceptance alone is not type checking.
-- Exact diagnostic spans, serialization compatibility, consumer/export regression
-  fixtures and the repository's full local/editor/packaged checks.
-
-The language/package subset is implemented and tested as described above. Consumer lifecycle, OSP/export integration, selected-payload migration and telemetry timing still require review before merging or release.
 
 ## 7. Separate choiceList proposal and optional integration
 

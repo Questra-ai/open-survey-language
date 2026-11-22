@@ -1,4 +1,4 @@
-# Diagnostics — working draft 0.2.0
+# Diagnostics — working draft 0.1.0
 
 [Specification overview](README.md) · [Shared language rules](language.md)
 

@@ -26,7 +26,7 @@ const overrides = JSON.parse(
   await readFile("fixtures/output-contract-overrides.json", "utf8"),
 );
 const baseline = JSON.parse(
-  await readFile("fixtures/resource-members-0.2.json", "utf8"),
+  await readFile("fixtures/resource-members.json", "utf8"),
 );
 
 test("every kind preserves the pre-review output applicability and cardinality contract", () => {

@@ -59,14 +59,6 @@ ordering attribute.
 
 A declared page with no element on it shows nothing.
 
-`after` is not a page attribute. HCL compilation reports it at the attribute
-with this message, and a normalized page that still carries `after` fails schema
-validation with the same message:
-
-> `after` is not a page attribute; pages are ordered by where they are declared —
-> remove `after` and move this page declaration to where the page belongs in the
-> survey
-
 ### Routing, data and declarations
 
 `goto`, `terminate` and `quota` take effect where they are written: after the
@@ -124,14 +116,7 @@ graph is static language information, not a respondent scheduler or runtime
 implementation.
 
 Groups' and loops' internal paging is described above; `pageOrder` lists only
-top-level positions. Existing group nesting, separator and loop iteration
-semantics are otherwise unchanged. Group `separator` is retained because it
-controls child presentation, unlike the removed unvalidated grouping strings.
-
-`minDwellSeconds` is removed from pages and all shared resource fields. Use
-existing expressions over page telemetry where the intended behavior calls for
-them; no automatic wait, dwell enforcement or page-level disabled gate is added.
-Meaningful choice/reason labels remain supported. A definition carries no questionnaire source mapping; see [unsupported attributes](unsupported-attributes.md).
+top-level positions.
 
 ## Normalized representation
 
@@ -152,37 +137,6 @@ The normalized reference name stays `preferences`, not `preferences.id`.
 The shared language service supplies target-filtered completion, relationship
 hover, definition and references in both Monaco and VS Code. A choice label or
 prompt equal to a page name is not a page reference.
-
-## Pre-release migration
-
-Before:
-
-```hcl
-oneOf "preference" {
-  section = "main"
-  page = "preferences"
-  slot = "main"
-  label = "Reviewer name"
-  prompt = "Choose."
-  choices = [{ value = 1, label = "First option" }]
-}
-```
-
-After: declare `page "preferences" {}` and retain only `page = preferences.id` as
-placement. Remove resource-level `section`, `slot` and reviewer `label`; the HCL
-compiler rejects them with a migration message. `section` had no separate declared
-entity or checked dependency and duplicated grouping metadata. Preserve prompt,
-instructions, visibility, meaningful labels in
-choices, noAnswer, research items and termination reasons. HCL block labels (the
-resource names) also remain. Repeated-answer/loop slots are unrelated and unchanged.
-
-There is no automatic string-to-page migration: converting arbitrary old names
-could create invalid identifiers or merge distinct intended pages. Authors choose
-explicit identifiers and update references. Normalized page strings now fail
-schema validation. Removed extra keys follow each existing resource schema's
-unknown-key policy (many strip extras); consumers should run source diagnostics
-and migrate saved normalized data explicitly rather than rely on silent stripping.
-Native termination references are a separate, deferred migration.
 
 ## Server-inferred page timing
 
@@ -220,9 +174,8 @@ scalar "reflection" {
 ```
 
 Existing `when`, `terminate` and `goto` expression sites can use this output.
-This adds no automatic reevaluation schedule, gating field or enforcement policy;
-The removed `minDwellSeconds` field has no replacement metadata field. The host
-decides when to reevaluate expressions and send updated render packets.
+This adds no automatic reevaluation schedule, gating field or enforcement policy.
+The host decides when to reevaluate expressions and send updated render packets.
 
 ### Host integration and reference helpers
 
@@ -255,67 +208,3 @@ start and final endpoint together. No timestamp is accepted from the respondent.
 Deterministic library tests cover these snapshot and lifecycle rules. This language
 repository contains no production respondent-server integration; its tests do not
 claim that a host sends packets, persists visits or enforces dwell requirements.
-This is an additive pre-release OSL output contract. OSP is unchanged.
-
-## Explicit identity migration
-
-`pageName` is the resource namespace. `pageName.id` is its stable declared identity,
-equal to the page declaration's name. It exists before a visit and does not change
-on retry, resume or revisit. It is not the per-visit identity used by timing helpers.
-Renaming a declaration changes its identity and requires updating references.
-In ordinary expressions `.id` has type `string`; in relationship fields the compiler
-requires native page identity syntax and resolves the target kind, rather than
-accepting any expression that happens to produce an equal string.
-
-Migrate every authored page membership from `page = intro` to `page = intro.id`.
-This includes nested resources and all existing shared page-reference sites.
-The bare namespace, `"intro"`, `"intro.id"`, `"${intro.id}"`, `intro["id"]`,
-other members and conditional/computed references are not relationship substitutes.
-Unknown, wrong-kind and ambiguous declarations still fail.
-Already-normalized typed reference objects keep their existing shape and meaning;
-there is no migration of termination codes or choice-group strings in this change.
-
-Remove every authored `minDwellSeconds`; HCL compilation reports a migration error
-at that attribute and editor completion no longer offers it. The property is absent
-from resource types and generated schemas. Legacy normalized data should be explicitly
-migrated too: existing resource unknown-key policies are retained, so some schemas
-strip extras while strict page schemas reject them.
-
-For a question whose editing should depend on page turnaround, an explicit existing
-input expression can express that choice:
-
-```hcl
-page "intro" {}
-scalar "reflection" {
-  page = intro.id
-  scalar = "text"
-  prompt = "What stood out?"
-  disabled = intro.telemetry.elapsedSeconds != null && intro.telemetry.elapsedSeconds < 5
-}
-```
-
-This controls input editability, not a page advancement barrier. `when` still controls
-visibility; terminate/goto predicates still control their existing directives. No
-expression is an automatic timer: hosts decide reevaluation and enforce the resolved
-input rules. Duration still includes network delay and time away, and proves neither
-visibility nor reading. Page output snapshots now require `id`; consumers of the
-pure timing helper must supply the declaration argument noted above.
-
-## Order migration
-
-Earlier drafts ordered pages with `after = other.id` and left elements without a
-page to the consumer. `after` is now an error, and page order is the document's
-order. To migrate a definition:
-
-1. Remove every `after` attribute.
-2. Move each `page` block to where the page belongs in the survey. Following the
-   old `after` chain gives the intended order: a page goes after the page its
-   `after` named.
-3. Remove `page` blocks that carry a single element, and that element's `page`
-   attribute, unless something refers to the page's identity or telemetry: the
-   element is then a page of its own where it is written.
-
-A definition whose declarations were already written in their `after` order needs
-only step 1. There is no automatic rewrite: when `after` disagreed with the
-document's order, only the author knows whether the declaration or the
-attribute was right.

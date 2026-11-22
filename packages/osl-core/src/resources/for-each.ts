@@ -150,37 +150,12 @@ export const forEachKind: ResourceKindSpec<ForEachResource> = {
   authoring: "named",
   exposes: { presented: true, value: false, answered: false },
   fromHcl(label, body, ctx) {
-    // Reject `body = [...]` array form — only native nested blocks are assembled.
-    if (body["body"] !== undefined) {
-      throw new Error(
-        `forEach "${label ?? ""}": \`body = [{ kind = "...", ... }]\` is not supported. Author child resources as native nested blocks (e.g. \`oneOf "Q1" {}\`, \`scalar "Q2" {}\`) directly inside the \`forEach\` block.`,
-      );
-    }
-
-    // `where` / `when` on forEach are not supported — both belong in `over`:
-    // per-item filtering is a list comprehension
-    // `over = [for x in src : x if pred]`, whole-loop gating is
-    // `over = condition ? source : null`.
-    if (body["where"] !== undefined) {
-      throw new Error(
-        `forEach "${label ?? ""}": \`where\` is not accepted. Inline the predicate into \`over\` via a list comprehension — e.g. \`over = [for x in <source> : x if <predicate>]\`. Per-item filtering and whole-loop gating are both expressed through \`over\`.`,
-      );
-    }
-    if (body["when"] !== undefined) {
-      throw new Error(
-        `forEach "${label ?? ""}": \`when\` is not accepted on \`forEach\`. Gate the loop by making \`over\` evaluate to \`null\` (or an empty array) — e.g. \`over = <when-condition> ? <original-over> : null\`. Empty / null \`over\` skips the loop entirely.`,
-      );
-    }
-
     const carrier = body as Record<string | symbol, unknown>;
     const childRaw = carrier[FOREACH_BODY_KEY];
     const bodyResources = Array.isArray(childRaw)
       ? (childRaw as Resource[])
       : [];
-    // Read the non-gating tag subset directly — we don't call
-    // `ctx.readResourceTags(body)` because it would surface `when` (we
-    // rejected it above, so it's never present, but inlining the read
-    // makes the omission explicit).
+    // A loop has no `when`: it is gated through `over`.
     const tags = ctx.readResourceTags(body) as {
       page?: PageReference;
       tags?: string[];

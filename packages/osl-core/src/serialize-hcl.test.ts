@@ -39,24 +39,6 @@ scalar "C4b" {
     expect(reparsed.program).toEqual(parsed.program);
   });
 
-  it("rejects removed minDwellSeconds rather than roundtripping it", async () => {
-    expect(
-      (
-        await compileHcl(
-          'present "Concept" {\n minDwellSeconds = 10\n content = "Read"\n}',
-        )
-      ).error,
-    ).toContain("minDwellSeconds is not supported");
-  });
-
-  it("round-trips scalar text without retired trace metadata", async () => {
-    const source = 'scalar "Q" {\n scalar="text"\n prompt="Describe"\n}';
-    const parsed = await compileHcl(source);
-    const serialized = serializeProgramToHcl(parsed.program!);
-    expect(serialized).not.toContain("entryTrace");
-    expect((await compileHcl(serialized)).program).toEqual(parsed.program);
-  });
-
   it("serializes quota bucket blocks and nested forEach bodies", async () => {
     const program: Program = [
       { kind: "metadata", name: "Loop Example", locale: "en-US" },

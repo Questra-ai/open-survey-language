@@ -5,6 +5,6 @@ const root = path.resolve(import.meta.dirname, "..");
 await mkdir(path.join(root, "artifacts"), { recursive: true });
 await createVSIX({
   cwd: path.join(root, "packages/osl-vscode"),
-  packagePath: path.join(root, "artifacts/osl-0.2.0.vsix"),
+  packagePath: path.join(root, "artifacts/osl-0.1.0.vsix"),
   dependencies: false,
 });

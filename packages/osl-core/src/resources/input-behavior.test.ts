@@ -115,18 +115,11 @@ describe("input defaults, disabled and annotations", () => {
       ),
     ).toContain("exclusive");
   });
-  it("rejects removed widgets and malformed tags without adding a tag registry", async () => {
-    expect(
-      (await compileHcl(single('input = {widget = "radio"}'))).error,
-    ).toContain("tags");
+  it("rejects malformed tags without adding a tag registry", async () => {
     for (const tags of ['"radio"', "[1]", "[true]"])
       expect((await compileHcl(single(`tags = ${tags}`))).error).toBeDefined();
     const p = await program(single('tags = ["future:custom"]'));
     expect(verifyProgram(p).lowCount).toBe(0);
-    expect(
-      ProgramSchema.safeParse([{ ...p[0], input: { widget: "radio" } }])
-        .success,
-    ).toBe(false);
   });
   it("preserves tags on pages, presentation, groups, loops and compute without altering meaning", async () => {
     const p = await program(

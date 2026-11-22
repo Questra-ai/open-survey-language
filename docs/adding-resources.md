@@ -1,7 +1,7 @@
 # Adding or maintaining a resource
 
 For the consolidated workflow, start with [resource contracts](resource-contracts.md).
-The legacy notes below describe unmigrated resources.
+The notes below describe resources that do not use `defineResource` yet.
 
 Start in `packages/osl-core/src/resources/<kind>.ts`. A resource has both authored
 inputs and exposed outputs; adding only a Zod schema is insufficient.
@@ -44,8 +44,8 @@ inputs and exposed outputs; adding only a Zod schema is insufficient.
    severity and range goldens, completion/hover/definition/reference checks.
 7. Run `npm test`. `tests/resource-contracts.test.mjs` checks every registered
    schema against the fixture, input coverage, output catalog registration and
-   every named kind's member editor behavior. Its `resource-members-0.2.json`
-   baseline freezes the pre-review contract (`null` = unknown). Extend deliberately
+   every named kind's member editor behavior. Its `resource-members.json`
+   baseline freezes the member contract (`null` = unknown). Extend deliberately
    for a new kind/member; do not regenerate blindly to make failures disappear.
    Update the explicit 26-kind inventory assertions and docs when adding a kind.
 8. Run `npm run spec:generate`, review generated schema and input/output catalogs,
@@ -64,5 +64,4 @@ Declare dynamic expectations with expressionField(resultSchema) and templated
 strings with ContentSchema; shared traversal validates those leaves. Each
 value-producing resource owns its outputType callback, using generic structural
 objects/arrays/unions and optional survey helpers. See [dynamic contracts](dynamic-contracts.md)
-and the [tested oneOf recipe](oneof-contribution.md). This prerequisite does not
-change termination syntax, reason defaults or lookup policy.
+and the `oneOf` resource in `resources/one-of.ts`, which follows that pattern.

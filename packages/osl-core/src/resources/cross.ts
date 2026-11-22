@@ -465,8 +465,6 @@ export const crossKind: ResourceKindSpec<CrossResource> = {
   },
   fromHcl(label, body, ctx) {
     const name = label!;
-    rejectLegacyCrossFields(name, body);
-
     const designFile =
       body["designFile"] !== undefined
         ? readFileCall(
@@ -545,27 +543,6 @@ export const crossKind: ResourceKindSpec<CrossResource> = {
     ctx.scope.declared.set(resource.name, "cross");
   },
 };
-
-function rejectLegacyCrossFields(
-  name: string,
-  body: Record<string, unknown>,
-): void {
-  if (body["pickN"] !== undefined) {
-    throw new Error(
-      `cross "${name}" does not accept \`pickN\` — use \`conceptsPerTask\``,
-    );
-  }
-  if (body["rounds"] !== undefined) {
-    throw new Error(
-      `cross "${name}" does not accept \`rounds\` — use \`tasksPerVersion\``,
-    );
-  }
-  if (body["assignmentStrategy"] !== undefined) {
-    throw new Error(
-      `cross "${name}" does not accept \`assignmentStrategy\` — use \`versionAssignment = "leastFill" | "quota"\``,
-    );
-  }
-}
 
 function rejectImportModeGenerationFields(
   name: string,
@@ -797,11 +774,6 @@ function readCrossStrategy(
   if (!ctx.isObject(raw)) {
     throw new Error(
       `cross "${name}" strategy must be an object \`{ algorithm = "..." }\``,
-    );
-  }
-  if (raw["family"] !== undefined) {
-    throw new Error(
-      `cross "${name}" strategy does not use \`family\` / \`method\` — use \`algorithm = "balancedOverlap" | "completeEnumeration" | "shortcut" | "random"\``,
     );
   }
   const algorithm =

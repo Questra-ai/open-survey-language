@@ -12,7 +12,7 @@ A `.osl` file describes what the survey asks and how its parts depend on one
 another. A host application interprets that definition to conduct the survey.
 HCL syntax acceptance alone does not make a definition valid OSL.
 
-**Working draft 0.2.0 · open source (Apache-2.0) · not feature complete.** This is the specification for the
+**Working draft 0.1.0 · open source (Apache-2.0) · not feature complete.** This is the specification for the
 current language maintained in this repository.
 
 ## Goals
@@ -209,7 +209,7 @@ recognise. The verifier is stricter with a definition on purpose: an attribute i
 does not know is reported, because in authored source that is far more often a
 typing mistake than a newer feature.
 
-"Working draft 0.2.0" on these pages is the release number of this repository's
+"Working draft 0.1.0" on these pages is the release number of this repository's
 packages and editor extension. It is for readers and for package tooling; no
 authored document states it and no tool compares it.
 
@@ -224,8 +224,8 @@ The normative contract includes these specification pages, generated schemas and
 catalogs, linked accepted behavior contracts, and the canonical HCL mappings,
 semantic refinements and verifier rules. JSON Schema alone cannot express every
 requirement. Executable conformance tests pin the contract; prose/code conflicts
-are defects to resolve together. MUST and MUST NOT express requirements. Historical
-design discussions and pending proposals do not override implemented contracts.
+are defects to resolve together. MUST and MUST NOT express requirements. Design
+discussions and pending proposals do not override implemented contracts.
 
 See [governance](../GOVERNANCE.md) for versioning, release criteria and
 acceptance policy. A working draft is not a release tag or a public standard.

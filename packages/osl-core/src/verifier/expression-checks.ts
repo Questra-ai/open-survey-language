@@ -153,7 +153,7 @@ export function checkExpressionScope(
       const kind = scopeLookupKind(scope, ref.root);
       if (kind === undefined) continue;
       // Page telemetry is a closed structural output; derive every nested key
-      // from its owning schema, without tightening unrelated legacy contracts.
+      // from its owning schema, without tightening unrelated member contracts.
       if (kind === "page" && ref.members && ref.members.length > 1) {
         let type: ValueType = schemaValueType(PageOutputSchema);
         if (resourceKindExposesMember(kind, ref.members[0]!) === true) {

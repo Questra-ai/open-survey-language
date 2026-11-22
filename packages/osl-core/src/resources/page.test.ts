@@ -6,7 +6,6 @@ import {
   verifyProgram,
 } from "../index.ts";
 import { resourceReferenceGraph } from "./references.ts";
-import { PAGE_AFTER_MESSAGE } from "./page.ts";
 
 const question = (ref: string) =>
   `oneOf "Q" {\n page = ${ref}\n prompt = "Choose"\n choices = [{value = 1, label = "Intro"}]\n}`;
@@ -97,22 +96,6 @@ describe("declared pages", () => {
     ]);
     expect(await program(serializeProgramToHcl(p))).toEqual(p);
   });
-  it.each(["section", "slot", "label"])(
-    "rejects removed resource %s without removing choice or reason labels",
-    async (key) => {
-      expect(
-        (
-          await compileHcl(
-            question("Intro.id").replace("page = Intro.id", `${key} = "old"`),
-          )
-        ).error,
-      ).toContain("not supported");
-      expect(
-        (await compileHcl('terminationReason "Stop" {label = "Meaningful"}'))
-          .error,
-      ).toBeUndefined();
-    },
-  );
   it("rejects nested page declarations in HCL and normalized programs", async () => {
     expect(
       (await compileHcl('group "G" {\n page "Intro" {}\n}')).error,
@@ -124,14 +107,10 @@ describe("declared pages", () => {
       true,
     );
   });
-  it("rejects unknown page fields and legacy normalized string relationships", async () => {
+  it("rejects unknown page fields", async () => {
     expect(
       (await compileHcl('page "Intro" {page = Other.id}')).error,
     ).toBeDefined();
-    expect(
-      ProgramSchema.safeParse([{ kind: "page", name: "Intro", after: "Other" }])
-        .success,
-    ).toBe(false);
   });
 });
 
@@ -238,59 +217,7 @@ describe("page order is document order", () => {
   });
 });
 
-describe("explicit page identity and removed dwell metadata", () => {
-  it.each([0, 1, -1, '"5"', "Intro.telemetry.elapsedSeconds"])(
-    "rejects authored dwell value %s on pages and shared resources",
-    async (value) => {
-      for (const source of [
-        `page "Intro" { minDwellSeconds = ${value} }`,
-        question("Intro.id").replace(
-          'prompt = "Choose"',
-          `minDwellSeconds = ${value}\n prompt = "Choose"`,
-        ) + '\npage "Intro" {}',
-        `present "Text" {\n content = "Read"\n minDwellSeconds = ${value}\n}`,
-      ])
-        expect((await compileHcl(source)).error).toContain(
-          "minDwellSeconds is not supported",
-        );
-    },
-  );
-  it.each([
-    "Intro",
-    '"Intro.id"',
-    '"${Intro.id}"',
-    "Intro.telemetry",
-    'Intro["id"]',
-    "Intro.id",
-  ])("rejects `after` on a page, whatever its value: %s", async (reference) => {
-    expect(
-      (
-        await compileHcl(
-          `page "Intro" {}\npage "Next" {\n  after = ${reference}\n}`,
-        )
-      ).error,
-    ).toBe(
-      "HCL compile error: survey.osl:3,3-8: `after` is not a page attribute; pages are ordered by where they are declared — remove `after` and move this page declaration to where the page belongs in the survey",
-    );
-  });
-  it("rejects a normalized page that carries `after`, saying what to do instead", () => {
-    const parsed = ProgramSchema.safeParse([
-      { kind: "page", name: "Intro" },
-      {
-        kind: "page",
-        name: "Next",
-        after: {
-          kind: "resourceReference",
-          targetKind: "page",
-          name: "Intro",
-        },
-      },
-    ]);
-    expect(parsed.success).toBe(false);
-    expect(parsed.error?.issues.map((issue) => issue.message)).toContain(
-      PAGE_AFTER_MESSAGE,
-    );
-  });
+describe("explicit page identity", () => {
   it("does not treat equal strings or wrong-kind identity expressions as page relationships", async () => {
     expect(
       ProgramSchema.safeParse([

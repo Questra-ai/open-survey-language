@@ -24,7 +24,7 @@ try {
 } catch {}
 execFileSync("unzip", [
   "-q",
-  path.join(root, "artifacts/osl-0.2.0.vsix"),
+  path.join(root, "artifacts/osl-0.1.0.vsix"),
   "-d",
   unpacked,
 ]);

@@ -244,11 +244,6 @@ function readSampleStrategy(
       `sample "${name}" must declare \`strategy = { algorithm = "...", ... }\``,
     );
   }
-  if (raw["family"] !== undefined) {
-    throw new Error(
-      `sample "${name}" strategy does not use \`family\` / \`method\` — use \`algorithm = "balanced" | "sparse" | "rotational" | "leastFill" | "random" | "weighted"\``,
-    );
-  }
   const algorithm = ctx.stripInterp(raw["algorithm"]) as string | undefined;
   if (!algorithm) {
     throw new Error(`sample "${name}" strategy.algorithm is required`);

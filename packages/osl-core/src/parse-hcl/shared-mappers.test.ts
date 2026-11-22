@@ -27,14 +27,10 @@ describe("mapChoiceSource", () => {
 });
 
 describe("readResourceTags", () => {
-  it("reads typed page references and rejects removed metadata", () => {
+  it("reads typed page references", () => {
     expect(readResourceTags({ page: "${Intro.id}" })).toEqual({
       page: { kind: "resourceReference", targetKind: "page", name: "Intro" },
     });
-    for (const key of ["section", "slot", "label"])
-      expect(() => readResourceTags({ [key]: "intro" })).toThrow(
-        /not supported/,
-      );
     expect(() => readResourceTags({ page: "Intro" })).toThrow(
       /native page identity reference/,
     );

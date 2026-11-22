@@ -18,7 +18,7 @@ Like every element, it accepts opaque [`annotations`](../language.md#annotations
 
 ## Contract details
 
-The [complete output schema](../outputs/oneOf.json) describes the snapshot shape. Resource refinements also enforce consistency. See [implemented contract and design history](../../docs/oneof.md); its implementation-status section distinguishes accepted behavior from historical proposals and consumer decisions.
+The [complete output schema](../outputs/oneOf.json) describes the snapshot shape. Resource refinements also enforce consistency. See [implemented contract and design notes](../../docs/oneof.md); its implementation-status section distinguishes accepted behavior from open proposals and consumer decisions.
 
 ## Reference and example
 
