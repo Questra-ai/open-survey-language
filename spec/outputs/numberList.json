@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "value": {
+      "anyOf": [
+        { "type": "array", "items": { "type": "number" } },
+        { "type": "null" }
+      ]
+    },
+    "optOut": {
+      "anyOf": [
+        {
+          "anyOf": [
+            { "type": "string" },
+            { "type": "number" },
+            { "type": "boolean" }
+          ]
+        },
+        { "type": "null" }
+      ]
+    },
+    "answered": { "type": "boolean" },
+    "presented": { "type": "boolean" }
+  },
+  "required": ["value", "optOut", "answered", "presented"],
+  "additionalProperties": false
+}

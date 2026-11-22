@@ -16,7 +16,7 @@ var "consentCopy" {
 radio "rating" {
   prompt = "Choose a rating"
   choices = [{ value = 1, label = "One" }, { value = 2, label = "Two" }]
-  validation = [{ kind = "expression", expression = rating.value > 0, message = "Choose a positive rating" }]
+  validation = [{ expression = rating.value > 0, message = "Choose a positive rating" }]
 }
 var "ratingCopy" {
   type = "number"

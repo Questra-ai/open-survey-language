@@ -43,7 +43,6 @@ export type { DisplayResource } from "./display.ts";
 export type { QuotaBucket, QuotaResource } from "./quota.ts";
 export type { ParamResource } from "./param.ts";
 export type { SampleItem, SampleResource } from "./sample.ts";
-export type { ScalarResource } from "./scalar.ts";
 export type { TableResource } from "./table.ts";
 export type { RecordingSpec, RecordingResource } from "./recording.ts";
 export type {
@@ -70,7 +69,6 @@ export { DisplayResourceSchema } from "./display.ts";
 export { QuotaResourceSchema } from "./quota.ts";
 export { ParamResourceSchema } from "./param.ts";
 export { SampleResourceSchema } from "./sample.ts";
-export { ScalarResourceSchema } from "./scalar.ts";
 export { TableResourceSchema } from "./table.ts";
 export {
   RecordingSpecSchema,

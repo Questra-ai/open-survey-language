@@ -1,12 +1,12 @@
 {
-  "source": "scalar \"age\" {\n  scalar = \"integer\"\n  prompt = \"How old are you?\"\n  annotations = {\n    \"ui/component\" = \"stepper\"\n    \"ui/options\" = { step = 1, units = [\"years\"], when = \"always\" }\n  }\n}\ndisplay \"note\" {\n  content = \"Thank you.\"\n  when = age.answered\n\n}\n",
+  "source": "number \"age\" {\n  integer = true\n  prompt = \"How old are you?\"\n  annotations = {\n    \"ui/component\" = \"stepper\"\n    \"ui/options\" = { step = 1, units = [\"years\"], when = \"always\" }\n  }\n}\ndisplay \"note\" {\n  content = \"Thank you.\"\n  when = age.answered\n\n}\n",
   "member": "annotations",
-  "memberOffset": 253,
-  "hoverOffset": 71,
-  "referenceOffset": 241,
+  "memberOffset": 249,
+  "hoverOffset": 67,
+  "referenceOffset": 237,
   "expectedType": "Opaque key-value annotations",
   "forbidden": ["age", "session", "content"],
-  "invalid": "scalar \"age\" {\n  scalar = \"integer\"\n  prompt = \"How old are you?\"\n  annotations = {\n    \"ui/component\" = \"step ${age.value}\"\n    \"ui/options\" = { step = 1, units = [\"years\"], when = \"always\" }\n  }\n}\ndisplay \"note\" {\n  content = \"Thank you.\"\n  when = age.answered\n\n}\n",
+  "invalid": "number \"age\" {\n  integer = true\n  prompt = \"How old are you?\"\n  annotations = {\n    \"ui/component\" = \"step ${age.value}\"\n    \"ui/options\" = { step = 1, units = [\"years\"], when = \"always\" }\n  }\n}\ndisplay \"note\" {\n  content = \"Thank you.\"\n  when = age.answered\n\n}\n",
   "errorText": "must be a literal",
   "expectedDiagnostics": [
     {
@@ -24,8 +24,8 @@
       "source": "osl-hcl",
       "code": "parse",
       "message": "HCL compile error: survey.osl:5,28-30: annotations[\"ui/component\"] must be a literal: annotations are opaque, not expressions or templates. Write `$${` for a literal `${`",
-      "start": 111,
-      "end": 113
+      "start": 107,
+      "end": 109
     }
   ]
 }

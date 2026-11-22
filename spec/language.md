@@ -13,7 +13,7 @@ The pinned HCL parser supplies syntax diagnostics; the OSL mapping then construc
 an ordered program array. HCL acceptance alone does not imply OSL validity.
 
 `metadata { ... }` is anonymous. Other resource declarations have one quoted name,
-for example `scalar "age" { ... }`. Names MUST start with an ASCII letter,
+for example `number "age" { ... }`. Names MUST start with an ASCII letter,
 contain only letters/digits/underscores, and be at most 64 characters. Examples use
 lower camel case resource identifiers. Resource names and choice values are
 stable identities; display labels are not identities.
@@ -31,14 +31,14 @@ See [all-resources.osl](../examples/all-resources.osl) for every resource kind a
 
 ## Resources, types and answers
 
-Scalar data types include text, paragraph, number, integer and date. Selection resources
-retain typed choice values and labels. Multi-selection and ranking produce arrays;
+The [typed inputs](#typed-inputs-and-validation) collect text, numbers, dates and
+times, alone or as lists. Selection resources retain typed choice values and labels. Multi-selection and ranking produce arrays;
 matrices use their declared answer modes. Conjoint and MaxDiff use
 their own schema-defined shapes, rather than being aliases of single selection.
 Text highlights map token keys to markers; video responses bind consumer-specific
 recording handles.
-Input configuration, validation constraints, exclusive/other-specify choices,
-selection order, randomization and annotations are defined in the nested schemas.
+Input configuration, exclusive/other-specify choices, selection order,
+randomization and annotations are defined in the nested schemas.
 These authoring contracts do not require this repository to implement respondent UI.
 
 Choice sources support literal choices, named lists, prior selections, filtering,
@@ -230,6 +230,79 @@ has its own external-binding meaning. These fields are not interchangeable.
 There is no widget registry. Configuration fields vary by element type; a field
 accepted on one input is not automatically accepted on another. A preferred
 control is presentation, written as the `osl/widget` [annotation](#annotations).
+
+## Typed inputs and validation
+
+The typed inputs collect one value whose type is the element:
+[`text`](elements/text.md), [`number`](elements/number.md),
+[`date`](elements/date.md) and [`time`](elements/time.md), and several unlabelled
+answers of one type: [`textList`](elements/textList.md) and
+[`numberList`](elements/numberList.md). Besides `prompt`, `instructions`, `when`,
+`default`, `disabled`, `autoSet` and `optional`, each accepts:
+
+- `placeholder`: plain text shown in an empty box. It is translatable and is not
+  an answer.
+- `optOut`: a list of `{ value, label }` entries, such as
+  `[{ value = "dk", label = "Don't know" }]`. Ticking one clears the answer,
+  skips validation and satisfies a required question; its value is recorded in
+  the `optOut` output and `value` stays null. Values are unique, by type and
+  value, as choice values are.
+- `validation` and `messages`, described below.
+
+Simple limits are plain fields, and each applies only where this table allows.
+A field on another element is an unknown attribute.
+
+| Field                                         | `text`, `textList` | `number`, `numberList` | `date`, `time` |
+| --------------------------------------------- | ------------------ | ---------------------- | -------------- |
+| `format`, `pattern`, `minLength`, `maxLength` | Yes                | No                     | No             |
+| `min`, `max`                                  | No                 | Yes                    | Yes            |
+| `integer`                                     | No                 | Yes                    | No             |
+| `validation`, `messages`                      | Yes                | Yes                    | Yes            |
+
+On the list forms these fields apply to each answer, except `min` and `max`,
+which on `textList` and `numberList` count the answers (`max` is required, `min`
+defaults to 1). On `number`, `min` and `max` are number literals. On `date` and
+`time` they are the earliest and latest allowed values, each a literal or an
+expression. `format` is one of `email`, `phone` and `url`; a host checks the
+answer is well formed by its own rules and cannot ignore the field.
+
+`validation` is a list of rules, each `{ expression, message }` with an optional
+`message`. Every element that has `validation` takes this one form. The
+expression is boolean and reads the proposed answer through the element's own
+name; on a list it reads the whole list. A rule with a message shows it when the
+rule fails.
+
+`messages` replaces the wording of a built-in failure: `required` (no answer),
+`range` (outside `min`/`max`), `length` (outside `minLength`/`maxLength`) and
+`format` (failing `format` or `pattern`). An element accepts only the keys whose
+failure can occur on it. When a key is left out, the host uses its own wording.
+Each message is translatable, as `messages.required` and so on.
+
+### Patterns
+
+`pattern` is a regular expression the whole answer must match, as if written
+`^(?:pattern)$`. It is limited to the subset that every mainstream regular
+expression engine reads the same way, so a pattern that verifies behaves the same
+on every host:
+
+- literals: any character except `\ ^ $ . | ? * + ( ) [ ] { }`, which are
+  written escaped (`\.`); `/` may also be escaped;
+- character classes: `.` and bracket classes such as `[a-z0-9]` and `[^,]`. In a
+  class, `\`, `[` and `]` are written escaped, and so is `-` unless it is the
+  first or last member; `^` may be escaped. Doubled `&&`, `--`, `~~` and `||`
+  are not allowed in a class;
+- anchors: `^` and `$`;
+- groups: `( … )` and `(?: … )`;
+- alternation: `|`;
+- quantifiers: `*`, `+`, `?`, `{n}`, `{n,}` and `{n,m}`, with counts up to 1000,
+  each after something it can repeat.
+
+Anything else is a `low` finding, in particular lookahead and lookbehind,
+backreferences, named groups, inline flags, lazy and possessive quantifiers,
+shorthand classes such as `\d`, `\w` and `\s` (engines disagree on whether
+they match non-ASCII characters; write `[0-9]`), and escapes such as `\b`, `\n`
+and `\u0041`. In HCL a backslash inside a quoted string is itself escaped:
+`pattern = "[0-9]+\\.[0-9]{2}"`.
 
 ## Annotations
 

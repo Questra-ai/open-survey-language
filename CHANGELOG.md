@@ -7,7 +7,8 @@ so this entry describes the language as it is, not how it got here.
 
 - **Language.** A survey is a `.osl` file of HCL blocks, one per element. The
   element kinds: `metadata`, `page`, `group` and `forEach` for structure;
-  `scalar`, `radio`, `checkbox`, `rank`, `matrix`, `maxdiff`,
+  `text`, `number`, `date`, `time`, `textList`, `numberList`, `radio`,
+  `checkbox`, `rank`, `matrix`, `maxdiff`,
   `conjoint`, `recording` and `textHighlight` for answers; `display`,
   `choiceList`, `table`, `param` and `var` for content and
   data; `skip`, `quota`, `terminate` and `outcome` for routing and
@@ -17,6 +18,12 @@ so this entry describes the language as it is, not how it got here.
   outputs (`value`, `selected`, `answered`, `presented` and element-specific
   members), `for` comprehensions and `${…}` piping in content. A survey names a
   file with `file("name")`. See the [expression reference](spec/expressions.md).
+- **Typed inputs and validation.** `text`, `number`, `date` and `time` collect
+  one value, `textList` and `numberList` several. Simple limits are plain fields
+  on the elements they apply to (`min`, `max`, `minLength`, `maxLength`,
+  `format`, `pattern`); `validation` holds `{ expression, message }` rules on
+  every element that has it; `messages` rewords the built-in failures. A
+  `pattern` is limited to the regular-expression subset every engine shares.
 - **Content** is CommonMark Markdown with a small allowed set of inline HTML.
 - **Annotations**: presentation data on every element, including `metadata`,
   that a host may ignore; an annotation never changes what OSL defines and holds

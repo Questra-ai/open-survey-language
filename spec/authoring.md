@@ -26,16 +26,16 @@ A survey's order is the document's order of page positions (see
 ```hcl
 page "household" {}
 
-scalar "adults" {
-  page   = household.id
-  scalar = "integer"
-  prompt = "How many adults live in your household?"
+number "adults" {
+  page    = household.id
+  integer = true
+  prompt  = "How many adults live in your household?"
 }
 
-scalar "children" {
-  page   = household.id
-  scalar = "integer"
-  prompt = "How many children live in your household?"
+number "children" {
+  page    = household.id
+  integer = true
+  prompt  = "How many children live in your household?"
 }
 ```
 
@@ -131,16 +131,17 @@ checkbox "Q2" {
   optional = true
 }
 
-scalar "Q3" {
-  scalar = "integer"
-  prompt = "How many minutes does your journey to work usually take?"
-  when   = Q1.value != "walk"
+number "Q3" {
+  integer = true
+  prompt  = "How many minutes does your journey to work usually take?"
+  when    = Q1.value != "walk"
 }
 
-scalar "Q4" {
-  scalar   = "paragraph"
+text "Q4" {
   prompt   = "Is there anything else you would like to tell us?"
   optional = true
+
+  annotations = { "osl/multiline" = true }
 }
 ```
 

@@ -36,7 +36,12 @@ export const GROUP_BODY_KEY: unique symbol = Symbol("group.children");
 /** Body kinds allowed inside a presentation `group` (v1). */
 export const GROUP_BODY_KINDS = new Set([
   "group",
-  "scalar",
+  "text",
+  "number",
+  "date",
+  "time",
+  "textList",
+  "numberList",
   "radio",
   "checkbox",
   "rank",

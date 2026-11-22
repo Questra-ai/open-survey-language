@@ -219,11 +219,9 @@ function serializeObject(
     const childKey =
       parentKey === "autoSet" && (key === "when" || key === "value")
         ? "expression"
-        : parentKey === "validation" && key === "value"
+        : parentKey === "bindings"
           ? "expression"
-          : parentKey === "bindings"
-            ? "expression"
-            : expressionKey(key, parentKey);
+          : expressionKey(key, parentKey);
     return `${indent(depth + 1)}${formatKey(key)} = ${serializeValue(
       attr,
       depth + 1,

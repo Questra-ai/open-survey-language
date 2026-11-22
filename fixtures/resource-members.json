@@ -2,11 +2,41 @@
   "metadata": {
     "selected": [null, null]
   },
-  "scalar": {
-    "value": [true, null],
-    "presented": [true, null],
-    "answered": [true, null],
-    "selected": [null, false]
+  "text": {
+    "value": [true, false],
+    "optOut": [true, false],
+    "answered": [true, false],
+    "presented": [true, false]
+  },
+  "number": {
+    "value": [true, false],
+    "optOut": [true, false],
+    "answered": [true, false],
+    "presented": [true, false]
+  },
+  "date": {
+    "value": [true, false],
+    "optOut": [true, false],
+    "answered": [true, false],
+    "presented": [true, false]
+  },
+  "time": {
+    "value": [true, false],
+    "optOut": [true, false],
+    "answered": [true, false],
+    "presented": [true, false]
+  },
+  "textList": {
+    "value": [true, true],
+    "optOut": [true, false],
+    "answered": [true, false],
+    "presented": [true, false]
+  },
+  "numberList": {
+    "value": [true, true],
+    "optOut": [true, false],
+    "answered": [true, false],
+    "presented": [true, false]
   },
   "recording": {
     "value": [true, null],

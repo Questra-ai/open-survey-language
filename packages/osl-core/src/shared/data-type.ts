@@ -2,7 +2,7 @@
  * DataType — internal answer-shape union retained for `param.type` and
  * `var.type` (which describe a typed external/derived binding).
  *
- * Authored input bindings (`scalar`, `radio`, `checkbox`, `rank`,
+ * Authored input bindings (the typed inputs, `radio`, `checkbox`, `rank`,
  * `matrix`, `maxdiff`, `conjoint`) are TOP-LEVEL resource kinds;
  * their answer shape is encoded directly on the resource, not as a
  * nested `answer = { kind = "..." }` field. `DataType` is not

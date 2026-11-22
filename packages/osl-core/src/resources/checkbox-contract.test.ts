@@ -59,11 +59,9 @@ describe("checkbox aligned contract", () => {
   });
   it.each([
     { prompt: "<p> </p>" },
-    { input: { mask: { kind: "email" } } },
     { input: { randomizeRows: true } },
     { input: { randomize: true, alphabetize: true } },
     { input: { orderFrom: "[1]", randomize: true } },
-    { validation: [{ kind: "min", value: 1 }] },
     { noAnswer: { code: "skip", label: "Skip", optional: true } },
     { min: -1 },
     { max: 0 },

@@ -317,8 +317,8 @@ describe("translation diagnostics", () => {
   name = "S"
   locale = "en"
 }
-scalar "age" {
-  scalar = "integer"
+number "age" {
+  integer = true
   prompt = "How old are you, \${session.device_type}?"
 }
 `);
@@ -341,7 +341,7 @@ scalar "age" {
         path: 'translations["fr"]["age"]["promt"]',
         level: "medium",
         reasons: [
-          'orphaned fr translation in translation file fr.translations.json: "promt" is not a human-readable field of scalar "age". Translatable fields: prompt',
+          'orphaned fr translation in translation file fr.translations.json: "promt" is not a human-readable field of number "age". Translatable fields: prompt',
         ],
       },
     ]);
@@ -363,7 +363,7 @@ scalar "age" {
         path: 'translations["fr"]["age"]["prompt"]',
         level: "low",
         reasons: [
-          'fr translation of "prompt" in translation file fr.translations.json must keep the same references as the source text of scalar "age": expected ${session.device_type}; found none',
+          'fr translation of "prompt" in translation file fr.translations.json must keep the same references as the source text of number "age": expected ${session.device_type}; found none',
         ],
       },
     ]);
@@ -439,7 +439,7 @@ scalar "age" {
       [
         'translations["it"]["age"]["prompt"]',
         "low",
-        'it translation of "prompt" in translation file it.translations.json must keep the same references as the source text of scalar "age": expected ${session.device_type}; found none',
+        'it translation of "prompt" in translation file it.translations.json must keep the same references as the source text of number "age": expected ${session.device_type}; found none',
       ],
       [
         "program[0]",
@@ -454,7 +454,7 @@ scalar "age" {
       [
         'translations["it"]["age"]["label"]',
         "medium",
-        'orphaned it translation in translation file it.translations.json: "label" is not a human-readable field of scalar "age". Translatable fields: prompt',
+        'orphaned it translation in translation file it.translations.json: "label" is not a human-readable field of number "age". Translatable fields: prompt',
       ],
       [
         'translations["it"]["ghost"]["prompt"]',

@@ -127,7 +127,7 @@ describe("automatic dynamic field validation", () => {
           filter: "choice.value == 1",
         },
         input: { orderFrom: "[1]" },
-        validation: [{ kind: "expression", expression: "MissingBound > 0" }],
+        validation: [{ expression: "MissingBound > 0" }],
         noAnswer: { code: "none", label: "${MissingNoAnswer}" },
       },
     ]);

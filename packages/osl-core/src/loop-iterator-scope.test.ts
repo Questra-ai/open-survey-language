@@ -17,27 +17,18 @@ it("distinguishes lexical iterators from loop resources and restores scope after
           over: 'item.value == 1 ? [{value:2,label:"Two"}] : null',
           body: [
             {
-              kind: "scalar",
+              kind: "number",
               name: "Answer",
-              scalar: "number",
               prompt: "Answer",
-              validation: [
-                {
-                  kind: "expression",
-                  expression: "Answer.value == item.value",
-                },
-              ],
+              validation: [{ expression: "Answer.value == item.value" }],
             },
           ],
         },
         {
-          kind: "scalar",
+          kind: "number",
           name: "Sibling",
-          scalar: "number",
           prompt: "Sibling",
-          validation: [
-            { kind: "expression", expression: "Sibling.value == item.value" },
-          ],
+          validation: [{ expression: "Sibling.value == item.value" }],
         },
       ],
     },

@@ -19,7 +19,6 @@ import { checkboxOutputs } from "./checkbox-answer.ts";
 
 import { ContentSchema } from "../shared/content.ts";
 import { ChoiceSchema } from "../shared/choice.ts";
-import { ConstraintSchema } from "../shared/constraint.ts";
 import { selectionInputSchema } from "../shared/selection-input.ts";
 import { NoAnswerSchema } from "../shared/no-answer.ts";
 import { expressionField } from "../shared/expression.ts";
@@ -66,13 +65,6 @@ export const CheckboxResourceSchema = z
       "checkbox.prompt must contain nonempty content",
     ),
     input: CheckboxInputSchema.optional(),
-    validation: z
-      .array(
-        ConstraintSchema.options.find(
-          (option) => option.shape.kind.value === "expression",
-        )!,
-      )
-      .optional(),
     noAnswer: NoAnswerSchema.omit({ optional: true }).strict().optional(),
   })
   .superRefine(checkCheckboxBounds);
@@ -100,11 +92,6 @@ export const checkboxKind = defineResource<CheckboxResource>({
             return ctx.expression("choices", resource.choices.expression);
           if (key === "choices" && resource.choices.kind === "static")
             return ctx.attribute(key, resource.choices.choices);
-          if (key === "validation")
-            return ctx.attribute(
-              key,
-              resource.validation?.map(({ kind, ...predicate }) => predicate),
-            );
           return ctx.attribute(key, value);
         }),
     );
@@ -118,28 +105,6 @@ export const checkboxKind = defineResource<CheckboxResource>({
     }
     if (body.prompt === undefined)
       throw new Error(`checkbox "${name}" requires prompt`);
-    if (body.validation !== undefined && !Array.isArray(body.validation))
-      throw new Error(
-        "checkbox.validation must be an array of boolean predicates",
-      );
-    if (Array.isArray(body.validation))
-      for (const v of body.validation) {
-        if (
-          !ctx.isObject(v) ||
-          (v.kind !== undefined && v.kind !== "expression") ||
-          v.expression === undefined
-        )
-          throw new Error(
-            "checkbox.validation accepts only { expression, message? } predicates",
-          );
-      }
-    const normalizedBody = { ...body };
-    if (Array.isArray(body.validation))
-      normalizedBody.validation = body.validation.map((v) =>
-        ctx.isObject(v) && v.kind === undefined
-          ? { ...v, kind: "expression" }
-          : v,
-      );
     const mappedChoices =
       typeof body.choices === "string"
         ? {
@@ -152,7 +117,7 @@ export const checkboxKind = defineResource<CheckboxResource>({
       name,
       ...(body.min !== undefined ? { min: body.min as number } : {}),
       ...(body.max !== undefined ? { max: body.max as number } : {}),
-      ...readInputFields("checkbox", name, normalizedBody, ctx),
+      ...readInputFields("checkbox", name, body, ctx),
       choices: mappedChoices,
       ...ctx.readElementFields(body),
     } as CheckboxResource;

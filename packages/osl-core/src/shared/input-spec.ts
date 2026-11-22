@@ -9,7 +9,6 @@ import { inputChoiceBindings } from "./choice-bindings.ts";
  *   - `alphabetize`: alphabetical ordering; mutually exclusive with randomize.
  *   - `orderFrom`: programmatic order via an expression returning an array
  *     of choice values. Mutually exclusive with randomize/alphabetize.
- *   - `mask`: input mask for text inputs (email, phone, regex, etc.).
  */
 import { z } from "zod";
 import { expressionField } from "./expression.ts";
@@ -86,13 +85,6 @@ export const InputSpecSchema = z
     orderFrom: expressionField("any", {
       bindings: inputChoiceBindings,
     }).optional(),
-    /** Input mask for text inputs: email, phone, regex, etc. */
-    mask: z
-      .object({
-        kind: z.enum(["email", "phone", "zip", "regex", "currency"]),
-        pattern: z.string().optional(),
-      })
-      .optional(),
   })
   .strict();
 export type InputSpec = z.infer<typeof InputSpecSchema>;

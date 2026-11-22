@@ -57,8 +57,7 @@ forEach "followUps" {
     "acme/carousel" = true
   }
 
-  scalar "detail" {
-    scalar = "text"
+  text "detail" {
     prompt = "You answered ${issue.label}. What would improve the fit?"
     annotations = {
       "osl/multiline" = true

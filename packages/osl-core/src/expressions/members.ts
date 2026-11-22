@@ -90,7 +90,7 @@ const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     name: "value",
     kind: "property",
     description:
-      'The bound value of the resource. On `scalar` / `radio` inputs, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `radio` / `checkbox` / `rank` / `matrix` / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.',
+      'The bound value of the resource. On typed inputs and `radio`, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`text` / `number` / `date` / `time` / `textList` / `numberList` / `radio` / `checkbox` / `rank` / `matrix` / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.',
     appliesToKind: exposesValueByKind,
     example: "s2.value === 1",
   },
@@ -115,7 +115,7 @@ const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     name: "selected",
     kind: "property",
     description:
-      "The selected Choice for `radio`/`scalar` (a single Choice — `q.selected.label` accesses its label), or `Choice[]` for `checkbox`/`rank` (the array of selected Choices in selection / rank order). Bare member access on the array form (`q.selected.label` for a `checkbox`) is forbidden — use `[for c in q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `var` whose `choice {}` blocks use `when = contains([...], q.value)` predicates.",
+      "The selected Choice for `radio` (a single Choice — `q.selected.label` accesses its label), or `Choice[]` for `checkbox`/`rank` (the array of selected Choices in selection / rank order). Bare member access on the array form (`q.selected.label` for a `checkbox`) is forbidden — use `[for c in q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `var` whose `choice {}` blocks use `when = contains([...], q.value)` predicates.",
     returnsArrayOnKind: outputArray("selected"),
     example:
       "q1.selected.label  // radio — single Choice; for checkbox use [for c in q1.selected : c.label]",

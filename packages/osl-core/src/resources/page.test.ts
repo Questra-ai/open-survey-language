@@ -84,7 +84,7 @@ describe("declared pages", () => {
   });
   it("supports nested memberships without implicit inheritance or loop-name confusion", async () => {
     const p = await program(
-      `page "Intro" {}\ngroup "G" {\n page = Intro.id\n ${question("Intro.id")}\n}\nforEach "Loop" {\n over = [1]\n as = "item"\n scalar "Intro" {\n scalar = "text"\n prompt = "local"\n page = Intro.id\n}\n}`,
+      `page "Intro" {}\ngroup "G" {\n page = Intro.id\n ${question("Intro.id")}\n}\nforEach "Loop" {\n over = [1]\n as = "item"\n text "Intro" {\n prompt = "local"\n page = Intro.id\n}\n}`,
     );
     const graph = resourceReferenceGraph(p);
     expect(graph.findings).toEqual([]);
@@ -115,7 +115,7 @@ describe("declared pages", () => {
 
 describe("page order is document order", () => {
   const text = (name: string, page?: string) =>
-    `scalar "${name}" {\n scalar = "text"\n prompt = "${name}"${page ? `\n page = ${page}.id` : ""}\n}`;
+    `text "${name}" {\n prompt = "${name}"${page ? `\n page = ${page}.id` : ""}\n}`;
   it("orders page positions: a declared page where it is declared, an unassigned element where it is written", async () => {
     const p = await program(
       [
@@ -221,9 +221,8 @@ describe("explicit page identity", () => {
     expect(
       ProgramSchema.safeParse([
         {
-          kind: "scalar",
+          kind: "text",
           name: "Q",
-          scalar: "text",
           prompt: "Text",
           page: "Intro",
         },

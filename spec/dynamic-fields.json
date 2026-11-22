@@ -4,26 +4,20 @@
     "producedValue": "not exposed or unresolved",
     "fields": [{ "path": "name", "kind": "text" }]
   },
-  "scalar": {
+  "text": {
     "producedValue": "resource-owned",
     "fields": [
       { "path": "prompt", "kind": "content", "scope": "resource" },
       { "path": "instructions", "kind": "content", "scope": "resource" },
       {
-        "path": "validation[*].value",
+        "path": "validation[*].expression",
         "kind": "expression",
-        "expected": "number",
+        "expected": "boolean",
         "scope": "resource"
       },
       {
         "path": "validation[*].message",
         "kind": "content",
-        "scope": "resource"
-      },
-      {
-        "path": "validation[*].expression",
-        "kind": "expression",
-        "expected": "boolean",
         "scope": "resource"
       },
       {
@@ -50,7 +44,6 @@
         "expected": "boolean",
         "scope": "resource"
       },
-      { "path": "noAnswer.label", "kind": "content", "scope": "resource" },
       {
         "path": "page",
         "kind": "reference",
@@ -62,7 +55,328 @@
         "kind": "expression",
         "expected": "boolean",
         "scope": "resource"
+      },
+      { "path": "placeholder", "kind": "text" },
+      { "path": "optOut[*].label", "kind": "content", "scope": "resource" },
+      { "path": "messages.required", "kind": "content", "scope": "resource" },
+      { "path": "messages.length", "kind": "content", "scope": "resource" },
+      { "path": "messages.format", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "number": {
+    "producedValue": "resource-owned",
+    "fields": [
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.value",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "placeholder", "kind": "text" },
+      { "path": "optOut[*].label", "kind": "content", "scope": "resource" },
+      { "path": "messages.required", "kind": "content", "scope": "resource" },
+      { "path": "messages.range", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "date": {
+    "producedValue": "resource-owned",
+    "fields": [
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.value",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "placeholder", "kind": "text" },
+      { "path": "optOut[*].label", "kind": "content", "scope": "resource" },
+      { "path": "messages.required", "kind": "content", "scope": "resource" },
+      { "path": "messages.range", "kind": "content", "scope": "resource" },
+      {
+        "path": "min",
+        "kind": "expression",
+        "expected": "string",
+        "scope": "resource"
+      },
+      {
+        "path": "max",
+        "kind": "expression",
+        "expected": "string",
+        "scope": "resource"
       }
+    ]
+  },
+  "time": {
+    "producedValue": "resource-owned",
+    "fields": [
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.value",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "placeholder", "kind": "text" },
+      { "path": "optOut[*].label", "kind": "content", "scope": "resource" },
+      { "path": "messages.required", "kind": "content", "scope": "resource" },
+      { "path": "messages.range", "kind": "content", "scope": "resource" },
+      {
+        "path": "min",
+        "kind": "expression",
+        "expected": "string",
+        "scope": "resource"
+      },
+      {
+        "path": "max",
+        "kind": "expression",
+        "expected": "string",
+        "scope": "resource"
+      }
+    ]
+  },
+  "textList": {
+    "producedValue": "resource-owned",
+    "fields": [
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.value",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "placeholder", "kind": "text" },
+      { "path": "optOut[*].label", "kind": "content", "scope": "resource" },
+      { "path": "messages.required", "kind": "content", "scope": "resource" },
+      { "path": "messages.range", "kind": "content", "scope": "resource" },
+      { "path": "messages.length", "kind": "content", "scope": "resource" },
+      { "path": "messages.format", "kind": "content", "scope": "resource" }
+    ]
+  },
+  "numberList": {
+    "producedValue": "resource-owned",
+    "fields": [
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "autoSet.value",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "default",
+        "kind": "expression",
+        "expected": "resourceValue",
+        "scope": "resource"
+      },
+      {
+        "path": "disabled",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      { "path": "placeholder", "kind": "text" },
+      { "path": "optOut[*].label", "kind": "content", "scope": "resource" },
+      { "path": "messages.required", "kind": "content", "scope": "resource" },
+      { "path": "messages.range", "kind": "content", "scope": "resource" }
     ]
   },
   "recording": {
@@ -83,20 +397,14 @@
         }
       },
       {
-        "path": "validation[*].value",
+        "path": "validation[*].expression",
         "kind": "expression",
-        "expected": "number",
+        "expected": "boolean",
         "scope": "resource"
       },
       {
         "path": "validation[*].message",
         "kind": "content",
-        "scope": "resource"
-      },
-      {
-        "path": "validation[*].expression",
-        "kind": "expression",
-        "expected": "boolean",
         "scope": "resource"
       },
       {
@@ -729,20 +1037,14 @@
         }
       },
       {
-        "path": "validation[*].value",
+        "path": "validation[*].expression",
         "kind": "expression",
-        "expected": "number",
+        "expected": "boolean",
         "scope": "resource"
       },
       {
         "path": "validation[*].message",
         "kind": "content",
-        "scope": "resource"
-      },
-      {
-        "path": "validation[*].expression",
-        "kind": "expression",
-        "expected": "boolean",
         "scope": "resource"
       },
       {
@@ -1116,20 +1418,14 @@
         }
       },
       {
-        "path": "validation[*].value",
+        "path": "validation[*].expression",
         "kind": "expression",
-        "expected": "number",
+        "expected": "boolean",
         "scope": "resource"
       },
       {
         "path": "validation[*].message",
         "kind": "content",
-        "scope": "resource"
-      },
-      {
-        "path": "validation[*].expression",
-        "kind": "expression",
-        "expected": "boolean",
         "scope": "resource"
       },
       {
@@ -1197,20 +1493,14 @@
         }
       },
       {
-        "path": "validation[*].value",
+        "path": "validation[*].expression",
         "kind": "expression",
-        "expected": "number",
+        "expected": "boolean",
         "scope": "resource"
       },
       {
         "path": "validation[*].message",
         "kind": "content",
-        "scope": "resource"
-      },
-      {
-        "path": "validation[*].expression",
-        "kind": "expression",
-        "expected": "boolean",
         "scope": "resource"
       },
       {
@@ -1280,20 +1570,14 @@
         }
       },
       {
-        "path": "validation[*].value",
+        "path": "validation[*].expression",
         "kind": "expression",
-        "expected": "number",
+        "expected": "boolean",
         "scope": "resource"
       },
       {
         "path": "validation[*].message",
         "kind": "content",
-        "scope": "resource"
-      },
-      {
-        "path": "validation[*].expression",
-        "kind": "expression",
-        "expected": "boolean",
         "scope": "resource"
       },
       {
@@ -1393,20 +1677,14 @@
         }
       },
       {
-        "path": "validation[*].value",
+        "path": "validation[*].expression",
         "kind": "expression",
-        "expected": "number",
+        "expected": "boolean",
         "scope": "resource"
       },
       {
         "path": "validation[*].message",
         "kind": "content",
-        "scope": "resource"
-      },
-      {
-        "path": "validation[*].expression",
-        "kind": "expression",
-        "expected": "boolean",
         "scope": "resource"
       },
       {

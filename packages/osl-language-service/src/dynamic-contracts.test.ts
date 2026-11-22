@@ -22,10 +22,9 @@ forEach "Loop" {
  over=Numbers.value
  as="item"
  group "Group" {
-  scalar "Inner" {
- scalar="number"
+  number "Inner" {
  prompt="Value"
- validation=[{kind="min",value=Inner.value}]
+ validation=[{expression=Inner.value > 0}]
  }
  }
  var "Local" {
@@ -37,8 +36,7 @@ var "Result" {
  type="number"
  expression=NumberChoice.value
 }
-scalar "Future" {
- scalar="text"
+text "Future" {
  prompt="Later"
 }
 `;
@@ -73,7 +71,7 @@ describe("shared editor dynamic contracts", () => {
     expect(
       outside.some((item) => item.label === "item" || item.label === "Inner"),
     ).toBe(false);
-    const self = definitionOsl(doc, at(source, "value=Inner", 9));
+    const self = definitionOsl(doc, at(source, "expression=Inner", 14));
     expect(self?.range).toBeDefined();
   });
   it("keeps lexical completion for incomplete expressions without inventing result types", async () => {

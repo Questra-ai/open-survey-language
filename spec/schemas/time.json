@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "kind": { "type": "string", "const": "time" },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "prompt": { "type": "string" },
+    "instructions": { "type": "string" },
+    "validation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "expression": { "type": "string", "minLength": 1 },
+          "message": { "type": "string" }
+        },
+        "required": ["expression"],
+        "additionalProperties": false
+      }
+    },
+    "autoSet": {
+      "type": "object",
+      "properties": {
+        "when": { "type": "string", "minLength": 1 },
+        "value": { "type": "string", "minLength": 1 }
+      },
+      "required": ["when", "value"],
+      "additionalProperties": false
+    },
+    "default": { "type": "string", "minLength": 1 },
+    "disabled": { "type": "string", "minLength": 1 },
+    "optional": { "type": "boolean" },
+    "annotations": {
+      "type": "object",
+      "propertyNames": { "type": "string", "minLength": 1 },
+      "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+    },
+    "page": {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "const": "resourceReference" },
+        "targetKind": { "type": "string", "const": "page" },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        }
+      },
+      "required": ["kind", "targetKind", "name"],
+      "additionalProperties": false
+    },
+    "when": { "type": "string", "minLength": 1 },
+    "placeholder": { "type": "string" },
+    "optOut": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
+          },
+          "label": { "type": "string" }
+        },
+        "required": ["value", "label"],
+        "additionalProperties": false
+      }
+    },
+    "messages": {
+      "type": "object",
+      "properties": {
+        "required": { "type": "string" },
+        "range": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "precision": { "type": "string", "enum": ["hour", "minute", "second"] },
+    "min": { "type": "string", "minLength": 1 },
+    "max": { "type": "string", "minLength": 1 }
+  },
+  "required": ["kind", "name", "prompt"],
+  "additionalProperties": false,
+  "$defs": {
+    "AnnotationValue": {
+      "description": "Opaque JSON-compatible annotation value: string, number, boolean, null, list or object.",
+      "anyOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" },
+        { "type": "array", "items": { "$ref": "#/$defs/AnnotationValue" } },
+        {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+        }
+      ]
+    }
+  }
+}

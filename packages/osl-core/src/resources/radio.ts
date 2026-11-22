@@ -25,7 +25,6 @@ import { radioOutputs } from "./radio-answer.ts";
 
 import { ContentSchema } from "../shared/content.ts";
 import { ChoiceSchema } from "../shared/choice.ts";
-import { ConstraintSchema } from "../shared/constraint.ts";
 import { selectionInputSchema } from "../shared/selection-input.ts";
 import { NoAnswerSchema } from "../shared/no-answer.ts";
 import { expressionField } from "../shared/expression.ts";
@@ -71,13 +70,6 @@ export const RadioResourceSchema = z.object({
     "radio.prompt must contain nonempty content",
   ),
   input: RadioInputSchema.optional(),
-  validation: z
-    .array(
-      ConstraintSchema.options.find(
-        (option) => option.shape.kind.value === "expression",
-      )!,
-    )
-    .optional(),
   noAnswer: NoAnswerSchema.omit({ optional: true }).strict().optional(),
 });
 
@@ -104,11 +96,6 @@ export const radioKind = defineResource<RadioResource>({
             return ctx.expression("choices", resource.choices.expression);
           if (key === "choices" && resource.choices.kind === "static")
             return ctx.attribute(key, resource.choices.choices);
-          if (key === "validation")
-            return ctx.attribute(
-              key,
-              resource.validation?.map(({ kind, ...predicate }) => predicate),
-            );
           return ctx.attribute(key, value);
         }),
     );
@@ -122,28 +109,6 @@ export const radioKind = defineResource<RadioResource>({
     }
     if (body.prompt === undefined)
       throw new Error(`radio "${name}" requires prompt`);
-    if (body.validation !== undefined && !Array.isArray(body.validation))
-      throw new Error(
-        "radio.validation must be an array of boolean predicates",
-      );
-    if (Array.isArray(body.validation))
-      for (const v of body.validation) {
-        if (
-          !ctx.isObject(v) ||
-          (v.kind !== undefined && v.kind !== "expression") ||
-          v.expression === undefined
-        )
-          throw new Error(
-            "radio.validation accepts only { expression, message? } predicates",
-          );
-      }
-    const normalizedBody = { ...body };
-    if (Array.isArray(body.validation))
-      normalizedBody.validation = body.validation.map((v) =>
-        ctx.isObject(v) && v.kind === undefined
-          ? { ...v, kind: "expression" }
-          : v,
-      );
     const mappedChoices =
       typeof body.choices === "string"
         ? {
@@ -169,7 +134,7 @@ export const radioKind = defineResource<RadioResource>({
     return {
       kind: "radio",
       name,
-      ...readInputFields("radio", name, normalizedBody, ctx),
+      ...readInputFields("radio", name, body, ctx),
       choices: mappedChoices,
       ...ctx.readElementFields(body),
     } as RadioResource;

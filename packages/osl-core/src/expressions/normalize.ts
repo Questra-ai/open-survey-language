@@ -116,7 +116,7 @@ export function normalize(node: Node): Node {
     };
   }
 
-  // `.value` member-access sugar: a scalar/radio binding's `.value` is the
+  // `.value` member-access sugar: a typed-input/radio binding's `.value` is the
   // binding itself when used in an expression context. The runtime collapses
   // `Q.value === 1` and `Q === 1` to the same comparison, so the normalizer
   // does too. We only collapse non-computed `.value` access on an Identifier

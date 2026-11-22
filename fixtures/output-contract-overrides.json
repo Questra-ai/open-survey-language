@@ -20,6 +20,5 @@
     "answered": [true, false],
     "presented": [true, false],
     "noAnswer": [true, false]
-  },
-  "scalar": {}
+  }
 }

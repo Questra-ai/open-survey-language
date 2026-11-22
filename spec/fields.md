@@ -40,21 +40,161 @@ Output members with unresolved applicability: [selected](expressions.md#selected
 
 [Complete normalized schema](schemas/metadata.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/metadata.ts)
 
-## scalar
+## text
 
-[scalar element guide](elements/scalar.md)
+[text element guide](elements/text.md)
 
-Primitive-typed input. Binds the response to a scalar (text/paragraph/number/integer/date).
+Text input. Collects a string, limited by minLength, maxLength, format and pattern.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `scalar`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `format`, `instructions`, `maxLength`, `messages`, `minLength`, `optOut`, `optional`, `page`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/scalar.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/scalar.ts)
+[Complete normalized schema](schemas/text.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text.ts)
+
+Output schema: [text](outputs/text.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: The submitted text, or null. Example: `city.value`.
+
+- **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `city.optOut`.
+
+- **answered**: An answer or an opt-out was submitted. Example: `city.answered`.
+
+- **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `city.presented`.
+
+## number
+
+[number element guide](elements/number.md)
+
+Number input. Collects a number, whole when integer = true, between min and max.
+
+HCL form: one quoted identifier label.
+
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `page`, `placeholder`, `prompt`, `validation`, `when`.
+
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
+
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+
+[Complete normalized schema](schemas/number.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/number.ts)
+
+Output schema: [number](outputs/number.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: The submitted number, or null. An integer when integer = true. Example: `age.value`.
+
+- **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `age.optOut`.
+
+- **answered**: An answer or an opt-out was submitted. Example: `age.answered`.
+
+- **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `age.presented`.
+
+## date
+
+[date element guide](elements/date.md)
+
+Date input. Collects a date from a year down to a second (default day), between min and max.
+
+HCL form: one quoted identifier label.
+
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optOut`, `optional`, `page`, `placeholder`, `precision`, `prompt`, `validation`, `when`.
+
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
+
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+
+[Complete normalized schema](schemas/date.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/date.ts)
+
+Output schema: [date](outputs/date.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: The submitted date as ISO 8601 text at the element's precision, without a time zone, or null. Example: `visited.value`.
+
+- **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `visited.optOut`.
+
+- **answered**: An answer or an opt-out was submitted. Example: `visited.answered`.
+
+- **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `visited.presented`.
+
+## time
+
+[time element guide](elements/time.md)
+
+Time-of-day input with no date, to the hour, minute (default) or second, between min and max.
+
+HCL form: one quoted identifier label.
+
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optOut`, `optional`, `page`, `placeholder`, `precision`, `prompt`, `validation`, `when`.
+
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
+
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+
+[Complete normalized schema](schemas/time.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/time.ts)
+
+Output schema: [time](outputs/time.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: The submitted time of day as ISO 8601 text at the element's precision, without a time zone, or null. Example: `woke.value`.
+
+- **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `woke.optOut`.
+
+- **answered**: An answer or an opt-out was submitted. Example: `woke.answered`.
+
+- **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `woke.presented`.
+
+## textList
+
+[textList element guide](elements/textList.md)
+
+Several text answers under one prompt, from min (default 1) to max entries.
+
+HCL form: one quoted identifier label.
+
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `format`, `instructions`, `max`, `maxLength`, `messages`, `min`, `minLength`, `optOut`, `optional`, `page`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
+
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
+
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+
+[Complete normalized schema](schemas/textList.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text-list.ts)
+
+Output schema: [textList](outputs/textList.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: The answers given, in order, with blanks left out; null before submission or on opt-out. Example: `needs.value`.
+
+- **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `needs.optOut`.
+
+- **answered**: An answer or an opt-out was submitted. Example: `needs.answered`.
+
+- **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `needs.presented`.
+
+## numberList
+
+[numberList element guide](elements/numberList.md)
+
+Several number answers under one prompt, from min (default 1) to max entries.
+
+HCL form: one quoted identifier label.
+
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `page`, `placeholder`, `prompt`, `validation`, `when`.
+
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
+
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+
+[Complete normalized schema](schemas/numberList.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/number-list.ts)
+
+Output schema: [numberList](outputs/numberList.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: The answers given, in order, with blanks left out; null before submission or on opt-out. Integers when integer = true. Example: `ages.value`.
+
+- **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `ages.optOut`.
+
+- **answered**: An answer or an opt-out was submitted. Example: `ages.answered`.
+
+- **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `ages.presented`.
 
 ## recording
 

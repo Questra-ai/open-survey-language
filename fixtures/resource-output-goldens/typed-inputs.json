@@ -1,0 +1,31 @@
+{
+  "source": "text \"code\" {\n  prompt  = \"Your member code?\"\n  pattern = \"[A-Z]{2}[0-9]{4}\"\n  optOut  = [{ value = \"none\", label = \"I have no code\" }]\n}\nvar \"noCode\" {\n  type       = \"boolean\"\n  expression = code.optOut == \"none\"\n}\n",
+  "member": "optOut",
+  "memberOffset": 198,
+  "hoverOffset": 200,
+  "referenceOffset": 194,
+  "expectedType": "string | null",
+  "forbidden": ["selected", "noAnswer"],
+  "invalid": "text \"code\" {\n  prompt  = \"Your member code?\"\n  pattern = \"(?<=[A-Z]{2})[0-9]{4}\"\n  optOut  = [{ value = \"none\", label = \"I have no code\" }]\n}\nvar \"noCode\" {\n  type       = \"boolean\"\n  expression = code.optOut == \"none\"\n}\n",
+  "errorText": "outside the portable pattern subset",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 2,
+          "character": 12
+        },
+        "end": {
+          "line": 2,
+          "character": 35
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "pattern uses a lookbehind at position 1, which is outside the portable pattern subset",
+      "start": 58,
+      "end": 81
+    }
+  ]
+}

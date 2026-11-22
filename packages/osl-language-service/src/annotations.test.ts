@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { parse } from "@cdktf/hcl2json";
 import { createLanguageService } from "./index.ts";
 const service = createLanguageService(parse);
-const source = `scalar "age" {
-  scalar = "integer"
+const source = `number "age" {
+  integer = true
   prompt = "How old are you?"
   annotations = {
     "ui/component" = "age"
@@ -34,7 +34,7 @@ describe("annotations authoring", () => {
         kind,
       ).toContain("annotations");
     const hover = service.hover(source, source.indexOf("annotations") + 2);
-    expect(hover?.markdown).toContain("**scalar.annotations**");
+    expect(hover?.markdown).toContain("**number.annotations**");
     expect(hover?.markdown).toContain("not interpolated");
   });
 

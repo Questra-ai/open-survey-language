@@ -7,7 +7,7 @@ import { ANNOTATION_FIELDS, type Annotations } from "../shared/annotations.ts";
  * the body.
  *
  * HCL surface: child resources are authored as native nested blocks —
- * `forEach "loop" { radio "Q1" {} scalar "Q2" {} }` — exactly the same
+ * `forEach "loop" { radio "Q1" {} text "Q2" {} }` — exactly the same
  * surface every resource uses at the top level. The parser prebuilds
  * the `Resource[]` and threads it through via `FOREACH_BODY_KEY`
  * (a private symbol on the body object); see
@@ -81,7 +81,7 @@ export type ForEachResource = {
   as: Identifier;
   /**
    * Per-iteration body. In HCL these are authored as native nested
-   * blocks (`radio "Q1" {}`, `scalar "Q2" {}`, …) inside the loop —
+   * blocks (`radio "Q1" {}`, `text "Q2" {}`, …) inside the loop —
    * identical syntax to the top-level resource surface.
    */
   body: Resource[];
