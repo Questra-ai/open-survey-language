@@ -75,11 +75,11 @@ radio "brand" {
   prompt = "Which brand?"
   choices = concat(brands.choices, [{ value = 99, label = "None of them" }])
 }
-matrix "grid" {
+numberGrid "grid" {
   prompt = "Rate"
-  rows = [{ value = "r1", label = "Row one" }]
-  cols = [{ value = 1, label = "Low" }]
-  answer = { kind = "pickOne" }
+  rows = [{ value = "r1", label = "Row one", leftLabel = "Cheap", rightLabel = "Dear" }]
+  columns = concat(brands.choices, [{ value = 9, label = "Other" }])
+  suffix = "%"
 }
 group "g" {
   display "note" {
@@ -107,8 +107,11 @@ outcome "out" {
       "brand:prompt",
       "brand:choices.99.label",
       "grid:rows.r1.label",
-      "grid:cols.1.label",
+      "grid:rows.r1.leftLabel",
+      "grid:rows.r1.rightLabel",
       "grid:prompt",
+      "grid:suffix",
+      "grid:columns.9.label",
       "note:content",
       "out:message",
     ]);
@@ -129,7 +132,7 @@ outcome "out" {
     expect(translationReport(p)).toMatchObject({
       sourceLocale: "en-US",
       targetLocales: [],
-      fields: 17,
+      fields: 20,
       locales: {},
       complete: true,
     });

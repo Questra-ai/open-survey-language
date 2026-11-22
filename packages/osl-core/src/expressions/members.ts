@@ -90,7 +90,7 @@ const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     name: "value",
     kind: "property",
     description:
-      'The bound value of the resource. On typed inputs and `radio`, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`text` / `number` / `date` / `time` / `textList` / `numberList` / `radio` / `checkbox` / `rank` / `matrix` / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.',
+      'The bound value of the resource. On typed inputs and `radio`, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`text` / `number` / `date` / `time` / `textList` / `numberList` / `radio` / `checkbox` / `rank` / the grids / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.',
     appliesToKind: exposesValueByKind,
     example: "s2.value === 1",
   },
@@ -148,34 +148,6 @@ const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     returnsArrayOnKind: outputArray("least"),
     example: "q1.least.label  // inside the enclosing forEach body",
   },
-  {
-    name: "rows",
-    kind: "property",
-    description:
-      "On a `matrix`, the static array of row Choices — `{ value, label, ... }` records sourced directly from the matrix's `rows` ChoiceSource. Carries NO respondent data; this is the static dimension list, not the answers. To read the respondent's answer for a row, index into `<matrix>.value[row.value]` (shape varies by `answer.kind` — scalar `ColValue|null` for `pickOne`, `ColValue[]` for `pickMany`, `Record<colValue, scalar>` for `rate`/`allocate`). Bare member access on the array (`q.rows.value`) is forbidden — use `[for r in q.rows : r.value]` or iterate via `forEach { over = q.rows, as = \"row\" }`.",
-    appliesToKind: outputAvailable("rows"),
-    returnsArrayOnKind: outputArray("rows"),
-    example:
-      'forEach "loop" { over = [for r in q2.rows : r if q2.value[r.value] == 1] as = "row" ... }',
-  },
-  {
-    name: "cols",
-    kind: "property",
-    description:
-      'On a `matrix`, the static array of column Choices — `{ value, label, ... }` records sourced directly from the matrix\'s `cols` ChoiceSource. Mirror of `.rows`; carries NO respondent data. Use `[for c in q.cols : c.label]` or iterate via `forEach { over = q.cols, as = "col" }` instead of bare member access on the array.',
-    appliesToKind: outputAvailable("cols"),
-    returnsArrayOnKind: outputArray("cols"),
-    example: "[for c in q2.cols : c.label]",
-  },
-  {
-    name: "answerCount",
-    kind: "method",
-    description:
-      "On a `matrix`, the number of rows (statements) whose selected answer is the given column. Argument is the column code. Contrast with the per-row count `q.row(n).value.length`.",
-    appliesToKind: outputAvailable("answerCount"),
-    example: 'q1.answerCount("1") < 1',
-  },
-
   {
     name: "tokens",
     kind: "property",

@@ -1,7 +1,7 @@
 /**
- * Data-type recursion — walks an input resource's answer shape (choices /
- * matrix axes) and verifies its choices and groups, choice conditions,
- * choice-level terminate outcomes, and matrix shape sanity.
+ * Data-type recursion — walks an input resource's answer shape (choices, or
+ * a grid's rows and columns) and verifies its choices and groups, choice
+ * conditions and choice-level terminate outcomes.
  *
  * Driven from each input-resource kind's `verify` rule, which constructs
  * a synthetic `DataType` from its top-level fields.
@@ -12,11 +12,7 @@ import {
   type Choice,
   type ChoiceGroup,
 } from "../shared/choice.ts";
-import type {
-  ChoiceEntriesSource,
-  DataType,
-  MatrixAnswer,
-} from "../shared/index.ts";
+import type { ChoiceEntriesSource, DataType } from "../shared/index.ts";
 import type { Finding, Scope } from "../resources/registry.ts";
 import { checkOutcomeReference } from "../resources/outcome.ts";
 import {
@@ -93,10 +89,14 @@ export function visitDataType(
     case "rank":
       visitChoiceSource(type.choices, `${path}.choices`, ctx, selfRefName);
       return;
+    case "grid":
+      visitChoiceSource(type.rows, `${path}.rows`, ctx, selfRefName);
+      if (type.columns !== undefined)
+        visitChoiceSource(type.columns, `${path}.columns`, ctx, selfRefName);
+      return;
     case "matrix":
       visitChoiceSource(type.rows, `${path}.rows`, ctx, selfRefName);
       visitChoiceSource(type.cols, `${path}.cols`, ctx, selfRefName);
-      checkMatrixAnswer(type, `${path}.answer`, ctx.findings);
       return;
     default:
       return;
@@ -205,62 +205,6 @@ function visitChoice(
       path: `${choicePath}.when`,
       level: "medium",
       reason: `choice "${String(c.value)}" \`when\` references its own parent "${selfRefName}" — whether a choice is shown cannot depend on the question's own answer (the question has no data while its choices are shown). Reference an earlier element instead, or move the condition to a follow-up question's \`when\`.`,
-    });
-  }
-}
-
-function checkMatrixAnswer(
-  type: Extract<DataType, { kind: "matrix" }>,
-  path: string,
-  findings: Finding[],
-): void {
-  const cols = type.cols;
-  const ans: MatrixAnswer | undefined = type.answer;
-  if (!ans) {
-    findings.push({
-      path,
-      level: "low",
-      reason: "matrix is missing answer specification",
-    });
-    return;
-  }
-  if (
-    ans.kind === "pickOne" &&
-    cols.kind === "static" &&
-    flattenChoices(cols.choices).length < 2
-  ) {
-    findings.push({
-      path,
-      level: "low",
-      reason: 'pickOne matrix has fewer than 2 cols — pointless to "pick one"',
-    });
-  }
-  if (
-    ans.kind === "allocate" &&
-    ans.rowSum === undefined &&
-    ans.colSum === undefined
-  ) {
-    findings.push({
-      path,
-      level: "low",
-      reason: "allocate matrix is missing both rowSum and colSum",
-    });
-  }
-  if (ans.kind === "rate" && cols.kind === "static") {
-    const choices = flattenChoices(cols.choices);
-    const endpointOnlyScale = isEndpointOnlyLabelledScale(choices);
-    choices.forEach((c, i) => {
-      if (
-        !endpointOnlyScale &&
-        typeof c.label === "string" &&
-        c.label.trim().length === 0
-      ) {
-        findings.push({
-          path: `${path}.cols[${i}]`,
-          level: "medium",
-          reason: "rate matrix col has empty label (rating scale needs labels)",
-        });
-      }
     });
   }
 }

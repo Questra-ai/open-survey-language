@@ -755,52 +755,6 @@ describe("verifyProgram", () => {
     });
   });
 
-  describe("matrix shape sanity", () => {
-    it("flags pickOne matrix with <2 cols", () => {
-      const matrix: Resource = {
-        kind: "matrix",
-        name: "S1",
-        prompt: "Rate.",
-        rows: { kind: "static", choices: [{ value: 1, label: "r" }] },
-        cols: { kind: "static", choices: [{ value: 1, label: "c" }] },
-        answer: { kind: "pickOne" },
-      } as Resource;
-      const r = verifyProgram(program(matrix));
-      const finding = r.triage.find((t) =>
-        t.reasons.some((reason) => reason.includes("pickOne")),
-      );
-      expect(finding?.level).toBe("low");
-    });
-
-    it("flags allocate matrix without rowSum or colSum", () => {
-      const matrix: Resource = {
-        kind: "matrix",
-        name: "S1",
-        prompt: "Allocate.",
-        rows: {
-          kind: "static",
-          choices: [
-            { value: 1, label: "r1" },
-            { value: 2, label: "r2" },
-          ],
-        },
-        cols: {
-          kind: "static",
-          choices: [
-            { value: 1, label: "c1" },
-            { value: 2, label: "c2" },
-          ],
-        },
-        answer: { kind: "allocate", scalar: "integer" },
-      } as Resource;
-      const r = verifyProgram(program(matrix));
-      const finding = r.triage.find((t) =>
-        t.reasons.some((reason) => reason.includes("rowSum")),
-      );
-      expect(finding?.level).toBe("low");
-    });
-  });
-
   describe("forEach scope", () => {
     it("introduces `as` binding inside body", () => {
       const fe: Resource = {
@@ -965,8 +919,8 @@ describe("verifyProgram", () => {
       // The canonical per-item filtering form. The iter var is in scope
       // for both the body and the `if` filter; outer bindings remain
       // accessible.
-      const matrix: Resource = {
-        kind: "matrix",
+      const grid: Resource = {
+        kind: "radioGrid",
         name: "Q2",
         prompt: "Concerns?",
         rows: {
@@ -976,15 +930,14 @@ describe("verifyProgram", () => {
             { value: 2, label: "B" },
           ],
         },
-        cols: {
+        columns: {
           kind: "static",
           choices: [
             { value: 1, label: "Low" },
             { value: 2, label: "High" },
           ],
         },
-        answer: { kind: "pickOne" },
-      } as Resource;
+      };
       const fe: Resource = {
         kind: "forEach",
         name: "L1",
@@ -992,7 +945,7 @@ describe("verifyProgram", () => {
         as: "concern",
         body: [],
       } as Resource;
-      const r = verifyProgram(program(matrix, fe));
+      const r = verifyProgram(program(grid, fe));
       const finding = r.triage.find((t) =>
         t.path.startsWith("program[1].over"),
       );
@@ -1003,8 +956,8 @@ describe("verifyProgram", () => {
       // The iter var (`r`) is in scope for the filter; references to
       // anything else must resolve through the program scope, and an
       // unknown name is flagged.
-      const matrix: Resource = {
-        kind: "matrix",
+      const grid: Resource = {
+        kind: "radioGrid",
         name: "Q2",
         prompt: "Concerns?",
         rows: {
@@ -1014,15 +967,14 @@ describe("verifyProgram", () => {
             { value: 2, label: "B" },
           ],
         },
-        cols: {
+        columns: {
           kind: "static",
           choices: [
             { value: 1, label: "Low" },
             { value: 2, label: "High" },
           ],
         },
-        answer: { kind: "pickOne" },
-      } as Resource;
+      };
       const fe: Resource = {
         kind: "forEach",
         name: "L1",
@@ -1030,7 +982,7 @@ describe("verifyProgram", () => {
         as: "concern",
         body: [],
       } as Resource;
-      const r = verifyProgram(program(matrix, fe));
+      const r = verifyProgram(program(grid, fe));
       const finding = r.triage.find(
         (t) =>
           t.path === "program[1].over" &&
@@ -1041,12 +993,12 @@ describe("verifyProgram", () => {
       expect(finding?.level).toBe("medium");
     });
 
-    it("flags `<matrix>.rows.<prop>` as a broadcast and steers to a for-comprehension", () => {
-      // `.rows` on a matrix returns an array of row Choices; bare member
+    it("flags `<grid>.rows.<prop>` as a broadcast and steers to a for-comprehension", () => {
+      // `.rows` on a grid returns an array of rows; bare member
       // access on the array is forbidden (one of the most common LLM
       // failure modes). Verifier should suggest the for-comprehension form.
-      const matrix: Resource = {
-        kind: "matrix",
+      const grid: Resource = {
+        kind: "radioGrid",
         name: "Q2",
         prompt: "Concerns?",
         rows: {
@@ -1056,101 +1008,25 @@ describe("verifyProgram", () => {
             { value: 2, label: "B" },
           ],
         },
-        cols: {
+        columns: {
           kind: "static",
           choices: [
             { value: 1, label: "Low" },
             { value: 2, label: "High" },
           ],
         },
-        answer: { kind: "pickOne" },
-      } as Resource;
+      };
       const c: Resource = {
         kind: "var",
         name: "rowLabels",
         expression: "Q2.rows.label",
       } as Resource;
-      const r = verifyProgram(program(matrix, c));
+      const r = verifyProgram(program(grid, c));
       const finding = r.triage.find(
         (t) =>
           t.path === "program[1].expression" &&
           t.reasons.some((reason) =>
             reason.includes("[for it in Q2.rows : it.label]"),
-          ),
-      );
-      expect(finding?.level).toBe("medium");
-    });
-
-    it("flags `<matrix>.r<digits>` shorthand and steers to `<matrix>.value[<digits>]`", () => {
-      // A row-ID convention (`r1`, `r2`) is a common
-      // authoring mistake — the canonical IR access is
-      // `Q.value[<rowCode>]`. The verifier should emit a targeted
-      // rewrite hint rather than the generic "matrix does not expose
-      // .r1" message.
-      const matrix: Resource = {
-        kind: "matrix",
-        name: "Q30",
-        prompt: "Rate each",
-        rows: {
-          kind: "static",
-          choices: [
-            { value: 1, label: "A" },
-            { value: 2, label: "B" },
-          ],
-        },
-        cols: {
-          kind: "static",
-          choices: [
-            { value: 1, label: "Low" },
-            { value: 5, label: "High" },
-          ],
-        },
-        answer: { kind: "rate", scalar: "number", scale: { min: 1, max: 5 } },
-      } as Resource;
-      const ask: Resource = baseRadio({
-        name: "Q31",
-        when: "Q30.r1 == 5",
-      });
-      const r = verifyProgram(program(matrix, ask));
-      const finding = r.triage.find(
-        (t) =>
-          t.path === "program[1].when" &&
-          t.reasons.some((reason) => reason.includes("Q30.value[1]")),
-      );
-      expect(finding?.level).toBe("medium");
-    });
-
-    it("flags `<matrix>.c<digits>` shorthand and steers to `<matrix>.value[<rowCode>][<digits>]`", () => {
-      const matrix: Resource = {
-        kind: "matrix",
-        name: "Q30",
-        prompt: "Rate each",
-        rows: {
-          kind: "static",
-          choices: [
-            { value: 1, label: "A" },
-            { value: 2, label: "B" },
-          ],
-        },
-        cols: {
-          kind: "static",
-          choices: [
-            { value: 1, label: "Low" },
-            { value: 5, label: "High" },
-          ],
-        },
-        answer: { kind: "rate", scalar: "number", scale: { min: 1, max: 5 } },
-      } as Resource;
-      const ask: Resource = baseRadio({
-        name: "Q31",
-        when: "Q30.c1 == 5",
-      });
-      const r = verifyProgram(program(matrix, ask));
-      const finding = r.triage.find(
-        (t) =>
-          t.path === "program[1].when" &&
-          t.reasons.some((reason) =>
-            reason.includes("Q30.value[<rowCode>][1]"),
           ),
       );
       expect(finding?.level).toBe("medium");
@@ -1722,17 +1598,17 @@ describe("verifyProgram", () => {
       expect(emptyLabelFindings).toHaveLength(0);
     });
 
-    it("allows endpoint-only labels on a rate matrix column scale", () => {
+    it("allows endpoint-only labels on a grid's column scale", () => {
       const r = verifyProgram(
         program({
-          kind: "matrix",
+          kind: "radioGrid",
           name: "GRID1",
           prompt: "Rate each item.",
           rows: {
             kind: "static",
             choices: [{ value: "r1", label: "Item A" }],
           },
-          cols: {
+          columns: {
             kind: "static",
             choices: [
               { value: 1, label: "Low" },
@@ -1742,13 +1618,10 @@ describe("verifyProgram", () => {
               { value: 5, label: "High" },
             ],
           },
-          answer: { kind: "rate", scalar: "integer" },
-        } as Resource),
+        }),
       );
       const emptyColFindings = r.triage.filter((t) =>
-        t.reasons.some((reason) =>
-          reason.includes("rate matrix col has empty label"),
-        ),
+        t.reasons.some((reason) => reason.includes("choice label is empty")),
       );
       expect(emptyColFindings).toHaveLength(0);
     });

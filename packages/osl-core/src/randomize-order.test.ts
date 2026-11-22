@@ -41,25 +41,21 @@ describe("normalizeRandomizeSpec", () => {
       strategy: "shuffle",
       items: "shuffle",
       groups: "shuffle",
-      ignoreGroups: true,
     });
     expect(normalizeRandomizeSpec("flip")).toEqual({
       strategy: "flip",
       items: "shuffle",
       groups: "shuffle",
-      ignoreGroups: true,
     });
     expect(normalizeRandomizeSpec("rotate")).toEqual({
       strategy: "rotate",
       items: "shuffle",
       groups: "shuffle",
-      ignoreGroups: true,
     });
     expect(normalizeRandomizeSpec({ groups: "pin" })).toEqual({
       strategy: "shuffle",
       items: "shuffle",
       groups: "pin",
-      ignoreGroups: false,
     });
   });
 
@@ -122,86 +118,11 @@ describe("applyRandomizeOrder", () => {
     expect(new Set(values(ordered))).toEqual(new Set([1, 2, 3, 4, 99]));
   });
 
-  it("pins group order while flipping items inside groups", () => {
-    const grouped = [
-      { value: 1, group: "A" },
-      { value: 2, group: "A" },
-      { value: 3, group: "B" },
-      { value: 4, group: "B" },
-    ];
-    const flipped = applyRandomizeOrder(
-      grouped,
-      { strategy: "flip", groups: "pin" },
-      1,
+  it("keeps the declared order when items are pinned", () => {
+    expect(values(applyRandomizeOrder(scale, { items: "pin" }, 5))).toEqual(
+      values(scale),
     );
-    expect(values(flipped)).toEqual([2, 1, 4, 3]);
-  });
-
-  it("sparse KEEP TOGETHER: ungrouped are singletons; tagged pair stays adjacent", () => {
-    const sparse = [
-      { value: "A" },
-      { value: "B" },
-      { value: "C" },
-      { value: "D", group: "de" },
-      { value: "E", group: "de" },
-      { value: "F" },
-    ];
-    const spec = { groups: "shuffle" as const, items: "pin" as const };
-
-    // Document order is stable when groups are pinned.
-    expect(
-      values(applyRandomizeOrder(sparse, { ...spec, groups: "pin" }, 0)),
-    ).toEqual(["A", "B", "C", "D", "E", "F"]);
-
-    const seenPairPositions = new Set<number>();
-    const seenOrders = new Set<string>();
-    for (let ordinal = 0; ordinal < 64; ordinal++) {
-      const ordered = values(applyRandomizeOrder(sparse, spec, ordinal));
-      expect(new Set(ordered)).toEqual(new Set(["A", "B", "C", "D", "E", "F"]));
-      const d = ordered.indexOf("D");
-      const e = ordered.indexOf("E");
-      expect(Math.abs(d - e)).toBe(1);
-      // Within-group item order stays pinned (D before E).
-      expect(ordered.slice(Math.min(d, e), Math.max(d, e) + 1)).toEqual([
-        "D",
-        "E",
-      ]);
-      seenPairPositions.add(Math.min(d, e));
-      seenOrders.add(ordered.join(","));
-    }
-    // Free punches interleave with the DE block across ordinals (not glued ABCF).
-    expect(seenPairPositions.size).toBeGreaterThan(1);
-    expect(seenOrders.size).toBeGreaterThan(1);
-    expect(
-      [...seenOrders].some((order) => {
-        const parts = order.split(",");
-        const a = parts.indexOf("A");
-        const f = parts.indexOf("F");
-        const d = parts.indexOf("D");
-        return (a < d && f > d + 1) || (f < d && a > d + 1);
-      }),
-    ).toBe(true);
-  });
-
-  it("fully grouped list keeps named partitions; exclusive ungrouped is its own singleton", () => {
-    const stores = [
-      { value: "aldi", group: "groceryStore" },
-      { value: "kroger", group: "groceryStore" },
-      { value: "walmart", group: "massStore" },
-      { value: "none" },
-    ];
-    const ordered = values(
-      applyRandomizeOrder(stores, { groups: "shuffle", items: "pin" }, 3),
-    );
-    expect(new Set(ordered)).toEqual(
-      new Set(["aldi", "kroger", "walmart", "none"]),
-    );
-    const aldi = ordered.indexOf("aldi");
-    const kroger = ordered.indexOf("kroger");
-    expect(Math.abs(aldi - kroger)).toBe(1);
-    expect(
-      ordered.slice(Math.min(aldi, kroger), Math.max(aldi, kroger) + 1),
-    ).toEqual(["aldi", "kroger"]);
+    expect(randomizeSpecEnabled({ items: "pin" })).toBe(false);
   });
 
   it("is stable for the same ordinal", () => {

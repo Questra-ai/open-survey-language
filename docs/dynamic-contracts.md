@@ -72,8 +72,8 @@ runtime shape is known.
 
 The small `ValueType` model supports primitives, arrays, records, objects and
 unions. Radio derives its answer's primitive types from choice values; selected
-choices retain their record fields. Multiple selection returns arrays. Matrix
-answers use records; sample/cross assignments retain their round/task
+choices retain their record fields. Multiple selection returns arrays. Grid
+answers are records keyed by row value; sample/cross assignments retain their round/task
 and item/profile array dimensions. Literal/comprehension expressions and built-in
 function results propagate their types. Cycles and genuinely unresolved runtime
 values return `any`, displayed as `unknown` by editors.

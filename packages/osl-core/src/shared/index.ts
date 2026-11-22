@@ -13,7 +13,6 @@ export * from "./file-name.ts";
 export * from "./auto-set.ts";
 export * from "./choice.ts";
 export * from "./choice-source.ts";
-export * from "./matrix-answer.ts";
 export * from "./data-type.ts";
 export * from "./input-spec.ts";
 export * from "./input-fields.ts";

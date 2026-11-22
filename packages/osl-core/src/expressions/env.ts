@@ -69,8 +69,8 @@ import { extractMatrixCellAccess, normalize } from "./normalize.ts";
  *     `Qy.presented` rewrites to the parsed body of `Qy.when`. Cycle
  *     protection at substitution time prevents `Qa.when = "Qb.presented"`,
  *     `Qb.when = "Qa.presented"` cycles from infinite-recursing.
- *   - `matrixPickOneMemberCode`: for `matrix` inputs whose `answer.kind`
- *     is `pickOne` with exactly one column choice, records the column code
+ *   - `matrixPickOneMemberCode`: for `radioGrid` inputs with exactly one
+ *     column, records the column code
  *     that denotes "selected / yes" on a row. The comparator folds
  *     `Q.row(k).value.length < 1` (empty row) onto
  *     `Q[k] !== <code>` — sound only when a answered row must carry that
@@ -256,9 +256,9 @@ function substituteDefs(
  * either operand order.
  */
 /**
- * For single-column pickOne matrix rows, the row answer count
+ * For the rows of a single-column `radioGrid`, the row answer count
  * (`length(Q[k]) < 1`) and the cell inequality (`Q[k] !== memberCode`)
- * denote the same predicate. Only fires when the env declares the matrix
+ * denote the same predicate. Only fires when the env declares the grid
  * has exactly one column (see `buildEnvFromProgram`).
  */
 function applyMatrixPickOneRowEmptyFolding(

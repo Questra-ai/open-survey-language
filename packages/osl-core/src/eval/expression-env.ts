@@ -172,12 +172,10 @@ export function buildEnvFromProgram(program: Program): EquivalenceEnv {
         if (max !== undefined) singleSelectUpperBounds.set(resource.name, max);
         break;
       }
-      case "matrix": {
-        if (resource.answer?.kind === "pickOne") {
-          const colCode = inferSingleMatrixColumnCode(resource.cols);
-          if (colCode !== undefined) {
-            matrixPickOneMemberCode.set(resource.name, colCode);
-          }
+      case "radioGrid": {
+        const colCode = inferSingleMatrixColumnCode(resource.columns);
+        if (colCode !== undefined) {
+          matrixPickOneMemberCode.set(resource.name, colCode);
         }
         break;
       }
@@ -213,7 +211,7 @@ export function buildEnvFromProgram(program: Program): EquivalenceEnv {
 }
 
 /**
- * When a pickOne matrix has exactly one column, the column's integer code is
+ * When a `radioGrid` has exactly one column, the column's integer code is
  * the only answer a non-empty row can carry — so a row answer-count check
  * and `Q[row] !== code` are interchangeable.
  */

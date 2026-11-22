@@ -203,7 +203,8 @@ export function readTypedInputFields(
   return { ...out, ...ctx.readElementFields(body) };
 }
 
-function readOptOut(raw: unknown, ctx: HclMapContext): unknown {
+/** HCL → IR for `optOut`: each label is content. */
+export function readOptOut(raw: unknown, ctx: HclMapContext): unknown {
   if (!Array.isArray(raw)) return ctx.mapValue(raw);
   return raw.map((entry) => {
     if (!ctx.isObject(entry)) return ctx.mapValue(entry);

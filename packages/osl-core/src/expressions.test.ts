@@ -122,7 +122,7 @@ describe("expression equivalence", () => {
       ).toBe(true);
     });
     it("elides X.presented when a member-chain comparison gates on X", () => {
-      // The annuities Q31.when / Q37.when idiom: matrix gates compare
+      // The annuities Q31.when / Q37.when idiom: grid gates compare
       // `Q.value[N]` (computed access — `.value` sugar can't fire) with
       // a literal. The chain bottoms out at `Q`, so it's `undefined`
       // when Q is unanswered and the comparison is false. The
@@ -133,12 +133,12 @@ describe("expression equivalence", () => {
           "Q30.value[1] == 5 || Q30.value[1] == 4",
         ),
       ).toBe(true);
-      // Same for `.row1` shorthand or `.cols[0].value`.
+      // Same for `.row1` shorthand or `.columns[0].value`.
       expect(areEquivalent("Q.answered && Q.r1 == 5", "Q.r1 == 5")).toBe(true);
       expect(
         areEquivalent(
-          "Q.answered && Q.cols[0].value == 1",
-          "Q.cols[0].value == 1",
+          "Q.answered && Q.columns[0].value == 1",
+          "Q.columns[0].value == 1",
         ),
       ).toBe(true);
     });
@@ -1015,7 +1015,7 @@ describe("expression equivalence", () => {
     });
     it("supports nested for-expressions in body", () => {
       const a = parseExpressionForDef(
-        "[for r in matrix.rows : [for c in matrix.cols : c.label]]",
+        "[for r in grid.rows : [for c in grid.columns : c.label]]",
       );
       expect(a).toBeDefined();
       expect(a!.t).toBe("listFor");
@@ -1206,8 +1206,8 @@ describe("expression equivalence", () => {
     });
   });
 
-  describe("matrix row / cell access equivalence", () => {
-    const matrixEnv: EquivalenceEnv = {
+  describe("grid row / cell access equivalence", () => {
+    const gridEnv: EquivalenceEnv = {
       matrixPickOneMemberCode: new Map([["Q1", 1]]),
     };
 
@@ -1226,7 +1226,7 @@ describe("expression equivalence", () => {
         areEquivalent(
           "Q1.row(1).value.length < 1",
           "Q1.value[1] != 1",
-          matrixEnv,
+          gridEnv,
         ),
       ).toBe(true);
     });
@@ -1236,7 +1236,7 @@ describe("expression equivalence", () => {
         areEquivalent(
           "Q1.value[1] != 1 && Q1.value[2] != 1 && Q1.value[3] != 1",
           "Q1.row(1).value.length < 1 && Q1.row(2).value.length < 1 && Q1.row(3).value.length < 1",
-          matrixEnv,
+          gridEnv,
         ),
       ).toBe(true);
     });

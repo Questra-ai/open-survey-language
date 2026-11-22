@@ -1,5 +1,5 @@
 /**
- * Normalize and apply `RandomizeSpec` to choice (or row/col) sequences.
+ * Normalize and apply `RandomizeSpec` to a sequence of items.
  *
  * Pure display-order helpers — export codes / choice values are unchanged.
  * Callers pass a stable per-respondent ordinal (or numeric seed) so flip /
@@ -15,17 +15,11 @@ export type NormalizedRandomize = {
   strategy: RandomizeStrategy;
   items: "shuffle" | "pin";
   groups: "shuffle" | "pin";
-  /**
-   * Boolean / strategy-string shorthands ignore `Choice.group` and order the
-   * whole list. Only the structured object form honors group partitions.
-   */
-  ignoreGroups: boolean;
 };
 
-/** Minimal choice shape needed for ordering. */
+/** Minimal item shape needed for ordering. */
 export type OrderableChoice = {
   locked?: true;
-  group?: string;
 };
 
 /** Self-contained pure ordering implementation. Its functions share no host
@@ -37,42 +31,28 @@ export function createRandomizeOrderTools() {
   ): NormalizedRandomize | null {
     if (spec === undefined || spec === false) return null;
     if (spec === true) {
-      return {
-        strategy: "shuffle",
-        items: "shuffle",
-        groups: "shuffle",
-        ignoreGroups: true,
-      };
+      return { strategy: "shuffle", items: "shuffle", groups: "shuffle" };
     }
     if (typeof spec === "string") {
-      // Same flat semantics as `true`, with a non-shuffle strategy — `[ROTATE]` /
-      // `[FLIP]` do not imply group-level shuffling unless the author
-      // uses structured `{ groups, items }`.
-      return {
-        strategy: spec,
-        items: "shuffle",
-        groups: "shuffle",
-        ignoreGroups: true,
-      };
+      // Same semantics as `true`, with a non-shuffle strategy.
+      return { strategy: spec, items: "shuffle", groups: "shuffle" };
     }
     return {
       strategy: spec.strategy ?? "shuffle",
       items: spec.items ?? "shuffle",
       groups: spec.groups ?? "shuffle",
-      ignoreGroups: false,
     };
   }
 
-  /** True when the spec will reorder at least items or groups. */
+  /** True when the spec will reorder the items. */
   function randomizeSpecEnabled(spec: RandomizeSpec | undefined): boolean {
     const normalized = normalizeRandomizeSpec(spec);
-    if (!normalized) return false;
-    return normalized.items !== "pin" || normalized.groups !== "pin";
+    return normalized !== null && normalized.items !== "pin";
   }
 
   /**
    * Reorder `choices` according to `spec` using a stable respondent ordinal.
-   * Locked choices keep their slots within the sequence being ordered.
+   * Locked choices keep their slots.
    */
   function applyRandomizeOrder<T extends OrderableChoice>(
     choices: readonly T[],
@@ -81,60 +61,18 @@ export function createRandomizeOrderTools() {
   ): T[] {
     const normalized = normalizeRandomizeSpec(spec);
     if (!normalized || choices.length <= 1) return [...choices];
-    if (normalized.items === "pin" && normalized.groups === "pin") {
-      return [...choices];
-    }
+    if (normalized.items === "pin") return [...choices];
 
     const ordinal = normalizeOrdinal(respondentOrdinal);
-
-    if (normalized.ignoreGroups) {
-      return reorderWithLocks(choices, (unlocked) =>
-        applyStrategy(unlocked, normalized.strategy, ordinal, 0),
-      );
-    }
-
-    const partitions = partitionByGroup(choices);
-    let groupOrder = partitions;
-    if (normalized.groups !== "pin" && partitions.length > 1) {
-      groupOrder = applyStrategy(partitions, normalized.strategy, ordinal, 1);
-    }
-
-    return groupOrder.flatMap((group, groupIndex) => {
-      if (normalized.items === "pin" || group.length <= 1) return [...group];
-      return reorderWithLocks(group, (unlocked) =>
-        applyStrategy(unlocked, normalized.strategy, ordinal, 2 + groupIndex),
-      );
-    });
+    return reorderWithLocks(choices, (unlocked) =>
+      applyStrategy(unlocked, normalized.strategy, ordinal, 0),
+    );
   }
 
   function normalizeOrdinal(respondentOrdinal: number): number {
     if (!Number.isFinite(respondentOrdinal)) return 0;
     const n = Math.trunc(respondentOrdinal);
     return n < 0 ? 0 : n;
-  }
-
-  function partitionByGroup<T extends OrderableChoice>(
-    choices: readonly T[],
-  ): T[][] {
-    const partitions: T[][] = [];
-    const groupBuckets = new Map<string, T[]>();
-    for (const choice of choices) {
-      const groupId = choice.group?.trim();
-      if (!groupId) {
-        // Ungrouped choices are free individuals,
-        // not one shared '' mega-block.
-        partitions.push([choice]);
-        continue;
-      }
-      let bucket = groupBuckets.get(groupId);
-      if (!bucket) {
-        bucket = [];
-        groupBuckets.set(groupId, bucket);
-        partitions.push(bucket);
-      }
-      bucket.push(choice);
-    }
-    return partitions;
   }
 
   function reorderWithLocks<T extends OrderableChoice>(

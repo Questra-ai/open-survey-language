@@ -64,14 +64,37 @@
     "choices": [true, true],
     "shown": [true, true]
   },
-  "matrix": {
-    "value": [true, null],
-    "presented": [true, null],
-    "answered": [true, null],
-    "selected": [null, null],
+  "radioGrid": {
+    "value": [true, false],
+    "presented": [true, false],
+    "answered": [true, false],
+    "selected": [true, false],
     "rows": [true, true],
-    "cols": [true, true],
-    "answerCount": [true, null]
+    "columns": [true, true]
+  },
+  "checkboxGrid": {
+    "value": [true, false],
+    "presented": [true, false],
+    "answered": [true, false],
+    "selected": [true, false],
+    "rows": [true, true],
+    "columns": [true, true]
+  },
+  "numberGrid": {
+    "value": [true, false],
+    "presented": [true, false],
+    "answered": [true, false],
+    "optOut": [true, false],
+    "rows": [true, true],
+    "columns": [true, true]
+  },
+  "textGrid": {
+    "value": [true, false],
+    "presented": [true, false],
+    "answered": [true, false],
+    "optOut": [true, false],
+    "rows": [true, true],
+    "columns": [true, true]
   },
   "maxdiff": {
     "presented": [true, null],

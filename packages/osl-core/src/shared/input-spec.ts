@@ -3,9 +3,8 @@ import { inputChoiceBindings } from "./choice-bindings.ts";
  * Input specifications — how an Ask is presented (display-only).
  *
  * Presentation preferences are opaque element `annotations`, owned by the frontend.
- *   - `randomize` / `randomizeRows` / `randomizeCols`: ordering strategy, with
- *     boolean / strategy-string shorthand or structured form
- *     (see `RandomizeSpecSchema`).
+ *   - `randomize`: ordering strategy, with boolean / strategy-string
+ *     shorthand or structured form (see `RandomizeSpecSchema`).
  *   - `alphabetize`: alphabetical ordering; mutually exclusive with randomize.
  *   - `orderFrom`: programmatic order via an expression returning an array
  *     of choice values. Mutually exclusive with randomize/alphabetize.
@@ -14,8 +13,8 @@ import { z } from "zod";
 import { expressionField } from "./expression.ts";
 
 /**
- * Respondent-seeded ordering strategy applied to unlocked choices (and
- * optionally to groups). See `normalizeRandomizeSpec` / `applyRandomizeOrder`.
+ * Respondent-seeded ordering strategy applied to unlocked items. See
+ * `normalizeRandomizeSpec` / `applyRandomizeOrder`.
  *
  *   - `shuffle` — full random permutation (default; what `true` means)
  *   - `flip` — document order or exact reverse (≈50/50)
@@ -36,21 +35,13 @@ export type RandomizeStrategy = z.infer<typeof RandomizeStrategySchema>;
  * Randomization spec — boolean shorthand, strategy string, or structured form.
  *
  *   - `false` / undefined: declared document order
- *   - `true`: `{ strategy: 'shuffle' }`, ignoring `Choice.group` tags
- *   - `"flip"` / `"rotate"` (etc.): same flat list semantics as `true`, with
- *       that strategy (still ignores `Choice.group` tags)
- *   - structured `{ strategy?, items?, groups? }`: honor `Choice.group`
- *       partitioning.
- *       `strategy` (default `shuffle`) — algorithm for unlocked sequences
- *       `items: 'shuffle'` (default) — apply strategy within each group
- *           to members that don't have `locked = true`
- *       `items: 'pin'` — keep declared order within groups
- *       `groups: 'shuffle'` (default) — apply strategy to group order
- *       `groups: 'pin'` — keep groups in declared order
+ *   - `true`: `{ strategy: 'shuffle' }`
+ *   - `"flip"` / `"rotate"` (etc.): the same, with that strategy
+ *   - structured `{ strategy?, items?, groups? }`: `strategy` (default
+ *       `shuffle`) is the algorithm; `items: 'pin'` keeps the declared order.
  *
- * Choices with `locked = true` keep their slot within the sequence
- * being ordered (whole list when groups are ignored; otherwise within
- * their group). Export codes are unchanged — only display order moves.
+ * Items with `locked = true` keep their slot. Export codes are unchanged —
+ * only display order moves.
  */
 export const RandomizeSpecSchema = z.union([
   z.boolean(),
@@ -65,12 +56,8 @@ export type RandomizeSpec = z.infer<typeof RandomizeSpecSchema>;
 
 export const InputSpecSchema = z
   .object({
-    /** Randomize the choice order. See RandomizeSpecSchema. */
+    /** Randomize the order. See RandomizeSpecSchema. */
     randomize: RandomizeSpecSchema.optional(),
-    /** Randomize rows (matrix only). See RandomizeSpecSchema. */
-    randomizeRows: RandomizeSpecSchema.optional(),
-    /** Randomize columns (matrix only). See RandomizeSpecSchema. */
-    randomizeCols: RandomizeSpecSchema.optional(),
     /** Alphabetical ordering (overrides doc order; incompatible with randomize). */
     alphabetize: z.boolean().optional(),
     /**

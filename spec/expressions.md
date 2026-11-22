@@ -224,11 +224,11 @@ The file's contents parsed into values: lists, records, text, numbers, booleans 
 
 ### value
 
-Shared contract (resource-specific contracts below take precedence): The bound value of the resource. On typed inputs and `radio`, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`text` / `number` / `date` / `time` / `textList` / `numberList` / `radio` / `checkbox` / `rank` / `matrix` / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.
+Shared contract (resource-specific contracts below take precedence): The bound value of the resource. On typed inputs and `radio`, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`text` / `number` / `date` / `time` / `textList` / `numberList` / `radio` / `checkbox` / `rank` / the grids / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.
 
 Kind: property. Example: `s2.value === 1`.
 
-Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, matrix, conjoint, textHighlight, param, var.
+Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, radioGrid, checkboxGrid, numberGrid, textGrid, conjoint, textHighlight, param, var.
 
 **text**: The submitted text, or null. Example: `city.value`.
 
@@ -248,6 +248,14 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 **rank**: The ranked values in rank order, or null. Example: `order.value[0]`.
 
+**radioGrid**: The picked column value of each row, keyed by row value: `taste.value["sweet"]`. A row left blank on an optional grid is null; the whole value is null before submission. Example: `taste.value["sweet"]`.
+
+**checkboxGrid**: The picked column values of each row in the order picked, keyed by row value: `contains(seen.value["park"], "spring")`. A row left blank on an optional grid is []; the whole value is null before submission. Example: `contains(seen.value["park"], "spring")`.
+
+**numberGrid**: The numbers of each row, keyed by row value: a record keyed by column value (`spend.value["food"]["week"]`), or, without columns, the row's one number (`spend.value["food"]`). A blank cell is null; the whole value is null before submission and on an opt-out. Example: `spend.value["food"]["week"]`.
+
+**textGrid**: The text of each row, keyed by row value: a record keyed by column value (`contacts.value["first"]["email"]`), or, without columns, the row's one text (`contacts.value["first"]`). A blank cell is null; the whole value is null before submission and on an opt-out. Example: `contacts.value["first"]["email"]`.
+
 **param**: The supplied value, or the `default` when none was supplied; null when neither exists. Example: `region.value == "uk"`.
 
 **var**: The value the expression produces: a single value, a list or a record. Its type is the declared `type`, or the expression's own type when `type` is left out. Example: `isAdult.value`.
@@ -258,7 +266,7 @@ Shared contract (resource-specific contracts below take precedence): True when e
 
 Kind: property. Example: `q3.presented`.
 
-Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, display, custom, group.
+Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, radioGrid, checkboxGrid, numberGrid, textGrid, maxdiff, conjoint, textHighlight, display, custom, group.
 
 **text**: Execution presented this element; false also for an answer recorded by autoSet. Example: `city.presented`.
 
@@ -278,6 +286,14 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 **rank**: Execution presented this element; false also permits an auto-set answer. Example: `order.presented`.
 
+**radioGrid**: Execution presented this element; false also for an answer recorded by autoSet. Example: `taste.presented`.
+
+**checkboxGrid**: Execution presented this element; false also for an answer recorded by autoSet. Example: `seen.presented`.
+
+**numberGrid**: Execution presented this element; false also for an answer recorded by autoSet. Example: `spend.presented`.
+
+**textGrid**: Execution presented this element; false also for an answer recorded by autoSet. Example: `contacts.presented`.
+
 **display**: True when the display was shown to the respondent: execution reached it and its `when` held. Example: `intro.presented`.
 
 **custom**: Execution presented this element: it was reached and its `when` held. Example: `Q5.presented`.
@@ -288,7 +304,7 @@ Shared contract (resource-specific contracts below take precedence): True when t
 
 Kind: property. Example: `q1.answered`.
 
-Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, custom.
+Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, radioGrid, checkboxGrid, numberGrid, textGrid, maxdiff, conjoint, textHighlight, custom.
 
 **text**: An answer or an opt-out was submitted. Example: `city.answered`.
 
@@ -308,6 +324,14 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 **rank**: An answer was submitted. Example: `order.answered`.
 
+**radioGrid**: An answer was submitted. Example: `taste.answered`.
+
+**checkboxGrid**: An answer was submitted. Example: `seen.answered`.
+
+**numberGrid**: An answer or an opt-out was submitted. Example: `spend.answered`.
+
+**textGrid**: An answer or an opt-out was submitted. Example: `contacts.answered`.
+
 **custom**: The component returned its outputs and they were accepted: each matched its schema and every `validation` rule held. Example: `Q5.answered`.
 
 ### selected
@@ -316,13 +340,17 @@ Shared contract (resource-specific contracts below take precedence): The selecte
 
 Kind: property. Example: `q1.selected.label  // radio — single Choice; for checkbox use [for c in q1.selected : c.label]`.
 
-Resource kinds not ruled out by the registry: metadata, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, param, var, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, recording, radio, checkbox, rank, radioGrid, checkboxGrid, maxdiff, conjoint, textHighlight, param, var, sample, cross, forEach, group.
 
 **radio**: The picked choice as `{ value, label, otherText }`, or null. `otherText` is the write-in of an `otherSpecify` choice, else null. Example: `pick.selected.otherText`.
 
 **checkbox**: The picked choices as `{ value, label, otherText }` records in the order picked; [] when unanswered. Each remaining pick is ordered by when it was last made. Example: `pick.selected[0].otherText`.
 
 **rank**: The ranked choices as `{ value, label, otherText }` records in rank order; [] when unanswered. Example: `order.selected[0].label`.
+
+**radioGrid**: The picked column of each row as `{ value, label }`, keyed by row value: `taste.selected["sweet"].label`. A row left blank is null; the whole value is null before submission. Example: `taste.selected["sweet"].label`.
+
+**checkboxGrid**: The picked columns of each row as `{ value, label }` records in the order picked, keyed by row value: `[for c in seen.selected["park"] : c.label]`. The whole value is null before submission. Example: `[for c in seen.selected["park"] : c.label]`.
 
 **param**: The declared choice whose value the param holds, as `{ value, label }`; null when it holds none. Only on a param that declares `choices`. Example: `region.selected.label`.
 
@@ -351,30 +379,6 @@ On a `maxdiff` ask, the item the respondent picked as "least" on this screen —
 Kind: property. Example: `q1.least.label  // inside the enclosing forEach body`.
 
 Resource kinds not ruled out by the registry: maxdiff.
-
-### rows
-
-On a `matrix`, the static array of row Choices — `{ value, label, ... }` records sourced directly from the matrix's `rows` ChoiceSource. Carries NO respondent data; this is the static dimension list, not the answers. To read the respondent's answer for a row, index into `<matrix>.value[row.value]` (shape varies by `answer.kind` — scalar `ColValue|null` for `pickOne`, `ColValue[]` for `pickMany`, `Record<colValue, scalar>` for `rate`/`allocate`). Bare member access on the array (`q.rows.value`) is forbidden — use `[for r in q.rows : r.value]` or iterate via `forEach { over = q.rows, as = "row" }`.
-
-Kind: property. Example: `forEach "loop" { over = [for r in q2.rows : r if q2.value[r.value] == 1] as = "row" ... }`.
-
-Resource kinds not ruled out by the registry: matrix.
-
-### cols
-
-On a `matrix`, the static array of column Choices — `{ value, label, ... }` records sourced directly from the matrix's `cols` ChoiceSource. Mirror of `.rows`; carries NO respondent data. Use `[for c in q.cols : c.label]` or iterate via `forEach { over = q.cols, as = "col" }` instead of bare member access on the array.
-
-Kind: property. Example: `[for c in q2.cols : c.label]`.
-
-Resource kinds not ruled out by the registry: matrix.
-
-### answerCount
-
-On a `matrix`, the number of rows (statements) whose selected answer is the given column. Argument is the column code. Contrast with the per-row count `q.row(n).value.length`.
-
-Kind: method. Example: `q1.answerCount("1") < 1`.
-
-Resource kinds not ruled out by the registry: matrix.
 
 ### tokens
 
@@ -406,9 +410,9 @@ Resource kinds not ruled out by the registry: page.
 
 Shared contract (resource-specific contracts below take precedence): Value of the opt-out the respondent ticked, or null. When it is set, `value` is null.
 
-Kind: property. Example: `ages.optOut`.
+Kind: property. Example: `contacts.optOut`.
 
-Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList.
+Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, numberGrid, textGrid.
 
 **text**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `city.optOut`.
 
@@ -421,6 +425,10 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 **textList**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `needs.optOut`.
 
 **numberList**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `ages.optOut`.
+
+**numberGrid**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `spend.optOut`.
+
+**textGrid**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `contacts.optOut`.
 
 ### choices
 
@@ -451,6 +459,38 @@ Resource kinds not ruled out by the registry: radio, checkbox, rank.
 **checkbox**: Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented. Example: `pick.shown`.
 
 **rank**: Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented. Example: `order.shown`.
+
+### rows
+
+Shared contract (resource-specific contracts below take precedence): Its rows and row groups in the order written, with their settings. No respondent state.
+
+Kind: property. Example: `[for r in contacts.rows : r.label]`.
+
+Resource kinds not ruled out by the registry: radioGrid, checkboxGrid, numberGrid, textGrid.
+
+**radioGrid**: Its rows and row groups in the order written, with their settings. No respondent state. Example: `[for r in taste.rows : r.label]`.
+
+**checkboxGrid**: Its rows and row groups in the order written, with their settings. No respondent state. Example: `[for r in seen.rows : r.label]`.
+
+**numberGrid**: Its rows and row groups in the order written, with their settings. No respondent state. Example: `[for r in spend.rows : r.label]`.
+
+**textGrid**: Its rows and row groups in the order written, with their settings. No respondent state. Example: `[for r in contacts.rows : r.label]`.
+
+### columns
+
+Shared contract (resource-specific contracts below take precedence): Its columns and column groups in the order written, with their settings. No respondent state.
+
+Kind: property. Example: `[for c in contacts.columns : c.label]`.
+
+Resource kinds not ruled out by the registry: radioGrid, checkboxGrid, numberGrid, textGrid.
+
+**radioGrid**: Its columns and column groups in the order written, with their settings. No respondent state. Example: `[for c in taste.columns : c.label]`.
+
+**checkboxGrid**: Its columns and column groups in the order written, with their settings. No respondent state. Example: `[for c in seen.columns : c.label]`.
+
+**numberGrid**: Its columns and column groups in the order written, with their settings. No respondent state. Example: `[for c in spend.columns : c.label]`.
+
+**textGrid**: Its columns and column groups in the order written, with their settings. No respondent state. Example: `[for c in contacts.columns : c.label]`.
 
 ### supplied
 

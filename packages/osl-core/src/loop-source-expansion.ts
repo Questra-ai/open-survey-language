@@ -24,8 +24,8 @@ import type {
 import { flattenChoices } from "./shared/choice.ts";
 
 export type LoopSlotProvenance =
-  | { kind: "matrix-row"; matrixName: string }
-  | { kind: "matrix-col"; matrixName: string }
+  | { kind: "grid-row"; gridName: string }
+  | { kind: "grid-column"; gridName: string }
   | { kind: "input-choice"; sourceName: string }
   /** Inline / array-var choice literals with no originating resource. */
   | { kind: "array-literal" };
@@ -210,11 +210,11 @@ function inferProvenance(
         : node;
   if (source.t === "member" && source.obj.t === "ident") {
     const owner = source.obj.name;
-    if (source.prop === "rows" && ctx.matrices.has(owner)) {
-      return { kind: "matrix-row", matrixName: owner };
+    if (source.prop === "rows" && ctx.grids.has(owner)) {
+      return { kind: "grid-row", gridName: owner };
     }
-    if (source.prop === "cols" && ctx.matrices.has(owner)) {
-      return { kind: "matrix-col", matrixName: owner };
+    if (source.prop === "columns" && ctx.grids.has(owner)) {
+      return { kind: "grid-column", gridName: owner };
     }
     if (source.prop === "selected") {
       return { kind: "input-choice", sourceName: owner };

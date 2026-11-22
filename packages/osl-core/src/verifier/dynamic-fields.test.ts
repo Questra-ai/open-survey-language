@@ -17,7 +17,7 @@ describe("automatic dynamic field validation", () => {
     "all-resources",
     "connected",
     "research",
-    "matrix",
+    "grids",
     "cross",
     "recording",
     "weekend",

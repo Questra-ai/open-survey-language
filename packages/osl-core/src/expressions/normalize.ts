@@ -129,7 +129,7 @@ export function normalize(node: Node): Node {
     return inner.obj;
   }
 
-  // Matrix cell index sugar: `Q.value[k]` → `Q[k]`.
+  // Grid cell index sugar: `Q.value[k]` → `Q[k]`.
   // Matches the canonical per-row cell access produced by the
   // `Q.row(k).value` flattening below.
   if (
@@ -149,11 +149,11 @@ export function normalize(node: Node): Node {
     };
   }
 
-  // Matrix row call: `Q.row(k).value` → `Q[k]`.
+  // Grid row call: `Q.row(k).value` → `Q[k]`.
   const rowCell = flattenMatrixRowCellAccess(inner);
   if (rowCell) return rowCell;
 
-  // Redundant `.value` on an indexed matrix cell: `Q[k].value` → `Q[k]`.
+  // Redundant `.value` on an indexed grid cell: `Q[k].value` → `Q[k]`.
   if (
     inner.t === "member" &&
     !inner.computed &&
@@ -166,7 +166,7 @@ export function normalize(node: Node): Node {
     return inner.obj;
   }
 
-  // Matrix row answer count: `Q[k].length` / `Q.row(k).value.length`
+  // Grid row answer count: `Q[k].length` / `Q.row(k).value.length`
   // → `length(Q[k])`.
   if (inner.t === "member" && !inner.computed && inner.prop === "length") {
     const cell = extractMatrixCellAccess(inner.obj);
@@ -294,7 +294,7 @@ export function normalize(node: Node): Node {
   // De Morgan's: !(A && B) -> !A || !B ; !(A || B) -> !A && !B
   if (inner.t === "unary" && inner.op === "!" && inner.arg.t === "log") {
     // Keep `!(Q[1]===k || Q[2]===k || …)` canonical — expanding to
-    // `!Q[1]===k && …` defeats matrix-indexed chain collapse across env
+    // `!Q[1]===k && …` defeats grid-indexed chain collapse across env
     // re-normalization passes.
     if (
       inner.arg.op === "||" &&
@@ -418,7 +418,7 @@ function normalizeLog(node: Extract<Node, { t: "log" }>): Node {
   //   Q === 1 || Q === 2 || Q === 3   →   Q <= 3
   //   Q !== 1 && Q !== 2 && Q !== 3   →   Q > 3
   // Only fires for contiguous integer literal sets starting at 1, which is
-  // safe within our domain (choice codes are always 1..N for matrix axes,
+  // safe within our domain (choice codes are always 1..N for grid axes,
   // and screener "top-N box" / "bottom-N box" patterns also use that
   // baseline). The asymmetric default keeps non-1-anchored chains
   // (Q === 2 || Q === 3) in their literal set form for human review.
@@ -550,12 +550,11 @@ function impliesAnswered(node: Node, name: string): boolean {
     if (isBindingRef(node.left, name) && isPlainLit(node.right)) return true;
     if (isBindingRef(node.right, name) && isPlainLit(node.left)) return true;
     // Member-chain shape rooted at <X> compared to a literal: e.g.
-    // `Q.value[1] === 5`, `Q.value === "a"`, `Q.cols[0] === 1`. The chain
-    // bottoms out at `<X>`, which is undefined when X is unanswered, so
-    // the comparison is false for any literal RHS — same logic as the
+    // `Q.value[1] === 5`, `Q.value === "a"`, `Q.columns[0] === 1`. The
+    // chain bottoms out at `<X>`, which is undefined when X is unanswered,
+    // so the comparison is false for any literal RHS — same logic as the
     // bare-ident case but with the outer `.value` sugar shut off by a
-    // computed access (`Q.value[1]`) or by the matrix's per-row member
-    // shape (`Q.r1`). Without this, every matrix `when` clause that
+    // computed access (`Q.value[1]`). Without this, every grid `when` clause that
     // gates on `Q.value[N] == k` paid a redundant `.presented` guard
     // against a spelling that elided it.
     //
@@ -600,7 +599,7 @@ function impliesAnswered(node: Node, name: string): boolean {
 /**
  * Whether `node` is a member-access chain (any depth, any property names)
  * whose base ident is `name`. True for `X`, `X.value`, `X.value[1]`,
- * `X.cols[0].label`, `X.r1`, etc. — any chain that bottoms out at `<X>`.
+ * `X.columns[0].label`, etc. — any chain that bottoms out at `<X>`.
  *
  * Used by `impliesAnswered`'s positive-comparison branch: a member chain
  * rooted at an unanswered binding evaluates to undefined, and `undefined
@@ -852,9 +851,9 @@ function sortArrayLiteralItems(
  *     stays as a literal-folded boolean, not a useless `2 <= 3`.
  */
 /**
- * Matrix row gates may be written as `Q.row(k).value` (and
+ * Grid row gates may be written as `Q.row(k).value` (and
  * `.value.length` for a row answer count). Flatten `Q.row(k)` to the
- * canonical matrix cell `Q[k]`.
+ * canonical grid cell `Q[k]`.
  */
 function flattenMatrixRowCall(node: Node): Node | undefined {
   if (node.t !== "call") return undefined;
@@ -882,7 +881,7 @@ function flattenMatrixRowCellAccess(node: Node): Node | undefined {
 }
 
 /**
- * Collapse OR/AND chains of matrix cell equalities on the same binding:
+ * Collapse OR/AND chains of grid cell equalities on the same binding:
  *   `Q[1] === 1 || Q[2] === 1`  and  `Q[1] !== 1 && Q[2] !== 1`
  * both canonicalize to `!(Q[1]===1 || Q[2]===1)` / the OR form so
  * row-count gates and `Q.value[k]` checks meet.

@@ -1098,49 +1098,6 @@ forEach "emailLoop" {
     }
   });
 
-  it("parses matrix row groups and structured randomizeRows", async () => {
-    const hcl = `
-metadata {
-  name = "P"
-  locale = "en-US"
-}
-
-matrix "S11" {
-  prompt = "How often?"
-  input = { randomizeRows = { groups = "shuffle", items = "pin" } }
-  rows = [
-      { key = "paramountNets", label = "Network A", choices = [
-        { value = "A", label = "VH1" },
-        { value = "B", label = "MTV" }
-      ] },
-      { key = "cmtCbs", label = "Network B", choices = [{ value = "D", label = "CMT" }] },
-      { value = 25, label = "The Cactus Channel" }
-    ]
-  cols = [
-      { value = 5, label = "Once a week or more" },
-      { value = 1, label = "Never" }
-    ]
-  answer = { kind = "pickOne" }
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeUndefined();
-    const matrix = r.program?.find(
-      (resource) => resource.kind === "matrix" && resource.name === "S11",
-    );
-    expect(matrix?.kind).toBe("matrix");
-    if (matrix?.kind !== "matrix") return;
-    expect(matrix.input?.randomizeRows).toEqual({
-      groups: "shuffle",
-      items: "pin",
-    });
-    expect(matrix.rows.kind).toBe("static");
-    if (matrix.rows.kind !== "static") return;
-    expect(
-      matrix.rows.choices.map((c) => ("key" in c ? c.key : c.value)),
-    ).toEqual(["paramountNets", "cmtCbs", 25]);
-  });
-
   describe("sample resource", () => {
     it("parses an inline-array form sample with leastFill strategy", async () => {
       const hcl = `

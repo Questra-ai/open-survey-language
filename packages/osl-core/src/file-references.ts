@@ -117,7 +117,7 @@ function registryOf(program: Program): LoopExpansionRegistry {
     choiceLists: new Map(),
     choiceInputs: new Map(),
     choiceVars: new Map(),
-    matrices: new Map(),
+    grids: new Map(),
     samples: new Map(),
     varResources: new Map(),
   } satisfies LoopExpansionRegistry;
@@ -131,8 +131,13 @@ function registryOf(program: Program): LoopExpansionRegistry {
         resource.kind === "rank"
       )
         registry.choiceInputs.set(resource.name, resource);
-      else if (resource.kind === "matrix")
-        registry.matrices.set(resource.name, resource);
+      else if (
+        resource.kind === "radioGrid" ||
+        resource.kind === "checkboxGrid" ||
+        resource.kind === "numberGrid" ||
+        resource.kind === "textGrid"
+      )
+        registry.grids.set(resource.name, resource);
       else if (resource.kind === "sample")
         registry.samples.set(resource.name, resource);
       else if (resource.kind === "var") {

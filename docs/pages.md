@@ -47,7 +47,7 @@ ordering attribute.
 2. **A presented element that names no page is a page of its own**, where the
    element is written. Presented elements are the questions (`text`, `number`,
    `date`, `time`, `textList`, `numberList`, `radio`,
-   `checkbox`, `rank`, `matrix`, `maxdiff`, `conjoint`,
+   `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `maxdiff`, `conjoint`,
    `recording`, `textHighlight`, `custom`), `display` and `group`. A `forEach` is a
    position too, where it is written; its iterations are paged as described
    under [groups and loops](#groups-and-loops).

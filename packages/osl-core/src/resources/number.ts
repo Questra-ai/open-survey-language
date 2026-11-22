@@ -6,6 +6,7 @@
  */
 import { z } from "zod";
 import { IdentifierSchema } from "../shared/identifier.ts";
+import { DisplayTextSchema } from "../shared/translations.ts";
 import { unanswered } from "../expressions/value-types.ts";
 import { defineResource } from "./definition.ts";
 import {
@@ -25,6 +26,10 @@ export const NumberResourceSchema = z
     name: IdentifierSchema,
     ...typedInputFields("number", ["required", "range"]),
     ...NUMBER_LIMIT_FIELDS,
+    /** Wording shown before the box, such as "$". */
+    prefix: DisplayTextSchema.optional(),
+    /** Wording shown after the box, such as "%". */
+    suffix: DisplayTextSchema.optional(),
   })
   .superRefine((value, ctx) => checkNumericBounds(value, ctx));
 
@@ -57,6 +62,8 @@ export const numberKind = defineResource<NumberResource>({
         "integer",
         "min",
         "max",
+        "prefix",
+        "suffix",
       ]),
     } as NumberResource;
   },

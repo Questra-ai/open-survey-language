@@ -1,7 +1,7 @@
 /**
  * Shared input-resource mixin — fields common to every "input binding"
- * top-level resource (`radio`, `checkbox`, `rank`, `matrix`, the typed inputs,
- * `experiment`).
+ * top-level resource (`radio`, `checkbox`, `rank`, the grids, the typed
+ * inputs, `maxdiff`, `conjoint`, `recording`, `textHighlight`).
  *
  * This is the structural counterpart of `ELEMENT_FIELDS` (in
  * `element-fields.ts`). It captures the cross-cutting authoring fields
@@ -88,7 +88,7 @@ export type InputFields = {
 /**
  * HCL → IR mapper for the input-resource cross-cutting fields. Each per-
  * kind `fromHcl` calls this so it only has to handle the data-type-
- * specific fields (e.g. `choices`, `rows`/`cols`, `experiment`).
+ * specific fields (e.g. `choices`, `rows`/`columns`).
  *
  */
 export function readInputFields(

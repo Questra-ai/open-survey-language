@@ -102,7 +102,7 @@ describe("orderHiddenResourcesAfterDependencies", () => {
     ]);
   });
 
-  it("moves var resources after matrix and multi-select dependencies used in comprehensions", () => {
+  it("moves var resources after grid and multi-select dependencies used in comprehensions", () => {
     const program: Program = [
       metadata(),
       varResource(
@@ -114,9 +114,9 @@ describe("orderHiddenResourcesAfterDependencies", () => {
         "length([for row in Q15a.rows : row if contains([1, 2], Q15a.value[row.value])]) == 0 && length([for value in Q15b : value if contains([16, 17, 18], value)]) == 0",
       ),
       radio("Q1"),
-      matrix("Q14a"),
+      grid("Q14a"),
       checkbox("Q14b"),
-      matrix("Q15a"),
+      grid("Q15a"),
       checkbox("Q15b"),
       {
         kind: "terminate",
@@ -176,9 +176,9 @@ function checkbox(name: string): Resource {
   };
 }
 
-function matrix(name: string): Resource {
+function grid(name: string): Resource {
   return {
-    kind: "matrix",
+    kind: "radioGrid",
     name,
     prompt: name,
     rows: {
@@ -189,14 +189,13 @@ function matrix(name: string): Resource {
         { value: 16, label: "C" },
       ],
     },
-    cols: {
+    columns: {
       kind: "static",
       choices: [
         { value: 1, label: "Yes" },
         { value: 2, label: "Maybe" },
       ],
     },
-    answer: { kind: "pickOne" },
   };
 }
 

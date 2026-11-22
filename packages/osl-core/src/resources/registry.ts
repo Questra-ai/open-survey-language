@@ -31,7 +31,6 @@ import type {
   DataType,
   Expression,
   InputSpec,
-  MatrixAnswer,
 } from "../shared/index.ts";
 import type { Identifier } from "../shared/identifier.ts";
 
@@ -150,7 +149,7 @@ export type VerifyContext = {
   checkPipeReferences(content: string, path: string): void;
   /** Check content holds Markdown and only the HTML the language allows. */
   checkContentMarkup(content: string, path: string): void;
-  /** Recurse into a DataType (radio/checkbox/rank/matrix/experiment) checking its choices. */
+  /** Recurse into a DataType (choice questions and grids) checking its choices, rows and columns. */
   visitDataType(type: DataType, path: string, selfRefName?: string): void;
   /** Recurse into a list of resources (used by forEach to descend into its body). */
   visitResources(resources: ResourceUnion[], parentPath: string): void;
@@ -191,7 +190,6 @@ export type HclMapContext = {
     options: import("../parse-hcl/shared-mappers.ts").ChoiceEntriesOptions,
   ): ChoiceEntriesSource;
   mapChoice(raw: unknown): Choice;
-  mapMatrixAnswer(raw: unknown): MatrixAnswer;
 
   // Convenience pass-throughs for kinds that need raw shapes:
   asInputSpec(raw: unknown): InputSpec | undefined;

@@ -86,7 +86,9 @@
     },
     "integer": { "type": "boolean" },
     "min": { "description": "Smallest allowed number.", "type": "number" },
-    "max": { "description": "Largest allowed number.", "type": "number" }
+    "max": { "description": "Largest allowed number.", "type": "number" },
+    "prefix": { "type": "string" },
+    "suffix": { "type": "string" }
   },
   "required": ["kind", "name", "prompt"],
   "additionalProperties": false,

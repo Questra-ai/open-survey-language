@@ -188,7 +188,10 @@ describe("completeOsl", () => {
     expect(labels).toContain("radio");
     expect(labels).toContain("checkbox");
     expect(labels).toContain("text");
-    expect(labels).toContain("matrix");
+    expect(labels).toContain("radioGrid");
+    expect(labels).toContain("checkboxGrid");
+    expect(labels).toContain("numberGrid");
+    expect(labels).toContain("textGrid");
     expect(labels).toContain("maxdiff");
     expect(labels).toContain("conjoint");
     expect(labels).toContain("sample");

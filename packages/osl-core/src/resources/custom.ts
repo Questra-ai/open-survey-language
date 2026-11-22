@@ -37,6 +37,7 @@ import {
 } from "../expressions/value-types.ts";
 import { defineResource } from "./definition.ts";
 import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
+import { messagesSchema, readMessages } from "./typed-input.ts";
 
 /** A JSON value, as an output schema is written. */
 type JsonValue =
@@ -123,10 +124,7 @@ export const CustomResourceSchema = z
     validation: z.array(ConstraintSchema).optional(),
     optional: z.boolean().optional(),
     /** A custom element can fail only by being left unanswered. */
-    messages: z
-      .object({ required: ContentSchema.optional() })
-      .strict()
-      .optional(),
+    messages: messagesSchema(["required"]).optional(),
     ...ELEMENT_FIELDS,
   })
   .superRefine((resource, ctx) => {
@@ -478,14 +476,4 @@ function readValidation(name: string, raw: unknown, ctx: HclMapContext) {
       `custom "${name}" validation must be a list of \`{ expression, message }\` rules`,
     );
   return ctx.asValidation(raw) ?? [];
-}
-
-function readMessages(raw: unknown, ctx: HclMapContext): unknown {
-  if (!ctx.isObject(raw)) return ctx.mapValue(raw);
-  return Object.fromEntries(
-    Object.entries(raw).map(([key, value]) => [
-      key,
-      typeof value === "string" ? ctx.readContent(value) : ctx.mapValue(value),
-    ]),
-  );
 }
