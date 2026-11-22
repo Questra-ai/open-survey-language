@@ -2123,6 +2123,43 @@
     ]
   },
   "table": { "producedValue": "resource-owned", "fields": [] },
+  "custom": {
+    "producedValue": "resource-owned",
+    "fields": [
+      {
+        "path": "props[*]",
+        "kind": "expression",
+        "expected": "any",
+        "scope": "resource"
+      },
+      { "path": "prompt", "kind": "content", "scope": "resource" },
+      { "path": "instructions", "kind": "content", "scope": "resource" },
+      {
+        "path": "validation[*].expression",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      { "path": "messages.required", "kind": "content", "scope": "resource" },
+      {
+        "path": "page",
+        "kind": "reference",
+        "targetKind": "page",
+        "relation": "membership"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
   "skip": {
     "producedValue": "resource-owned",
     "fields": [

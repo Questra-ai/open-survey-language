@@ -48,6 +48,8 @@ describe("automatic dynamic field validation", () => {
             const keys = path
               .replace(/^program/, "")
               .replace(/\[(\d+)\]/g, ".$1")
+              // Record entries are addressed by their quoted key.
+              .replace(/\["([^"]*)"\]/g, ".$1")
               .split(".")
               .filter(Boolean);
             let container: any = mutated;

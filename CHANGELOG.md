@@ -10,7 +10,7 @@ so this entry describes the language as it is, not how it got here.
   `text`, `number`, `date`, `time`, `textList`, `numberList`, `radio`,
   `checkbox`, `rank`, `matrix`, `maxdiff`,
   `conjoint`, `recording` and `textHighlight` for answers; `display`,
-  `choiceList`, `table`, `param` and `var` for content and
+  `choiceList`, `table`, `param`, `var` and `custom` for content and
   data; `skip`, `quota`, `terminate` and `outcome` for routing and
   outcomes; `sample` and `cross` for research designs. See the
   [specification](spec/README.md).
@@ -57,6 +57,15 @@ so this entry describes the language as it is, not how it got here.
   outputs `value`, `selected` (`{ value, label, otherText }`), `choices`, `shown`,
   `answered` and `presented`, and accepts `messages` (`required`, and `range` on
   `checkbox` and `rank`).
+- **Custom.** A `custom` element stands for something no other element
+  describes: a `component` the host renders, given `props` (expressions, never
+  translated), with an optional translated `prompt` and `instructions`. Its
+  `outputs` are declared as JSON Schema limited to `type`, `properties`,
+  `required`, `items`, `enum`, `minimum`, `maximum`, `minItems`, `maxItems`,
+  `minLength` and `maxLength`; later expressions read each declared output by
+  name, typed from its schema, and reading any other is an error. A host accepts
+  only the declared outputs, each matching its schema, and every `validation`
+  rule must hold.
 - **Content** is CommonMark Markdown with a small allowed set of inline HTML.
 - **Annotations**: presentation data on every element, including `metadata`,
   that a host may ignore; an annotation never changes what OSL defines and holds

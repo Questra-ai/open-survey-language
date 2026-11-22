@@ -48,7 +48,7 @@ ordering attribute.
    element is written. Presented elements are the questions (`text`, `number`,
    `date`, `time`, `textList`, `numberList`, `radio`,
    `checkbox`, `rank`, `matrix`, `maxdiff`, `conjoint`,
-   `recording`, `textHighlight`), `display` and `group`. A `forEach` is a
+   `recording`, `textHighlight`, `custom`), `display` and `group`. A `forEach` is a
    position too, where it is written; its iterations are paged as described
    under [groups and loops](#groups-and-loops).
 3. **The elements of a declared page are ordered among themselves by where they

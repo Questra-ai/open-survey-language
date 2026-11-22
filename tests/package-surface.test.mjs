@@ -83,7 +83,7 @@ test("root core export lists the files a definition refers to", async () => {
   assert.deepEqual(findings, []);
   assert.deepEqual(
     files.map((file) => file.name),
-    ["logo.png", "clip.mp4", "sound.mp3", "design.csv"],
+    ["logo.png", "clip.mp4", "sound.mp3", "shelf.png", "design.csv"],
   );
   assert.deepEqual(core.contentMarkupIssues("<u>fine</u>"), []);
   assert.equal(core.contentMarkupIssues("<p>no</p>").length, 1);
