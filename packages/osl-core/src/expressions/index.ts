@@ -42,12 +42,17 @@ export {
 export {
   STANDARD_FUNCTIONS,
   ALL_EXPRESSION_FUNCTIONS,
+  FILE_MEMBERS,
+  FILE_VALUE_TYPE,
   type ExpressionFunctionSpec,
 } from "./functions.ts";
 export {
   SESSION_ROOT,
   SESSION_MEMBER_SPECS,
-  sessionExposesMember,
+  SESSION_GROUPS,
+  SESSION_VALUE_TYPE,
+  sessionFieldsUnder,
+  sessionReadIssue,
   SURVEY_GLOBALS,
   type SessionMemberSpec,
 } from "./globals.ts";

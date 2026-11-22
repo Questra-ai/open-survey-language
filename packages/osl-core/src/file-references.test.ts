@@ -32,7 +32,7 @@ choiceList "brands" {
   choices = [{ value = "acme", label = "Acme" }, { value = "zenith", label = "Zenith" }]
 }
 display "welcome" {
-  content = "![Our logo](\${file("logo.png")}) Welcome. [Terms](\${file("terms.pdf")})"
+  content = "![Our logo](\${file("logo.png").url}) Welcome. [Terms](\${file("terms.pdf").url})"
 }
 table "segments" {
   from = file("segments.csv")
@@ -51,24 +51,76 @@ cross "design" {
 }
 var "clip" {
   type = "text"
-  expression = file("intro.mp4")
+  expression = file("intro.mp4").url
 }
 forEach "eachBrand" {
   over = brands
   as = "brand"
   text "opinion" {
-    prompt = "![\${brand.label}](\${file("pack-\${brand.value}.png")}) What do you think of \${brand.label}?"
+    prompt = "![\${brand.label}](\${file("pack-\${brand.value}.png").url}) What do you think of \${brand.label}?"
   }
 }
 `;
 
 describe("file(name)", () => {
-  it("is a standard function that returns a string", () => {
+  it("is a standard function that returns a file read through .url, .text or .json", () => {
     const spec = Expressions.STANDARD_FUNCTIONS.find((f) => f.name === "file");
     expect(spec).toMatchObject({
-      signature: "file(name: string) -> string",
-      resultType: "string",
+      signature: "file(name: string) -> file",
+      resultType: {
+        type: "object",
+        fields: { url: "string", text: "string", json: "any" },
+      },
     });
+  });
+
+  it("reads a file through a member; a bare file() outside an element that takes a file is a finding", async () => {
+    const p = await program(`table "regions" {
+  from = file("regions.csv")
+}
+display "terms" {
+  content = "\${file("terms.txt").text} [Download](\${file("terms.pdf").url}) ![Logo](\${file("logo.png")})"
+}
+var "settings" {
+  expression = file("settings.json").json
+}
+var "clip" {
+  type = "text"
+  expression = upper(file("intro.mp4"))
+}
+var "wrong" {
+  type = "text"
+  expression = file("intro.mp4").href
+}
+`);
+    const bare = (name: string) =>
+      `file("${name}") is a file; read it through a member: file("${name}").url for a URL, .text for its contents as text or .json for its contents as values. A bare file(…) is written only where an element takes a file, such as table.from`;
+    expect(referencedFiles(p).findings).toEqual([
+      { path: "program[1].content", level: "low", reason: bare("logo.png") },
+      {
+        path: "program[3].expression",
+        level: "low",
+        reason: bare("intro.mp4"),
+      },
+    ]);
+    expect(errors(p)).toEqual([
+      { path: "program[1].content", reasons: [bare("logo.png")] },
+      { path: "program[3].expression", reasons: [bare("intro.mp4")] },
+      {
+        path: "program[4].expression",
+        reasons: ['expression object does not expose member "href"'],
+      },
+    ]);
+    // Every name is still listed, bare or not.
+    expect(referencedFiles(p).files.map((f) => f.name)).toEqual([
+      "regions.csv",
+      "terms.txt",
+      "terms.pdf",
+      "logo.png",
+      "settings.json",
+      "intro.mp4",
+      "intro.mp4",
+    ]);
   });
 
   it("limits a name to 1–255 characters, as `/`-separated segments without `\\` or control characters", () => {
@@ -109,11 +161,11 @@ describe("file(name)", () => {
         locale: "fr",
         translations: {
           welcome: {
-            content: '![Logo](${file("logo-fichier.png")}) Bienvenue.',
+            content: '![Logo](${file("logo-fichier.png").url}) Bienvenue.',
           },
           opinion: {
             prompt:
-              '![${brand.label}](${file("boite-${brand.value}.png")}) Avis sur ${brand.label} ?',
+              '![${brand.label}](${file("boite-${brand.value}.png").url}) Avis sur ${brand.label} ?',
           },
         },
       },
@@ -159,7 +211,7 @@ describe("file(name)", () => {
     const hcl = serializeProgramToHcl(p);
     expect(hcl).toContain('from = file("segments.csv")');
     expect(hcl).toContain('designFile = file("design.csv")');
-    expect(hcl).toContain('${file("pack-${brand.value}.png")}');
+    expect(hcl).toContain('${file("pack-${brand.value}.png").url}');
     expect(await program(hcl)).toEqual(p);
   });
 
@@ -193,17 +245,17 @@ matrix "grid" {
 forEach "literal" {
   over = [{ value = "x", label = "Ex" }, { value = "y", label = "Why" }]
   as = "item"
-  display "a" { content = "![\${item.label}](\${file("\${item.value}-\${item.label}.png")})" }
+  display "a" { content = "![\${item.label}](\${file("\${item.value}-\${item.label}.png").url})" }
   forEach "picked" {
     over = pick.selected
     as = "choice"
-    display "b" { content = "\${file("\${item.value}_\${choice.value}.png")}" }
+    display "b" { content = "\${file("\${item.value}_\${choice.value}.png").url}" }
   }
 }
 forEach "rows" {
   over = grid.rows
   as = "row"
-  display "c" { content = "\${file("row-\${row.value}.png")}" }
+  display "c" { content = "\${file("row-\${row.value}.png").url}" }
 }
 `);
     const { files, findings } = referencedFiles(p);
@@ -225,7 +277,7 @@ forEach "rows" {
   type = "text"
 }
 number "age" {
-  prompt = "Age \${file()} \${file("a.png", "b.png")} \${file(region.value)} \${file("map-\${region.value}.png")} \${file("img//a.png")} \${file("ok.png")}"
+  prompt = "Age \${file().url} \${file("a.png", "b.png").url} \${file(region.value).url} \${file("map-\${region.value}.png").url} \${file("img//a.png").url} \${file("ok.png").url}"
 }
 var "list" {
   expression = region.value == "x" ? [1, 2] : [3]
@@ -233,11 +285,11 @@ var "list" {
 forEach "dynamic" {
   over = [for n in list.value : { value = n, label = "N" }]
   as = "entry"
-  display "shown" { content = "\${file("n-\${entry.value}.png")} \${file("n-\${entry.other}.png")} \${file("n-\${upper(entry.label)}.png")}" }
+  display "shown" { content = "\${file("n-\${entry.value}.png").url} \${file("n-\${entry.other}.png").url} \${file("n-\${upper(entry.label)}.png").url}" }
 }
 var "clip" {
   type = "text"
-  expression = file(region.value) + file("fixed.mp4")
+  expression = file(region.value).url + file("fixed.mp4").url
 }
 `);
     const result = referencedFiles(p);
@@ -291,7 +343,7 @@ var "clip" {
   over = [{ value = "x", label = "Ex" }]
   as = "item"
   var "names" {
-    expression = [for item in [1, 2] : file("f-\${item.value}.png")]
+    expression = [for item in [1, 2] : file("f-\${item.value}.png").url]
   }
 }
 `);
@@ -309,7 +361,7 @@ var "clip" {
   locale = "en"
 }
 number "age" {
-  prompt = "![Chart](\${file("chart.png")}) Age? \${session.device_type}"
+  prompt = "![Chart](\${file("chart.png").url}) Age? \${session.device.type}"
 }
 `;
 
@@ -318,10 +370,10 @@ number "age" {
     expect(
       referencedFiles(p, [
         german({
-          "@metadata": { name: '${file("not-content.png")}' },
+          "@metadata": { name: '${file("not-content.png").url}' },
           age: {
             prompt:
-              "![Diagramm](${file(age.value)}) Alter? ${session.device_type}",
+              "![Diagramm](${file(age.value).url}) Alter? ${session.device.type}",
           },
         }),
       ]),
@@ -343,14 +395,14 @@ number "age" {
       errors(p, [
         german({
           "@metadata": { name: "Studie" },
-          age: { prompt: '![Diagramm](${file("chart-de.png")}) Alter?' },
+          age: { prompt: '![Diagramm](${file("chart-de.png").url}) Alter?' },
         }),
       ]),
     ).toEqual([
       {
         path: 'translations["de"]["age"]["prompt"]',
         reasons: [
-          'de translation of "prompt" in translation file de.translations.json must keep the same references as the source text of number "age": expected ${session.device_type}; found none',
+          'de translation of "prompt" in translation file de.translations.json must keep the same references as the source text of number "age": expected ${session.device.type}; found none',
         ],
       },
     ]);

@@ -1,7 +1,10 @@
 /**
  * File references — every file name a program refers to.
  *
- * A survey names a file with `file("name")`; the host stores the bytes. So
+ * A survey names a file with `file("name")`; the host stores the bytes. In
+ * content and expressions the file is read through a member (`.url`, `.text`
+ * or `.json`); a bare call is written only where an element takes a file
+ * (`table.from`, `cross.designFile`), and anywhere else is a finding. So
  * that a host can check, before the survey runs, that every file exists, each
  * name must be known statically. The argument of `file()` is therefore a
  * string literal. It may hold `${…}` slots, but only ones the compiler can
@@ -29,7 +32,11 @@ import {
   findContentTemplateSlotEnd,
 } from "./shared/content.ts";
 import { visitDynamicFields } from "./shared/dynamic-fields.ts";
-import { FILE_FUNCTION, fileNameIssue } from "./shared/file-name.ts";
+import {
+  FILE_FUNCTION,
+  fileCallSource,
+  fileNameIssue,
+} from "./shared/file-name.ts";
 import { translatedTexts, type TranslationFile } from "./translations.ts";
 
 /** One place where a program refers to a file by name. */
@@ -52,6 +59,22 @@ export type ReferencedFiles = {
   /** `file()` calls whose argument is malformed or cannot be enumerated. */
   findings: Finding[];
 };
+
+function isFileCall(node: Extract<Node, { t: "call" }>): boolean {
+  return node.callee.t === "ident" && node.callee.name === FILE_FUNCTION;
+}
+
+/** Why a `file(…)` call that is not read through a member is a finding. */
+function bareFileReason(call: Extract<Node, { t: "call" }>): string {
+  const argument = call.args[0];
+  const shown =
+    call.args.length === 1 &&
+    argument?.t === "lit" &&
+    typeof argument.v === "string"
+      ? fileCallSource(argument.v)
+      : `${FILE_FUNCTION}(…)`;
+  return `${shown} is a file; read it through a member: ${shown}.url for a URL, .text for its contents as text or .json for its contents as values. A bare ${FILE_FUNCTION}(…) is written only where an element takes a file, such as table.from`;
+}
 
 /** Most file names one `file()` call may enumerate to. */
 export const MAX_ENUMERATED_FILE_NAMES = 10_000;
@@ -320,12 +343,17 @@ export function referencedFiles(
     if (!source.includes(FILE_FUNCTION)) return;
     const parsed = parseExpression(source);
     if (!parsed.ok) return; // Reported by the expression checks.
-    const walk = (node: Node, shadowed: ReadonlySet<string>): void => {
+    const walk = (
+      node: Node,
+      shadowed: ReadonlySet<string>,
+      read = false,
+    ): void => {
       const under = (...names: Array<string | null>) =>
         new Set([...shadowed, ...names.filter((n) => n !== null)]);
       switch (node.t) {
         case "call":
-          if (node.callee.t === "ident" && node.callee.name === FILE_FUNCTION) {
+          if (isFileCall(node)) {
+            if (!read) report(path, bareFileReason(node));
             for (const name of namesOf(node, path, loops, shadowed))
               add(name, path, translationFile);
             // A slot inside the name is not a call site of its own.
@@ -334,7 +362,9 @@ export function referencedFiles(
           for (const argument of node.args) walk(argument, shadowed);
           return;
         case "member":
-          walk(node.obj, shadowed);
+          // A file is read through a member; which members exist is checked
+          // with the expression's types.
+          walk(node.obj, shadowed, true);
           if (node.computedKey) walk(node.computedKey, shadowed);
           return;
         case "unary":

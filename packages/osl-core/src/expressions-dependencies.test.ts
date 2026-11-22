@@ -22,7 +22,7 @@ describe("expression dependency extraction", () => {
   it("filters referenced roots to known program dependencies", () => {
     expect(
       deps(
-        'contains(Q1, 1) && helper.value && session.device_type == "mobile"',
+        'contains(Q1, 1) && helper.value && session.device.type == "mobile"',
         ["Q1", "helper"],
       ),
     ).toEqual(["Q1", "helper"]);

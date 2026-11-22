@@ -1013,7 +1013,7 @@ table "tiny" {
   it("auto-repairs unescaped HTML attribute quotes in display video blocks", async () => {
     const hcl = `
 display "VIDEOA" {
-  content = "<video controls><source src="\${file("clip.mp4")}" type="video/mp4"></video>"
+  content = "<video controls><source src="\${file("clip.mp4").url}" type="video/mp4"></video>"
 }
 `;
     const r = await compileHcl(hcl);
@@ -1024,7 +1024,7 @@ display "VIDEOA" {
     expect(display).toMatchObject({ kind: "display", name: "VIDEOA" });
     if (display?.kind === "display") {
       expect(display.content).toBe(
-        '<video controls><source src="${file("clip.mp4")}" type="video/mp4"></video>',
+        '<video controls><source src="${file("clip.mp4").url}" type="video/mp4"></video>',
       );
     }
   });
@@ -1032,7 +1032,7 @@ display "VIDEOA" {
   it("auto-repairs unescaped HTML attribute quotes in long display img blocks", async () => {
     const hcl = `
 display "QC3" {
-  content = "Please review the concept below. <img src="\${file("concept-mockup.png")}" alt="Concept mockup">"
+  content = "Please review the concept below. <img src="\${file("concept-mockup.png").url}" alt="Concept mockup">"
 }
 `;
     const r = await compileHcl(hcl);
@@ -1042,14 +1042,14 @@ display "QC3" {
     );
     if (display?.kind === "display") {
       expect(display.content).toContain(
-        '<img src="${file("concept-mockup.png")}" alt="Concept mockup">',
+        '<img src="${file("concept-mockup.png").url}" alt="Concept mockup">',
       );
     }
   });
 
   it("escapeHtmlAttributeQuotes repairs ternary img content lines", () => {
     const line =
-      '    content = "${email.label} <img src="${email.value == 1 ? file("email-1.png") : file("email-2.png")}" alt="${email.label}">"';
+      '    content = "${email.label} <img src="${email.value == 1 ? file("email-1.png").url : file("email-2.png").url}" alt="${email.label}">"';
     const fixed = escapeHtmlAttributeQuotes(line);
     expect(fixed).toContain('src=\\"${email.value == 1 ? file("email-1.png")');
     expect(fixed).toContain('alt=\\"${email.label}\\"');
@@ -1072,7 +1072,7 @@ forEach "emailLoop" {
   as   = "email"
 
   display "emailStimulus" {
-    content = "\${email.label} <img src="\${email.value == 1 ? file("email-1.png") : file("email-2.png")}" alt="\${email.label}">"
+    content = "\${email.label} <img src="\${email.value == 1 ? file("email-1.png").url : file("email-2.png").url}" alt="\${email.label}">"
   }
 }
 `;

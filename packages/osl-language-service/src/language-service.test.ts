@@ -275,3 +275,58 @@ function positionOf(text: string, needle: string) {
   if (offset === -1) throw new Error(`Could not find ${needle}`);
   return createTextIndex(text).positionAt(offset);
 }
+
+describe("session and file members", () => {
+  const text = `var "mobile" {
+  expression = session.device.type == "mobile" && session.locale == "fr"
+}
+display "terms" {
+  content = "\${file("terms.txt").text} ![Logo](\${file("logo.png").url})"
+}
+`;
+  it("offers and describes exactly the session fields", async () => {
+    const doc = await parseOslDocument(text);
+    expect(doc.diagnostics).toEqual([]);
+    const root = positionOf(text, "device.type");
+    expect(completeOsl(doc, root).map((item) => item.label)).toEqual([
+      "device",
+      "locale",
+      "elapsedSeconds",
+    ]);
+    const device = positionOf(text, "type ==");
+    expect(
+      completeOsl(doc, device).map((item) => [item.label, item.detail]),
+    ).toEqual([
+      ["type", "session.device.type -> string"],
+      ["os", "session.device.os -> string"],
+      ["browser", "session.device.browser -> string"],
+    ]);
+    expect(
+      hoverOsl(doc, { line: device.line, character: device.character + 1 })
+        ?.contents.value,
+    ).toBe(
+      '**session.device.type -> string**\n\nThe kind of device the respondent is using: `"desktop"`, `"tablet"` or `"mobile"`.',
+    );
+    const locale = positionOf(text, "locale ==");
+    expect(
+      hoverOsl(doc, { line: locale.line, character: locale.character + 1 })
+        ?.contents.value,
+    ).toContain("**session.locale -> string**");
+  });
+
+  it("offers and describes the members a file is read through", async () => {
+    const doc = await parseOslDocument(text);
+    const member = positionOf(text, "text}");
+    expect(completeOsl(doc, member).map((item) => item.label)).toEqual([
+      "url",
+      "text",
+      "json",
+    ]);
+    expect(
+      hoverOsl(doc, { line: member.line, character: member.character + 1 })
+        ?.contents.value,
+    ).toBe(
+      "**file(…).text**\n\nThe file's contents as text, for piping a passage kept in a file.",
+    );
+  });
+});

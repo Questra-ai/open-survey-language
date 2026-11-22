@@ -70,7 +70,7 @@ table "lookup" {
 }
 radio "size" {
   page = intro.id
-  prompt = "Which size fits? ![Size chart](\${file("sizes.png")})"
+  prompt = "Which size fits? ![Size chart](\${file("sizes.png").url})"
   choices = [{ value = "s", label = "Small" }, { value = "m", label = "Medium" }]
 }
 var "score" {

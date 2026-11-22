@@ -8,7 +8,7 @@
  *   - Plain single-line text needs no markup: "What is your age?"
  *   - Emphasis is Markdown: `**strong**`, `*emphasis*`.
  *   - Paragraphs are separated by a blank line.
- *   - `![alternative text](${file("logo.png")})` embeds a stored file at that
+ *   - `![alternative text](${file("logo.png").url})` embeds a stored file at that
  *     place, whatever its type (image, video, audio).
  *   - Raw HTML is not allowed, except `<u>…</u>`, `<br>` and
  *     `<span style="…">…</span>` whose style declares only `color` and
