@@ -48,7 +48,9 @@ choices, such as `brands.choices`, `Q1.selected` or
 `rank`. Choice values must satisfy their source and answer schemas. Ordering keeps
 locked entries in place and orders each group by its own `order`.
 `var` binds a value worked out by an expression; `param` declares a value supplied
-from outside. Tables hold reference data, optionally with declared, typed columns. A survey refers to a stored file by name with
+from outside. A [`custom`](elements/custom.md) element stands for something
+no other element describes: a component the host renders, whose outputs are declared
+as JSON Schema and read by name. Tables hold reference data, optionally with declared, typed columns. A survey refers to a stored file by name with
 [`file("name")`](#files); there is no asset element. Content is Markdown with
 `${...}` piping; pipe references and [content markup](#content-markup) are checked.
 
