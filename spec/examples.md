@@ -63,8 +63,8 @@ distinction between unanswered and empty states.
 ## Pages and input behavior
 
 [Pages](../examples/declared-pages.osl) nests two questions on one page beside
-elements that are pages of their own. [A radio on a page](../examples/radio-page-identity.osl)
-shows a fully configured `radio` nested in a page.
+elements that are pages of their own. [Radio settings](../examples/radio-settings.osl)
+shows a `radio` with every setting, nested in a page.
 
 [Input initialization](../examples/input-initialization.osl) combines typed
 defaults and conditional editability. A default initializes a

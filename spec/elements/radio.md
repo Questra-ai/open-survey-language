@@ -84,4 +84,4 @@ The [complete output schema](../outputs/radio.json) describes the output shapes.
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#radio).
 - [Complete normalized input schema](../schemas/radio.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/radio-page-identity.osl).
+- [Complete synthetic example](../../examples/radio-settings.osl).
