@@ -360,10 +360,13 @@ rule fails.
 on a list, fewer answers than `minEntries`), `range` (outside `min`/`max`),
 `length` (outside `minLength`/`maxLength`) and `format` (failing `format` or
 `pattern`). The typed inputs, the choice questions `radio`, `checkbox` and
-`rank`, the four [grids](#grids) and `custom` accept it; on `checkbox` and
-`rank`, `range` is a number of picks outside their `min`/`max`, and on a grid
-each element's page says what `range` covers. An element accepts only the keys whose failure can occur on
-it, and its page lists them; any other key is an error. When a key is left out,
+`rank`, the four [grids](#grids), the research questions `maxdiff`, `conjoint`,
+`textHighlight` and `recording`, and `custom` accept it. On `checkbox` and
+`rank`, `range` is a number of picks outside their `min`/`max`; on
+`textHighlight`, a number of marked units outside its `min`/`max`; on
+`recording`, a length outside `minSeconds`/`maxSeconds`; on a grid each
+element's page says what `range` covers. An element accepts only the keys whose
+failure can occur on it, and its page lists them; any other key is an error. When a key is left out,
 the host uses its own wording. Each message is translatable, as
 `messages.required` and so on.
 
