@@ -22,6 +22,7 @@ import {
   replaceExpressionChoiceLabel,
 } from "./choice-literals.ts";
 import { FILE_FUNCTION } from "./shared/file-name.ts";
+import { FILE_MEMBERS } from "./expressions/functions.ts";
 import { visitDynamicFields } from "./shared/dynamic-fields.ts";
 import {
   LocaleTagSchema,
@@ -418,20 +419,28 @@ export function templateReferences(
   return [...new Set(references)].sort();
 }
 
-/** A slot that is exactly a `file("…")` call: it names a file, not a value. */
+/**
+ * A slot that is exactly one read of a file, such as `file("…").url`: what it
+ * shows depends only on which file it names.
+ */
 function isFileSlot(slot: string): boolean {
   const parsed = parseExpression(slot);
+  if (!parsed.ok) return false;
+  const node = parsed.node;
   return (
-    parsed.ok &&
-    parsed.node.t === "call" &&
-    parsed.node.callee.t === "ident" &&
-    parsed.node.callee.name === FILE_FUNCTION
+    node.t === "member" &&
+    !node.computed &&
+    Object.hasOwn(FILE_MEMBERS, node.prop) &&
+    node.obj.t === "call" &&
+    node.obj.callee.t === "ident" &&
+    node.obj.callee.name === FILE_FUNCTION
   );
 }
 
 /**
  * The references a translation must share with its source text: every
- * `${...}` slot except `file("…")` slots, so a locale can show its own file.
+ * `${...}` slot except reads of a file (`file("…").url`), so a locale can show
+ * its own file.
  */
 function comparableReferences(text: string): string[] {
   return templateReferences(text, (slot) => !isFileSlot(slot));

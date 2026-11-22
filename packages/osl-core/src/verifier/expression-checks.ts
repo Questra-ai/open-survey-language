@@ -5,7 +5,8 @@
  *
  * Driven by three registries:
  *   - `EXPRESSION_MEMBERS` (which members exist + which kinds expose them).
- *   - `STANDARD_FUNCTIONS` (callable helpers).
+ *   - `STANDARD_FUNCTIONS` (callable helpers, their arity, keyword and
+ *     pattern arguments).
  *   - `SURVEY_GLOBALS` (runtime context names).
  *
  * Every in-scope name is sourced from one of those registries — no
@@ -16,7 +17,7 @@ import {
   parseExpression,
   resourceKindExposesMember,
   SESSION_ROOT,
-  sessionExposesMember,
+  sessionReadIssue,
   STANDARD_FUNCTIONS,
   SURVEY_GLOBALS,
   type Node,
@@ -27,23 +28,16 @@ import { isQuotaCell } from "../resources/quota.ts";
 import { memberAvailableOn } from "../resources/definition.ts";
 import { getResourceKind } from "../resources/index.ts";
 import { checkTableColumnReferences } from "./table-columns.ts";
+import { checkFunctionCalls } from "./function-calls.ts";
 import { schemaValueType } from "../shared/schema-value-type.ts";
 import { memberType, type ValueType } from "../expressions/value-types.ts";
 import { scopeHasName, scopeLookupKind } from "./scope.ts";
 
 /**
- * Always-in-scope names: literal keywords plus the runtime objects
- * (`Math`, `Date`) which the language treats as namespaces. Joined with
- * the function and global registries below.
+ * Always-in-scope names: the literal keywords. Joined with the function and
+ * global registries below.
  */
-const KEYWORD_BUILTINS: ReadonlyArray<string> = [
-  "true",
-  "false",
-  "null",
-  "undefined",
-  "Math",
-  "Date",
-];
+const KEYWORD_BUILTINS: ReadonlyArray<string> = ["true", "false", "null"];
 
 const BUILTIN_IDENTIFIERS: ReadonlySet<string> = new Set<string>([
   ...KEYWORD_BUILTINS,
@@ -100,6 +94,7 @@ export function checkExpressionScope(
   }
   checkChoiceValueReferences(parsed.node, path, scope, findings);
   checkTableColumnReferences(parsed.node, path, scope, findings);
+  checkFunctionCalls(parsed.node, path, findings, extraBuiltins);
   checkArrayBindingScalarComparison(
     parsed.node,
     path,
@@ -117,13 +112,18 @@ export function checkExpressionScope(
   );
   for (const ref of refs) {
     if (ref.root === SESSION_ROOT) {
-      if (ref.member !== null && !sessionExposesMember(ref.member)) {
-        findings.push({
-          path,
-          level: "low",
-          reason: `expression references "${ref.root}.${ref.member}" but session does not expose ".${ref.member}"`,
-        });
-      }
+      const issue = sessionReadIssue(
+        ref.members ??
+          (ref.member === null
+            ? []
+            : [
+                ref.member,
+                ...(ref.trailingMember === undefined
+                  ? []
+                  : [ref.trailingMember]),
+              ]),
+      );
+      if (issue) findings.push({ path, level: "low", reason: issue });
       continue;
     }
     if (isBuiltin(ref.root)) continue;

@@ -200,7 +200,7 @@ text "C4b" {
         kind: "text",
         name: "Q1",
         prompt:
-          '<span style="color: #c00">Look</span> ![Logo](${file("logo.png")}) Describe it.',
+          '<span style="color: #c00">Look</span> ![Logo](${file("logo.png").url}) Describe it.',
       },
     ];
 
@@ -208,7 +208,7 @@ text "C4b" {
     const parsed = await compileHcl(hcl);
 
     expect(hcl).toContain(
-      'prompt = "<span style=\\"color: #c00\\">Look</span> ![Logo](${file("logo.png")}) Describe it."',
+      'prompt = "<span style=\\"color: #c00\\">Look</span> ![Logo](${file("logo.png").url}) Describe it."',
     );
     expect(parsed.error).toBeUndefined();
     expect(parsed.program).toEqual(program);

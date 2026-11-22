@@ -5,10 +5,10 @@
  * context from the surrounding program:
  *
  *   - Definitional substitution    Substitute var aliases with their
- *     source expressions during normalization. So when the golden defines
+ *     source expressions during normalization. So when one program defines
  *     `var CNTMJR { expression: "Q1_NEW.length" }`, the comparator
- *     treats `CNTMJR.value < 2` (golden) and `Q1_NEW.length < 2` (candidate)
- *     as the same expression. Cycle-safe: each name can only be expanded
+ *     treats `CNTMJR.value < 2` and `Q1_NEW.length < 2` as the same
+ *     expression. Cycle-safe: each name can only be expanded
  *     once on any single substitution path.
  *   - Length lower-bound folding   When env says a `length(X)` call has a
  *     known minimum N, the comparator collapses `length(X) === N` onto
@@ -24,9 +24,9 @@
  *     onto the latter so both idioms compare equal.
  *   - Single-select range expansion For `radio` asks with a known maximum
  *     choice value, `Q >= K` rewrites to `contains([K..max], Q)` so the
- *     bound form (model-side `Q.value >= 2`) and the OR-chain
- *     (golden-side `Q === 2 || Q === 3 || Q === 4 || Q === 5`) both
- *     land on the same canonical contains shape.
+ *     bound form (`Q.value >= 2`) and the OR-chain
+ *     (`Q === 2 || Q === 3 || Q === 4 || Q === 5`) both land on the same
+ *     canonical contains shape.
  *   - Anchor-chain expansion        `Qy.presented` rewrites to the parsed
  *     body of `Qy.when` when the env declares it.
  */
@@ -38,7 +38,7 @@ import { extractMatrixCellAccess, normalize } from "./normalize.ts";
  * by the caller from the surrounding program; any may be omitted.
  *
  *   - `defs`: identifier → parsed-and-normalized substitution body. Used
- *     to fold var aliases. So if the golden defines a var
+ *     to fold var aliases. So if a program defines a var
  *     `CNTMJR := Q1_NEW.length`, the env carries `{"CNTMJR": <node for
  *     Q1_NEW.length>}` and any reference to `CNTMJR` (or `CNTMJR.value`,
  *     after the value-sugar collapse) is replaced with that body during
@@ -145,7 +145,7 @@ export function normalizeWithEnv(node: Node, env: EquivalenceEnv): Node {
     // Range expansion produces a `contains([K..N], Q)` call. Re-normalize
     // so the array literal is sorted, value-sugar fires, and (when the
     // expanded range happens to start at 1) the canonical `<=` rotation
-    // takes over — same canonicalization path a model-side
+    // takes over — same canonicalization path a written
     // `contains([1..N], Q.value)` already lands on.
     result = normalize(result);
   }
@@ -394,9 +394,9 @@ function applyAnchorChainSubstitution(
 /**
  * Walk a normalized AST and rewrite `contains(<ident>, <lit>)` →
  * `<ident> === <lit>` whenever the env declares the binding to be a
- * single-select. This collapses the two idioms `contains(Q14, 1)`
- * (golden-side, the prompts' canonical form) and `Q14.value === 1`
- * (post-`.value`-sugar: `Q14 === 1`) onto a single canonical equality —
+ * single-select. This collapses the two idioms `contains(Q14, 1)` and
+ * `Q14.value === 1` (post-`.value`-sugar: `Q14 === 1`) onto a single
+ * canonical equality —
  * the same predicate when `Q14` is a `radio` input.
  *
  * The rule is conservative on shape: it only fires when the call is
@@ -551,7 +551,7 @@ function applySingleSelectContainsCollapse(
  *   - Requires `K >= 1` and `K <= max`. `Q >= 1` is "any answer" and
  *     expands to `contains([1..max], Q)`, which the structural normalize
  *     re-collapses to `Q <= max` (1-anchored canonical) — the same form
- *     a model-side `contains([1..max], Q.value)` lands on.
+ *     a written `contains([1..max], Q.value)` lands on.
  *   - Requires the resulting range to have ≥ 2 elements. A single-element
  *     range collapses back to `Q === K` via the structural pass; it adds
  *     no canonical-form benefit, and the cost (more boxed nodes per

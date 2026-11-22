@@ -1,15 +1,15 @@
 /**
- * Build `EquivalenceEnv` from a reference Program so that
- * an expression comparator can recognize semantic equivalences that are obvious from
- * the surrounding program but invisible to a purely syntactic comparator.
+ * Build `EquivalenceEnv` from a Program so that an expression comparator can
+ * recognize semantic equivalences that are obvious from the surrounding
+ * program but invisible to a purely syntactic comparator.
  *
  * Four pieces of context are extracted:
  *
  *   - **Definitional aliases (`defs`).** For every `var` resource whose
  *     expression parses cleanly, we record `name → parsed body`. The
- *     comparator substitutes these on either side, so a golden expression
- *     `CNTMJR.value < 2` (where `CNTMJR := Q1_NEW.length`) and a candidate
- *     expression `Q1_NEW.length < 2` resolve to the same canonical form.
+ *     comparator substitutes these on either side, so the expressions
+ *     `CNTMJR.value < 2` (where `CNTMJR := Q1_NEW.length`) and
+ *     `Q1_NEW.length < 2` resolve to the same canonical form.
  *     We deliberately skip vars whose expression fails to parse rather
  *     than treating them as opaque strings — substituting an unknown body
  *     would mask real differences.
@@ -21,8 +21,8 @@
  *     the survey-runtime invariant that a respondent answered the question
  *     before downstream logic fires. This default is more aggressive than
  *     the schema's literal default of 0, but it matches how survey logic
- *     is actually authored: the four sites in tmo-pr-deact that read
- *     `Q1_NEW.length` only execute when Q1_NEW has at least one selection.
+ *     is usually authored: logic that reads `Q1_NEW.length` runs only
+ *     once Q1_NEW has at least one selection.
  *     Explicit `min: 0` (a truly optional question) gets respected.
  *
  *   - **Single-select bindings (`singleSelectAsks`).** For every `radio`
@@ -71,19 +71,18 @@ const CHECKBOX_DEFAULT_MIN = 1;
 
 /**
  * Merge two equivalence environments, preferring the first argument on
- * conflict. Used by a comparator to combine the reference program's env with the
- * candidate's: most cross-side equivalences only need the golden's env
- * (defs declared on the golden side fold candidate references), but
- * candidates routinely invent intermediate var aliases of their own
- * (e.g., `PH1_NUM := PH1.count`) that the golden never declared. Including
- * the candidate's defs lets us recognize those.
+ * conflict. Used by a comparator to combine the environments of the two
+ * programs it compares: most equivalences only need the first program's
+ * env (its defs fold references on the other side), but the second program
+ * may declare intermediate var aliases of its own (e.g.,
+ * `PH1_NUM := PH1.count`) that the first never declared. Including the
+ * second program's defs lets us recognize those.
  *
- * Conflicts (same name, different body) resolve to the FIRST argument —
- * we pass the golden first so the golden's definition wins. A conflicting
- * candidate definition is independently diffed against its golden var,
- * so semantic divergence isn't silently absorbed; the merge just means
- * downstream expression-equivalence checks substitute with the golden's
- * (canonical) body for both sides.
+ * Conflicts (same name, different body) resolve to the FIRST argument, so
+ * its definition wins. A conflicting definition is compared on its own
+ * against the first program's var, so semantic divergence isn't silently
+ * absorbed; the merge just means downstream expression-equivalence checks
+ * substitute with the first program's body for both sides.
  */
 export function mergeEnvs(
   primary: EquivalenceEnv,

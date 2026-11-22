@@ -59,7 +59,7 @@ choiceList "brands" {
   choices = [{ value = 1, label = "One" }, { value = "two", label = "Two" }]
 }
 radio "pick" {
-  prompt = "Pick ![Company logo](\${file("logo.png")})"
+  prompt = "Pick ![Company logo](\${file("logo.png").url})"
   instructions = "Choose one."
   choices = [
     { value = true, label = "Yes", otherSpecify = { prompt = "Why?" } },
@@ -325,7 +325,7 @@ describe("translation diagnostics", () => {
 }
 number "age" {
   integer = true
-  prompt = "How old are you, \${session.device_type}?"
+  prompt = "How old are you, \${session.device.type}?"
 }
 `);
   const file = (
@@ -339,7 +339,7 @@ number "age" {
   });
   it("flags orphaned keys, mismatched references and the source locale", async () => {
     const orphan = file("fr", {
-      prompt: "Âge, ${session.device_type} ?",
+      prompt: "Âge, ${session.device.type} ?",
       promt: "x",
     });
     expect(findings(await p(), [orphan])).toEqual([
@@ -369,7 +369,7 @@ number "age" {
         path: 'translations["fr"]["age"]["prompt"]',
         level: "low",
         reasons: [
-          'fr translation of "prompt" in translation file fr.translations.json must keep the same references as the source text of number "age": expected ${session.device_type}; found none',
+          'fr translation of "prompt" in translation file fr.translations.json must keep the same references as the source text of number "age": expected ${session.device.type}; found none',
         ],
       },
     ]);
@@ -379,7 +379,7 @@ number "age" {
         {
           element: "age",
           field: "prompt",
-          expected: ["session.device_type"],
+          expected: ["session.device.type"],
           actual: [],
           origin: "file",
           file: "fr.translations.json",
@@ -392,11 +392,11 @@ number "age" {
       "c",
     ]);
     const reordered = file("fr", {
-      prompt: "${ session.device_type } : âge ? (${session.device_type})",
+      prompt: "${ session.device.type } : âge ? (${session.device.type})",
     });
     expect(findings(await p(), [reordered])).toEqual([]);
 
-    const source = file("en", { prompt: "${session.device_type}" });
+    const source = file("en", { prompt: "${session.device.type}" });
     expect(
       findings(await p(), [source]).map((f) => [f.path, f.level, f.reasons[0]]),
     ).toEqual([
@@ -414,13 +414,13 @@ number "age" {
       translations: {},
     };
     const report = translationReport(await p(), [
-      file("fr", { prompt: "${session.device_type}" }),
+      file("fr", { prompt: "${session.device.type}" }),
       regional,
     ]);
     expect(report.targetLocales).toEqual(["fr"]);
     expect(
       translationReport(await p(), [
-        file("fr", { prompt: "${session.device_type}" }),
+        file("fr", { prompt: "${session.device.type}" }),
         {
           ...regional,
           translations: { "@metadata": { name: "S (Canada)" } },
@@ -445,7 +445,7 @@ number "age" {
       [
         'translations["it"]["age"]["prompt"]',
         "low",
-        'it translation of "prompt" in translation file it.translations.json must keep the same references as the source text of number "age": expected ${session.device_type}; found none',
+        'it translation of "prompt" in translation file it.translations.json must keep the same references as the source text of number "age": expected ${session.device.type}; found none',
       ],
       [
         "program[0]",

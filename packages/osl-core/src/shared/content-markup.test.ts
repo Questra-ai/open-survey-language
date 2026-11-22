@@ -24,7 +24,7 @@ describe("content markup", () => {
       "**Bold**, *emphasis*, `code`, [link](https://example.com)\n\n- one\n- two",
     );
     ok(
-      '![Logo](${file("logo.png")}) and <https://example.com> or <me@example.com>',
+      '![Logo](${file("logo.png").url}) and <https://example.com> or <me@example.com>',
     );
     ok("An <u>underlined</u> word<br>next line<br/>and <br /> again");
     ok('<span style="color: #c00">red</span>');
@@ -52,8 +52,8 @@ describe("content markup", () => {
       "<em> is not allowed in content; write *emphasis*",
     );
     bad(
-      '<img src="${file("a.png")}" alt="A">',
-      'HTML tag <img> is not allowed in content; write ![alternative text](${file("name")})',
+      '<img src="${file("a.png").url}" alt="A">',
+      'HTML tag <img> is not allowed in content; write ![alternative text](${file("name").url})',
     );
     bad(
       '<a href="https://example.com">x</a>',

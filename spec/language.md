@@ -54,15 +54,54 @@ from outside. Tables hold reference data, optionally with declared, typed column
 
 ## Expressions and references
 
-Runtime-expression attributes are parsed to the shared Acorn-based expression AST;
-HCL interpolation wrappers are normalized by the mapping. Supported constructs include
-literals, resource references and members, arithmetic/comparison/logical operators,
-conditional expressions, arrays/objects, indexing, registered function/method calls,
-arrow expressions, HCL splats and list/object comprehensions. These are language
-expressions, not permission to execute arbitrary JavaScript statements or globals.
-The AST parser and verifier reject unsupported syntax, unknown helpers and invalid
-member use. [The complete registry](expressions.md) defines callable signatures,
-member meaning and session fields. There is no invented `join` or `anyContains` helper.
+An expression is written where a field takes one (`when`, `expression`,
+`choices`, a `validation` rule) and inside every `${...}` slot of content. HCL
+interpolation wrappers are normalized by the mapping. An expression is made of
+literals, element references and their members, arithmetic, comparison and
+logical operators, conditional expressions, lists and objects, indexing, calls
+to the functions of the [expression reference](expressions.md), splats and
+list/object comprehensions. Nothing else is in scope: a name that is not an
+element, a loop iterator, a function or `session` is an undeclared identifier,
+and the verifier rejects unsupported syntax, unknown functions and invalid member
+use. The [expression reference](expressions.md) defines every function's
+signature, every member's meaning and the session fields.
+
+A function is called with the number of arguments its signature gives; a call
+with fewer or more is a `low` finding. An argument the signature writes as
+keywords, such as the `"and" | "or"` of `formatList` and the unit of
+`dateDiff`, is one of those keywords written literally; anything else is a `low`
+finding. The functions that take a regular expression (`regex`, `regexall` and
+`replace`) read it in the [portable pattern subset](#patterns), and a literal
+pattern outside the subset is a `low` finding; unlike a `pattern` field, these
+functions look for a match anywhere in their text.
+
+`concat` is the only function that joins lists, and its result keeps the type of
+its items, so `choices = concat(brands.choices, [ … ])` is a list of choices.
+`join(items, separator)` joins values mechanically, for a code passed elsewhere.
+A list a respondent reads is written with `formatList(items, "and")` or
+`formatList(items, "or")`: the host writes it by the standard rules of the
+language the respondent is taking the survey in, conjunction included, so
+"Acme, Bolt and Cask" reads "Acme, Bolt et Cask" in French. No translatable
+wording sits inside a `${...}` slot, so a translation's slots still match its
+source and a translator never edits one.
+
+`shuffle`, and `order = "shuffle"` on a question, are stable per respondent: the
+same respondent gets the same order for the whole of their session, so going
+back a page does not reshuffle, and the order recorded is the order shown.
+
+Dates are ISO 8601 text without a time zone, as a `date` answer holds them.
+`today()` is the current date at day precision (`2024-05-31`), dates compare
+directly, and `dateDiff(a, b, unit)` counts whole `years`, `months` or `days`
+from `a` to `b`.
+
+`session` holds exactly five fields: `session.device.type` (`desktop`, `tablet`
+or `mobile`), `session.device.os` and `session.device.browser` (the operating
+system and browser families), `session.locale` (the language the respondent is
+taking the survey in) and `session.elapsedSeconds` (the time since the
+respondent started, measured by the host and including time away from the
+screen). Reading anything else from `session`, or `session` or
+`session.device` as a whole, is a `low` finding. Each host says which fields it
+can honour.
 
 `.value`, `.presented` and `.answered` have distinct capabilities determined by kind.
 Selection members preserve scalar versus array shapes. Array property broadcasting
@@ -84,7 +123,10 @@ survey maps the name to the bytes it stores for that survey.
 
 ```hcl
 display "welcome" {
-  content = "![Our logo](${file("logo.png")}) Welcome. Read the [terms](${file("terms.pdf")})."
+  content = "![Our logo](${file("logo.png").url}) Welcome. Read the [terms](${file("terms.pdf").url})."
+}
+display "passage" {
+  content = "${file("passage.txt").text}"
 }
 table "segments" {
   from = file("segments.csv")
@@ -92,12 +134,25 @@ table "segments" {
 ```
 
 - `file()` takes exactly one argument, a string literal.
-- In content and in other expressions the call produces a string: a URL the
-  host supplies when it renders the survey.
-- [`table.from`](elements/table.md) and [`cross.designFile`](elements/cross.md)
-  take a `file("name")` call with a fixed name. There the host reads the file's
-  bytes; the normalized resource stores the name. The host, not the language,
-  validates the file's type and contents.
+- `file("name")` is a file, and a member says what is wanted from it:
+
+  | Form                        | Gives                                    |
+  | --------------------------- | ---------------------------------------- |
+  | `file("logo.png").url`      | A URL the host supplies, possibly signed |
+  | `file("terms.txt").text`    | The file's contents as text              |
+  | `file("regions.json").json` | The file's contents parsed into values   |
+
+  `.url` is for images, video, audio and links in content and for passing a file
+  to a component; `.text` pipes a passage kept in a file; `.json` reads
+  reference data or settings. A host sets a size limit for reading contents and
+  may refuse a content read as a platform diagnostic.
+
+- A bare `file("name")` is written only where an element takes a file:
+  [`table.from`](elements/table.md) and [`cross.designFile`](elements/cross.md),
+  with a fixed name. There the host reads the file's bytes; the normalized
+  resource stores the name. The host, not the language, validates the file's
+  type and contents. A bare `file(…)` in content or in any other expression is a
+  `low` finding that says to add a member.
 - A name is 1 to 255 characters and contains no `\` and no control character.
   A name MAY be a path: segments separated by `/`, as in
   `file("images/logo.png")`. Every segment MUST be non-empty and MUST NOT be
@@ -124,7 +179,7 @@ forEach "eachBrand" {
   as   = "brand"
   display "pack" {
     # pack-acme.png and pack-zenith.png
-    content = "![${brand.label}](${file("pack-${brand.value}.png")})"
+    content = "![${brand.label}](${file("pack-${brand.value}.png").url})"
   }
 }
 ```
@@ -137,9 +192,10 @@ static (for example one that depends on a received value, or the rounds of a
 breaks the name rule. A lookup into an inline `table` is not enumerated.
 
 A conforming compiler exposes the list: the core's `referencedFiles(program,
-translationFiles)` returns every referenced name with the path of the field it
-came from — content fields, expressions, translation files, `table.from` and
-`cross.designFile` — together with the findings above.
+translationFiles)` returns every referenced name, whichever member reads it,
+with the path of the field it came from — content fields, expressions,
+translation files, `table.from` and `cross.designFile` — together with the
+findings above.
 A file that is referenced but absent is a host condition, not a language
 finding: the language does not know which files exist.
 
@@ -178,7 +234,7 @@ text belongs to the placement, not to the file. A link, `[text](url)`, offers
 the file or page without embedding it.
 
 ```hcl
-prompt = "Watch the clip, then answer.\n\n![A person opening the box](${file("unboxing.mp4")})"
+prompt = "Watch the clip, then answer.\n\n![A person opening the box](${file("unboxing.mp4").url})"
 ```
 
 This specification does not include a Markdown renderer; producing what the
@@ -403,9 +459,10 @@ locale falls back to its parent locales (`fr-CA` → `fr`) and then to the sourc
 text.
 
 Translated text MUST keep the same set of `${...}` references as its source; a
-difference is a `low` finding. A slot that is exactly a [`file("name")`](#files)
-call is exempt, so a locale can show its own file; it is still enumerated and
-checked like any other file reference. Translated content obeys the
+difference is a `low` finding. A slot that is exactly one read of a
+[file](#files), such as `${file("logo.png").url}`, is exempt, so a locale can
+show its own file; it is still enumerated and checked like any other file
+reference. Translated content obeys the
 [content markup](#content-markup) rule. For each target locale the verifier reports
 missing translations (`medium`, once per element) and orphaned entries that match
 no element or human-readable field (`medium`). The

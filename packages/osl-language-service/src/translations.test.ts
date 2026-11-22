@@ -19,7 +19,7 @@ display "thanks" {
   content = "Thank you."
 }
 display "note" {
-  content = "![Logo](\${file("logo.png")}) Hello \${session.device_type}"
+  content = "![Logo](\${file("logo.png").url}) Hello \${session.device.type}"
 }
 `;
 const french = (
@@ -37,7 +37,8 @@ const complete = {
   out: { message: "Merci de votre temps." },
   thanks: { content: "Merci." },
   note: {
-    content: '![Logo](${file("logo-fr.png")}) Bonjour ${session.device_type}',
+    content:
+      '![Logo](${file("logo-fr.png").url}) Bonjour ${session.device.type}',
   },
 };
 describe("translations authoring", () => {
@@ -80,7 +81,7 @@ describe("translations authoring", () => {
         ...complete,
         note: {
           content:
-            '![Logo](${file("logo-fr.png")}) Bonjour ${session.os} ${session.device_type}',
+            '![Logo](${file("logo-fr.png").url}) Bonjour ${session.device.os} ${session.device.type}',
         },
       }),
     );
@@ -103,15 +104,15 @@ describe("translations authoring", () => {
     expect(
       await at(
         source.replace(
-          "Hello ${session.device_type}",
-          "<b>Hello</b> ${session.device_type} ${file(session.os)}",
+          "Hello ${session.device.type}",
+          "<b>Hello</b> ${session.device.type} ${file(session.device.os).url}",
         ),
       ),
     ).toEqual([
       [
         "error",
         "low",
-        '"![Logo](${file("logo.png")}) <b>Hello</b> ${session.device_type} ${file(session.os)}"',
+        '"![Logo](${file("logo.png").url}) <b>Hello</b> ${session.device.type} ${file(session.device.os).url}"',
         [
           "HTML tag <b> is not allowed in content",
           "the argument of file() must be a string literal",
@@ -120,7 +121,7 @@ describe("translations authoring", () => {
     ]);
     const call = source.indexOf("file(") + 2;
     expect(service.hover(source, call)?.markdown).toContain(
-      "file(name: string) -> string",
+      "file(name: string) -> file",
     );
     const slot = source.indexOf("${file") + 2;
     expect(service.completions(source, slot).map((c) => c.label)).toContain(

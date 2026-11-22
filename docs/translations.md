@@ -205,29 +205,36 @@ reference is a `low` (error) finding, because it would change what is piped.
 Plain display text (`metadata.name`) has no references, so its translation must
 have none.
 
-A slot that is exactly a [`file("name")`](../spec/language.md#files) call is not
-compared, so a locale can show its own file:
+A slot that is exactly one read of a [file](../spec/language.md#files), such
+as `${file("logo.png").url}`, is not compared, so a locale can show its own
+file:
 
 ```hcl
 display "welcome" {
-  content = "![Our logo](${file("logo.png")}) Welcome, ${firstName.value}."
+  content = "![Our logo](${file("logo.png").url}) Welcome, ${firstName.value}."
 }
 ```
 
 ```json
 {
   "welcome": {
-    "content": "![Notre logo](${file(\"logo-fr.png\")}) Bienvenue, ${firstName.value}."
+    "content": "![Notre logo](${file(\"logo-fr.png\").url}) Bienvenue, ${firstName.value}."
   }
 }
 ```
 
-`${firstName.value}` must appear in both; the two `file()` slots need not match.
+`${firstName.value}` must appear in both; the two file slots need not match.
 A file named in a translation is enumerated and checked like any other file
 reference, and `referencedFiles` lists it.
 
 Because the references are the same expressions, they have the same types as in
 the source.
+
+A list piped into text a respondent reads is written with `formatList`, as in
+`${formatList([for c in Q1.selected : c.label], "and")}`. Its conjunction is the
+keyword `"and"` or `"or"`, not wording: the host writes the list by the rules of
+the respondent's language, so the slot is the same in every translation and a
+translator never edits it.
 
 ## Verifier diagnostics
 

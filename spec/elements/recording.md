@@ -6,7 +6,7 @@ Declares a respondent video or audio recording input.
 
 ## Inputs
 
-Configure `prompt` and `recording` constraints such as duration; shared input behavior applies. To play an existing video, embed a [stored file](../language.md#files) in content: `![alternative text](${file("clip.mp4")})`.
+Configure `prompt` and `recording` constraints such as duration; shared input behavior applies. To play an existing video, embed a [stored file](../language.md#files) in content: `![alternative text](${file("clip.mp4").url})`.
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. Consult this kind’s schema for accepted configuration; input fields are not universal.
 

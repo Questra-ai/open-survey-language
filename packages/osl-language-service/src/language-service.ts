@@ -41,9 +41,12 @@ import {
   EXPRESSION_MEMBERS,
   resourceKindExposesMember,
   resourceMembers,
+  FILE_MEMBERS,
+  SESSION_GROUPS,
   SESSION_MEMBER_SPECS,
   SESSION_ROOT,
   STANDARD_FUNCTIONS,
+  sessionFieldsUnder,
 } from "@questra-ai/osl-core/expressions";
 import { expressionReferenceOffsets } from "./expression-reference-offsets.ts";
 import { authoringContext } from "./authoring-context.ts";
@@ -438,27 +441,39 @@ export function hoverOsl(
           },
         }
       : undefined;
-  const sessionMember = sessionMemberAtPosition(document.text, position);
-  if (sessionMember) {
+  const sessionField = sessionFieldHover(
+    document.text.slice(0, index.offsetAt(word.range.start)),
+    word.word,
+  );
+  if (sessionField)
     return {
-      range: sessionMember.range,
-      contents: {
-        kind: "markdown",
-        value: `**${sessionMember.spec.signature}**\n\n${sessionMember.spec.description}`,
-      },
+      range: word.range,
+      contents: { kind: "markdown", value: sessionField },
     };
-  }
 
   if (word.word === SESSION_ROOT) {
     return {
       range: word.range,
       contents: {
         kind: "markdown",
-        value:
-          "**session** — runtime context fixed at session init. Access fields like `session.device_type` and `session.os`.",
+        value: SESSION_ROOT_MARKDOWN,
       },
     };
   }
+
+  const fileMember = /\bfile\(\s*"(?:[^"\\]|\\.)*"\s*\)\s*\.$/.test(
+    document.text.slice(0, index.offsetAt(word.range.start)),
+  )
+    ? FILE_MEMBERS[word.word]
+    : undefined;
+  if (fileMember !== undefined)
+    return {
+      range: word.range,
+      contents: {
+        kind: "markdown",
+        value: `**file(…).${word.word}**\n\n${fileMember}`,
+      },
+    };
 
   const beforeWord = document.text.slice(0, index.offsetAt(word.range.start));
   const chain =
@@ -925,20 +940,46 @@ function expressionCompletions(
   beforeCursor: string,
 ): CompletionItem[] {
   const context = authoringContext(document, offset);
-  const sessionPrefix = /session\.([A-Za-z_][A-Za-z0-9_]*)?$/.exec(
-    beforeCursor.trim(),
-  );
+  const sessionPrefix =
+    /\bsession\.(?:([A-Za-z_][A-Za-z0-9_]*)\.)?([A-Za-z_][A-Za-z0-9_]*)?$/.exec(
+      beforeCursor.trim(),
+    );
   if (sessionPrefix) {
-    const typed = sessionPrefix[1] ?? "";
-    return SESSION_MEMBER_SPECS.filter((spec) =>
-      spec.name.startsWith(typed),
-    ).map((spec) => ({
-      label: spec.name,
-      kind: "property" as const,
-      detail: spec.signature,
-      documentation: { kind: "markdown" as const, value: spec.description },
-      insertText: spec.name,
-    }));
+    const group = sessionPrefix[1];
+    const typed = sessionPrefix[2] ?? "";
+    return sessionFieldsUnder(group)
+      .filter((name) => name.startsWith(typed))
+      .map((name) => {
+        const path = group === undefined ? name : `${group}.${name}`;
+        const spec = SESSION_MEMBER_SPECS.find((spec) => spec.name === path);
+        return {
+          label: name,
+          kind: "property" as const,
+          detail: spec ? spec.signature : `session.${path}`,
+          documentation: {
+            kind: "markdown" as const,
+            value: spec ? spec.description : (SESSION_GROUPS[name] ?? ""),
+          },
+          insertText: name,
+        };
+      });
+  }
+  if (
+    /\bfile\(\s*"(?:[^"\\]|\\.)*"\s*\)\s*\.([A-Za-z_][A-Za-z0-9_]*)?$/.test(
+      beforeCursor.trim(),
+    )
+  ) {
+    const typed =
+      /\.([A-Za-z_][A-Za-z0-9_]*)?$/.exec(beforeCursor.trim())?.[1] ?? "";
+    return Object.entries(FILE_MEMBERS)
+      .filter(([name]) => name.startsWith(typed))
+      .map(([name, description]) => ({
+        label: name,
+        kind: "property" as const,
+        detail: `file(…).${name}`,
+        documentation: { kind: "markdown" as const, value: description },
+        insertText: name,
+      }));
   }
 
   const chainPrefix =
@@ -1052,12 +1093,8 @@ function expressionCompletions(
   const sessionRoot: CompletionItem = {
     label: SESSION_ROOT,
     kind: "variable",
-    detail: "session -> SessionContext",
-    documentation: {
-      kind: "markdown",
-      value:
-        "Runtime session context fixed at init. Access fields with dot notation, e.g. `session.device_type`.",
-    },
+    detail: "session",
+    documentation: { kind: "markdown", value: SESSION_ROOT_MARKDOWN },
     insertText: `${SESSION_ROOT}.`,
   };
 
@@ -1086,28 +1123,18 @@ function expressionCompletions(
   ];
 }
 
-function sessionMemberAtPosition(
-  text: string,
-  position: Position,
-): { spec: (typeof SESSION_MEMBER_SPECS)[number]; range: Range } | undefined {
-  const index = createTextIndex(text);
-  const line = index.lineText(position.line);
-  const before = line.slice(0, position.character);
-  const match = /session\.([A-Za-z_][A-Za-z0-9_]*)$/.exec(before);
+const SESSION_ROOT_MARKDOWN = `**session** — what an expression can read about the respondent's session: ${SESSION_MEMBER_SPECS.map((spec) => `\`session.${spec.name}\``).join(", ")}.`;
+
+/** Hover text for a field of `session`, given the text before the word. */
+function sessionFieldHover(before: string, word: string): string | undefined {
+  const match = /\bsession\.(?:([A-Za-z_][A-Za-z0-9_]*)\.)?$/.exec(before);
   if (!match) return undefined;
-  const member = match[1]!;
-  const spec = SESSION_MEMBER_SPECS.find(
-    (candidate) => candidate.name === member,
-  );
-  if (!spec) return undefined;
-  const start = position.character - member.length;
-  return {
-    spec,
-    range: {
-      start: { line: position.line, character: start },
-      end: position,
-    },
-  };
+  const group = match[1];
+  if (!sessionFieldsUnder(group).includes(word)) return undefined;
+  const path = group === undefined ? word : `${group}.${word}`;
+  const spec = SESSION_MEMBER_SPECS.find((spec) => spec.name === path);
+  if (spec) return `**${spec.signature}**\n\n${spec.description}`;
+  return `**session.${path}**\n\n${SESSION_GROUPS[word] ?? ""}`;
 }
 
 function declarationForWord(

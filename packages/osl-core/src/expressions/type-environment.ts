@@ -5,6 +5,7 @@ import {
   type ResourceScopeIndex,
 } from "../resources/scopes.ts";
 import { STANDARD_FUNCTIONS } from "./functions.ts";
+import { SESSION_ROOT, SESSION_VALUE_TYPE } from "./globals.ts";
 import {
   arrayType,
   elementType,
@@ -71,6 +72,10 @@ export function resourceTypeEnvironment(
         return member === undefined ? item : memberType(item, member);
       }
       if (name === "loopIndex" && scope.declared.has(name)) return "integer";
+      if (name === SESSION_ROOT)
+        return member === undefined
+          ? SESSION_VALUE_TYPE
+          : memberType(SESSION_VALUE_TYPE, member);
       const resolved = resolveScopedName(scope, name);
       const resource = resolved ? index.resources.get(resolved) : undefined;
       return resource ? output(resource, member ?? "value") : "any";
