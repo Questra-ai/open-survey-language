@@ -13,7 +13,7 @@ import { resourceReferenceGraph } from "../resources/references.ts";
  *      should match that semantic. Per-kind `verify` methods still re-set
  *      their own name in `scope.declared` (idempotent).
  *   2. Walk the program in document order. For each resource:
- *      a. Validate `ResourceTags` (section / page references).
+ *      a. Validate `ElementFields` (page references, `when`).
  *      b. Invoke `RESOURCE_KINDS[r.kind].verify(r, ctx)` if defined.
  *   3. Tally findings by path; produce the triage list.
  *

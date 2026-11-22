@@ -3,8 +3,8 @@
  * top-level resource (`scalar`, `radio`, `checkbox`, `rank`, `matrix`,
  * `experiment`).
  *
- * This is the structural counterpart of `RESOURCE_TAG_FIELDS` (in
- * `resource-tags.ts`). It captures the cross-cutting authoring fields
+ * This is the structural counterpart of `ELEMENT_FIELDS` (in
+ * `element-fields.ts`). It captures the cross-cutting authoring fields
  * — `prompt`, `instructions`, `input`,
  * `validation`, `autoSet`, `noAnswer` — so the per-kind
  * resource files can spread one zod object instead of restating each
@@ -46,7 +46,7 @@ export { FILTER_IMPLICIT_PARAMS } from "./choice-bindings.ts";
 
 /**
  * Zod field set that every input-resource schema spreads. Mirrors the
- * `RESOURCE_TAG_FIELDS` pattern.
+ * `ELEMENT_FIELDS` pattern.
  */
 export const INPUT_FIELDS = {
   prompt: ContentSchema,

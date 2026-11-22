@@ -194,9 +194,9 @@ export type HclMapContext = {
    */
   readContent(raw: unknown): string | undefined;
 
-  readResourceTags(
+  readElementFields(
     body: Record<string, unknown>,
-  ): import("../shared/resource-tags.ts").ResourceTags;
+  ): import("../shared/element-fields.ts").ElementFields;
 
   mapChoiceSource(raw: unknown): ChoiceSource;
   mapChoice(raw: unknown): Choice;

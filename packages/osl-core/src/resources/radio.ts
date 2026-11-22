@@ -16,9 +16,9 @@ import {
   type InputFields,
 } from "../shared/input-fields.ts";
 import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
+  ELEMENT_FIELDS,
+  type ElementFields,
+} from "../shared/element-fields.ts";
 import { verifyInputResourceCommon } from "../verifier/input-resource.ts";
 import { defineResource } from "./definition.ts";
 import { radioOutputs } from "./radio-answer.ts";
@@ -65,7 +65,7 @@ export const RadioResourceSchema = z.object({
   name: IdentifierSchema,
   choices: RadioChoiceSourceSchema,
   ...INPUT_FIELDS,
-  ...RESOURCE_TAG_FIELDS,
+  ...ELEMENT_FIELDS,
   prompt: ContentSchema.refine(
     (text) => text.replace(/<[^>]*>/g, "").trim().length > 0,
     "radio.prompt must contain nonempty content",
@@ -171,7 +171,7 @@ export const radioKind = defineResource<RadioResource>({
       name,
       ...readInputFields("radio", name, normalizedBody, ctx),
       choices: mappedChoices,
-      ...ctx.readResourceTags(body),
+      ...ctx.readElementFields(body),
     } as RadioResource;
   },
   verify(resource, ctx) {

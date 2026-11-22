@@ -32,9 +32,9 @@ import {
   type InputFields,
 } from "../shared/input-fields.ts";
 import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
+  ELEMENT_FIELDS,
+  type ElementFields,
+} from "../shared/element-fields.ts";
 import { verifyInputResourceCommon } from "../verifier/input-resource.ts";
 import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
 
@@ -77,7 +77,7 @@ export const TextHighlightResourceSchema = z.object({
   minHighlights: z.number().int().min(0).optional(),
   maxHighlights: z.number().int().min(1).optional(),
   ...INPUT_FIELDS,
-  ...RESOURCE_TAG_FIELDS,
+  ...ELEMENT_FIELDS,
 });
 
 export type TextHighlightResource = {
@@ -88,7 +88,7 @@ export type TextHighlightResource = {
   minHighlights?: number;
   maxHighlights?: number;
 } & InputFields &
-  ResourceTags;
+  ElementFields;
 
 export const textHighlightKind: ResourceKindSpec<TextHighlightResource> & {
   inputBinding: true;
@@ -142,7 +142,7 @@ export const textHighlightKind: ResourceKindSpec<TextHighlightResource> & {
       markers,
       ...(minHighlights !== undefined ? { minHighlights } : {}),
       ...(maxHighlights !== undefined ? { maxHighlights } : {}),
-      ...ctx.readResourceTags(body),
+      ...ctx.readElementFields(body),
     };
   },
   verify(resource, ctx) {

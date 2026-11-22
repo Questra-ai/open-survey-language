@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapChoiceSource, readResourceTags } from "./shared-mappers.ts";
+import { mapChoiceSource, readElementFields } from "./shared-mappers.ts";
 
 describe("mapChoiceSource", () => {
   it("wraps bare arrays as static ChoiceSource", () => {
@@ -26,12 +26,12 @@ describe("mapChoiceSource", () => {
   });
 });
 
-describe("readResourceTags", () => {
+describe("readElementFields", () => {
   it("reads typed page references", () => {
-    expect(readResourceTags({ page: "${Intro.id}" })).toEqual({
+    expect(readElementFields({ page: "${Intro.id}" })).toEqual({
       page: { kind: "resourceReference", targetKind: "page", name: "Intro" },
     });
-    expect(() => readResourceTags({ page: "Intro" })).toThrow(
+    expect(() => readElementFields({ page: "Intro" })).toThrow(
       /native page identity reference/,
     );
   });

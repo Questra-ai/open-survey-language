@@ -366,10 +366,10 @@ function mapValueRange(
   };
 }
 
-export function readResourceTags(
+export function readElementFields(
   body: Record<string, unknown>,
-): import("../shared/resource-tags.ts").ResourceTags {
-  const out: ReturnType<typeof readResourceTags> = {};
+): import("../shared/element-fields.ts").ElementFields {
+  const out: ReturnType<typeof readElementFields> = {};
   if (body.page !== undefined)
     out.page = readResourceReference(body.page, "page");
   const when = unwrapRuntimeExpression(body.when, "when");

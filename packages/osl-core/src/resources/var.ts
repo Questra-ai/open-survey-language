@@ -29,22 +29,22 @@ import type { DataType } from "../shared/data-type.ts";
 import { expressionField, type Expression } from "../shared/expression.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
+  ELEMENT_FIELDS,
+  type ElementFields,
+} from "../shared/element-fields.ts";
 import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
 
-const VAR_RESOURCE_TAG_FIELDS = {
-  page: RESOURCE_TAG_FIELDS.page,
-  annotations: RESOURCE_TAG_FIELDS.annotations,
+const VAR_ELEMENT_FIELDS = {
+  page: ELEMENT_FIELDS.page,
+  annotations: ELEMENT_FIELDS.annotations,
 };
-type VarResourceTags = Omit<ResourceTags, "when">;
+type VarElementFields = Omit<ElementFields, "when">;
 
 // Common fields every var carries regardless of `type`.
 const VAR_COMMON_FIELDS = {
   kind: z.literal("var"),
   name: IdentifierSchema,
-  ...VAR_RESOURCE_TAG_FIELDS,
+  ...VAR_ELEMENT_FIELDS,
 };
 
 const PrimitiveVarSchema = z.object({
@@ -95,7 +95,7 @@ export const VarResourceSchema = z
 type VarCommon = {
   kind: "var";
   name: Identifier;
-} & VarResourceTags;
+} & VarElementFields;
 
 export type VarResource =
   | (VarCommon & {
@@ -149,7 +149,7 @@ export const varKind: ResourceKindSpec<VarResource> = {
     const common = {
       kind: "var" as const,
       name: label!,
-      ...readVarResourceTags(body, ctx),
+      ...readVarElementFields(body, ctx),
     };
 
     if (type === "single" || type === "multi") {
@@ -205,13 +205,13 @@ export const varKind: ResourceKindSpec<VarResource> = {
   },
 };
 
-function readVarResourceTags(
+function readVarElementFields(
   body: Record<string, unknown>,
   ctx: HclMapContext,
-): VarResourceTags {
-  const tags = ctx.readResourceTags(body);
+): VarElementFields {
+  const common = ctx.readElementFields(body);
   return {
-    ...(tags.page !== undefined ? { page: tags.page } : {}),
+    ...(common.page !== undefined ? { page: common.page } : {}),
   };
 }
 

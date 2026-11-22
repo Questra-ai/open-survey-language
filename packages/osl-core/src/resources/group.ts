@@ -115,7 +115,7 @@ export const groupKind: ResourceKindSpec<GroupResource> = {
       ? (childRaw as Resource[])
       : [];
 
-    const tags = ctx.readResourceTags(body);
+    const common = ctx.readElementFields(body);
     const randomize = readRandomizeSpec(body["randomize"], ctx);
 
     return {
@@ -123,7 +123,7 @@ export const groupKind: ResourceKindSpec<GroupResource> = {
       name: label!,
       body: bodyResources,
       ...(randomize !== undefined ? { randomize } : {}),
-      ...tags,
+      ...common,
     };
   },
   verify(resource, ctx) {

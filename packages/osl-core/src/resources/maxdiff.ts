@@ -51,9 +51,9 @@ import {
   type InputFields,
 } from "../shared/input-fields.ts";
 import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
+  ELEMENT_FIELDS,
+  type ElementFields,
+} from "../shared/element-fields.ts";
 import { verifyInputResourceCommon } from "../verifier/input-resource.ts";
 import type { ResourceKindSpec } from "./registry.ts";
 
@@ -72,7 +72,7 @@ export const MaxdiffResourceSchema = z.object({
   leftLabel: ContentSchema,
   rightLabel: ContentSchema,
   ...MAXDIFF_INPUT_FIELDS,
-  ...RESOURCE_TAG_FIELDS,
+  ...ELEMENT_FIELDS,
 });
 
 export type MaxdiffResource = {
@@ -82,7 +82,7 @@ export type MaxdiffResource = {
   leftLabel: Content;
   rightLabel: Content;
 } & Omit<InputFields, "optional"> &
-  ResourceTags;
+  ElementFields;
 
 export const maxdiffKind: ResourceKindSpec<MaxdiffResource> & {
   inputBinding: true;
@@ -126,7 +126,7 @@ export const maxdiffKind: ResourceKindSpec<MaxdiffResource> & {
       items,
       leftLabel,
       rightLabel,
-      ...ctx.readResourceTags(body),
+      ...ctx.readElementFields(body),
     };
   },
   verify(resource, ctx) {

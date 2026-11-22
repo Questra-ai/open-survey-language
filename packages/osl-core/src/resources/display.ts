@@ -8,22 +8,22 @@ import { z } from "zod";
 import { ContentSchema, type Content } from "../shared/content.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
+  ELEMENT_FIELDS,
+  type ElementFields,
+} from "../shared/element-fields.ts";
 import type { ResourceKindSpec } from "./registry.ts";
 
 export const DisplayResourceSchema = z.object({
   kind: z.literal("display"),
   name: IdentifierSchema,
   content: ContentSchema,
-  ...RESOURCE_TAG_FIELDS,
+  ...ELEMENT_FIELDS,
 });
 export type DisplayResource = {
   kind: "display";
   name: Identifier;
   content: Content;
-} & ResourceTags;
+} & ElementFields;
 
 export const displayKind: ResourceKindSpec<DisplayResource> = {
   kind: "display",
@@ -37,7 +37,7 @@ export const displayKind: ResourceKindSpec<DisplayResource> = {
       kind: "display",
       name: label!,
       content: ctx.readContent(body["content"]) ?? "",
-      ...ctx.readResourceTags(body),
+      ...ctx.readElementFields(body),
     };
   },
   verify(resource, ctx) {

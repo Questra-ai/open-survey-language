@@ -66,9 +66,9 @@ import {
   type MatrixAnswer,
 } from "../shared/matrix-answer.ts";
 import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
+  ELEMENT_FIELDS,
+  type ElementFields,
+} from "../shared/element-fields.ts";
 import { verifyInputResourceCommon } from "../verifier/input-resource.ts";
 import type { ResourceKindSpec } from "./registry.ts";
 
@@ -103,7 +103,7 @@ export const MatrixResourceSchema = z.object({
   /** Bipolar end labels (e.g. "Strongly disagree" / "Strongly agree"). */
   endLabels: EndLabelsSchema,
   ...INPUT_FIELDS,
-  ...RESOURCE_TAG_FIELDS,
+  ...ELEMENT_FIELDS,
 });
 
 export type MatrixResource = {
@@ -114,7 +114,7 @@ export type MatrixResource = {
   answer: MatrixAnswer;
   endLabels?: MatrixEndLabels;
 } & InputFields &
-  ResourceTags;
+  ElementFields;
 
 export const matrixKind: ResourceKindSpec<MatrixResource> & {
   inputBinding: true;
@@ -168,7 +168,7 @@ export const matrixKind: ResourceKindSpec<MatrixResource> & {
       cols: ctx.mapChoiceSource(body["cols"]),
       answer,
       ...(endLabels !== undefined ? { endLabels } : {}),
-      ...ctx.readResourceTags(body),
+      ...ctx.readElementFields(body),
     };
   },
   verify(resource, ctx) {

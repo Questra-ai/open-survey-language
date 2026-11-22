@@ -21,7 +21,7 @@ export * from "./input-fields.ts";
 export * from "./constraint.ts";
 export * from "./external-source.ts";
 export * from "./no-answer.ts";
-export * from "./resource-tags.ts";
+export * from "./element-fields.ts";
 export * from "./selection-strategy.ts";
 
 export * from "./resource-reference.ts";

@@ -2,7 +2,7 @@ import { inputChoiceBindings } from "./choice-bindings.ts";
 /**
  * Input specifications — how an Ask is presented (display-only).
  *
- * Presentation preferences are opaque resource `tags`, owned by the frontend.
+ * Presentation preferences are opaque element `annotations`, owned by the frontend.
  *   - `randomize` / `randomizeRows` / `randomizeCols`: ordering strategy, with
  *     boolean / strategy-string shorthand or structured form
  *     (see `RandomizeSpecSchema`).

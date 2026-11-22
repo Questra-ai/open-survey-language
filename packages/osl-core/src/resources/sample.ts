@@ -54,9 +54,9 @@ import { ChoiceValueSchema, type ChoiceValue } from "../shared/choice.ts";
 import { ContentSchema, type Content } from "../shared/content.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
+  ELEMENT_FIELDS,
+  type ElementFields,
+} from "../shared/element-fields.ts";
 import {
   SELECTION_FIELDS,
   SampleStrategySchema,
@@ -94,7 +94,7 @@ export const SampleResourceSchema = z
     items: z.array(SampleItemSchema).min(1),
     strategy: SampleStrategySchema,
     ...SELECTION_FIELDS,
-    ...RESOURCE_TAG_FIELDS,
+    ...ELEMENT_FIELDS,
   })
   .superRefine((resource, ctx) => {
     if (resource.pickN > resource.items.length) {
@@ -125,7 +125,7 @@ export type SampleResource = {
   items: SampleItem[];
   strategy: SampleStrategy;
 } & SelectionFields &
-  ResourceTags;
+  ElementFields;
 
 export const sampleKind: ResourceKindSpec<SampleResource> = {
   kind: "sample",
@@ -150,7 +150,7 @@ export const sampleKind: ResourceKindSpec<SampleResource> = {
     const rounds = ctx.toNumber(body["rounds"]) ?? 1;
     const items = readSampleItems(name, body, ctx);
     const strategy = readSampleStrategy(name, body["strategy"], ctx);
-    const tags = ctx.readResourceTags(body);
+    const common = ctx.readElementFields(body);
     return {
       kind: "sample",
       name,
@@ -158,8 +158,8 @@ export const sampleKind: ResourceKindSpec<SampleResource> = {
       rounds,
       items,
       strategy,
-      ...(tags.page !== undefined ? { page: tags.page } : {}),
-      ...(tags.when !== undefined ? { when: tags.when } : {}),
+      ...(common.page !== undefined ? { page: common.page } : {}),
+      ...(common.when !== undefined ? { when: common.when } : {}),
     };
   },
   verify(resource, ctx) {

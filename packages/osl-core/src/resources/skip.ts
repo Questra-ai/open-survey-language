@@ -2,22 +2,22 @@ import { z } from "zod";
 import { isValidSkipTargetKind } from "./skip-targets.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
+  ELEMENT_FIELDS,
+  type ElementFields,
+} from "../shared/element-fields.ts";
 import type { ResourceKindSpec } from "./registry.ts";
 
 export const SkipResourceSchema = z.object({
   kind: z.literal("skip"),
   name: IdentifierSchema,
   target: IdentifierSchema,
-  ...RESOURCE_TAG_FIELDS,
+  ...ELEMENT_FIELDS,
 });
 export type SkipResource = {
   kind: "skip";
   name: Identifier;
   target: Identifier;
-} & ResourceTags;
+} & ElementFields;
 
 export const skipKind: ResourceKindSpec<SkipResource> = {
   kind: "skip",
@@ -31,7 +31,7 @@ export const skipKind: ResourceKindSpec<SkipResource> = {
       kind: "skip",
       name: label!,
       target: ctx.stripInterp(body["target"]) as string,
-      ...ctx.readResourceTags(body),
+      ...ctx.readElementFields(body),
     };
   },
   verify(resource, ctx) {

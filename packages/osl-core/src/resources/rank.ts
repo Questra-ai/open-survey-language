@@ -18,9 +18,9 @@ import {
   type InputFields,
 } from "../shared/input-fields.ts";
 import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
+  ELEMENT_FIELDS,
+  type ElementFields,
+} from "../shared/element-fields.ts";
 import { verifyInputResourceCommon } from "../verifier/input-resource.ts";
 import type { ResourceKindSpec } from "./registry.ts";
 
@@ -31,7 +31,7 @@ export const RankResourceSchema = z.object({
   min: z.number().int().min(0).optional(),
   max: z.number().int().min(1).optional(),
   ...INPUT_FIELDS,
-  ...RESOURCE_TAG_FIELDS,
+  ...ELEMENT_FIELDS,
 });
 
 export type RankResource = {
@@ -41,7 +41,7 @@ export type RankResource = {
   min?: number;
   max?: number;
 } & InputFields &
-  ResourceTags;
+  ElementFields;
 
 export const rankKind: ResourceKindSpec<RankResource> & {
   inputBinding: true;
@@ -70,7 +70,7 @@ export const rankKind: ResourceKindSpec<RankResource> & {
       choices: ctx.mapChoiceSource(body["choices"]),
       ...(min !== undefined ? { min } : {}),
       ...(max !== undefined ? { max } : {}),
-      ...ctx.readResourceTags(body),
+      ...ctx.readElementFields(body),
     };
   },
   verify(resource, ctx) {

@@ -12,7 +12,7 @@ import { z } from "zod";
 import { ChoiceSourceSchema } from "../shared/choice-source.ts";
 import { IdentifierSchema } from "../shared/identifier.ts";
 import { INPUT_FIELDS, readInputFields } from "../shared/input-fields.ts";
-import { RESOURCE_TAG_FIELDS } from "../shared/resource-tags.ts";
+import { ELEMENT_FIELDS } from "../shared/element-fields.ts";
 import { verifyInputResourceCommon } from "../verifier/input-resource.ts";
 import { defineResource } from "./definition.ts";
 import { checkboxOutputs } from "./checkbox-answer.ts";
@@ -60,7 +60,7 @@ export const CheckboxResourceSchema = z
     ...checkboxBoundsSchema.shape,
     choices: CheckboxChoiceSourceSchema,
     ...INPUT_FIELDS,
-    ...RESOURCE_TAG_FIELDS,
+    ...ELEMENT_FIELDS,
     prompt: ContentSchema.refine(
       (text) => text.replace(/<[^>]*>/g, "").trim().length > 0,
       "checkbox.prompt must contain nonempty content",
@@ -154,7 +154,7 @@ export const checkboxKind = defineResource<CheckboxResource>({
       ...(body.max !== undefined ? { max: body.max as number } : {}),
       ...readInputFields("checkbox", name, normalizedBody, ctx),
       choices: mappedChoices,
-      ...ctx.readResourceTags(body),
+      ...ctx.readElementFields(body),
     } as CheckboxResource;
   },
   verify(resource, ctx) {

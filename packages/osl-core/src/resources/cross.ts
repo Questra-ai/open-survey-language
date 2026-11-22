@@ -47,9 +47,9 @@ import {
   type FileName,
 } from "../shared/file-name.ts";
 import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
+  ELEMENT_FIELDS,
+  type ElementFields,
+} from "../shared/element-fields.ts";
 import {
   CrossStrategySchema,
   CrossVersionAssignmentSchema,
@@ -174,7 +174,7 @@ export const CrossResourceSchema = z
     partialProfile: CrossPartialProfileSchema.optional(),
     holdouts: z.array(CrossHoldoutSchema).optional(),
     alternativeSpecific: CrossAlternativeSpecificSchema.optional(),
-    ...RESOURCE_TAG_FIELDS,
+    ...ELEMENT_FIELDS,
   })
   .superRefine((resource, ctx) => {
     const importMode = resource.designFile !== undefined;
@@ -447,7 +447,7 @@ export type CrossResource = {
   partialProfile?: CrossPartialProfile;
   holdouts?: CrossHoldout[];
   alternativeSpecific?: CrossAlternativeSpecific;
-} & ResourceTags;
+} & ElementFields;
 
 export const crossKind: ResourceKindSpec<CrossResource> = {
   kind: "cross",
@@ -516,7 +516,7 @@ export const crossKind: ResourceKindSpec<CrossResource> = {
     const alternativeSpecific = importMode
       ? undefined
       : readAlternativeSpecific(name, body, ctx);
-    const tags = ctx.readResourceTags(body);
+    const common = ctx.readElementFields(body);
 
     return {
       kind: "cross",
@@ -532,8 +532,8 @@ export const crossKind: ResourceKindSpec<CrossResource> = {
       ...(partialProfile !== undefined ? { partialProfile } : {}),
       ...(holdouts !== undefined ? { holdouts } : {}),
       ...(alternativeSpecific !== undefined ? { alternativeSpecific } : {}),
-      ...(tags.page !== undefined ? { page: tags.page } : {}),
-      ...(tags.when !== undefined ? { when: tags.when } : {}),
+      ...(common.page !== undefined ? { page: common.page } : {}),
+      ...(common.when !== undefined ? { when: common.when } : {}),
     };
   },
   verify(resource, ctx) {

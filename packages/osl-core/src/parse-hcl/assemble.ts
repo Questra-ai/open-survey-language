@@ -51,7 +51,7 @@ import {
   mapExternalSource,
   mapMatrixAnswer,
   mapValue,
-  readResourceTags,
+  readElementFields,
 } from "./shared-mappers.ts";
 
 type Cursors = {
@@ -260,7 +260,7 @@ function makeHclMapContext(): HclMapContext {
     unwrapRuntimeExpression,
     requireRuntimeExpression,
     readContent,
-    readResourceTags,
+    readElementFields,
     mapChoiceSource,
     mapChoice,
     mapVarChoice,

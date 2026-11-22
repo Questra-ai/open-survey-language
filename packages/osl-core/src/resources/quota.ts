@@ -21,9 +21,9 @@ import { z } from "zod";
 import { expressionField, type Expression } from "../shared/expression.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
+  ELEMENT_FIELDS,
+  type ElementFields,
+} from "../shared/element-fields.ts";
 import type { ResourceKindSpec } from "./registry.ts";
 
 const QuotaBucketSchema = z
@@ -68,14 +68,14 @@ export const QuotaResourceSchema = z.object({
   kind: z.literal("quota"),
   name: IdentifierSchema,
   buckets: z.array(QuotaBucketSchema).min(1),
-  ...RESOURCE_TAG_FIELDS,
+  ...ELEMENT_FIELDS,
 });
 
 export type QuotaResource = {
   kind: "quota";
   name: Identifier;
   buckets: QuotaBucket[];
-} & ResourceTags;
+} & ElementFields;
 
 export const quotaKind: ResourceKindSpec<QuotaResource> = {
   kind: "quota",
@@ -105,13 +105,13 @@ export const quotaKind: ResourceKindSpec<QuotaResource> = {
         `quota "${label}" must declare at least one \`bucket "..." { ... }\` block`,
       );
     }
-    const tags = ctx.readResourceTags(body);
+    const common = ctx.readElementFields(body);
     return {
       kind: "quota",
       name: label!,
       buckets,
-      ...(tags.page !== undefined ? { page: tags.page } : {}),
-      ...(tags.when !== undefined ? { when: tags.when } : {}),
+      ...(common.page !== undefined ? { page: common.page } : {}),
+      ...(common.when !== undefined ? { when: common.when } : {}),
     };
   },
   verify(resource, ctx) {

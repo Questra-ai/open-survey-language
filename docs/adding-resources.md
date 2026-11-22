@@ -7,7 +7,7 @@ Start in `packages/osl-core/src/resources/<kind>.ts`. A resource has both author
 inputs and exposed outputs; adding only a Zod schema is insufficient.
 
 1. Define the normalized schema and exported TypeScript type. Reuse `INPUT_FIELDS`
-   and `RESOURCE_TAG_FIELDS` where their semantics apply. Keep specialized answer
+   and `ELEMENT_FIELDS` where their semantics apply. Keep specialized answer
    schemas (matrix, research designs) separate. State required fields,
    defaults, null/sentinel behavior and output shape in the resource/member docs.
 2. Define a `ResourceKindSpec`: schema, description, authoring shape, `fromHcl`,

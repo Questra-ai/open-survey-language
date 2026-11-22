@@ -17,9 +17,9 @@ import {
 } from "../shared/external-source.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
+  ELEMENT_FIELDS,
+  type ElementFields,
+} from "../shared/element-fields.ts";
 import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
 
 const RECEIVE_COMMON_FIELDS = {
@@ -27,7 +27,7 @@ const RECEIVE_COMMON_FIELDS = {
   name: IdentifierSchema,
   from: ExternalSourceSchema,
   default: expressionField("resourceValue").optional(),
-  ...RESOURCE_TAG_FIELDS,
+  ...ELEMENT_FIELDS,
 };
 
 const PrimitiveParamSchema = z.object({
@@ -58,7 +58,7 @@ type ParamCommon = {
   name: Identifier;
   from: ExternalSource;
   default?: Expression;
-} & ResourceTags;
+} & ElementFields;
 
 export type ParamResource =
   | (ParamCommon & { type: ScalarKind })
@@ -91,7 +91,7 @@ export const paramKind: ResourceKindSpec<ParamResource> = {
       name: label!,
       from: ctx.mapExternalSource(body["from"]),
       ...(dflt !== undefined ? { default: dflt } : {}),
-      ...ctx.readResourceTags(body),
+      ...ctx.readElementFields(body),
     };
 
     if (type === "single" || type === "multi") {

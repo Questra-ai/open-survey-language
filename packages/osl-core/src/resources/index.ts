@@ -103,7 +103,7 @@ export type {
  * Input-binding resources — the family of top-level resources that present
  * something to the respondent and bind a value. They share the
  * `INPUT_FIELDS` mixin (prompt / instructions / optional / input /
- * validation / autoSet / noAnswer) plus the resource-tag mixin.
+ * validation / autoSet / noAnswer) plus the `ELEMENT_FIELDS` mixin.
  */
 export type Resource = z.infer<(typeof RESOURCE_MANIFEST)[number]["schema"]>;
 export type InputResource = z.infer<

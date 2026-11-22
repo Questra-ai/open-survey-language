@@ -2,9 +2,9 @@ import { z } from "zod";
 import { ContentSchema, type Content } from "../shared/content.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
+  ELEMENT_FIELDS,
+  type ElementFields,
+} from "../shared/element-fields.ts";
 import type { ResourceKindSpec } from "./registry.ts";
 
 export const TerminateResourceSchema = z.object({
@@ -16,14 +16,14 @@ export const TerminateResourceSchema = z.object({
    */
   code: IdentifierSchema,
   message: ContentSchema.optional(),
-  ...RESOURCE_TAG_FIELDS,
+  ...ELEMENT_FIELDS,
 });
 export type TerminateResource = {
   kind: "terminate";
   name: Identifier;
   code: Identifier;
   message?: Content;
-} & ResourceTags;
+} & ElementFields;
 
 export const terminateKind: ResourceKindSpec<TerminateResource> = {
   kind: "terminate",
@@ -41,7 +41,7 @@ export const terminateKind: ResourceKindSpec<TerminateResource> = {
       ...(body["message"] !== undefined
         ? { message: ctx.readContent(body["message"]) ?? "" }
         : {}),
-      ...ctx.readResourceTags(body),
+      ...ctx.readElementFields(body),
     };
   },
   verify(resource, ctx) {

@@ -15,9 +15,9 @@ import {
   type InputFields,
 } from "../shared/input-fields.ts";
 import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
+  ELEMENT_FIELDS,
+  type ElementFields,
+} from "../shared/element-fields.ts";
 import { verifyInputResourceCommon } from "../verifier/input-resource.ts";
 import type { ResourceKindSpec } from "./registry.ts";
 
@@ -38,7 +38,7 @@ export const ScalarResourceSchema = z.object({
   name: IdentifierSchema,
   scalar: ScalarKindSchema,
   ...SCALAR_INPUT_FIELDS,
-  ...RESOURCE_TAG_FIELDS,
+  ...ELEMENT_FIELDS,
 });
 
 export type ScalarResource = {
@@ -46,7 +46,7 @@ export type ScalarResource = {
   name: Identifier;
   scalar: ScalarKind;
 } & Omit<InputFields, "input"> &
-  ResourceTags;
+  ElementFields;
 
 export const scalarKind: ResourceKindSpec<ScalarResource> & {
   inputBinding: true;
@@ -83,7 +83,7 @@ export const scalarKind: ResourceKindSpec<ScalarResource> & {
       name,
       ...fields,
       scalar,
-      ...ctx.readResourceTags(body),
+      ...ctx.readElementFields(body),
     };
   },
   verify(resource, ctx) {
