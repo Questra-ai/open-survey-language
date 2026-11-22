@@ -46,9 +46,9 @@ already validated data; it does not execute expressions or integrate a server.
 
 `autoSet` retains its separate conditional **skip-and-bind** semantics. If its
 condition is true, use the existing autoSet behavior and do not present/initialize
-a default on that path. A default is used on the normal input path only. `param`
-retains its existing external-binding default contract; it is not respondent
-editability and receives no new `disabled` field.
+a default on that path. A default is used on the normal input path only. A
+`param` default is the value used when nothing is supplied from outside; it is not
+respondent editability, and a param has no `disabled` field.
 
 ## Disabled is editability
 

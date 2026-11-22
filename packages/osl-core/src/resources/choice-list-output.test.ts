@@ -105,7 +105,6 @@ describe("choiceList expression output", () => {
       {
         kind: "var",
         name: "C",
-        type: "array",
         expression: "Local.choices",
       },
     ]);

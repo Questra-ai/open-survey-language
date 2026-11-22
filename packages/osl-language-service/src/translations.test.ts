@@ -11,7 +11,9 @@ const source = `metadata {
   locale = "en"
 }
 outcome "out" {
+  disposition = "screenOut"
   label = "Screened out"
+  message = "Thank you for your time."
 }
 display "thanks" {
   content = "Thank you."
@@ -32,6 +34,7 @@ const french = (
 };
 const complete = {
   "@metadata": { name: "Étude" },
+  out: { message: "Merci de votre temps." },
   thanks: { content: "Merci." },
   note: {
     content: '![Logo](${file("logo-fr.png")}) Bonjour ${session.device_type}',

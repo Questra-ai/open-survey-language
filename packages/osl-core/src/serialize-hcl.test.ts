@@ -37,7 +37,7 @@ text "C4b" {
     expect(reparsed.program).toEqual(parsed.program);
   });
 
-  it("serializes quota bucket blocks and nested forEach bodies", async () => {
+  it("serializes quota cells, references and nested forEach bodies", async () => {
     const program: Program = [
       { kind: "metadata", name: "Loop Example", locale: "en-US" },
       {
@@ -52,13 +52,23 @@ text "C4b" {
           ],
         },
       },
+      { kind: "outcome", name: "full", disposition: "overQuota" },
       {
         kind: "quota",
         name: "sampleCells",
-        buckets: [
-          { name: "alpha", when: "Q1 == 1", target: 100 },
-          { name: "beta", when: "Q1 == 2", target: 100 },
+        outcome: "full",
+        cells: [
+          { name: "alpha", when: "Q1 == 1", limit: 100 },
+          { name: "beta", when: "Q1 == 2", limit: 100 },
         ],
+      },
+      { kind: "skip", name: "jump", when: "sampleCells.alpha.full", to: "Q2" },
+      {
+        kind: "terminate",
+        name: "stop",
+        when: "Q1.value == 2",
+        outcome: "full",
+        message: "Thank you.",
       },
       {
         kind: "forEach",
@@ -92,7 +102,9 @@ text "C4b" {
     const hcl = serializeProgramToHcl(program);
     const parsed = await compileHcl(hcl);
 
-    expect(hcl).toContain('bucket "alpha"');
+    expect(hcl).toContain('cell "alpha"');
+    expect(hcl).toContain("outcome = full");
+    expect(hcl).toContain("to = Q2");
     expect(hcl).toContain('forEach "loopedFollowups"');
     expect(hcl).toContain('text "Q1_reason"');
     expect(hcl).toContain("items = choiceSet");

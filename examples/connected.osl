@@ -19,7 +19,7 @@ radio "eligible" {
 }
 
 terminate "eligibilityExit" {
-  code = "ineligible"
+  outcome = ineligible
   when = eligible.value == false
   message = "Thank you for your time."
 }

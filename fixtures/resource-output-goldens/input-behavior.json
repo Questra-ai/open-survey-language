@@ -1,21 +1,21 @@
 {
-  "source": "var \"Seed\" {\n type = \"integer\"\n expression = 0\n}\nnumber \"Amount\" {\n integer = true\n prompt = \"Amount\"\n default = Seed.value\n disabled = Seed.value == 0\n}\n",
+  "source": "var \"Seed\" {\n expression = 0\n}\nnumber \"Amount\" {\n integer = true\n prompt = \"Amount\"\n default = Seed.value\n disabled = Seed.value == 0\n}\n",
   "member": "value",
-  "memberOffset": 118,
-  "hoverOffset": 120,
-  "referenceOffset": 115,
+  "memberOffset": 100,
+  "hoverOffset": 102,
+  "referenceOffset": 97,
   "expectedType": "integer",
-  "invalid": "var \"Seed\" {\n type = \"integer\"\n expression = 0\n}\nnumber \"Amount\" {\n integer = true\n prompt = \"Amount\"\n default = Seed.value\n disabled = Seed.value\n}\n",
+  "invalid": "var \"Seed\" {\n expression = 0\n}\nnumber \"Amount\" {\n integer = true\n prompt = \"Amount\"\n default = Seed.value\n disabled = Seed.value\n}\n",
   "errorText": "expects boolean",
   "expectedDiagnostics": [
     {
       "range": {
         "start": {
-          "line": 8,
+          "line": 7,
           "character": 12
         },
         "end": {
-          "line": 8,
+          "line": 7,
           "character": 22
         }
       },
@@ -23,8 +23,8 @@
       "source": "osl-verify",
       "code": "low",
       "message": "expression produces integer but this field expects boolean",
-      "start": 136,
-      "end": 146
+      "start": 118,
+      "end": 128
     }
   ]
 }

@@ -114,8 +114,11 @@ function registryOf(program: Program): LoopExpansionRegistry {
         registry.samples.set(resource.name, resource);
       else if (resource.kind === "var") {
         registry.varResources.set(resource.name, resource);
-        if (resource.type === "single" || resource.type === "multi")
-          registry.choiceVars.set(resource.name, resource);
+        if (resource.choices !== undefined)
+          registry.choiceVars.set(resource.name, {
+            ...resource,
+            choices: resource.choices,
+          });
       } else if (resource.kind === "forEach" || resource.kind === "group")
         visit(resource.body);
     }

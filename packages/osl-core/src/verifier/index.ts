@@ -37,6 +37,7 @@ import {
 } from "../expressions/value-types.ts";
 import { buildResourceScopes } from "../resources/scopes.ts";
 import type { ChoiceValue } from "../shared/choice.ts";
+import type { OutcomeResource } from "../resources/outcome.ts";
 import {
   OSL_ANNOTATION_KEYS,
   isDefinedAnnotationKey,
@@ -77,7 +78,7 @@ export function verifyProgram(
   // `session` is a builtin root (see `SESSION_ROOT`); it is not a declared resource.
   const declared = new Map<string, Resource["kind"]>();
 
-  // Pre-scan for program-level dictionaries so `terminate.code` /
+  // Pre-scan for program-level dictionaries so `terminate.outcome` /
   // `fromList.listName` references in any document position resolve. (We
   // intentionally don't require dictionaries to be declared before their
   // first use — they're program-global.) The same scan also pre-seeds
@@ -85,14 +86,14 @@ export function verifyProgram(
   // (e.g. a `quota` block at the top of the program referencing input
   // questions declared later) match runtime semantics. Genuine typos still
   // surface because the typo'd identifier is not in any of these sets.
-  const terminationCodes = new Set<string>();
+  const outcomes = new Map<string, OutcomeResource>();
   const choiceLists = new Set<string>();
   const allNames = new Set<string>();
   const loopBodies = new Map<string, Map<string, Resource["kind"]>>();
   const choiceValues = new Map<string, ReadonlySet<ChoiceValue>>();
   collectNames(
     program,
-    terminationCodes,
+    outcomes,
     choiceLists,
     allNames,
     declared,
@@ -104,7 +105,7 @@ export function verifyProgram(
   const scope: Scope = {
     resourceScopes: buildResourceScopes(program),
     declared,
-    terminationCodes,
+    outcomes,
     choiceLists,
     allNames,
     loopBodies,
@@ -267,7 +268,7 @@ function collectDuplicateNameFindings(
  * `<loopName>.<bodyName>`. Bare references to a loop-body resource from
  * the outer scope are rejected as undeclared.
  *
- * `allNames` IS still populated from body items so that `skip.target`
+ * `allNames` IS still populated from body items so that `skip.to`
  * existence checks work — the runtime can jump to any named resource;
  * it just can't reference it bare in an expression from outside.
  *
@@ -280,7 +281,7 @@ function collectDuplicateNameFindings(
  */
 function collectNames(
   rs: ReadonlyArray<Resource>,
-  terminationCodes: Set<string>,
+  outcomes: Map<string, OutcomeResource>,
   choiceLists: Set<string>,
   allNames: Set<string>,
   declared: Map<string, Resource["kind"]>,
@@ -289,7 +290,7 @@ function collectNames(
   enclosingLoop: string | null,
 ): void {
   for (const r of rs) {
-    if (r.kind === "outcome") terminationCodes.add(r.name);
+    if (r.kind === "outcome") outcomes.set(r.name, r);
     else if (r.kind === "choiceList") choiceLists.add(r.name);
     if ("name" in r && typeof r.name === "string") {
       allNames.add(r.name);
@@ -315,7 +316,7 @@ function collectNames(
     if (r.kind === "forEach") {
       collectNames(
         r.body,
-        terminationCodes,
+        outcomes,
         choiceLists,
         allNames,
         declared,
@@ -328,7 +329,7 @@ function collectNames(
       // scope (top-level declared, or the same forEach loopBodies bag).
       collectNames(
         r.body,
-        terminationCodes,
+        outcomes,
         choiceLists,
         allNames,
         declared,
@@ -349,8 +350,7 @@ function collectNames(
  *
  * Covered kinds:
  *   - `radio` / `checkbox` / `rank` (Asks with a `choices` ChoiceSource).
- *   - `var` with `type === 'single' | 'multi'` (the choice-backed
- *     var shapes carrying per-choice `when` predicates).
+ *   - `var` and `param` that declare `choices` (labels for their values).
  *   - `choiceList` (a top-level reusable list — its `.choices` is a
  *     plain `Choice[]`).
  *   - `sample` (the flat-pool selection — its `.items` is a plain
@@ -359,8 +359,7 @@ function collectNames(
  *
  * Skipped kinds: the typed inputs (no choices), `matrix`
  * (rows/cols use a different reference syntax), `cross` (per-attribute
- * leveling, not choice values), `param` (input widget without a
- * verifier-known choice list), `forEach` / presentation resources (no
+ * leveling, not choice values), `forEach` / presentation resources (no
  * value semantics).
  */
 function collectChoiceValues(
@@ -378,13 +377,10 @@ function collectChoiceValues(
     }
     return undefined;
   }
-  if (r.kind === "var") {
-    if (r.type === "single" || r.type === "multi") {
-      if (r.choices.kind === "static") {
-        return new Set<ChoiceValue>(r.choices.choices.map((c) => c.value));
-      }
-    }
-    return undefined;
+  if (r.kind === "var" || r.kind === "param") {
+    return r.choices === undefined
+      ? undefined
+      : new Set<ChoiceValue>(r.choices.map((c) => c.value));
   }
   return undefined;
 }

@@ -131,9 +131,7 @@ describe("typed inputs", () => {
   });
 
   it("type their outputs from the element", async () => {
-    const p = await program(
-      all + 'var "probe" {\n type = "integer"\n expression = 1\n}',
-    );
+    const p = await program(all + 'var "probe" {\n expression = 1\n}');
     expect(typeOf(p, "email.value")).toBe("string | null");
     expect(typeOf(p, "age.value")).toBe("integer | null");
     expect(typeOf(p, "age.optOut")).toBe("string | integer | null");
@@ -143,14 +141,14 @@ describe("typed inputs", () => {
     expect(typeOf(p, "ages.value")).toBe("Array<integer> | null");
     expect(typeOf(p, "woke.answered")).toBe("boolean");
     const decimal = await program(
-      'number "n" {\n prompt = "N"\n}\nvar "probe" {\n type = "integer"\n expression = 1\n}',
+      'number "n" {\n prompt = "N"\n}\nvar "probe" {\n expression = 1\n}',
     );
     expect(typeOf(decimal, "n.value")).toBe("number | null");
   });
 
   it("reject members they do not have", async () => {
     const p = await program(
-      'text "t" {\n prompt = "T"\n}\nvar "probe" {\n type = "string"\n expression = t.selected\n}',
+      'text "t" {\n prompt = "T"\n}\nvar "probe" {\n type = "text"\n expression = t.selected\n}',
     );
     expect(verifyProgram(p).lowCount).toBeGreaterThan(0);
   });

@@ -95,7 +95,7 @@ export function synthesizeChoiceTerminates(
     const synthetic: TerminateResource = {
       kind: "terminate",
       name: group.syntheticName,
-      code: group.code,
+      outcome: group.code,
       when: buildChoiceTerminateWhen(
         group.resource,
         group.choices.map((c) => c.value),

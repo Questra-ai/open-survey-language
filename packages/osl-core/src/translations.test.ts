@@ -84,7 +84,9 @@ group "g" {
   }
 }
 outcome "out" {
+  disposition = "screenOut"
   label = "Screened out"
+  message = "Thank you for your time."
 }
 `);
     const fields = translatableFields(p);
@@ -105,6 +107,7 @@ outcome "out" {
       "grid:cols.1.label",
       "grid:prompt",
       "note:content",
+      "out:message",
     ]);
     expect(fields.find((f) => f.element === "note")).toMatchObject({
       kind: "display",
@@ -123,7 +126,7 @@ outcome "out" {
     expect(translationReport(p)).toMatchObject({
       sourceLocale: "en-US",
       targetLocales: [],
-      fields: 16,
+      fields: 17,
       locales: {},
       complete: true,
     });
@@ -249,7 +252,7 @@ describe("two-locale example", () => {
     });
     expect(index.resolve("frequency", "nope", "fr")).toBeUndefined();
     expect(index.resolve("nope", "prompt", "fr")).toBeUndefined();
-    expect(localizedText(p, "noActivities", "message", "de")).toMatchObject({
+    expect(localizedText(p, "inactive", "message", "de")).toMatchObject({
       origin: "source",
       fallback: true,
     });
@@ -537,7 +540,7 @@ number "age" {
 });
 
 describe("what is not offered to translators", () => {
-  it("leaves an outcome's reporting label and every annotation untranslated", async () => {
+  it("offers an outcome's message but not its reporting label or any annotation", async () => {
     const p = await program(`metadata {
   name = "S"
   locale = "en"
@@ -546,6 +549,7 @@ describe("what is not offered to translators", () => {
 outcome "ineligible" {
   disposition = "screenOut"
   label       = "Not eligible"
+  message     = "This study is not for you."
   annotations = { "acme/report" = "Not eligible" }
 }
 display "welcome" {
@@ -554,14 +558,17 @@ display "welcome" {
 }
 `);
     expect(translatableFields(p).map((f) => `${f.element}:${f.field}`)).toEqual(
-      ["@metadata:name", "welcome:content"],
+      ["@metadata:name", "ineligible:message", "welcome:content"],
     );
     const file: TranslationFile = {
       name: "fr.translations.json",
       locale: "fr",
       translations: {
         "@metadata": { name: "S" },
-        ineligible: { label: "Non éligible" },
+        ineligible: {
+          label: "Non éligible",
+          message: "Cette étude ne vous concerne pas.",
+        },
         welcome: {
           content: "Bienvenue.",
           "annotations.acme/note": "Bonjour",
@@ -573,7 +580,7 @@ display "welcome" {
         path: 'translations["fr"]["ineligible"]["label"]',
         level: "medium",
         reasons: [
-          'orphaned fr translation in translation file fr.translations.json: "label" is not a human-readable field of outcome "ineligible". Translatable fields: none',
+          'orphaned fr translation in translation file fr.translations.json: "label" is not a human-readable field of outcome "ineligible". Translatable fields: message',
         ],
       },
       {
@@ -584,9 +591,12 @@ display "welcome" {
         ],
       },
     ]);
-    // Localizing changes neither the label nor any annotation.
+    // Localizing translates the message and changes neither the label nor any annotation.
     const fr = localizeProgram(p, "fr", [file]);
-    expect(fr[1]).toEqual(p[1]);
+    expect(fr[1]).toEqual({
+      ...p[1],
+      message: "Cette étude ne vous concerne pas.",
+    });
     expect(fr[2]).toEqual({ ...p[2], content: "Bienvenue." });
   });
 

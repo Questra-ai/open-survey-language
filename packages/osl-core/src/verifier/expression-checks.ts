@@ -23,6 +23,10 @@ import {
 } from "../expressions/index.ts";
 import type { Finding, Scope } from "../resources/registry.ts";
 import { PageOutputSchema } from "../resources/page.ts";
+import { isQuotaCell } from "../resources/quota.ts";
+import { memberAvailableOn } from "../resources/definition.ts";
+import { getResourceKind } from "../resources/index.ts";
+import { checkTableColumnReferences } from "./table-columns.ts";
 import { schemaValueType } from "../shared/schema-value-type.ts";
 import { memberType, type ValueType } from "../expressions/value-types.ts";
 import { scopeHasName, scopeLookupKind } from "./scope.ts";
@@ -98,6 +102,7 @@ export function checkExpressionScope(
     return;
   }
   checkChoiceValueReferences(parsed.node, path, scope, findings);
+  checkTableColumnReferences(parsed.node, path, scope, findings);
   checkArrayBindingScalarComparison(
     parsed.node,
     path,
@@ -177,6 +182,13 @@ export function checkExpressionScope(
         }
       }
 
+      // Quota cells are read by name: `<quota>.<cell>.full`. Their shape is
+      // typed by the quota's output contract.
+      if (kind === "quota") {
+        const quota = scope.resourceScopes?.resources.get(ref.root);
+        if (quota?.kind === "quota" && isQuotaCell(quota, ref.member)) continue;
+      }
+
       // Matrix `<X>.r<digits>` shorthand — a convention in which row IDs
       // literally look like `r1`, `r2`. The IR keeps row codes as the row Choice's `value`
       // literal (typically integers), so the canonical access is
@@ -217,6 +229,18 @@ export function checkExpressionScope(
           level: "low",
           reason: `expression references "${ref.root}.${ref.member}" but ${kind} does not expose ".${ref.member}"`,
         });
+      } else {
+        const resource = scope.resourceScopes?.resources.get(ref.root);
+        const available =
+          resource?.kind === kind
+            ? memberAvailableOn(getResourceKind(kind), resource, ref.member)
+            : undefined;
+        if (typeof available === "object")
+          findings.push({
+            path,
+            level: "low",
+            reason: `expression references "${ref.root}.${ref.member}" but ${kind} "${ref.root}" does not expose ".${ref.member}": ${available.unavailable}`,
+          });
       }
       // Array-broadcast detection: if `<root>.<member>` returns an array
       // and the chain continues into a trailing member, the author is

@@ -50,7 +50,7 @@ cross "design" {
   }
 }
 var "clip" {
-  type = "string"
+  type = "text"
   expression = file("intro.mp4")
 }
 forEach "eachBrand" {
@@ -223,13 +223,11 @@ forEach "rows" {
   it("reports arguments that cannot be enumerated, at the field that holds them", async () => {
     const p = await program(`param "region" {
   type = "text"
-  from = { kind = "queryString", key = "region" }
 }
 number "age" {
   prompt = "Age \${file()} \${file("a.png", "b.png")} \${file(region.value)} \${file("map-\${region.value}.png")} \${file("img//a.png")} \${file("ok.png")}"
 }
 var "list" {
-  type = "array"
   expression = region.value == "x" ? [1, 2] : [3]
 }
 forEach "dynamic" {
@@ -238,7 +236,7 @@ forEach "dynamic" {
   display "shown" { content = "\${file("n-\${entry.value}.png")} \${file("n-\${entry.other}.png")} \${file("n-\${upper(entry.label)}.png")}" }
 }
 var "clip" {
-  type = "string"
+  type = "text"
   expression = file(region.value) + file("fixed.mp4")
 }
 `);
@@ -293,7 +291,6 @@ var "clip" {
   over = [{ value = "x", label = "Ex" }]
   as = "item"
   var "names" {
-    type = "array"
     expression = [for item in [1, 2] : file("f-\${item.value}.png")]
   }
 }

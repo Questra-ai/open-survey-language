@@ -60,14 +60,19 @@ function serializeQuota(
   const body = serializeAttributes(resource, depth + 1, [
     "kind",
     "name",
-    "buckets",
+    "outcome",
+    "cells",
   ]);
-  const bucketBlocks = resource.buckets.map((bucket) =>
-    serializeBlock("bucket", bucket.name, bucket, depth + 1, ["name"]),
+  const outcome =
+    resource.outcome === undefined
+      ? ""
+      : `${indent(depth + 1)}outcome = ${resource.outcome}`;
+  const cellBlocks = resource.cells.map((cell) =>
+    serializeBlock("cell", cell.name, cell, depth + 1, ["name"]),
   );
   return serializeBlockParts("quota", resource.name, depth, [
-    body,
-    ...bucketBlocks,
+    [body, outcome].filter(Boolean).join("\n"),
+    ...cellBlocks,
   ]);
 }
 

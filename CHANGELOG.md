@@ -14,6 +14,16 @@ so this entry describes the language as it is, not how it got here.
   data; `skip`, `quota`, `terminate` and `outcome` for routing and
   outcomes; `sample` and `cross` for research designs. See the
   [specification](spec/README.md).
+- **Routing and data.** An `outcome` states its `disposition`, a reporting
+  `label` and the translated closing `message`; every `terminate` names one as a
+  reference (`outcome = underage`). A `skip` jumps forward to a later question or
+  `display` named by reference (`to = Q9`). A `quota` holds `cell` blocks with a
+  `when` and a required `limit`, an optional `overQuota` outcome, and outputs
+  `<quota>.<cell>.full` and `<quota>.cells`. A `param` has a `type`, optional
+  `choices` and `default`, and outputs `value`, `supplied` and `selected`. A `var`
+  has one form, an `expression` with an optional, inferred `type`, and may hold a
+  record. A `table` may declare its `columns`, against which every lookup is
+  checked without opening the file.
 - **Expressions.** HCL expressions with a fixed function library, typed element
   outputs (`value`, `selected`, `answered`, `presented` and element-specific
   members), `for` comprehensions and `${…}` piping in content. A survey names a

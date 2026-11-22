@@ -29,7 +29,6 @@ import type {
   Constraint,
   DataType,
   Expression,
-  ExternalSource,
   InputSpec,
   MatrixAnswer,
 } from "../shared/index.ts";
@@ -63,11 +62,10 @@ export type Scope = {
    */
   declared: Map<string, ResourceUnion["kind"]>;
   /**
-   * Termination reason codes declared via `outcome` resources.
-   * Every `terminate.code` is checked against this set; dangling refs are
-   * surfaced as low-confidence findings.
+   * Declared `outcome` resources by name. Every field that names an outcome
+   * resolves through `checkOutcomeReference` (`./outcome.ts`).
    */
-  terminationCodes: Set<string>;
+  outcomes: Map<string, import("./outcome.ts").OutcomeResource>;
   /**
    * Choice list names declared via `choiceList` resources. Every
    * `ChoiceSource` of kind `fromList` resolves its `listName` here.
@@ -75,7 +73,7 @@ export type Scope = {
   choiceLists: Set<string>;
   /**
    * Set of every named resource in the program, regardless of declaration
-   * order. Used by the `skip.target` check to distinguish a forward jump
+   * order. Used by the `skip.to` check to distinguish a forward jump
    * to a target that EXISTS later in the program (legitimate, no finding)
    * from a jump to a target that exists nowhere (real bug).
    */
@@ -200,8 +198,6 @@ export type HclMapContext = {
 
   mapChoiceSource(raw: unknown): ChoiceSource;
   mapChoice(raw: unknown): Choice;
-  mapVarChoice(raw: unknown): Choice;
-  mapExternalSource(raw: unknown): ExternalSource;
   mapMatrixAnswer(raw: unknown): MatrixAnswer;
 
   // Convenience pass-throughs for kinds that need raw shapes:

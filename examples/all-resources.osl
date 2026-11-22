@@ -12,13 +12,14 @@ choiceList "options" {
 # table
 table "lookup" {
   rows=[{code="a",score=1},{code="b",score=2}]
+ columns={code="text",score="number"}
 }
 
 # param
 param "region" {
   type="text"
- from={kind="queryString",key="region"}
  default="unknown"
+ choices=[{value="unknown",label="Unknown"},{value="north",label="North"}]
 }
 
 # text
@@ -128,9 +129,9 @@ var "score" {
 
 # quota
 quota "targets" {
- bucket "adults" {
+ cell "adults" {
  when=age.value >= 18
- target=50
+ limit=50
  }
 }
 
@@ -179,6 +180,12 @@ forEach "crossTasks" {
  }
 }
 
+# skip
+skip "jump" {
+  to=thanks
+ when=age.value < 0
+}
+
 # group, with a nested display
 group "closing" {
  annotations={ "ui/card"=true }
@@ -187,21 +194,16 @@ group "closing" {
 }
 }
 
-# skip
-skip "jump" {
-  target="thanks"
- when=age.value < 0
-}
-
 # outcome
 outcome "done" {
   disposition="complete"
+ label="Completed"
+ message="Thank you."
 }
 
 # terminate
 terminate "finish" {
-  code="done"
- message="Thank you."
+  outcome=done
 }
 
 # page

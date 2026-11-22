@@ -6,6 +6,9 @@
     "@metadata": {
       "name": "Aktivitäten vor Ort"
     },
+    "inactive": {
+      "message": "Vielen Dank. In dieser Umfrage geht es um Aktivitäten, die Sie ausprobiert haben."
+    },
     "frequency": {
       "prompt": "Wie oft nehmen Sie an Aktivitäten vor Ort teil?",
       "choices.weekly.label": "Jede Woche",
@@ -20,9 +23,6 @@
         "cycling": { "label": "Radfahren" },
         "none": { "label": "Nichts davon" }
       }
-    },
-    "noActivities": {
-      "message": "Vielen Dank. In dieser Umfrage geht es um Aktivitäten, die Sie ausprobiert haben."
     }
   }
 }

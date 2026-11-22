@@ -51,7 +51,6 @@ Current main, complete declaration and wrapper-based consumer:
 
 ```hcl
 var "options" {
-  type = "array"
   expression = [{ value = true, label = "Available" }, { value = false, label = "Unavailable" }]
 }
 radio "dynamic" {
@@ -64,7 +63,6 @@ Proposed radio syntax (not accepted by the current radio mapper):
 
 ```hcl
 var "options" {
-  type = "array"
   expression = [{ value = true, label = "Available" }, { value = false, label = "Unavailable" }]
 }
 radio "dynamic" {

@@ -6,6 +6,7 @@
  * with per-choice visibility predicates.
  */
 
+import { varHoldsList } from "./resources/var.ts";
 import {
   parseExpression,
   type Node as OslExpressionNode,
@@ -28,10 +29,10 @@ import type {
 export type ChoiceInputResource =
   RadioResource | CheckboxResource | RankResource;
 
-export type ChoiceVarResource = Extract<
-  VarResource,
-  { type: "single" | "multi" }
->;
+/** A `var` that labels the values it holds with `choices`. */
+export type ChoiceVarResource = VarResource & {
+  choices: NonNullable<VarResource["choices"]>;
+};
 
 export interface ChoiceSourceRegistry {
   choiceLists: ReadonlyMap<string, ChoiceListResource>;
@@ -807,13 +808,7 @@ function choicesFromArrayVar(
   ctx: ChoiceSourceRegistry,
 ): FiniteChoiceSource | null {
   const varResource = ctx.varResources?.get(name);
-  if (
-    !varResource ||
-    varResource.type !== "array" ||
-    !("expression" in varResource)
-  ) {
-    return null;
-  }
+  if (!varResource) return null;
   const remainingVars = new Map(ctx.varResources);
   remainingVars.delete(name);
   const expanded = expandExpressionChoiceSource(varResource.expression, {
@@ -833,15 +828,10 @@ function finiteChoicesFromSource(
 
     const varResource = ctx.choiceVars.get(node.name);
     if (varResource) {
-      const finite = choicesFromChoiceSource(varResource.choices, ctx);
-      if (!finite) return null;
       return {
-        choices: finite.choices.map((choice) => ({
+        choices: varResource.choices.map((choice) => ({
           ...choice,
-          showIf: mergeShowIf(
-            choice.showIf,
-            varSelectedShowIf(varResource, choice),
-          ),
+          showIf: varSelectedShowIf(varResource, choice),
         })),
       };
     }
@@ -874,7 +864,7 @@ function finiteChoicesFromSource(
       const list = ctx.choiceLists.get(owner);
       if (list) return { choices: list.choices };
       const varResource = ctx.choiceVars.get(owner);
-      if (varResource) return choicesFromChoiceSource(varResource.choices, ctx);
+      if (varResource) return { choices: varResource.choices };
       const input = ctx.choiceInputs.get(owner);
       return input ? choicesFromChoiceSource(input.choices, ctx) : null;
     }
@@ -885,12 +875,7 @@ function finiteChoicesFromSource(
       // depends on respondent answers. Keep the actual membership as a row
       // visibility condition while expanding every possible value.
       const varResource = ctx.varResources?.get(owner);
-      if (
-        !varResource ||
-        varResource.type !== "array" ||
-        !("expression" in varResource)
-      )
-        return null;
+      if (!varResource) return null;
       const parsed = parseExpression(varResource.expression);
       if (!parsed.ok) return null;
       const list = parsed.node;
@@ -1214,15 +1199,10 @@ function selectedChoicesFromNamedSource(
 
   const varResource = ctx.choiceVars.get(sourceName);
   if (!varResource) return null;
-  const finite = choicesFromChoiceSource(varResource.choices, ctx);
-  if (!finite) return null;
   return {
-    choices: finite.choices.map((choice) => ({
+    choices: varResource.choices.map((choice) => ({
       ...choice,
-      showIf: mergeShowIf(
-        choice.showIf,
-        varSelectedShowIf(varResource, choice),
-      ),
+      showIf: varSelectedShowIf(varResource, choice),
     })),
   };
 }
@@ -1240,12 +1220,12 @@ function varSelectedShowIf(
   varResource: ChoiceVarResource,
   choice: Choice,
 ): string {
-  // `.selected` on a choice-backed var means "this bucket was punched
-  // at runtime" — reference the var binding itself, not the upstream
-  // `when` predicates that drove the punch.
-  return varResource.type === "single"
-    ? `${varResource.name}.value == ${JSON.stringify(choice.value)}`
-    : `contains(${varResource.name}, ${JSON.stringify(choice.value)})`;
+  // A labelled value is selected when the var holds it: equal to a single
+  // value, or contained in a list. Whether the var holds a list is judged
+  // from its expression alone, as no type environment exists here.
+  return varHoldsList(varResource)
+    ? `contains(${varResource.name}, ${JSON.stringify(choice.value)})`
+    : `${varResource.name}.value == ${JSON.stringify(choice.value)}`;
 }
 
 function mergeShowIf(existing: string | undefined, added: string): string {

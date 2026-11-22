@@ -93,38 +93,26 @@
     "markers": [true, true]
   },
   "display": {
-    "presented": [true, null],
-    "selected": [null, null]
+    "presented": [true, false]
   },
   "param": {
-    "value": [true, null],
-    "presented": [true, null],
-    "answered": [true, null],
-    "selected": [null, null]
+    "value": [true, false],
+    "selected": [true, false],
+    "supplied": [true, false]
   },
   "var": {
     "value": [true, null],
-    "selected": [null, null]
+    "selected": [true, null]
   },
-  "terminate": {
-    "presented": [true, null],
-    "selected": [null, null]
-  },
-  "outcome": {
-    "selected": [null, null]
-  },
+  "terminate": {},
+  "outcome": {},
   "choiceList": {
     "selected": [null, null]
   },
-  "table": {
-    "selected": [null, null]
-  },
-  "skip": {
-    "presented": [true, null],
-    "selected": [null, null]
-  },
+  "table": {},
+  "skip": {},
   "quota": {
-    "selected": [null, null]
+    "cells": [true, true]
   },
   "sample": {
     "selected": [null, null],

@@ -6,6 +6,9 @@
     "@metadata": {
       "name": "Activités locales"
     },
+    "inactive": {
+      "message": "Merci. Cette enquête porte sur les activités que vous avez essayées."
+    },
     "frequency": {
       "prompt": "À quelle fréquence participez-vous à des activités locales ?",
       "choices.weekly.label": "Chaque semaine",
@@ -20,9 +23,6 @@
         "cycling": { "label": "Vélo" },
         "none": { "label": "Aucune de ces activités" }
       }
-    },
-    "noActivities": {
-      "message": "Merci. Cette enquête porte sur les activités que vous avez essayées."
     }
   }
 }

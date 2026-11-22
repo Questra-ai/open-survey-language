@@ -106,7 +106,7 @@ describe("typed input authoring", () => {
 
   it("types the opt-out output from the declared opt-outs", async () => {
     const text =
-      'number "age" {\n  prompt = "Age?"\n  optOut = [{ value = "refused", label = "Prefer not to say" }]\n}\nvar "probe" {\n  type = "string"\n  expression = age.optOut\n}\n';
+      'number "age" {\n  prompt = "Age?"\n  optOut = [{ value = "refused", label = "Prefer not to say" }]\n}\nvar "probe" {\n  type = "text"\n  expression = age.optOut\n}\n';
     expect((await service.diagnostics(text)).diagnostics).toEqual([]);
     const offset = text.indexOf("age.optOut") + 4;
     expect(

@@ -61,8 +61,7 @@ A declared page with no element on it shows nothing.
 ### Routing, data and declarations
 
 `skip`, `terminate` and `quota` take effect where they are written: after the
-page positions before them and before the positions after them. Their `page`
-attribute, when present, does not move them. A `skip` to an element on a
+page positions before them and before the positions after them. A `skip` to an element on a
 declared page goes to that page, at the page's position; the target is still the
 element, never the page. Data elements (`param`, `var`, `sample`,
 `cross`) and declarations (`outcome`,

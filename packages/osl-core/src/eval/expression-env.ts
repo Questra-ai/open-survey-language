@@ -155,17 +155,8 @@ export function buildEnvFromProgram(program: Program): EquivalenceEnv {
     }
     switch (resource.kind) {
       case "var": {
-        if (
-          resource.type !== "single" &&
-          resource.type !== "multi" &&
-          resource.expression !== undefined
-        ) {
-          const body = parseExpressionForDef(resource.expression);
-          if (body) defs.set(resource.name, body);
-        }
-        if (resource.type === "single") {
-          singleSelectAsks.add(resource.name);
-        }
+        const body = parseExpressionForDef(resource.expression);
+        if (body) defs.set(resource.name, body);
         break;
       }
       case "checkbox":
@@ -191,9 +182,8 @@ export function buildEnvFromProgram(program: Program): EquivalenceEnv {
         break;
       }
       case "param": {
-        if (resource.type === "single") {
-          singleSelectAsks.add(resource.name);
-        }
+        // A param holds one value; with choices it is a coded single value.
+        if (resource.choices !== undefined) singleSelectAsks.add(resource.name);
         break;
       }
       case "forEach":

@@ -1,5 +1,4 @@
 var "options" {
-  type = "array"
   expression = [{ value = true, label = "Yes" }, { value = false, label = "No" }]
 }
 radio "consent" {
@@ -9,6 +8,6 @@ radio "consent" {
   noAnswer = { code = "preferNot", label = "Prefer not to answer" }
 }
 var "snapshot" {
-  type = "string"
+  type = "text"
   expression = consent.selected.label
 }

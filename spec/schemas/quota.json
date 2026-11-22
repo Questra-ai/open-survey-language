@@ -9,7 +9,14 @@
       "maxLength": 64,
       "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
     },
-    "buckets": {
+    "when": { "type": "string", "minLength": 1 },
+    "outcome": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+    },
+    "cells": {
       "minItems": 1,
       "type": "array",
       "items": {
@@ -22,23 +29,13 @@
             "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
           },
           "when": { "type": "string", "minLength": 1 },
-          "target": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "max": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          },
-          "min": {
+          "limit": {
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
           }
         },
-        "required": ["name", "when"],
+        "required": ["name", "when", "limit"],
         "additionalProperties": false
       }
     },
@@ -46,25 +43,9 @@
       "type": "object",
       "propertyNames": { "type": "string", "minLength": 1 },
       "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
-    },
-    "page": {
-      "type": "object",
-      "properties": {
-        "kind": { "type": "string", "const": "resourceReference" },
-        "targetKind": { "type": "string", "const": "page" },
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64,
-          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-        }
-      },
-      "required": ["kind", "targetKind", "name"],
-      "additionalProperties": false
-    },
-    "when": { "type": "string", "minLength": 1 }
+    }
   },
-  "required": ["kind", "name", "buckets"],
+  "required": ["kind", "name", "cells"],
   "additionalProperties": false,
   "$defs": {
     "AnnotationValue": {

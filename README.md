@@ -50,8 +50,8 @@ checkbox "activities" {
 }
 
 terminate "noActivities" {
-  when = contains(activities.value, "none")
-  code = "inactive"
+  when    = contains(activities.value, "none")
+  outcome = inactive
 }
 ```
 

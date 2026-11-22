@@ -59,7 +59,6 @@ describe("resource-produced and field-expected types", () => {
       {
         kind: "var",
         name: "Choices",
-        type: "array",
         expression:
           '[{value: true, label: "Yes"}, {value: false, label: "No"}]',
       },
@@ -193,8 +192,6 @@ describe("resource-produced and field-expected types", () => {
       {
         kind: "var",
         name: "Items",
-        type: "array",
-        items: "number",
         expression: "[1,2]",
       },
       {
@@ -215,7 +212,6 @@ describe("resource-produced and field-expected types", () => {
       {
         kind: "var",
         name: "Outside",
-        type: "array",
         expression: "[for answer in L.Inside : answer.value]",
       },
     ]);
@@ -224,7 +220,7 @@ describe("resource-produced and field-expected types", () => {
     expect(index.byPath.get("program[1].body[1]")!.declared.has("Inside")).toBe(
       true,
     );
-    expect(env(program, "program[1].body[1]").resolve("item")).toBe("number");
+    expect(env(program, "program[1].body[1]").resolve("item")).toBe("integer");
     expect(
       formatValueType(env(program, "program[2]").resolve("L", "Inside")),
     ).toContain("Array<");

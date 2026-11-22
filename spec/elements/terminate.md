@@ -1,18 +1,27 @@
-# `terminate` — End a survey path
+# `terminate` — End the survey
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-Ends participation with a reason code and optional respondent-facing message.
+Ends the survey with a declared outcome.
 
 ## Inputs
 
-`when` controls participation and `code` names a termination reason. Omitted code maps to `screenOut`. If any outcome declarations exist, the code must match one; otherwise the current verifier remains permissive.
+```hcl
+terminate "S1_out" {
+  when    = S1.value < 18
+  outcome = underage
+}
+```
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
+`outcome` is required and names a declared [`outcome`](outcome.md) as a reference, without quotes. Nothing defaults to a screen-out: a name that is missing, unknown or not an outcome is an error. `when` limits who the terminate ends; without it, every respondent who reaches it ends there. `message` optionally replaces the outcome's closing message for this exit only; it is content and is translated.
+
+A terminate takes effect where it is written. A question written after an unconditional terminate is unreachable, unless a [`skip`](skip.md) goes to it.
+
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its `message` can be translated in a [translation file](../language.md#translations).
 
 ## Outputs and dependencies
 
-`presented` is supported. `code` remains an identifier string, not a native resource-reference node. Host execution applies the termination.
+None: nothing can read a terminate after the survey has ended. The host applies the ending and reports it under the outcome.
 
 ## Reference and example
 

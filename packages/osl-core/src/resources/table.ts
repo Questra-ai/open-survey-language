@@ -1,22 +1,18 @@
 /**
- * `table` — rectangular lookup data read from a file the host stores for the
- * survey (or inline rows).
+ * `table` — rows of reference data that expressions look things up in:
+ * inline `rows`, or a file the host stores for the survey
+ * (`from = file("customers.csv")`, with `sheet` for a workbook).
  *
- * Used for spreadsheet-driven vars. The table itself does
- * not declare a match column — callers pick columns in `lookup` /
- * `lookupRow` / `column` / `rows` expression builtins.
- *
- * Authoring:
- *   table "brandSegments" {
- *     from  = file("vehicle-brands.xlsx")
- *     sheet = "Brands"   # workbooks only; ignored for delimited text
+ *   table "customers" {
+ *     from    = file("customers.csv")
+ *     columns = { id = "text", segment = "text", visits = "number" }
  *   }
  *
- *   table "tiny" {
- *     rows = [
- *       { BrandCode = 1, Luxury = "Y" },
- *     ]
- *   }
+ * `columns` is optional. It declares the columns the table has and each
+ * one's type. When it is declared, every lookup's column name is checked
+ * against it without opening the file, and inline rows are checked against
+ * it; the host checks an attached file against it. Match columns are chosen
+ * at the call site (`lookup`, `lookupRow`, `lookupRows`, `column`, `rows`).
  */
 import { z } from "zod";
 import { ANNOTATION_FIELDS, type Annotations } from "../shared/annotations.ts";
@@ -26,7 +22,12 @@ import {
   readFileCall,
   type FileName,
 } from "../shared/file-name.ts";
-import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
+import type { HclMapContext } from "./registry.ts";
+import { defineResource } from "./definition.ts";
+
+/** The types a declared column may have, matching the values a cell holds. */
+export const TableColumnTypeSchema = z.enum(["text", "number", "boolean"]);
+export type TableColumnType = z.infer<typeof TableColumnTypeSchema>;
 
 const TableCellSchema = z.union([
   z.string(),
@@ -51,6 +52,13 @@ export const TableResourceSchema = z
      * Keys are column headers; values are cell scalars.
      */
     rows: z.array(z.record(z.string(), TableCellSchema)).optional(),
+    /** The columns the table has, each with its type. */
+    columns: z
+      .record(z.string().min(1), TableColumnTypeSchema)
+      .refine((columns) => Object.keys(columns).length > 0, {
+        message: "table.columns must declare at least one column",
+      })
+      .optional(),
     ...ANNOTATION_FIELDS,
   })
   .superRefine((resource, ctx) => {
@@ -78,22 +86,24 @@ export type TableResource = {
   from?: FileName;
   sheet?: string;
   rows?: Array<Record<string, string | number | boolean | null>>;
+  columns?: Record<string, TableColumnType>;
   annotations?: Annotations;
 };
 
-export const tableKind: ResourceKindSpec<TableResource> = {
+export const tableKind = defineResource<TableResource>({
   kind: "table",
   schema: TableResourceSchema,
   description:
-    'Rectangular lookup table read from a stored file (`from = file("brands.csv")`) or inline `rows`. Queried via `lookup` / `lookupRow` / `lookupRows` / `column` / `rows` — match columns are chosen at the call site, not on the table.',
+    'Rows of reference data, inline (`rows`) or from a stored file (`from = file("brands.csv")`, with `sheet` for a workbook). Optional `columns` declares each column and its type; lookups are then checked against it. Read through `lookup`, `lookupRow`, `lookupRows`, `column` and `rows`; match columns are chosen at the call site.',
   authoring: "named",
-  exposes: { presented: false, value: false, answered: false },
+  members: {},
   fromHcl(label, body, ctx) {
     const name = label!;
     const fromRaw = body["from"];
     const rowsRaw = body["rows"];
     const sheetRaw = body["sheet"];
 
+    const columns = readColumns(name, body["columns"], ctx);
     const from =
       fromRaw !== undefined
         ? readFileCall(ctx.stripInterp(fromRaw), `table "${name}" from`)
@@ -130,6 +140,7 @@ export const tableKind: ResourceKindSpec<TableResource> = {
         name,
         from,
         ...(sheet !== undefined ? { sheet } : {}),
+        ...(columns !== undefined ? { columns } : {}),
       };
     }
 
@@ -137,7 +148,12 @@ export const tableKind: ResourceKindSpec<TableResource> = {
       throw new Error(`table "${name}" rows must be an array of objects`);
     }
     const rows = rowsRaw.map((row, i) => mapInlineRow(name, row, i, ctx));
-    return { kind: "table", name, rows };
+    return {
+      kind: "table",
+      name,
+      rows,
+      ...(columns !== undefined ? { columns } : {}),
+    };
   },
   verify(resource, ctx) {
     if (resource.rows !== undefined && resource.rows.length === 0) {
@@ -147,9 +163,66 @@ export const tableKind: ResourceKindSpec<TableResource> = {
         reason: "table.rows is empty — lookups will always miss",
       });
     }
+    // Inline rows hold only declared columns, each of its declared type. A
+    // row may leave a column out, as a file may leave a cell empty.
+    if (resource.columns !== undefined)
+      resource.rows?.forEach((row, i) => {
+        for (const [column, cell] of Object.entries(row)) {
+          const type = resource.columns![column];
+          const path = `${ctx.path}.rows[${i}]`;
+          if (type === undefined)
+            ctx.emit({
+              level: "low",
+              path,
+              reason: `table "${resource.name}" does not declare a column "${column}"; its columns are ${describeColumns(resource.columns!)}`,
+            });
+          else if (cell !== null && !cellHasType(cell, type))
+            ctx.emit({
+              level: "low",
+              path,
+              reason: `table "${resource.name}" column "${column}" is ${type}, but this row holds ${JSON.stringify(cell)}`,
+            });
+        }
+      });
     ctx.scope.declared.set(resource.name, "table");
   },
-};
+});
+
+function cellHasType(
+  cell: string | number | boolean,
+  type: TableColumnType,
+): boolean {
+  return type === "text"
+    ? typeof cell === "string"
+    : type === "number"
+      ? typeof cell === "number"
+      : typeof cell === "boolean";
+}
+
+/** `"id", "segment"` — for messages. */
+export function describeColumns(columns: Record<string, unknown>): string {
+  return Object.keys(columns)
+    .map((column) => JSON.stringify(column))
+    .join(", ");
+}
+
+function readColumns(
+  tableName: string,
+  raw: unknown,
+  ctx: HclMapContext,
+): Record<string, TableColumnType> | undefined {
+  if (raw === undefined) return undefined;
+  if (!ctx.isObject(raw))
+    throw new Error(
+      `table "${tableName}" columns must be an object of column name → type, for example \`columns = { id = "text" }\``,
+    );
+  return Object.fromEntries(
+    Object.entries(raw).map(([column, type]) => [
+      column,
+      ctx.stripInterp(type) as TableColumnType,
+    ]),
+  );
+}
 
 function mapInlineRow(
   tableName: string,

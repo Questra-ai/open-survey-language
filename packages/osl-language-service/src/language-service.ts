@@ -22,6 +22,7 @@ import {
   dynamicFieldInventory,
   formatValueType,
   inferExpressionType,
+  memberAvailableOn,
   type ValueType,
   resolveScopedName,
   sourceRangeForProgramPath,
@@ -486,6 +487,18 @@ export function hoverOsl(
     const context = authoringContext(document, offset);
     const resolved = resolveScopedName(context.scope, receiver);
     const declaration = context.visible.find((b) => b.label === resolved);
+    const quota = resolved ? context.index.resources.get(resolved) : undefined;
+    if (
+      quota?.kind === "quota" &&
+      quota.cells?.some((cell) => cell.name === word.word)
+    )
+      return {
+        range: word.range,
+        contents: {
+          kind: "markdown",
+          value: `**${receiver}.${word.word}**${context.env ? ` → ${formatValueType(context.env.resolve(quota.name, word.word))}` : ""}\n\nQuota cell. \`.full\` is true once the cell has reached its \`limit\`.`,
+        },
+      };
     const member = declaration
       ? resourceMembers(
           declaration.kind as import("@questra-ai/osl-core/portable").Resource["kind"],
@@ -980,6 +993,19 @@ function expressionCompletions(
         }));
       }
     }
+    // Quota cells are read by name: `<quota>.<cell>.full`.
+    const declared = declaration?.label
+      ? context.index.resources.get(declaration.label)
+      : undefined;
+    if (declared?.kind === "quota")
+      lifted = (declared.cells ?? []).map((cell) => ({
+        label: cell.name,
+        kind: "property" as const,
+        detail: context.env
+          ? formatValueType(context.env.resolve(declared.name, cell.name))
+          : "quota cell",
+        insertText: cell.name,
+      }));
     if (declaration)
       return [
         ...lifted,
@@ -991,7 +1017,15 @@ function expressionCompletions(
               resourceKindExposesMember(
                 declaration.kind as import("@questra-ai/osl-core/portable").Resource["kind"],
                 m.name,
-              ) !== false,
+              ) !== false &&
+              // Conditional members are known once the document compiles.
+              (!context.env ||
+                declared?.kind !== declaration.kind ||
+                typeof memberAvailableOn(
+                  RESOURCE_KINDS.find((spec) => spec.kind === declared.kind),
+                  declared,
+                  m.name,
+                ) !== "object"),
           )
           .map((m) => ({
             label: m.name,

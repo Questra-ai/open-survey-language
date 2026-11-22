@@ -9,18 +9,19 @@
       "maxLength": 64,
       "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
     },
-    "label": { "type": "string" },
     "disposition": {
       "type": "string",
       "enum": ["complete", "screenOut", "overQuota"]
     },
+    "label": { "type": "string", "minLength": 1 },
+    "message": { "type": "string" },
     "annotations": {
       "type": "object",
       "propertyNames": { "type": "string", "minLength": 1 },
       "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
     }
   },
-  "required": ["kind", "name"],
+  "required": ["kind", "name", "disposition"],
   "additionalProperties": false,
   "$defs": {
     "AnnotationValue": {

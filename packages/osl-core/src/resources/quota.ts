@@ -1,150 +1,171 @@
 /**
- * `quota` — sample-management quota group. Buckets respondents into named
- * cells via `when` predicates and an optional fill constraint (target /
- * max / min). Quotas with NO bucket-level constraints are
- * tally / monitoring groups: counted but never rejected.
+ * `quota` — named cells, each with a condition and a limit. Respondents who
+ * complete and match a cell are counted against it.
  *
- * Authored as labeled blocks at the top level:
+ *     quota "gender" {
+ *       outcome = quotaFull
  *
- *     quota "productCell" {
- *       bucket "powder" {
- *         when   = contains(Q0A, 1)
- *         target = 320
+ *       cell "male" {
+ *         when  = S2.value == 1
+ *         limit = 500
+ *       }
+ *       cell "female" {
+ *         when  = S2.value == 2
+ *         limit = 500
  *       }
  *     }
  *
- * The optional resource-level `when` is a group qualifier — only
- * respondents satisfying it are eligible for any of this quota's
- * buckets.
+ * With an `outcome` (whose disposition must be `overQuota`), a respondent
+ * who matches a full cell ends with it. Without one, the quota never ends
+ * anyone, but `<quota>.<cell>.full` can be read to route. A respondent who
+ * matches no cell carries on, uncounted. The quota's own `when` limits who
+ * is eligible for any of its cells.
  */
 import { z } from "zod";
-import { expressionField, type Expression } from "../shared/expression.ts";
-import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
-import {
-  ELEMENT_FIELDS,
-  type ElementFields,
-} from "../shared/element-fields.ts";
-import type { ResourceKindSpec } from "./registry.ts";
+import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
+import { expressionField } from "../shared/expression.ts";
+import { IdentifierSchema } from "../shared/identifier.ts";
+import { readNameReference } from "../shared/name-reference.ts";
+import type { ValueType } from "../expressions/value-types.ts";
+import { defineResource } from "./definition.ts";
+import { checkOutcomeReference } from "./outcome.ts";
+import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
 
-const QuotaBucketSchema = z
+const CELLS_MEMBER = "cells";
+
+export const QuotaCellSchema = z.object({
+  name: IdentifierSchema,
+  when: expressionField("boolean"),
+  /** How many completes the cell takes. Required. */
+  limit: z.number().int().min(0),
+});
+export type QuotaCell = z.infer<typeof QuotaCellSchema>;
+
+export const QuotaResourceSchema = z
   .object({
+    kind: z.literal("quota"),
     name: IdentifierSchema,
-    when: expressionField("boolean"),
-    target: z.number().int().min(0).optional(),
-    max: z.number().int().min(0).optional(),
-    min: z.number().int().min(0).optional(),
+    when: expressionField("boolean").optional(),
+    /** The `overQuota` outcome a respondent who matches a full cell ends with. */
+    outcome: IdentifierSchema.optional(),
+    cells: z.array(QuotaCellSchema).min(1),
+    ...ANNOTATION_FIELDS,
   })
-  .superRefine((bucket, ctx) => {
-    const hasTarget = bucket.target !== undefined;
-    const hasRange = bucket.max !== undefined || bucket.min !== undefined;
-    if (hasTarget && hasRange) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["target"],
-        message: "`target` is mutually exclusive with `min` / `max`",
-      });
-    }
-    if (
-      bucket.min !== undefined &&
-      bucket.max !== undefined &&
-      bucket.min > bucket.max
-    ) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["min"],
-        message: "`min` must be less than or equal to `max`",
-      });
-    }
+  .superRefine((quota, ctx) => {
+    const seen = new Set<string>();
+    quota.cells.forEach((cell, i) => {
+      if (cell.name === CELLS_MEMBER)
+        ctx.addIssue({
+          code: "custom",
+          path: ["cells", i, "name"],
+          message: `a quota cell cannot be named "${CELLS_MEMBER}": \`<quota>.${CELLS_MEMBER}\` lists the cells a respondent matched`,
+        });
+      if (seen.has(cell.name))
+        ctx.addIssue({
+          code: "custom",
+          path: ["cells", i, "name"],
+          message: `quota cell "${cell.name}" is declared more than once`,
+        });
+      seen.add(cell.name);
+    });
   });
-export type QuotaBucket = {
-  name: Identifier;
-  when: Expression;
-  target?: number;
-  max?: number;
-  min?: number;
+export type QuotaResource = z.infer<typeof QuotaResourceSchema>;
+
+/** `<quota>.<cell>`: one cell's state. */
+const CELL_OUTPUT: ValueType = { type: "object", fields: { full: "boolean" } };
+
+const members = {
+  [CELLS_MEMBER]: {
+    schema: z.array(IdentifierSchema),
+    description:
+      "The names of the cells this respondent matched, as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's.",
+    example: 'contains(gender.cells, "male")',
+  },
 };
 
-export const QuotaResourceSchema = z.object({
-  kind: z.literal("quota"),
-  name: IdentifierSchema,
-  buckets: z.array(QuotaBucketSchema).min(1),
-  ...ELEMENT_FIELDS,
-});
-
-export type QuotaResource = {
-  kind: "quota";
-  name: Identifier;
-  buckets: QuotaBucket[];
-} & ElementFields;
-
-export const quotaKind: ResourceKindSpec<QuotaResource> = {
+const definition = defineResource<QuotaResource>({
   kind: "quota",
   schema: QuotaResourceSchema,
   description:
-    "Sample-management quota group. Buckets respondents into named cells; constraints (target / max / min) are optional — bare buckets are tally counters.",
+    "Named `cell` blocks, each with a `when` and a required `limit`, counting respondents who complete. With an `outcome` (disposition `overQuota`) a respondent who matches a full cell ends with it; without one, `<quota>.<cell>.full` can be read to route. A respondent who matches no cell carries on.",
   authoring: "named",
-  exposes: { presented: false, value: false, answered: false },
-  hclAttributes: { omit: ["buckets"] },
+  members,
+  hclAttributes: { omit: ["cells"] },
   fromHcl(label, body, ctx) {
-    const bucketsRaw = body["bucket"];
-    if (!ctx.isObject(bucketsRaw)) {
-      throw new Error(
-        `quota "${label}" must declare at least one \`bucket "..." { ... }\` block`,
-      );
-    }
-    const buckets: QuotaBucket[] = [];
-    for (const [bucketName, candidates] of Object.entries(bucketsRaw)) {
-      if (!Array.isArray(candidates)) continue;
-      for (const candidate of candidates) {
-        if (!ctx.isObject(candidate)) continue;
-        buckets.push(mapBucket(bucketName, candidate, ctx));
+    const cellsRaw = body["cell"];
+    const cells: QuotaCell[] = [];
+    if (ctx.isObject(cellsRaw))
+      for (const [cellName, candidates] of Object.entries(cellsRaw)) {
+        if (!Array.isArray(candidates)) continue;
+        for (const candidate of candidates)
+          if (ctx.isObject(candidate))
+            cells.push(mapCell(cellName, candidate, ctx));
       }
-    }
-    if (buckets.length === 0) {
+    if (cells.length === 0)
       throw new Error(
-        `quota "${label}" must declare at least one \`bucket "..." { ... }\` block`,
+        `quota "${label}" must declare at least one \`cell "..." { ... }\` block`,
       );
-    }
-    const common = ctx.readElementFields(body);
+    const when = ctx.unwrapRuntimeExpression(body["when"], "when");
     return {
       kind: "quota",
       name: label!,
-      buckets,
-      ...(common.page !== undefined ? { page: common.page } : {}),
-      ...(common.when !== undefined ? { when: common.when } : {}),
+      ...(when !== undefined ? { when } : {}),
+      ...(body["outcome"] !== undefined
+        ? {
+            outcome: readNameReference(
+              body["outcome"],
+              "outcome",
+              "a declared outcome",
+              "quotaFull",
+            ),
+          }
+        : {}),
+      cells,
     };
   },
   verify(resource, ctx) {
-    if (resource.when !== undefined) {
-      ctx.checkExpressionScope(resource.when, `${ctx.path}.when`);
-    }
-    resource.buckets.forEach((bucket, i) => {
-      const bp = `${ctx.path}.buckets[${i}]`;
-      ctx.visit(bp);
-      ctx.checkExpressionScope(bucket.when, `${bp}.when`);
-    });
+    if (resource.outcome !== undefined)
+      checkOutcomeReference(
+        resource.outcome,
+        `${ctx.path}.outcome`,
+        ctx.scope,
+        ctx.emit,
+        { disposition: "overQuota", owner: "`quota.outcome`" },
+      );
+    resource.cells.forEach((_, i) => ctx.visit(`${ctx.path}.cells[${i}]`));
     ctx.scope.declared.set(resource.name, "quota");
+  },
+});
+
+export const quotaKind: ResourceKindSpec<QuotaResource> = {
+  ...definition,
+  kind: "quota",
+  // Each cell is a member of its own: `<quota>.<cell>.full`.
+  outputType(resource, member, context) {
+    if (resource.cells.some((cell) => cell.name === member)) return CELL_OUTPUT;
+    return definition.outputType?.(resource, member, context);
   },
 };
 
-const BUCKET_ATTRIBUTES = new Set(["when", "target", "max", "min"]);
+/** Whether `<quota>.<member>` reads one of this quota's cells. */
+export function isQuotaCell(resource: QuotaResource, member: string): boolean {
+  return resource.cells.some((cell) => cell.name === member);
+}
 
-function mapBucket(
+const CELL_ATTRIBUTES = new Set(["when", "limit"]);
+
+function mapCell(
   name: string,
   raw: Record<string, unknown>,
-  ctx: import("./registry.ts").HclMapContext,
-): QuotaBucket {
+  ctx: HclMapContext,
+): QuotaCell {
   for (const key of Object.keys(raw))
-    if (!BUCKET_ATTRIBUTES.has(key))
-      throw new Error(`Unknown attribute "${key}" on quota bucket "${name}".`);
-  const target = ctx.toNumber(raw["target"]);
-  const max = ctx.toNumber(raw["max"]);
-  const min = ctx.toNumber(raw["min"]);
+    if (!CELL_ATTRIBUTES.has(key))
+      throw new Error(`Unknown attribute "${key}" on quota cell "${name}".`);
+  const limit = ctx.toNumber(raw["limit"]);
   return {
     name,
-    when: ctx.requireRuntimeExpression(raw["when"], `bucket "${name}".when`),
-    ...(target !== undefined ? { target } : {}),
-    ...(max !== undefined ? { max } : {}),
-    ...(min !== undefined ? { min } : {}),
-  };
+    when: ctx.requireRuntimeExpression(raw["when"], `cell "${name}".when`),
+    ...(limit !== undefined ? { limit } : {}),
+  } as QuotaCell;
 }

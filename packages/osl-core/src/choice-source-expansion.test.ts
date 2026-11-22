@@ -115,18 +115,15 @@ describe("expandChoiceSource fromSelections order routing", () => {
   });
 });
 
-describe("expandChoiceSource expression over choice-backed var", () => {
+describe("expandChoiceSource expression over a var with labelled values", () => {
   const q92Item: ChoiceVarResource = {
     kind: "var",
     name: "Q92_ITEM",
-    type: "multi",
-    choices: {
-      kind: "static",
-      choices: [
-        { value: 1, label: "Device promo", when: "Q91.value == 1" },
-        { value: 8, label: "Coverage issue", when: "Q1H.value == 1" },
-      ],
-    },
+    expression: "concat(Q91.value == 1 ? [1] : [], Q1H.value == 1 ? [8] : [])",
+    choices: [
+      { value: 1, label: "Device promo" },
+      { value: 8, label: "Coverage issue" },
+    ],
   };
 
   const ctx = registry(new Map(), new Map([["Q92_ITEM", q92Item]]));
@@ -146,7 +143,7 @@ describe("expandChoiceSource expression over choice-backed var", () => {
     expect(result.choices[1]?.showIf).toBe("contains(Q92_ITEM, 8)");
   });
 
-  it("expands fromSelections over a choice-backed var", () => {
+  it("expands fromSelections over a var with labelled values", () => {
     const result = expandChoiceSource(
       {
         kind: "fromSelections",
@@ -447,7 +444,6 @@ describe("Choice-array var aliases", () => {
         {
           kind: "var",
           name: "Choices",
-          type: "array",
           expression:
             '[for code in [1, 2] : { value = code, label = "Option ${code}" } if code <= Q1.value]',
         },
@@ -457,7 +453,6 @@ describe("Choice-array var aliases", () => {
         {
           kind: "var",
           name: "Alias",
-          type: "array",
           expression: "Choices.value",
         },
       ],
@@ -466,7 +461,6 @@ describe("Choice-array var aliases", () => {
         {
           kind: "var",
           name: "Wrapped",
-          type: "array",
           expression:
             'concat(Alias.value, [{ value = 99, label = "None", exclusive = true }])',
         },
@@ -517,13 +511,12 @@ describe("Choice-array var aliases", () => {
     const broken: ChoiceSourceRegistry = {
       ...registry(),
       varResources: new Map([
-        ["Broken", { kind: "var", name: "Broken", type: "array", expression }],
+        ["Broken", { kind: "var", name: "Broken", expression }],
         [
           "Indirect",
           {
             kind: "var",
             name: "Indirect",
-            type: "array",
             expression: "Broken.value",
           },
         ],
@@ -583,7 +576,6 @@ describe("list comprehensions over a literal list", () => {
           {
             kind: "var",
             name: "Codes",
-            type: "array",
             expression: "[for y in [-1, 0, 1] : y if y <= Q1.value]",
           },
         ],
