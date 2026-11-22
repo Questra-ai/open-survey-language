@@ -73,7 +73,7 @@ export function normalize(node: Node): Node {
   // Iter-var alpha-conversion for for-expressions. The choice of iter-var
   // name is irrelevant to meaning, but it changes the serialized form.
   // Without this rule, splat-emitted IR (`__splat_it__`), Terraform-style
-  // explicit comprehensions (`for c in arr : c.x`), and the goldens'
+  // explicit comprehensions (`for c in arr : c.x`), and any author's
   // chosen names would all serialize differently and the diff would
   // treat them as distinct. Canonical names (`__v__` / `__k__`) are
   // chosen to be unambiguously synthetic so they never collide with a
@@ -118,7 +118,7 @@ export function normalize(node: Node): Node {
   // binding itself when used in an expression context. The runtime collapses
   // `Q.value === 1` and `Q === 1` to the same comparison, so the normalizer
   // does too. We only collapse non-computed `.value` access on an Identifier
-  // base (the common shape produced by both LLMs and golden fixtures); other
+  // base (the common shape of either spelling); other
   // member chains (`Q1.selected.length`) are left intact.
   if (
     inner.t === "member" &&
@@ -213,11 +213,9 @@ export function normalize(node: Node): Node {
   }
 
   // `count(X)` function-call alias for `length(X)`. Both names denote the
-  // "number of items" projection on checkbox/rank selections; LLM
-  // candidates emit them interchangeably (`count(Q1) == 1` vs
-  // `length(Q1) == 1`). We canonicalize on `length` since that is the
-  // HCL standard library spelling and what the golden fixtures use most
-  // often. Limited to bare-ident `count(...)` calls; member-call shapes
+  // "number of items" projection on checkbox/rank selections; both
+  // spellings occur (`count(Q1) == 1` vs `length(Q1) == 1`). We
+  // canonicalize on `length`, the name of the OSL function. Limited to bare-ident `count(...)` calls; member-call shapes
   // (`Math.count(...)`) are out of scope.
   if (
     inner.t === "call" &&
@@ -229,7 +227,7 @@ export function normalize(node: Node): Node {
   }
 
   // Zero-arg call on a bareword identifier collapses to the identifier.
-  // Models routinely emit `usStates` and `usStates()` interchangeably for
+  // Both `usStates` and `usStates()` are written interchangeably for
   // helper / list references — both forms denote "invoke this helper" in
   // expression position. Limited to the bare-ident shape: `f.g()`, `f(x)`,
   // etc. retain their distinct semantics and are left alone.
@@ -242,7 +240,7 @@ export function normalize(node: Node): Node {
   }
 
   // Set-membership: `contains(arr, value)` is semantically commutative on
-  // the array argument. LLMs and goldens routinely list state codes /
+  // the array argument. Two expressions often list state codes /
   // brand codes / region codes in different orders that mean the same
   // bucket. By canonicalizing array-literal arguments to sort order, the
   // diff treats the two orderings as equivalent. Non-literal arguments
@@ -252,9 +250,9 @@ export function normalize(node: Node): Node {
   // After sorting, also try collapsing `contains([1..N], X)` →
   // `X <= N` when the array is a contiguous integer range starting at 1
   // and X is a non-literal expression. This is the dual of the OR-chain
-  // → `<=` rule downstream: the model that wrote
+  // → `<=` rule downstream:
   //   contains([1, 2, 3], Q6.value)
-  // and the golden that wrote
+  // and
   //   Q6 <= 3
   // both encode "Q6 is in the first three codes". Collapsing here
   // means both forms normalize to the same `bin` shape and `==` /
@@ -318,8 +316,8 @@ export function normalize(node: Node): Node {
   //   X > N    →  X >= (N+1)
   //   N < X    →  X >= (N+1)
   //   N > X    →  X <= (N-1)
-  // This collapses the two idioms `count < 2` and `count <= 1` (both very
-  // common across LLM candidates) onto a single canonical form. Float
+  // This collapses the two idioms `count < 2` and `count <= 1` (both
+  // common) onto a single canonical form. Float
   // literals are left alone — the rotation would lose precision (`X < 2.5`
   // is not `X <= 1.5`) — and the rule never fires when both sides are
   // integer literals (no useful information to extract).
@@ -401,8 +399,8 @@ function normalizeLog(node: Extract<Node, { t: "log" }>): Node {
   // Presence-guard elision (AND chains only): drop a `X.presented` /
   // `X.answered` conjunct when another conjunct in the same chain
   // *positively* references X in a way that already implies X has been
-  // answered. Goldens and LLM candidates routinely add a guard "for
-  // safety" (`S16.answered && contains(S16, 5)`) that is logically
+  // answered. Authors often add a guard "for safety"
+  // (`S16.answered && contains(S16, 5)`) that is logically
   // redundant — `contains(S16, 5)` is false when S16 is unanswered, so the
   // guard adds no information. Eliding canonicalizes both forms onto the
   // unguarded shape so the diff treats them as equivalent.
@@ -559,7 +557,7 @@ function impliesAnswered(node: Node, name: string): boolean {
     // computed access (`Q.value[1]`) or by the matrix's per-row member
     // shape (`Q.r1`). Without this, every matrix `when` clause that
     // gates on `Q.value[N] == k` paid a redundant `.presented` guard
-    // for the model side that elided it.
+    // against a spelling that elided it.
     //
     // We reuse the existing `accessesSelectedOf` shape for the
     // `.selected` chain (kept as a positive truthy conjunct). The new
@@ -663,14 +661,14 @@ function isPlainLit(node: Node): boolean {
  *     output).
  *   - Any other set (non-1-anchored, non-contiguous, anchored elsewhere) →
  *     `contains([sorted lits], lhs)` for OR-chains, `!contains([sorted lits], lhs)`
- *     for AND-chains. This canonical form meets the model-side
+ *     for AND-chains. This canonical form meets the
  *     `contains([2,3,4,5], Q)` shape, so `(Q === 2 || Q === 3 || Q === 4 || Q === 5)`
  *     and `contains([2,3,4,5], Q)` diff-equal.
  */
 /**
  * `contains(Q, 2) || contains(Q, 3)` → `contains([2, 3], Q)` — the shape
- * models write and the shape `tryCollapseChainToRange` emits for golden
- * OR-of-`===` chains after `.value` expansion.
+ * `tryCollapseChainToRange` also emits for OR-of-`===` chains after
+ * `.value` expansion.
  */
 function tryCollapseContainsDisjunctionToSet(
   op: "&&" | "||",
@@ -770,9 +768,9 @@ function tryCollapseChainToRange(
   }
   // Non-1-anchored fallback: collapse to `contains([sorted lits], lhs)`
   // (or `!contains(...)` for the AND-of-`!==` case). This meets the
-  // contains-array shape the model side typically writes, so e.g.
-  //   golden: (Q8 === 2 || Q8 === 3 || Q8 === 4 || Q8 === 5)
-  //   model:  contains([2, 3, 4, 5], Q8.value)   (post-`.value` collapse)
+  // contains-array shape, so e.g.
+  //   (Q8 === 2 || Q8 === 3 || Q8 === 4 || Q8 === 5)
+  //   contains([2, 3, 4, 5], Q8.value)   (post-`.value` collapse)
   // both normalize to `contains([2, 3, 4, 5], Q8)`.
   const arr: Extract<Node, { t: "arr" }> = {
     t: "arr",
