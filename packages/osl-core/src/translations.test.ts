@@ -432,6 +432,64 @@ number "age" {
     ).toMatchObject({ translated: 2, inherited: 1, complete: true });
   });
 
+  it("keeps a highlight passage's unit keys, naming the missing and extra ones", async () => {
+    const p = await program(`metadata {
+  name = "S"
+  locale = "en"
+}
+textHighlight "claim" {
+  prompt = "Mark what you like."
+  text = "[Our cleaner](#cleaner) removes [stains](#stains)."
+  markers = [{ value = "like", label = "Like" }]
+}
+`);
+    expect(
+      translatableFields(p).find((field) => field.field === "text"),
+    ).toMatchObject({ templated: true, units: ["cleaner", "stains"] });
+    const fr = (text: string): TranslationFile => ({
+      name: "fr.translations.json",
+      locale: "fr",
+      translations: {
+        "@metadata": { name: "S" },
+        claim: {
+          prompt: "Marquez ce qui vous plaît.",
+          text,
+          "markers.like.label": "J'aime",
+        },
+      },
+    });
+    // A translator may move a unit and change its wording.
+    expect(
+      findings(p, [
+        fr("[Les taches](#stains) partent avec [notre nettoyant](#cleaner)."),
+      ]),
+    ).toEqual([]);
+    const changed = fr(
+      "[Notre nettoyant](#cleaner) enlève [les taches](#stain).",
+    );
+    expect(findings(p, [changed])).toEqual([
+      {
+        path: 'translations["fr"]["claim"]["text"]',
+        level: "low",
+        reasons: [
+          'fr translation of "text" in translation file fr.translations.json must keep the same highlight units as the source text of textHighlight "claim": it lacks the unit "stains"; it adds the unit "stain"',
+        ],
+      },
+    ]);
+    expect(translationReport(p, [changed]).locales.fr).toMatchObject({
+      complete: false,
+      mismatched: [
+        {
+          element: "claim",
+          field: "text",
+          expected: [],
+          actual: [],
+          units: { missing: ["stains"], extra: ["stain"] },
+        },
+      ],
+    });
+  });
+
   it("reports file problems against the file", async () => {
     const it: TranslationFile = {
       name: "it.translations.json",

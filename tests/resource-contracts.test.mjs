@@ -117,8 +117,9 @@ test("registry schemas and input metadata cover every fixture resource, includin
           r.kind,
         );
         // A typed value has nothing to order and its opt-outs are `optOut`;
-        // a best-worst screen is always answered. A choice question orders
-        // with `order`, and "Don't know" on it is a choice.
+        // a best-worst or conjoint screen is always answered, and the
+        // research questions take no autoSet. A choice question orders with
+        // `order`, and "Don't know" on it is a choice.
         const noInputOrNoAnswer = ["input", "noAnswer"];
         const omitted = {
           text: noInputOrNoAnswer,
@@ -127,7 +128,10 @@ test("registry schemas and input metadata cover every fixture resource, includin
           time: noInputOrNoAnswer,
           textList: noInputOrNoAnswer,
           numberList: noInputOrNoAnswer,
-          maxdiff: ["optional"],
+          maxdiff: [...noInputOrNoAnswer, "optional", "autoSet"],
+          conjoint: [...noInputOrNoAnswer, "optional", "autoSet"],
+          textHighlight: [...noInputOrNoAnswer, "autoSet"],
+          recording: [...noInputOrNoAnswer, "autoSet"],
           radio: noInputOrNoAnswer,
           checkbox: noInputOrNoAnswer,
           rank: noInputOrNoAnswer,

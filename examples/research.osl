@@ -1,17 +1,79 @@
-metadata { name = "Synthetic MaxDiff design" }
-sample "featureDesign" {
-  pickN = 3
-  rounds = 4
-  strategy = {algorithm="balanced"}
-  items = [{value="quiet",label="Quiet"},{value="compact",label="Compact"},{value="bright",label="Bright"},{value="durable",label="Durable"}]
+# Synthetic OSL research example: a MaxDiff, a conjoint and a text highlighter.
+metadata {
+  name   = "Synthetic research designs"
+  locale = "en-US"
 }
+
+# MaxDiff: the design is a table of versions and tasks, one row per item shown.
+choiceList "features" {
+  choices = [
+    { value = 1, label = "Quiet" },
+    { value = 2, label = "Compact" },
+    { value = 3, label = "Bright" },
+    { value = 4, label = "Durable" }
+  ]
+}
+
+table "featureDesign" {
+  from    = file("feature-design.csv")
+  columns = { version = "number", task = "number", item = "number" }
+}
+
+assign "featureSets" {
+  design = featureDesign
+}
+
 forEach "featureTasks" {
-  over = featureDesign.assigned
-  as = "task"
+  over = featureSets.tasks
+  as   = "task"
+
   maxdiff "priorities" {
-    prompt = "Which matters most and least?"
-    items = task
-    leftLabel = "Most"
-    rightLabel = "Least"
+    prompt     = "Which of these matters most to you, and which matters least?"
+    set        = task
+    items      = features.choices
+    mostLabel  = "Most important"
+    leastLabel = "Least important"
   }
+}
+
+# Conjoint: one row per profile shown, a column per attribute.
+table "phoneDesign" {
+  from    = file("phone-design.csv")
+  columns = { version = "number", task = "number", concept = "number", brand = "text", price = "number" }
+}
+
+assign "phoneSets" {
+  design = phoneDesign
+}
+
+forEach "phoneTasks" {
+  over = phoneSets.tasks
+  as   = "task"
+
+  conjoint "preferred" {
+    prompt     = "Which of these phones would you choose?"
+    profiles   = task
+    attributes = [
+      { name = "brand", label = "Brand", levels = [{ value = "acme", label = "Acme" }, { value = "bolt", label = "Bolt" }] },
+      { name = "price", label = "Price", levels = [{ value = 399, label = "$399" }, { value = 499, label = "$499" }] }
+    ]
+    noneLabel   = "I would not choose any of these"
+    annotations = { "osl/widget" = "table" }
+  }
+}
+
+var "noneChosen" {
+  expression = length([for answer in phoneTasks.preferred : answer if answer.none])
+}
+
+# Text highlighter: each unit is a link whose target is its key.
+textHighlight "claimReaction" {
+  prompt = "Highlight what you like in green and what you dislike in red."
+  text   = "[Our new cleaner](#cleaner) removes [tough stains](#stains) in [one wipe](#wipe) [results may vary]."
+  markers = [
+    { value = "like", label = "Like", color = "#39B54A" },
+    { value = "dislike", label = "Dislike", color = "#E5484D" }
+  ]
+  min      = 1
+  messages = { required = "Please highlight at least one phrase." }
 }

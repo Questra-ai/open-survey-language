@@ -1,10 +1,10 @@
 import { verifyInputDefault } from "./input-default.ts";
 /** Common input declaration; dynamic-field validation is schema-driven. */
 import type { VerifyContext } from "../resources/registry.ts";
-import type { InputResource } from "../resources/index.ts";
+import type { InitializableInput } from "./input-default.ts";
 
 export function verifyInputResourceCommon(
-  resource: InputResource,
+  resource: InitializableInput,
   ctx: VerifyContext,
 ): void {
   verifyInputDefault(resource, ctx);

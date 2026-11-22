@@ -23,14 +23,17 @@ takes its choices from `activities.shown`, filtered to the activities picked,
 so only selected activities become follow-up choices, in the order they were shown.
 Its `when` condition depends on the earlier input's `answered` output.
 
-## Piping and completion
+## Recorded answers
 
-[Piped activity survey](../examples/recording.osl) extends that strategy with
-`${q1.selected.label}` in a prompt, an exclusive choice with a termination
-shortcut, a corresponding explicit conditional termination, and a completion
-reason. Despite the filename, this example is about connected survey logic,
-not recording capture. It illustrates how identities, answers, content and
-outcomes stay connected through ordinary language contracts.
+[Packaging reactions](../examples/recording.osl) asks whether the respondent has
+seen a new pack, then asks for a `recording` only when they have, piping
+`${seenPack.selected.label}` into its prompt. The recording is between 10 and 90
+seconds and offers an opt-out for respondents who cannot record; a follow-up
+`radio` is shown only to those who ticked it. A `var` reads the recording's
+length from `packReaction.value.seconds`, a `display` pipes it back, and a
+`terminate` ends the survey with a named `outcome`. See
+[recording](elements/recording.md) for the value, the opt-out and the
+`transcript` output.
 
 ## Multi-item feedback
 
@@ -91,27 +94,42 @@ complete. See the [translations contract](../docs/translations.md).
 
 ## MaxDiff
 
-[Feature prioritization](../examples/research.osl) connects three elements:
+[Research designs](../examples/research.osl) runs a MaxDiff through four
+elements:
 
-1. `sample` declares four rounds of three items drawn from a feature pool.
-2. `forEach` iterates over `featureDesign.assigned`, binding one round to `task`.
-3. `maxdiff` consumes that task's items and collects most/least judgments.
+1. A `table` holds the design, built before fielding: a `version` column, a
+   `task` column and one row per item shown.
+2. `assign` gives each respondent one version of it, by least fill, and exposes
+   that version's `tasks`.
+3. `forEach` iterates over `featureSets.tasks`, binding one task's rows to `task`.
+4. `maxdiff` shows that task as its `set`, words the items from a `choiceList`
+   through `items`, and collects `most` and `least`.
 
-This separates the assignment design from the question that consumes each set.
-Read [sample](elements/sample.md), [forEach](elements/forEach.md) and
-[maxdiff](elements/maxdiff.md) for their individual contracts.
+The design carries numbers and the survey carries the wording, so the wording
+can be translated. Read [assign](elements/assign.md), [forEach](elements/forEach.md)
+and [maxdiff](elements/maxdiff.md) for their individual contracts.
 
 ## Choice-based conjoint
 
-[Product trade-offs](../examples/cross.osl) declares a `cross` with format and
-price attributes, design dimensions and a prohibited combination. A `forEach`
-passes assigned tasks to `conjoint`, which includes a none option and a
-follow-up purchase question. A `var` traverses the loop's answer bindings.
+The same file runs a conjoint the same way: a design table with one row per
+profile and a column per attribute, an `assign`, and a `forEach` that passes
+each task to `conjoint` as its `profiles`. The `conjoint` declares the brand and
+price attributes with their levels and offers a none option; the
+`"osl/widget" = "table"` annotation asks for the profiles side by side. A `var`
+counts, across the loop, the screens where the respondent chose none.
 
-The definition specifies design and consumption contracts. The language verifier
-does not generate statistical designs or certify their quality. Importing a
-design uses a named `file` and the separate import-mode constraints described in
-[cross](elements/cross.md).
+The language does not generate statistical designs or certify their quality, and
+the verifier never reads a design file. Whoever fields the survey checks that the
+design's values are values the questions declare; see
+[assign](elements/assign.md).
+
+## Text highlighting
+
+The same file ends with a `textHighlight`: a sentence whose units are written as
+links, `[tough stains](#stains)`, with plain text and real square brackets
+between them, and two pens with the colours the prompt names. Its answer maps
+each unit's key to the pen applied, as in `claimReaction.value.stains`. See
+[textHighlight](elements/textHighlight.md).
 
 ## Language coverage
 

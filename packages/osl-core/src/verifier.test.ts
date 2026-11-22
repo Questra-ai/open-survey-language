@@ -66,19 +66,13 @@ describe("verifyProgram", () => {
       expect(finding).toBeUndefined();
     });
 
-    it("flags a name collision across kinds (sample vs choiceList)", () => {
+    it("flags a name collision across kinds (assign vs choiceList)", () => {
       const r = verifyProgram(
         program(
           {
-            kind: "sample",
+            kind: "assign",
             name: "productCells",
-            pickN: 2,
-            rounds: 1,
-            strategy: { algorithm: "random" },
-            items: [
-              { value: 1, label: "A" },
-              { value: 2, label: "B" },
-            ],
+            design: "productCells",
           } as Resource,
           {
             kind: "choiceList",
@@ -167,7 +161,7 @@ describe("verifyProgram", () => {
 
     it("accepts forward references — quota at the top of the program referencing an input declared later", () => {
       // Models commonly declare `quota` blocks at the top of the program
-      // (mirroring research convention: sample plan / quotas before
+      // (mirroring research convention: quotas before
       // questions). The runtime evaluates quotas at end-of-interview, so
       // forward-referencing a question declared later is semantically
       // valid. The verifier matches that semantic by pre-seeding the
@@ -806,9 +800,13 @@ describe("verifyProgram", () => {
             kind: "maxdiff",
             name: "Q1",
             prompt: "Which?",
-            items: "claim",
-            leftLabel: "Most",
-            rightLabel: "Least",
+            set: "claim",
+            items: {
+              kind: "static",
+              choices: [{ value: 1, label: "Claim 1" }],
+            },
+            mostLabel: "Most",
+            leastLabel: "Least",
           },
         ],
       } as Resource;
@@ -835,9 +833,13 @@ describe("verifyProgram", () => {
             kind: "maxdiff",
             name: "Q1",
             prompt: "Which?",
-            items: "claim",
-            leftLabel: "Most",
-            rightLabel: "Least",
+            set: "claim",
+            items: {
+              kind: "static",
+              choices: [{ value: 1, label: "Claim 1" }],
+            },
+            mostLabel: "Most",
+            leastLabel: "Least",
           },
         ],
       } as Resource;
@@ -866,9 +868,13 @@ describe("verifyProgram", () => {
             kind: "maxdiff",
             name: "Q1",
             prompt: "Which?",
-            items: "claim",
-            leftLabel: "Most",
-            rightLabel: "Least",
+            set: "claim",
+            items: {
+              kind: "static",
+              choices: [{ value: 1, label: "Claim 1" }],
+            },
+            mostLabel: "Most",
+            leastLabel: "Least",
           },
         ],
       } as Resource;
@@ -899,9 +905,13 @@ describe("verifyProgram", () => {
             kind: "maxdiff",
             name: "Q1",
             prompt: "Which?",
-            items: "claim",
-            leftLabel: "Most",
-            rightLabel: "Least",
+            set: "claim",
+            items: {
+              kind: "static",
+              choices: [{ value: 1, label: "Claim 1" }],
+            },
+            mostLabel: "Most",
+            leastLabel: "Least",
           },
           {
             kind: "var",
@@ -1200,184 +1210,7 @@ describe("verifyProgram", () => {
     });
   });
 
-  describe("sample resource", () => {
-    const baseSample = (overrides: Record<string, unknown> = {}): Resource =>
-      ({
-        kind: "sample",
-        name: "productCells",
-        pickN: 2,
-        rounds: 1,
-        items: [
-          { value: 1, label: "Powder" },
-          { value: 2, label: "Cream" },
-          { value: 3, label: "Spray" },
-        ],
-        strategy: { algorithm: "random" },
-        ...overrides,
-      }) as Resource;
-
-    it("accepts a leastFill sample whose balanceOn references upstream bindings", () => {
-      const r = verifyProgram(
-        program(
-          baseRadio({ name: "hS2b" } as Partial<Resource>),
-          baseSample({
-            strategy: {
-              algorithm: "leastFill",
-              balanceOn: ["hS2b"],
-            },
-          }),
-        ),
-      );
-      const finding = r.triage.find((t) =>
-        t.path.includes(".strategy.balanceOn"),
-      );
-      expect(finding).toBeUndefined();
-    });
-
-    it("flags balanceOn that references an undeclared identifier", () => {
-      const r = verifyProgram(
-        program(
-          baseSample({
-            strategy: {
-              algorithm: "leastFill",
-              balanceOn: ["undeclaredCovariate"],
-            },
-          }),
-        ),
-      );
-      const finding = r.triage.find((t) =>
-        t.reasons.some((reason) => reason.includes("undeclaredCovariate")),
-      );
-      expect(finding?.level).toBe("medium");
-    });
-
-    it("flags `when` expression that references an undeclared identifier", () => {
-      const r = verifyProgram(program(baseSample({ when: "NotARealQ == 1" })));
-      const finding = r.triage.find(
-        (t) =>
-          t.path.endsWith(".when") &&
-          t.reasons.some((reason) => reason.includes("NotARealQ")),
-      );
-      expect(finding?.level).toBe("medium");
-    });
-
-    it("declares <name>.assigned as in-scope for downstream vars", () => {
-      const r = verifyProgram(
-        program(baseSample(), {
-          kind: "var",
-          name: "Q0A",
-          expression: "productCells.assigned",
-        } as Resource),
-      );
-      // The var's expression should not flag productCells (declared as
-      // a sample) nor `.assigned` (registered as an applicable member).
-      const finding = r.triage.find(
-        (t) =>
-          t.path.includes("[1]") &&
-          t.reasons.some((reason) => reason.includes("productCells")),
-      );
-      expect(finding).toBeUndefined();
-    });
-  });
-
-  describe("cross resource", () => {
-    const baseCross = (overrides: Record<string, unknown> = {}): Resource =>
-      ({
-        kind: "cross",
-        name: "vacationDesign",
-        conceptsPerTask: 3,
-        tasksPerVersion: 12,
-        versions: 100,
-        attributes: [
-          {
-            name: "location",
-            levels: [
-              { value: "aruba", label: "Aruba" },
-              { value: "bermuda", label: "Bermuda" },
-            ],
-          },
-          {
-            name: "price",
-            levels: [
-              { value: "p1500", label: "$1,500" },
-              { value: "p2000", label: "$2,000" },
-            ],
-          },
-        ],
-        strategy: { algorithm: "balancedOverlap" },
-        ...overrides,
-      }) as Resource;
-
-    it("declares <name>.assigned as in-scope for downstream conjoint", () => {
-      const loop: Resource = {
-        kind: "forEach",
-        name: "tasksLoop",
-        over: "vacationDesign.assigned",
-        as: "task",
-        body: [
-          {
-            kind: "conjoint",
-            name: "Q5",
-            prompt: "Which package?",
-            profiles: "task",
-          },
-        ],
-      } as Resource;
-      const r = verifyProgram(program(baseCross(), loop));
-      const finding = r.triage.find(
-        (t) =>
-          t.path.endsWith(".over") &&
-          t.reasons.some((reason) => reason.includes("vacationDesign")),
-      );
-      expect(finding).toBeUndefined();
-    });
-
-    it("accepts versionAssignment leastFill and quota without new triage", () => {
-      const loop: Resource = {
-        kind: "forEach",
-        name: "tasksLoop",
-        over: "vacationDesign.assigned",
-        as: "task",
-        body: [
-          {
-            kind: "conjoint",
-            name: "Q5",
-            prompt: "Which package?",
-            profiles: "task",
-          },
-        ],
-      } as Resource;
-
-      for (const versionAssignment of ["leastFill", "quota"] as const) {
-        const r = verifyProgram(
-          program(baseCross({ versionAssignment }), loop),
-        );
-        const assignmentFindings = r.triage.filter((t) =>
-          t.path.includes("versionAssignment"),
-        );
-        expect(assignmentFindings).toEqual([]);
-        expect(
-          r.triage.find(
-            (t) =>
-              t.path.endsWith(".over") &&
-              t.reasons.some((reason) => reason.includes("vacationDesign")),
-          ),
-        ).toBeUndefined();
-      }
-    });
-
-    it("accepts designFile naming a stored file", () => {
-      const r = verifyProgram(
-        program(
-          baseCross({
-            designFile: "pricing-cbc.csv",
-            strategy: undefined,
-          }),
-        ),
-      );
-      expect(r.triage.filter((t) => t.path.includes("designFile"))).toEqual([]);
-    });
-
+  describe("table files", () => {
     it("accepts table.from naming a stored file", () => {
       const table: Resource = {
         kind: "table",
@@ -1388,18 +1221,16 @@ describe("verifyProgram", () => {
       expect(r.triage.filter((t) => t.path.endsWith(".from"))).toEqual([]);
     });
 
-    it("flags a table.from or designFile that is not a valid file name", () => {
-      const table: Resource = {
-        kind: "table",
-        name: "brandSegments",
-        from: "../brands.csv",
-      } as Resource;
+    it("flags a table.from that is not a valid file name", () => {
       const r = verifyProgram(
-        program(table, baseCross({ designFile: "", strategy: undefined })),
+        program(
+          { kind: "table", name: "a", from: "../brands.csv" } as Resource,
+          { kind: "table", name: "b", from: "" } as Resource,
+        ),
       );
       expect(
         r.triage
-          .filter((t) => /\.(from|designFile)$/.test(t.path))
+          .filter((t) => t.path.endsWith(".from"))
           .map((t) => [t.level, t.reasons]),
       ).toEqual([
         [
@@ -1413,76 +1244,266 @@ describe("verifyProgram", () => {
     });
   });
 
+  describe("assign resource", () => {
+    const design = (columns?: Record<string, string>): Resource =>
+      ({
+        kind: "table",
+        name: "claimDesign",
+        from: "claims.csv",
+        ...(columns ? { columns } : {}),
+      }) as Resource;
+    const assign = (overrides: Record<string, unknown> = {}): Resource =>
+      ({
+        kind: "assign",
+        name: "claimSets",
+        design: "claimDesign",
+        ...overrides,
+      }) as Resource;
+    const reasons = (r: ReturnType<typeof verifyProgram>) =>
+      r.triage.map((t) => [t.path, t.level, t.reasons]);
+
+    it("accepts a design table, with or without declared columns, and reads its outputs", () => {
+      for (const table of [
+        design(),
+        design({ version: "number", task: "number", item: "number" }),
+      ])
+        expect(
+          reasons(
+            verifyProgram(
+              program(table, assign(), {
+                kind: "var",
+                name: "firstItem",
+                expression:
+                  "claimSets.version == null ? null : claimSets.tasks[0][0].item",
+              } as Resource),
+            ),
+          ),
+        ).toEqual([]);
+    });
+
+    it("requires design to name a declared table", () => {
+      expect(reasons(verifyProgram(program(assign())))).toEqual([
+        ["program[0].design", "low", ['table "claimDesign" is not declared']],
+      ]);
+      expect(
+        reasons(
+          verifyProgram(
+            program(
+              baseRadio({ name: "claimDesign" } as Partial<Resource>),
+              assign(),
+            ),
+          ),
+        ),
+      ).toEqual([
+        [
+          "program[1].design",
+          "low",
+          [
+            '"claimDesign" is a radio; assign.design must name a declared `table`',
+          ],
+        ],
+      ]);
+    });
+
+    it("requires declared columns to include version and task", () => {
+      expect(
+        reasons(verifyProgram(program(design({ item: "number" }), assign()))),
+      ).toEqual([
+        [
+          "program[1].design",
+          "low",
+          [
+            'table "claimDesign" declares its columns without "version" and "task"; a design has a "version" and a "task" column',
+          ],
+        ],
+      ]);
+    });
+
+    it("types a row by the declared columns", () => {
+      const r = verifyProgram(
+        program(
+          design({ version: "number", task: "number", item: "number" }),
+          assign(),
+          {
+            kind: "var",
+            name: "label",
+            expression: "claimSets.tasks[0][0].label",
+          } as Resource,
+        ),
+      );
+      expect(r.triage.map((t) => t.path)).toEqual(["program[2].expression"]);
+    });
+
+    it("checks when in scope", () => {
+      const r = verifyProgram(
+        program(design(), assign({ when: "NotARealQ.value == 1" })),
+      );
+      expect(
+        r.triage.find(
+          (t) =>
+            t.path.endsWith(".when") &&
+            t.reasons.some((reason) => reason.includes("NotARealQ")),
+        ),
+      ).toBeDefined();
+    });
+  });
+
   describe("maxdiff resource", () => {
-    it("flags items that reference an undeclared identifier", () => {
-      const ask: Resource = {
+    const maxdiff = (overrides: Record<string, unknown> = {}): Resource =>
+      ({
         kind: "maxdiff",
         name: "Q1",
         prompt: "Which most/least?",
-        items: "undeclaredSet",
-        leftLabel: "Most",
-        rightLabel: "Least",
-      } as Resource;
-      const r = verifyProgram(program(ask));
-      const finding = r.triage.find(
+        set: "task",
+        items: {
+          kind: "static",
+          choices: [
+            { value: 1, label: "Claim 1" },
+            { value: 2, label: "Claim 2" },
+          ],
+        },
+        mostLabel: "Most",
+        leastLabel: "Least",
+        ...overrides,
+      }) as Resource;
+    const loop = (...body: Resource[]): Resource =>
+      ({
+        kind: "forEach",
+        name: "claimsLoop",
+        over: "claimSets.tasks",
+        as: "task",
+        body,
+      }) as Resource;
+    const designed = (...resources: Resource[]) =>
+      verifyProgram(
+        program(
+          {
+            kind: "table",
+            name: "claimDesign",
+            from: "claims.csv",
+          } as Resource,
+          {
+            kind: "assign",
+            name: "claimSets",
+            design: "claimDesign",
+          } as Resource,
+          ...resources,
+        ),
+      );
+
+    it("flags a set that references an undeclared identifier", () => {
+      const finding = verifyProgram(
+        program(maxdiff({ set: "undeclaredSet" })),
+      ).triage.find(
         (t) =>
-          t.path.endsWith(".items") &&
+          t.path.endsWith(".set") &&
           t.reasons.some((reason) => reason.includes("undeclaredSet")),
       );
       expect(finding?.level).toBe("medium");
     });
 
-    it("accepts items bound to the per-iteration `as` of an enclosing forEach over <sample>.assigned", () => {
-      const sample: Resource = {
-        kind: "sample",
-        name: "claimSets",
-        pickN: 4,
-        rounds: 12,
-        items: [
-          { value: 1, label: "Claim 1" },
-          { value: 2, label: "Claim 2" },
-          { value: 3, label: "Claim 3" },
-          { value: 4, label: "Claim 4" },
-        ],
-        strategy: { algorithm: "balanced" },
-      } as Resource;
-      const loop: Resource = {
-        kind: "forEach",
-        name: "claimsLoop",
-        over: "claimSets.assigned",
-        as: "claim",
-        body: [
-          {
-            kind: "maxdiff",
-            name: "Q1",
-            prompt: "Which most/least?",
-            items: "claim",
-            leftLabel: "Most",
-            rightLabel: "Least",
-          },
-        ],
-      } as Resource;
-      const r = verifyProgram(program(sample, loop));
-      const finding = r.triage.find((t) => t.path.endsWith(".items"));
-      expect(finding).toBeUndefined();
+    it("accepts a set bound to a loop over an assign's tasks and types most and least from items", () => {
+      const r = designed(
+        loop(maxdiff(), {
+          kind: "var",
+          name: "best",
+          expression: "Q1.most.value + 1",
+        } as Resource),
+        {
+          kind: "var",
+          name: "worst",
+          expression: '[for it in claimsLoop.Q1 : it.least.label == "x"]',
+        } as Resource,
+      );
+      expect(r.triage).toEqual([]);
+    });
+
+    it("has no value", () => {
+      const r = designed(
+        loop(maxdiff(), {
+          kind: "var",
+          name: "v",
+          expression: "Q1.value",
+        } as Resource),
+      );
+      expect(r.triage.map((t) => t.path)).toEqual([
+        "program[2].body[1].expression",
+      ]);
     });
   });
 
   describe("conjoint resource", () => {
-    it("flags profiles that reference an undeclared identifier", () => {
-      const ask: Resource = {
+    const conjoint = (overrides: Record<string, unknown> = {}): Resource =>
+      ({
         kind: "conjoint",
         name: "Q5",
         prompt: "Which?",
-        profiles: "undeclaredTask",
-      } as Resource;
-      const r = verifyProgram(program(ask));
-      const finding = r.triage.find(
+        profiles: "task",
+        attributes: [
+          {
+            name: "brand",
+            label: "Brand",
+            levels: [
+              { value: "acme", label: "Acme" },
+              { value: "bolt", label: "Bolt" },
+            ],
+          },
+        ],
+        ...overrides,
+      }) as Resource;
+    const inLoop = (ask: Resource, expression: string) =>
+      verifyProgram(
+        program(
+          {
+            kind: "table",
+            name: "phoneDesign",
+            from: "phones.csv",
+          } as Resource,
+          {
+            kind: "assign",
+            name: "phoneSets",
+            design: "phoneDesign",
+          } as Resource,
+          {
+            kind: "forEach",
+            name: "phoneTasks",
+            over: "phoneSets.tasks",
+            as: "task",
+            body: [ask, { kind: "var", name: "probe", expression } as Resource],
+          } as Resource,
+        ),
+      ).triage.map((t) => [t.path, t.reasons]);
+
+    it("flags profiles that reference an undeclared identifier", () => {
+      const finding = verifyProgram(
+        program(conjoint({ profiles: "undeclaredTask" })),
+      ).triage.find(
         (t) =>
           t.path.endsWith(".profiles") &&
           t.reasons.some((reason) => reason.includes("undeclaredTask")),
       );
       expect(finding?.level).toBe("medium");
+    });
+
+    it("types selected by attribute name and offers none only with noneLabel", () => {
+      expect(inLoop(conjoint(), 'Q5.selected.brand.value == "acme"')).toEqual(
+        [],
+      );
+      expect(inLoop(conjoint(), "Q5.selected.price")).toEqual([
+        [
+          "program[2].body[1].expression",
+          ['expression object does not expose member "price"'],
+        ],
+      ]);
+      expect(inLoop(conjoint({ noneLabel: "None" }), "Q5.none")).toEqual([]);
+      expect(inLoop(conjoint(), "Q5.none")).toEqual([
+        [
+          "program[2].body[1].expression",
+          [
+            'expression references "Q5.none" but conjoint "Q5" does not expose ".none": a conjoint has `.none` only where it offers a none option with `noneLabel`',
+          ],
+        ],
+      ]);
     });
   });
 
@@ -1829,48 +1850,83 @@ describe("verifyProgram", () => {
   });
 
   describe("textHighlight", () => {
-    it("flags minHighlights greater than maxHighlights", () => {
-      const r = verifyProgram(
-        program({
-          kind: "textHighlight",
-          name: "Q4",
-          prompt: "?",
-          tokens: {
-            kind: "text",
-            text: "Hello world",
-          },
-          markers: [
-            { value: 1, label: "Positive", color: "#39B54A" },
-            { value: 2, label: "Negative", color: "#ED1C24" },
-          ],
-          minHighlights: 5,
-          maxHighlights: 2,
-        } as Resource),
-      );
-      const finding = r.triage.find((t) => t.path.includes("minHighlights"));
-      expect(finding?.level).toBe("medium");
+    const highlight = (text: string, overrides: Record<string, unknown> = {}) =>
+      ({
+        kind: "textHighlight",
+        name: "Q4",
+        prompt: "Mark what you like.",
+        text,
+        markers: [
+          { value: "like", label: "Like", color: "#39B54A" },
+          { value: "dislike", label: "Dislike" },
+        ],
+        ...overrides,
+      }) as Resource;
+    const findings = (...resources: Resource[]) =>
+      verifyProgram(program(...resources)).triage.map((t) => [
+        t.path,
+        t.reasons,
+      ]);
+
+    it("accepts units written as links, an image unit and ordinary links", () => {
       expect(
-        finding?.reasons.some((reason) =>
-          /minHighlights.*maxHighlights/.test(reason),
+        findings(
+          highlight(
+            '[Our cleaner](#cleaner) removes [stains](#stains) [results may vary], see [terms](https://example.org) and [![Pack](${file("pack.png").url})](#pack).',
+          ),
+          {
+            kind: "var",
+            name: "liked",
+            expression: 'Q4.value.pack == "like"',
+          } as Resource,
         ),
-      ).toBe(true);
+      ).toEqual([]);
     });
 
-    it("flags blank tokens.text", () => {
-      const r = verifyProgram(
-        program({
-          kind: "textHighlight",
-          name: "Q4",
-          prompt: "?",
-          tokens: { kind: "text", text: "   " },
-          markers: [{ value: 1, label: "Like", color: "green" }],
+    it("requires at least two units", () => {
+      expect(findings(highlight("Only [one](#one) unit."))).toEqual([
+        [
+          "program[0].text",
+          [
+            'textHighlight "Q4" has one unit; write at least two, each as a link [phrase](#key)',
+          ],
+        ],
+      ]);
+    });
+
+    it("flags duplicate keys, a key that is not a name and a unit inside another", () => {
+      expect(
+        findings(
+          highlight(
+            "[a](#one) [b](#one) [c](#not-a-name) [[d](#inner) e](#outer)",
+          ),
+        ),
+      ).toEqual([
+        [
+          "program[0].text",
+          [
+            'unit "c" has the target "#not-a-name"; a unit\'s key is a name of letters, digits and underscores that starts with a letter, such as [c](#unit1)',
+            'unit "inner" is inside another unit; units cannot be nested',
+            'unit key "one" is used twice; every unit needs its own key',
+          ],
+        ],
+      ]);
+    });
+
+    it("flags a min that the units cannot satisfy and an unknown unit read", () => {
+      expect(
+        findings(highlight("[a](#a) [b](#b)", { min: 3 }), {
+          kind: "var",
+          name: "c",
+          expression: "Q4.value.c",
         } as Resource),
-      );
-      const finding = r.triage.find((t) => t.path.includes("tokens.text"));
-      expect(finding?.level).toBe("low");
-      expect(finding?.reasons.some((reason) => /blank/.test(reason))).toBe(
-        true,
-      );
+      ).toEqual([
+        ["program[0].min", ["min is 3, but the text has only 2 units"]],
+        [
+          "program[1].expression",
+          ['expression object does not expose member "c"'],
+        ],
+      ]);
     });
   });
 });

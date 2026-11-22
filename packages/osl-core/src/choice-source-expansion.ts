@@ -32,8 +32,6 @@ import type {
   RadioResource,
   RadioGridResource,
   RankResource,
-  SampleItem,
-  SampleResource,
   TextGridResource,
 } from "./types.ts";
 
@@ -57,7 +55,6 @@ export interface ChoiceSourceRegistry {
   choiceInputs: ReadonlyMap<string, ChoiceInputResource>;
   choiceVars: ReadonlyMap<string, ChoiceVarResource>;
   grids: ReadonlyMap<string, GridResource>;
-  samples?: ReadonlyMap<string, SampleResource>;
   varResources?: ReadonlyMap<string, VarResource>;
 }
 
@@ -91,14 +88,6 @@ export function expandChoiceSource(
   )
     return { kind: "insert", listName: parsed.node.obj.name as Identifier };
   return expandExpressionChoiceSource(source.expression, ctx);
-}
-
-function choicesFromSampleItems(items: SampleItem[]): Choice[] {
-  return items.map((item) => ({
-    value: item.value,
-    label: typeof item.label === "string" ? item.label : String(item.value),
-    ...(item.randomizeExempt === true ? { locked: true as const } : {}),
-  }));
 }
 
 /** Add a condition to every choice's `when`. */
@@ -867,10 +856,6 @@ function finiteChoicesFromSource(
           when: `contains(${owner}.value, ${renderExpression(literalNode(value))})`,
         })),
       };
-    }
-    case "items": {
-      const sample = ctx.samples?.get(owner);
-      return sample ? { choices: choicesFromSampleItems(sample.items) } : null;
     }
     default:
       return null;

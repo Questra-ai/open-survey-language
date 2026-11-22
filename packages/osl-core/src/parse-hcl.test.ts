@@ -186,29 +186,31 @@ text "Q4" {
     expect(q4?.when).toBe("Q3.presented");
   });
 
-  it("reads `recording.recording` bounds", async () => {
+  it("reads a recording's limits and opt-out from the element", async () => {
     const hcl = `
 recording "Q43" {
-  prompt = "Record a short recap."
-  recording = { minSeconds = 30, maxSeconds = 60, allowUpload = false }
+  prompt     = "Record a short recap."
+  audioOnly  = true
+  minSeconds = 30
+  maxSeconds = 60
+  optOut     = [{ value = "tech", label = "I cannot record" }]
+  messages   = { range = "Record between 30 and 60 seconds." }
 }
 `;
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
-    const q43 = r.program!.find((p) => p.kind === "recording") as
-      | {
-          recording?: {
-            minSeconds?: number;
-            maxSeconds?: number;
-            allowUpload?: boolean;
-          };
-        }
-      | undefined;
-    expect(q43?.recording).toEqual({
-      minSeconds: 30,
-      maxSeconds: 60,
-      allowUpload: false,
-    });
+    expect(ProgramSchema.parse(r.program)).toEqual([
+      {
+        kind: "recording",
+        name: "Q43",
+        prompt: "Record a short recap.",
+        audioOnly: true,
+        minSeconds: 30,
+        maxSeconds: 60,
+        optOut: [{ value: "tech", label: "I cannot record" }],
+        messages: { range: "Record between 30 and 60 seconds." },
+      },
+    ]);
   });
 
   it("accepts function-call expressions on `when`", async () => {
@@ -435,7 +437,7 @@ number "S7" {
 }
 
 forEach "A2_loop" {
-  over = A2_maxdiff.assigned
+  over = A2_sets.tasks
   as   = "claim"
 
   display "A2_intro" {
@@ -445,9 +447,10 @@ forEach "A2_loop" {
 
   maxdiff "A2" {
     prompt     = "Least or most important?"
-    items      = claim
-    leftLabel  = "Least important"
-    rightLabel = "Most important"
+    set        = claim
+    items      = [{ value = 1, label = "Claim 1" }, { value = 2, label = "Claim 2" }]
+    mostLabel  = "Most important"
+    leastLabel = "Least important"
   }
 }
 `;
@@ -1057,18 +1060,15 @@ display "QC3" {
 
   it("auto-repairs unescaped HTML attribute quotes inside forEach with ternary src", async () => {
     const hcl = `
-sample "emailOrder" {
-  pickN  = 2
-  rounds = 1
-  strategy = { algorithm = "balanced" }
-  items = [
+choiceList "emailOrder" {
+  choices = [
     { value = 1, label = "Email A" },
     { value = 2, label = "Email B" }
   ]
 }
 
 forEach "emailLoop" {
-  over = emailOrder.assigned
+  over = emailOrder.choices
   as   = "email"
 
   display "emailStimulus" {
@@ -1098,848 +1098,218 @@ forEach "emailLoop" {
     }
   });
 
-  describe("sample resource", () => {
-    it("parses an inline-array form sample with leastFill strategy", async () => {
-      const hcl = `
-sample "productCells" {
-  page   = Screener.id
-  pickN  = 2
-  rounds = 1
-  when   = S0A == 1
-  strategy = {
-    algorithm = "leastFill"
-    balanceOn = [hS2b, S3]
-    quotaSheet = "StudyCells"
-  }
-  items = [
-    { value = 1, label = "Powder Cleaner" },
-    { value = 2, label = "Cream Cleanser" },
-    { value = 3, label = "Multi-Purpose" }
-  ]
+  describe("assign resource", () => {
+    it("parses a design reference and a condition, and nothing else", async () => {
+      const r = await compileHcl(`
+table "claimDesign" {
+  from = file("claims.csv")
 }
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toBeUndefined();
-      const sample = r.program![0] as {
-        kind: string;
-        name: string;
-        page?: { name: string };
-        pickN: number;
-        rounds: number;
-        when?: string;
-        items: Array<{ value: number; label?: string }>;
-        strategy: {
-          algorithm: string;
-          balanceOn?: string[];
-          quotaSheet?: string;
-        };
-      };
-      expect(sample.kind).toBe("sample");
-      expect(sample.page?.name).toBe("Screener");
-      expect(sample.name).toBe("productCells");
-      expect(sample.pickN).toBe(2);
-      expect(sample.rounds).toBe(1);
-      expect(sample.when).toBe("S0A == 1");
-      expect(sample.items).toHaveLength(3);
-      expect(sample.items[0]).toEqual({ value: 1, label: "Powder Cleaner" });
-      expect(sample.strategy.algorithm).toBe("leastFill");
-      expect(sample.strategy.balanceOn).toEqual(["hS2b", "S3"]);
-      expect(sample.strategy.quotaSheet).toBe("StudyCells");
-    });
 
-    it("parses block-form items as equivalent to inline-array form", async () => {
-      const hcl = `
-sample "claimSets" {
-  pickN  = 4
-  rounds = 12
-  strategy = { algorithm = "balanced" }
-
-  item {
-    value = 1
-    label = "Claim 1"
-  }
-  item {
-    value = 2
-    label = "Claim 2"
-  }
-  item {
-    value = 3
-    label = "Claim 3"
-  }
-  item {
-    value = 4
-    label = "Claim 4"
-  }
+assign "claimSets" {
+  design = claimDesign
+  when   = S5.value == 1
 }
-`;
-      const r = await compileHcl(hcl);
+`);
       expect(r.error).toBeUndefined();
-      const sample = r.program![0] as {
-        kind: string;
-        items: Array<{ value: number; label?: string }>;
-        strategy: { algorithm: string };
-      };
-      expect(sample.kind).toBe("sample");
-      expect(sample.items.map((it) => it.value)).toEqual([1, 2, 3, 4]);
-      expect(sample.strategy).toEqual({
-        algorithm: "balanced",
+      expect(ProgramSchema.parse(r.program)[1]).toEqual({
+        kind: "assign",
+        name: "claimSets",
+        design: "claimDesign",
+        when: "S5.value == 1",
       });
     });
 
-    it("rejects an unknown strategy.algorithm", async () => {
-      const hcl = `
-sample "bad" {
-  pickN = 2
-  rounds = 1
-  strategy = { algorithm = "magic" }
-  items = [
-    { value = 1, label = "A" },
-    { value = 2, label = "B" }
-  ]
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toContain('strategy.algorithm = "magic" is unknown');
-    });
-
-    it("rejects missing items (neither inline nor block form)", async () => {
-      const hcl = `
-sample "bad" {
-  pickN = 2
-  rounds = 1
-  strategy = { algorithm = "random" }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toContain("must declare items");
-    });
-  });
-
-  describe("cross resource", () => {
-    it("parses a block-form cross with prohibits", async () => {
-      const hcl = `
-cross "vacationDesign" {
-  conceptsPerTask = 3
-  tasksPerVersion = 12
-  versions        = 100
-  strategy        = { algorithm = "balancedOverlap" }
-
-  attribute "location" {
-    level {
-      value = "aruba"
-      label = "Aruba"
-    }
-    level {
-      value = "bermuda"
-      label = "Bermuda"
-    }
-    level {
-      value = "bahamas"
-      label = "Bahamas"
-    }
-  }
-  attribute "price" {
-    level {
-      value = "p1500"
-      label = "$1,500"
-    }
-    level {
-      value = "p2000"
-      label = "$2,000"
-    }
-  }
-
-  prohibit {
-    location = "bermuda"
-    price    = "p1500"
-  }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toBeUndefined();
-      const cross = r.program![0] as {
-        kind: string;
-        conceptsPerTask: number;
-        tasksPerVersion: number;
-        versions: number;
-        attributes: Array<{
-          name: string;
-          levels: Array<{ value: string; label?: string }>;
-        }>;
-        prohibits?: Array<Record<string, string>>;
-        strategy: { algorithm: string };
-        versionAssignment?: string;
-      };
-      expect(cross.kind).toBe("cross");
-      expect(cross.conceptsPerTask).toBe(3);
-      expect(cross.tasksPerVersion).toBe(12);
-      expect(cross.versions).toBe(100);
-      expect(cross.attributes.map((attr) => attr.name)).toEqual([
-        "location",
-        "price",
-      ]);
-      expect(cross.attributes[0]!.levels).toHaveLength(3);
-      expect(cross.prohibits).toEqual([
-        { location: "bermuda", price: "p1500" },
-      ]);
-      expect(cross.strategy).toEqual({
-        algorithm: "balancedOverlap",
-      });
-      expect(cross.versionAssignment).toBeUndefined();
-    });
-
-    it("parses versionAssignment leastFill and defaults omitted strategy", async () => {
-      const hcl = `
-cross "vacationDesign" {
-  conceptsPerTask   = 2
-  tasksPerVersion   = 4
-  versions          = 10
-  versionAssignment = "leastFill"
-
-  attribute "color" {
-    level { value = "red" }
-    level { value = "blue" }
-  }
-  attribute "size" {
-    level { value = "s" }
-    level { value = "l" }
-  }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toBeUndefined();
-      const cross = r.program![0] as {
-        strategy: { algorithm: string };
-        versionAssignment?: string;
-      };
-      expect(cross.strategy).toEqual({ algorithm: "balancedOverlap" });
-      expect(cross.versionAssignment).toBe("leastFill");
-    });
-
-    it("parses conceptsPerTask/tasksPerVersion/versions with versionAssignment quota", async () => {
-      const hcl = `
-cross "vacationDesign" {
-  conceptsPerTask   = 2
-  tasksPerVersion   = 4
-  versions          = 50
-  strategy          = { algorithm = "random" }
-  versionAssignment = "quota"
-
-  attribute "color" {
-    level { value = "red" }
-    level { value = "blue" }
-  }
-  attribute "size" {
-    level { value = "s" }
-    level { value = "l" }
-  }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toBeUndefined();
-      const cross = r.program![0] as {
-        conceptsPerTask: number;
-        tasksPerVersion: number;
-        versions: number;
-        strategy: { algorithm: string };
-        versionAssignment?: string;
-      };
-      expect(cross.conceptsPerTask).toBe(2);
-      expect(cross.tasksPerVersion).toBe(4);
-      expect(cross.versions).toBe(50);
-      expect(cross.strategy).toEqual({ algorithm: "random" });
-      expect(cross.versionAssignment).toBe("quota");
-    });
-
-    it("rejects an unknown versionAssignment", async () => {
-      const hcl = `
-cross "bad" {
-  conceptsPerTask   = 2
-  tasksPerVersion   = 1
-  versions          = 1
-  strategy          = { algorithm = "random" }
-  versionAssignment = "magic"
-
-  attribute "color" {
-    level { value = "red" }
-    level { value = "blue" }
-  }
-  attribute "size" {
-    level { value = "s" }
-    level { value = "l" }
-  }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toContain('versionAssignment = "magic" is unknown');
-    });
-
-    it("parses an inline-array form cross", async () => {
-      const hcl = `
-cross "vacationDesignInline" {
-  conceptsPerTask = 3
-  tasksPerVersion = 12
-  versions        = 100
-  strategy        = { algorithm = "balancedOverlap" }
-
-  attributes = [
-    {
-      name = "location"
-      levels = [
-        { value = "aruba",   label = "Aruba" },
-        { value = "bermuda", label = "Bermuda" }
-      ]
-    },
-    {
-      name = "price"
-      levels = [
-        { value = "p1500", label = "$1,500" },
-        { value = "p2000", label = "$2,000" }
-      ]
-    }
-  ]
-
-  prohibits = [
-    { location = "bermuda", price = "p1500" }
-  ]
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toBeUndefined();
-      const cross = r.program![0] as {
-        kind: string;
-        attributes: Array<{ name: string }>;
-        prohibits?: Array<Record<string, string>>;
-      };
-      expect(cross.kind).toBe("cross");
-      expect(cross.attributes.map((attr) => attr.name)).toEqual([
-        "location",
-        "price",
-      ]);
-      expect(cross.prohibits).toEqual([
-        { location: "bermuda", price: "p1500" },
-      ]);
-    });
-
-    it("rejects a prohibit that references an unknown attribute via schema validation", async () => {
-      // The cross parser is permissive about which attribute keys appear
-      // in a prohibit; the schema's superRefine catches the bad reference.
-      const hcl = `
-cross "bad" {
-  conceptsPerTask = 2
-  tasksPerVersion = 1
-  versions        = 1
-  strategy        = { algorithm = "balancedOverlap" }
-
-  attribute "location" {
-    level {
-      value = "aruba"
-      label = "Aruba"
-    }
-    level {
-      value = "bermuda"
-      label = "Bermuda"
-    }
-  }
-  attribute "price" {
-    level {
-      value = "p1500"
-      label = "$1,500"
-    }
-    level {
-      value = "p2000"
-      label = "$2,000"
-    }
-  }
-
-  prohibit {
-    flavor = "vanilla"
-  }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toBeUndefined();
-      const cross = r.program![0]!;
-      const validated = ProgramSchema.safeParse([cross]);
-      expect(validated.success).toBe(false);
-      const message = validated.success
-        ? ""
-        : validated.error.issues.map((iss) => iss.message).join(" | ");
-      expect(message).toMatch(/unknown attribute "flavor"/);
-    });
-
-    it("rejects a prohibit that references an unknown level value via schema validation", async () => {
-      const hcl = `
-cross "bad" {
-  conceptsPerTask = 2
-  tasksPerVersion = 1
-  versions        = 1
-  strategy        = { algorithm = "balancedOverlap" }
-
-  attribute "location" {
-    level {
-      value = "aruba"
-      label = "Aruba"
-    }
-    level {
-      value = "bermuda"
-      label = "Bermuda"
-    }
-  }
-  attribute "price" {
-    level {
-      value = "p1500"
-      label = "$1,500"
-    }
-    level {
-      value = "p2000"
-      label = "$2,000"
-    }
-  }
-
-  prohibit {
-    location = "atlantis"
-    price    = "p1500"
-  }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toBeUndefined();
-      const validated = ProgramSchema.safeParse([r.program![0]!]);
-      expect(validated.success).toBe(false);
-      const message = validated.success
-        ? ""
-        : validated.error.issues.map((iss) => iss.message).join(" | ");
-      expect(message).toMatch(/level not declared on attribute "location"/);
-    });
-
-    it("parses import mode with designFile, required dimensions, and no strategy", async () => {
-      const hcl = `
-cross "pricingDesign" {
-  designFile        = file("pricing-cbc.csv")
-  conceptsPerTask   = 3
-  tasksPerVersion   = 12
-  versions          = 100
-  versionAssignment = "leastFill"
-
-  attribute "brand" {
-    level {
-      value = "A"
-      label = "Brand A"
-    }
-    level {
-      value = "B"
-      label = "Brand B"
-    }
-  }
-  attribute "price" {
-    level {
-      value = "low"
-      label = "$9.99"
-    }
-    level {
-      value = "high"
-      label = "$14.99"
-    }
-  }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toBeUndefined();
-      const cross = r.program!.find((p) => p.kind === "cross") as {
-        designFile?: string;
-        strategy?: unknown;
-        conceptsPerTask?: number;
-        tasksPerVersion?: number;
-        versions?: number;
-        versionAssignment?: string;
-        attributes: unknown[];
-      };
-      expect(cross.designFile).toBe("pricing-cbc.csv");
-      expect(cross.strategy).toBeUndefined();
-      expect(cross.conceptsPerTask).toBe(3);
-      expect(cross.tasksPerVersion).toBe(12);
-      expect(cross.versions).toBe(100);
-      expect(cross.versionAssignment).toBe("leastFill");
-      expect(cross.attributes).toHaveLength(2);
-      expect(ProgramSchema.safeParse(r.program!).success).toBe(true);
-    });
-
-    it("rejects designFile without conceptsPerTask", async () => {
-      const hcl = `
-cross "pricingDesign" {
-  designFile = file("pricing-cbc.csv")
-  tasksPerVersion = 12
-  versions = 100
-  attribute "brand" {
-    level {
-      value = "A"
-      label = "Brand A"
-    }
-    level {
-      value = "B"
-      label = "Brand B"
-    }
-  }
-  attribute "price" {
-    level {
-      value = "low"
-      label = "$9.99"
-    }
-    level {
-      value = "high"
-      label = "$14.99"
-    }
-  }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toMatch(/conceptsPerTask/);
-    });
-
-    it("rejects designFile together with strategy", async () => {
-      const hcl = `
-cross "pricingDesign" {
-  designFile = file("pricing-cbc.csv")
-  conceptsPerTask = 2
-  tasksPerVersion = 4
-  versions = 10
-  strategy   = { algorithm = "balancedOverlap" }
-  attribute "brand" {
-    level {
-      value = "A"
-      label = "Brand A"
-    }
-    level {
-      value = "B"
-      label = "Brand B"
-    }
-  }
-  attribute "price" {
-    level {
-      value = "low"
-      label = "$9.99"
-    }
-    level {
-      value = "high"
-      label = "$14.99"
-    }
-  }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toMatch(/designFile cannot declare strategy/);
-    });
-
-    it("rejects designFile together with prohibit", async () => {
-      const hcl = `
-cross "pricingDesign" {
-  designFile = file("pricing-cbc.csv")
-  conceptsPerTask = 2
-  tasksPerVersion = 4
-  versions = 10
-  attribute "brand" {
-    level {
-      value = "A"
-      label = "Brand A"
-    }
-    level {
-      value = "B"
-      label = "Brand B"
-    }
-  }
-  attribute "price" {
-    level {
-      value = "low"
-      label = "$9.99"
-    }
-    level {
-      value = "high"
-      label = "$14.99"
-    }
-  }
-  prohibit {
-    brand = "A"
-    price = "high"
-  }
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toMatch(/designFile cannot declare prohibits/);
+    it("rejects a quoted design and a missing design", async () => {
+      expect(
+        (await compileHcl('assign "a" {\n  design = "claimDesign"\n}\n')).error,
+      ).toContain(
+        "design must name a declared table without quotes, for example `design = claimDesign`",
+      );
+      expect((await compileHcl('assign "a" {\n}\n')).error).toContain(
+        'assign "a" must declare `design`',
+      );
     });
   });
 
   describe("maxdiff resource", () => {
-    it("parses a maxdiff wrapped in a forEach over <sample>.assigned", async () => {
-      const hcl = `
-sample "claimSets" {
-  pickN  = 4
-  rounds = 12
-  strategy = { algorithm = "balanced" }
-  items = [
-    { value = 1, label = "Claim 1" },
-    { value = 2, label = "Claim 2" },
-    { value = 3, label = "Claim 3" },
-    { value = 4, label = "Claim 4" },
-    { value = 5, label = "Claim 5" }
-  ]
+    it("parses a maxdiff in a loop over an assign's tasks", async () => {
+      const r = await compileHcl(`
+choiceList "claims" {
+  choices = [{ value = 1, label = "Claim 1" }, { value = 2, label = "Claim 2" }]
 }
 
-forEach "claimsLoop" {
-  over = claimSets.assigned
-  as   = "claim"
+forEach "claimTask" {
+  over = claimSets.tasks
+  as   = "task"
 
   maxdiff "Q1" {
-    prompt     = "Which message is most/least motivating?"
-    items      = claim
-    leftLabel  = "Most Motivating"
-    rightLabel = "Least Motivating"
+    prompt     = "Which matters most, and which least?"
+    set        = task
+    items      = claims.choices
+    mostLabel  = "Most important"
+    leastLabel = "Least important"
+    messages   = { required = "Pick one of each." }
   }
 }
-`;
-      const r = await compileHcl(hcl);
+`);
       expect(r.error).toBeUndefined();
-      const loop = r.program!.find((p) => p.kind === "forEach") as
-        { kind: string; body: Array<Record<string, unknown>> } | undefined;
-      expect(loop?.kind).toBe("forEach");
-      const ask = loop?.body[0] as
-        | {
-            kind: string;
-            items: string;
-            leftLabel: string;
-            rightLabel: string;
-            prompt: string;
-          }
-        | undefined;
-      expect(ask?.kind).toBe("maxdiff");
-      expect(ask?.items).toBe("claim");
-      expect(ask?.leftLabel).toBe("Most Motivating");
-      expect(ask?.rightLabel).toBe("Least Motivating");
+      const loop = ProgramSchema.parse(r.program)[1] as {
+        body: unknown[];
+      };
+      expect(loop.body[0]).toEqual({
+        kind: "maxdiff",
+        name: "Q1",
+        prompt: "Which matters most, and which least?",
+        messages: { required: "Pick one of each." },
+        set: "task",
+        items: { kind: "expression", expression: "claims.choices" },
+        mostLabel: "Most important",
+        leastLabel: "Least important",
+      });
     });
 
-    it("rejects a maxdiff missing leftLabel or rightLabel", async () => {
-      const hcl = `
+    it("reads a literal items list and requires its labels", async () => {
+      const source = (extra: string) => `
 maxdiff "Q1" {
-  prompt = "?"
-  items  = something
+  prompt     = "Most and least?"
+  set        = []
+  items      = [{ value = 1, label = "A" }, { value = 2, label = "B" }]
+${extra}
 }
 `;
-      const r = await compileHcl(hcl);
-      expect(r.error).toContain("leftLabel");
+      const r = await compileHcl(
+        source('  mostLabel = "Most"\n  leastLabel = "Least"'),
+      );
+      expect(r.error).toBeUndefined();
+      expect(
+        (ProgramSchema.parse(r.program)[0] as { items: unknown }).items,
+      ).toEqual({
+        kind: "static",
+        choices: [
+          { value: 1, label: "A" },
+          { value: 2, label: "B" },
+        ],
+      });
+      expect(
+        (await compileHcl(source('  mostLabel = "Most"'))).error,
+      ).toContain('maxdiff "Q1" must declare `leastLabel`');
     });
   });
 
   describe("conjoint resource", () => {
-    it("parses a conjoint wrapped in a forEach over <cross>.assigned", async () => {
-      const hcl = `
-cross "vacationDesign" {
-  conceptsPerTask = 3
-  tasksPerVersion = 12
-  versions        = 100
-  strategy        = { algorithm = "balancedOverlap" }
-  attribute "location" {
-    level {
-      value = "aruba"
-      label = "Aruba"
-    }
-    level {
-      value = "bermuda"
-      label = "Bermuda"
-    }
-  }
-  attribute "price" {
-    level {
-      value = "p1500"
-      label = "$1,500"
-    }
-    level {
-      value = "p2000"
-      label = "$2,000"
-    }
-  }
+    it("parses profiles, attributes with their levels and a none option", async () => {
+      const r = await compileHcl(`
+conjoint "preferred" {
+  prompt     = "Which would you choose?"
+  profiles   = task
+  attributes = [
+    { name = "brand", label = "Brand", levels = [{ value = "acme", label = "Acme" }, { value = "bolt", label = "Bolt" }] },
+    { name = "price", label = "Price", levels = [{ value = 399, label = "$399" }] }
+  ]
+  noneLabel   = "None of these"
+  annotations = { "osl/widget" = "card" }
 }
-
-forEach "tasksLoop" {
-  over = vacationDesign.assigned
-  as   = "task"
-
-  conjoint "Q5" {
-    prompt            = "Which package would you choose?"
-    profiles          = task
-    includeNoneOption = true
-    noneLabel         = "None of these"
-    display           = "card"
-  }
-}
-`;
-      const r = await compileHcl(hcl);
+`);
       expect(r.error).toBeUndefined();
-      const loop = r.program!.find((p) => p.kind === "forEach") as
-        { kind: string; body: Array<Record<string, unknown>> } | undefined;
-      expect(loop?.kind).toBe("forEach");
-      const ask = loop?.body[0] as
-        | {
-            kind: string;
-            profiles: string;
-            includeNoneOption?: boolean;
-            noneLabel?: string;
-            display?: string;
-          }
-        | undefined;
-      expect(ask?.kind).toBe("conjoint");
-      expect(ask?.profiles).toBe("task");
-      expect(ask?.includeNoneOption).toBe(true);
-      expect(ask?.noneLabel).toBe("None of these");
-      expect(ask?.display).toBe("card");
+      expect(ProgramSchema.parse(r.program)).toEqual([
+        {
+          kind: "conjoint",
+          name: "preferred",
+          prompt: "Which would you choose?",
+          profiles: "task",
+          attributes: [
+            {
+              name: "brand",
+              label: "Brand",
+              levels: [
+                { value: "acme", label: "Acme" },
+                { value: "bolt", label: "Bolt" },
+              ],
+            },
+            {
+              name: "price",
+              label: "Price",
+              levels: [{ value: 399, label: "$399" }],
+            },
+          ],
+          noneLabel: "None of these",
+          annotations: { "osl/widget": "card" },
+        },
+      ]);
     });
 
-    it("rejects an invalid display value", async () => {
-      const hcl = `
-conjoint "Q5" {
-  prompt   = "?"
-  profiles = x
-  display  = "carousel"
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toContain('display = "carousel" is invalid');
+    it("rejects an unknown field on an attribute or a level", async () => {
+      const source = (attribute: string) =>
+        `conjoint "c" {\n  prompt = "P"\n  profiles = task\n  attributes = [${attribute}]\n}\n`;
+      expect(
+        (
+          await compileHcl(
+            source(
+              '{ name = "brand", label = "Brand", levels = [{ value = 1, label = "A" }], randomize = true }',
+            ),
+          )
+        ).error,
+      ).toContain('Unknown attribute "randomize" on a conjoint attribute');
+      expect(
+        (
+          await compileHcl(
+            source(
+              '{ name = "brand", label = "Brand", levels = [{ value = 1, label = "A", weight = 2 }] }',
+            ),
+          )
+        ).error,
+      ).toContain('Unknown attribute "weight" on a conjoint level');
     });
   });
 
   describe("textHighlight resource", () => {
-    it('parses tokens.kind = "text" with colored markers', async () => {
-      const hcl = `
-textHighlight "Q4" {
-  prompt = "Please review the concept below."
-  instructions = "Highlight text that is Positive in green and Negative in red."
-  tokens = {
-    kind = "text"
-    text = "Brand X delivers great value for families who want convenience without compromise."
-  }
+    it("parses a passage, markers with an optional color and when, and counts", async () => {
+      const r = await compileHcl(`
+textHighlight "Q20" {
+  prompt = "Highlight what you like."
+  text   = "[Our new cleaner](#cleaner) removes [tough stains](#stains)."
   markers = [
-    { value = 1, label = "Positive", color = "#39B54A" },
-    { value = 2, label = "Negative", color = "#ED1C24" },
+    { value = "like", label = "Like", color = "#39B54A" },
+    { value = "unsure", label = "Not sure", when = S1.value == 1 }
   ]
-  minHighlights = 1
-  maxHighlights = 20
+  min      = 1
+  max      = 2
+  optional = true
 }
-`;
-      const r = await compileHcl(hcl);
+`);
       expect(r.error).toBeUndefined();
-      const q = r.program!.find((p) => p.kind === "textHighlight") as
-        | {
-            kind: string;
-            name: string;
-            tokens: { kind: string; text: string; unit?: string };
-            markers: Array<{ value: number; label: string; color: string }>;
-            minHighlights?: number;
-            maxHighlights?: number;
-          }
-        | undefined;
-      expect(q?.kind).toBe("textHighlight");
-      expect(q?.name).toBe("Q4");
-      expect(q?.tokens).toEqual({
-        kind: "text",
-        text: "Brand X delivers great value for families who want convenience without compromise.",
-      });
-      expect(q?.markers).toEqual([
-        { value: 1, label: "Positive", color: "#39B54A" },
-        { value: 2, label: "Negative", color: "#ED1C24" },
-      ]);
-      expect(q?.minHighlights).toBe(1);
-      expect(q?.maxHighlights).toBe(20);
-      expect(ProgramSchema.safeParse(r.program!).success).toBe(true);
-    });
-
-    it('parses tokens.kind = "static" phrase units', async () => {
-      const hcl = `
-textHighlight "Q4" {
-  prompt = "?"
-  tokens = {
-    kind = "static"
-    choices = [
-      { value = 1, label = "great value" },
-      { value = 2, label = "without compromise" },
-    ]
-  }
-  markers = [
-    { value = 1, label = "Like", color = "green" },
-    { value = 2, label = "Dislike", color = "red" },
-  ]
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toBeUndefined();
-      const q = r.program!.find((p) => p.kind === "textHighlight") as
-        | {
-            tokens: {
-              kind: string;
-              choices: Array<{ value: number; label: string }>;
-            };
-          }
-        | undefined;
-      expect(q?.tokens.kind).toBe("static");
-      expect(q?.tokens.choices).toEqual([
-        { value: 1, label: "great value" },
-        { value: 2, label: "without compromise" },
+      expect(ProgramSchema.parse(r.program)).toEqual([
+        {
+          kind: "textHighlight",
+          name: "Q20",
+          prompt: "Highlight what you like.",
+          optional: true,
+          text: "[Our new cleaner](#cleaner) removes [tough stains](#stains).",
+          markers: [
+            { value: "like", label: "Like", color: "#39B54A" },
+            { value: "unsure", label: "Not sure", when: "S1.value == 1" },
+          ],
+          min: 1,
+          max: 2,
+        },
       ]);
     });
 
-    it("rejects markers missing color", async () => {
-      const hcl = `
-textHighlight "Q4" {
-  prompt = "?"
-  tokens = {
-    kind = "text"
-    text = "Hello world"
-  }
-  markers = [
-    { value = 1, label = "Positive" },
-  ]
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toContain("must declare `color`");
-    });
-
-    it("rejects unknown tokens kind", async () => {
-      const hcl = `
-textHighlight "Q4" {
-  prompt = "?"
-  tokens = {
-    kind = "passage"
-    text = "Hello"
-  }
-  markers = [
-    { value = 1, label = "Positive", color = "#39B54A" },
-  ]
-}
-`;
-      const r = await compileHcl(hcl);
-      expect(r.error).toMatch(/tokens\.kind.*"passage".*unknown/i);
-    });
-
-    it("rejects missing tokens or markers", async () => {
-      const missingTokens = await compileHcl(`
-textHighlight "Q4" {
-  prompt = "?"
-  markers = [
-    { value = 1, label = "Positive", color = "#39B54A" },
-  ]
-}
-`);
-      expect(missingTokens.error).toContain("must declare `tokens`");
-
-      const missingMarkers = await compileHcl(`
-textHighlight "Q4" {
-  prompt = "?"
-  tokens = {
-    kind = "text"
-    text = "Hello"
-  }
-}
-`);
-      expect(missingMarkers.error).toContain("must declare `markers`");
+    it("requires text and markers", async () => {
+      expect(
+        (
+          await compileHcl(
+            'textHighlight "Q" {\n  prompt = "P"\n  markers = []\n}\n',
+          )
+        ).error,
+      ).toContain('textHighlight "Q" must declare `text`');
+      expect(
+        (
+          await compileHcl(
+            'textHighlight "Q" {\n  prompt = "P"\n  text = "[a](#a) [b](#b)"\n}\n',
+          )
+        ).error,
+      ).toContain('textHighlight "Q" must declare `markers`');
     });
   });
 });

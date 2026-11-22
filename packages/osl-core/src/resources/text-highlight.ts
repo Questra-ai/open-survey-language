@@ -1,320 +1,207 @@
-import {
-  unionType,
-  unanswered,
-  valueTypeOf,
-} from "../expressions/value-types.ts";
 /**
- * `textHighlight` — passage highlighting input (Text Highlighter / hottext).
+ * `textHighlight` — the respondent marks units of a passage with pens.
  *
- * Respondents pick a colored marker (pen) and highlight units in a passage.
- * Tokens are authored primarily as a single passage string (`kind = "text"`);
- * platforms expand that string into word-level units. An explicit
- * `kind = "static"` choice list is the escape hatch for phrase-level splits.
+ *   textHighlight "Q20" {
+ *     prompt = "Highlight what you like in green and what you dislike in red."
+ *     text   = "[Our new cleaner](#cleaner) removes [tough stains](#stains) in [one wipe](#wipe)."
+ *     markers = [
+ *       { value = "like",    label = "Like",    color = "#39B54A" },
+ *       { value = "dislike", label = "Dislike", color = "#E5484D" }
+ *     ]
+ *     min = 1
+ *   }
  *
- * Value shape (assign-one):
- *   { [unitKey]: markerValue }
- *   - `kind = "text"`: unitKey is a 1-based word index after platform split
- *   - `kind = "static"`: unitKey is the choice `value`
+ * `text` is a highlight passage (see `shared/highlight-text.ts`): every unit
+ * is a Markdown link whose target is `#key`, and everything outside a unit is
+ * shown but cannot be marked. The survey fixes the units; a host never splits
+ * text. A marker's `color`, when given, is the pen a host must use. `min` and
+ * `max` count the units marked.
  */
 import { z } from "zod";
+import { ChoiceValueSchema } from "../shared/choice.ts";
+import { ContentSchema } from "../shared/content.ts";
+import { expressionField } from "../shared/expression.ts";
 import {
-  ChoiceSchema,
-  ChoiceValueSchema,
-  type Choice,
-  type ChoiceValue,
-} from "../shared/choice.ts";
-import { ContentSchema, type Content } from "../shared/content.ts";
-import { expressionField, type Expression } from "../shared/expression.ts";
-import { IdentifierSchema, type Identifier } from "../shared/identifier.ts";
+  HighlightTextSchema,
+  highlightUnits,
+} from "../shared/highlight-text.ts";
+import { IdentifierSchema } from "../shared/identifier.ts";
+import { INPUT_FIELDS } from "../shared/input-fields.ts";
 import {
-  INPUT_FIELDS,
-  readInputFields,
-  type InputFields,
-} from "../shared/input-fields.ts";
+  unanswered,
+  unionType,
+  valueTypeOf,
+  type ValueType,
+} from "../expressions/value-types.ts";
+import { defineResource } from "./definition.ts";
 import {
-  ELEMENT_FIELDS,
-  type ElementFields,
-} from "../shared/element-fields.ts";
-import { verifyInputResourceCommon } from "../verifier/input-resource.ts";
-import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
+  readResearchQuestionFields,
+  researchQuestionFields,
+  researchQuestionStatus,
+  verifyResearchQuestion,
+} from "./research-question.ts";
+import type { HclMapContext } from "./registry.ts";
 
-export const TextHighlightTokensSchema = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("text"),
-    text: ContentSchema,
-    unit: z.literal("word").optional(),
-  }),
-  z.object({
-    kind: z.literal("static"),
-    choices: z.array(ChoiceSchema),
-  }),
-]);
+/** A pen: its value, its label and, optionally, the colour a host must use. */
+export const TextHighlightMarkerSchema = z
+  .object({
+    value: ChoiceValueSchema,
+    label: ContentSchema,
+    /** `#RRGGBB`. Left out, the host chooses. */
+    color: z
+      .string()
+      .regex(
+        /^#[0-9A-Fa-f]{6}$/,
+        "a marker's color is a hex value such as #39B54A",
+      )
+      .optional(),
+    /** Offers the pen only while true. */
+    when: expressionField("boolean").optional(),
+  })
+  .strict();
 
-export type TextHighlightTokens =
-  | { kind: "text"; text: Content; unit?: "word" }
-  | { kind: "static"; choices: Choice[] };
+/** @public */
+export const TextHighlightResourceSchema = z
+  .object({
+    kind: z.literal("textHighlight"),
+    name: IdentifierSchema,
+    ...researchQuestionFields("textHighlight", ["required", "range"]),
+    optional: INPUT_FIELDS.optional,
+    /** The passage; its `[phrase](#key)` links are the units. */
+    text: HighlightTextSchema,
+    markers: z
+      .array(TextHighlightMarkerSchema)
+      .min(1)
+      .superRefine((markers, ctx) => {
+        const seen = new Set<string>();
+        markers.forEach((marker, i) => {
+          const key = `${typeof marker.value}:${JSON.stringify(marker.value)}`;
+          if (seen.has(key))
+            ctx.addIssue({
+              code: "custom",
+              path: [i, "value"],
+              message: "textHighlight marker values must be unique",
+            });
+          seen.add(key);
+        });
+      }),
+    /** Fewest units marked in a nonempty answer; defaults to 1. */
+    min: z.number().int().positive().optional(),
+    /** Most units marked. */
+    max: z.number().int().positive().optional(),
+  })
+  .superRefine((resource, ctx) => {
+    if (
+      resource.min !== undefined &&
+      resource.max !== undefined &&
+      resource.min > resource.max
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["min"],
+        message: "min must not exceed max",
+      });
+  });
 
-export const TextHighlightMarkerSchema = z.object({
-  value: ChoiceValueSchema,
-  label: ContentSchema,
-  /** Required CSS color for the pen (e.g. `#39B54A`, `green`). */
-  color: z.string().min(1),
-  showIf: expressionField("boolean").optional(),
-});
+/** @public */
+export type TextHighlightResource = z.infer<typeof TextHighlightResourceSchema>;
 
-export type TextHighlightMarker = {
-  value: ChoiceValue;
-  label: Content;
-  color: string;
-  showIf?: Expression;
-};
+/** Each unit's key to the marker applied, or null. */
+function valueType(resource: TextHighlightResource): ValueType {
+  const marker = unionType(
+    ...resource.markers.map((entry) => valueTypeOf(entry.value)),
+    "null",
+  );
+  const keys = highlightUnits(resource.text).units.map((unit) => unit.key);
+  return keys.length
+    ? {
+        type: "object",
+        fields: Object.fromEntries(keys.map((key) => [key, marker])),
+      }
+    : { type: "record", values: marker };
+}
 
-export const TextHighlightResourceSchema = z.object({
-  kind: z.literal("textHighlight"),
-  name: IdentifierSchema,
-  tokens: TextHighlightTokensSchema,
-  markers: z.array(TextHighlightMarkerSchema).min(1),
-  minHighlights: z.number().int().min(0).optional(),
-  maxHighlights: z.number().int().min(1).optional(),
-  ...INPUT_FIELDS,
-  ...ELEMENT_FIELDS,
-});
-
-export type TextHighlightResource = {
-  kind: "textHighlight";
-  name: Identifier;
-  tokens: TextHighlightTokens;
-  markers: TextHighlightMarker[];
-  minHighlights?: number;
-  maxHighlights?: number;
-} & InputFields &
-  ElementFields;
-
-export const textHighlightKind: ResourceKindSpec<TextHighlightResource> & {
-  inputBinding: true;
-} = {
+export const textHighlightKind = defineResource<TextHighlightResource>({
   kind: "textHighlight",
   schema: TextHighlightResourceSchema,
   description:
-    'Text highlighter input. Respondents paint passage units with colored markers. Prefer `tokens = { kind = "text", text = "…" }` for questionnaire passages; use `kind = "static"` only for explicit phrase units. Every marker requires `color`.',
+    "Text highlighter. The respondent marks units of a passage with pens: `text` writes each unit as a Markdown link `[phrase](#key)`, `markers` are the pens, `min` and `max` count the units marked.",
   authoring: "named",
-  exposes: { presented: true, value: true, answered: true },
   inputBinding: true,
-  outputs: {
-    tokens: { available: true },
-    markers: { available: true, array: true },
-  },
-  outputType(resource, member) {
-    if (member === "tokens")
-      return valueTypeOf(
-        resource.tokens.kind === "static"
-          ? resource.tokens.choices
-          : resource.tokens,
-      );
-    if (member === "markers") return valueTypeOf(resource.markers);
-    // Unit keys are generated by the consumer; marker identities are statically known.
-    if (member === "value")
-      return unanswered({
-        type: "record",
-        values: unionType(
-          "null",
-          ...resource.markers.map((marker) => valueTypeOf(marker.value)),
-        ),
-      });
+  members: {
+    value: {
+      schema: z.record(z.string(), ChoiceValueSchema.nullable()).nullable(),
+      description:
+        "Each unit's key mapped to the value of the marker applied to it, or null for an unmarked unit; null when the question was not answered.",
+      example: "Q20.value.stains",
+      type: (resource) => unanswered(valueType(resource)),
+    },
+    ...researchQuestionStatus("Q20"),
   },
   fromHcl(label, body, ctx) {
     const name = label!;
-    if (body["tokens"] === undefined) {
-      throw new Error(`textHighlight "${name}" must declare \`tokens\``);
-    }
-    if (body["markers"] === undefined) {
-      throw new Error(`textHighlight "${name}" must declare \`markers\``);
-    }
-    const tokens = readTextHighlightTokens(name, body["tokens"], ctx);
-    const markers = readTextHighlightMarkers(name, body["markers"], ctx);
-    const minHighlights = ctx.toNumber(body["minHighlights"]);
-    const maxHighlights = ctx.toNumber(body["maxHighlights"]);
+    const owner = `textHighlight "${name}"`;
+    for (const field of ["text", "markers"])
+      if (body[field] === undefined)
+        throw new Error(`${owner} must declare \`${field}\``);
     return {
       kind: "textHighlight",
       name,
-      ...readInputFields("textHighlight", name, body, ctx),
-      tokens,
-      markers,
-      ...(minHighlights !== undefined ? { minHighlights } : {}),
-      ...(maxHighlights !== undefined ? { maxHighlights } : {}),
-      ...ctx.readElementFields(body),
-    };
+      ...readResearchQuestionFields("textHighlight", name, body, ctx),
+      // Required is the default: only an explicit `optional = true` is kept.
+      ...(body.optional !== undefined &&
+      ctx.stripInterp(body.optional) !== false
+        ? { optional: ctx.stripInterp(body.optional) }
+        : {}),
+      text: ctx.readContent(body.text),
+      markers: readMarkers(body.markers, ctx),
+      ...(body.min !== undefined ? { min: ctx.mapValue(body.min) } : {}),
+      ...(body.max !== undefined ? { max: ctx.mapValue(body.max) } : {}),
+    } as TextHighlightResource;
   },
   verify(resource, ctx) {
-    verifyInputResourceCommon(resource, ctx);
-
-    if (resource.markers.length < 1) {
-      ctx.emit({
-        path: `${ctx.path}.markers`,
-        level: "medium",
-        reason: `textHighlight "${resource.name}" must declare at least one marker`,
-      });
-    }
-
-    for (let i = 0; i < resource.markers.length; i++) {
-      const marker = resource.markers[i]!;
-      const markerPath = `${ctx.path}.markers[${i}]`;
-      ctx.checkPipeReferences(marker.label, `${markerPath}.label`);
-      ctx.checkContentMarkup(marker.label, `${markerPath}.label`);
-      if (!marker.color.trim()) {
+    verifyResearchQuestion(resource, ctx);
+    const path = `${ctx.path}.text`;
+    const { units, issues } = highlightUnits(resource.text);
+    for (const reason of issues) ctx.emit({ path, level: "low", reason });
+    const seen = new Set<string>();
+    for (const unit of units) {
+      if (seen.has(unit.key))
         ctx.emit({
-          path: `${markerPath}.color`,
-          level: "medium",
-          reason: `textHighlight "${resource.name}" marker[${i}] has an empty color`,
-        });
-      }
-      if (marker.showIf !== undefined) {
-        ctx.checkExpressionScope(marker.showIf, `${markerPath}.showIf`);
-      }
-    }
-
-    if (resource.tokens.kind === "text") {
-      ctx.checkPipeReferences(resource.tokens.text, `${ctx.path}.tokens.text`);
-      ctx.checkContentMarkup(resource.tokens.text, `${ctx.path}.tokens.text`);
-      if (!resource.tokens.text.trim()) {
-        ctx.emit({
-          path: `${ctx.path}.tokens.text`,
+          path,
           level: "low",
-          reason: `textHighlight "${resource.name}" tokens.text is blank`,
+          reason: `unit key "${unit.key}" is used twice; every unit needs its own key`,
         });
-      }
-    } else {
-      ctx.visitDataType(
-        {
-          kind: "matrix",
-          rows: { kind: "static", choices: resource.tokens.choices },
-          cols: {
-            kind: "static",
-            choices: resource.markers.map((m) => ({
-              value: m.value,
-              label: m.label,
-              ...(m.showIf !== undefined ? { when: m.showIf } : {}),
-            })),
-          },
-          answer: { kind: "pickOne" },
-        },
-        ctx.path,
-        resource.name,
-      );
+      seen.add(unit.key);
     }
-
-    const { minHighlights, maxHighlights } = resource;
-    if (
-      minHighlights !== undefined &&
-      maxHighlights !== undefined &&
-      minHighlights > maxHighlights
-    ) {
+    if (units.length < 2)
       ctx.emit({
-        path: `${ctx.path}.minHighlights`,
-        level: "medium",
-        reason: `textHighlight "${resource.name}" minHighlights (${minHighlights}) is greater than maxHighlights (${maxHighlights})`,
+        path,
+        level: "low",
+        reason: `textHighlight "${resource.name}" has ${units.length === 0 ? "no units" : "one unit"}; write at least two, each as a link [phrase](#key)`,
       });
-    }
+    else if (resource.min !== undefined && resource.min > seen.size)
+      ctx.emit({
+        path: `${ctx.path}.min`,
+        level: "low",
+        reason: `min is ${resource.min}, but the text has only ${seen.size} units`,
+      });
   },
-};
+});
 
-function readTextHighlightTokens(
-  name: string,
-  raw: unknown,
-  ctx: HclMapContext,
-): TextHighlightTokens {
-  if (!ctx.isObject(raw)) {
-    throw new Error(
-      `textHighlight "${name}" tokens must be an object with kind = "text" | "static"`,
+function readMarkers(raw: unknown, ctx: HclMapContext): unknown {
+  if (!Array.isArray(raw)) return ctx.mapValue(raw);
+  return raw.map((marker) => {
+    if (!ctx.isObject(marker)) return ctx.mapValue(marker);
+    return Object.fromEntries(
+      Object.entries(marker).map(([key, value]) => [
+        key,
+        key === "label"
+          ? ctx.readContent(value)
+          : key === "when"
+            ? ctx.requireRuntimeExpression(value, "markers.when")
+            : ctx.stripInterp(value),
+      ]),
     );
-  }
-  const kind = ctx.stripInterp(raw["kind"]) as string;
-  if (kind === "text") {
-    const text = ctx.readContent(raw["text"]);
-    if (text === undefined) {
-      throw new Error(
-        `textHighlight "${name}" tokens.kind = "text" requires \`text\``,
-      );
-    }
-    const unitRaw = ctx.stripInterp(raw["unit"]);
-    if (unitRaw !== undefined && unitRaw !== "word") {
-      throw new Error(
-        `textHighlight "${name}" tokens.unit = "${String(unitRaw)}" is unknown (expected "word")`,
-      );
-    }
-    return {
-      kind: "text",
-      text,
-      ...(unitRaw === "word" ? { unit: "word" as const } : {}),
-    };
-  }
-  if (kind === "static") {
-    const choicesRaw = raw["choices"];
-    if (!Array.isArray(choicesRaw)) {
-      throw new Error(
-        `textHighlight "${name}" tokens.kind = "static" requires a \`choices\` array`,
-      );
-    }
-    return {
-      kind: "static",
-      choices: choicesRaw.map((c) => ctx.mapChoice(c)),
-    };
-  }
-  throw new Error(
-    `textHighlight "${name}" tokens.kind = "${kind}" is unknown (expected "text" or "static")`,
-  );
-}
-
-function readTextHighlightMarkers(
-  name: string,
-  raw: unknown,
-  ctx: HclMapContext,
-): TextHighlightMarker[] {
-  if (!Array.isArray(raw)) {
-    throw new Error(`textHighlight "${name}" markers must be an array`);
-  }
-  if (raw.length < 1) {
-    throw new Error(`textHighlight "${name}" must declare at least one marker`);
-  }
-  return raw.map((item, i) => {
-    if (!ctx.isObject(item)) {
-      throw new Error(
-        `textHighlight "${name}" markers[${i}] must be an object`,
-      );
-    }
-    const value = ctx.stripInterp(item["value"]) as ChoiceValue;
-    if (value === undefined || value === null || value === "") {
-      throw new Error(
-        `textHighlight "${name}" markers[${i}] must declare \`value\``,
-      );
-    }
-    const label = ctx.readContent(item["label"]);
-    if (label === undefined) {
-      throw new Error(
-        `textHighlight "${name}" markers[${i}] must declare \`label\``,
-      );
-    }
-    const colorRaw = ctx.stripInterp(item["color"]);
-    if (colorRaw === undefined || colorRaw === null) {
-      throw new Error(
-        `textHighlight "${name}" markers[${i}] must declare \`color\``,
-      );
-    }
-    const color = String(colorRaw).trim();
-    if (!color) {
-      throw new Error(
-        `textHighlight "${name}" markers[${i}] must declare a non-empty \`color\``,
-      );
-    }
-    const showIf =
-      item["showIf"] !== undefined
-        ? ctx.requireRuntimeExpression(item["showIf"], `markers[${i}].showIf`)
-        : undefined;
-    return {
-      value,
-      label,
-      color,
-      ...(showIf !== undefined ? { showIf } : {}),
-    };
   });
 }

@@ -22,6 +22,12 @@ export type DynamicFieldContract =
   | { kind: "content"; scope: "resource" }
   /** Plain human-readable text: translatable, never piped or evaluated. */
   | { kind: "text" }
+  /**
+   * A highlight passage: content whose `[phrase](#key)` links are the units a
+   * respondent marks. Piped and translated like content; a translation keeps
+   * the same unit keys.
+   */
+  | { kind: "highlight"; scope: "resource" }
   | {
       kind: "expression";
       expected: ValueType | "resourceValue";

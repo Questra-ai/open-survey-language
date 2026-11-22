@@ -66,9 +66,10 @@ change its typed value.
 Every element type defines its own **inputs** and **outputs**. Inputs are the
 configuration authored in its block, including any expressions it consumes.
 Outputs are the values or state another element can reference. A `radio` exposes
-a submitted choice; a `choiceList` exposes reusable choice configuration; a
-`sample` exposes assignment rounds. Declaring a field does not automatically make
-it an expression-visible output, and not every element collects an answer.
+a submitted choice; a `choiceList` exposes reusable choice configuration; an
+`assign` exposes the version and tasks it gave the respondent. Declaring a field
+does not automatically make it an expression-visible output, and not every
+element collects an answer.
 
 ### Expressions wire elements together
 
@@ -149,10 +150,10 @@ registered type.
 |                      | [checkboxGrid](elements/checkboxGrid.md)   | Several picks per row from the columns         |
 |                      | [numberGrid](elements/numberGrid.md)       | A number in each cell of a grid                |
 |                      | [textGrid](elements/textGrid.md)           | Text in each cell of a grid                    |
-|                      | [maxdiff](elements/maxdiff.md)             | Most/least choices within a task               |
-|                      | [conjoint](elements/conjoint.md)           | A profile choice within a conjoint task        |
-|                      | [recording](elements/recording.md)         | Respondent video or audio recordings           |
-|                      | [textHighlight](elements/textHighlight.md) | Passage annotations with markers               |
+|                      | [maxdiff](elements/maxdiff.md)             | Most and least of one MaxDiff screen           |
+|                      | [conjoint](elements/conjoint.md)           | A profile choice on one conjoint screen        |
+|                      | [recording](elements/recording.md)         | A video or audio recording                     |
+|                      | [textHighlight](elements/textHighlight.md) | Units of a passage marked with pens            |
 | Content and data     | [display](elements/display.md)             | Display content without collecting an answer   |
 |                      | [choiceList](elements/choiceList.md)       | Reusable choice configuration                  |
 |                      | [table](elements/table.md)                 | Tabular lookup data                            |
@@ -163,8 +164,7 @@ registered type.
 |                      | [quota](elements/quota.md)                 | Named cells with limits on completes           |
 |                      | [terminate](elements/terminate.md)         | End a survey path                              |
 |                      | [outcome](elements/outcome.md)             | A way the survey can end, and its disposition  |
-| Research designs     | [sample](elements/sample.md)               | Assign sets of items from a pool               |
-|                      | [cross](elements/cross.md)                 | Declare generated or imported conjoint designs |
+| Research designs     | [assign](elements/assign.md)               | Each respondent's version of a research design |
 
 ## Survey examples
 
@@ -176,14 +176,15 @@ conformance examples.
 | ------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------ |
 | A short preference survey                         | metadata, radio, checkbox                      | [Basic preferences](examples.md#basic-preferences)                       |
 | Screen eligibility, then follow up on selections  | radio, checkbox, terminate, outcome            | [Screening and carry-forward](examples.md#screening-and-carry-forward)   |
-| Personalize prompts and record outcomes           | Selection outputs, content piping, termination | [Piping and completion](examples.md#piping-and-completion)               |
+| Ask for a recorded answer, with a way out         | Selection outputs, piping, recording, outcomes | [Recorded answers](examples.md#recorded-answers)                         |
 | Compare several ideas on one grid                 | radioGrid, checkboxGrid, numberGrid, textGrid  | [Multi-item feedback](examples.md#multi-item-feedback)                   |
 | Reuse and filter a choice dictionary              | choiceList, radio, expressions                 | [Reusable and dynamic choices](examples.md#reusable-and-dynamic-choices) |
 | Organize questions and initialize editable drafts | page, text, number, radio, checkbox            | [Pages and input behavior](examples.md#pages-and-input-behavior)         |
 | Give a host presentation hints                    | Annotations on page, group, forEach, inputs    | [Annotations](examples.md#annotations)                                   |
 | Offer one survey in several languages             | translation files                              | [Translations](examples.md#translations)                                 |
-| Prioritize features with best/worst tasks         | sample, forEach, maxdiff                       | [MaxDiff](examples.md#maxdiff)                                           |
-| Evaluate attribute trade-offs                     | cross, forEach, conjoint, var                  | [Choice-based conjoint](examples.md#choice-based-conjoint)               |
+| Prioritize features with best/worst tasks         | table, assign, forEach, maxdiff                | [MaxDiff](examples.md#maxdiff)                                           |
+| Evaluate attribute trade-offs                     | table, assign, forEach, conjoint, var          | [Choice-based conjoint](examples.md#choice-based-conjoint)               |
+| Ask what people like in a passage                 | textHighlight                                  | [Text highlighting](examples.md#text-highlighting)                       |
 | Explore the complete element vocabulary           | All registered types                           | [Language coverage](examples.md#language-coverage)                       |
 
 ## Versioning

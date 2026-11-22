@@ -194,8 +194,7 @@ describe("completeOsl", () => {
     expect(labels).toContain("textGrid");
     expect(labels).toContain("maxdiff");
     expect(labels).toContain("conjoint");
-    expect(labels).toContain("sample");
-    expect(labels).toContain("cross");
+    expect(labels).toContain("assign");
   });
 
   it("suggests missing attributes inside a radio block", async () => {

@@ -438,7 +438,7 @@ function collectReferences(
  * Only fires when:
  *   - `X` is a statically-choice-backed resource (its choice set is
  *     known at verify time — `radio` / `checkbox` / `rank` / `var`
- *     with `static` choices, or `choiceList` / `sample` with inline items).
+ *     with `static` choices, or `choiceList`).
  *   - `V` is a literal (number / string / boolean), not a computed
  *     expression — runtime values can't be checked.
  *

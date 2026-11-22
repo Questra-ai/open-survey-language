@@ -19,7 +19,7 @@ import type {
   Choice,
   ChoiceEntriesSource,
   VarResource,
-  SampleResource,
+  AssignResource,
 } from "./types.ts";
 import { flattenChoices } from "./shared/choice.ts";
 
@@ -43,9 +43,10 @@ export type LoopExpansion =
       /** True when the source expression (or aliased var) wraps `shuffle(...)`. */
       randomizeOrder?: boolean;
     }
+  /** The tasks of an `assign`: known only once a version is assigned. */
   | {
-      kind: "sample-assignment";
-      sampleName: string;
+      kind: "assignment";
+      assignName: string;
       when?: string;
     }
   | {
@@ -54,7 +55,7 @@ export type LoopExpansion =
     };
 
 export interface LoopExpansionRegistry extends ChoiceSourceRegistry {
-  samples?: ReadonlyMap<string, SampleResource>;
+  assigns?: ReadonlyMap<string, AssignResource>;
   varResources?: ReadonlyMap<string, VarResource>;
 }
 
@@ -63,13 +64,9 @@ export function expandLoopSource(
   iterVar: string,
   ctx: LoopExpansionRegistry,
 ): LoopExpansion {
-  const sampleName = resolveSampleAssignment(
-    over,
-    ctx.samples,
-    ctx.varResources,
-  );
-  if (sampleName) {
-    return { kind: "sample-assignment", sampleName };
+  const assignName = resolveAssignment(over, ctx.assigns, ctx.varResources);
+  if (assignName) {
+    return { kind: "assignment", assignName };
   }
 
   const parsed = parseExpression(over);
@@ -89,7 +86,7 @@ export function expandLoopSource(
         ctx,
       );
       const gate = renderExpression(parsed.node.test);
-      if (inner.kind === "sample-assignment") {
+      if (inner.kind === "assignment") {
         return { ...inner, when: mergeWhen(inner.when, gate) };
       }
       if (inner.kind !== "finite-slots") return inner;
@@ -168,28 +165,25 @@ export function expandLoopSource(
   };
 }
 
-function resolveSampleAssignment(
+function resolveAssignment(
   expression: string,
-  samples: ReadonlyMap<string, SampleResource> | undefined,
+  assigns: ReadonlyMap<string, AssignResource> | undefined,
   varResources: ReadonlyMap<string, VarResource> | undefined,
   depth = 0,
 ): string | undefined {
-  if (!samples || depth > 4) return undefined;
+  if (!assigns || depth > 4) return undefined;
   const trimmed = expression.trim();
 
-  const memberMatch = trimmed.match(
-    /^([A-Za-z_][A-Za-z0-9_]*)\.(assigned|items)$/,
-  );
-  if (memberMatch && samples.has(memberMatch[1]!)) return memberMatch[1]!;
+  const memberMatch = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)\.tasks$/);
+  if (memberMatch && assigns.has(memberMatch[1]!)) return memberMatch[1]!;
 
   const identMatch = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)$/);
   if (identMatch) {
     const name = identMatch[1]!;
-    if (samples.has(name)) return name;
     const varResource = varResources?.get(name);
     if (varResource && "expression" in varResource) {
       const inner = varResource.expression.trim();
-      return resolveSampleAssignment(inner, samples, varResources, depth + 1);
+      return resolveAssignment(inner, assigns, varResources, depth + 1);
     }
   }
   return undefined;
@@ -217,9 +211,6 @@ function inferProvenance(
       return { kind: "grid-column", gridName: owner };
     }
     if (source.prop === "selected") {
-      return { kind: "input-choice", sourceName: owner };
-    }
-    if (source.prop === "items" && ctx.samples?.has(owner)) {
       return { kind: "input-choice", sourceName: owner };
     }
   }

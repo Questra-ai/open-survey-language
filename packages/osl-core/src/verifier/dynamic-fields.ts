@@ -39,7 +39,7 @@ export function verifyDynamicResource(
       if (contract.kind === "text") return; // Plain display text has no dynamic checks.
       if (typeof value !== "string") return;
       ctx.visit(path);
-      if (contract.kind === "content") {
+      if (contract.kind === "content" || contract.kind === "highlight") {
         ctx.checkPipeReferences(value, path);
         ctx.checkContentMarkup(value, path);
         for (const slot of extractContentTemplateSlots(value))

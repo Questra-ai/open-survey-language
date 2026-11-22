@@ -4,8 +4,7 @@
  * A survey names a file with `file("name")`; the host stores the bytes. In
  * content and expressions the file is read through a member (`.url`, `.text`
  * or `.json`); a bare call is written only where an element takes a file
- * (`table.from`, `cross.designFile`), and anywhere else is a finding. So
- * that a host can check, before the survey runs, that every file exists, each
+ * (`table.from`), and anywhere else is a finding. So that a host can check, before the survey runs, that every file exists, each
  * name must be known statically. The argument of `file()` is therefore a
  * string literal. It may hold `${…}` slots, but only ones the compiler can
  * enumerate: `<iterator>.value` or `<iterator>.label`, where the iterator
@@ -118,7 +117,7 @@ function registryOf(program: Program): LoopExpansionRegistry {
     choiceInputs: new Map(),
     choiceVars: new Map(),
     grids: new Map(),
-    samples: new Map(),
+    assigns: new Map(),
     varResources: new Map(),
   } satisfies LoopExpansionRegistry;
   const visit = (resources: ReadonlyArray<Resource>): void => {
@@ -138,8 +137,8 @@ function registryOf(program: Program): LoopExpansionRegistry {
         resource.kind === "textGrid"
       )
         registry.grids.set(resource.name, resource);
-      else if (resource.kind === "sample")
-        registry.samples.set(resource.name, resource);
+      else if (resource.kind === "assign")
+        registry.assigns.set(resource.name, resource);
       else if (resource.kind === "var") {
         registry.varResources.set(resource.name, resource);
         if (resource.choices !== undefined)
@@ -174,8 +173,8 @@ function loopOf(
   return {
     ...loop,
     slots:
-      expansion.kind === "sample-assignment"
-        ? `it iterates the rounds of sample "${expansion.sampleName}", and each round is a list rather than one item`
+      expansion.kind === "assignment"
+        ? `it iterates the tasks of assign "${expansion.assignName}", which come from its design and are known only once a version is assigned`
         : expansion.reason,
   };
 }
@@ -183,7 +182,7 @@ function loopOf(
 /**
  * Every file name a program references — in content fields, in expressions,
  * in the given translation files, and on
- * `table.from` and `cross.designFile` — each with the path it came from, plus
+ * `table.from` — each with the path it came from, plus
  * a finding for every `file()` argument that cannot be enumerated.
  *
  * A host resolves `files` to stored bytes; a non-empty `findings` means the
@@ -437,8 +436,6 @@ export function referencedFiles(
       loopsByResource.set(path, loops);
       if (resource.kind === "table" && resource.from !== undefined)
         addNamed(resource.from, `${path}.from`);
-      if (resource.kind === "cross" && resource.designFile !== undefined)
-        addNamed(resource.designFile, `${path}.designFile`);
       const spec = RESOURCE_KINDS.find((kind) => kind.kind === resource.kind);
       if (spec)
         visitDynamicFields(
@@ -447,7 +444,11 @@ export function referencedFiles(
           (site, value) => {
             if (typeof value !== "string") return;
             const at = site.path ? `${path}.${site.path}` : path;
-            if (site.contract.kind === "content") scanContent(value, at, loops);
+            if (
+              site.contract.kind === "content" ||
+              site.contract.kind === "highlight"
+            )
+              scanContent(value, at, loops);
             else if (site.contract.kind === "expression")
               scan(value, at, loops);
           },

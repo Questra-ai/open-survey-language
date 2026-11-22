@@ -200,17 +200,29 @@ Output schema: [numberList](outputs/numberList.json). Cross-field refinements re
 
 [recording element guide](elements/recording.md)
 
-In-browser video or audio response capture, with optional minimum and maximum recording length, audio-only recording and upload of an existing recording.
+Video or audio recording. The answer is `{ id, seconds }`; `audioOnly`, `minSeconds` and `maxSeconds` limit it, and `optOut` offers a way out. A platform that transcribes provides `transcript`.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `recording`, `validation`, `when`.
+Fields: `annotations`, `audioOnly`, `instructions`, `maxSeconds`, `messages`, `minSeconds`, `optOut`, `optional`, `page`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout), [transcript](expressions.md#transcript).
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/recording.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/recording.ts)
+
+Output schema: [recording](outputs/recording.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: The recording as `{ id, seconds }`: a reference the host resolves and the length in seconds; null when nothing was recorded. Example: `Q22.value.seconds`.
+
+- **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `Q22.optOut`.
+
+- **answered**: An answer or an opt-out was submitted. Example: `Q22.answered`.
+
+- **presented**: Execution presented this element. Example: `Q22.presented`.
+
+- **transcript**: The text of the recording, where the platform transcribes it; null when there is no transcript, or none yet. Example: `Q22.transcript`.
 
 ## radio
 
@@ -426,49 +438,79 @@ Output schema: [textGrid](outputs/textGrid.json). Cross-field refinements remain
 
 [maxdiff element guide](elements/maxdiff.md)
 
-MaxDiff most/least input ask. Reads sets from an upstream `sample` resource and collects per-set best/worst picks.
+One MaxDiff screen. The respondent picks the most and the least of a set of items: `set` holds the current task's rows, `items` the list the design's numbers refer to. Always answered.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `input`, `instructions`, `items`, `leftLabel`, `noAnswer`, `page`, `prompt`, `rightLabel`, `validation`, `when`.
+Fields: `annotations`, `instructions`, `items`, `leastLabel`, `messages`, `mostLabel`, `page`, `prompt`, `set`, `validation`, `when`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented), [answered](expressions.md#answered), [most](expressions.md#most), [least](expressions.md#least).
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/maxdiff.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/maxdiff.ts)
+
+Output schema: [maxdiff](outputs/maxdiff.json). Cross-field refinements remain normative in the resource module.
+
+- **most**: The item picked as most on this screen, as `{ value, label }` from `items`; null when the screen was not answered. Example: `priorities.most.label`.
+
+- **least**: The item picked as least on this screen, as `{ value, label }` from `items`; null when the screen was not answered. Example: `priorities.least.label`.
+
+- **answered**: An answer was submitted. Example: `priorities.answered`.
+
+- **presented**: Execution presented this element. Example: `priorities.presented`.
 
 ## conjoint
 
 [conjoint element guide](elements/conjoint.md)
 
-CBC input ask. Reads tasks from an upstream `cross` resource and collects one chosen profile per task.
+One choice-based conjoint screen. The respondent chooses one of the current task's `profiles`, described by `attributes` and their levels, or none when `noneLabel` is given. Always answered.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `display`, `includeNoneOption`, `input`, `instructions`, `noAnswer`, `noneLabel`, `optional`, `page`, `profiles`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `attributes`, `instructions`, `messages`, `noneLabel`, `page`, `profiles`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [none](expressions.md#none).
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/conjoint.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/conjoint.ts)
+
+Output schema: [conjoint](outputs/conjoint.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: The number the design gives the chosen profile; null when the none option was chosen or the screen was not answered. Example: `preferred.value`.
+
+- **selected**: The chosen profile as a record of attribute name to its level, each `{ value, label }`; null when none was chosen or the screen was not answered. Example: `preferred.selected.brand.label`.
+
+- **none**: The respondent chose the none option. Example: `preferred.none`.
+
+- **answered**: An answer was submitted. Example: `preferred.answered`.
+
+- **presented**: Execution presented this element. Example: `preferred.presented`.
 
 ## textHighlight
 
 [textHighlight element guide](elements/textHighlight.md)
 
-Text highlighter input. Respondents paint passage units with colored markers. Prefer `tokens = { kind = "text", text = "…" }` for questionnaire passages; use `kind = "static"` only for explicit phrase units. Every marker requires `color`.
+Text highlighter. The respondent marks units of a passage with pens: `text` writes each unit as a Markdown link `[phrase](#key)`, `markers` are the pens, `min` and `max` count the units marked.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `input`, `instructions`, `markers`, `maxHighlights`, `minHighlights`, `noAnswer`, `optional`, `page`, `prompt`, `tokens`, `validation`, `when`.
+Fields: `annotations`, `instructions`, `markers`, `max`, `messages`, `min`, `optional`, `page`, `prompt`, `text`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [tokens](expressions.md#tokens), [markers](expressions.md#markers).
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/textHighlight.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text-highlight.ts)
+
+Output schema: [textHighlight](outputs/textHighlight.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: Each unit's key mapped to the value of the marker applied to it, or null for an unmarked unit; null when the question was not answered. Example: `Q20.value.stains`.
+
+- **answered**: An answer was submitted. Example: `Q20.answered`.
+
+- **presented**: Execution presented this element. Example: `Q20.presented`.
 
 ## display
 
@@ -670,37 +712,27 @@ Output schema: [quota](outputs/quota.json). Cross-field refinements remain norma
 
 - **cells**: The names of the cells this respondent matched, as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's. Example: `contains(gender.cells, "male")`.
 
-## sample
+## assign
 
-[sample element guide](elements/sample.md)
+[assign element guide](elements/assign.md)
 
-Flat-pool selection. Per-respondent assignment of `pickN` items × `rounds` from a declared pool, governed by a strategy. Downstream consumers reference `<name>.assigned`.
-
-HCL form: one quoted identifier label.
-
-Fields: `annotations`, `items`, `page`, `pickN`, `rounds`, `strategy`, `when`.
-
-Output members accepted by kind checks: [assigned](expressions.md#assigned).
-
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
-
-[Complete normalized schema](schemas/sample.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/sample.ts)
-
-## cross
-
-[cross element guide](elements/cross.md)
-
-Choice-based conjoint (CBC) design. Generate a matrix (`strategy` + dimensions) or import one via `designFile = file("design.csv")`. Downstream consumers reference `<name>.assigned`.
+Gives the respondent one version of a research design held in a `table` (`design`), chosen by least fill, and that version's tasks. Optional `when` limits who is assigned.
 
 HCL form: one quoted identifier label.
 
-Fields: `alternativeSpecific`, `annotations`, `attributes`, `conceptsPerTask`, `designFile`, `page`, `partialProfile`, `prohibits`, `strategy`, `tasksPerVersion`, `versionAssignment`, `versions`, `when`.
+Fields: `annotations`, `design`, `when`.
 
-Output members accepted by kind checks: [assigned](expressions.md#assigned).
+Output members accepted by kind checks: [version](expressions.md#version), [tasks](expressions.md#tasks).
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/cross.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/cross.ts)
+[Complete normalized schema](schemas/assign.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/assign.ts)
+
+Output schema: [assign](outputs/assign.json). Cross-field refinements remain normative in the resource module.
+
+- **version**: The version this respondent was given, from the design's `version` column; null when the respondent was not assigned. Example: `claimSets.version`.
+
+- **tasks**: The design's rows for this respondent's version, grouped by task in task order: one list per task, each holding that task's rows. [] when the respondent was not assigned. Example: `claimSets.tasks`.
 
 ## forEach
 

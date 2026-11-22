@@ -39,10 +39,11 @@
     "presented": [true, false]
   },
   "recording": {
-    "value": [true, null],
-    "presented": [true, null],
-    "answered": [true, null],
-    "selected": [null, null]
+    "value": [true, false],
+    "optOut": [true, false],
+    "answered": [true, false],
+    "presented": [true, false],
+    "transcript": [true, false]
   },
   "radio": {
     "value": [true, null],
@@ -97,25 +98,22 @@
     "columns": [true, true]
   },
   "maxdiff": {
-    "presented": [true, null],
-    "answered": [true, null],
-    "selected": [null, null],
     "most": [true, false],
-    "least": [true, false]
+    "least": [true, false],
+    "answered": [true, false],
+    "presented": [true, false]
   },
   "conjoint": {
-    "value": [true, null],
-    "presented": [true, null],
-    "answered": [true, null],
-    "selected": [null, null]
+    "value": [true, false],
+    "selected": [true, false],
+    "none": [true, false],
+    "answered": [true, false],
+    "presented": [true, false]
   },
   "textHighlight": {
-    "value": [true, null],
-    "presented": [true, null],
-    "answered": [true, null],
-    "selected": [null, null],
-    "tokens": [true, null],
-    "markers": [true, true]
+    "value": [true, false],
+    "answered": [true, false],
+    "presented": [true, false]
   },
   "display": {
     "presented": [true, false]
@@ -143,13 +141,9 @@
   "quota": {
     "cells": [true, true]
   },
-  "sample": {
-    "selected": [null, null],
-    "assigned": [true, true]
-  },
-  "cross": {
-    "selected": [null, null],
-    "assigned": [true, true]
+  "assign": {
+    "version": [true, false],
+    "tasks": [true, true]
   },
   "forEach": {
     "selected": [null, null]

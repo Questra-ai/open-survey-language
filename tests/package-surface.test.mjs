@@ -29,7 +29,7 @@ test("root exports resolve to built bundles with declarations", async () => {
   assert.equal(core.verifyProgram(program).lowCount, 0);
   const again = await core.compileHcl(core.serializeProgramToHcl(program));
   assert.deepEqual(core.ProgramSchema.parse(again.program), program);
-  const invalid = await readFile("fixtures/invalid-cross.osl", "utf8");
+  const invalid = await readFile("fixtures/invalid-research.osl", "utf8");
   const { diagnostics } = await service
     .createLanguageService(core.parseHcl)
     .diagnostics(invalid);
@@ -117,7 +117,7 @@ test("root browser parser export parses with the shipped WebAssembly", async () 
     await import("@questra-ai/osl/language-service")
   )
     .createLanguageService(parser)
-    .diagnostics(await readFile("fixtures/invalid-cross.osl", "utf8"));
+    .diagnostics(await readFile("fixtures/invalid-research.osl", "utf8"));
   assert(diagnostics.some((d) => d.severity === "error"));
 });
 
@@ -175,8 +175,8 @@ test("root monaco export registers the language on a Monaco instance", async () 
       name,
     );
   assert.deepEqual(
-    adapter.service.completions("cro", 3).map((c) => c.label),
-    ["cross"],
+    adapter.service.completions("assi", 4).map((c) => c.label),
+    ["assign"],
   );
   adapter.dispose();
 });

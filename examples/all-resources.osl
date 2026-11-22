@@ -143,15 +143,17 @@ textGrid "contacts" {
 # recording
 recording "recording" {
   prompt="Record your thoughts"
- recording={maxSeconds=30}
+ audioOnly=true
+ maxSeconds=30
  optional=true
 }
 
 # textHighlight
 textHighlight "highlight" {
-  prompt="Mark useful words"
- tokens={kind="text",text="Simple clear useful",unit="word"}
+  prompt="Mark what is useful"
+ text="[Simple](#simple), [clear](#clear) and [useful](#useful)."
  markers=[{value="useful",label="Useful",color="#228833"}]
+ max=2
 }
 
 # display
@@ -186,48 +188,38 @@ quota "targets" {
  }
 }
 
-# sample
-sample "sampleDesign" {
-  pickN=2
- rounds=2
- items=[{value="a",label="A"},{value="b",label="B"},{value="c",label="C"}]
- strategy={algorithm="random"}
+# assign, with the table that holds its design
+table "design" {
+ from=file("design.csv")
+}
+assign "designSets" {
+ design=design
+ when=age.value >= 18
 }
 
 # forEach, with a nested maxdiff
-forEach "sampleTasks" {
-  over=sampleDesign.assigned
+forEach "designTasks" {
+  over=designSets.tasks
  as="task"
  annotations={ "ui/progress"="tasks" }
  maxdiff "bestWorst" {
   prompt="Most and least?"
- items=task
- leftLabel="Most"
- rightLabel="Least"
+ set=task
+ items=[{value="a",label="A"},{value="b",label="B"},{value="c",label="C"}]
+ mostLabel="Most"
+ leastLabel="Least"
  }
 }
 
-# cross
-cross "importedDesign" {
- conceptsPerTask=2
- tasksPerVersion=4
- versions=10
- designFile=file("design.csv")
- attribute "format" {
-  levels=[{value="a"},{value="b"}]
-}
- attribute "price" {
-  levels=[{value=1},{value=2}]
-}
-}
-
 # forEach, with a nested conjoint
-forEach "crossTasks" {
-  over=importedDesign.assigned
+forEach "profileTasks" {
+  over=designSets.tasks
  as="profiles"
  conjoint "product" {
   prompt="Choose"
  profiles=profiles
+ attributes=[{name="format",label="Format",levels=[{value="a",label="A"},{value="b",label="B"}]},{name="price",label="Price",levels=[{value=1,label="$1"},{value=2,label="$2"}]}]
+ noneLabel="None of these"
  }
 }
 

@@ -9,8 +9,6 @@ const EXPRESSION_KEYS = new Set([
   "expression",
   "orderFrom",
   "over",
-  "profiles",
-  "showIf",
   "when",
 ]);
 
@@ -148,11 +146,7 @@ function serializeResourceAttribute(
   if (key === "annotations")
     return `${indent(depth)}annotations = ${serializeOpaque(value, depth)}`;
   // A file is named through the `file("…")` call; the IR keeps the bare name.
-  if (
-    typeof value === "string" &&
-    ((kind === "table" && key === "from") ||
-      (kind === "cross" && key === "designFile"))
-  )
+  if (typeof value === "string" && kind === "table" && key === "from")
     return `${indent(depth)}${key} = ${fileCallSource(value)}`;
   const spec = getResourceKind(kind);
   const site =
@@ -202,10 +196,8 @@ function serializeArray(
   key?: string,
 ): string {
   if (values.length === 0) return "[]";
-  const itemKey = key === "balanceOn" ? "expression" : undefined;
   const lines = values.map(
-    (item) =>
-      `${indent(depth + 1)}${serializeValue(item, depth + 1, itemKey ?? key)},`,
+    (item) => `${indent(depth + 1)}${serializeValue(item, depth + 1, key)},`,
   );
   return `[\n${lines.join("\n")}\n${indent(depth)}]`;
 }
@@ -288,7 +280,6 @@ function expressionKey(key: string, parentKey?: string): string {
   if (parentKey === "set") return "expression";
   if (parentKey === "local" && key === "value") return "expression";
   if (parentKey === "call" && key === "args") return "expression";
-  if (parentKey === "maxdiff" && key === "items") return "expression";
   if (parentKey === "answer" && key === "target") return "expression";
   // A custom element's props are expressions, whatever they are called.
   if (parentKey === "props") return "expression";

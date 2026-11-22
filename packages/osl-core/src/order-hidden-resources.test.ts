@@ -42,7 +42,7 @@ describe("orderHiddenResourcesAfterDependencies", () => {
   it("preserves visible resource order even when hidden resources move around them", () => {
     const program: Program = [
       metadata(),
-      sample("earlySample"),
+      assign("earlySample"),
       radio("Q1"),
       quota("lateQuota", ["Q3 == 1"]),
       radio("Q2"),
@@ -220,18 +220,8 @@ function quota(name: string, whens: string[]): Resource {
   };
 }
 
-function sample(name: string): Resource {
-  return {
-    kind: "sample",
-    name,
-    pickN: 1,
-    rounds: 1,
-    strategy: { algorithm: "random" },
-    items: [
-      { value: 1, label: "A" },
-      { value: 2, label: "B" },
-    ],
-  };
+function assign(name: string): Resource {
+  return { kind: "assign", name, design: "design" };
 }
 
 function names(program: Program): string[] {
@@ -244,8 +234,7 @@ function names(program: Program): string[] {
 function visibleNames(program: Program): string[] {
   return names(
     program.filter(
-      (resource) =>
-        !["var", "quota", "sample", "cross"].includes(resource.kind),
+      (resource) => !["var", "quota", "assign"].includes(resource.kind),
     ),
   );
 }

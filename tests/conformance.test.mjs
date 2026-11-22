@@ -80,91 +80,40 @@ test("every registered resource kind appears in fixture, completion and hover", 
     assert(service.hover(`${kind} "Example" {\n}`, 2)?.markdown.includes(kind));
   }
 });
-test("schema-derived editor fields support complete cross and all new inputs", () => {
-  for (const field of [
-    "conceptsPerTask",
-    "tasksPerVersion",
-    "versions",
-    "designFile",
-    "versionAssignment",
-    "partialProfile",
-    "alternativeSpecific",
-  ])
-    assert(hclAttributesForKind("cross").has(field), field);
+test("schema-derived editor fields support the research elements and all new inputs", () => {
   for (const [kind, field] of [
+    ["assign", "design"],
+    ["maxdiff", "set"],
     ["conjoint", "profiles"],
+    ["conjoint", "attributes"],
     ["textHighlight", "markers"],
+    ["recording", "maxSeconds"],
     ["group", "randomize"],
     ["table", "rows"],
     ["var", "expression"],
   ])
     assert(hclAttributesForKind(kind).has(field));
 });
-test("cross generate/import constraints and expression references share diagnostics", async () => {
-  const base = await readFile("examples/cross.osl", "utf8");
+test("research edits and expression references share diagnostics", async () => {
+  const base = await readFile("examples/research.osl", "utf8");
   for (const [a, b, expected] of [
-    ["versions = 10", "versions = 1000", "schema"],
-    ["versions = 10", "pickN = 10", "parse"],
-    ["productDesign.assigned", "missingDesign.assigned", "low"],
+    ["design = featureDesign", "design = features", "low"],
+    ["featureSets.tasks", "missingSets.tasks", "low"],
+    ['color = "#39B54A"', 'color = "green"', "schema"],
+    ['    mostLabel  = "Most important"\n', "", "parse"],
     [
-      'strategy = { algorithm = "balancedOverlap" }',
-      'strategy = {algorithm="fictional"}',
-      "parse",
+      'text   = "[Our new cleaner](#cleaner)',
+      'text   = "[Our new cleaner](#stains)',
+      "low",
     ],
   ]) {
+    assert.notEqual(base.replace(a, b), base, a);
     const r = await service.diagnostics(base.replace(a, b));
     assert(
-      r.diagnostics.some((d) => d.severity === "error"),
+      r.diagnostics.some((d) => d.severity === "error" && d.code === expected),
       `${expected}: ${JSON.stringify(r.diagnostics)}`,
     );
   }
-  const p = ProgramSchema.parse((await compileHcl(base)).program);
-  const cross = p.find((r) => r.kind === "cross");
-  for (const patch of [
-    { designFile: "File" },
-    { partialProfile: { attributesShown: 3 } },
-    { prohibits: [{ unknown: 1 }] },
-    { holdouts: [{ concepts: [{ format: "missing", price: 10 }] }] },
-    {
-      alternativeSpecific: {
-        rules: [{ primary: "price", showWhen: { 10: ["format"] } }],
-      },
-    },
-  ])
-    assert.equal(
-      ProgramSchema.safeParse(
-        p.map((r) => (r === cross ? { ...cross, ...patch } : r)),
-      ).success,
-      false,
-      JSON.stringify(patch),
-    );
-  const valid = ProgramSchema.parse(
-    p.map((r) =>
-      r === cross
-        ? {
-            ...cross,
-            partialProfile: { attributesShown: 1, alwaysShow: ["format"] },
-            holdouts: [
-              {
-                concepts: [
-                  { format: "compact", price: 10 },
-                  { format: "large", price: 20 },
-                ],
-              },
-            ],
-            alternativeSpecific: {
-              rules: [
-                {
-                  primary: "format",
-                  showWhen: { compact: ["price"], large: ["price"] },
-                },
-              ],
-            },
-          }
-        : r,
-    ),
-  );
-  assert.equal(verifyProgram(valid).lowCount, 0);
 });
 test("annotations are valid and preserved in compiled output", async () => {
   const source = await readFile("examples/annotations.osl", "utf8");
@@ -220,8 +169,8 @@ test("annotations are valid and preserved in compiled output", async () => {
 });
 test("CLI exit codes and .osl-only recognition", () => {
   for (const [args, exit] of [
-    [["examples/cross.osl"], 0],
-    [["fixtures/invalid-cross.osl"], 1],
+    [["examples/research.osl"], 0],
+    [["fixtures/invalid-research.osl"], 1],
     [["absent.osl"], 2],
     [[], 2],
     [["example.osl.hcl"], 2],
@@ -239,17 +188,17 @@ test("CLI exit codes and .osl-only recognition", () => {
 });
 
 test("shared resource member completion, hover and navigation", async () => {
-  const source = await readFile("examples/cross.osl", "utf8");
-  const at = source.indexOf("productDesign.assigned");
+  const source = await readFile("examples/research.osl", "utf8");
+  const at = source.indexOf("featureSets.tasks");
   assert(
     service
-      .completions(source, at + "productDesign.".length)
-      .some((c) => c.label === "assigned"),
+      .completions(source, at + "featureSets.".length)
+      .some((c) => c.label === "tasks"),
   );
   assert(
     service
-      .hover(source, at + "productDesign.ass".length)
-      .markdown.includes("assigned"),
+      .hover(source, at + "featureSets.ta".length)
+      .markdown.includes("tasks"),
   );
   assert(service.definition(source, at + 3));
   assert(service.references(source, at + 3).length >= 2);

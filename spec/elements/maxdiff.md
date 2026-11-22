@@ -2,22 +2,41 @@
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-Collects a best/worst judgment for one set of items.
+One screen of a MaxDiff: the respondent sees a set of items and picks the one that matters most and the one that matters least.
 
 ## Inputs
 
-`items` supplies the current set, commonly the iterator from a `forEach` over `sample.assigned`. `leftLabel` and `rightLabel` describe the two judgments. A best/worst screen is always answered, so it takes no `optional`.
+```hcl
+maxdiff "priorities" {
+  prompt     = "Which of these matters most to you, and which matters least?"
+  set        = task
+  items      = claims.choices
+  mostLabel  = "Most important"
+  leastLabel = "Least important"
+}
+```
 
-[Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. Consult this kind’s schema for accepted configuration; input fields are not universal.
+`set` is required: an expression for the rows of the current task, usually the iterator of a [`forEach`](forEach.md) over an [`assign`](assign.md)'s `tasks`. `items` is required: the list the design's numbers refer to, each entry `{ value, label }` with unique values, written out or produced by an expression such as `claims.choices`. The design carries the numbers and the survey carries the wording, so the wording is translated here. `mostLabel` and `leastLabel` are required and name the two judgments.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
+The order of the items on each screen comes from the design, which is balanced by position, so the element has nothing to order. A best-worst screen is always answered by the respondent: it takes no `optional`, `default`, `disabled` or `autoSet`. A follow-up such as an anchoring question is an ordinary question after the `maxdiff` inside the loop, or a grid after the loop.
+
+It accepts `prompt`, `instructions`, `validation` (rules written as expressions) and `messages`, whose only key is `required`. A field this page does not list is an unknown attribute on this element.
+
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations): `prompt`, `instructions`, `mostLabel`, `leastLabel`, `items.<value>.label` for a written-out list, and `messages.required`.
 
 ## Outputs and dependencies
 
-`most` and `least` each expose one item with the upstream item shape. `answered` and `presented` are also supported. Outside a loop, traverse per-iteration answers explicitly, for example `[for answer in featureTasks.priorities : answer.most]`.
+| Output      | What it is                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------- |
+| `most`      | The item picked as most, as `{ value, label }` from `items`; null when the screen was not answered.  |
+| `least`     | The item picked as least, as `{ value, label }` from `items`; null when the screen was not answered. |
+| `answered`  | An answer was submitted.                                                                             |
+| `presented` | The screen was shown.                                                                                |
+
+There is no `value`: it would duplicate `most` and `least`. Outside the loop, read every screen's answer through the loop, for example `[for answer in claimTask.priorities : answer.most.value]`.
 
 ## Reference and example
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#maxdiff).
-- [Complete normalized input schema](../schemas/maxdiff.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
+- [Complete normalized input schema](../schemas/maxdiff.json) and [output schema](../outputs/maxdiff.json). Mapping and semantic refinements remain part of the contract.
 - [Complete synthetic example](../../examples/research.osl).

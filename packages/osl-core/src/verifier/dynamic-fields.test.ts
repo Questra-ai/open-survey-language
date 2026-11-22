@@ -18,7 +18,6 @@ describe("automatic dynamic field validation", () => {
     "connected",
     "research",
     "grids",
-    "cross",
     "recording",
     "weekend",
     "radio-contract",
@@ -55,7 +54,8 @@ describe("automatic dynamic field validation", () => {
             let container: any = mutated;
             for (const key of keys.slice(0, -1)) container = container[key];
             container[keys.at(-1)!] =
-              site.contract.kind === "content"
+              site.contract.kind === "content" ||
+              site.contract.kind === "highlight"
                 ? "${MissingDynamic.value}"
                 : "MissingDynamic.value";
             const result = verifyProgram(mutated);

@@ -71,7 +71,7 @@ try {
     (await createLanguageService(parse).diagnostics(golden.diagnostic.source))
       .diagnostics,
   );
-  for (const name of ["all-resources", "cross", "research", "grids"]) {
+  for (const name of ["all-resources", "research", "grids"]) {
     const source = await readFile(`examples/${name}.osl`, "utf8");
     const actual = await page.evaluate(async (text) => {
       const { model, adapter } = window.oslDemo;
@@ -217,20 +217,20 @@ try {
   );
   await page.evaluate(() => {
     const { model, editor } = window.oslDemo;
-    model.setValue("cro");
-    editor.setPosition({ lineNumber: 1, column: 4 });
+    model.setValue("assi");
+    editor.setPosition({ lineNumber: 1, column: 5 });
     editor.focus();
     editor.trigger("test", "editor.action.triggerSuggest", {});
   });
   await page.locator(".suggest-widget.visible").waitFor();
   assert(
     (await page.locator(".suggest-widget.visible").textContent()).includes(
-      "cross",
+      "assign",
     ),
   );
   await page.keyboard.press("Enter");
   await page.waitForFunction(() =>
-    window.oslDemo.model.getValue().startsWith('cross "'),
+    window.oslDemo.model.getValue().startsWith('assign "'),
   );
   await page.keyboard.press("Escape");
   await page.evaluate(() => {
@@ -240,7 +240,7 @@ try {
   });
   await page
     .locator(".monaco-hover")
-    .filter({ hasText: "CBC" })
+    .filter({ hasText: "least fill" })
     .first()
     .waitFor();
   await page.evaluate(
@@ -251,7 +251,7 @@ try {
       editor.setPosition({ lineNumber: 2, column: 3 });
       editor.trigger("test", "editor.action.showHover", {});
     },
-    await readFile("examples/cross.osl", "utf8"),
+    await readFile("examples/research.osl", "utf8"),
   );
   await page.keyboard.press("Escape");
   await page.waitForTimeout(300);
@@ -271,7 +271,7 @@ try {
           "invalid edit publishes marker",
           "repair clears markers",
           "registered completion widget inserts snippet",
-          "registered hover widget shows CBC contract",
+          "registered hover widget shows the assign contract",
         ],
         browser: await browser.version(),
       },

@@ -1,165 +1,113 @@
 /**
- * `recording` — in-browser video (or audio-only) response capture.
+ * `recording` — the respondent answers with a video or audio recording.
  *
- * Respondents record directly in the survey platform; optional file upload
- * is platform-specific (`recording.allowUpload`).
- *
- * Authored as:
- *
- *   recording "Q43" {
- *     prompt = "Record a 30–60 second recap…"
- *     recording = {
- *       minSeconds  = 30
- *       maxSeconds  = 60
- *       audioOnly   = false
- *       allowUpload = false
- *     }
+ *   recording "Q22" {
+ *     prompt     = "Tell us in your own words what you think of the new packaging."
+ *     audioOnly  = false
+ *     minSeconds = 10
+ *     maxSeconds = 90
+ *     optOut     = [{ value = "tech", label = "I'm having issues recording a video" }]
  *   }
+ *
+ * The value is `{ id, seconds }`: a reference the host resolves and the
+ * length. Whether a host also offers an upload, how large a file may be and
+ * how long it keeps it are the host's. A platform that can transcribe does;
+ * the `transcript` output is valid OSL wherever it is read, and a platform
+ * that cannot provide it while the respondent is in the survey says so.
  */
 import { z } from "zod";
-import { IdentifierSchema, type Identifier } from "../shared/identifier.ts";
+import { IdentifierSchema } from "../shared/identifier.ts";
+import { defineResource } from "./definition.ts";
+import { verifyResearchQuestion } from "./research-question.ts";
 import {
-  INPUT_FIELDS,
-  readInputFields,
-  type InputFields,
-} from "../shared/input-fields.ts";
-import {
-  ELEMENT_FIELDS,
-  type ElementFields,
-} from "../shared/element-fields.ts";
-import { verifyInputResourceCommon } from "../verifier/input-resource.ts";
-import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
+  readTypedInputFields,
+  typedInputFields,
+  typedInputMembers,
+} from "./typed-input.ts";
 
-/** Default maximum recording length: 180s (3 minutes). */
-export const DEFAULT_RECORDING_MAX_SECONDS = 180;
+/** A recording takes no placeholder, default, disabled state or autoSet. */
+const {
+  placeholder: _placeholder,
+  default: _default,
+  disabled: _disabled,
+  autoSet: _autoSet,
+  ...RECORDING_FIELDS
+} = typedInputFields("recording", ["required", "range"]);
 
-export const RecordingSpecSchema = z.object({
-  /** Minimum recording length in seconds. `0` means no minimum. */
-  minSeconds: z.number().int().nonnegative().optional(),
-  /** Maximum recording length in seconds. */
-  maxSeconds: z.number().int().positive().optional(),
-  /** When true, respondents may record audio only. */
-  audioOnly: z.boolean().optional(),
-  /**
-   * When true, respondents may upload an existing recording in addition to
-   * in-browser capture.
-   */
-  allowUpload: z.boolean().optional(),
-});
+/** @public */
+export const RecordingResourceSchema = z
+  .object({
+    kind: z.literal("recording"),
+    name: IdentifierSchema,
+    ...RECORDING_FIELDS,
+    /** Records sound only, without video. */
+    audioOnly: z.boolean().optional(),
+    /** Shortest accepted recording, in seconds. */
+    minSeconds: z.number().int().nonnegative().optional(),
+    /** Longest accepted recording, in seconds. */
+    maxSeconds: z.number().int().positive().optional(),
+  })
+  .superRefine((resource, ctx) => {
+    if (
+      resource.minSeconds !== undefined &&
+      resource.maxSeconds !== undefined &&
+      resource.minSeconds > resource.maxSeconds
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["minSeconds"],
+        message: "minSeconds must not exceed maxSeconds",
+      });
+  });
 
-export type RecordingSpec = z.infer<typeof RecordingSpecSchema>;
+/** @public */
+export type RecordingResource = z.infer<typeof RecordingResourceSchema>;
 
-export const RecordingResourceSchema = z.object({
-  kind: z.literal("recording"),
-  name: IdentifierSchema,
-  recording: RecordingSpecSchema.optional(),
-  ...INPUT_FIELDS,
-  ...ELEMENT_FIELDS,
-});
-
-export type RecordingResource = {
-  kind: "recording";
-  name: Identifier;
-  recording?: RecordingSpec;
-} & InputFields &
-  ElementFields;
-
-export const recordingKind: ResourceKindSpec<RecordingResource> & {
-  inputBinding: true;
-} = {
+export const recordingKind = defineResource<RecordingResource>({
   kind: "recording",
   schema: RecordingResourceSchema,
   description:
-    "In-browser video or audio response capture, with optional minimum and maximum recording length, audio-only recording and upload of an existing recording.",
+    "Video or audio recording. The answer is `{ id, seconds }`; `audioOnly`, `minSeconds` and `maxSeconds` limit it, and `optOut` offers a way out. A platform that transcribes provides `transcript`.",
   authoring: "named",
-  exposes: { presented: true, value: true, answered: true },
   inputBinding: true,
-  // Recording values are consumer-specific asset handles; do not invent a URI/object schema.
-  outputType: (_resource, member) => (member === "value" ? "any" : undefined),
+  members: {
+    ...typedInputMembers<RecordingResource>(
+      {
+        schema: z
+          .object({ id: z.string(), seconds: z.number().nonnegative() })
+          .strict()
+          .nullable(),
+        description:
+          "The recording as `{ id, seconds }`: a reference the host resolves and the length in seconds; null when nothing was recorded.",
+        example: "Q22.value.seconds",
+      },
+      "Q22",
+    ),
+    presented: {
+      schema: z.boolean(),
+      description: "Execution presented this element.",
+      example: "Q22.presented",
+    },
+    transcript: {
+      schema: z.string().nullable(),
+      description:
+        "The text of the recording, where the platform transcribes it; null when there is no transcript, or none yet.",
+      example: "Q22.transcript",
+    },
+  },
   fromHcl(label, body, ctx) {
     const name = label!;
     return {
       kind: "recording",
       name,
-      ...readInputFields("recording", name, body, ctx),
-      ...(readRecording(name, body["recording"], ctx) !== undefined
-        ? { recording: readRecording(name, body["recording"], ctx) }
-        : {}),
-      ...ctx.readElementFields(body),
-    };
+      ...readTypedInputFields("recording", name, body, ctx, [
+        "audioOnly",
+        "minSeconds",
+        "maxSeconds",
+      ]),
+    } as RecordingResource;
   },
   verify(resource, ctx) {
-    verifyInputResourceCommon(resource, ctx);
-    const rec = resource.recording;
-    if (!rec) return;
-    const min = rec.minSeconds ?? 0;
-    const max = rec.maxSeconds ?? DEFAULT_RECORDING_MAX_SECONDS;
-    if (max < min) {
-      ctx.emit({
-        path: `${ctx.path}.recording`,
-        level: "medium",
-        reason: `recording.maxSeconds (${max}) must be >= recording.minSeconds (${min})`,
-      });
-    }
+    verifyResearchQuestion(resource, ctx);
   },
-};
-
-function readRecording(
-  name: string,
-  raw: unknown,
-  ctx: HclMapContext,
-): RecordingSpec | undefined {
-  if (raw === undefined) return undefined;
-  if (!ctx.isObject(raw)) {
-    throw new Error(
-      `recording "${name}" recording must be an object \`{ minSeconds = N, maxSeconds = N, audioOnly = true|false, allowUpload = true|false }\``,
-    );
-  }
-  const out: RecordingSpec = {};
-  if (raw["minSeconds"] !== undefined) {
-    const minSeconds = ctx.toNumber(raw["minSeconds"]);
-    if (
-      minSeconds === undefined ||
-      !Number.isInteger(minSeconds) ||
-      minSeconds < 0
-    ) {
-      throw new Error(
-        `recording "${name}" recording.minSeconds must be a non-negative integer`,
-      );
-    }
-    out.minSeconds = minSeconds;
-  }
-  if (raw["maxSeconds"] !== undefined) {
-    const maxSeconds = ctx.toNumber(raw["maxSeconds"]);
-    if (
-      maxSeconds === undefined ||
-      !Number.isInteger(maxSeconds) ||
-      maxSeconds < 1
-    ) {
-      throw new Error(
-        `recording "${name}" recording.maxSeconds must be a positive integer`,
-      );
-    }
-    out.maxSeconds = maxSeconds;
-  }
-  if (typeof raw["audioOnly"] === "boolean") out.audioOnly = raw["audioOnly"];
-  if (typeof raw["allowUpload"] === "boolean")
-    out.allowUpload = raw["allowUpload"];
-  return out;
-}
-
-export function resolvedRecordingBounds(recording: RecordingSpec | undefined): {
-  minSeconds: number;
-  maxSeconds: number;
-  audioOnly: boolean;
-  allowUpload: boolean;
-} {
-  const minSeconds = recording?.minSeconds ?? 0;
-  const maxSeconds = recording?.maxSeconds ?? DEFAULT_RECORDING_MAX_SECONDS;
-  return {
-    minSeconds,
-    maxSeconds,
-    audioOnly: recording?.audioOnly ?? false,
-    allowUpload: recording?.allowUpload ?? false,
-  };
-}
+});

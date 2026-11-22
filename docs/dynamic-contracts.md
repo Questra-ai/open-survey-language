@@ -73,10 +73,11 @@ runtime shape is known.
 The small `ValueType` model supports primitives, arrays, records, objects and
 unions. Radio derives its answer's primitive types from choice values; selected
 choices retain their record fields. Multiple selection returns arrays. Grid
-answers are records keyed by row value; sample/cross assignments retain their round/task
-and item/profile array dimensions. Literal/comprehension expressions and built-in
-function results propagate their types. Cycles and genuinely unresolved runtime
-values return `any`, displayed as `unknown` by editors.
+answers are records keyed by row value; an `assign`'s tasks are a list of tasks,
+each a list of the design's rows, typed by the design table's declared columns.
+Literal/comprehension expressions and built-in function results propagate their
+types. Cycles and genuinely unresolved runtime values return `any`, displayed as
+`unknown` by editors.
 
 Input answers include a nullable unanswered possibility in static analysis.
 This describes possible values; it does not change a consumer's serialization or
@@ -127,10 +128,10 @@ nullable/mixed answers, dynamic choices and composed scopes.
 The shared editor tests and native/browser golden verify output typing and precise
 diagnostics.
 
-Imported cross tuple contents, recording handles, arbitrary external data, some
-built-in/method results and some dependent member applicability remain unknown.
-Cross task/profile dimensions and recording member capabilities are known, but
-this repository does not invent consumer-specific payloads. Unknown generic member
+The rows of a design table that declares no columns, arbitrary external data,
+some built-in/method results and some dependent member applicability remain
+unknown. A recording's `{ id, seconds }` is known, but this repository does not
+invent what a host resolves its `id` to. Unknown generic member
 names and the applicability of `selected` and `entryTrace` on resources that do
 not declare their own members are permissive. Use runtime validation in consumers;
 tightening those rules is a language decision, not a consequence of inference.

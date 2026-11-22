@@ -93,9 +93,10 @@ text "C4b" {
         kind: "maxdiff",
         name: "Q3",
         prompt: "Choose best and worst",
-        items: "choiceSet",
-        leftLabel: "Best",
-        rightLabel: "Worst",
+        set: "choiceSet",
+        items: { kind: "expression", expression: "claims.choices" },
+        mostLabel: "Best",
+        leastLabel: "Worst",
       },
     ];
 
@@ -107,7 +108,8 @@ text "C4b" {
     expect(hcl).toContain("to = Q2");
     expect(hcl).toContain('forEach "loopedFollowups"');
     expect(hcl).toContain('text "Q1_reason"');
-    expect(hcl).toContain("items = choiceSet");
+    expect(hcl).toContain("set = choiceSet");
+    expect(hcl).toContain("items = claims.choices");
     expect(parsed.error).toBeUndefined();
     expect(parsed.program).toEqual(program);
   });
@@ -232,110 +234,62 @@ text "C4b" {
     expect(parsed.program).toEqual(program);
   });
 
-  it("round-trips cross versionAssignment when set and omits when absent", async () => {
-    const withQuota: Program = [
-      { kind: "metadata", name: "CBC", locale: "en-US" },
-      {
-        kind: "cross",
-        name: "design",
-        conceptsPerTask: 2,
-        tasksPerVersion: 4,
-        versions: 50,
-        strategy: { algorithm: "random" },
-        versionAssignment: "quota",
-        attributes: [
-          {
-            name: "color",
-            levels: [{ value: "red" }, { value: "blue" }],
-          },
-          {
-            name: "size",
-            levels: [{ value: "s" }, { value: "l" }],
-          },
-        ],
-      },
-    ];
-
-    const hcl = serializeProgramToHcl(withQuota);
-    expect(hcl).toContain('versionAssignment = "quota"');
-    expect(hcl).toContain("conceptsPerTask = 2");
-    expect(hcl).toContain("tasksPerVersion = 4");
-    expect(hcl).toContain("versions = 50");
-    expect(hcl).toContain('algorithm = "random"');
-    const parsed = await compileHcl(hcl);
-    expect(parsed.error).toBeUndefined();
-    expect(parsed.program).toEqual(withQuota);
-
-    const without: Program = [
-      { kind: "metadata", name: "CBC", locale: "en-US" },
-      {
-        kind: "cross",
-        name: "design",
-        conceptsPerTask: 2,
-        tasksPerVersion: 4,
-        versions: 50,
-        strategy: { algorithm: "random" },
-        attributes: [
-          {
-            name: "color",
-            levels: [{ value: "red" }, { value: "blue" }],
-          },
-          {
-            name: "size",
-            levels: [{ value: "s" }, { value: "l" }],
-          },
-        ],
-      },
-    ];
-    const hclOmit = serializeProgramToHcl(without);
-    expect(hclOmit).not.toContain("versionAssignment");
-    const reparsed = await compileHcl(hclOmit);
-    expect(reparsed.error).toBeUndefined();
-    expect(reparsed.program).toEqual(without);
-  });
-
-  it("round-trips cross import mode with designFile as a file() call", async () => {
+  it("round-trips an assign's design reference and the research questions' lists", async () => {
     const program: Program = [
-      { kind: "metadata", name: "CBC", locale: "en-US" },
+      { kind: "metadata", name: "Research", locale: "en-US" },
       { kind: "table", name: "prices", from: 'Price "list".csv', sheet: "A" },
+      { kind: "assign", name: "priceSets", design: "prices", when: "true" },
       {
-        kind: "cross",
-        name: "pricingDesign",
-        designFile: "pricing-cbc.csv",
-        conceptsPerTask: 2,
-        tasksPerVersion: 8,
-        versions: 50,
-        versionAssignment: "leastFill",
-        attributes: [
+        kind: "forEach",
+        name: "priceTasks",
+        over: "priceSets.tasks",
+        as: "task",
+        body: [
           {
-            name: "brand",
-            levels: [
-              { value: "A", label: "Brand A" },
-              { value: "B", label: "Brand B" },
-            ],
+            kind: "maxdiff",
+            name: "Q1",
+            prompt: "Most and least?",
+            set: "task",
+            items: {
+              kind: "static",
+              choices: [
+                { value: 1, label: "One" },
+                { value: 2, label: "Two" },
+              ],
+            },
+            mostLabel: "Most",
+            leastLabel: "Least",
           },
           {
-            name: "price",
-            levels: [
-              { value: "low", label: "$9.99" },
-              { value: "high", label: "$14.99" },
+            kind: "conjoint",
+            name: "Q2",
+            prompt: "Which would you choose?",
+            profiles: "task",
+            attributes: [
+              {
+                name: "brand",
+                label: "Brand",
+                levels: [
+                  { value: "A", label: "Brand A" },
+                  { value: "B", label: "Brand B" },
+                ],
+              },
             ],
+            noneLabel: "None",
           },
         ],
       },
     ];
 
     const hcl = serializeProgramToHcl(program);
-    expect(hcl).toContain('designFile = file("pricing-cbc.csv")');
+    expect(hcl).toContain("design = prices");
     expect(hcl).toContain('from = file("Price \\"list\\".csv")');
-    expect(hcl).toContain("conceptsPerTask = 2");
-    expect(hcl).not.toContain("strategy");
     const parsed = await compileHcl(hcl);
     expect(parsed.error).toBeUndefined();
     expect(parsed.program).toEqual(program);
   });
 
-  it("round-trips textHighlight with kind=text tokens and colored markers", async () => {
+  it("round-trips a textHighlight passage and its markers", async () => {
     const program: Program = [
       {
         kind: "textHighlight",
@@ -343,28 +297,22 @@ text "C4b" {
         prompt: "Please review the concept below.",
         instructions:
           "Highlight text that is Positive in green and Negative in red.",
-        tokens: {
-          kind: "text",
-          text: "Brand X delivers great value for families.",
-        },
+        text: "[Brand X](#brand) delivers [great value](#value) for families [see terms].",
         markers: [
           { value: 1, label: "Positive", color: "#39B54A" },
-          { value: 2, label: "Negative", color: "#ED1C24" },
+          { value: 2, label: "Negative", when: "true" },
         ],
-        minHighlights: 1,
-        maxHighlights: 20,
+        min: 1,
+        max: 2,
       },
     ];
 
     const hcl = serializeProgramToHcl(program);
     expect(hcl).toContain('textHighlight "Q4"');
-    expect(hcl).toContain('kind = "text"');
     expect(hcl).toContain('color = "#39B54A"');
     const parsed = await compileHcl(hcl);
     expect(parsed.error).toBeUndefined();
     expect(parsed.program).toEqual(program);
-
-    const verified = verifyProgram(program);
-    expect(verified.triage.filter((t) => t.level === "medium")).toEqual([]);
+    expect(verifyProgram(program).triage).toEqual([]);
   });
 });

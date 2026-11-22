@@ -4,8 +4,8 @@ import { expandLoopSource } from "./loop-source-expansion.ts";
 import type { Program } from "./types.ts";
 
 function registryFromProgram(program: Program) {
-  const samples = new Map(
-    program.filter((r) => r.kind === "sample").map((r) => [r.name, r]),
+  const assigns = new Map(
+    program.filter((r) => r.kind === "assign").map((r) => [r.name, r]),
   );
   const varResources = new Map(
     program.filter((r) => r.kind === "var").map((r) => [r.name, r]),
@@ -39,7 +39,7 @@ function registryFromProgram(program: Program) {
       .map((r) => [r.name, r]),
   );
   return {
-    samples,
+    assigns,
     varResources,
     choiceLists,
     choiceInputs,
@@ -49,34 +49,24 @@ function registryFromProgram(program: Program) {
 }
 
 describe("expandLoopSource", () => {
-  it("resolves sample.assigned to sample-assignment", () => {
+  it("resolves an assign's tasks to an assignment", () => {
     const program: Program = [
       { kind: "metadata", name: "T", locale: "en-US" },
-      {
-        kind: "sample",
-        name: "concepts",
-        items: [{ value: 1, label: "A" }],
-        strategy: { algorithm: "random" },
-        pickN: 1,
-        rounds: 1,
-      } as never,
+      { kind: "table", name: "conceptDesign", from: "concepts.csv" },
+      { kind: "assign", name: "concepts", design: "conceptDesign" },
     ];
     expect(
-      expandLoopSource(
-        "concepts.assigned",
-        "item",
-        registryFromProgram(program),
-      ),
-    ).toEqual({ kind: "sample-assignment", sampleName: "concepts" });
+      expandLoopSource("concepts.tasks", "task", registryFromProgram(program)),
+    ).toEqual({ kind: "assignment", assignName: "concepts" });
     expect(
       expandLoopSource(
-        "Eligible.value == 1 ? concepts.assigned : null",
-        "item",
+        "Eligible.value == 1 ? concepts.tasks : null",
+        "task",
         registryFromProgram(program),
       ),
     ).toEqual({
-      kind: "sample-assignment",
-      sampleName: "concepts",
+      kind: "assignment",
+      assignName: "concepts",
       when: "Eligible.value == 1",
     });
   });
@@ -251,17 +241,8 @@ describe("expandLoopSource", () => {
   it("expands ternary between two choiceLists with gated conditions", () => {
     const program: Program = [
       { kind: "metadata", name: "T", locale: "en-US" },
-      {
-        kind: "sample",
-        name: "taglineArm",
-        items: [
-          { value: 1, label: "V1" },
-          { value: 2, label: "V2" },
-        ],
-        strategy: { algorithm: "leastFill", balanceOn: [] },
-        pickN: 1,
-        rounds: 1,
-      } as never,
+      { kind: "table", name: "taglineDesign", from: "taglines.csv" },
+      { kind: "assign", name: "taglineArm", design: "taglineDesign" },
       {
         kind: "choiceList",
         name: "advertsV1",
@@ -280,7 +261,7 @@ describe("expandLoopSource", () => {
       },
     ];
     const over =
-      "taglineArm.value[0] == 1 ? advertsV1.choices : advertsV2.choices";
+      "taglineArm.version == 1 ? advertsV1.choices : advertsV2.choices";
     const result = expandLoopSource(
       over,
       "advert",
@@ -289,7 +270,7 @@ describe("expandLoopSource", () => {
     expect(result.kind).toBe("finite-slots");
     if (result.kind !== "finite-slots") return;
     expect(result.slots).toHaveLength(4);
-    expect(result.slots[0]?.when).toContain("taglineArm.value[0] == 1");
-    expect(result.slots[2]?.when).toContain("!(taglineArm.value[0] == 1)");
+    expect(result.slots[0]?.when).toContain("taglineArm.version == 1");
+    expect(result.slots[2]?.when).toContain("!(taglineArm.version == 1)");
   });
 });

@@ -63,8 +63,8 @@ A declared page with no element on it shows nothing.
 `skip`, `terminate` and `quota` take effect where they are written: after the
 page positions before them and before the positions after them. A `skip` to an element on a
 declared page goes to that page, at the page's position; the target is still the
-element, never the page. Data elements (`param`, `var`, `sample`,
-`cross`) and declarations (`outcome`,
+element, never the page. Data elements (`param`, `var`, `assign`)
+and declarations (`outcome`,
 `choiceList`, `table`, `metadata`) are not pages, and their place in the
 document does not change the order.
 

@@ -4,7 +4,7 @@
  * OSL never holds a file's bytes and says nothing about where they live. A
  * survey names a file with the global function `file("name")`; the host maps
  * the name to stored bytes. In content the call renders as a URL the host
- * supplies; on `table.from` and `cross.designFile` the host reads the bytes.
+ * supplies; on `table.from` the host reads the bytes.
  *
  * A name is 1 to 255 characters and contains no `\` and no control
  * character. It may be a path: segments separated by `/`, each of them
@@ -69,7 +69,7 @@ export function fileCallSource(name: string): string {
 
 /**
  * Read an attribute that must be exactly `file("name")` with a fixed name
- * (`table.from`, `cross.designFile`) and return the name. `source` is the
+ * (`table.from`) and return the name. `source` is the
  * attribute's expression source. Throws a message that names `attribute`.
  */
 export function readFileCall(source: unknown, attribute: string): string {
