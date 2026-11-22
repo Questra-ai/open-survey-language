@@ -1,16 +1,18 @@
 import { readResourceReference } from "../shared/resource-reference.ts";
 /**
  * Shared HCL → IR mappers for nested values that show up in multiple
- * resource kinds: DataType, ChoiceSource, Choice,
- * MatrixAnswer, plus the resource-tag mixin.
+ * resource kinds: choice lists, Choice, MatrixAnswer, plus the fields every
+ * element shares.
  *
  * Pure functions: each takes a raw value (or value plus a `stripInterp`
  * helper) and returns the typed IR shape.
  */
-import { CHOICE_SOURCE_KIND_NAMES } from "../shared/choice-source.ts";
 import { MATRIX_ANSWER_KIND_NAMES } from "../shared/matrix-answer.ts";
 import {
   type Choice,
+  type ChoiceEntry,
+  type ChoiceEntriesSource,
+  type ChoiceGroup,
   type ChoiceSource,
   type ChoiceOtherSpecify,
   type ChoiceTerminate,
@@ -42,12 +44,13 @@ export function mapValue(raw: unknown): unknown {
   return stripInterp(raw);
 }
 
+/**
+ * The flat choice source of `var` and `param`: a literal list, a
+ * `{ kind = "static" | "expression", ... }` object, or an expression.
+ */
 export function mapChoiceSource(raw: unknown): ChoiceSource {
-  // Allow a bare `choices = [...]` shortcut: inline
-  // arrays are the usual form for static lists, so we wrap them into the canonical
-  // `{ kind: "static", choices: [...] }` form.
   if (Array.isArray(raw)) {
-    return { kind: "static", choices: raw.map(mapChoice) };
+    return { kind: "static", choices: raw.map((choice) => mapChoice(choice)) };
   }
   if (!isObject(raw)) {
     const preview =
@@ -67,27 +70,9 @@ export function mapChoiceSource(raw: unknown): ChoiceSource {
   switch (kind) {
     case "static": {
       const choices = Array.isArray(node["choices"])
-        ? (node["choices"] as unknown[]).map(mapChoice)
+        ? (node["choices"] as unknown[]).map((choice) => mapChoice(choice))
         : [];
       return { kind: "static", choices };
-    }
-    case "fromSelections": {
-      const filter = unwrapRuntimeExpression(node["filter"], "filter");
-      const order = readSelectionSourceOrder(node);
-      return {
-        kind: "fromSelections",
-        sourceName: stripInterp(node["sourceName"]) as string,
-        ...(order !== undefined ? { order } : {}),
-        ...(filter !== undefined ? { filter } : {}),
-      };
-    }
-    case "fromList": {
-      const filter = unwrapRuntimeExpression(node["filter"], "filter");
-      return {
-        kind: "fromList",
-        listName: stripInterp(node["listName"]) as string,
-        ...(filter !== undefined ? { filter } : {}),
-      };
     }
     case "expression":
       return {
@@ -96,75 +81,133 @@ export function mapChoiceSource(raw: unknown): ChoiceSource {
       };
     default:
       throw new Error(
-        `Unknown ChoiceSource kind: ${kind} (expected ${CHOICE_SOURCE_KIND_NAMES.join("|")})`,
+        `Unknown ChoiceSource kind: ${kind} (expected static|expression)`,
       );
   }
 }
 
-function readSelectionSourceOrder(
-  node: Record<string, unknown>,
-): "sourceOrder" | "random" | "docOrder" | undefined {
-  const rawOrder = node["order"];
-  if (rawOrder !== undefined) {
-    return stripInterp(rawOrder) as "sourceOrder" | "random" | "docOrder";
-  }
-  const rawAlign = node["align"];
-  if (!isObject(rawAlign) || rawAlign["order"] === undefined) return undefined;
-  return stripInterp(rawAlign["order"]) as
-    "sourceOrder" | "random" | "docOrder";
+/** What a choice list of one element accepts beyond the shared shape. */
+export type ChoiceEntriesOptions = {
+  /** The element, for messages: `radio "Q1"`. */
+  owner: string;
+  /** The attribute holding the list; `choices` unless given. */
+  attribute?: string;
+  /** Choice attributes this element does not accept. */
+  omit?: readonly string[];
+};
+
+/**
+ * `choices` (and a grid's rows and columns) is a literal list of choices and
+ * groups, or an expression. Nothing else is accepted.
+ */
+export function mapChoiceEntries(
+  raw: unknown,
+  options: ChoiceEntriesOptions,
+): ChoiceEntriesSource {
+  if (Array.isArray(raw))
+    return {
+      kind: "static",
+      choices: raw.map((entry) => mapChoiceEntry(entry, options)),
+    };
+  if (typeof raw === "string" && /^\$\{[\s\S]+\}$/.test(raw))
+    return {
+      kind: "expression",
+      expression: requireRuntimeExpression(raw, options.attribute ?? "choices"),
+    };
+  throw new Error(
+    `${options.owner} ${options.attribute ?? "choices"} must be a list of choices or an expression (for example \`[{ value = 1, label = "Yes" }]\` or \`brands.choices\`)`,
+  );
 }
 
 const CHOICE_ATTRIBUTES = new Set([
   "value",
   "label",
-  "showIf",
-  "lockPosition",
   "locked",
   "exclusive",
-  "group",
-  "groupLabel",
   "terminate",
   "otherSpecify",
+  "when",
 ]);
 
-export function mapChoice(raw: unknown): Choice {
+const CHOICE_GROUP_ATTRIBUTES = new Set([
+  "key",
+  "label",
+  "order",
+  "locked",
+  "choices",
+]);
+
+/** An entry with a `value` is a choice; an entry without one is a group. */
+function mapChoiceEntry(
+  raw: unknown,
+  options: ChoiceEntriesOptions,
+): ChoiceEntry {
+  if (!isObject(raw))
+    throw new Error(
+      `${options.owner} ${options.attribute ?? "choices"} entries must be choices \`{ value, label }\` or groups \`{ key, label, choices }\``,
+    );
+  if (raw["value"] !== undefined || raw["key"] === undefined)
+    return mapChoice(raw, options);
+  for (const key of Object.keys(raw))
+    if (!CHOICE_GROUP_ATTRIBUTES.has(key))
+      throw new Error(`Unknown attribute "${key}" on a choice group.`);
+  const key = stripInterp(raw["key"]);
+  if (typeof key !== "string" || !/^[A-Za-z][A-Za-z0-9_]*$/.test(key))
+    throw new Error(
+      `A choice group's key must be an identifier string. Got: ${JSON.stringify(raw["key"])}`,
+    );
+  const label = readContent(raw["label"]);
+  if (label === undefined)
+    throw new Error(`Choice group "${key}" requires a label.`);
+  if (!Array.isArray(raw["choices"]) || raw["choices"].length === 0)
+    throw new Error(
+      `Choice group "${key}" requires a nonempty \`choices\` list.`,
+    );
+  const order = stripInterp(raw["order"]);
+  const group: ChoiceGroup = {
+    key,
+    label,
+    ...(order !== undefined ? { order: order as ChoiceGroup["order"] } : {}),
+    choices: (raw["choices"] as unknown[]).map((choice) => {
+      if (isObject(choice) && choice["value"] === undefined && "key" in choice)
+        throw new Error(
+          `Choice group "${key}" cannot contain another group; a group holds choices.`,
+        );
+      return mapChoice(choice, options);
+    }),
+  };
+  if (readBooleanFlag(raw["locked"], "locked")) group.locked = true;
+  return group;
+}
+
+export function mapChoice(
+  raw: unknown,
+  options?: ChoiceEntriesOptions,
+): Choice {
   if (!isObject(raw)) throw new Error("Choice must be an object");
   const node = raw;
-  for (const key of Object.keys(node))
+  for (const key of Object.keys(node)) {
     if (!CHOICE_ATTRIBUTES.has(key))
       throw new Error(`Unknown attribute "${key}" on a choice.`);
+    if (options?.omit?.includes(key))
+      throw new Error(
+        `Unknown attribute "${key}" on a choice of ${options.owner}.`,
+      );
+  }
   const choice: Choice = {
     value: stripInterp(node["value"]) as string | number | boolean,
     label: readContent(node["label"]) ?? "",
-    ...(node["showIf"] !== undefined
-      ? { showIf: requireRuntimeExpression(node["showIf"], "showIf") }
+    ...(node["when"] !== undefined
+      ? { when: requireRuntimeExpression(node["when"], "when") }
       : {}),
   };
-  if (readBooleanFlag(node["lockPosition"], "lockPosition"))
-    choice.lockPosition = true;
   if (readBooleanFlag(node["locked"], "locked")) choice.locked = true;
   if (readBooleanFlag(node["exclusive"], "exclusive")) choice.exclusive = true;
-  const group = mapChoiceGroup(node["group"]);
-  if (group !== undefined) choice.group = group;
-  const groupLabel = readContent(node["groupLabel"]);
-  if (groupLabel !== undefined) choice.groupLabel = groupLabel;
   const terminate = mapChoiceTerminate(node["terminate"]);
   if (terminate !== undefined) choice.terminate = terminate;
   const otherSpecify = mapChoiceOtherSpecify(node["otherSpecify"]);
   if (otherSpecify !== undefined) choice.otherSpecify = otherSpecify;
   return choice;
-}
-
-/** `group = "paramountNets"` — randomization partition tag (Identifier). */
-function mapChoiceGroup(raw: unknown): string | undefined {
-  if (raw === undefined) return undefined;
-  const stripped = stripInterp(raw);
-  if (typeof stripped !== "string" || stripped.length === 0) {
-    throw new Error(
-      `Choice.group must be a non-empty identifier string. Got: ${JSON.stringify(raw)}`,
-    );
-  }
-  return stripped;
 }
 
 /**
@@ -184,32 +227,25 @@ function readBooleanFlag(raw: unknown, attr: string): boolean {
   );
 }
 
-/**
- * `terminate` accepts:
- *   - a bare identifier string `"TermS1"` → `{ code: "TermS1" }`
- *   - `true` → `{}` (terminate with no reason code)
- *   - an object `{ code, message }` (both optional)
- */
+/** `terminate = { outcome = nonBuyer }`, a reference to an `outcome` element. */
 function mapChoiceTerminate(raw: unknown): ChoiceTerminate | undefined {
   if (raw === undefined) return undefined;
-  const stripped = stripInterp(raw);
-  if (stripped === false) return undefined;
-  if (stripped === true) return {};
-  if (typeof stripped === "string") {
-    return { code: stripped };
-  }
-  if (isObject(raw)) {
-    const node = raw;
-    const code = stripInterp(node["code"]) as string | undefined;
-    const message = readContent(node["message"]);
-    const out: ChoiceTerminate = {};
-    if (code !== undefined) out.code = code;
-    if (message !== undefined) out.message = message;
-    return out;
-  }
-  throw new Error(
-    `Choice.terminate must be \`true\`, an identifier string, or an object \`{ code?, message? }\`. Got: ${JSON.stringify(raw)}`,
-  );
+  if (!isObject(raw))
+    throw new Error(
+      `A choice's terminate must be \`{ outcome = <outcome name> }\`. Got: ${JSON.stringify(raw)}`,
+    );
+  for (const key of Object.keys(raw))
+    if (key !== "outcome")
+      throw new Error(`Unknown attribute "${key}" on a choice's terminate.`);
+  const outcome =
+    typeof raw["outcome"] === "string"
+      ? /^\$\{\s*([A-Za-z][A-Za-z0-9_]*)\s*\}$/.exec(raw["outcome"])?.[1]
+      : undefined;
+  if (outcome === undefined)
+    throw new Error(
+      `A choice's terminate.outcome must name an outcome element without quotes (for example \`{ outcome = nonBuyer }\`). Got: ${JSON.stringify(raw["outcome"])}`,
+    );
+  return { outcome };
 }
 
 /**

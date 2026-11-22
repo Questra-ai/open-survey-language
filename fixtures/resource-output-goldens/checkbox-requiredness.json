@@ -1,12 +1,12 @@
 {
-  "source": "checkbox \"Pick\" {\n  min = 2\n  optional = true\n  prompt = \"Choose\"\n  choices = [{ value = 1, label = \"One\" }]\n  noAnswer = { code = \"skip\", label = \"Skip\" }\n}\nvar \"Text\" {\n  type = \"text\"\n  expression = Pick.selected[0].otherText\n}\n",
+  "source": "checkbox \"Pick\" {\n  min = 2\n  optional = true\n  prompt = \"Choose\"\n  choices = [{ value = 1, label = \"One\" }]\n}\nvar \"Text\" {\n  type = \"text\"\n  expression = Pick.selected[0].otherText\n}\n",
   "member": "otherText",
-  "memberOffset": 219,
-  "hoverOffset": 224,
-  "referenceOffset": 204,
+  "memberOffset": 172,
+  "hoverOffset": 177,
+  "referenceOffset": 157,
   "expectedType": "string | null",
   "forbidden": ["showIf", "group", "terminate", "exclusive"],
-  "invalid": "checkbox \"Pick\" {\n  min = 0\n  optional = true\n  prompt = \"Choose\"\n  choices = [{ value = 1, label = \"One\" }]\n  noAnswer = { code = \"skip\", label = \"Skip\" }\n}\nvar \"Text\" {\n  type = \"text\"\n  expression = Pick.selected[0].otherText\n}\n",
+  "invalid": "checkbox \"Pick\" {\n  min = 0\n  optional = true\n  prompt = \"Choose\"\n  choices = [{ value = 1, label = \"One\" }]\n}\nvar \"Text\" {\n  type = \"text\"\n  expression = Pick.selected[0].otherText\n}\n",
   "errorText": "Too small",
   "expectedDiagnostics": [
     {

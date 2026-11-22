@@ -17,10 +17,11 @@ import {
 } from "./expressions/index.ts";
 import type {
   Choice,
-  ChoiceSource,
+  ChoiceEntriesSource,
   VarResource,
   SampleResource,
 } from "./types.ts";
+import { flattenChoices } from "./shared/choice.ts";
 
 export type LoopSlotProvenance =
   | { kind: "matrix-row"; matrixName: string }
@@ -29,8 +30,8 @@ export type LoopSlotProvenance =
   /** Inline / array-var choice literals with no originating resource. */
   | { kind: "array-literal" };
 
+/** One pass of the loop; its `when` says when the pass runs. */
 export type LoopSlot = Choice & {
-  showIf?: string;
   provenance?: LoopSlotProvenance;
 };
 
@@ -45,7 +46,7 @@ export type LoopExpansion =
   | {
       kind: "sample-assignment";
       sampleName: string;
-      showIf?: string;
+      when?: string;
     }
   | {
       kind: "unsupported";
@@ -89,7 +90,7 @@ export function expandLoopSource(
       );
       const gate = renderExpression(parsed.node.test);
       if (inner.kind === "sample-assignment") {
-        return { ...inner, showIf: mergeShowIf(inner.showIf, gate) };
+        return { ...inner, when: mergeWhen(inner.when, gate) };
       }
       if (inner.kind !== "finite-slots") return inner;
       return {
@@ -97,7 +98,7 @@ export function expandLoopSource(
         iterVar,
         slots: inner.slots.map((slot) => ({
           ...slot,
-          showIf: mergeShowIf(slot.showIf, gate),
+          when: mergeWhen(slot.when, gate),
         })),
       };
     }
@@ -122,12 +123,12 @@ export function expandLoopSource(
           ...consBranch.slots.map((slot) => ({
             ...slot,
             provenance: slot.provenance ?? provenance,
-            showIf: mergeShowIf(slot.showIf, gate),
+            when: mergeWhen(slot.when, gate),
           })),
           ...altBranch.slots.map((slot) => ({
             ...slot,
             provenance: slot.provenance ?? provenance,
-            showIf: mergeShowIf(slot.showIf, negateGate),
+            when: mergeWhen(slot.when, negateGate),
           })),
         ],
       };
@@ -135,10 +136,16 @@ export function expandLoopSource(
   }
 
   const expanded = expandChoiceSource(
-    { kind: "expression", expression: over } satisfies ChoiceSource,
+    { kind: "expression", expression: over } satisfies ChoiceEntriesSource,
     ctx,
   );
-  if (expanded.kind !== "static") {
+  const listed =
+    expanded.kind === "insert"
+      ? ctx.choiceLists.get(expanded.listName)?.choices
+      : expanded.kind === "static"
+        ? expanded.choices
+        : undefined;
+  if (!listed) {
     return {
       kind: "unsupported",
       reason:
@@ -154,7 +161,7 @@ export function expandLoopSource(
     kind: "finite-slots",
     iterVar,
     randomizeOrder,
-    slots: expanded.choices.map((choice) => ({
+    slots: flattenChoices<Choice>(listed).map((choice) => ({
       ...choice,
       provenance,
     })),
@@ -258,7 +265,7 @@ function expressionIsShuffle(node: OslExpressionNode): boolean {
   );
 }
 
-function mergeShowIf(existing: string | undefined, added: string): string {
+function mergeWhen(existing: string | undefined, added: string): string {
   return existing ? `(${existing}) && (${added})` : added;
 }
 

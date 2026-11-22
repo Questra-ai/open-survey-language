@@ -25,54 +25,38 @@ checkbox "preferencesPick" {
   disabled = useKnownAnswer.value
   choices = [
     {
-      value = "first"
-      label = "First option"
-      group = "standard"
-      groupLabel = "Standard options"
-      showIf = eligible.value
+      key = "standard"
+      label = "Standard options"
+      order = "shuffle"
+      choices = [
+        { value = "first", label = "First option", when = eligible.value },
+        { value = "second", label = "Second option", when = eligible.value }
+      ]
     },
     {
-      value = "second"
-      label = "Second option"
-      group = "standard"
-      groupLabel = "Standard options"
-      showIf = eligible.value
-    },
-    {
-      value = "other"
-      label = "Other, please specify"
-      lockPosition = true
-      group = "additional"
-      groupLabel = "Additional options"
-      otherSpecify = {
-        prompt = "Describe your other preference."
-        required = true
-      }
-    },
-    {
-      value = "none"
-      label = "None of these"
-      exclusive = true
-      lockPosition = true
-      group = "additional"
-      groupLabel = "Additional options"
-    },
-    {
-      value = "stop"
-      label = "I do not want to continue"
-      exclusive = true
-      lockPosition = true
-      group = "additional"
-      groupLabel = "Additional options"
-      terminate = { code = "screenOut", message = "Thank you for your time." }
+      key = "additional"
+      label = "Additional options"
+      choices = [
+        {
+          value = "other"
+          label = "Other, please specify"
+          otherSpecify = {
+            prompt = "Describe your other preference."
+            required = true
+          }
+        },
+        { value = "none", label = "None of these", exclusive = true },
+        {
+          value = "stop"
+          label = "I do not want to continue"
+          exclusive = true
+          terminate = { outcome = screenOut }
+        }
+      ]
     }
   ]
-  input = {
-    randomize = { strategy = "shuffle", items = "shuffle", groups = "pin" }
-  }
   validation = [
     { expression = length(preferencesPick.value) <= 3, message = "Choose at most three." }
   ]
   autoSet = { when = useKnownAnswer.value, value = ["first", "second"] }
-  noAnswer = { code = "preferNot", label = "Prefer not to answer" }
 }

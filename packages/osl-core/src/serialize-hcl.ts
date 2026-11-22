@@ -226,7 +226,9 @@ function serializeObject(
         ? "expression"
         : parentKey === "bindings"
           ? "expression"
-          : expressionKey(key, parentKey);
+          : parentKey === "terminate" && key === "outcome"
+            ? "expression"
+            : expressionKey(key, parentKey);
     return `${indent(depth + 1)}${formatKey(key)} = ${serializeValue(
       attr,
       depth + 1,

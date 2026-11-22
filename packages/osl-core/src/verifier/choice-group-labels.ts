@@ -1,33 +1,27 @@
-import type { Choice } from "../shared/choice.ts";
+import {
+  isChoiceGroup,
+  type Choice,
+  type ChoiceEntry,
+  type ChoiceGroup,
+} from "../shared/choice.ts";
 import type { Finding } from "../resources/registry.ts";
 import { checkContentMarkup } from "./content-markup.ts";
 
-export function checkChoiceGroupLabels(
-  choices: readonly Choice[],
+/** A group's heading is visible text: nonempty and in the allowed markup. */
+export function checkChoiceGroups(
+  entries: readonly ChoiceEntry[],
   path: string,
   findings: Finding[],
 ): void {
-  const groupLabels = new Map<string, string>();
-  choices.forEach((choice, i) => {
-    if (choice.groupLabel === undefined) return;
-    const labelPath = `${path}[${i}].groupLabel`;
-    if (!choice.group) {
+  entries.forEach((entry, i) => {
+    if (!isChoiceGroup<Choice, ChoiceGroup>(entry)) return;
+    const labelPath = `${path}[${i}].label`;
+    if (entry.label.trim().length === 0)
       findings.push({
         path: labelPath,
         level: "low",
-        reason: "groupLabel requires a group identifier",
+        reason: `choice group "${entry.key}" label is empty`,
       });
-    } else {
-      const previous = groupLabels.get(choice.group);
-      if (previous !== undefined && previous !== choice.groupLabel) {
-        findings.push({
-          path: labelPath,
-          level: "low",
-          reason: `group "${choice.group}" has conflicting visible headings`,
-        });
-      }
-      groupLabels.set(choice.group, choice.groupLabel);
-    }
-    checkContentMarkup(choice.groupLabel, labelPath, findings);
+    checkContentMarkup(entry.label, labelPath, findings);
   });
 }

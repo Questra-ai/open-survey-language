@@ -3,12 +3,12 @@ export * as Expressions from "./expressions.ts";
 export * from "./parse-hcl.ts";
 export * from "./verifier.ts";
 export * from "./choice-source-expansion.ts";
+export * from "./choice-literals.ts";
 export * from "./loop-source-expansion.ts";
 export {
   applyLiteralOrderFrom,
   parseLiteralOrderFromValues,
   reorderChoicesByValues,
-  resolveFromSelectionsOrder,
   resolveOrderFrom,
 } from "./selection-order.ts";
 export * from "./randomize-order.ts";

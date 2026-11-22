@@ -24,7 +24,7 @@ export type NormalizedRandomize = {
 
 /** Minimal choice shape needed for ordering. */
 export type OrderableChoice = {
-  lockPosition?: true;
+  locked?: true;
   group?: string;
 };
 
@@ -141,12 +141,12 @@ export function createRandomizeOrderTools() {
     choices: readonly T[],
     reorderUnlocked: (unlocked: T[]) => T[],
   ): T[] {
-    const unlocked = choices.filter((choice) => !choice.lockPosition);
+    const unlocked = choices.filter((choice) => !choice.locked);
     if (unlocked.length <= 1) return [...choices];
     const reordered = reorderUnlocked(unlocked);
     let index = 0;
     return choices.map((choice) =>
-      choice.lockPosition ? choice : reordered[index++]!,
+      choice.locked ? choice : reordered[index++]!,
     );
   }
 

@@ -77,8 +77,7 @@ export const InputSpecSchema = z
      * Programmatic order: an expression that evaluates to an array of choice
      * values in the desired display order. Use for the rare case where the
      * order is computed from another question's order via a translation map
-     * and `order: 'sourceOrder'` on `fromSelections` doesn't suffice (e.g.
-     * source and destination row sets differ but are related by a fixed
+     * (e.g. source and destination row sets differ but are related by a fixed
      * mapping). Mutually exclusive with `randomize` / `alphabetize` — if
      * present, `orderFrom` wins.
      */

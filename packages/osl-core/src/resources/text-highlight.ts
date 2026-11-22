@@ -193,7 +193,7 @@ export const textHighlightKind: ResourceKindSpec<TextHighlightResource> & {
             choices: resource.markers.map((m) => ({
               value: m.value,
               label: m.label,
-              ...(m.showIf !== undefined ? { showIf: m.showIf } : {}),
+              ...(m.showIf !== undefined ? { when: m.showIf } : {}),
             })),
           },
           answer: { kind: "pickOne" },

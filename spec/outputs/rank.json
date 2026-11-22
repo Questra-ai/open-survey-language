@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "value": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
+          }
+        },
+        { "type": "null" }
+      ]
+    },
+    "selected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
+          },
+          "label": { "type": "string" },
+          "otherText": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+        },
+        "required": ["value", "label", "otherText"],
+        "additionalProperties": false
+      }
+    },
+    "choices": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "label": { "type": "string" },
+              "order": {
+                "type": "string",
+                "enum": ["shuffle", "alphabetical", "rotate", "flip"]
+              },
+              "locked": { "type": "boolean", "const": true },
+              "choices": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "anyOf": [
+                        { "type": "string" },
+                        { "type": "number" },
+                        { "type": "boolean" }
+                      ]
+                    },
+                    "label": { "type": "string" },
+                    "locked": { "type": "boolean", "const": true },
+                    "otherSpecify": {
+                      "type": "object",
+                      "properties": {
+                        "prompt": { "type": "string" },
+                        "required": { "type": "boolean" }
+                      },
+                      "additionalProperties": false
+                    },
+                    "when": { "type": "string", "minLength": 1 }
+                  },
+                  "required": ["value", "label"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["key", "label", "choices"],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  { "type": "string" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              },
+              "label": { "type": "string" },
+              "locked": { "type": "boolean", "const": true },
+              "otherSpecify": {
+                "type": "object",
+                "properties": {
+                  "prompt": { "type": "string" },
+                  "required": { "type": "boolean" }
+                },
+                "additionalProperties": false
+              },
+              "when": { "type": "string", "minLength": 1 }
+            },
+            "required": ["value", "label"],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "shown": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
+          },
+          "label": { "type": "string" },
+          "locked": { "type": "boolean", "const": true },
+          "otherSpecify": {
+            "type": "object",
+            "properties": {
+              "prompt": { "type": "string" },
+              "required": { "type": "boolean" }
+            },
+            "additionalProperties": false
+          },
+          "when": { "type": "string", "minLength": 1 }
+        },
+        "required": ["value", "label"],
+        "additionalProperties": false
+      }
+    },
+    "answered": { "type": "boolean" },
+    "presented": { "type": "boolean" }
+  },
+  "required": [
+    "value",
+    "selected",
+    "choices",
+    "shown",
+    "answered",
+    "presented"
+  ],
+  "additionalProperties": false
+}

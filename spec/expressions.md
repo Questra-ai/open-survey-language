@@ -178,9 +178,11 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 **numberList**: The answers given, in order, with blanks left out; null before submission or on opt-out. Integers when integer = true. Example: `ages.value`.
 
-**radio**: Submitted typed value or null. Example: `pick.value`.
+**radio**: The picked value, or null. Example: `pick.value`.
 
-**checkbox**: Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection on an optional question. Example: `pick.value`.
+**checkbox**: The picked values in the order picked; null before submission, [] for a submitted empty selection on an optional question. Example: `pick.value`.
+
+**rank**: The ranked values in rank order, or null. Example: `order.value[0]`.
 
 **param**: The supplied value, or the `default` when none was supplied; null when neither exists. Example: `region.value == "uk"`.
 
@@ -206,9 +208,11 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 **numberList**: Execution presented this element; false also for an answer recorded by autoSet. Example: `ages.presented`.
 
-**radio**: Execution presented this resource. Example: `pick.presented`.
+**radio**: Execution presented this element; false also permits an auto-set answer. Example: `pick.presented`.
 
-**checkbox**: Execution presented this resource; false also permits an auto-set answer. Example: `pick.presented`.
+**checkbox**: Execution presented this element; false also permits an auto-set answer. Example: `pick.presented`.
+
+**rank**: Execution presented this element; false also permits an auto-set answer. Example: `order.presented`.
 
 **display**: True when the display was shown to the respondent: execution reached it and its `when` held. Example: `intro.presented`.
 
@@ -232,9 +236,11 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 **numberList**: An answer or an opt-out was submitted. Example: `ages.answered`.
 
-**radio**: A choice or explicit opt-out was submitted. Example: `pick.answered`.
+**radio**: An answer was submitted. Example: `pick.answered`.
 
-**checkbox**: An array (including empty) or explicit opt-out was submitted. Example: `pick.answered`.
+**checkbox**: An answer was submitted. Example: `pick.answered`.
+
+**rank**: An answer was submitted. Example: `order.answered`.
 
 ### selected
 
@@ -244,9 +250,11 @@ Kind: property. Example: `q1.selected.label  // radio — single Choice; for che
 
 Resource kinds not ruled out by the registry: metadata, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, param, var, sample, cross, forEach, group.
 
-**radio**: Nullable submitted value/resolved-label snapshot; configuration is separate. Example: `pick.selected.label`.
+**radio**: The picked choice as `{ value, label, otherText }`, or null. `otherText` is the write-in of an `otherSpecify` choice, else null. Example: `pick.selected.otherText`.
 
-**checkbox**: Clean submitted value/resolved-label records in value order, with per-choice nullable otherText; [] when unanswered or opted out. No choice configuration. Example: `pick.selected[0].otherText`.
+**checkbox**: The picked choices as `{ value, label, otherText }` records in the order picked; [] when unanswered. Each remaining pick is ordered by when it was last made. Example: `pick.selected[0].otherText`.
+
+**rank**: The ranked choices as `{ value, label, otherText }` records in rank order; [] when unanswered. Example: `order.selected[0].label`.
 
 **param**: The declared choice whose value the param holds, as `{ value, label }`; null when it holds none. Only on a param that declares `choices`. Example: `region.selected.label`.
 
@@ -346,27 +354,35 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 **numberList**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `ages.optOut`.
 
-### otherText
+### choices
 
-Shared contract (resource-specific contracts below take precedence): Submitted other-specify text, or null.
+Shared contract (resource-specific contracts below take precedence): Detached unevaluated choice configuration. No respondent state or template evaluation.
 
-Kind: property. Example: `pick.otherText`.
+Kind: property. Example: `dictionary.choices`.
 
-Resource kinds not ruled out by the registry: radio.
+Resource kinds not ruled out by the registry: radio, checkbox, rank, choiceList.
 
-**radio**: Submitted other-specify text, or null. Example: `pick.otherText`.
+**radio**: Its choices and groups in the order written, with their settings. No respondent state. Example: `pick.choices`.
 
-### noAnswer
+**checkbox**: Its choices and groups in the order written, with their settings. No respondent state. Example: `pick.choices`.
 
-Shared contract (resource-specific contracts below take precedence): Submitted opt-out code, or null. An explicit opt-out satisfies requiredness and bypasses value predicates and count bounds.
+**rank**: Its choices and groups in the order written, with their settings. No respondent state. Example: `order.choices`.
 
-Kind: property. Example: `pick.noAnswer`.
+**choiceList**: Detached unevaluated choice configuration. No respondent state or template evaluation. Example: `dictionary.choices`.
 
-Resource kinds not ruled out by the registry: radio, checkbox.
+### shown
 
-**radio**: Submitted opt-out code, or null. Example: `pick.noAnswer`.
+Shared contract (resource-specific contracts below take precedence): Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented.
 
-**checkbox**: Submitted opt-out code, or null. An explicit opt-out satisfies requiredness and bypasses value predicates and count bounds. Example: `pick.noAnswer`.
+Kind: property. Example: `order.shown`.
+
+Resource kinds not ruled out by the registry: radio, checkbox, rank.
+
+**radio**: Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented. Example: `pick.shown`.
+
+**checkbox**: Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented. Example: `pick.shown`.
+
+**rank**: Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented. Example: `order.shown`.
 
 ### supplied
 
@@ -377,16 +393,6 @@ Kind: property. Example: `panelId.supplied`.
 Resource kinds not ruled out by the registry: param.
 
 **param**: True when a value was supplied from outside; false when the `default` was used or nothing arrived. Example: `panelId.supplied`.
-
-### choices
-
-Shared contract (resource-specific contracts below take precedence): Detached unevaluated choice configuration. No respondent state or template evaluation.
-
-Kind: property. Example: `dictionary.choices`.
-
-Resource kinds not ruled out by the registry: choiceList.
-
-**choiceList**: Detached unevaluated choice configuration. No respondent state or template evaluation. Example: `dictionary.choices`.
 
 ### cells
 

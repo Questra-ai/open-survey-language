@@ -63,14 +63,17 @@ radio "pick" {
   instructions = "Choose one."
   choices = [
     { value = true, label = "Yes", otherSpecify = { prompt = "Why?" } },
-    { value = false, label = "No", terminate = { code = "out", message = "Bye" } }
+    {
+      key = "exits"
+      label = "Leaving"
+      choices = [{ value = false, label = "No", terminate = { outcome = out } }]
+    }
   ]
-  noAnswer = { code = "dk", label = "Don't know" }
   validation = [{ expression = pick.value != null, message = "Required" }]
 }
-radio "fromList" {
+radio "brand" {
   prompt = "Which brand?"
-  choices = { kind = "fromList", listName = "brands" }
+  choices = concat(brands.choices, [{ value = 99, label = "None of them" }])
 }
 matrix "grid" {
   prompt = "Rate"
@@ -96,13 +99,13 @@ outcome "out" {
       "brands:choices.two.label",
       "pick:choices.true.label",
       "pick:choices.true.otherSpecify.prompt",
+      "pick:choices.exits.label",
       "pick:choices.false.label",
-      "pick:choices.false.terminate.message",
       "pick:prompt",
       "pick:instructions",
       "pick:validation.0.message",
-      "pick:noAnswer.label",
-      "fromList:prompt",
+      "brand:prompt",
+      "brand:choices.99.label",
       "grid:rows.r1.label",
       "grid:cols.1.label",
       "grid:prompt",

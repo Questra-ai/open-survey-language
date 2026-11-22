@@ -4,7 +4,8 @@ The implementation provides `.choices` metadata/inference, a closed top-level me
 typed-unique value checks, rejection of malformed entries rather than silent data loss,
 and `choiceListOutputs()` / `ChoiceListOutputsSchema` for consumers. The helper
 returns detached configuration data; it does not execute templates or predicates.
-The fromList and expression forms are also accepted. Run `examples/choicelist-output.osl`.
+A question uses the list as `choices = dictionary.choices`, or filters or extends it
+with an expression. Run `examples/choicelist-output.osl`.
 
 The design discussion below records rationale and consumer decisions. References
 to proposed `.choices` refer to the now implemented language/package contract;
@@ -42,16 +43,16 @@ Its current normalized input is:
 This is the resource definition, **not an expression-output object**. The proposed
 change does not require a different declaration or a new resource type.
 
-| Input                  | Current shape and behavior                                                         | Proposal                                                                                           |
-| ---------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Identity               | choiceList block plus Identifier label supplies kind/name                          | Retain; no authored kind/name body attributes                                                      |
-| choices                | Required literal array of shared Choice records                                    | Retain; dynamic choiceList definitions are outside this proposal                                   |
-| Choice value           | string, number or boolean                                                          | Preserve actual types; do not coerce codes to strings                                              |
-| Choice label           | Content string                                                                     | Retain authored content; do not resolve templates merely by reading the dictionary                 |
-| Optional Choice fields | lockPosition, locked, exclusive, terminate, otherSpecify, showIf, group/groupLabel | Preserve configuration structurally; dictionary read does not execute its behavior                 |
-| Choice nested fields   | terminate.code/message; otherSpecify.prompt/required/entryTrace.intervalSeconds    | Retain existing authoring conventions                                                              |
-| Choice when            | Present in shared normalized schema, rejected by presented-choice HCL mapper       | Do not newly advertise it as valid dictionary authoring; address schema/authoring drift explicitly |
-| Other resource fields  | No prompt, widget, answered state, resource when or autoSet                        | Do not add them by inheriting respondent-input behavior                                            |
+| Input                  | Current shape and behavior                                         | Proposal                                                                           |
+| ---------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| Identity               | choiceList block plus Identifier label supplies kind/name          | Retain; no authored kind/name body attributes                                      |
+| choices                | Required literal array of shared Choice records                    | Retain; dynamic choiceList definitions are outside this proposal                   |
+| Choice value           | string, number or boolean                                          | Preserve actual types; do not coerce codes to strings                              |
+| Choice label           | Content string                                                     | Retain authored content; do not resolve templates merely by reading the dictionary |
+| Optional Choice fields | locked, exclusive, terminate, otherSpecify, when                   | Preserve configuration structurally; dictionary read does not execute its behavior |
+| Choice nested fields   | terminate.outcome; otherSpecify.prompt/required                    | Retain existing authoring conventions                                              |
+| Choice groups          | `{ key, label, order?, locked?, choices }` entries holding choices | Travel with the list; the group's key addresses its heading in translations        |
+| Other resource fields  | No prompt, widget, answered state, resource when or autoSet        | Do not add them by inheriting respondent-input behavior                            |
 
 The existing declaration already supports optional configuration. This separate
 complete example illustrates supported shape, not all enum/value combinations:
@@ -60,12 +61,12 @@ complete example illustrates supported shape, not all enum/value combinations:
 choiceList "configuredDictionary" {
   choices = [
     {
-      value = "alpha", label = "Alpha", lockPosition = true,
-      group = "letters", groupLabel = "Letters",
+      key = "letters", label = "Letters",
+      choices = [{ value = "alpha", label = "Alpha", locked = true }]
     },
     {
       value = "other", label = "Other",
-      otherSpecify = { prompt = "Please specify.", required = true, entryTrace = { intervalSeconds = 0.5 } }
+      otherSpecify = { prompt = "Please specify.", required = true }
     }
   ]
 }
@@ -114,19 +115,16 @@ represent this output. For configuredDictionary the proposed output is:
 {
   "choices": [
     {
-      "value": "alpha",
-      "label": "Alpha",
-      "lockPosition": true,
-      "group": "letters",
-      "groupLabel": "Letters"
+      "key": "letters",
+      "label": "Letters",
+      "choices": [{ "value": "alpha", "label": "Alpha", "locked": true }]
     },
     {
       "value": "other",
       "label": "Other",
       "otherSpecify": {
         "prompt": "Please specify.",
-        "required": true,
-        "entryTrace": { "intervalSeconds": 0.5 }
+        "required": true
       }
     }
   ]
@@ -135,22 +133,9 @@ represent this output. For configuredDictionary the proposed output is:
 
 These examples contain no respondent selections, other text or opt-out data.
 
-## Native references without the radio syntax change
+## Using the list
 
-The fromList form is also accepted:
-
-```hcl
-choiceList "dictionary" {
-  choices = [{ value = "alpha", label = "Alpha" }, { value = "beta", label = "Beta" }]
-}
-radio "currentConsumer" {
-  prompt = "Choose a word."
-  choices = { kind = "fromList", listName = "dictionary" }
-}
-```
-
-With **only this choiceList proposal implemented**, an unchanged radio expression
-source wrapper could consume the new output:
+A question reads the list through its output:
 
 ```hcl
 choiceList "dictionary" {
@@ -158,23 +143,15 @@ choiceList "dictionary" {
 }
 radio "expressionConsumer" {
   prompt = "Choose a word."
-  choices = {
-    kind = "expression"
-    expression = [for option in dictionary.choices : option if option.value != "beta"]
-  }
+  choices = [for option in dictionary.choices : option if option.value != "beta"]
 }
 ```
 
-The proposed traversal resolves dictionary as a choiceList symbol and choices as
-its declared member; it does not look up a string or reinterpret a bare resource
-as an array. The result here is `[{value:"alpha",label:"Alpha"}]`. This example
-requires the new choiceList output, but **not** direct-expression radio syntax or
-any proposed radio answer changes. It is not claimed to execute on today's main.
-
-Conversely, direct-expression radio syntax can be implemented using existing
-var.value arrays without this proposal. Only the combined shorthand
-`choices = dictionary.choices` depends on both PRs. Its radio receiving syntax is
-owned by the radio contract; its producer output is owned here.
+The traversal resolves dictionary as a choiceList symbol and choices as its
+declared member; it does not look up a string or reinterpret a bare resource as an
+array. The result here is `[{value:"alpha",label:"Alpha"}]`. The whole list is
+`choices = dictionary.choices`. Its radio receiving syntax is owned by the radio
+contract; its producer output is owned here.
 
 ## Evaluation, scope and consumer boundary
 
@@ -200,4 +177,4 @@ schema, dependent structural type, description and example. `outputSchema(member
 derives the exported configuration validator. Public APIs are explicitly marked
 `@public` and generated; no central member or portable-barrel edits are needed.
 Schema-linked traversal checks templates and references once; the local verifier
-retains cross-choice group-label rules. See [contributor recipe](resource-contracts.md).
+checks group headings and that a choice's terminate names an `outcome`. See [contributor recipe](resource-contracts.md).

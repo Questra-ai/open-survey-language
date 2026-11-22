@@ -69,11 +69,11 @@ describe("expandLoopSource", () => {
     ).toEqual({
       kind: "sample-assignment",
       sampleName: "concepts",
-      showIf: "Eligible.value == 1",
+      when: "Eligible.value == 1",
     });
   });
 
-  it("expands matrix row comprehension with per-slot showIf", () => {
+  it("expands matrix row comprehension with per-slot conditions", () => {
     const program: Program = [
       { kind: "metadata", name: "T", locale: "en-US" },
       {
@@ -114,10 +114,10 @@ describe("expandLoopSource", () => {
       label: "Item A",
       provenance: { kind: "matrix-row", matrixName: "Q11" },
     });
-    expect(result.slots[0]?.showIf).toContain("contains([1, 2, 5]");
+    expect(result.slots[0]?.when).toContain("contains([1, 2, 5]");
   });
 
-  it("merges ternary gate into slot showIf", () => {
+  it("merges ternary gate into slot condition", () => {
     const program: Program = [
       { kind: "metadata", name: "T", locale: "en-US" },
       {
@@ -151,8 +151,8 @@ describe("expandLoopSource", () => {
     expect(result.kind).toBe("finite-slots");
     if (result.kind !== "finite-slots") return;
     expect(result.slots).toHaveLength(2);
-    expect(result.slots[0]?.showIf).toContain("contains(Q14, 1)");
-    expect(result.slots[0]?.showIf).toContain("contains(Q26, 1)");
+    expect(result.slots[0]?.when).toContain("contains(Q14, 1)");
+    expect(result.slots[0]?.when).toContain("contains(Q26, 1)");
   });
 
   it("expands choiceList.choices member", () => {
@@ -241,7 +241,7 @@ describe("expandLoopSource", () => {
     expect(result.slots.map((s) => s.value)).toEqual(["Q14", "Q14b"]);
   });
 
-  it("expands ternary between two choiceLists with gated showIf", () => {
+  it("expands ternary between two choiceLists with gated conditions", () => {
     const program: Program = [
       { kind: "metadata", name: "T", locale: "en-US" },
       {
@@ -282,7 +282,7 @@ describe("expandLoopSource", () => {
     expect(result.kind).toBe("finite-slots");
     if (result.kind !== "finite-slots") return;
     expect(result.slots).toHaveLength(4);
-    expect(result.slots[0]?.showIf).toContain("taglineArm.value[0] == 1");
-    expect(result.slots[2]?.showIf).toContain("!(taglineArm.value[0] == 1)");
+    expect(result.slots[0]?.when).toContain("taglineArm.value[0] == 1");
+    expect(result.slots[2]?.when).toContain("!(taglineArm.value[0] == 1)");
   });
 });

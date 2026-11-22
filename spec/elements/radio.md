@@ -2,26 +2,82 @@
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-Collects one typed choice from a literal or dynamic choice source.
+Collects one typed choice from a literal list or an expression.
 
 ## Inputs
 
-`choices` accepts literal choices, direct expressions/comprehensions and supported source wrappers. Values are typed and unique; `1` and `"1"` differ. Configure nonempty `prompt`, boolean validation predicates, choice ordering and shared input behavior. `noAnswer = { code, label }` declares an explicit opt-out.
+Configure a nonempty `prompt`, `choices`, an optional `order`, boolean validation predicates and shared input behavior. Choice values are typed and unique; `1` and `"1"` differ.
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
 Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 
+## Choices
+
+These rules are shared by `radio`, [`checkbox`](checkbox.md) and [`rank`](rank.md).
+
+`choices` is a literal list or any expression that produces a list of choices, and nothing else:
+
+```hcl
+radio "Q8" {
+  prompt  = "Which of these brands did you buy most recently?"
+  choices = concat(Q7.shown, [{ value = 97, label = "None of them", locked = true }])
+}
+```
+
+A shared list is `brands.choices`; earlier picks are `Q1.selected`; a subset is a `for` with a condition; extra choices are added with `concat`. The order an earlier question showed its choices in is its `shown` output, so `[for c in Q1.shown : c if contains(Q1.value, c.value)]` carries picks forward in the order they were seen.
+
+An entry of a literal list is a choice or a group:
+
+- A **choice** is the entry with a `value`: `{ value, label }`, plus optional `locked`, `when`, `otherSpecify` and `terminate`. `exclusive` is a `checkbox` setting.
+- A **group** is `{ key, label, order, locked, choices }`. `key` names the group and addresses its heading in a translation file; `label` is the heading; `choices` holds one or more choices. A group holds choices only, never another group.
+
+```hcl
+choices = [
+  {
+    key     = "domestic"
+    label   = "Domestic brands"
+    order   = "shuffle"
+    choices = [{ value = 1, label = "Acme" }, { value = 2, label = "Bolt" }]
+  },
+  { value = 99, label = "None of these", locked = true }
+]
+```
+
+Choice values are unique across the whole list, groups included, and group keys are unique. An unknown key on a choice or group is an unknown attribute.
+
+Per-choice settings:
+
+| Setting                       | Meaning                                                                                                                      |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `locked = true`               | Keeps the choice in its written position when the list is reordered. On a group, keeps the whole group in place.             |
+| `when`                        | Shows the choice only while the condition holds. It cannot depend on the question's own answer.                              |
+| `otherSpecify`                | `true` or `{ prompt, required }`: a write-in that accompanies the choice. Its text is read as `selected.otherText`.          |
+| `terminate = { outcome = x }` | Picking the choice ends the survey under the `outcome` element `x`, written as a reference. It must name a declared outcome. |
+
+`order` is one of `shuffle`, `alphabetical`, `rotate` and `flip`. It applies to the list it is written on: the question's `order` arranges the top-level entries and moves a group as one unit; a group's `order` arranges only its own choices. A group inherits nothing from the question. Locked entries keep their place at both levels, and choices never move between groups. A respondent sees the same order for the whole session.
+
+There is no opt-out field on a choice question: "Don't know" or "Prefer not to say" is a choice (with `exclusive = true` on a `checkbox`).
+
 ## Outputs and dependencies
 
-`value` is the submitted typed value or null. `selected` is a nullable `{ value, label }` snapshot with a resolved label, without choice configuration. Other outputs are `answered`, `presented`, `otherText`, `noAnswer` and `entryTrace`. An opt-out has no selected value and still counts as answered.
+| Output      | What it is                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------------- |
+| `value`     | The picked value, or null.                                                                           |
+| `selected`  | The picked choice as `{ value, label, otherText }`, or null. `otherText` is the write-in, else null. |
+| `choices`   | Its choices and groups in the order written, with their settings.                                    |
+| `shown`     | Its choices in the order this respondent saw them, groups opened in place.                           |
+| `answered`  | An answer was submitted.                                                                             |
+| `presented` | The question was shown.                                                                              |
+
+The member set is closed: any other member is an error.
 
 ## Contract details
 
-The [complete output schema](../outputs/radio.json) describes the snapshot shape. Resource refinements also enforce consistency. See [implemented contract and design notes](../../docs/radio.md); its implementation-status section distinguishes accepted behavior from open proposals and consumer decisions.
+The [complete output schema](../outputs/radio.json) describes the output shapes. `RadioAnswerSchema` checks the answer part (`value`, `selected`, `answered`, `presented`) for consistency. See the [implementation notes](../../docs/radio.md).
 
 ## Reference and example
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#radio).
 - [Complete normalized input schema](../schemas/radio.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/radio-natural.osl).
+- [Complete synthetic example](../../examples/radio-page-identity.osl).

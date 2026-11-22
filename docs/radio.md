@@ -1,18 +1,18 @@
 # radio authoring and answer contract
 
-Implemented: direct expression/comprehension choices, predicate shorthand, resource-specific input validation, minimal selected output, auxiliary answer members, and exported `RadioAnswerSchema`. The tagged expression, fromList and fromSelections forms are also accepted. Run `examples/radio-natural.osl`.
+Implemented: direct expression/comprehension choices, choice groups, `order`, predicate shorthand, resource-specific input validation, the `selected`, `choices` and `shown` outputs, and exported `RadioAnswerSchema`. `choices` is a literal list or an expression and nothing else. Run `examples/radio-natural.osl`.
 
 This is a language/package implementation, not a respondent engine or OSP integration. The answer schema checks complete snapshot consistency; it cannot evaluate visibility, autoSet, content, membership, required other text or predicates. Consumers must perform those checks before publishing a snapshot. The lifecycle recommendations below remain consumer decisions, not tested runtime behavior.
 
 ## Implementation status
 
-- Direct `choices = options.value` and comprehensions lower to the existing tagged expression IR. Canonical radio HCL emits the direct form; the tagged forms are also read.
-- `validation = [{ expression = ..., message = ... }]` is kept as written in the IR. Any other rule shape, unrelated input fields, conflicting ordering controls, duplicate typed values and empty prompts fail.
-- `input.orderFrom` remains supported as an expression returning an array of choice values, matching the existing ordering helper. It has ordinary lexical scope, without implicit per-choice aliases.
-- `default` initializes an unanswered input once and dynamic `disabled` controls input editability; see [input behavior](input-behavior.md). Choice `locked` remains accepted with its existing choice-level meaning; input-level disabled is not a drop-in replacement for it.
-- Top-level radio outputs are closed: value, selected, answered, presented, otherText, noAnswer and entryTrace. Selected now describes only value and resolved label. Nested unknown properties and external untyped results remain conservatively inferred and are not exhaustive runtime proof.
-- `RadioAnswerSchema` checks value/selected agreement, answered state, exclusive opt-out, other-text attachment and trace sample shape. It is not a configuration-aware answer validator. Complete worked states below are schema-tested examples, not OSP captures.
-- A fromSelections source must be a selection-producing resource when its kind is known.
+- Direct `choices = options.value` and comprehensions lower to the internal expression IR. Radio HCL emits and reads only the literal list and the expression; a `{ kind = ... }` object is an error.
+- `validation = [{ expression = ..., message = ... }]` is kept as written in the IR. Any other rule shape, duplicate typed values (groups included) and empty prompts fail. `input` and `noAnswer` are not radio attributes.
+- `order` is one of `shuffle`, `alphabetical`, `rotate` and `flip`. It arranges the top-level entries and moves a group as one unit; a group `{ key, label, order?, locked?, choices }` has its own `order` and inherits nothing from the question.
+- `default` initializes an unanswered input once and dynamic `disabled` controls input editability; see [input behavior](input-behavior.md). Choice `locked` keeps a choice (or a group) in its written position when the list is reordered.
+- Top-level radio outputs are closed: value, selected, choices, shown, answered and presented. Selected is `{ value, label, otherText }`. Nested unknown properties and external untyped results remain conservatively inferred and are not exhaustive runtime proof.
+- `RadioAnswerSchema` checks value/selected agreement and answered state on the answer part of the outputs (value, selected, answered, presented). It is not a configuration-aware answer validator. The worked states below are proposals from the design discussion, not the implemented contract.
+- A choice's `terminate = { outcome = name }` must name a declared `outcome` element.
 - Both editors derive types and diagnostics from the shared language service. Forward global references and lexical loop scope remain unchanged.
 
 The remainder records the design rationale and outstanding consumer decisions. “Proposed” describes that discussion; the implemented subset and limitations above take precedence. No runtime lifecycle recommendation is silently implemented by the parser.
@@ -81,7 +81,7 @@ There are no magical choice/c/item aliases on the receiving field.
 | ------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | Literal choices array     | Already accepted                                                                                        | Retain                                                      |
 | Array expression          | Requires kind/expression wrapper                                                                        | Accept direct expression of the same structural type        |
-| fromList wrapper          | Existing named dictionary lookup                                                                        | Retain; no new choiceList output is approved here           |
+| Named dictionary          | `dictionary.choices` expression                                                                         | Retain                                                      |
 | Input field applicability | Broad shared input schema                                                                               | Narrow to radio semantics in section 2                      |
 | Answer output contract    | value/answered/presented capabilities; broad selected Choice documentation; auxiliary states incomplete | Explicit member set and complete worked states in section 3 |
 
@@ -106,11 +106,10 @@ single-object-to-array conversion. The compiler should reject known wrong shapes
 and unknown members; unresolved external values need runtime schema validation,
 not invented static certainty.
 
-**Ordering caveat:** `selected` does not preserve every current fromSelections
-ordering/configuration behavior automatically. The proposed selected record below
-is a snapshot of value and resolved label, not a copy of validation/termination/
-other-specify rules. Carrying those rules forward must be deliberate. Source order
-needs a defined source ordering output or an explicit ordering expression.
+**Ordering caveat:** `selected` is a snapshot of value, resolved label and other
+text, not a copy of validation/termination/other-specify rules. Carrying those
+rules forward must be deliberate. The order the source question showed its choices
+in is its `shown` output.
 
 ## 2. Keep shared fields only where their meaning is shared
 
@@ -354,7 +353,4 @@ radio "fromDictionary" {
 
 The choiceList declaration is current syntax. The .choices output belongs to the
 separate choiceList decision; direct/comprehension choices input belongs to this
-radio decision. If only this PR's design is accepted, use the existing fromList
-wrapper for dictionaries or direct arrays/var.value for dynamic inputs. If
-only the choiceList design is accepted, the current expression wrapper can consume
-its output. The resource PRs are siblings over shared prerequisite #4; neither depends on the other. Both now include their own package implementation.
+radio decision. The resource PRs are siblings over shared prerequisite #4; neither depends on the other. Both now include their own package implementation.

@@ -6,13 +6,13 @@ Defines a reusable dictionary of choices.
 
 ## Inputs
 
-`choices` is a literal array of choice records with typed unique values and content labels. Optional choice configuration remains attached to those records. This element has no respondent prompt or input state.
+`choices` is a literal list of choices and groups, in the shape the [shared choice rules](radio.md#choices) define, with typed values unique across the list and content labels. Settings on a choice (`exclusive`, `otherSpecify`, `terminate`, `locked`, `when`) travel with the list wherever it is used. A list built from an expression is a `var`. This element has no respondent prompt or input state.
 
 Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 
 ## Outputs and dependencies
 
-`choices` is the complete expression-visible member set. It returns detached, unevaluated configuration with no respondent state. Reading it does not filter, randomize or evaluate templates. `value`, `selected`, `answered` and `presented` are unavailable.
+`choices` is the complete expression-visible member set: a question uses the list as `choices = brands.choices`. It returns detached, unevaluated configuration, groups included, with no respondent state. Reading it does not filter, randomize or evaluate templates. `value`, `selected`, `answered` and `presented` are unavailable.
 
 ## Contract details
 

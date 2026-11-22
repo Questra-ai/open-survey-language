@@ -18,8 +18,6 @@ const empty = {
   selected: null,
   answered: false,
   presented: true,
-  otherText: null,
-  noAnswer: null,
 };
 describe("radio natural contract", () => {
   it("lowers direct comprehensions and predicate shorthand, preserving round-trip IR", async () => {
@@ -49,20 +47,36 @@ describe("radio natural contract", () => {
     expect(
       ProgramSchema.parse((await compileHcl(serializeProgramToHcl(p))).program),
     ).toEqual(p);
-    const wrapped = source.replace(
+    const bare = source.replace(
       "choices = [for option in options.value : option]",
-      'choices = {kind="expression",expression=options.value}',
+      "choices = options.value",
     );
     expect(
-      verifyProgram(ProgramSchema.parse((await compileHcl(wrapped)).program))
+      verifyProgram(ProgramSchema.parse((await compileHcl(bare)).program))
         .triage,
     ).toEqual([]);
   });
   it.each([
+    'choices = {kind="expression",expression=options.value}',
+    'choices = {kind="static",choices=[{value=1,label="One"}]}',
+    'choices = "options"',
+  ])("accepts only a literal list or an expression: %s", async (choices) => {
+    expect(
+      (
+        await compileHcl(
+          source.replace(
+            "choices = [for option in options.value : option]",
+            choices,
+          ),
+        )
+      ).error,
+    ).toContain(
+      'radio "consent" choices must be a list of choices or an expression',
+    );
+  });
+  it.each([
     { prompt: "<p> </p>" },
-    { input: { widget: "slider" } },
-    { input: { randomize: true, alphabetize: true } },
-    { noAnswer: { code: "skip", label: "Skip", optional: false } },
+    { order: "random" },
     {
       choices: {
         kind: "static",
@@ -76,6 +90,21 @@ describe("radio natural contract", () => {
       choices: {
         kind: "static",
         choices: [{ value: 1, label: "A", exclusive: true }],
+      },
+    },
+    {
+      choices: {
+        kind: "static",
+        choices: [
+          { key: "g", label: "G", choices: [{ value: 1, label: "A" }] },
+          { value: 1, label: "B" },
+        ],
+      },
+    },
+    {
+      choices: {
+        kind: "static",
+        choices: [{ key: "g", label: "G", order: "random", choices: [] }],
       },
     },
   ])("rejects incompatible configuration %j", (patch) => {
@@ -111,28 +140,10 @@ describe("radio natural contract", () => {
       ).toBeGreaterThan(0);
     }
   });
-  it("checks selection source kind and preserves forward scope", () => {
-    const p = ProgramSchema.parse([
-      { ...base, choices: { kind: "fromSelections", sourceName: "C" } },
-      { kind: "var", name: "C", expression: "[1]" },
-    ]);
-    expect(
-      verifyProgram(p).triage.some((f) =>
-        f.reasons.some((r) => r.includes("selection-producing")),
-      ),
-    ).toBe(true);
-  });
-  it("validates complete false/zero/empty-string, opt-out, pending, skipped and auto-set snapshots", () => {
+  it("validates complete false/zero/empty-string, pending, skipped and auto-set snapshots", () => {
     expect(RadioAnswerSchema.parse(empty)).toEqual(empty);
     expect(
       RadioAnswerSchema.safeParse({ ...empty, presented: false }).success,
-    ).toBe(true);
-    expect(
-      RadioAnswerSchema.safeParse({
-        ...empty,
-        answered: true,
-        noAnswer: "preferNot",
-      }).success,
     ).toBe(true);
     for (const value of [false, 0, ""])
       for (const presented of [true, false])
@@ -140,7 +151,7 @@ describe("radio natural contract", () => {
           RadioAnswerSchema.safeParse({
             ...empty,
             value,
-            selected: { value, label: "Resolved" },
+            selected: { value, label: "Resolved", otherText: null },
             answered: true,
             presented,
           }).success,
@@ -149,27 +160,30 @@ describe("radio natural contract", () => {
       RadioAnswerSchema.safeParse({
         ...empty,
         value: "other",
-        selected: { value: "other", label: "Other" },
+        selected: {
+          value: "other",
+          label: "Other",
+          otherText: "Something else",
+        },
         answered: true,
-        otherText: "Something else",
       }).success,
     ).toBe(true);
   });
   it.each([
     { answered: true },
     { otherText: "orphan" },
-    { value: 1, selected: { value: "1", label: "Wrong type" }, answered: true },
     {
       value: 1,
-      selected: { value: 1, label: "One" },
+      selected: { value: "1", label: "Wrong type", otherText: null },
       answered: true,
-      noAnswer: "skip",
     },
+    { value: 1, selected: { value: 1, label: "One" }, answered: true },
     {
       value: 1,
       selected: {
         value: 1,
         label: "One",
+        otherText: null,
         source: { startLine: 1, endLine: 1 },
       },
       answered: true,
@@ -194,5 +208,5 @@ it("uses the output snapshot contract in declaration hovers", () => {
   expect(hover?.markdown).toContain("Pick.selected");
   expect(
     resourceMembers("radio").find((m) => m.name === "selected")?.description,
-  ).toContain("resolved-label");
+  ).toContain("otherText");
 });

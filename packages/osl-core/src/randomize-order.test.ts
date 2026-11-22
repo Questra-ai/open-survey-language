@@ -79,7 +79,7 @@ describe("applyRandomizeOrder", () => {
     { value: 2 },
     { value: 3 },
     { value: 4 },
-    { value: 99, lockPosition: true as const },
+    { value: 99, locked: true as const },
   ];
 
   it("flip yields only identity or reverse of unlocked items", () => {
@@ -116,7 +116,7 @@ describe("applyRandomizeOrder", () => {
     expect(values(applyRandomizeOrder(three, "rrotate", 2))).toEqual([2, 3, 1]);
   });
 
-  it("keeps lockPosition slots fixed under shuffle", () => {
+  it("keeps locked slots fixed under shuffle", () => {
     const ordered = applyRandomizeOrder(scale, true, 42);
     expect(ordered[4]?.value).toBe(99);
     expect(new Set(values(ordered))).toEqual(new Set([1, 2, 3, 4, 99]));

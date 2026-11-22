@@ -43,4 +43,39 @@ forEach "loop" {
     const offset = index.offsetAt(unknownAttr!.range.start);
     expect(text.slice(offset, offset + "bogus".length)).toBe("bogus");
   });
+
+  it.each(["radio", "checkbox", "rank"])(
+    "reports input and noAnswer as unknown on %s and accepts order",
+    (kind) => {
+      const text = `${kind} "Q" {
+  prompt = "Pick"
+  order = "shuffle"
+  choices = [{ value = 1, label = "A" }]
+  input = { randomize = true }
+  noAnswer = { code = "dk", label = "Don't know" }
+}`;
+      const index = createTextIndex(text);
+      expect(
+        structuralDiagnostics(text).map((item) => [
+          item.code,
+          item.message,
+          text.slice(
+            index.offsetAt(item.range.start),
+            index.offsetAt(item.range.end),
+          ),
+        ]),
+      ).toEqual([
+        [
+          "unknown-attribute",
+          `Unknown attribute "input" on ${kind} "Q".`,
+          "input",
+        ],
+        [
+          "unknown-attribute",
+          `Unknown attribute "noAnswer" on ${kind} "Q".`,
+          "noAnswer",
+        ],
+      ]);
+    },
+  );
 });

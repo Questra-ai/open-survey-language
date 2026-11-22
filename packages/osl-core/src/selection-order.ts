@@ -1,25 +1,13 @@
 /**
- * Carry-forward ordering helpers shared by platform adapters.
- *
- * `fromSelections.order` controls how carried choices are ordered on the
- * consuming input. `input.orderFrom` provides an explicit value sequence.
+ * Ordering helpers shared by platform adapters: `input.orderFrom` provides an
+ * explicit value sequence.
  */
 
 import {
   parseExpression,
   type Node as OslExpressionNode,
 } from "./expressions/index.ts";
-import type { Choice, ChoiceSource, InputSpec } from "./types.ts";
-
-export type FromSelectionsOrder = "sourceOrder" | "random" | "docOrder";
-
-export function resolveFromSelectionsOrder(
-  source: Extract<ChoiceSource, { kind: "fromSelections" }>,
-): FromSelectionsOrder {
-  if (source.order !== undefined) return source.order;
-  if (source.align?.order !== undefined) return source.align.order;
-  return "docOrder";
-}
+import type { Choice, InputSpec } from "./types.ts";
 
 export function resolveOrderFrom(
   input: InputSpec | undefined,

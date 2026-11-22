@@ -63,6 +63,7 @@
  * cases, which is exactly what we want: better to miss a match than to
  * silently unify two distinct expressions.
  */
+import { flattenChoices } from "../shared/choice.ts";
 import { type EquivalenceEnv, parseExpressionForDef } from "../expressions.js";
 import type { Program, Resource } from "../index.js";
 
@@ -236,10 +237,10 @@ function inferSingleMatrixColumnCode(source: {
 }
 
 /**
- * Extract the max integer choice value from a `radio`'s `ChoiceSource`,
- * provided the source is a static list whose every choice has an integer
- * value. Returns `undefined` when the source is non-static (`fromSelections`,
- * `fromList`, `expression`) or when any choice value is non-integer
+ * Extract the max integer choice value from a `radio`'s choices, provided
+ * they are a literal list whose every choice (groups opened) has an integer
+ * value. Returns `undefined` when the choices come from an expression or
+ * when any choice value is non-integer
  * (string codes, booleans, decimals) — we can't form a closed
  * `[K..max]` integer range there, so the bound rule should not fire.
  */
@@ -253,7 +254,9 @@ function inferIntegerUpperBound(source: { kind: string }): number | undefined {
     return undefined;
   }
   let max = -Infinity;
-  for (const c of staticSource.choices) {
+  for (const c of flattenChoices(
+    staticSource.choices as Array<{ value?: unknown }>,
+  )) {
     if (typeof c.value !== "number" || !Number.isInteger(c.value)) {
       return undefined;
     }

@@ -19,7 +19,8 @@ independent questions.
 [Connected eligibility flow](../examples/connected.osl) starts with a boolean
 `radio`, screens out ineligible respondents through `terminate` and a named
 `outcome`, then collects activities with `checkbox`. A final `radio`
-uses `fromSelections` so only selected activities become follow-up choices.
+takes its choices from `activities.shown`, filtered to the activities picked,
+so only selected activities become follow-up choices, in the order they were shown.
 Its `when` condition depends on the earlier input's `answered` output.
 
 ## Piping and completion
@@ -48,8 +49,9 @@ derived choice arrays, comprehensions and predicates in `radio`.
 [Multi-select answers](../examples/checkbox-answer.osl) demonstrates `checkbox`
 configuration and answer access. Compare its selected answer records with the
 choice dictionary: respondent outputs carry answer information, while a dictionary
-carries unevaluated choice configuration. See the [checkbox contract](elements/checkbox.md)
-for the distinction between unanswered, empty and opted-out states.
+carries unevaluated choice configuration. It groups its choices, each group with
+its own order. See the [checkbox contract](elements/checkbox.md) for the
+distinction between unanswered and empty states.
 
 ## Pages and input behavior
 

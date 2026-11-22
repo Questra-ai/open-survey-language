@@ -1,0 +1,31 @@
+{
+  "source": "checkbox \"Heard\" {\n  prompt = \"Which brands have you heard of?\"\n  choices = [\n    {\n      key     = \"local\"\n      label   = \"Local brands\"\n      order   = \"shuffle\"\n      choices = [{ value = 1, label = \"Acme\" }, { value = 2, label = \"Bolt\" }]\n    },\n    { value = 3, label = \"Cask\", locked = true }\n  ]\n}\nrank \"Order\" {\n  prompt  = \"Rank the brands you have heard of.\"\n  min     = 1\n  max     = 2\n  choices = [for c in Heard.shown : c if contains(Heard.value, c.value)]\n}\nvar \"Top\" {\n  type       = \"text\"\n  expression = Order.selected[0].otherText\n}\n",
+  "member": "shown",
+  "memberOffset": 426,
+  "hoverOffset": 428,
+  "referenceOffset": 422,
+  "expectedType": "value: integer",
+  "forbidden": ["otherText", "noAnswer", "rows"],
+  "invalid": "checkbox \"Heard\" {\n  prompt = \"Which brands have you heard of?\"\n  choices = [\n    {\n      key     = \"local\"\n      label   = \"Local brands\"\n      order   = \"shuffle\"\n      choices = [{ value = 1, label = \"Acme\" }, { value = 2, label = \"Bolt\" }]\n    },\n    { value = 3, label = \"Cask\", locked = true }\n  ]\n}\nrank \"Order\" {\n  prompt  = \"Rank the brands you have heard of.\"\n  min     = 1\n  max     = 2\n  choices = [for c in Heard.shown : c if contains(Heard.value, c.value)]\n}\nvar \"Top\" {\n  type       = \"text\"\n  expression = Order.otherText\n}\n",
+  "errorText": "does not expose",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 20,
+          "character": 15
+        },
+        "end": {
+          "line": 20,
+          "character": 30
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "expression references \"Order.otherText\" but rank does not expose \".otherText\"",
+      "start": 522,
+      "end": 537
+    }
+  ]
+}

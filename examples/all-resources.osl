@@ -6,7 +6,7 @@ metadata {
 
 # choiceList
 choiceList "options" {
-  choices=[{value="a",label="A"},{value="b",label="B"}]
+  choices=[{value="a",label="A"},{key="more",label="More",order="shuffle",choices=[{value="b",label="B"},{value="c",label="C",locked=true}]}]
 }
 
 # table
@@ -76,14 +76,14 @@ numberList "childAges" {
 radio "pick" {
   prompt="Pick one"
  annotations={ "ui/component"="cards", "ui/options"={columns=2} }
- choices={kind="fromList",listName="options"}
- input={randomize="rotate"}
+ choices=options.choices
+ order="rotate"
 }
 
 # checkbox
 checkbox "picks" {
   prompt="Pick several"
- choices={kind="fromList",listName="options"}
+ choices=concat(options.choices,[{value="none",label="None of these",exclusive=true,locked=true}])
  min=1
  max=2
 }
@@ -91,7 +91,7 @@ checkbox "picks" {
 # rank
 rank "rank" {
   prompt="Rank the options"
- choices={kind="fromSelections",sourceName="picks",order="sourceOrder"}
+ choices=[for c in picks.shown : c if contains(picks.value, c.value)]
 }
 
 # matrix

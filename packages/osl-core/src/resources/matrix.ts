@@ -51,8 +51,8 @@ import { choiceSourceType, scalarType } from "../shared/answer-types.ts";
  */
 import { z } from "zod";
 import {
-  ChoiceSourceSchema,
-  type ChoiceSource,
+  ChoiceEntriesSourceSchema,
+  type ChoiceEntriesSource,
 } from "../shared/choice-source.ts";
 import { ContentSchema, type Content } from "../shared/content.ts";
 import { IdentifierSchema, type Identifier } from "../shared/identifier.ts";
@@ -97,8 +97,8 @@ type MatrixEndLabels = {
 export const MatrixResourceSchema = z.object({
   kind: z.literal("matrix"),
   name: IdentifierSchema,
-  rows: ChoiceSourceSchema,
-  cols: ChoiceSourceSchema,
+  rows: ChoiceEntriesSourceSchema,
+  cols: ChoiceEntriesSourceSchema,
   answer: MatrixAnswerSchema,
   /** Bipolar end labels (e.g. "Strongly disagree" / "Strongly agree"). */
   endLabels: EndLabelsSchema,
@@ -109,8 +109,8 @@ export const MatrixResourceSchema = z.object({
 export type MatrixResource = {
   kind: "matrix";
   name: Identifier;
-  rows: ChoiceSource;
-  cols: ChoiceSource;
+  rows: ChoiceEntriesSource;
+  cols: ChoiceEntriesSource;
   answer: MatrixAnswer;
   endLabels?: MatrixEndLabels;
 } & InputFields &
@@ -147,6 +147,23 @@ export const matrixKind: ResourceKindSpec<MatrixResource> & {
       return unanswered({ type: "record", values: row });
     }
   },
+  toHcl(resource, ctx) {
+    return ctx.block(
+      Object.entries(resource)
+        .filter(
+          ([key, value]) =>
+            key !== "kind" && key !== "name" && value !== undefined,
+        )
+        .map(([key, value]) => {
+          if (key !== "rows" && key !== "cols")
+            return ctx.attribute(key, value);
+          const axis = value as ChoiceEntriesSource;
+          return axis.kind === "expression"
+            ? ctx.expression(key, axis.expression)
+            : ctx.attribute(key, axis.choices);
+        }),
+    );
+  },
   fromHcl(label, body, ctx) {
     const name = label!;
     if (body["rows"] === undefined || body["cols"] === undefined) {
@@ -164,8 +181,14 @@ export const matrixKind: ResourceKindSpec<MatrixResource> & {
       kind: "matrix",
       name,
       ...readInputFields("matrix", name, body, ctx),
-      rows: ctx.mapChoiceSource(body["rows"]),
-      cols: ctx.mapChoiceSource(body["cols"]),
+      rows: ctx.mapChoiceEntries(body["rows"], {
+        owner: `matrix "${name}"`,
+        attribute: "rows",
+      }),
+      cols: ctx.mapChoiceEntries(body["cols"], {
+        owner: `matrix "${name}"`,
+        attribute: "cols",
+      }),
       answer,
       ...(endLabels !== undefined ? { endLabels } : {}),
       ...ctx.readElementFields(body),

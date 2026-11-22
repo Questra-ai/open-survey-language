@@ -1,22 +1,22 @@
 {
-  "source": "var \"Options\" {\n  expression = [{ value = true, label = \"Yes\" }, { value = false, label = \"No\" }]\n}\nradio \"Consent\" {\n  prompt = \"May we continue?\"\n  choices = [for option in Options.value : option]\n  validation = [{ expression = Consent.value != null, message = \"Choose an answer.\" }]\n  noAnswer = { code = \"preferNot\", label = \"Prefer not to answer\" }\n}\nvar \"Snapshot\" {\n  type = \"text\"\n  expression = Consent.selected.label\n}\n",
+  "source": "var \"Options\" {\n  expression = [{ value = true, label = \"Yes\" }, { value = false, label = \"No\" }]\n}\nradio \"Consent\" {\n  prompt = \"May we continue?\"\n  choices = [for option in Options.value : option]\n  validation = [{ expression = Consent.value != null, message = \"Choose an answer.\" }]\n}\nvar \"Snapshot\" {\n  type = \"text\"\n  expression = Consent.selected.label\n}\n",
   "member": "selected",
-  "memberOffset": 412,
-  "hoverOffset": 414,
-  "referenceOffset": 406,
+  "memberOffset": 344,
+  "hoverOffset": 346,
+  "referenceOffset": 338,
   "expectedType": "label: string",
-  "forbidden": ["choices", "rows", "columns"],
-  "invalid": "var \"Options\" {\n  expression = [{ value = true, label = \"Yes\" }, { value = false, label = \"No\" }]\n}\nradio \"Consent\" {\n  prompt = \"May we continue?\"\n  choices = [for option in Options.value : option]\n  validation = [{ expression = Consent.value != null, message = \"Choose an answer.\" }]\n  noAnswer = { code = \"preferNot\", label = \"Prefer not to answer\" }\n}\nvar \"Snapshot\" {\n  type = \"text\"\n  expression = Consent.missing.label\n}\n",
+  "forbidden": ["rows", "columns", "otherText", "noAnswer"],
+  "invalid": "var \"Options\" {\n  expression = [{ value = true, label = \"Yes\" }, { value = false, label = \"No\" }]\n}\nradio \"Consent\" {\n  prompt = \"May we continue?\"\n  choices = [for option in Options.value : option]\n  validation = [{ expression = Consent.value != null, message = \"Choose an answer.\" }]\n}\nvar \"Snapshot\" {\n  type = \"text\"\n  expression = Consent.missing.label\n}\n",
   "errorText": "does not expose",
   "expectedDiagnostics": [
     {
       "range": {
         "start": {
-          "line": 11,
+          "line": 10,
           "character": 15
         },
         "end": {
-          "line": 11,
+          "line": 10,
           "character": 36
         }
       },
@@ -24,8 +24,8 @@
       "source": "osl-verify",
       "code": "low",
       "message": "expression references \"Consent.missing\" but radio does not expose \".missing\"",
-      "start": 404,
-      "end": 425
+      "start": 336,
+      "end": 357
     }
   ]
 }

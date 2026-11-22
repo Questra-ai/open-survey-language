@@ -54,7 +54,7 @@ describe("resource-produced and field-expected types", () => {
       "integer | string | null",
     );
   });
-  it("infers dynamic choices through typed var output and fromList chains", () => {
+  it("infers dynamic choices through typed var output and list outputs", () => {
     const program = ProgramSchema.parse([
       {
         kind: "var",
@@ -73,7 +73,7 @@ describe("resource-produced and field-expected types", () => {
       },
       {
         ...question("List", [1]),
-        choices: { kind: "fromList", listName: "Words" },
+        choices: { kind: "expression", expression: "Words.choices" },
       },
     ]);
     const context = env(program);
@@ -94,7 +94,7 @@ describe("resource-produced and field-expected types", () => {
           ...question("Q", [1]),
           choices: {
             kind: "static",
-            choices: [{ value: 1, label: "One", showIf: '"wrong"' }],
+            choices: [{ value: 1, label: "One", when: '"wrong"' }],
           },
         },
       ],
@@ -105,20 +105,6 @@ describe("resource-produced and field-expected types", () => {
         {
           ...question("Q", [1]),
           choices: { kind: "expression", expression: "[1, 2]" },
-        },
-      ],
-    ],
-    [
-      "choice filter",
-      [
-        question("Q", [1]),
-        {
-          ...question("Next", [1]),
-          choices: {
-            kind: "fromSelections",
-            sourceName: "Q",
-            filter: "choice => 12",
-          },
         },
       ],
     ],

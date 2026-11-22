@@ -14,7 +14,9 @@ describe("choiceList expression output", () => {
     const result = await compileHcl(
       'choiceList "D" { choices = [42, {value=1,label="One"}] }',
     );
-    expect(result.error).toContain("only choice objects");
+    expect(result.error).toContain(
+      'choiceList "D" choices entries must be choices `{ value, label }` or groups `{ key, label, choices }`',
+    );
   });
   it("round-trips and resolves typed native choices", async () => {
     const { program } = await compileHcl(source);
@@ -41,7 +43,7 @@ describe("choiceList expression output", () => {
     const resource = ChoiceListResourceSchema.parse({
       kind: "choiceList",
       name: "D",
-      choices: [{ value: false, label: "${Q.value}", showIf: "Q.answered" }],
+      choices: [{ value: false, label: "${Q.value}", when: "Q.answered" }],
     });
     const output = choiceListOutputs(resource);
     expect(Object.keys(output)).toEqual(["choices"]);

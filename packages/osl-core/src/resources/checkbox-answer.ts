@@ -4,125 +4,108 @@ import {
 } from "./checkbox-bounds.ts";
 import { z } from "zod";
 import { outputSchema } from "./definition.ts";
-import { ChoiceSchema, ChoiceValueSchema } from "../shared/choice.ts";
-import { choiceSourceType } from "../shared/answer-types.ts";
 import {
-  arrayType,
-  memberType,
-  unionType,
-} from "../expressions/value-types.ts";
-import { schemaValueType } from "../shared/schema-value-type.ts";
+  ChoiceSchema,
+  ChoiceValueSchema,
+  choiceEntriesSchema,
+  flattenChoices,
+  type ChoiceEntry,
+} from "../shared/choice.ts";
+import { arrayType, unionType } from "../expressions/value-types.ts";
 import type { CheckboxResource } from "./checkbox.ts";
 import type { OutputContext } from "../expressions/resource-types.ts";
+import {
+  choiceQuestionOutputs,
+  choiceValueType,
+  selectedChoiceType,
+  SelectedChoiceSchema,
+} from "./choice-question.ts";
 
-const selectedChoice = z
-  .object({
-    value: ChoiceValueSchema,
-    label: z.string(),
-    otherText: z.string().nullable(),
-  })
-  .strict();
-const valueType = (resource: CheckboxResource, ctx: OutputContext) =>
-  memberType(choiceSourceType(resource.choices, ctx), "value");
+export const CheckboxChoiceSchema = ChoiceSchema.strict();
+export const CheckboxChoicesSchema = choiceEntriesSchema(
+  CheckboxChoiceSchema,
+  "checkbox",
+);
 
-export const checkboxOutputs = {
+const answer = {
   value: {
     schema: z.array(ChoiceValueSchema).nullable(),
     description:
-      "Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection on an optional question.",
+      "The picked values in the order picked; null before submission, [] for a submitted empty selection on an optional question.",
     example: "pick.value",
     type: (resource: CheckboxResource, ctx: OutputContext) =>
-      unionType(arrayType(valueType(resource, ctx)), "null"),
+      unionType(arrayType(choiceValueType(resource, ctx)), "null"),
   },
   selected: {
-    schema: z.array(selectedChoice),
+    schema: z.array(SelectedChoiceSchema),
     description:
-      "Clean submitted value/resolved-label records in value order, with per-choice nullable otherText; [] when unanswered or opted out. No choice configuration.",
+      "The picked choices as `{ value, label, otherText }` records in the order picked; [] when unanswered. Each remaining pick is ordered by when it was last made.",
     example: "pick.selected[0].otherText",
     type: (resource: CheckboxResource, ctx: OutputContext) =>
-      arrayType({
-        type: "object" as const,
-        fields: {
-          value: valueType(resource, ctx),
-          label: "string",
-          otherText: unionType("string", "null"),
-        },
-      }),
-  },
-  answered: {
-    schema: z.boolean(),
-    description:
-      "An array (including empty) or explicit opt-out was submitted.",
-    example: "pick.answered",
-  },
-  presented: {
-    schema: z.boolean(),
-    description:
-      "Execution presented this resource; false also permits an auto-set answer.",
-    example: "pick.presented",
-  },
-  noAnswer: {
-    schema: z.string().nullable(),
-    description:
-      "Submitted opt-out code, or null. An explicit opt-out satisfies requiredness and bypasses value predicates and count bounds.",
-    example: "pick.noAnswer",
+      arrayType(selectedChoiceType(resource, ctx)),
   },
 };
 
-/** Structural expression-visible snapshot, not a transport or respondent server.
- * Hosts validate resolved membership, visibility, bounds, exclusivity, required
- * other text and configured opt-out codes before publishing a snapshot.
+export const checkboxOutputs = {
+  ...answer,
+  ...choiceQuestionOutputs<
+    CheckboxResource,
+    typeof CheckboxChoicesSchema,
+    typeof CheckboxChoiceSchema
+  >("pick", CheckboxChoicesSchema, CheckboxChoiceSchema),
+};
+
+/** The answer part of the outputs: `value`, `selected`, `answered`, `presented`.
+ * Structural, not a transport or respondent server. Hosts validate resolved
+ * membership, visibility, bounds, exclusivity and required other text before
+ * publishing a snapshot.
  * Empty arrays are structurally representable for optional questions; use
  * checkboxAnswerSchemaFor to enforce requiredness and bounds for a declaration.
  * @public */
-export const CheckboxAnswerSchema = outputSchema(checkboxOutputs).superRefine(
-  (answer, ctx) => {
-    const submitted = answer.value !== null;
-    const optedOut = answer.noAnswer !== null;
-    const issue = (path: string, message: string) =>
-      ctx.addIssue({ code: "custom", path: [path], message });
-    if (submitted && optedOut)
-      issue(
-        "noAnswer",
-        "submitted selections and noAnswer are mutually exclusive",
-      );
-    if (answer.answered !== (submitted || optedOut))
-      issue(
-        "answered",
-        "answered must reflect submitted selections (including empty) or explicit opt-out",
-      );
-    if (!submitted && answer.selected.length)
-      issue(
-        "selected",
-        "unanswered or opted-out snapshots must have empty selected",
-      );
-    if (submitted) {
-      if (
-        answer.value!.length !== answer.selected.length ||
-        answer.value!.some((value, i) => value !== answer.selected[i]?.value)
-      )
-        issue("selected", "selected must match value by type, value and order");
-      const keys = answer.value!.map(
-        (value) => `${typeof value}:${JSON.stringify(value)}`,
-      );
-      if (new Set(keys).size !== keys.length)
-        issue("value", "submitted selections must be unique by type and value");
-    }
-  },
-);
+export const CheckboxAnswerSchema = outputSchema({
+  ...answer,
+  answered: checkboxOutputs.answered,
+  presented: checkboxOutputs.presented,
+}).superRefine((answer, ctx) => {
+  const submitted = answer.value !== null;
+  const issue = (path: string, message: string) =>
+    ctx.addIssue({ code: "custom", path: [path], message });
+  if (answer.answered !== submitted)
+    issue(
+      "answered",
+      "answered must reflect submitted selections (including empty)",
+    );
+  if (!submitted && answer.selected.length)
+    issue("selected", "unanswered snapshots must have empty selected");
+  if (submitted) {
+    if (
+      answer.value!.length !== answer.selected.length ||
+      answer.value!.some((value, i) => value !== answer.selected[i]?.value)
+    )
+      issue("selected", "selected must match value by type, value and order");
+    const keys = answer.value!.map(
+      (value) => `${typeof value}:${JSON.stringify(value)}`,
+    );
+    if (new Set(keys).size !== keys.length)
+      issue("value", "submitted selections must be unique by type and value");
+  }
+});
 /** @public */
 export type CheckboxAnswer = z.infer<typeof CheckboxAnswerSchema>;
 
-/** Validate a worked/submitted snapshot against already resolved visible choices.
+/** Validate a worked/submitted snapshot against already resolved visible choices
+ * (groups are opened).
  * Does not evaluate expressions, render, collect traces or resolve labels. Pending
  * snapshots remain legal; hosts decide when a response is required and evaluate
- * custom predicates on non-opt-out submitted values.
+ * custom predicates on submitted values.
  * @public */
 export function checkboxAnswerSchemaFor(
-  resource: Pick<CheckboxResource, "min" | "max" | "noAnswer" | "optional">,
-  visibleChoices: ReadonlyArray<import("../shared/choice.ts").Choice>,
+  resource: Pick<CheckboxResource, "min" | "max" | "optional">,
+  visibleChoices: ReadonlyArray<ChoiceEntry>,
 ) {
-  const resolvedChoices = z.array(ChoiceSchema).parse(visibleChoices);
+  const resolvedChoices = z
+    .array(ChoiceSchema)
+    .parse(flattenChoices(visibleChoices));
   const keys = resolvedChoices.map(
     (choice) => `${typeof choice.value}:${JSON.stringify(choice.value)}`,
   );
@@ -132,11 +115,6 @@ export function checkboxAnswerSchemaFor(
   return CheckboxAnswerSchema.superRefine((answer, ctx) => {
     const issue = (path: (string | number)[], message: string) =>
       ctx.addIssue({ code: "custom", path, message });
-    if (answer.noAnswer !== null) {
-      if (answer.noAnswer !== resource.noAnswer?.code)
-        issue(["noAnswer"], "opt-out code must match configuration");
-      return;
-    }
     if (answer.value === null) return;
     if (!checkboxMinimumSatisfied(answer.value.length, resource))
       issue(["value"], "fewer selections than min");

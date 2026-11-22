@@ -13,10 +13,9 @@ const ctx: ChoiceSourceRegistry = {
         name: "Tools",
         choices: [
           {
-            value: "drill",
-            label: "Drill",
-            group: "power",
-            groupLabel: "Power tools",
+            key: "power",
+            label: "Power tools",
+            choices: [{ value: "drill", label: "Drill" }],
           },
           { value: "saw", label: "Saw" },
         ],
@@ -30,7 +29,7 @@ const ctx: ChoiceSourceRegistry = {
         kind: "checkbox",
         name: "Used",
         prompt: "Which tools have you used?",
-        choices: { kind: "fromList", listName: "Tools" },
+        choices: { kind: "expression", expression: "Tools.choices" },
       },
     ],
   ]),
@@ -39,12 +38,12 @@ const ctx: ChoiceSourceRegistry = {
 };
 
 describe("finite appended choices", () => {
-  it("retains list headings and all authored properties on the appended choice", () => {
+  it("retains list groups and all authored properties on the appended choice", () => {
     const result = expandChoiceSource(
       {
         kind: "expression",
         expression:
-          'concat(Tools.choices, { value = "none", label = "None", exclusive = true, lockPosition = true, group = "other", groupLabel = "Other responses" })',
+          'concat(Tools.choices, { value = "none", label = "None", exclusive = true, locked = true, when = Used.answered })',
       },
       ctx,
     );
@@ -56,9 +55,8 @@ describe("finite appended choices", () => {
           value: "none",
           label: "None",
           exclusive: true,
-          lockPosition: true,
-          group: "other",
-          groupLabel: "Other responses",
+          locked: true,
+          when: "Used.answered",
         },
       ],
     });
@@ -75,11 +73,9 @@ describe("finite appended choices", () => {
     );
     expect(result.kind).toBe("static");
     if (result.kind !== "static") throw new Error("Expected finite choices");
-    expect(result.choices.map((c) => c.showIf)).toEqual([
-      'contains(Used, "drill")',
-      'contains(Used, "saw")',
-      undefined,
-    ]);
+    expect(
+      result.choices.map((c) => ("when" in c ? c.when : undefined)),
+    ).toEqual(['contains(Used, "drill")', 'contains(Used, "saw")', undefined]);
   });
 
   it("appends a literal array of choices like a single choice", () => {
@@ -92,7 +88,9 @@ describe("finite appended choices", () => {
     );
     expect(result.kind).toBe("static");
     if (result.kind !== "static") throw new Error("Expected finite choices");
-    expect(result.choices.map((c) => c.value)).toEqual(["drill", "saw", 7]);
+    expect(result.choices.map((c) => ("value" in c ? c.value : c.key))).toEqual(
+      ["power", "saw", 7],
+    );
   });
 
   it.each([

@@ -38,20 +38,19 @@
                     ]
                   },
                   "label": { "type": "string" },
-                  "lockPosition": { "type": "boolean", "const": true },
                   "locked": { "type": "boolean", "const": true },
                   "exclusive": { "type": "boolean", "const": true },
                   "terminate": {
                     "type": "object",
                     "properties": {
-                      "code": {
+                      "outcome": {
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 64,
                         "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                      },
-                      "message": { "type": "string" }
+                      }
                     },
+                    "required": ["outcome"],
                     "additionalProperties": false
                   },
                   "otherSpecify": {
@@ -62,15 +61,7 @@
                     },
                     "additionalProperties": false
                   },
-                  "showIf": { "type": "string", "minLength": 1 },
-                  "when": { "type": "string", "minLength": 1 },
-                  "group": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64,
-                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                  },
-                  "groupLabel": { "type": "string" }
+                  "when": { "type": "string", "minLength": 1 }
                 },
                 "required": ["value", "label"],
                 "additionalProperties": false

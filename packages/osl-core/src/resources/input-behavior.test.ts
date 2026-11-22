@@ -81,7 +81,7 @@ describe("input defaults, disabled and annotations", () => {
         await program(
           single("default = 1").replace(
             'label = "One"',
-            'label = "One", showIf = false',
+            'label = "One", when = false',
           ),
         ),
       ),

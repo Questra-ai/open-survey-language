@@ -6,7 +6,7 @@ Collects answers against row and column choice sources.
 
 ## Inputs
 
-Declare `rows`, `cols` and an `answer` mode: `pickOne`, `pickMany`, `rate` or `allocate`. The chosen mode determines the answer shape and constraints.
+Declare `rows`, `cols` and an `answer` mode: `pickOne`, `pickMany`, `rate` or `allocate`. The chosen mode determines the answer shape and constraints. `rows` and `cols` are each a literal list of choices and groups or an expression, like a question's [`choices`](radio.md#choices).
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. Consult this kind’s schema for accepted configuration; input fields are not universal.
 

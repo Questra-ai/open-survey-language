@@ -38,10 +38,7 @@ checkbox "q2" {
       value = "none"
       label = "None of these"
       exclusive = true
-      terminate = {
-        code = "inactive"
-        message = "Thank you. No activity follow-up is needed."
-      }
+      terminate = { outcome = inactive }
     }
   ]
 }
@@ -56,11 +53,7 @@ terminate "noActivities" {
 radio "q3" {
   prompt = "Which of your selected activities is your favourite?"
   when = q2.answered
-  choices = {
-    kind = "fromSelections"
-    sourceName = "q2"
-    order = "sourceOrder"
-  }
+  choices = [for c in q2.shown : c if contains(q2.value, c.value)]
 }
 terminate "thankYou" {
   outcome = finished

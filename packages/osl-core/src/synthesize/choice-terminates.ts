@@ -1,6 +1,9 @@
 import type { Identifier } from "../shared/identifier.ts";
-import type { Choice, ChoiceValue } from "../shared/choice.ts";
-import type { Content } from "../shared/content.ts";
+import {
+  flattenChoices,
+  type Choice,
+  type ChoiceValue,
+} from "../shared/choice.ts";
 import type { CheckboxResource } from "../resources/checkbox.ts";
 import type { RadioResource } from "../resources/radio.ts";
 import type { TerminateResource } from "../resources/terminate.ts";
@@ -9,54 +12,36 @@ type ChoiceInputResource = RadioResource | CheckboxResource;
 
 /**
  * One bucket of choice-level terminates: the choices on a single
- * `radio` / `checkbox` resource that all terminate with the same code.
+ * `radio` / `checkbox` resource that all end the survey with the same outcome.
  */
 export interface ChoiceTerminateGroup {
   /** The owning input resource. */
   resource: ChoiceInputResource;
-  /** Synthetic terminate resource name (`<resource>_term[_<code>]`). */
+  /** Synthetic terminate resource name (`<resource>_term[_<outcome>]`). */
   syntheticName: Identifier;
-  /** Terminate reason code (defaults to `screenOut`). */
-  code: Identifier;
-  /** First non-empty respondent message in the bucket, if any. */
-  message: Content | undefined;
+  /** The `outcome` element the choices end the survey with. */
+  outcome: Identifier;
   /** Choices in this bucket, in document order. */
   choices: Choice[];
 }
 
 /**
- * Group choice-level `terminate` flags by termination code. Returns
- * an empty list when the resource has no flagged choices (or its
- * choices are not `static`).
+ * Group choice-level `terminate` settings by outcome. Returns an empty
+ * list when the resource has no terminating choices (or its choices come
+ * from an expression).
  */
 export function groupChoiceTerminates(
   resource: ChoiceInputResource,
 ): ChoiceTerminateGroup[] {
   if (resource.choices.kind !== "static") return [];
 
-  const buckets = new Map<
-    string,
-    { code: Identifier; message: Content | undefined; choices: Choice[] }
-  >();
-  for (const choice of resource.choices.choices) {
+  const buckets = new Map<string, { outcome: Identifier; choices: Choice[] }>();
+  for (const choice of flattenChoices<Choice>(resource.choices.choices)) {
     if (!choice.terminate) continue;
-    const code = (choice.terminate.code ?? "screenOut") as Identifier;
-    const existing = buckets.get(code);
-    if (!existing) {
-      buckets.set(code, {
-        code,
-        message: choice.terminate.message,
-        choices: [choice],
-      });
-    } else {
-      if (
-        existing.message === undefined &&
-        choice.terminate.message !== undefined
-      ) {
-        existing.message = choice.terminate.message;
-      }
-      existing.choices.push(choice);
-    }
+    const outcome = choice.terminate.outcome as Identifier;
+    const existing = buckets.get(outcome);
+    if (!existing) buckets.set(outcome, { outcome, choices: [choice] });
+    else existing.choices.push(choice);
   }
 
   if (buckets.size === 0) return [];
@@ -65,13 +50,14 @@ export function groupChoiceTerminates(
   const multi = buckets.size > 1;
   for (const bucket of buckets.values()) {
     const syntheticName = (
-      multi ? `${resource.name}_term_${bucket.code}` : `${resource.name}_term`
+      multi
+        ? `${resource.name}_term_${bucket.outcome}`
+        : `${resource.name}_term`
     ) as Identifier;
     out.push({
       resource,
       syntheticName,
-      code: bucket.code,
-      message: bucket.message,
+      outcome: bucket.outcome,
       choices: bucket.choices,
     });
   }
@@ -91,19 +77,15 @@ export function groupChoiceTerminates(
 export function synthesizeChoiceTerminates(
   resource: ChoiceInputResource,
 ): TerminateResource[] {
-  return groupChoiceTerminates(resource).map((group) => {
-    const synthetic: TerminateResource = {
-      kind: "terminate",
-      name: group.syntheticName,
-      outcome: group.code,
-      when: buildChoiceTerminateWhen(
-        group.resource,
-        group.choices.map((c) => c.value),
-      ),
-    };
-    if (group.message !== undefined) synthetic.message = group.message;
-    return synthetic;
-  });
+  return groupChoiceTerminates(resource).map((group): TerminateResource => ({
+    kind: "terminate",
+    name: group.syntheticName,
+    outcome: group.outcome,
+    when: buildChoiceTerminateWhen(
+      group.resource,
+      group.choices.map((c) => c.value),
+    ),
+  }));
 }
 
 function buildChoiceTerminateWhen(

@@ -1,5 +1,6 @@
 /** Optional survey-layer helpers; the structural type engine has no choice primitive. */
-import type { ChoiceSource } from "./choice-source.ts";
+import type { ChoiceEntriesSource } from "./choice-source.ts";
+import { flattenChoices } from "./choice.ts";
 import type { OutputContext } from "../expressions/resource-types.ts";
 import {
   arrayType,
@@ -18,28 +19,26 @@ export function scalarType(flavor: string): ValueType {
     ? flavor
     : "string";
 }
+/** Type of one choice of a list; a literal list's groups are opened. */
 export function choiceSourceType(
-  source: ChoiceSource,
+  source: ChoiceEntriesSource,
   ctx: OutputContext,
-  seen = new Set<string>(),
+): ValueType {
+  if (source.kind === "static")
+    return unionType(...flattenChoices(source.choices).map(valueTypeOf));
+  return elementType(ctx.expression(source.expression));
+}
+/** Type of one entry of a list as written: a choice or a group. */
+export function choiceEntryType(
+  source: ChoiceEntriesSource,
+  ctx: OutputContext,
 ): ValueType {
   if (source.kind === "static")
     return unionType(...source.choices.map(valueTypeOf));
-  if (source.kind === "expression")
-    return elementType(ctx.expression(source.expression));
-  const name = source.kind === "fromList" ? source.listName : source.sourceName;
-  if (seen.has(name)) return "any";
-  seen.add(name);
-  const resource = ctx.resource(name);
-  if (resource && typeof resource === "object" && "choices" in resource) {
-    if (Array.isArray(resource.choices))
-      return unionType(...resource.choices.map(valueTypeOf));
-    return choiceSourceType(resource.choices as ChoiceSource, ctx, seen);
-  }
-  return "any";
+  return elementType(ctx.expression(source.expression));
 }
 export function choiceOutput(
-  source: ChoiceSource,
+  source: ChoiceEntriesSource,
   multi: boolean,
   member: string,
   ctx: OutputContext,

@@ -114,16 +114,20 @@ test("registry schemas and input metadata cover every fixture resource, includin
           r.kind,
         );
         // A typed value has nothing to order and its opt-outs are `optOut`;
-        // a best-worst screen is always answered.
-        const typed = ["input", "noAnswer"];
+        // a best-worst screen is always answered. A choice question orders
+        // with `order`, and "Don't know" on it is a choice.
+        const noInputOrNoAnswer = ["input", "noAnswer"];
         const omitted = {
-          text: typed,
-          number: typed,
-          date: typed,
-          time: typed,
-          textList: typed,
-          numberList: typed,
+          text: noInputOrNoAnswer,
+          number: noInputOrNoAnswer,
+          date: noInputOrNoAnswer,
+          time: noInputOrNoAnswer,
+          textList: noInputOrNoAnswer,
+          numberList: noInputOrNoAnswer,
           maxdiff: ["optional"],
+          radio: noInputOrNoAnswer,
+          checkbox: noInputOrNoAnswer,
+          rank: noInputOrNoAnswer,
         };
         if (!omitted[r.kind]?.includes("optional"))
           assert.equal(

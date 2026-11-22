@@ -34,6 +34,15 @@ so this entry describes the language as it is, not how it got here.
   `format`, `pattern`); `validation` holds `{ expression, message }` rules on
   every element that has it; `messages` rewords the built-in failures. A
   `pattern` is limited to the regular-expression subset every engine shares.
+- **Choices.** On `radio`, `checkbox` and `rank`, `choices` is a literal list or
+  any expression that produces one (`brands.choices`, `Q1.selected`,
+  `concat(Q7.shown, [ … ])`). A list holds choices and groups
+  (`{ key, label, order, choices }`); a choice may be `locked`, conditional
+  (`when`), carry an `otherSpecify` write-in or end the survey under an
+  `outcome` (`terminate = { outcome = x }`). `order` is `shuffle`,
+  `alphabetical`, `rotate` or `flip`, and a group has its own. Each element
+  outputs `value`, `selected` (`{ value, label, otherText }`), `choices`, `shown`,
+  `answered` and `presented`.
 - **Content** is CommonMark Markdown with a small allowed set of inline HTML.
 - **Annotations**: presentation data on every element, including `metadata`,
   that a host may ignore; an annotation never changes what OSL defines and holds

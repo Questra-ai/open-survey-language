@@ -10,13 +10,16 @@
  *
  * Discriminated by `kind`:
  *   - `scalar`: text / paragraph / number / integer / boolean / date.
- *   - `radio`: single-select from a ChoiceSource.
+ *   - `radio`: single-select from a list of choices.
  *   - `checkbox`: multi-select with optional min/max.
  *   - `rank`: ranked selection with optional min/max.
  *   - `matrix`: rows × cols with a MatrixAnswer (pickOne/pickMany/rate/allocate).
  */
 import { z } from "zod";
-import { ChoiceSourceSchema, type ChoiceSource } from "./choice-source.ts";
+import {
+  ChoiceEntriesSourceSchema,
+  type ChoiceEntriesSource,
+} from "./choice-source.ts";
 import { ContentSchema, type Content } from "./content.ts";
 import { MatrixAnswerSchema, type MatrixAnswer } from "./matrix-answer.ts";
 
@@ -32,23 +35,23 @@ export type ScalarKind = z.infer<typeof ScalarKindSchema>;
 
 export type DataType =
   | { kind: "scalar"; scalar: z.infer<typeof ScalarKindSchema> }
-  | { kind: "radio"; choices: ChoiceSource }
+  | { kind: "radio"; choices: ChoiceEntriesSource }
   | {
       kind: "checkbox";
-      choices: ChoiceSource;
+      choices: ChoiceEntriesSource;
       min?: number;
       max?: number;
     }
   | {
       kind: "rank";
-      choices: ChoiceSource;
+      choices: ChoiceEntriesSource;
       min?: number;
       max?: number;
     }
   | {
       kind: "matrix";
-      rows: ChoiceSource;
-      cols: ChoiceSource;
+      rows: ChoiceEntriesSource;
+      cols: ChoiceEntriesSource;
       answer: MatrixAnswer;
       endLabels?: {
         row?: { left?: Content; right?: Content };
@@ -64,11 +67,11 @@ export const DataTypeSchema: z.ZodType<DataType> = z.lazy(() =>
     }),
     z.object({
       kind: z.literal("radio"),
-      choices: ChoiceSourceSchema,
+      choices: ChoiceEntriesSourceSchema,
     }),
     z.object({
       kind: z.literal("checkbox"),
-      choices: ChoiceSourceSchema,
+      choices: ChoiceEntriesSourceSchema,
       /** Minimum number of selections. Defaults to 0. */
       min: z.number().int().min(0).optional(),
       /** Maximum number of selections. Defaults to unlimited. */
@@ -76,14 +79,14 @@ export const DataTypeSchema: z.ZodType<DataType> = z.lazy(() =>
     }),
     z.object({
       kind: z.literal("rank"),
-      choices: ChoiceSourceSchema,
+      choices: ChoiceEntriesSourceSchema,
       min: z.number().int().min(0).optional(),
       max: z.number().int().min(1).optional(),
     }),
     z.object({
       kind: z.literal("matrix"),
-      rows: ChoiceSourceSchema,
-      cols: ChoiceSourceSchema,
+      rows: ChoiceEntriesSourceSchema,
+      cols: ChoiceEntriesSourceSchema,
       answer: MatrixAnswerSchema,
       /** Bipolar end labels (e.g. "Strongly disagree" / "Strongly agree"). */
       endLabels: z

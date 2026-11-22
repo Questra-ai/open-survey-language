@@ -3,6 +3,7 @@ import { checkboxMinimumSatisfied } from "../resources/checkbox-bounds.ts";
 import type { InputResource } from "../resources/index.ts";
 import type { VerifyContext } from "../resources/registry.ts";
 import { literalExpressionValue } from "../shared/expression-result.ts";
+import { flattenChoices } from "../shared/choice.ts";
 
 export function verifyInputDefault(
   resource: InputResource,
@@ -54,18 +55,15 @@ export function verifyInputDefault(
     if (new Set(values.map((v) => JSON.stringify(v))).size !== values.length)
       emit("default selections must be unique");
     if (resource.choices.kind === "static") {
-      const choices = resource.choices.choices;
+      const choices = flattenChoices(resource.choices.choices);
       for (const v of values) {
         const choice = choices.find((c) => c.value === v);
         if (!choice)
           emit(`default value ${JSON.stringify(v)} is not a declared choice`);
         else if (
-          [choice.showIf, "when" in choice ? choice.when : undefined].some(
-            (expr) => {
-              if (typeof expr !== "string") return false;
-              const result = literalExpressionValue(expr);
-              return result.known && result.value === false;
-            },
+          typeof choice.when === "string" &&
+          ((result) => result.known && result.value === false)(
+            literalExpressionValue(choice.when),
           )
         )
           emit(`default value ${JSON.stringify(v)} is statically hidden`);

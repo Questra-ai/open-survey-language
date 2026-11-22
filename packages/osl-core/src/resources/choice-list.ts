@@ -1,43 +1,34 @@
 /**
- * `choiceList` — reusable choice list. Referenced from any `ChoiceSource`
- * of kind `fromList` by `name`: define a list once and insert it wherever
- * it is needed.
+ * `choiceList` — reusable choice list: define a list once and use it wherever
+ * it is needed, read as `<name>.choices` (`choices = brands.choices`).
  */
 import { z } from "zod";
 import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
-import { checkChoiceGroupLabels } from "../verifier/choice-group-labels.ts";
+import { checkChoiceGroups } from "../verifier/choice-group-labels.ts";
 import {
   arrayType,
   unionType,
   valueTypeOf,
 } from "../expressions/value-types.ts";
-import { ChoiceSchema } from "../shared/choice.ts";
+import {
+  ChoiceSchema,
+  choiceEntriesSchema,
+  isChoiceGroup,
+  type Choice,
+  type ChoiceGroup,
+} from "../shared/choice.ts";
 import { IdentifierSchema } from "../shared/identifier.ts";
-import type { Choice } from "../shared/choice.ts";
 import { defineResource, outputSchema } from "./definition.ts";
+import { checkOutcomeReference } from "./outcome.ts";
 import { schemaValueType } from "../shared/schema-value-type.ts";
 
 /** @public */
-export const ChoiceListResourceSchema = z
-  .object({
-    kind: z.literal("choiceList"),
-    name: IdentifierSchema,
-    choices: z.array(ChoiceSchema),
-    ...ANNOTATION_FIELDS,
-  })
-  .superRefine((resource, ctx) => {
-    const seen = new Set<string>();
-    resource.choices.forEach((choice, i) => {
-      const key = `${typeof choice.value}:${JSON.stringify(choice.value)}`;
-      if (seen.has(key))
-        ctx.addIssue({
-          code: "custom",
-          path: ["choices", i, "value"],
-          message: "choiceList values must be unique by type and value",
-        });
-      seen.add(key);
-    });
-  });
+export const ChoiceListResourceSchema = z.object({
+  kind: z.literal("choiceList"),
+  name: IdentifierSchema,
+  choices: choiceEntriesSchema(ChoiceSchema, "choiceList"),
+  ...ANNOTATION_FIELDS,
+});
 /** @public */
 export type ChoiceListResource = z.infer<typeof ChoiceListResourceSchema>;
 
@@ -60,7 +51,7 @@ export const choiceListKind = defineResource<ChoiceListResource>({
   kind: "choiceList",
   schema: ChoiceListResourceSchema,
   description:
-    'Reusable list of choices. Spliced into any Ask via `ChoiceSource = { kind: "fromList", listName: "<name>" }`.',
+    "Reusable list of choices and groups. A question uses it as `choices = <name>.choices`.",
   authoring: "named",
   members,
   fromHcl(label, body, ctx) {
@@ -70,23 +61,35 @@ export const choiceListKind = defineResource<ChoiceListResource>({
         `choiceList "${label}" must declare a \`choices = [...]\` array`,
       );
     }
-    const choices = (choicesRaw as unknown[]).map((c) => {
-      if (!ctx.isObject(c))
-        throw new Error("choiceList choices must contain only choice objects");
-      return ctx.mapChoice(c);
+    const source = ctx.mapChoiceEntries(choicesRaw, {
+      owner: `choiceList "${label}"`,
     });
     return {
       kind: "choiceList",
       name: label!,
-      choices,
+      choices: source.kind === "static" ? source.choices : [],
     };
   },
   verify(resource, ctx) {
-    checkChoiceGroupLabels(
-      resource.choices,
-      `${ctx.path}.choices`,
-      ctx.findings,
-    );
+    checkChoiceGroups(resource.choices, `${ctx.path}.choices`, ctx.findings);
+    resource.choices.forEach((entry, i) => {
+      const at = `${ctx.path}.choices[${i}]`;
+      const choices: Array<[Choice, string]> = isChoiceGroup<
+        Choice,
+        ChoiceGroup
+      >(entry)
+        ? entry.choices.map((choice, j) => [choice, `${at}.choices[${j}]`])
+        : [[entry, at]];
+      for (const [choice, path] of choices)
+        if (choice.terminate !== undefined)
+          checkOutcomeReference(
+            choice.terminate.outcome,
+            `${path}.terminate.outcome`,
+            ctx.scope,
+            ctx.emit,
+            { owner: "a choice's `terminate.outcome`" },
+          );
+    });
     // Shared schema visitation checks all annotated templates and expressions.
     ctx.scope.declared.set(resource.name, "choiceList");
   },

@@ -1,31 +1,31 @@
 {
-  "source": "choiceList \"Dictionary\" {\n  choices = [\n    { value = \"alpha\", label = \"Alpha\" },\n    { value = \"beta\", label = \"Beta\" }\n  ]\n}\nradio \"Pick\" {\n  prompt = \"Pick a letter.\"\n  choices = { kind = \"expression\", expression = [for option in Dictionary.choices : option if option.value != \"beta\"] }\n}\n",
+  "source": "choiceList \"Dictionary\" {\n  choices = [\n    { value = \"alpha\", label = \"Alpha\" },\n    { value = \"beta\", label = \"Beta\" }\n  ]\n}\nradio \"Pick\" {\n  prompt = \"Pick a letter.\"\n  choices = [for option in Dictionary.choices : option if option.value != \"beta\"]\n}\n",
   "member": "choices",
-  "memberOffset": 244,
-  "hoverOffset": 246,
-  "referenceOffset": 235,
+  "memberOffset": 208,
+  "hoverOffset": 210,
+  "referenceOffset": 199,
   "expectedType": "Array<",
   "forbidden": ["value", "answered", "selected"],
-  "invalid": "choiceList \"Dictionary\" {\n  choices = [\n    { value = \"alpha\", label = \"Alpha\" },\n    { value = \"beta\", label = \"Beta\" }\n  ]\n}\nradio \"Pick\" {\n  prompt = \"Pick a letter.\"\n  choices = { kind = \"expression\", expression = [for option in Dictionary.missing : option if option.value != \"beta\"] }\n}\n",
+  "invalid": "choiceList \"Dictionary\" {\n  choices = [\n    { value = \"alpha\", label = \"Alpha\" },\n    { value = \"beta\", label = \"Beta\" }\n  ]\n}\nradio \"Pick\" {\n  prompt = \"Pick a letter.\"\n  choices = [for option in Dictionary.missing : option if option.value != \"beta\"]\n}\n",
   "errorText": "does not expose",
   "expectedDiagnostics": [
     {
       "range": {
         "start": {
           "line": 8,
-          "character": 48
+          "character": 12
         },
         "end": {
           "line": 8,
-          "character": 118
+          "character": 81
         }
       },
       "severity": "error",
       "source": "osl-verify",
       "code": "low",
       "message": "expression references \"Dictionary.missing\" but choiceList does not expose \".missing\"",
-      "start": 218,
-      "end": 288
+      "start": 182,
+      "end": 251
     }
   ]
 }

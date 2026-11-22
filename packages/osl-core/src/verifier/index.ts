@@ -36,7 +36,7 @@ import {
   formatValueType,
 } from "../expressions/value-types.ts";
 import { buildResourceScopes } from "../resources/scopes.ts";
-import type { ChoiceValue } from "../shared/choice.ts";
+import { flattenChoices, type ChoiceValue } from "../shared/choice.ts";
 import type { OutcomeResource } from "../resources/outcome.ts";
 import {
   OSL_ANNOTATION_KEYS,
@@ -78,8 +78,8 @@ export function verifyProgram(
   // `session` is a builtin root (see `SESSION_ROOT`); it is not a declared resource.
   const declared = new Map<string, Resource["kind"]>();
 
-  // Pre-scan for program-level dictionaries so `terminate.outcome` /
-  // `fromList.listName` references in any document position resolve. (We
+  // Pre-scan for program-level dictionaries so `terminate.outcome` references,
+  // a choice's included, resolve in any document position. (We
   // intentionally don't require dictionaries to be declared before their
   // first use — they're program-global.) The same scan also pre-seeds
   // `declared` with every named resource so forward expression references
@@ -87,14 +87,12 @@ export function verifyProgram(
   // questions declared later) match runtime semantics. Genuine typos still
   // surface because the typo'd identifier is not in any of these sets.
   const outcomes = new Map<string, OutcomeResource>();
-  const choiceLists = new Set<string>();
   const allNames = new Set<string>();
   const loopBodies = new Map<string, Map<string, Resource["kind"]>>();
   const choiceValues = new Map<string, ReadonlySet<ChoiceValue>>();
   collectNames(
     program,
     outcomes,
-    choiceLists,
     allNames,
     declared,
     loopBodies,
@@ -106,7 +104,6 @@ export function verifyProgram(
     resourceScopes: buildResourceScopes(program),
     declared,
     outcomes,
-    choiceLists,
     allNames,
     loopBodies,
     choiceValues,
@@ -282,7 +279,6 @@ function collectDuplicateNameFindings(
 function collectNames(
   rs: ReadonlyArray<Resource>,
   outcomes: Map<string, OutcomeResource>,
-  choiceLists: Set<string>,
   allNames: Set<string>,
   declared: Map<string, Resource["kind"]>,
   loopBodies: Map<string, Map<string, Resource["kind"]>>,
@@ -291,7 +287,6 @@ function collectNames(
 ): void {
   for (const r of rs) {
     if (r.kind === "outcome") outcomes.set(r.name, r);
-    else if (r.kind === "choiceList") choiceLists.add(r.name);
     if ("name" in r && typeof r.name === "string") {
       allNames.add(r.name);
       if (enclosingLoop === null) {
@@ -317,7 +312,6 @@ function collectNames(
       collectNames(
         r.body,
         outcomes,
-        choiceLists,
         allNames,
         declared,
         loopBodies,
@@ -330,7 +324,6 @@ function collectNames(
       collectNames(
         r.body,
         outcomes,
-        choiceLists,
         allNames,
         declared,
         loopBodies,
@@ -349,10 +342,10 @@ function collectNames(
  * are statically declared but happen to be empty".
  *
  * Covered kinds:
- *   - `radio` / `checkbox` / `rank` (Asks with a `choices` ChoiceSource).
+ *   - `radio` / `checkbox` / `rank` (questions with a literal `choices` list,
+ *     groups included).
  *   - `var` and `param` that declare `choices` (labels for their values).
- *   - `choiceList` (a top-level reusable list — its `.choices` is a
- *     plain `Choice[]`).
+ *   - `choiceList` (a top-level reusable list of choices and groups).
  *   - `sample` (the flat-pool selection — its `.items` is a plain
  *     value-bearing list; sample bindings expose `.value` and `.assigned`
  *     and are referenced by code in expressions).
@@ -366,14 +359,16 @@ function collectChoiceValues(
   r: Resource,
 ): ReadonlySet<ChoiceValue> | undefined {
   if (r.kind === "choiceList") {
-    return new Set<ChoiceValue>(r.choices.map((c) => c.value));
+    return new Set<ChoiceValue>(flattenChoices(r.choices).map((c) => c.value));
   }
   if (r.kind === "sample") {
     return new Set<ChoiceValue>(r.items.map((c) => c.value));
   }
   if (r.kind === "radio" || r.kind === "checkbox" || r.kind === "rank") {
     if (r.choices.kind === "static") {
-      return new Set<ChoiceValue>(r.choices.choices.map((c) => c.value));
+      return new Set<ChoiceValue>(
+        flattenChoices(r.choices.choices).map((c) => c.value),
+      );
     }
     return undefined;
   }

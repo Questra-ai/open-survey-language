@@ -25,6 +25,7 @@ import type { OutputContract } from "../expressions/resource-types.ts";
 import type { ResourceScopeIndex, ResourceScope } from "./scopes.ts";
 import type {
   Choice,
+  ChoiceEntriesSource,
   ChoiceSource,
   Constraint,
   DataType,
@@ -67,11 +68,6 @@ export type Scope = {
    */
   outcomes: Map<string, import("./outcome.ts").OutcomeResource>;
   /**
-   * Choice list names declared via `choiceList` resources. Every
-   * `ChoiceSource` of kind `fromList` resolves its `listName` here.
-   */
-  choiceLists: Set<string>;
-  /**
    * Set of every named resource in the program, regardless of declaration
    * order. Used by the `skip.to` check to distinguish a forward jump
    * to a target that EXISTS later in the program (legitimate, no finding)
@@ -101,12 +97,9 @@ export type Scope = {
    * Choice values declared on each statically-choice-backed binding,
    * indexed by resource name. Used by the value-existence check to flag
    * expressions like `contains(S6, 5)` where `5` isn't a valid choice
-   * value of `S6`. Only populated for resources whose `ChoiceSource.kind`
-   * is `static` (and `choiceList` resources, which carry a static items
-   * list directly). `fromSelections` / `fromList` / `expression` sources are
-   * skipped — `fromSelections` and `fromList` transitively borrow the upstream
-   * source's choice set (whose own static index already validates), and
-   * `expression` choice sources are computed at runtime.
+   * value of `S6`. Only populated for resources whose choices are a literal
+   * list (and `choiceList` resources, which always are). Choices produced by
+   * an expression are computed at runtime and are skipped.
    */
   choiceValues: Map<string, ReadonlySet<string | number | boolean>>;
 };
@@ -162,7 +155,7 @@ export type VerifyContext = {
     type: DataType,
     path: string,
     selfRefName?: string,
-    choicePredicate?: "showIf" | "when",
+    choicePredicate?: "visibility" | "when",
   ): void;
   /** Recurse into a list of resources (used by forEach to descend into its body). */
   visitResources(resources: ResourceUnion[], parentPath: string): void;
@@ -197,6 +190,11 @@ export type HclMapContext = {
   ): import("../shared/element-fields.ts").ElementFields;
 
   mapChoiceSource(raw: unknown): ChoiceSource;
+  /** A literal list of choices and groups, or an expression. */
+  mapChoiceEntries(
+    raw: unknown,
+    options: import("../parse-hcl/shared-mappers.ts").ChoiceEntriesOptions,
+  ): ChoiceEntriesSource;
   mapChoice(raw: unknown): Choice;
   mapMatrixAnswer(raw: unknown): MatrixAnswer;
 

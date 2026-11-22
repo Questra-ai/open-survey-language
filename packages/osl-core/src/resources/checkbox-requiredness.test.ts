@@ -35,7 +35,6 @@ const answer = (values: string[] | null) => ({
     })) ?? [],
   answered: values !== null,
   presented: true,
-  noAnswer: null,
 });
 describe("checkbox positive minimum and optional empty answers", () => {
   it.each([
@@ -92,24 +91,13 @@ describe("checkbox positive minimum and optional empty answers", () => {
         .success,
     ).toBe(valid);
   });
-  it("preserves structural pending snapshots and explicit configured opt-out", () => {
+  it("preserves structural pending snapshots", () => {
     expect(CheckboxAnswerSchema.safeParse(answer([])).success).toBe(true);
-    const schema = checkboxAnswerSchemaFor(
-      { min: 2, max: 2, noAnswer: { code: "skip", label: "Skip" } },
-      choices,
-    );
+    const schema = checkboxAnswerSchemaFor({ min: 2, max: 2 }, choices);
     expect(schema.safeParse(answer(null)).success).toBe(true);
-    expect(
-      schema.safeParse({ ...answer(null), answered: true, noAnswer: "skip" })
-        .success,
-    ).toBe(true);
-    expect(schema.safeParse({ ...answer([]), noAnswer: "skip" }).success).toBe(
+    expect(schema.safeParse({ ...answer(null), answered: true }).success).toBe(
       false,
     );
-    expect(
-      schema.safeParse({ ...answer(null), answered: true, noAnswer: "unknown" })
-        .success,
-    ).toBe(false);
   });
   it.each([
     ["default=[]", true],
@@ -134,15 +122,14 @@ describe("checkbox positive minimum and optional empty answers", () => {
     },
   );
   it("does not change rank's zero minimum", () => {
-    expect(
-      ProgramSchema.safeParse([
-        { ...base, kind: "rank", min: 0, default: "[]" },
-      ]).success,
-    ).toBe(true);
-    expect(
-      verifyProgram(
-        ProgramSchema.parse([{ ...base, kind: "rank", min: 0, default: "[]" }]),
-      ).lowCount,
-    ).toBe(0);
+    const rank = {
+      ...base,
+      kind: "rank",
+      min: 0,
+      default: "[]",
+      choices: { kind: "static", choices: choices.slice(0, 2) },
+    };
+    expect(ProgramSchema.safeParse([rank]).success).toBe(true);
+    expect(verifyProgram(ProgramSchema.parse([rank])).lowCount).toBe(0);
   });
 });
