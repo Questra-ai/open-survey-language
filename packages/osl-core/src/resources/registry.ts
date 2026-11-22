@@ -74,24 +74,15 @@ export type Scope = {
    */
   allNames: Set<string>;
   /**
-   * Resources declared inside a `forEach` body, indexed by the
-   * immediately-enclosing loop name. Used by the expression scope check
-   * to validate cross-boundary access of the form
-   * `<loopName>.<bodyResourceName>` — which lifts a per-iteration body
-   * binding to a `T[]` of length `iterations` for consumption from
-   * outside the loop. Bare references (`Q1` from outside the loop) are
-   * intentionally NOT in `declared`; the only way to read a loop-body
-   * resource from outside is through this loop-namespaced form.
-   *
-   * Nested loops are kept flat: an inner loop's body items are indexed
-   * under the inner loop's name. Cross-loop references must therefore
-   * chain through each enclosing loop (`outerLoop.innerLoop` exposes
-   * the inner loop's per-outer-iteration array; further drilling needs
-   * a list comprehension `[for it in outerLoop.innerLoop : it.<prop>]`).
+   * The loops whose body is being verified, innermost last. Inside a loop's
+   * body, `<loop>.item` and `<loop>.index` mean the current pass.
    */
-  loopBodies: Map<string, Map<string, ResourceUnion["kind"]>>;
-  /** Lexical iterator values, distinct from named forEach resources. */
-  loopIterators?: ReadonlySet<string>;
+  enclosingLoops?: ReadonlySet<string>;
+  /**
+   * The `when` of the element being verified. Its top-level conjuncts guard
+   * loop indexes in that element's other fields.
+   */
+  elementWhen?: string;
   /**
    * Choice values declared on each statically-choice-backed binding,
    * indexed by resource name. Used by the value-existence check to flag

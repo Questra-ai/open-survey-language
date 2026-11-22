@@ -2,7 +2,12 @@
 import type { Program, Resource } from "./index.ts";
 export type ResourceScope = {
   declared: ReadonlyMap<string, Resource["kind"]>;
-  iterators: ReadonlyMap<string, { source: string; scope: ResourceScope }>;
+  /**
+   * The loops whose body this scope is inside, by name, innermost last: each
+   * with its `over` and the scope `over` is read in. Inside a loop's body,
+   * `<loop>.item` and `<loop>.index` mean the current pass.
+   */
+  loops: ReadonlyMap<string, { source: string; scope: ResourceScope }>;
 };
 export type ResourceScopeIndex = {
   resources: ReadonlyMap<string, Resource>;
@@ -30,30 +35,25 @@ export function buildResourceScopes(program: Program): ResourceScopeIndex {
     rs: Resource[],
     parent: string,
     declared: Map<string, Resource["kind"]>,
-    iterators: ResourceScope["iterators"],
+    loops: ResourceScope["loops"],
   ) => {
     rs.forEach((r, i) => {
       const path = `${parent}[${i}]`;
       if ("name" in r) declared.set(r.name, r.kind);
       const scope = {
         declared: new Map(declared),
-        iterators: new Map(iterators),
+        loops: new Map(loops),
       };
       byPath.set(path, scope);
       if (r.kind === "page" || r.kind === "group")
-        walk(r.body, `${path}.body`, declared, iterators);
-      if (r.kind === "forEach") {
-        const child = new Map(declared);
-        child.set(r.as, "forEach");
-        child.set("loopIndex", "forEach");
-        child.set("loop", "forEach");
+        walk(r.body, `${path}.body`, declared, loops);
+      if (r.kind === "forEach")
         walk(
           r.body,
           `${path}.body`,
-          child,
-          new Map([...iterators, [r.as, { source: r.over, scope }]]),
+          new Map(declared),
+          new Map([...loops, [r.name, { source: r.over, scope }]]),
         );
-      }
     });
   };
   walk(program, "program", new Map(globals), new Map());

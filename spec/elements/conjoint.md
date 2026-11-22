@@ -9,7 +9,7 @@ One screen of a choice-based conjoint: the respondent sees several product profi
 ```hcl
 conjoint "preferred" {
   prompt     = "Which of these phones would you choose?"
-  profiles   = task
+  profiles   = phoneTask.item
   attributes = [
     { name = "brand", label = "Brand", levels = [{ value = "acme", label = "Acme" }, { value = "bolt", label = "Bolt" }] },
     { name = "price", label = "Price", levels = [{ value = 399, label = "$399" }, { value = 499, label = "$499" }] }
@@ -18,7 +18,7 @@ conjoint "preferred" {
 }
 ```
 
-`profiles` is required: an expression for the rows of the current task, usually the iterator of a [`forEach`](forEach.md) over an [`assign`](assign.md)'s `tasks`. `attributes` is required: the vocabulary the design's columns refer to. Each attribute has a `name` (its column in the design; unique, letters, digits and underscores), a `label` and `levels`, a list of `{ value, label }` with unique values. Like a [`maxdiff`](maxdiff.md)'s `items`, `attributes` and each attribute's `levels` are ordinary lists: written out, or an expression such as a reference to a shared list. `levels = brands.choices` takes an attribute's levels from a [`choiceList`](choiceList.md); `attributes = phoneAttributes` takes every attribute from an expression that yields `{ name, label, levels }` records, each `levels` a list of `{ value, label }`. With attributes written out, `selected` knows their names; with attributes from an expression, `selected` is a record of attribute name to level. `noneLabel` is optional; when it is given the screen offers a none option with that wording, and when it is left out there is none.
+`profiles` is required: an expression for the rows of the current task, usually the current item of a [`forEach`](forEach.md) (`phoneTask.item`) over an [`assign`](assign.md)'s `tasks`. `attributes` is required: the vocabulary the design's columns refer to. Each attribute has a `name` (its column in the design; unique, letters, digits and underscores), a `label` and `levels`, a list of `{ value, label }` with unique values. Like a [`maxdiff`](maxdiff.md)'s `items`, `attributes` and each attribute's `levels` are ordinary lists: written out, or an expression such as a reference to a shared list. `levels = brands.choices` takes an attribute's levels from a [`choiceList`](choiceList.md); `attributes = phoneAttributes` takes every attribute from an expression that yields `{ name, label, levels }` records, each `levels` a list of `{ value, label }`. With attributes written out, `selected` knows their names; with attributes from an expression, `selected` is a record of attribute name to level. `noneLabel` is optional; when it is given the screen offers a none option with that wording, and when it is left out there is none.
 
 The order of the profiles comes from the design, so the element has nothing to order. A conjoint screen is always answered: it takes no `optional`, `default`, `disabled` or `autoSet`. A follow-up such as "Would you actually buy this?" is an ordinary [`radio`](radio.md) after the `conjoint` inside the loop, with its own name, choices and data.
 

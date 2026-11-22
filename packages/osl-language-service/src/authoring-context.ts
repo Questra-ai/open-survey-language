@@ -37,9 +37,7 @@ export function authoringContext(document: OslDocument, offset: number) {
       const node = {
         kind: block.kind,
         name: block.label ?? "",
-        ...(block.kind === "forEach"
-          ? { as: attr("as").replace(/^"|"$/g, ""), over: attr("over") }
-          : {}),
+        ...(block.kind === "forEach" ? { over: attr("over") } : {}),
       } as unknown as Resource;
       if (
         node.kind === "page" ||
@@ -65,7 +63,7 @@ export function authoringContext(document: OslDocument, offset: number) {
     )[0];
   const scope = (enclosing ? index.byPath.get(enclosing[0]) : undefined) ?? {
     declared: new Map(),
-    iterators: new Map(),
+    loops: new Map(),
   };
   const visible = blocks.filter(
     (block) => block.label && scope.declared.has(block.label),

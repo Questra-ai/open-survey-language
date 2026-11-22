@@ -79,9 +79,8 @@ var "score" {
 }
 forEach "loop" {
   over = ["a", "b"]
-  as = "item"
   text "why" {
-    prompt = "Why \${item}?"
+    prompt = "Why \${loop.item}?"
   }
 }
 group "closing" {

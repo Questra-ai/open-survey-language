@@ -312,6 +312,8 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 **custom**: Execution presented this element: it was reached and its `when` held. Example: `Q5.presented`.
 
+**group**: True when execution reached the group and its `when` held, so its children could be shown. Example: `brandBlock.presented`.
+
 ### answered
 
 Shared contract (resource-specific contracts below take precedence): True when the respondent submitted or supplied a value for this binding (distinct from `.presented`, which is only that the resource ran). Available on input bindings and `param`.
@@ -362,7 +364,7 @@ Shared contract (resource-specific contracts below take precedence): The selecte
 
 Kind: property. Example: `q1.selected.label  // radio — single Choice; for checkbox use [for c in q1.selected : c.label]`.
 
-Resource kinds not ruled out by the registry: metadata, radio, checkbox, rank, radioGrid, checkboxGrid, conjoint, param, var, forEach, group.
+Resource kinds not ruled out by the registry: radio, checkbox, rank, radioGrid, checkboxGrid, conjoint, param, var.
 
 **radio**: The picked choice as `{ value, label, otherText }`, or null. `otherText` is the write-in of an `otherSpecify` choice, else null. Example: `pick.selected.otherText`.
 
@@ -547,6 +549,26 @@ Kind: property. Example: `claimSets.tasks`.
 Resource kinds not ruled out by the registry: assign.
 
 **assign**: The design's rows for this respondent's version, grouped by task in task order: one list per task, each holding that task's rows. [] when the respondent was not assigned. Example: `claimSets.tasks`.
+
+### item
+
+Shared contract (resource-specific contracts below take precedence): The current pass's item from `over`. Only inside the loop's body; elsewhere read a pass by index, such as `brands[0].item`.
+
+Kind: property. Example: `brands.item.label`.
+
+Resource kinds not ruled out by the registry: forEach.
+
+**forEach**: The current pass's item from `over`. Only inside the loop's body; elsewhere read a pass by index, such as `brands[0].item`. Example: `brands.item.label`.
+
+### index
+
+Shared contract (resource-specific contracts below take precedence): The current pass's position, from 0. Only inside the loop's body.
+
+Kind: property. Example: `brands.index > 0`.
+
+Resource kinds not ruled out by the registry: forEach.
+
+**forEach**: The current pass's position, from 0. Only inside the loop's body. Example: `brands.index > 0`.
 
 ## Session fields
 

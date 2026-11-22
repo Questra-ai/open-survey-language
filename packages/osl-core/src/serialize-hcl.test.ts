@@ -74,12 +74,11 @@ text "C4b" {
         kind: "forEach",
         name: "loopedFollowups",
         over: "Q1.selected",
-        as: "choice",
         body: [
           {
             kind: "text",
             name: "Q1_reason",
-            prompt: "Why ${choice.label}?",
+            prompt: "Why ${loopedFollowups.item.label}?",
           },
         ],
       },
@@ -243,13 +242,12 @@ text "C4b" {
         kind: "forEach",
         name: "priceTasks",
         over: "priceSets.tasks",
-        as: "task",
         body: [
           {
             kind: "maxdiff",
             name: "Q1",
             prompt: "Most and least?",
-            set: "task",
+            set: "priceTasks.item",
             items: {
               kind: "static",
               choices: [
@@ -264,7 +262,7 @@ text "C4b" {
             kind: "conjoint",
             name: "Q2",
             prompt: "Which would you choose?",
-            profiles: "task",
+            profiles: "priceTasks.item",
             attributes: {
               kind: "static",
               choices: [
@@ -292,7 +290,7 @@ text "C4b" {
             kind: "conjoint",
             name: "Q3",
             prompt: "And now?",
-            profiles: "task",
+            profiles: "priceTasks.item",
             attributes: { kind: "expression", expression: "shared.value" },
           },
         ],

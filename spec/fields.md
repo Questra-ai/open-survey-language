@@ -34,9 +34,11 @@ Fields: `annotations`, `locale`, `name`.
 
 Output members accepted by kind checks: none.
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/metadata.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/metadata.ts)
+
+Output schema: [metadata](outputs/metadata.json). Cross-field refinements remain normative in the resource module.
 
 ## text
 
@@ -736,17 +738,23 @@ Output schema: [assign](outputs/assign.json). Cross-field refinements remain nor
 
 [forEach element guide](elements/forEach.md)
 
-Iterating block. Binds `<as>` to each item in `over` and renders `body` per iteration.
+Loop. Repeats its nested body once per item of `over`; its name is the list of passes, each with `item`, `index` and the body's elements.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `as`, `over`.
+Fields: `annotations`, `over`.
 
-Output members accepted by kind checks: none.
+Output members accepted by kind checks: [item](expressions.md#item), [index](expressions.md#index).
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/forEach.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/for-each.ts)
+
+Output schema: [forEach](outputs/forEach.json). Cross-field refinements remain normative in the resource module.
+
+- **item**: The current pass's item from `over`. Only inside the loop's body; elsewhere read a pass by index, such as `brands[0].item`. Example: `brands.item.label`.
+
+- **index**: The current pass's position, from 0. Only inside the loop's body. Example: `brands.index > 0`.
 
 ## group
 
@@ -760,6 +768,10 @@ Fields: `annotations`, `randomize`, `when`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented).
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/group.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/group.ts)
+
+Output schema: [group](outputs/group.json). Cross-field refinements remain normative in the resource module.
+
+- **presented**: True when execution reached the group and its `when` held, so its children could be shown. Example: `brandBlock.presented`.

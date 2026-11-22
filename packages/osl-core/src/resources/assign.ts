@@ -11,8 +11,7 @@
  *
  *   forEach "claimTask" {
  *     over = claimSets.tasks
- *     as   = "task"
- *     maxdiff "priorities" { … set = task … }
+ *     maxdiff "priorities" { … set = claimTask.item … }
  *   }
  *
  * `design` names a declared `table` that holds the design: a `version`

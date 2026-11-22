@@ -30,6 +30,7 @@ import { getResourceKind } from "../resources/index.ts";
 import { checkTableColumnReferences } from "./table-columns.ts";
 import { checkFunctionCalls } from "./function-calls.ts";
 import { scopeHasName, scopeLookupKind } from "./scope.ts";
+import { checkLoopIndexes } from "./loop-index.ts";
 
 /**
  * Always-in-scope names: the literal keywords. Joined with the function and
@@ -104,7 +105,11 @@ export function checkExpressionScope(
   // Two-axis check: (a) every root identifier is in scope; (b) every
   // member access on a name uses a field that the resource's kind
   // exposes (`.presented` / `.value` / `.answered`).
-  const refs = collectReferences(parsed.node);
+  checkLoopIndexes(expr, path, scope, findings, extraBuiltins);
+  const refs = collectReferences(
+    parsed.node,
+    (name) => scopeLookupKind(scope, name) === "forEach",
+  );
   for (const ref of refs) {
     if (ref.root === SESSION_ROOT) {
       const issue = sessionReadIssue(
@@ -122,7 +127,6 @@ export function checkExpressionScope(
       continue;
     }
     if (isBuiltin(ref.root)) continue;
-    if (scope.loopIterators?.has(ref.root)) continue;
     if (extraBuiltins && extraBuiltins.has(ref.root)) continue;
     if (!scopeHasName(scope, ref.root)) {
       findings.push({
@@ -135,24 +139,24 @@ export function checkExpressionScope(
     if (ref.member !== null) {
       const kind = scopeLookupKind(scope, ref.root);
       if (kind === undefined) continue;
-      // Cross-boundary forEach access: `<loopName>.<bodyResourceName>`
-      // lifts a per-iteration body binding to a `T[]` of length
-      // `iterations` — the canonical way to read a loop-body resource
-      // from outside the loop. The result is always an array; further
-      // member access (`<loop>.<body>.<x>`) is forbidden — steer to
-      // `pluck(loop.body, "x")`.
+      // A loop is the list of its passes. Inside its body, `<loop>.item`
+      // and `<loop>.index` are the current pass; anywhere, a pass is read by
+      // index (`<loop>[0]`) or with a `for` over the list.
       if (kind === "forEach") {
-        const bodyMembers = scope.loopBodies.get(ref.root);
-        if (bodyMembers !== undefined && bodyMembers.has(ref.member)) {
-          if (ref.trailingMember !== undefined) {
+        if (ref.member === "item" || ref.member === "index") {
+          if (!scope.enclosingLoops?.has(ref.root))
             findings.push({
               path,
-              level: "medium",
-              reason: `member chain "${ref.root}.${ref.member}.${ref.trailingMember}" broadcasts member access over an array — \`${ref.root}.${ref.member}\` is a per-iteration array (one entry per loop iteration); use a splat \`${ref.root}.${ref.member}[*].${ref.trailingMember}\` (or the equivalent \`[for it in ${ref.root}.${ref.member} : it.${ref.trailingMember}]\`) to extract a property from every entry`,
+              level: "low",
+              reason: `\`${ref.root}.${ref.member}\` is only valid inside the body of forEach "${ref.root}", where it means the current pass; elsewhere read a pass by index (\`${ref.root}[0].${ref.member}\`) or iterate with \`[for pass in ${ref.root} : pass.${ref.member}]\``,
             });
-          }
-          continue;
-        }
+        } else
+          findings.push({
+            path,
+            level: "low",
+            reason: `forEach "${ref.root}" has no member "${ref.member}": it is the list of its passes. Read a pass by index (\`${ref.root}[0].${ref.member}\`) or iterate with \`[for pass in ${ref.root} : pass.${ref.member}]\``,
+          });
+        continue;
       }
 
       // Quota cells are read by name: `<quota>.<cell>.full`. Their shape is
@@ -245,7 +249,10 @@ type ReferenceUse = {
  *
  * The `trailingMember` is consumed by the array-broadcast check.
  */
-function collectReferences(node: Node): ReferenceUse[] {
+function collectReferences(
+  node: Node,
+  isLoop: (name: string) => boolean = () => false,
+): ReferenceUse[] {
   const out: ReferenceUse[] = [];
   const localScope: Set<string>[] = [];
 
@@ -262,6 +269,24 @@ function collectReferences(node: Node): ReferenceUse[] {
         if (!isLocal(n.name)) out.push({ root: n.name, member: null });
         return;
       case "member": {
+        // A pass of a loop read by index (`<loop>[i]…`): the loop is the
+        // reference; the index and the rest of the chain are checked by
+        // `checkLoopIndexes` and the pass's type.
+        let first: Node = n;
+        while (first.t === "member" && first.obj.t === "member")
+          first = first.obj;
+        if (
+          first.t === "member" &&
+          first.computed &&
+          first.obj.t === "ident" &&
+          !isLocal(first.obj.name) &&
+          isLoop(first.obj.name)
+        ) {
+          out.push({ root: first.obj.name, member: null });
+          for (let m: Node = n; m.t === "member"; m = m.obj)
+            if (m.computedKey) visit(m.computedKey);
+          return;
+        }
         const members: string[] = [];
         let root: Node = n;
         while (root.t === "member" && !root.computed) {

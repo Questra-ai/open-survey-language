@@ -269,7 +269,6 @@ text "S2" {
     const hcl = `
 forEach "loop" {
   over = Q1.selected
-  as   = "brand"
 
   number "rating" {
     prompt = "Rate ?"
@@ -335,7 +334,6 @@ group "TourismBlock" {
     const hcl = `
 forEach "loop" {
   over = Q0.value == 1 ? Q1.selected : null
-  as   = "brand"
 
   number "rating" {
     prompt = "Rate?"
@@ -348,10 +346,9 @@ forEach "loop" {
     const loop = r.program![0] as {
       kind: "forEach";
       over: string;
-      as: string;
     };
     expect(loop.kind).toBe("forEach");
-    expect(loop.as).toBe("brand");
+    expect(loop).not.toHaveProperty("as");
     expect(loop.over).toContain("Q1.selected");
     expect(loop.over).toContain("null");
   });
@@ -360,7 +357,6 @@ forEach "loop" {
     const hcl = `
 forEach "loop" {
   over = [for c in Q1.selected : c if c.value != 99]
-  as   = "brand"
 
   number "rating" {
     prompt = "Rate?"
@@ -373,7 +369,6 @@ forEach "loop" {
     const loop = r.program![0] as {
       kind: "forEach";
       over: string;
-      as: string;
     };
     expect(loop.kind).toBe("forEach");
     expect(loop.over).toContain("for");
@@ -387,10 +382,9 @@ forEach "loop" {
     const hcl = `
 forEach "loop" {
   over = items
-  as   = "item"
 
   display "intro" {
-    content = "Round \${loopIndex}"
+    content = "Round \${loop.index + 1}"
   }
 
   radio "rating" {
@@ -429,16 +423,15 @@ number "S7" {
 
 forEach "A2_loop" {
   over = A2_sets.tasks
-  as   = "claim"
 
   display "A2_intro" {
-    when    = loopIndex == 0
+    when    = A2_loop.index == 0
     content = "Next, we'd like you to compare benefits."
   }
 
   maxdiff "A2" {
     prompt     = "Least or most important?"
-    set        = claim
+    set        = A2_loop.item
     items      = [{ value = 1, label = "Claim 1" }, { value = 2, label = "Claim 2" }]
     mostLabel  = "Most important"
     leastLabel = "Least important"
@@ -465,18 +458,16 @@ forEach "A2_loop" {
     const hcl = `
 forEach "outer" {
   over = products
-  as   = "product"
 
   display "header" {
-    content = "\${product.label}"
+    content = "\${outer.item.label}"
   }
 
   forEach "inner" {
-    over = product.claims
-    as   = "claim"
+    over = outer.item.claims
 
     number "rating" {
-      prompt = "Rate \${claim.label}"
+      prompt = "Rate \${inner.item.label}"
       integer = true
     }
   }
@@ -515,10 +506,9 @@ radio "Q1" {
 
 forEach "loop" {
   over = items
-  as   = "item"
 
   radio "Q1" {
-    prompt  = "Loop-body Q1: \${item.label}"
+    prompt  = "Loop-body Q1: \${loop.item.label}"
     choices = [
       { value = 10, label = "Loop-A" }
     ]
@@ -534,7 +524,7 @@ forEach "loop" {
       kind: "forEach";
       body: Array<{ kind: string; name: string; prompt: string }>;
     };
-    expect(loop.body[0]!.prompt).toBe("Loop-body Q1: ${item.label}");
+    expect(loop.body[0]!.prompt).toBe("Loop-body Q1: ${loop.item.label}");
   });
 
   it("parses `autoSet = { when = ..., value = ... }` on input resources using bare expressions", async () => {
@@ -1060,10 +1050,9 @@ choiceList "emailOrder" {
 
 forEach "emailLoop" {
   over = emailOrder.choices
-  as   = "email"
 
   display "emailStimulus" {
-    content = "\${email.label} <img src="\${email.value == 1 ? file("email-1.png").url : file("email-2.png").url}" alt="\${email.label}">"
+    content = "\${emailLoop.item.label} <img src="\${emailLoop.item.value == 1 ? file("email-1.png").url : file("email-2.png").url}" alt="\${emailLoop.item.label}">"
   }
 }
 `;
@@ -1080,8 +1069,8 @@ forEach "emailLoop" {
           resource.kind === "display" && resource.name === "emailStimulus",
       );
       if (display?.kind === "display") {
-        expect(display.content).toContain("${email.label}");
-        expect(display.content).toContain("${email.label}");
+        expect(display.content).toContain("${emailLoop.item.label}");
+        expect(display.content).toContain("${emailLoop.item.label}");
         expect(display.content).toMatch(
           /<img src="[^"]*file\("email-1\.png"\)/,
         );
@@ -1131,11 +1120,10 @@ choiceList "claims" {
 
 forEach "claimTask" {
   over = claimSets.tasks
-  as   = "task"
 
   maxdiff "Q1" {
     prompt     = "Which matters most, and which least?"
-    set        = task
+    set        = claimTask.item
     items      = claims.choices
     mostLabel  = "Most important"
     leastLabel = "Least important"
@@ -1152,7 +1140,7 @@ forEach "claimTask" {
         name: "Q1",
         prompt: "Which matters most, and which least?",
         messages: { required: "Pick one of each." },
-        set: "task",
+        set: "claimTask.item",
         items: { kind: "expression", expression: "claims.choices" },
         mostLabel: "Most important",
         leastLabel: "Least important",

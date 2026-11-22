@@ -39,7 +39,8 @@ export type LoopExpansion =
   | {
       kind: "finite-slots";
       slots: LoopSlot[];
-      iterVar: string;
+      /** The loop whose passes these are; `<loopName>.item` is a slot's item. */
+      loopName: string;
       /** True when the source expression (or aliased var) wraps `shuffle(...)`. */
       randomizeOrder?: boolean;
     }
@@ -61,7 +62,7 @@ export interface LoopExpansionRegistry extends ChoiceSourceRegistry {
 
 export function expandLoopSource(
   over: string,
-  iterVar: string,
+  loopName: string,
   ctx: LoopExpansionRegistry,
 ): LoopExpansion {
   const assignName = resolveAssignment(over, ctx.assigns, ctx.varResources);
@@ -82,7 +83,7 @@ export function expandLoopSource(
     if (altRendered === "null" || altRendered === "undefined") {
       const inner = expandLoopSource(
         renderExpression(parsed.node.cons),
-        iterVar,
+        loopName,
         ctx,
       );
       const gate = renderExpression(parsed.node.test);
@@ -92,7 +93,7 @@ export function expandLoopSource(
       if (inner.kind !== "finite-slots") return inner;
       return {
         kind: "finite-slots",
-        iterVar,
+        loopName,
         slots: inner.slots.map((slot) => ({
           ...slot,
           when: mergeWhen(slot.when, gate),
@@ -102,10 +103,10 @@ export function expandLoopSource(
 
     const consBranch = expandLoopSource(
       renderExpression(parsed.node.cons),
-      iterVar,
+      loopName,
       ctx,
     );
-    const altBranch = expandLoopSource(altRendered, iterVar, ctx);
+    const altBranch = expandLoopSource(altRendered, loopName, ctx);
     if (
       consBranch.kind === "finite-slots" &&
       altBranch.kind === "finite-slots"
@@ -115,7 +116,7 @@ export function expandLoopSource(
       const provenance = inferProvenance(parsed.node, ctx);
       return {
         kind: "finite-slots",
-        iterVar,
+        loopName,
         slots: [
           ...consBranch.slots.map((slot) => ({
             ...slot,
@@ -156,7 +157,7 @@ export function expandLoopSource(
   const randomizeOrder = detectRandomizeOrder(over, parsed.node, ctx);
   return {
     kind: "finite-slots",
-    iterVar,
+    loopName,
     randomizeOrder,
     slots: flattenChoices<Choice>(listed).map((choice) => ({
       ...choice,

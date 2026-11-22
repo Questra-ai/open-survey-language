@@ -48,9 +48,8 @@ var "clip" {
 }
 forEach "eachBrand" {
   over = brands
-  as = "brand"
   text "opinion" {
-    prompt = "![\${brand.label}](\${file("pack-\${brand.value}.png").url}) What do you think of \${brand.label}?"
+    prompt = "![\${eachBrand.item.label}](\${file("pack-\${eachBrand.item.value}.png").url}) What do you think of \${eachBrand.item.label}?"
   }
 }
 `;
@@ -158,7 +157,7 @@ var "wrong" {
           },
           opinion: {
             prompt:
-              '![${brand.label}](${file("boite-${brand.value}.png").url}) Avis sur ${brand.label} ?',
+              '![${eachBrand.item.label}](${file("boite-${eachBrand.item.value}.png").url}) Avis sur ${eachBrand.item.label} ?',
           },
         },
       },
@@ -202,7 +201,7 @@ var "wrong" {
     expect(p[3]).toMatchObject({ kind: "table", from: "segments.csv" });
     const hcl = serializeProgramToHcl(p);
     expect(hcl).toContain('from = file("segments.csv")');
-    expect(hcl).toContain('${file("pack-${brand.value}.png").url}');
+    expect(hcl).toContain('${file("pack-${eachBrand.item.value}.png").url}');
     expect(await program(hcl)).toEqual(p);
   });
 
@@ -222,7 +221,7 @@ var "wrong" {
     expect(result.error).toMatch(message);
   });
 
-  it("enumerates iterator slots over every finite static source", async () => {
+  it("enumerates loop item slots over every finite static source", async () => {
     const p = await program(`checkbox "pick" {
   prompt = "Pick"
   choices = [{ value = 1, label = "One" }, { value = 2, label = "Two" }]
@@ -234,18 +233,15 @@ radioGrid "grid" {
 }
 forEach "literal" {
   over = [{ value = "x", label = "Ex" }, { value = "y", label = "Why" }]
-  as = "item"
-  display "a" { content = "![\${item.label}](\${file("\${item.value}-\${item.label}.png").url})" }
+  display "a" { content = "![\${literal.item.label}](\${file("\${literal.item.value}-\${literal.item.label}.png").url})" }
   forEach "picked" {
     over = pick.selected
-    as = "choice"
-    display "b" { content = "\${file("\${item.value}_\${choice.value}.png").url}" }
+    display "b" { content = "\${file("\${literal.item.value}_\${picked.item.value}.png").url}" }
   }
 }
 forEach "rows" {
   over = grid.rows
-  as = "row"
-  display "c" { content = "\${file("row-\${row.value}.png").url}" }
+  display "c" { content = "\${file("row-\${rows.item.value}.png").url}" }
 }
 `);
     const { files, findings } = referencedFiles(p);
@@ -274,8 +270,7 @@ var "list" {
 }
 forEach "dynamic" {
   over = [for n in list.value : { value = n, label = "N" }]
-  as = "entry"
-  display "shown" { content = "\${file("n-\${entry.value}.png").url} \${file("n-\${entry.other}.png").url} \${file("n-\${upper(entry.label)}.png").url}" }
+  display "shown" { content = "\${file("n-\${dynamic.item.value}.png").url} \${file("n-\${dynamic.item.other}.png").url} \${file("n-\${upper(dynamic.item.label)}.png").url}" }
 }
 var "clip" {
   type = "text"
@@ -290,7 +285,7 @@ var "clip" {
     const literal =
       "the argument of file() must be a string literal, so that every file name is known before the survey runs; an answer, a received value or a computation cannot name a file";
     const slot = (source: string) =>
-      `file("…"): \`\${${source}}\` cannot be enumerated. A slot in a file name must be \`<iterator>.value\` or \`<iterator>.label\` of an enclosing forEach over a finite static list, so that every file name is known before the survey runs`;
+      `file("…"): \`\${${source}}\` cannot be enumerated. A slot in a file name must be \`<loop>.item.value\` or \`<loop>.item.label\` of an enclosing forEach over a finite static list, so that every file name is known before the survey runs`;
     expect(result.findings.map((f) => [f.path, f.level, f.reason])).toEqual([
       [
         "program[1].prompt",
@@ -313,11 +308,11 @@ var "clip" {
         "program[3].body[0].content",
         "low",
         expect.stringMatching(
-          /^file\("…"\): `\$\{entry\.value\}` cannot be enumerated because forEach "dynamic" does not iterate a finite static list \(.+\)$/,
+          /^file\("…"\): `\$\{dynamic\.item\.value\}` cannot be enumerated because forEach "dynamic" does not iterate a finite static list \(.+\)$/,
         ),
       ],
-      ["program[3].body[0].content", "low", slot("entry.other")],
-      ["program[3].body[0].content", "low", slot("upper(entry.label)")],
+      ["program[3].body[0].content", "low", slot("dynamic.item.other")],
+      ["program[3].body[0].content", "low", slot("upper(dynamic.item.label)")],
       ["program[4].expression", "low", literal],
     ]);
     // The verifier reports the same findings as errors.
@@ -328,12 +323,11 @@ var "clip" {
       ).toContain(finding.reason);
   });
 
-  it("does not treat a comprehension variable as a loop iterator", async () => {
+  it("does not treat a comprehension variable as a loop handle", async () => {
     const p = await program(`forEach "loop" {
   over = [{ value = "x", label = "Ex" }]
-  as = "item"
   var "names" {
-    expression = [for item in [1, 2] : file("f-\${item.value}.png").url]
+    expression = [for loop in [1, 2] : file("f-\${loop.item.value}.png").url]
   }
 }
 `);

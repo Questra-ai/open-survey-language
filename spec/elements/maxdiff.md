@@ -9,14 +9,14 @@ One screen of a MaxDiff: the respondent sees a set of items and picks the one th
 ```hcl
 maxdiff "priorities" {
   prompt     = "Which of these matters most to you, and which matters least?"
-  set        = task
+  set        = claimTask.item
   items      = claims.choices
   mostLabel  = "Most important"
   leastLabel = "Least important"
 }
 ```
 
-`set` is required: an expression for the rows of the current task, usually the iterator of a [`forEach`](forEach.md) over an [`assign`](assign.md)'s `tasks`. `items` is required: the list the design's numbers refer to, each entry `{ value, label }` with unique values, written out or produced by an expression such as `claims.choices`. The design carries the numbers and the survey carries the wording, so the wording is translated here. `mostLabel` and `leastLabel` are required and name the two judgments.
+`set` is required: an expression for the rows of the current task, usually the current item of a [`forEach`](forEach.md) (`claimTask.item`) over an [`assign`](assign.md)'s `tasks`. `items` is required: the list the design's numbers refer to, each entry `{ value, label }` with unique values, written out or produced by an expression such as `claims.choices`. The design carries the numbers and the survey carries the wording, so the wording is translated here. `mostLabel` and `leastLabel` are required and name the two judgments.
 
 The order of the items on each screen comes from the design, which is balanced by position, so the element has nothing to order. A best-worst screen is always answered by the respondent: it takes no `optional`, `default`, `disabled` or `autoSet`. A follow-up such as an anchoring question is an ordinary question after the `maxdiff` inside the loop, or a grid after the loop.
 

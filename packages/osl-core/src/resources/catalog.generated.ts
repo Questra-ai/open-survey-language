@@ -57,6 +57,8 @@ export { outputSchemaValueType } from "./custom.ts";
 export { customOutputsJsonSchema } from "./custom.ts";
 export { DateResourceSchema } from "./date.ts";
 export type { DateResource } from "./date.ts";
+export type { ForEachResource } from "./for-each.ts";
+export { ForEachResourceSchema } from "./for-each.ts";
 export { MaxdiffResourceSchema } from "./maxdiff.ts";
 export type { MaxdiffResource } from "./maxdiff.ts";
 export { NumberGridResourceSchema } from "./number-grid.ts";

@@ -6,11 +6,10 @@
  *
  *   forEach "claimTask" {
  *     over = claimSets.tasks
- *     as   = "task"
  *
  *     maxdiff "priorities" {
  *       prompt     = "Which of these matters most to you, and which matters least?"
- *       set        = task
+ *       set        = claimTask.item
  *       items      = claims.choices
  *       mostLabel  = "Most important"
  *       leastLabel = "Least important"

@@ -1,7 +1,5 @@
 {
-  "metadata": {
-    "selected": [null, null]
-  },
+  "metadata": {},
   "text": {
     "value": [true, false],
     "optOut": [true, false],
@@ -146,10 +144,10 @@
     "tasks": [true, true]
   },
   "forEach": {
-    "selected": [null, null]
+    "item": [true, null],
+    "index": [true, false]
   },
   "group": {
-    "presented": [true, null],
-    "selected": [null, null]
+    "presented": [true, false]
   }
 }

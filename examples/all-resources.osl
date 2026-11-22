@@ -200,11 +200,10 @@ assign "designSets" {
 # forEach, with a nested maxdiff
 forEach "designTasks" {
   over=designSets.tasks
- as="task"
  annotations={ "ui/progress"="tasks" }
  maxdiff "bestWorst" {
   prompt="Most and least?"
- set=task
+ set=designTasks.item
  items=[{value="a",label="A"},{value="b",label="B"},{value="c",label="C"}]
  mostLabel="Most"
  leastLabel="Least"
@@ -214,10 +213,9 @@ forEach "designTasks" {
 # forEach, with a nested conjoint
 forEach "profileTasks" {
   over=designSets.tasks
- as="profiles"
  conjoint "product" {
   prompt="Choose"
- profiles=profiles
+ profiles=profileTasks.item
  attributes=[{name="format",label="Format",levels=[{value="a",label="A"},{value="b",label="B"}]},{name="price",label="Price",levels=[{value=1,label="$1"},{value=2,label="$2"}]}]
  noneLabel="None of these"
  }

@@ -5,11 +5,10 @@
  *
  *   forEach "phoneTask" {
  *     over = phoneSets.tasks
- *     as   = "task"
  *
  *     conjoint "preferred" {
  *       prompt     = "Which of these phones would you choose?"
- *       profiles   = task
+ *       profiles   = phoneTask.item
  *       attributes = [
  *         { name = "brand", label = "Brand", levels = [{ value = "acme", label = "Acme" }, { value = "bolt", label = "Bolt" }] },
  *         { name = "price", label = "Price", levels = [{ value = 399, label = "$399" }, { value = 499, label = "$499" }] }

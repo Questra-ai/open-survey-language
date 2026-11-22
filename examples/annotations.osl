@@ -51,13 +51,12 @@ page "fit" {
 
 forEach "followUps" {
   over = [for zone in [chest, waist] : zone.selected if zone.value != "right"]
-  as   = "issue"
   annotations = {
     "acme/carousel" = true
   }
 
   text "detail" {
-    prompt = "You answered ${issue.label}. What would improve the fit?"
+    prompt = "You answered ${followUps.item.label}. What would improve the fit?"
     annotations = {
       "osl/multiline" = true
       # A literal dollar-brace is written with the HCL escape; annotation

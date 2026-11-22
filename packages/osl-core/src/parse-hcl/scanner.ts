@@ -7,7 +7,7 @@
  * followed by `{`. Strings, comments (`#`, `//`, block comments), and
  * heredocs are skipped so keywords inside content don't false-match.
  *
- * Nested-body resources (`forEach`, `group`) nest other resources. Their
+ * Nested-body resources (`page`, `group`, `forEach`) nest other resources. Their
  * bodies are scanned recursively and children land on
  * `ScannedBlock.children`, preserving cross-kind order inside the parent
  * the same way the top-level scan preserves it across the program.
@@ -22,7 +22,7 @@ export type ScannedBlock = {
   label?: string;
   offset: number;
   /**
-   * Children of nested-body blocks (`forEach`, `group`); undefined for
+   * Children of nested-body blocks (`page`, `group`, `forEach`); undefined for
    * kinds that don't nest other resources. Populated by recursing into
    * the parent's brace range.
    */
@@ -68,7 +68,7 @@ export function scanTopLevelBlocks(src: string): ScannedBlock[] {
  * blocks at LOCAL depth 0 (relative to the supplied range), so callers
  * recurse into a parent block's brace interior to find its child blocks.
  *
- * For nested-body blocks (`forEach`, `group`) the scanner descends into
+ * For nested-body blocks (`page`, `group`, `forEach`) the scanner descends into
  * the body and stores the children on `block.children`, then jumps `i`
  * past the closing brace so the outer scan continues cleanly. For every
  * other kind we open the block (depth++),
@@ -492,7 +492,7 @@ export type ScannedUnknownBlock = {
 /**
  * Find block declarations that look like resources but use an unknown kind
  * (e.g. `ask` or `question` blocks). Scans top-level blocks and
- * resources nested directly inside nested-body blocks (`forEach`, `group`).
+ * resources nested directly inside nested-body blocks (`page`, `group`, `forEach`).
  */
 export function scanUnknownResourceBlocks(src: string): ScannedUnknownBlock[] {
   const index = createTextIndex(src);
@@ -503,7 +503,7 @@ export function scanUnknownResourceBlocks(src: string): ScannedUnknownBlock[] {
 
 /**
  * Flat scan of every resource block in source order, including bodies of
- * nested resources (`forEach`, `group`). Offsets and ranges refer to the
+ * nested resources (`page`, `group`, `forEach`). Offsets and ranges refer to the
  * full source string.
  */
 export function scanProgramBlocksFlat(src: string): ScannedSourceBlock[] {

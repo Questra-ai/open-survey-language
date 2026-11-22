@@ -137,7 +137,6 @@ describe("resource-produced and field-expected types", () => {
         {
           kind: "forEach",
           name: "L",
-          as: "item",
           over: "7",
           body: [number("N")],
         },
@@ -173,7 +172,7 @@ describe("resource-produced and field-expected types", () => {
       ]),
     ).toEqual([]);
   });
-  it("keeps loop-body resources lexical, types iterators and lifted outputs, and shares group scope", () => {
+  it("keeps loop-body resources lexical, types the current pass and the list of passes, and shares group scope", () => {
     const program = ProgramSchema.parse([
       {
         kind: "var",
@@ -183,7 +182,6 @@ describe("resource-produced and field-expected types", () => {
       {
         kind: "forEach",
         name: "L",
-        as: "item",
         over: "Items.value",
         body: [
           { kind: "group", name: "G", body: [number("Inside")] },
@@ -191,14 +189,14 @@ describe("resource-produced and field-expected types", () => {
             kind: "var",
             name: "Local",
             type: "number",
-            expression: "item",
+            expression: "L.item + L.index",
           },
         ],
       },
       {
         kind: "var",
         name: "Outside",
-        expression: "[for answer in L.Inside : answer.value]",
+        expression: "[for pass in L : pass.Inside.value]",
       },
     ]);
     const index = buildResourceScopes(program);
@@ -206,10 +204,12 @@ describe("resource-produced and field-expected types", () => {
     expect(index.byPath.get("program[1].body[1]")!.declared.has("Inside")).toBe(
       true,
     );
-    expect(env(program, "program[1].body[1]").resolve("item")).toBe("integer");
-    expect(
-      formatValueType(env(program, "program[2]").resolve("L", "Inside")),
-    ).toContain("Array<");
+    expect(env(program, "program[1].body[1]").resolve("L", "item")).toBe(
+      "integer",
+    );
+    expect(formatValueType(env(program, "program[2]").resolve("L"))).toBe(
+      "Array<{ item: integer, index: integer, G: { presented: boolean }, Inside: { value: number | null, optOut: null, answered: boolean, presented: boolean }, Local: { value: number } }>",
+    );
     expect(mismatches(program)).toEqual([]);
   });
   it("checks a grid's rows and columns written as expressions", () => {

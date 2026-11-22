@@ -97,9 +97,11 @@ proof of every operator, method or respondent-dependent domain invariant.
 
 [resources/scopes.ts](../packages/osl-core/src/resources/scopes.ts) is shared by
 verification and editor services. Global resources permit forward references;
-groups share their enclosing scope. Loop bodies are lexical, with the existing
-sequential visibility of body siblings, iterator names and loop counters. From
-outside, `Loop.Body` lifts body bindings to per-iteration arrays. A constraint can
+pages and groups share their enclosing scope. Loop bodies are lexical, with
+sequential visibility of body siblings; inside, `Loop.item` and `Loop.index` are
+the current pass. A loop's name is the list of its passes, each typed with its
+`item`, `index` and every member of the body's elements, so `Loop[0].Body.value`
+and `[for pass in Loop : pass.Body.value]` are checked. A constraint can
 refer to its own input name. Choice visibility still has a separate domain rule
 against depending on the parent answer. General Q-code case recovery remains;
 termination syntax and lookup policy remain unchanged in this prerequisite.
@@ -112,7 +114,7 @@ Both editors use the same core analysis for diagnostics and the same scope/outpu
 contracts for completion and hover. Synchronous provider APIs reuse a bounded
 cache of exact-source analyzed documents. While analysis is pending or parsing is
 incomplete, source scanning supplies scope suggestions without inventing result
-types. Nested object/iterator properties and loop body members use inferred types.
+types. Nested object properties, a loop's item and the members of a pass use inferred types.
 Fully semantic find-all-references is not provided: general references still
 locate lexical word occurrences, filtered by resource scope. This is a
 single-document service, not a multi-file compiler.

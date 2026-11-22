@@ -1,144 +1,124 @@
 import { ANNOTATION_FIELDS, type Annotations } from "../shared/annotations.ts";
 /**
- * `forEach` — the ONE nested resource. Its `body: Resource[]` is a true
- * scope: items inside reference each other plus the `as` binding.
+ * `forEach` — repeats its body once per item of `over`. The loop's name is
+ * the handle: it is the list of passes, everywhere. A pass has `item`,
+ * `index` and the body's elements by name.
  *
- * Implicit loop counters `loopIndex` / `loop` are also in scope inside
- * the body.
+ * Inside the body, `<loop>.item` and `<loop>.index` mean the current pass,
+ * and siblings are referenced bare. Another pass is reached by index
+ * (`<loop>[<loop>.index - 1].item`). Outside the body, a loop is read by
+ * index (`<loop>[0].rating.value`) or with a `for` over the list; body names
+ * do not escape it. See `verifier/loop-index.ts` for the index rules.
  *
- * HCL surface: child resources are authored as native nested blocks —
- * `forEach "loop" { radio "Q1" {} text "Q2" {} }` — exactly the same
- * surface every resource uses at the top level. The parser prebuilds
- * the `Resource[]` and threads it through via `FOREACH_BODY_KEY`
- * (a private symbol on the body object); see
- * `parse-hcl/assemble.ts`.
+ * HCL surface: child resources are authored as native nested blocks, the
+ * same surface every resource uses at the top level. The parser prebuilds
+ * the `Resource[]` and threads it through via `NESTED_BODY_KEY`.
  *
- * Iteration model — `over` is the ONE knob. `forEach` does NOT accept
- * `where` or `when`; use `over` instead (per-item filter via list
- * comprehension, whole-loop gate via `condition ? source : null`):
+ * `over` is the one knob. Shuffling and filtering are written in it:
  *
- *   - Per-item filter: use a Terraform-style list comprehension with an
- *     `if` clause. The iter var is in scope across the body and filter.
- *
- *       over = [for r in Q2.rows : r if Q2.value[r.value] == 1]
- *
- *   - Whole-loop short-circuit: ternary in `over`. `null` / `undefined`
- *     evaluate to "skip the loop entirely" — equivalent to an empty
- *     array.
- *
- *       over = contains(Q14, 1) ? Q26.selected : null
- *
- *   - Combined: nest the comprehension inside the ternary.
- *
- *       over = contains(Q14, 1) ? [for c in Q26.selected : c if c.value != 9] : null
+ *   - Shuffle: `over = shuffle(Q1.selected)`.
+ *   - Per-item filter: `over = [for r in Q2.rows : r if Q2.value[r.value] == 1]`.
+ *   - Whole-loop gate: `over = contains(Q14.value, 1) ? Q26.selected : null`.
  *
  * `over` evaluation contract (every downstream runtime / adapter MUST
  * honor):
  *
- *     array          → iterate, one body invocation per element
- *     empty array    → zero iterations
+ *     array          → iterate, one pass per element
+ *     empty array    → zero passes
  *     null           → treated as empty array (loop skipped, no warning)
- *     undefined      → treated as empty array (loop skipped, no warning)
  *     anything else  → authoring error; verifier flags statically when possible
- *
- * Schema cycle note: `body` references the recursive `Resource` union,
- * which is assembled in `./index.ts` from every kind's `schema` (including
- * this one). To break the cycle without forcing CommonJS-style `require`,
- * we register a resolver that `./index.ts` populates after building the
- * union; `z.lazy` reads from that resolver.
  */
 import { z } from "zod";
 import { expressionField, type Expression } from "../shared/expression.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
+import { elementType } from "../expressions/value-types.ts";
 import type { Resource, ResourceKindSpec } from "./registry.ts";
 import { lazyResourceSchema, readNestedBody } from "./nested-body.ts";
+import { defineResource } from "./definition.ts";
 
-/**
- * `forEach` carries the standard non-gating resource tag fields
- * (declared page membership) but NOT `when` — loop gating is
- * expressed via `over` evaluating to `null` / `[]`. See file docstring.
- */
+/** @public */
 export type ForEachResource = {
   kind: "forEach";
   name: Identifier;
   /**
-   * Iterator source (full DSL expression). Evaluating to `null`,
-   * `undefined`, or `[]` skips the loop entirely. Use a list
-   * comprehension `[for x in src : x if pred]` for per-item predicates
-   * and a ternary for whole-loop gating.
+   * The list of items (full DSL expression). Evaluating to `null` or `[]`
+   * skips the loop entirely.
    */
   over: Expression;
-  /** Name bound to the current item inside the body. */
-  as: Identifier;
   /**
-   * Per-iteration body. In HCL these are authored as native nested
-   * blocks (`radio "Q1" {}`, `text "Q2" {}`, …) inside the loop —
-   * identical syntax to the top-level resource surface.
+   * The body of each pass, authored as native nested blocks inside the
+   * loop.
    */
   body: Resource[];
   annotations?: Annotations;
 };
 
-export const ForEachResourceSchema = z.object({
-  kind: z.literal("forEach"),
-  name: IdentifierSchema,
-  over: expressionField({ type: "array", items: "any" }),
-  as: IdentifierSchema,
-  body: z.array(lazyResourceSchema),
-  ...ANNOTATION_FIELDS,
-}) as z.ZodType<ForEachResource>;
+/** @public */
+export const ForEachResourceSchema = z
+  .object({
+    kind: z.literal("forEach"),
+    name: IdentifierSchema,
+    over: expressionField({ type: "array", items: "any" }),
+    body: z.array(lazyResourceSchema),
+    ...ANNOTATION_FIELDS,
+  })
+  .strict() as z.ZodType<ForEachResource>;
 
-export const forEachKind: ResourceKindSpec<ForEachResource> = {
-  kind: "forEach",
-  schema: ForEachResourceSchema,
-  description:
-    "Iterating block. Binds `<as>` to each item in `over` and renders `body` per iteration.",
-  authoring: "named",
-  exposes: { presented: false, value: false, answered: false },
-  fromHcl(label, body, ctx) {
-    const bodyResources = readNestedBody(body);
-    // A loop has no `when` (it is gated through `over`) and no page.
-    return {
-      kind: "forEach",
-      name: label!,
-      over: ctx.requireRuntimeExpression(body["over"], "over"),
-      as: ctx.stripInterp(body["as"]) as string,
-      body: bodyResources,
-    };
-  },
-  verify(resource, ctx) {
-    ctx.checkExpressionScope(resource.over, `${ctx.path}.over`);
+export const forEachKind: ResourceKindSpec<ForEachResource> =
+  defineResource<ForEachResource>({
+    kind: "forEach",
+    schema: ForEachResourceSchema,
+    description:
+      "Loop. Repeats its nested body once per item of `over`; its name is the list of passes, each with `item`, `index` and the body's elements.",
+    authoring: "named",
+    members: {
+      item: {
+        schema: z.unknown(),
+        description:
+          "The current pass's item from `over`. Only inside the loop's body; elsewhere read a pass by index, such as `brands[0].item`.",
+        example: "brands.item.label",
+        type: (resource, context) =>
+          elementType(context.expression(resource.over)),
+      },
+      index: {
+        schema: z.number().int(),
+        description:
+          "The current pass's position, from 0. Only inside the loop's body.",
+        example: "brands.index > 0",
+      },
+    },
+    fromHcl(label, body, ctx) {
+      // A loop has no `when`: it is gated through `over`.
+      return {
+        kind: "forEach",
+        name: label!,
+        over: ctx.requireRuntimeExpression(body["over"], "over"),
+        body: readNestedBody(body),
+      };
+    },
+    verify(resource, ctx) {
+      ctx.checkExpressionScope(resource.over, `${ctx.path}.over`);
 
-    // Body scope is LEXICALLY scoped: snapshot `declared` before the
-    // body walk and restore it afterward. Inside the body, the `as`
-    // binding is in scope along with implicit loop counters
-    // (`loopIndex`, `loop`); body-resource names also go into
-    // `declared` (mounted by their own `verify` methods) so siblings
-    // inside the same body can reference each other bare. After the
-    // body completes, every body-introduced declaration is torn down —
-    // bare references to a body-local name from outside the loop are
-    // an undeclared-identifier finding. To read a body resource from
-    // outside the loop, use the namespaced form `<loopName>.<bodyName>`,
-    // which is validated by `expression-checks.ts` against
-    // `scope.loopBodies`.
-    const beforeDeclared = new Map(ctx.scope.declared);
-    const beforeIterators = ctx.scope.loopIterators;
-    ctx.scope.loopIterators = new Set([
-      ...(beforeIterators ?? []),
-      resource.as,
-    ]);
-    ctx.scope.declared.set(resource.as, "forEach");
-    ctx.scope.declared.set("loopIndex", "forEach");
-    ctx.scope.declared.set("loop", "forEach");
+      // The body is a lexical scope: its names are visible to its siblings
+      // and torn down after it, so a body name read bare from outside the
+      // loop is undeclared. Inside, the loop's own name reaches the
+      // current pass (`<loop>.item`, `<loop>.index`).
+      const beforeDeclared = new Map(ctx.scope.declared);
+      const beforeLoops = ctx.scope.enclosingLoops;
+      ctx.scope.enclosingLoops = new Set([
+        ...(beforeLoops ?? []),
+        resource.name,
+      ]);
+      ctx.scope.declared.set(resource.name, "forEach");
 
-    ctx.visitResources(resource.body, `${ctx.path}.body`);
+      ctx.visitResources(resource.body, `${ctx.path}.body`);
 
-    ctx.scope.loopIterators = beforeIterators;
-    ctx.scope.declared.clear();
-    for (const [name, kind] of beforeDeclared) {
-      ctx.scope.declared.set(name, kind);
-    }
+      ctx.scope.enclosingLoops = beforeLoops;
+      ctx.scope.declared.clear();
+      for (const [name, kind] of beforeDeclared) {
+        ctx.scope.declared.set(name, kind);
+      }
 
-    ctx.scope.declared.set(resource.name, "forEach");
-  },
-};
+      ctx.scope.declared.set(resource.name, "forEach");
+    },
+  });

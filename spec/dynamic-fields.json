@@ -11,7 +11,7 @@
     ]
   },
   "metadata": {
-    "producedValue": "not exposed or unresolved",
+    "producedValue": "resource-owned",
     "fields": [{ "path": "name", "kind": "text" }]
   },
   "text": {
@@ -3006,7 +3006,7 @@
     ]
   },
   "forEach": {
-    "producedValue": "not exposed or unresolved",
+    "producedValue": "resource-owned",
     "fields": [
       {
         "path": "over",
@@ -3017,7 +3017,7 @@
     ]
   },
   "group": {
-    "producedValue": "not exposed or unresolved",
+    "producedValue": "resource-owned",
     "fields": [
       {
         "path": "when",

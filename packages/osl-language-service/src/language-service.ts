@@ -371,10 +371,7 @@ export function hoverOsl(
     )?.[1];
   if (chain) {
     const context = authoringContext(document, offset);
-    if (
-      context.env &&
-      (chain.includes(".") || context.scope.iterators.has(chain))
-    ) {
+    if (context.env && (chain.includes(".") || chain.includes("["))) {
       const type = inferExpressionType(`${chain}.${word.word}`, context.env);
       if (type !== "any")
         return {
@@ -760,8 +757,7 @@ function expressionCompletions(
   if (
     chainPrefix &&
     context.env &&
-    (chainPrefix[1]!.includes(".") ||
-      context.scope.iterators.has(chainPrefix[1]!))
+    (chainPrefix[1]!.includes(".") || chainPrefix[1]!.includes("["))
   ) {
     const fields = typeFields(
       inferExpressionType(chainPrefix[1]!, context.env),
@@ -784,27 +780,12 @@ function expressionCompletions(
     const declaration = context.visible.find(
       (b) => b.label === resolveScopedName(context.scope, memberPrefix[1]!),
     );
-    if (declaration?.kind === "forEach") {
-      const resource = context.index.resources.get(declaration.label!);
-      if (resource?.kind === "forEach") {
-        const flatten = (
-          body: import("@questra-ai/osl-core/portable").Resource[],
-        ): import("@questra-ai/osl-core/portable").Resource[] =>
-          body.flatMap((r) =>
-            r.kind === "group" ? [r, ...flatten(r.body)] : [r],
-          );
-        lifted = flatten(resource.body).map((child) => ({
-          label: child.name,
-          kind: "property" as const,
-          detail: context.env
-            ? formatValueType(
-                context.env.resolve(declaration.label!, child.name),
-              )
-            : "per-iteration resource array",
-          insertText: child.name,
-        }));
-      }
-    }
+    // A loop's `item` and `index` are the current pass, only inside its body.
+    if (
+      declaration?.kind === "forEach" &&
+      !context.scope.loops.has(declaration.label!)
+    )
+      return [];
     // Quota cells are read by name: `<quota>.<cell>.full`.
     const declared = declaration?.label
       ? context.index.resources.get(declaration.label)
@@ -887,21 +868,7 @@ function expressionCompletions(
     insertText: `${fn.name}(\${0})`,
   }));
 
-  return [
-    ...declarations,
-    ...[...context.scope.iterators.keys()]
-      .filter((name) => !declarations.some((d) => d.label === name))
-      .map((name) => ({
-        label: name,
-        kind: "variable" as const,
-        detail: context.env
-          ? formatValueType(context.env.resolve(name))
-          : "loop iterator",
-        insertText: name,
-      })),
-    sessionRoot,
-    ...functions,
-  ];
+  return [...declarations, sessionRoot, ...functions];
 }
 
 const SESSION_ROOT_MARKDOWN = `**session** — what an expression can read about the respondent's session: ${SESSION_MEMBER_SPECS.map((spec) => `\`session.${spec.name}\``).join(", ")}.`;

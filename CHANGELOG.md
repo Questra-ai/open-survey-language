@@ -19,7 +19,13 @@ so this entry describes the language as it is, not how it got here.
   `minSeconds` and `when`, and it never holds another page. An element written
   outside any page is a page of its own; the survey's order is document order.
   A `group` orders (`randomize`) and conditions (`when`) its nested children.
-  Nesting in a page or group never changes an element's name.
+  Nesting in a page or group never changes an element's name. A `forEach`
+  repeats its body once per item of `over`, where shuffling and filtering are
+  written. The loop's name is the list of its passes, each with `item`, `index`
+  and the body's elements: inside the body `brand.item` and `brand.index` are
+  the current pass, anywhere else a pass is read by index (`brand[0]`) or with a
+  `for`. An index that can fall outside the list, or that reads a later pass's
+  answers from inside the body, is an error unless guarded.
 - **Routing and data.** An `outcome` states its `disposition`, a reporting
   `label` and the translated closing `message`; every `terminate` names one as a
   reference (`outcome = underage`). A `skip` jumps forward to a later question or

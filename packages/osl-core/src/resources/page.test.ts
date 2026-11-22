@@ -88,7 +88,7 @@ describe("pages nest their elements", () => {
             '\n}\n page "B" {\n' +
             text("d") +
             "\n}\n}",
-          'forEach "each" {\n over = [1, 2]\n as = "pass"\n page "perPass" {\n' +
+          'forEach "each" {\n over = [1, 2]\n page "perPass" {\n' +
             text("e") +
             "\n}\n}",
         ].join("\n"),

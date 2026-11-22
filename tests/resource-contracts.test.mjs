@@ -176,10 +176,20 @@ test("every kind offers exactly its members in completion and hover", () => {
       ...baseline[r.kind],
       ...overrides[r.kind],
     };
-    const source = `${r.kind} "Subject" {}\nvar "Probe" {\n expression = Subject.`;
+    // A loop's `item` and `index` are the current pass, inside its body.
+    const [source, close] =
+      r.kind === "forEach"
+        ? [
+            `forEach "Subject" {\n over = [1]\n var "Probe" {\n expression = Subject.`,
+            "\n}\n}",
+          ]
+        : [
+            `${r.kind} "Subject" {}\nvar "Probe" {\n expression = Subject.`,
+            "\n}",
+          ];
     assert.deepEqual(
       service
-        .completions(source + "value\n}", source.length)
+        .completions(source + "value" + close, source.length)
         .map((c) => c.label),
       EXPRESSION_MEMBERS.filter((m) => expected[m.name][0] !== false).map(
         (m) => m.name,
@@ -188,7 +198,7 @@ test("every kind offers exactly its members in completion and hover", () => {
     );
     for (const [name, [available]] of Object.entries(expected)) {
       if (available === false) continue;
-      const text = source + name + "\n}";
+      const text = source + name + close;
       assert(
         service.hover(text, source.length + 1)?.markdown.includes(name),
         `${r.kind}.${name}`,

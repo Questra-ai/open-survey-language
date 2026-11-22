@@ -4,10 +4,9 @@ import { structuralDiagnostics } from "./structural-diagnostics.ts";
 
 const SYNTHETIC_STUDY = `forEach "Tasks" {
  over = Design.tasks
- as = "item"
  maxdiff "Preference" {
  prompt = "Pick most and least"
- set = item
+ set = Tasks.item
  items = Claims.choices
  mostLabel = "Most"
  leastLabel = "Least"
@@ -22,15 +21,23 @@ describe("structuralDiagnostics", () => {
     ).toEqual([]);
   });
 
+  it("reports as on forEach as unknown", () => {
+    const text = 'forEach "loop" {\n  over = [1]\n  as="item"\n}\n';
+    expect(
+      structuralDiagnostics(text).map((item) => [item.code, item.message]),
+    ).toEqual([
+      ["unknown-attribute", 'Unknown attribute "as" on forEach "loop".'],
+    ]);
+  });
+
   it("maps unknown nested attributes to the attribute key", () => {
     const text = `
 forEach "loop" {
   over = items
-  as   = "item"
 
   maxdiff "Q1" {
     prompt = "Pick most and least"
-    set    = item
+    set    = loop.item
     bogus  = true
   }
 }

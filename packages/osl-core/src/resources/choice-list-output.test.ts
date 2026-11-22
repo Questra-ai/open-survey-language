@@ -100,7 +100,6 @@ describe("choiceList expression output", () => {
       {
         kind: "forEach",
         name: "L",
-        as: "item",
         over: "[1]",
         body: [{ kind: "choiceList", name: "Local", choices: [] }],
       },

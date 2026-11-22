@@ -18,7 +18,6 @@ var "Numbers" {
 }
 forEach "Loop" {
  over=Numbers.value
- as="item"
  group "Group" {
   number "Inner" {
  prompt="Value"
@@ -27,7 +26,7 @@ forEach "Loop" {
  }
  var "Local" {
  type="number"
- expression=item
+ expression=Loop.item
  }
 }
 var "Result" {
@@ -56,37 +55,58 @@ describe("shared editor dynamic contracts", () => {
       "expression → Array<",
     );
   });
-  it("shares forward globals, lexical loop iterators, group names and self-answer scope", async () => {
+  it("shares forward globals, the loop handle, group names and self-answer scope", async () => {
     const doc = await parseOslDocument(source, {}, parse);
-    const inside = completeOsl(doc, at(source, "expression=item"));
-    expect(inside.some((item) => item.label === "item")).toBe(true);
+    const inside = completeOsl(doc, at(source, "expression=Loop.item", 11));
+    expect(inside.some((item) => item.label === "Loop")).toBe(true);
     expect(inside.some((item) => item.label === "Inner")).toBe(true);
     expect(inside.some((item) => item.label === "Future")).toBe(true);
+    const current = completeOsl(doc, at(source, "expression=Loop.", 16));
+    expect(current.map((item) => [item.label, item.detail])).toEqual([
+      ["item", expect.stringContaining("integer")],
+      ["index", expect.stringContaining("integer")],
+    ]);
     const outside = completeOsl(
       doc,
       at(source, "expression=NumberChoice.value"),
     );
-    expect(
-      outside.some((item) => item.label === "item" || item.label === "Inner"),
-    ).toBe(false);
+    expect(outside.some((item) => item.label === "Inner")).toBe(false);
     const self = definitionOsl(doc, at(source, "expression=Inner", 14));
     expect(self?.range).toBeDefined();
   });
   it("keeps lexical completion for incomplete expressions without inventing result types", async () => {
-    const incomplete = source.replace("expression=item", "expression=it");
+    const incomplete = source.replace("expression=Loop.item", "expression=Lo");
     const doc = await parseOslDocument(incomplete, {}, parse);
     expect(
-      completeOsl(doc, at(incomplete, "expression=it")).some(
-        (item) => item.label === "item",
+      completeOsl(doc, at(incomplete, "expression=Lo")).some(
+        (item) => item.label === "Loop",
       ),
     ).toBe(true);
-    const broken = source.replace("expression=item", "expression=item.");
+    const broken = source.replace("expression=Loop.item", "expression=Loop.");
     const brokenDoc = await parseOslDocument(broken, {}, parse);
     expect(
-      completeOsl(brokenDoc, at(broken, "expression=item", 11)).some(
-        (item) => item.label === "item",
+      completeOsl(brokenDoc, at(broken, "expression=Loop.")).map(
+        (item) => item.label,
       ),
-    ).toBe(true);
+    ).toEqual(["item", "index"]);
+  });
+  it("completes a pass read by index from its item, index and body elements", async () => {
+    const text =
+      source +
+      'var "First" {\n expression = length(Loop) > 0 ? Loop[0].Inner.value : null\n}\n';
+    const doc = await parseOslDocument(text, {}, parse);
+    expect(doc.diagnostics).toEqual([]);
+    expect(
+      completeOsl(doc, at(text, "Loop[0].")).map((item) => item.label),
+    ).toEqual(["item", "index", "Group", "Inner", "Local"]);
+    expect(
+      completeOsl(doc, at(text, "Loop[0].Inner.")).map((item) => item.label),
+    ).toEqual(["value", "optOut", "answered", "presented"]);
+    expect(hoverOsl(doc, at(text, "Loop[0].Inner.v", 15))?.contents.value).toBe(
+      "**Loop[0].Inner.value** → number | null",
+    );
+    const outside = completeOsl(doc, at(text, "Loop[0]", 4));
+    expect(outside.some((item) => item.label === "item")).toBe(false);
   });
   it("publishes a precise produced/expected mismatch from core", async () => {
     const bad = source.replace(
@@ -109,12 +129,13 @@ it("uses generic nested non-choice outputs in the editor and rejects incompatibl
   const doc = await parseOslDocument(text, {}, parse);
   expect(doc.diagnostics).toEqual([]);
   expect(
-    completeOsl(doc, at(text, "expression = point.position.")).map(
+    completeOsl(doc, at(text, "expression = eachPoint.item.position.")).map(
       (item) => item.label,
     ),
   ).toEqual(expect.arrayContaining(["x", "y"]));
   expect(
-    hoverOsl(doc, at(text, "expression = point.position.x"))?.contents.value,
+    hoverOsl(doc, at(text, "expression = eachPoint.item.position.x"))?.contents
+      .value,
   ).toContain("integer");
   const bad = text.replace('type = "number"', 'type = "boolean"');
   expect(

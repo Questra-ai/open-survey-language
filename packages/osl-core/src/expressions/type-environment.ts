@@ -1,4 +1,5 @@
 import { getResourceKind, type Resource } from "../resources/index.ts";
+import { memberAvailableOn } from "../resources/definition.ts";
 import {
   resolveScopedName,
   type ResourceScope,
@@ -8,7 +9,6 @@ import { STANDARD_FUNCTIONS } from "./functions.ts";
 import { SESSION_ROOT, SESSION_VALUE_TYPE } from "./globals.ts";
 import {
   arrayType,
-  elementType,
   memberType,
   inferExpressionType,
   type TypeEnvironment,
@@ -34,26 +34,6 @@ export function resourceTypeEnvironment(
         (member === "presented" && spec?.exposes.presented))
     )
       return "boolean";
-    if (resource.kind === "forEach") {
-      const find = (body: Resource[]): Resource | undefined =>
-        body.find((r) => "name" in r && r.name === member) ??
-        body
-          .flatMap((r) =>
-            r.kind === "group" || r.kind === "page" ? [find(r.body)] : [],
-          )
-          .find(Boolean);
-      const child = find(resource.body);
-      if (child)
-        return arrayType({
-          type: "object",
-          fields: {
-            value: output(child, "value"),
-            answered: output(child, "answered"),
-            presented: output(child, "presented"),
-          },
-          open: true,
-        });
-    }
     return (
       spec?.outputType?.(resource, member, {
         resource: (name) => index.resources.get(name),
@@ -61,25 +41,58 @@ export function resourceTypeEnvironment(
       }) ?? "any"
     );
   };
+  /**
+   * An element as one field of a loop pass: every member it has, typed. A
+   * nested loop is its own list of passes.
+   */
+  const element = (resource: Resource): ValueType | undefined => {
+    if (resource.kind === "forEach") return arrayType(pass(resource));
+    const spec = getResourceKind(resource.kind);
+    if (!spec?.members) return undefined;
+    const names = [
+      ...Object.keys(spec.members).filter(
+        (member) => memberAvailableOn(spec, resource, member) === true,
+      ),
+      ...(resource.kind === "custom"
+        ? Object.keys(resource.outputs ?? {})
+        : []),
+    ];
+    if (resource.kind === "quota")
+      names.push(...resource.cells.map((cell) => cell.name));
+    if (!names.length) return undefined;
+    return {
+      type: "object",
+      fields: Object.fromEntries(
+        names.map((member) => [member, output(resource, member)]),
+      ),
+    };
+  };
+  /** One pass of a loop: its item, its index and its body's elements. */
+  const pass = (loop: Extract<Resource, { kind: "forEach" }>): ValueType => {
+    const fields: Record<string, ValueType> = {
+      item: output(loop, "item"),
+      index: "integer",
+    };
+    const add = (body: Resource[]): void => {
+      for (const child of body) {
+        const type = "name" in child ? element(child) : undefined;
+        if (type !== undefined) fields[child.name] = type;
+        if (child.kind === "page" || child.kind === "group") add(child.body);
+      }
+    };
+    add(loop.body);
+    return { type: "object", fields };
+  };
   const env: TypeEnvironment = {
     resolve(name, member) {
-      const iterator = scope.iterators.get(name);
-      if (iterator) {
-        const item = elementType(
-          inferExpressionType(
-            iterator.source,
-            resourceTypeEnvironment(index, iterator.scope, active),
-          ),
-        );
-        return member === undefined ? item : memberType(item, member);
-      }
-      if (name === "loopIndex" && scope.declared.has(name)) return "integer";
       if (name === SESSION_ROOT)
         return member === undefined
           ? SESSION_VALUE_TYPE
           : memberType(SESSION_VALUE_TYPE, member);
       const resolved = resolveScopedName(scope, name);
       const resource = resolved ? index.resources.get(resolved) : undefined;
+      if (resource?.kind === "forEach" && member === undefined)
+        return arrayType(pass(resource));
       return resource ? output(resource, member ?? "value") : "any";
     },
     call(name, args) {

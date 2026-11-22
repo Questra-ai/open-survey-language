@@ -3184,12 +3184,6 @@
               "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
             },
             "over": { "type": "string", "minLength": 1 },
-            "as": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64,
-              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-            },
             "body": {
               "type": "array",
               "items": { "$ref": "#/$defs/__schema0" }
@@ -3200,7 +3194,7 @@
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             }
           },
-          "required": ["kind", "name", "over", "as", "body"],
+          "required": ["kind", "name", "over", "body"],
           "additionalProperties": false
         },
         { "$ref": "#" }

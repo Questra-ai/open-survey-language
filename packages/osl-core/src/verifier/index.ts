@@ -88,24 +88,14 @@ export function verifyProgram(
   // surface because the typo'd identifier is not in any of these sets.
   const outcomes = new Map<string, OutcomeResource>();
   const allNames = new Set<string>();
-  const loopBodies = new Map<string, Map<string, Resource["kind"]>>();
   const choiceValues = new Map<string, ReadonlySet<ChoiceValue>>();
-  collectNames(
-    program,
-    outcomes,
-    allNames,
-    declared,
-    loopBodies,
-    choiceValues,
-    null,
-  );
+  collectNames(program, outcomes, allNames, declared, choiceValues, false);
 
   const scope: Scope = {
     resourceScopes: buildResourceScopes(program),
     declared,
     outcomes,
     allNames,
-    loopBodies,
     choiceValues,
   };
 
@@ -205,7 +195,7 @@ function triageOrder(a: NodeConfidence, b: NodeConfidence): number {
 }
 
 /**
- * Walk every named resource (top-level + forEach body) and emit a `low`
+ * Walk every named resource (top-level and nested bodies) and emit a `low`
  * finding at the second-and-later positions for any name that appears
  * more than once. Names are runtime identifiers; collisions create
  * ambiguous expression resolution and are almost always the result of
@@ -247,84 +237,50 @@ function collectDuplicateNameFindings(
 
 /**
  * Pre-scan the program for program-level dictionaries (`outcome`,
- * `choiceList`), the global identifier set (`allNames`), the
- * pre-seeded scope (`declared`, top-level only — see below), and the
- * loop-body name index (`loopBodies`, indexed by enclosing forEach name).
+ * `choiceList`), the global identifier set (`allNames`) and the pre-seeded
+ * scope (`declared`, outside loops only — see below).
  *
  * `declared` is intentionally NOT seeded with names declared inside a
  * `forEach` body. Loop-body names are LEXICALLY scoped: visible to
  * siblings inside the same body (mounted by the per-resource `verify`
- * methods during the body walk and torn down again when the loop exits)
- * and addressable from outside the loop only via the namespaced form
- * `<loopName>.<bodyName>`. Bare references to a loop-body resource from
- * the outer scope are rejected as undeclared.
+ * methods during the body walk and torn down again when the loop exits).
+ * From outside, a body element is read through a pass of the loop
+ * (`<loop>[0].<name>`), never bare.
  *
  * `allNames` IS still populated from body items so that `skip.to`
- * existence checks work — the runtime can jump to any named resource;
- * it just can't reference it bare in an expression from outside.
+ * existence checks work.
  *
- * Loop names themselves (the `forEach` resource name, e.g. `claimsLoop`)
- * are top-level resources and ARE seeded into `declared` like any other
- * top-level kind; that's what makes `claimsLoop.Q1` resolve.
- *
- * `enclosingLoop` is the immediately-enclosing forEach name when
- * recursing, or `null` at the top level.
+ * Names nested in a `page` or `group` belong to the enclosing scope.
  */
 function collectNames(
   rs: ReadonlyArray<Resource>,
   outcomes: Map<string, OutcomeResource>,
   allNames: Set<string>,
   declared: Map<string, Resource["kind"]>,
-  loopBodies: Map<string, Map<string, Resource["kind"]>>,
   choiceValues: Map<string, ReadonlySet<ChoiceValue>>,
-  enclosingLoop: string | null,
+  inLoop: boolean,
 ): void {
   for (const r of rs) {
     if (r.kind === "outcome") outcomes.set(r.name, r);
     if ("name" in r && typeof r.name === "string") {
       allNames.add(r.name);
-      if (enclosingLoop === null) {
-        // Top-level — pre-seed `declared` so forward references in
-        // expressions resolve. Per-kind `verify` methods still call
-        // `scope.declared.set(...)`; both sides write the same
-        // (name, kind) pair so the post-hoc set is idempotent.
-        declared.set(r.name, r.kind);
-      } else {
-        // Inside a forEach body — index under the enclosing loop name
-        // for cross-boundary access checks (`<loop>.<body>` form).
-        let bag = loopBodies.get(enclosingLoop);
-        if (bag === undefined) {
-          bag = new Map<string, Resource["kind"]>();
-          loopBodies.set(enclosingLoop, bag);
-        }
-        bag.set(r.name, r.kind);
-      }
+      // Outside loops, pre-seed `declared` so forward references in
+      // expressions resolve. Per-kind `verify` methods still call
+      // `scope.declared.set(...)`; both sides write the same (name, kind)
+      // pair so the post-hoc set is idempotent.
+      if (!inLoop) declared.set(r.name, r.kind);
       const values = collectChoiceValues(r);
       if (values !== undefined) choiceValues.set(r.name, values);
     }
-    if (r.kind === "forEach") {
+    if (hasNestedBody(r))
       collectNames(
         r.body,
         outcomes,
         allNames,
         declared,
-        loopBodies,
         choiceValues,
-        r.name,
+        inLoop || r.kind === "forEach",
       );
-    } else if (r.kind === "group" || r.kind === "page") {
-      // Pages and groups: child names leak into the same enclosing
-      // scope (top-level declared, or the same forEach loopBodies bag).
-      collectNames(
-        r.body,
-        outcomes,
-        allNames,
-        declared,
-        loopBodies,
-        choiceValues,
-        enclosingLoop,
-      );
-    }
   }
 }
 
@@ -389,6 +345,11 @@ function visitResource(
   opts: VerifyOptions,
 ): void {
   visited.add(path);
+  const elementWhen = scope.elementWhen;
+  scope.elementWhen =
+    "when" in resource && typeof resource.when === "string"
+      ? resource.when
+      : undefined;
   const resourceScope = scope.resourceScopes?.byPath.get(path);
   if (resourceScope) {
     scope.resourceScope = resourceScope;
@@ -500,8 +461,13 @@ function visitResource(
     scope.resourceScope = resourceScope;
     scope.declared = new Map(resourceScope.declared);
   }
+  scope.elementWhen =
+    "when" in resource && typeof resource.when === "string"
+      ? resource.when
+      : undefined;
   verifyDynamicResource(resource, ctx);
   verifyAnnotationKeys(resource, path, findings, visited);
+  scope.elementWhen = elementWhen;
 }
 
 /**

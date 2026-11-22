@@ -49,7 +49,7 @@ describe("page authoring", () => {
     expect(fields).not.toContain("page");
   });
   it("reports a page field on an element as unknown", async () => {
-    const text = 'text "Q" {\n  page = about.id\n  prompt = "Q"\n}\n';
+    const text = 'text "Q" {\n  page=about.id\n  prompt = "Q"\n}\n';
     expect(
       (await service.diagnostics(text)).diagnostics.map((d) => [
         d.code,

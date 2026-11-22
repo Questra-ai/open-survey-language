@@ -100,7 +100,6 @@ describe("verifyProgram", () => {
           kind: "forEach",
           name: "loop",
           over: "[1, 2]",
-          as: "i",
           body: [baseRadio({ name: "Q1" })],
         } as Resource),
       );
@@ -732,90 +731,17 @@ describe("verifyProgram", () => {
   });
 
   describe("forEach scope", () => {
-    it("introduces `as` binding inside body", () => {
-      const fe: Resource = {
-        kind: "forEach",
-        name: "L1",
-        over: "[1, 2, 3]",
-        as: "item",
-        body: [
-          baseRadio({
-            name: "S2",
-            when: "item === 1",
-          } as Partial<Resource>),
-        ],
-      } as Resource;
-      const r = verifyProgram(program(fe));
-      const finding = r.triage.find(
-        (t) => t.path.includes(".body") && t.path.endsWith(".when"),
-      );
-      expect(finding).toBeUndefined();
-    });
-
-    it("flags references to `item` outside the loop body", () => {
-      const fe: Resource = {
-        kind: "forEach",
-        name: "L1",
-        over: "[1]",
-        as: "item",
-        body: [],
-      } as Resource;
-      const after = baseRadio({
-        name: "S2",
-        when: "item === 1",
-      } as Partial<Resource>);
-      const r = verifyProgram(program(fe, after));
-      const finding = r.triage.find(
-        (t) => t.path.endsWith(".when") && !t.path.includes(".body"),
-      );
-      expect(finding?.level).toBe("medium");
-    });
-
-    it("allows `<loopName>.<bodyResourceName>` cross-boundary access from outside the loop", () => {
-      const fe: Resource = {
-        kind: "forEach",
-        name: "claimsLoop",
-        over: "[1, 2, 3]",
-        as: "claim",
-        body: [
-          {
-            kind: "maxdiff",
-            name: "Q1",
-            prompt: "Which?",
-            set: "claim",
-            items: {
-              kind: "static",
-              choices: [{ value: 1, label: "Claim 1" }],
-            },
-            mostLabel: "Most",
-            leastLabel: "Least",
-          },
-        ],
-      } as Resource;
-      const after: Resource = {
-        kind: "var",
-        name: "Q2",
-        expression: "[for it in claimsLoop.Q1 : it.most]",
-      } as Resource;
-      const r = verifyProgram(program(fe, after));
-      const expressionFinding = r.triage.find(
-        (t) => t.path === "program[1].expression",
-      );
-      expect(expressionFinding).toBeUndefined();
-    });
-
     it("flags bare references to a body resource from outside the loop as undeclared", () => {
       const fe: Resource = {
         kind: "forEach",
         name: "claimsLoop",
         over: "[1]",
-        as: "claim",
         body: [
           {
             kind: "maxdiff",
             name: "Q1",
             prompt: "Which?",
-            set: "claim",
+            set: "claimsLoop.item",
             items: {
               kind: "static",
               choices: [{ value: 1, label: "Claim 1" }],
@@ -839,55 +765,17 @@ describe("verifyProgram", () => {
       expect(finding?.level).toBe("medium");
     });
 
-    it("rejects member access on `<loopName>.<bodyName>` and steers to a for-comprehension", () => {
-      const fe: Resource = {
-        kind: "forEach",
-        name: "claimsLoop",
-        over: "[1]",
-        as: "claim",
-        body: [
-          {
-            kind: "maxdiff",
-            name: "Q1",
-            prompt: "Which?",
-            set: "claim",
-            items: {
-              kind: "static",
-              choices: [{ value: 1, label: "Claim 1" }],
-            },
-            mostLabel: "Most",
-            leastLabel: "Least",
-          },
-        ],
-      } as Resource;
-      const after: Resource = {
-        kind: "var",
-        name: "Q2",
-        expression: "claimsLoop.Q1.most",
-      } as Resource;
-      const r = verifyProgram(program(fe, after));
-      const finding = r.triage.find(
-        (t) =>
-          t.path === "program[1].expression" &&
-          t.reasons.some((reason) =>
-            reason.includes("[for it in claimsLoop.Q1 : it.most]"),
-          ),
-      );
-      expect(finding?.level).toBe("medium");
-    });
-
     it("keeps sibling-within-body bare references valid", () => {
       const fe: Resource = {
         kind: "forEach",
         name: "claimsLoop",
         over: "[1]",
-        as: "claim",
         body: [
           {
             kind: "maxdiff",
             name: "Q1",
             prompt: "Which?",
-            set: "claim",
+            set: "claimsLoop.item",
             items: {
               kind: "static",
               choices: [{ value: 1, label: "Claim 1" }],
@@ -934,7 +822,6 @@ describe("verifyProgram", () => {
         kind: "forEach",
         name: "L1",
         over: "[for r in Q2.rows : r if r.value != 99]",
-        as: "concern",
         body: [],
       } as Resource;
       const r = verifyProgram(program(grid, fe));
@@ -971,7 +858,6 @@ describe("verifyProgram", () => {
         kind: "forEach",
         name: "L1",
         over: "[for r in Q2.rows : r if r.value != Qbogus.value]",
-        as: "concern",
         body: [],
       } as Resource;
       const r = verifyProgram(program(grid, fe));
@@ -1033,7 +919,6 @@ describe("verifyProgram", () => {
         kind: "forEach",
         name: "L1",
         over: "Q0.value == 1 ? [1, 2, 3] : null",
-        as: "item",
         body: [],
       } as Resource;
       const r = verifyProgram(program(upstream, fe));
@@ -1336,7 +1221,7 @@ describe("verifyProgram", () => {
         kind: "maxdiff",
         name: "Q1",
         prompt: "Which most/least?",
-        set: "task",
+        set: "claimsLoop.item",
         items: {
           kind: "static",
           choices: [
@@ -1353,7 +1238,6 @@ describe("verifyProgram", () => {
         kind: "forEach",
         name: "claimsLoop",
         over: "claimSets.tasks",
-        as: "task",
         body,
       }) as Resource;
     const designed = (...resources: Resource[]) =>
@@ -1394,7 +1278,7 @@ describe("verifyProgram", () => {
         {
           kind: "var",
           name: "worst",
-          expression: '[for it in claimsLoop.Q1 : it.least.label == "x"]',
+          expression: '[for pass in claimsLoop : pass.Q1.least.label == "x"]',
         } as Resource,
       );
       expect(r.triage).toEqual([]);
@@ -1420,7 +1304,7 @@ describe("verifyProgram", () => {
         kind: "conjoint",
         name: "Q5",
         prompt: "Which?",
-        profiles: "task",
+        profiles: "phoneTasks.item",
         attributes: {
           kind: "static",
           choices: [
@@ -1457,7 +1341,6 @@ describe("verifyProgram", () => {
             kind: "forEach",
             name: "phoneTasks",
             over: "phoneSets.tasks",
-            as: "task",
             body: [ask, { kind: "var", name: "probe", expression } as Resource],
           } as Resource,
         ),
@@ -1899,7 +1782,6 @@ describe("verifyProgram", () => {
           kind: "forEach",
           name: "loop",
           over: "Q0.selected",
-          as: "row",
           body: [
             baseRadio({ name: "L1" }),
             {

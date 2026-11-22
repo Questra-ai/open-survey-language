@@ -134,7 +134,7 @@ registered type.
 | -------------------- | ------------------------------------------ | ---------------------------------------------- |
 | Study and structure  | [metadata](elements/metadata.md)           | Study name and source locale                   |
 |                      | [page](elements/page.md)                   | One screen of nested elements                  |
-|                      | [group](elements/group.md)                 | Compose related elements and their ordering    |
+|                      | [group](elements/group.md)                 | Order and condition a run of elements          |
 |                      | [forEach](elements/forEach.md)             | Repeat elements over a collection              |
 | Respondent inputs    | [text](elements/text.md)                   | A text value                                   |
 |                      | [number](elements/number.md)               | A number                                       |

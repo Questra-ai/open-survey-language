@@ -8,9 +8,8 @@ import { hasNestedBody } from "./resources/nested-body.ts";
  * else is a finding. So that a host can check, before the survey runs, that
  * every file exists, each name must be known statically. The argument of
  * `file()` is therefore a string literal. It may hold `${…}` slots, but only
- * ones the compiler can enumerate: `<iterator>.value` or `<iterator>.label`,
- * where the iterator belongs to an enclosing `forEach` whose `over` expands to
- * a finite static list (see `./loop-source-expansion.ts`). Anything else — an
+ * ones the compiler can enumerate: `<loop>.item.value` or `<loop>.item.label`
+ * of an enclosing `forEach` whose `over` expands to a finite static list (see `./loop-source-expansion.ts`). Anything else — an
  * answer, a received value, a computation — is an error.
  *
  * Pure and portable: no file access and no expression evaluation.
@@ -84,7 +83,6 @@ const BOUNDARIES = new Set(RESOURCE_KINDS.map((kind) => kind.schema));
 /** An enclosing `forEach`, innermost last. */
 type Loop = {
   name: string;
-  iterator: string;
   /** The loop's finite static items, or why it has none. */
   slots: LoopSlot[] | string;
 };
@@ -158,10 +156,10 @@ function loopOf(
   resource: Extract<Resource, { kind: "forEach" }>,
   registry: LoopExpansionRegistry,
 ): Loop {
-  const loop = { name: resource.name, iterator: resource.as };
+  const loop = { name: resource.name };
   let expansion: ReturnType<typeof expandLoopSource>;
   try {
-    expansion = expandLoopSource(resource.over, resource.as, registry);
+    expansion = expandLoopSource(resource.over, resource.name, registry);
   } catch (error) {
     return {
       ...loop,
@@ -239,7 +237,7 @@ export function referencedFiles(
       return [];
     }
 
-    // Each slot must be `<iterator>.value` or `<iterator>.label` of an
+    // Each slot must be `<loop>.item.value` or `<loop>.item.label` of an
     // enclosing forEach with a finite static source.
     const used: Loop[] = [];
     const resolved: Array<
@@ -253,20 +251,25 @@ export function referencedFiles(
       }
       const parsed = parseExpression(part.slot);
       const node = parsed.ok ? parsed.node : undefined;
-      const loop =
+      const handle =
         node?.t === "member" &&
         !node.computed &&
-        node.obj.t === "ident" &&
         (node.prop === "value" || node.prop === "label") &&
-        !shadowed.has(node.obj.name)
-          ? [...loops]
-              .reverse()
-              .find((l) => l.iterator === (node.obj as { name: string }).name)
+        node.obj.t === "member" &&
+        !node.obj.computed &&
+        node.obj.prop === "item" &&
+        node.obj.obj.t === "ident" &&
+        !shadowed.has(node.obj.obj.name)
+          ? node.obj.obj.name
           : undefined;
+      const loop =
+        handle === undefined
+          ? undefined
+          : [...loops].reverse().find((l) => l.name === handle);
       if (!loop || node?.t !== "member") {
         report(
           path,
-          `${FILE_FUNCTION}("…"): \`\${${part.slot.trim()}}\` cannot be enumerated. A slot in a file name must be \`<iterator>.value\` or \`<iterator>.label\` of an enclosing forEach over a finite static list, so that every file name is known before the survey runs`,
+          `${FILE_FUNCTION}("…"): \`\${${part.slot.trim()}}\` cannot be enumerated. A slot in a file name must be \`<loop>.item.value\` or \`<loop>.item.label\` of an enclosing forEach over a finite static list, so that every file name is known before the survey runs`,
         );
         enumerable = false;
         continue;
@@ -286,7 +289,7 @@ export function referencedFiles(
       ) {
         report(
           path,
-          `${FILE_FUNCTION}("…"): \`\${${part.slot.trim()}}\` cannot be enumerated because a label of forEach "${loop.name}" is itself templated; use \`${loop.iterator}.value\``,
+          `${FILE_FUNCTION}("…"): \`\${${part.slot.trim()}}\` cannot be enumerated because a label of forEach "${loop.name}" is itself templated; use \`${loop.name}.item.value\``,
         );
         enumerable = false;
         continue;
@@ -307,8 +310,8 @@ export function referencedFiles(
       );
       return [];
     }
-    // One name per combination of iterations. Slots of the same iterator
-    // always take the same iteration.
+    // One name per combination of passes. Slots of the same loop always
+    // take the same pass.
     const names: string[] = [];
     const pick = (index: number, chosen: Map<Loop, LoopSlot>): void => {
       if (index < used.length) {

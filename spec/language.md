@@ -65,7 +65,7 @@ literals, element references and their members, arithmetic, comparison and
 logical operators, conditional expressions, lists and objects, indexing, calls
 to the functions of the [expression reference](expressions.md), splats and
 list/object comprehensions. Nothing else is in scope: a name that is not an
-element, a loop iterator, a function or `session` is an undeclared identifier,
+element, a comprehension variable, a function or `session` is an undeclared identifier,
 and the verifier rejects unsupported syntax, unknown functions and invalid member
 use. The [expression reference](expressions.md) defines every function's
 signature, every member's meaning and the session fields.
@@ -109,10 +109,13 @@ can honour.
 
 `.value`, `.presented` and `.answered` have distinct capabilities determined by kind.
 Selection members preserve scalar versus array shapes. Array property broadcasting
-is not implicit: use comprehensions to extract fields. Scope checks also distinguish
-lexical loop iterators from named loop resources. Outside a loop, its body bindings
-are accessed through the loop name and represent per-iteration arrays; bare body
-names do not escape. Nested loop arrays require explicit traversal.
+is not implicit: use comprehensions to extract fields. A [`forEach`](elements/forEach.md)'s
+name is the list of its passes; a pass has `item`, `index` and the body's elements,
+each with all its members. Inside the body, `<loop>.item` and `<loop>.index` are the
+current pass and siblings are referenced bare; anywhere else a pass is read by index
+(`<loop>[0].rating.value`) or with a `for` over the list, and bare body names do not
+escape. An index that can fall outside the list, and inside the body a read of a pass
+that may come later, are errors unless guarded.
 
 Ordinary references follow resource scope and execution order. Hidden/data resources
 have the dependency ordering and allowed forward references implemented in
@@ -166,12 +169,12 @@ table "segments" {
 **Every file name is known statically.** A host can therefore list the files a
 survey needs, and refuse to run a survey whose file is missing, before any
 respondent arrives. To that end the string literal may contain `${...}` slots
-only where the compiler can enumerate them: a slot MUST be `<iterator>.value`
-or `<iterator>.label`, where the iterator is that of an enclosing `forEach`
+only where the compiler can enumerate them: a slot MUST be `<loop>.item.value`
+or `<loop>.item.label` of an enclosing `forEach`
 whose `over` expands to a finite static list (a literal list, a `choiceList`,
 the choices, rows or columns of a declared element, a selection from them, or
 a comprehension or conditional over those). The call then denotes one file per
-item, or per combination of items when it uses the iterators of nested loops.
+item, or per combination of items when it uses the items of nested loops.
 
 ```hcl
 choiceList "brands" {
@@ -179,17 +182,16 @@ choiceList "brands" {
 }
 forEach "eachBrand" {
   over = brands
-  as   = "brand"
   display "pack" {
     # pack-acme.png and pack-zenith.png
-    content = "![${brand.label}](${file("pack-${brand.value}.png").url})"
+    content = "![${eachBrand.item.label}](${file("pack-${eachBrand.item.value}.png").url})"
   }
 }
 ```
 
 Any other argument is a `low` finding: a missing or extra argument, an argument
 that is not a string literal (an answer, a received value, a computation), a slot
-that is not such an iterator member, an iterator whose source is not finite and
+that is not such an item member, a loop whose source is not finite and
 static (for example one that depends on a received value, or the tasks of an
 `assign`), a label that is itself templated, or a resulting name that
 breaks the name rule. A lookup into an inline `table` is not enumerated.
@@ -257,8 +259,8 @@ content as CommonMark does, with these points fixed by this section:
 
 ## Composition and control
 
-`group` groups nested resources and ordering behavior. `forEach` iterates its declared
-source with a lexical iterator and a resource body. Static source/choice/loop expansion
+`page` nests the elements of one screen, `group` orders and conditions nested
+resources, and `forEach` repeats a resource body once per item of `over`. Static source/choice/loop expansion
 utilities are provided by the core. `when` conditions control resource participation.
 
 A field that names another element is written as a bare name, never as a quoted

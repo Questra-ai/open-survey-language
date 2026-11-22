@@ -8,6 +8,7 @@ import { dynamicField } from "../shared/dynamic-fields.ts";
 import { z } from "zod";
 import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
 import type { ResourceKindSpec } from "./registry.ts";
+import { defineResource } from "./definition.ts";
 
 export const MetadataResourceSchema = z.object({
   kind: z.literal("metadata"),
@@ -19,21 +20,22 @@ export const MetadataResourceSchema = z.object({
 });
 export type MetadataResource = z.infer<typeof MetadataResourceSchema>;
 
-export const metadataKind: ResourceKindSpec<MetadataResource> = {
-  kind: "metadata",
-  schema: MetadataResourceSchema,
-  description: "Survey envelope: name and source locale.",
-  authoring: "anonymous",
-  exposes: { presented: false, value: false, answered: false },
-  hclAttributes: { add: ["name"] },
-  fromHcl(_label, body, ctx) {
-    return {
-      kind: "metadata",
-      name: ctx.stripInterp(body["name"]) as string,
-      locale:
-        (ctx.stripInterp(body["locale"]) as string | undefined) ?? "en-US",
-    };
-  },
-  // Anonymous study-wide resource — no scope additions, no further checks.
-  verify: undefined,
-};
+export const metadataKind: ResourceKindSpec<MetadataResource> =
+  defineResource<MetadataResource>({
+    kind: "metadata",
+    schema: MetadataResourceSchema,
+    description: "Survey envelope: name and source locale.",
+    authoring: "anonymous",
+    members: {},
+    hclAttributes: { add: ["name"] },
+    fromHcl(_label, body, ctx) {
+      return {
+        kind: "metadata",
+        name: ctx.stripInterp(body["name"]) as string,
+        locale:
+          (ctx.stripInterp(body["locale"]) as string | undefined) ?? "en-US",
+      };
+    },
+    // Anonymous study-wide resource — no scope additions, no further checks.
+    verify: undefined,
+  });

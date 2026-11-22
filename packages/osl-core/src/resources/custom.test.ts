@@ -283,7 +283,7 @@ var "count" {
         'skip "jump" {\n when = S1.value == 1\n to   = Q5\n}',
         'group "block" {\n custom "Q5" {\n  component = "acme/w"\n  outputs = { done = { type = "string" } }\n }\n}',
         'page "shelfPage" {\n custom "Q6" {\n  component = "acme/w"\n  outputs = { done = { type = "string" } }\n }\n}',
-        'forEach "brands" {\n over = S1.choices\n as = "brand"\n custom "Q7" {\n  component = "acme/w"\n  props = { logo = file("logo-${brand.value}.png").url }\n  outputs = { done = { type = "string" } }\n }\n}',
+        'forEach "brands" {\n over = S1.choices\n custom "Q7" {\n  component = "acme/w"\n  props = { logo = file("logo-${brands.item.value}.png").url }\n  outputs = { done = { type = "string" } }\n }\n}',
       ].join("\n"),
     );
     expect(findings(p)).toEqual([]);

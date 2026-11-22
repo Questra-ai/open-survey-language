@@ -4,9 +4,8 @@ var "points" {
 }
 forEach "eachPoint" {
   over = points.value
-  as = "point"
   var "x" {
     type = "number"
-    expression = point.position.x
+    expression = eachPoint.item.position.x
   }
 }

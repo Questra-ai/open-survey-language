@@ -52,11 +52,10 @@ A row is a record of column to cell. When the table declares `columns`, a row's 
 ```hcl
 forEach "claimTask" {
   over = claimSets.tasks
-  as   = "task"
 
   maxdiff "priorities" {
     prompt     = "Which of these matters most to you, and which matters least?"
-    set        = task
+    set        = claimTask.item
     items      = claims.choices
     mostLabel  = "Most important"
     leastLabel = "Least important"
