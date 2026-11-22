@@ -349,3 +349,70 @@ radio "Q8" {
     expect(verifyProgram(fr).lowCount).toBe(0);
   });
 });
+
+describe("choice messages", () => {
+  const source = `radio "R" {
+  prompt   = "Pick one"
+  choices  = [{ value = 1, label = "Yes" }, { value = 2, label = "No" }]
+  messages = { required = "Please pick one." }
+}
+checkbox "C" {
+  prompt   = "Pick some"
+  choices  = [{ value = 1, label = "A" }, { value = 2, label = "B" }, { value = 3, label = "C" }]
+  min      = 2
+  messages = { required = "Please pick at least two.", range = "Pick two or three." }
+}
+rank "K" {
+  prompt   = "Rank your top two"
+  choices  = [{ value = 1, label = "A" }, { value = 2, label = "B" }, { value = 3, label = "C" }]
+  min      = 2
+  max      = 2
+  messages = { range = "Rank exactly two." }
+}`;
+
+  it("reads them, verifies cleanly and round-trips them", async () => {
+    const p = await program(source);
+    expect(p.map((r) => (r as { messages?: unknown }).messages)).toEqual([
+      { required: "Please pick one." },
+      { required: "Please pick at least two.", range: "Pick two or three." },
+      { range: "Rank exactly two." },
+    ]);
+    expect(findings(p)).toEqual([]);
+    expect(await program(serializeProgramToHcl(p))).toEqual(p);
+  });
+
+  it("accept only the keys for failures the element can have", async () => {
+    const issues = async (text: string) => {
+      const parsed = ProgramSchema.safeParse((await compileHcl(text)).program);
+      return parsed.success
+        ? []
+        : parsed.error.issues.map((issue) => [issue.path, issue.message]);
+    };
+    expect(
+      await issues(
+        'radio "r" {\n prompt = "R"\n choices = [{ value = 1, label = "A" }]\n messages = { range = "x" }\n}',
+      ),
+    ).toEqual([[[0, "messages"], 'Unrecognized key: "range"']]);
+    for (const kind of ["checkbox", "rank"])
+      expect(
+        await issues(
+          `${kind} "c" {\n prompt = "C"\n choices = [{ value = 1, label = "A" }]\n messages = { length = "x", format = "y" }\n}`,
+        ),
+        kind,
+      ).toEqual([[[0, "messages"], 'Unrecognized keys: "format", "length"']]);
+  });
+
+  it("offers them to translators", async () => {
+    const p = await program(source);
+    expect(
+      translatableFields(p)
+        .filter((f) => f.field.startsWith("messages."))
+        .map((f) => [f.element, f.field]),
+    ).toEqual([
+      ["R", "messages.required"],
+      ["C", "messages.required"],
+      ["C", "messages.range"],
+      ["K", "messages.range"],
+    ]);
+  });
+});

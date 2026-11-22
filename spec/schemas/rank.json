@@ -130,6 +130,14 @@
         "additionalProperties": false
       }
     },
+    "messages": {
+      "type": "object",
+      "properties": {
+        "required": { "type": "string" },
+        "range": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
     "autoSet": {
       "type": "object",
       "properties": {

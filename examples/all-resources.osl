@@ -88,6 +88,7 @@ checkbox "picks" {
  choices=concat(options.choices,[{value="none",label="None of these",exclusive=true,locked=true}])
  min=1
  max=2
+ messages={range="Please pick one or two."}
 }
 
 # rank

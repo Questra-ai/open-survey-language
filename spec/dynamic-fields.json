@@ -680,6 +680,7 @@
         "kind": "content",
         "scope": "resource"
       },
+      { "path": "messages.required", "kind": "content", "scope": "resource" },
       {
         "path": "autoSet.when",
         "kind": "expression",
@@ -964,6 +965,8 @@
         "kind": "content",
         "scope": "resource"
       },
+      { "path": "messages.required", "kind": "content", "scope": "resource" },
+      { "path": "messages.range", "kind": "content", "scope": "resource" },
       {
         "path": "autoSet.when",
         "kind": "expression",
@@ -1196,6 +1199,8 @@
         "kind": "content",
         "scope": "resource"
       },
+      { "path": "messages.required", "kind": "content", "scope": "resource" },
+      { "path": "messages.range", "kind": "content", "scope": "resource" },
       {
         "path": "autoSet.when",
         "kind": "expression",

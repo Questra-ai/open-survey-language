@@ -154,6 +154,11 @@
         "additionalProperties": false
       }
     },
+    "messages": {
+      "type": "object",
+      "properties": { "required": { "type": "string" } },
+      "additionalProperties": false
+    },
     "autoSet": {
       "type": "object",
       "properties": {

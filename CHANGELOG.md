@@ -44,7 +44,8 @@ so this entry describes the language as it is, not how it got here.
   `outcome` (`terminate = { outcome = x }`). `order` is `shuffle`,
   `alphabetical`, `rotate` or `flip`, and a group has its own. Each element
   outputs `value`, `selected` (`{ value, label, otherText }`), `choices`, `shown`,
-  `answered` and `presented`.
+  `answered` and `presented`, and accepts `messages` (`required`, and `range` on
+  `checkbox` and `rank`).
 - **Content** is CommonMark Markdown with a small allowed set of inline HTML.
 - **Annotations**: presentation data on every element, including `metadata`,
   that a host may ignore; an annotation never changes what OSL defines and holds

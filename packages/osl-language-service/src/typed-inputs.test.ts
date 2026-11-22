@@ -59,6 +59,11 @@ describe("typed input authoring", () => {
         expect(fieldsOf(kind), `${kind}.${absent}`).not.toContain(absent);
   });
 
+  it("offers messages on every choice question", () => {
+    for (const kind of ["radio", "checkbox", "rank"])
+      expect(fieldsOf(kind), `${kind}.messages`).toContain("messages");
+  });
+
   it("reports a limit on the wrong element as an unknown attribute", async () => {
     const text =
       'number "age" {\n  prompt = "Age?"\n  maxLength = 3\n}\ntext "city" {\n  prompt = "City?"\n  integer = true\n}\n';

@@ -8,9 +8,11 @@ Collects one typed choice from a literal list or an expression.
 
 Configure a nonempty `prompt`, `choices`, an optional `order`, boolean validation predicates and shared input behavior. Choice values are typed and unique; `1` and `"1"` differ.
 
+`messages` accepts `required`, the wording shown when no choice is picked, as `messages = { required = "Please pick one." }`. Any other key is an error. See [`messages`](../language.md#typed-inputs-and-validation).
+
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations), including `messages.<failure>`.
 
 ## Choices
 

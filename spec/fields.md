@@ -220,7 +220,7 @@ Single-select input. Respondent picks one choice from a literal list or an expre
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `optional`, `order`, `page`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `messages`, `optional`, `order`, `page`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown).
 
@@ -250,7 +250,7 @@ Multi-select input. Requires at least one selection by default; optional permits
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `max`, `min`, `optional`, `order`, `page`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `order`, `page`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown).
 
@@ -280,7 +280,7 @@ Ranked input. Respondent ranks choices from a literal list or an expression, bou
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `max`, `min`, `optional`, `order`, `page`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `order`, `page`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown).
 

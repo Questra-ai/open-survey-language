@@ -1,8 +1,8 @@
 /**
  * What `radio`, `checkbox` and `rank` share: a `choices` list written out or
- * produced by an expression, an `order`, the shared question fields, and the
- * `choices` and `shown` outputs. Each element adds its own choice settings,
- * answer shape and counts.
+ * produced by an expression, an `order`, the shared question fields,
+ * `messages`, and the `choices` and `shown` outputs. Each element adds its own
+ * choice settings, answer shape and counts.
  */
 import { z } from "zod";
 import { ContentSchema } from "../shared/content.ts";
@@ -26,8 +26,24 @@ import {
 } from "../expressions/value-types.ts";
 import type { OutputContext } from "../expressions/resource-types.ts";
 import type { HclMapContext } from "./registry.ts";
+import {
+  messagesSchema,
+  readMessages,
+  type MessageKey,
+} from "./typed-input.ts";
 
 export type ChoiceQuestionKind = "radio" | "checkbox" | "rank";
+
+/**
+ * The built-in failures each choice question can have: no answer
+ * (`required`), and on the elements with a count limit, a count outside
+ * `min`/`max` (`range`).
+ */
+const CHOICE_MESSAGE_KEYS: Record<ChoiceQuestionKind, readonly MessageKey[]> = {
+  radio: ["required"],
+  checkbox: ["required", "range"],
+  rank: ["required", "range"],
+};
 
 /** Fields every choice question has, for its own entries schema. */
 export function choiceQuestionFields<L extends z.ZodType>(
@@ -44,6 +60,7 @@ export function choiceQuestionFields<L extends z.ZodType>(
     ),
     instructions: INPUT_FIELDS.instructions,
     validation: INPUT_FIELDS.validation,
+    messages: messagesSchema(CHOICE_MESSAGE_KEYS[kind]).optional(),
     autoSet: INPUT_FIELDS.autoSet,
     default: INPUT_FIELDS.default,
     disabled: INPUT_FIELDS.disabled,
@@ -93,6 +110,9 @@ export function readChoiceQuestion(
       omit,
     }),
     ...(order !== undefined ? { order: order as ChoiceOrder } : {}),
+    ...(body.messages !== undefined
+      ? { messages: readMessages(body.messages, ctx) }
+      : {}),
     ...ctx.readElementFields(body),
   };
 }

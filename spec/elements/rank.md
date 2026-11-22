@@ -8,11 +8,13 @@ Collects an ordered ranking of choices.
 
 Declare a `prompt`, `choices` and optional `min`/`max` bounds on how many choices must be ranked: "rank your top 3" is `min = 3, max = 3`. `choices`, `order` and the per-choice settings follow the [shared choice rules](radio.md#choices), except that a ranked choice takes neither `exclusive` nor `terminate`; `locked`, `when` and `otherSpecify` are allowed. Ties are not part of the language.
 
+`messages` accepts `required` (nothing ranked) and `range` (fewer ranked choices than `min` or more than `max`). Any other key is an error. See [`messages`](../language.md#typed-inputs-and-validation).
+
 A list carried forward from an earlier question limits the ranking to relevant options, for example `choices = [for c in Q1.shown : c if contains(Q1.value, c.value)]`.
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations), including `messages.<failure>`.
 
 ## Outputs and dependencies
 

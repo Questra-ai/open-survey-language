@@ -10,9 +10,11 @@ Collects a set of choices, recording the order they were picked in.
 
 `min` is a positive integer, defaulting to 1; `max` is a positive bound when present. Only `optional = true` permits an empty answer. Nonempty answers still obey min/max, and exclusive choices must stand alone. A single consent tick is a `checkbox` with one choice and `min = 1`. Configure boolean validation predicates separately.
 
+`messages` accepts `required` (nothing picked) and `range` (a nonempty answer with fewer picks than `min` or more than `max`). Any other key is an error. See [`messages`](../language.md#typed-inputs-and-validation).
+
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations), including `messages.<failure>`.
 
 ## Outputs and dependencies
 

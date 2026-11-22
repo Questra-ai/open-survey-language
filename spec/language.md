@@ -288,10 +288,12 @@ rule fails.
 `messages` replaces the wording of a built-in failure: `required` (no answer;
 on a list, fewer answers than `minEntries`), `range` (outside `min`/`max`),
 `length` (outside `minLength`/`maxLength`) and `format` (failing `format` or
-`pattern`). An element accepts only the keys whose failure can occur on it, and
-its page lists them; any other key is an error. When a key is left out, the host
-uses its own wording. Each message is translatable, as `messages.required` and
-so on.
+`pattern`). The typed inputs and the choice questions `radio`, `checkbox` and
+`rank` accept it; on `checkbox` and `rank`, `range` is a number of picks outside
+their `min`/`max`. An element accepts only the keys whose failure can occur on
+it, and its page lists them; any other key is an error. When a key is left out,
+the host uses its own wording. Each message is translatable, as
+`messages.required` and so on.
 
 ### Patterns
 
