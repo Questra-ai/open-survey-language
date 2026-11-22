@@ -29,11 +29,13 @@ so this entry describes the language as it is, not how it got here.
   members), `for` comprehensions and `${…}` piping in content. A survey names a
   file with `file("name")`. See the [expression reference](spec/expressions.md).
 - **Typed inputs and validation.** `text`, `number`, `date` and `time` collect
-  one value, `textList` and `numberList` several. Simple limits are plain fields
-  on the elements they apply to (`min`, `max`, `minLength`, `maxLength`,
-  `format`, `pattern`); `validation` holds `{ expression, message }` rules on
-  every element that has it; `messages` rewords the built-in failures. A
-  `pattern` is limited to the regular-expression subset every engine shares.
+  one value, `textList` and `numberList` several, from `minEntries` to
+  `maxEntries`. Simple limits are plain fields on the elements they apply to
+  (`min`, `max`, `minLength`, `maxLength`, `format`, `pattern`), and on a list
+  apply to each entry; `validation` holds `{ expression, message }` rules on
+  every element that has it; `messages` rewords the built-in failures, with only
+  the keys an element's failures need. A `pattern` is limited to the
+  regular-expression subset every engine shares.
 - **Choices.** On `radio`, `checkbox` and `rank`, `choices` is a literal list or
   any expression that produces one (`brands.choices`, `Q1.selected`,
   `concat(Q7.shown, [ … ])`). A list holds choices and groups

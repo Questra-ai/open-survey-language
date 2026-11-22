@@ -2,17 +2,17 @@
  * `textList` — several text answers under one prompt, with no labels of their
  * own.
  *
- * Authored as `textList "<Name>" { prompt = "...", min = 1, max = 3 }`. `max`
- * is how many answers can be given and is required; `min` is how many must be
- * given and defaults to 1. `minLength`, `maxLength`, `format` and `pattern`
- * apply to each answer.
+ * Authored as `textList "<Name>" { prompt = "...", minEntries = 1, maxEntries = 3 }`.
+ * `maxEntries` is how many answers can be given and is required; `minEntries`
+ * is how many must be given and defaults to 1. `minLength`, `maxLength`,
+ * `format` and `pattern` apply to each answer.
  */
 import { z } from "zod";
 import { IdentifierSchema } from "../shared/identifier.ts";
 import { defineResource } from "./definition.ts";
 import {
+  checkEntryCounts,
   checkLengthBounds,
-  checkNumericBounds,
   LIST_COUNT_FIELDS,
   readTypedInputFields,
   TEXT_LIMIT_FIELDS,
@@ -26,12 +26,12 @@ export const TextListResourceSchema = z
   .object({
     kind: z.literal("textList"),
     name: IdentifierSchema,
-    ...typedInputFields("textList", ["required", "range", "length", "format"]),
+    ...typedInputFields("textList", ["required", "length", "format"]),
     ...LIST_COUNT_FIELDS,
     ...TEXT_LIMIT_FIELDS,
   })
   .superRefine((value, ctx) => {
-    checkNumericBounds(value, ctx, 1);
+    checkEntryCounts(value, ctx);
     checkLengthBounds(value, ctx);
   });
 
@@ -42,7 +42,7 @@ export const textListKind = defineResource<TextListResource>({
   kind: "textList",
   schema: TextListResourceSchema,
   description:
-    "Several text answers under one prompt, from min (default 1) to max entries.",
+    "Several text answers under one prompt, from minEntries (default 1) to maxEntries entries.",
   authoring: "named",
   inputBinding: true,
   members: typedInputMembers<TextListResource>(
@@ -56,14 +56,14 @@ export const textListKind = defineResource<TextListResource>({
   ),
   fromHcl(label, body, ctx) {
     const name = label!;
-    if (body.max === undefined)
-      throw new Error(`textList "${name}" requires max`);
+    if (body.maxEntries === undefined)
+      throw new Error(`textList "${name}" requires maxEntries`);
     return {
       kind: "textList",
       name,
       ...readTypedInputFields("textList", name, body, ctx, [
-        "min",
-        "max",
+        "minEntries",
+        "maxEntries",
         "minLength",
         "maxLength",
         "format",

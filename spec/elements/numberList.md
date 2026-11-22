@@ -6,14 +6,20 @@ Collects several number answers under one prompt. The answers have no labels of 
 
 ## Inputs
 
-`max` is how many answers can be given and is required. `min` is how many must be given and defaults to 1; only `optional = true` permits no answers. Both are whole numbers of at least 1, and `min` must not exceed `max`. `integer = true` applies to each answer, as on [`number`](number.md). `min` and `max` count answers here, so a bound on each answer's size is a `validation` rule. `messages` accepts `required` and `range` (the number of answers).
+`maxEntries` is how many answers can be given and is required. `minEntries` is how many must be given and defaults to 1; only `optional = true` permits no answers. Both are whole numbers of at least 1, and `minEntries` must not exceed `maxEntries`.
+
+`integer`, `min` and `max` apply to each answer, exactly as on [`number`](number.md): `min` and `max` are the smallest and largest allowed number, written as number literals; with `integer = true` they must be whole numbers, and `min` must not exceed `max`.
+
+`messages` accepts `required` and `range`. `range` is a number outside `min` and `max`. Fewer answers than `minEntries`, including none, is the `required` failure. No key covers more answers than `maxEntries`; a host uses its own wording for that.
 
 ```hcl
 numberList "childAges" {
-  prompt  = "How old is each of your children?"
-  min     = 1
-  max     = 6
-  integer = true
+  prompt     = "How old is each of your children?"
+  minEntries = 1
+  maxEntries = 6
+  integer    = true
+  min        = 0
+  max        = 25
 }
 ```
 

@@ -84,21 +84,23 @@
       },
       "additionalProperties": false
     },
-    "min": {
+    "minEntries": {
       "description": "Fewest entries in a nonempty answer; defaults to 1. Only optional = true permits no entries.",
       "type": "integer",
       "exclusiveMinimum": 0,
       "maximum": 9007199254740991
     },
-    "max": {
+    "maxEntries": {
       "type": "integer",
       "exclusiveMinimum": 0,
       "maximum": 9007199254740991,
       "description": "Most entries."
     },
-    "integer": { "type": "boolean" }
+    "integer": { "type": "boolean" },
+    "min": { "description": "Smallest allowed number.", "type": "number" },
+    "max": { "description": "Largest allowed number.", "type": "number" }
   },
-  "required": ["kind", "name", "prompt", "max"],
+  "required": ["kind", "name", "prompt", "maxEntries"],
   "additionalProperties": false,
   "$defs": {
     "AnnotationValue": {

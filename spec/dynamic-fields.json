@@ -316,7 +316,6 @@
       { "path": "placeholder", "kind": "text" },
       { "path": "optOut[*].label", "kind": "content", "scope": "resource" },
       { "path": "messages.required", "kind": "content", "scope": "resource" },
-      { "path": "messages.range", "kind": "content", "scope": "resource" },
       { "path": "messages.length", "kind": "content", "scope": "resource" },
       { "path": "messages.format", "kind": "content", "scope": "resource" }
     ]

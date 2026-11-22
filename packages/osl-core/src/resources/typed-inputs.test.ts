@@ -70,16 +70,19 @@ time "woke" {
   min       = "04:00:00"
 }
 textList "needs" {
-  prompt    = "What would you use it for?"
-  min       = 1
-  max       = 3
-  maxLength = 40
+  prompt     = "What would you use it for?"
+  minEntries = 1
+  maxEntries = 3
+  maxLength  = 40
 }
 numberList "ages" {
-  prompt   = "How old is each child?"
-  max      = 6
-  integer  = true
-  optional = true
+  prompt     = "How old is each child?"
+  maxEntries = 6
+  integer    = true
+  min        = 0
+  max        = 25
+  optional   = true
+  messages   = { required = "Give at least one age.", range = "Between 0 and 25." }
 }
 date "booked" {
   prompt = "When did you book?"
@@ -125,6 +128,8 @@ describe("typed inputs", () => {
       min: '"2020-01"',
       max: '"2024-12"',
     });
+    expect(p[4]).toMatchObject({ minEntries: 1, maxEntries: 3 });
+    expect(p[5]).toMatchObject({ maxEntries: 6, min: 0, max: 25 });
     expect(p[6]).toMatchObject({ max: "visited.value" });
     expect(findings(p)).toEqual([]);
     expect(await program(serializeProgramToHcl(p))).toEqual(p);
@@ -159,7 +164,9 @@ describe("typed inputs", () => {
       'textList "l" {\n prompt = "L"\n}',
       'numberList "l" {\n prompt = "L"\n}',
     ])
-      expect((await compileHcl(source)).error).toMatch(/requires (prompt|max)/);
+      expect((await compileHcl(source)).error).toMatch(
+        /requires (prompt|maxEntries)/,
+      );
     expect(await schemaIssues('date "d" {\n prompt = " "\n}')).toEqual([
       [[0, "prompt"], "date.prompt must contain nonempty content"],
     ]);
@@ -181,14 +188,22 @@ describe("typed inputs", () => {
     ]);
     expect(
       await schemaIssues(
-        'textList "l" {\n prompt = "L"\n min = 3\n max = 2\n}',
+        'textList "l" {\n prompt = "L"\n minEntries = 3\n maxEntries = 2\n}',
       ),
-    ).toEqual([[[0, "min"], "min must not exceed max"]]);
+    ).toEqual([[[0, "minEntries"], "minEntries must not exceed maxEntries"]]);
     expect(
-      await schemaIssues('numberList "l" {\n prompt = "L"\n max = 0\n}'),
+      await schemaIssues('numberList "l" {\n prompt = "L"\n maxEntries = 0\n}'),
     ).toEqual([
-      [[0, "max"], "Too small: expected number to be >0"],
+      [[0, "maxEntries"], "Too small: expected number to be >0"],
+      [[0, "minEntries"], "minEntries must not exceed maxEntries"],
+    ]);
+    expect(
+      await schemaIssues(
+        'numberList "l" {\n prompt = "L"\n maxEntries = 3\n integer = true\n min = 10\n max = 2.5\n}',
+      ),
+    ).toEqual([
       [[0, "min"], "min must not exceed max"],
+      [[0, "max"], "max must be a whole number when integer = true"],
     ]);
     expect(
       await schemaIssues('text "t" {\n prompt = "T"\n format = "zip"\n}'),
@@ -210,9 +225,14 @@ describe("typed inputs", () => {
     ).toEqual([[[0, "messages"], 'Unrecognized key: "range"']]);
     expect(
       await schemaIssues(
-        'textList "l" {\n prompt = "L"\n max = 2\n messages = { required = "a", range = "b", length = "c", format = "d" }\n}',
+        'textList "l" {\n prompt = "L"\n maxEntries = 2\n messages = { required = "a", length = "c", format = "d" }\n}',
       ),
     ).toEqual([]);
+    expect(
+      await schemaIssues(
+        'textList "l" {\n prompt = "L"\n maxEntries = 2\n messages = { range = "b" }\n}',
+      ),
+    ).toEqual([[[0, "messages"], 'Unrecognized key: "range"']]);
   });
 
   it("keep opt-outs distinct and shaped like choices", async () => {
@@ -281,9 +301,10 @@ describe("typed inputs", () => {
         'number "a" {\n prompt = "A"\n integer = true\n min = 1\n max = 5\n default = 2.5\n}',
         'number "b" {\n prompt = "B"\n max = 5\n default = 6\n}',
         'text "c" {\n prompt = "C"\n pattern = "[0-9]+"\n maxLength = 3\n default = "12a"\n}',
-        'textList "d" {\n prompt = "D"\n min = 2\n max = 3\n default = ["x"]\n}',
-        'numberList "e" {\n prompt = "E"\n max = 1\n integer = true\n default = [1.5, 2]\n}',
+        'textList "d" {\n prompt = "D"\n minEntries = 2\n maxEntries = 3\n default = ["x"]\n}',
+        'numberList "e" {\n prompt = "E"\n maxEntries = 1\n integer = true\n default = [1.5, 2]\n}',
         'date "f" {\n prompt = "F"\n precision = "minute"\n default = "2024-05-31"\n}',
+        'numberList "g" {\n prompt = "G"\n maxEntries = 3\n min = 0\n max = 10\n default = [4, 11]\n}',
       ].join("\n"),
     );
     expect(findings(p)).toEqual([
@@ -294,11 +315,11 @@ describe("typed inputs", () => {
       ],
       ["program[1].default", "low", "default 6 is outside min and max"],
       ["program[2].default", "low", 'default "12a" does not match pattern'],
-      ["program[3].default", "low", "default has 1 entries; min is 2"],
+      ["program[3].default", "low", "default has 1 entries; minEntries is 2"],
       [
         "program[4].default",
         "low",
-        "default has 2 entries; max is 1",
+        "default has 2 entries; maxEntries is 1",
         "expression produces Array<number | integer> but this field expects Array<integer> | null",
       ],
       [
@@ -306,6 +327,7 @@ describe("typed inputs", () => {
         "low",
         'default "2024-05-31" is not a date at minute precision; write it as "2024-05-31T13:45"',
       ],
+      ["program[6].default", "low", "default 11 is outside min and max"],
     ]);
   });
 

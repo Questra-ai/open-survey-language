@@ -6,13 +6,16 @@ Collects several text answers under one prompt. The answers have no labels of th
 
 ## Inputs
 
-`max` is how many answers can be given and is required. `min` is how many must be given and defaults to 1; only `optional = true` permits no answers. Both are whole numbers of at least 1, and `min` must not exceed `max`. `minLength`, `maxLength`, `format` and `pattern` apply to each answer, as on [`text`](text.md). `validation` rules address the whole list through the element's name. `messages` accepts `required`, `range` (the number of answers), `length` and `format`.
+`maxEntries` is how many answers can be given and is required. `minEntries` is how many must be given and defaults to 1; only `optional = true` permits no answers. Both are whole numbers of at least 1, and `minEntries` must not exceed `maxEntries`. `minLength`, `maxLength`, `format` and `pattern` apply to each answer, as on [`text`](text.md); `min` and `max` are not fields of this element. `validation` rules address the whole list through the element's name.
+
+`messages` accepts `required`, `length` and `format`. Fewer answers than `minEntries`, including none, is the `required` failure. No key covers more answers than `maxEntries`; a host uses its own wording for that.
 
 ```hcl
 textList "needs" {
-  prompt = "What needs or plans do you think this product may help you with?"
-  min    = 1
-  max    = 3
+  prompt     = "What needs or plans do you think this product may help you with?"
+  minEntries = 1
+  maxEntries = 3
+  maxLength  = 200
 }
 ```
 

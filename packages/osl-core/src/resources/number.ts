@@ -10,6 +10,7 @@ import { unanswered } from "../expressions/value-types.ts";
 import { defineResource } from "./definition.ts";
 import {
   checkNumericBounds,
+  NUMBER_LIMIT_FIELDS,
   numberType,
   readTypedInputFields,
   typedInputFields,
@@ -23,12 +24,7 @@ export const NumberResourceSchema = z
     kind: z.literal("number"),
     name: IdentifierSchema,
     ...typedInputFields("number", ["required", "range"]),
-    /** Only whole numbers are allowed. */
-    integer: z.boolean().optional(),
-    /** Smallest allowed answer. */
-    min: z.number().optional(),
-    /** Largest allowed answer. */
-    max: z.number().optional(),
+    ...NUMBER_LIMIT_FIELDS,
   })
   .superRefine((value, ctx) => checkNumericBounds(value, ctx));
 

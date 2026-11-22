@@ -17,6 +17,8 @@ describe("typed input authoring", () => {
       "maxLength",
       "min",
       "max",
+      "minEntries",
+      "maxEntries",
       "integer",
       "precision",
     ];
@@ -30,8 +32,15 @@ describe("typed input authoring", () => {
       number: ["min", "max", "integer"],
       date: ["min", "max", "precision"],
       time: ["min", "max", "precision"],
-      textList: ["format", "pattern", "minLength", "maxLength", "min", "max"],
-      numberList: ["min", "max", "integer"],
+      textList: [
+        "format",
+        "pattern",
+        "minLength",
+        "maxLength",
+        "minEntries",
+        "maxEntries",
+      ],
+      numberList: ["min", "max", "minEntries", "maxEntries", "integer"],
     });
     for (const kind of ["text", "number", "date", "time"])
       for (const shared of [

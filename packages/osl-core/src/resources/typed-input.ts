@@ -49,13 +49,27 @@ export const OptOutSchema = z
 /** Built-in failures whose wording `messages` may replace. */
 export type MessageKey = "required" | "range" | "length" | "format";
 
-/** `messages` accepts only the failures that can occur on the element. */
-function messagesSchema(keys: readonly MessageKey[]) {
+/**
+ * `messages` accepts only the failures that can occur on the element: any
+ * other key is unknown. Each message is content, so it is translatable.
+ */
+export function messagesSchema(keys: readonly MessageKey[]) {
   return z
     .object(
       Object.fromEntries(keys.map((key) => [key, ContentSchema.optional()])),
     )
     .strict();
+}
+
+/** HCL → IR for `messages`: each string is content, anything else is left for the schema. */
+export function readMessages(raw: unknown, ctx: HclMapContext): unknown {
+  if (!ctx.isObject(raw)) return ctx.mapValue(raw);
+  return Object.fromEntries(
+    Object.entries(raw).map(([key, value]) => [
+      key,
+      typeof value === "string" ? ctx.readContent(value) : ctx.mapValue(value),
+    ]),
+  );
 }
 
 /** Fields every typed input accepts. */
@@ -87,7 +101,7 @@ export const TEXT_LIMIT_FIELDS = {
 
 /** How many entries a list takes. */
 export const LIST_COUNT_FIELDS = {
-  min: z
+  minEntries: z
     .number()
     .int()
     .positive()
@@ -95,11 +109,33 @@ export const LIST_COUNT_FIELDS = {
     .describe(
       "Fewest entries in a nonempty answer; defaults to 1. Only optional = true permits no entries.",
     ),
-  max: z.number().int().positive().describe("Most entries."),
+  maxEntries: z.number().int().positive().describe("Most entries."),
+};
+
+/** The allowed range of a number, or of each number in a list. */
+export const NUMBER_LIMIT_FIELDS = {
+  /** Only whole numbers are allowed. */
+  integer: z.boolean().optional(),
+  min: z.number().optional().describe("Smallest allowed number."),
+  max: z.number().optional().describe("Largest allowed number."),
 };
 
 type Bounds = { min?: unknown; max?: unknown };
+type EntryCounts = { minEntries?: number; maxEntries?: number };
 type Lengths = { minLength?: number; maxLength?: number };
+
+/** `minEntries`, which defaults to 1, must not exceed `maxEntries`. */
+export function checkEntryCounts(value: EntryCounts, ctx: z.RefinementCtx) {
+  if (
+    value.maxEntries !== undefined &&
+    (value.minEntries ?? 1) > value.maxEntries
+  )
+    ctx.addIssue({
+      code: "custom",
+      path: ["minEntries"],
+      message: "minEntries must not exceed maxEntries",
+    });
+}
 
 export function checkLengthBounds(value: Lengths, ctx: z.RefinementCtx) {
   if (
@@ -117,10 +153,12 @@ export function checkLengthBounds(value: Lengths, ctx: z.RefinementCtx) {
 export function checkNumericBounds(
   value: Bounds & { integer?: boolean },
   ctx: z.RefinementCtx,
-  defaultMin?: number,
 ) {
-  const min = typeof value.min === "number" ? value.min : defaultMin;
-  if (min !== undefined && typeof value.max === "number" && min > value.max)
+  if (
+    typeof value.min === "number" &&
+    typeof value.max === "number" &&
+    value.min > value.max
+  )
     ctx.addIssue({
       code: "custom",
       path: ["min"],
@@ -156,16 +194,7 @@ export function readTypedInputFields(
   if (placeholder !== undefined) out.placeholder = placeholder;
   if (body.optOut !== undefined) out.optOut = readOptOut(body.optOut, ctx);
   if (body.messages !== undefined)
-    out.messages = ctx.isObject(body.messages)
-      ? Object.fromEntries(
-          Object.entries(body.messages).map(([key, value]) => [
-            key,
-            typeof value === "string"
-              ? ctx.readContent(value)
-              : ctx.mapValue(value),
-          ]),
-        )
-      : ctx.mapValue(body.messages);
+    out.messages = readMessages(body.messages, ctx);
   for (const key of plainFields)
     if (body[key] !== undefined) out[key] = ctx.mapValue(body[key]);
   for (const key of expressionFields)
@@ -231,6 +260,8 @@ export type TypedInput = {
   integer?: boolean;
   min?: unknown;
   max?: unknown;
+  minEntries?: number;
+  maxEntries?: number;
   precision?: string;
 };
 
@@ -368,11 +399,13 @@ function verifyDefaultLimits(
     : [literal.value];
   if (list && Array.isArray(literal.value)) {
     const count = literal.value.length;
-    const min = typeof resource.min === "number" ? resource.min : 1;
-    if (count > 0 && count < min)
-      emit(`default has ${count} entries; min is ${min}`);
-    if (typeof resource.max === "number" && count > resource.max)
-      emit(`default has ${count} entries; max is ${resource.max}`);
+    const minEntries = resource.minEntries ?? 1;
+    if (count > 0 && count < minEntries)
+      emit(`default has ${count} entries; minEntries is ${minEntries}`);
+    if (resource.maxEntries !== undefined && count > resource.maxEntries)
+      emit(
+        `default has ${count} entries; maxEntries is ${resource.maxEntries}`,
+      );
   }
   for (const entry of entries) {
     if (typeof entry === "string") {
@@ -403,7 +436,7 @@ function verifyDefaultLimits(
     // Whole numbers are checked by the value type (`integer`).
     if (
       typeof entry === "number" &&
-      shape.family === "number" &&
+      (shape.family === "number" || shape.family === "numberList") &&
       ((typeof resource.min === "number" && entry < resource.min) ||
         (typeof resource.max === "number" && entry > resource.max))
     )

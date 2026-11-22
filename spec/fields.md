@@ -148,11 +148,11 @@ Output schema: [time](outputs/time.json). Cross-field refinements remain normati
 
 [textList element guide](elements/textList.md)
 
-Several text answers under one prompt, from min (default 1) to max entries.
+Several text answers under one prompt, from minEntries (default 1) to maxEntries entries.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `format`, `instructions`, `max`, `maxLength`, `messages`, `min`, `minLength`, `optOut`, `optional`, `page`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `format`, `instructions`, `maxEntries`, `maxLength`, `messages`, `minEntries`, `minLength`, `optOut`, `optional`, `page`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
 
@@ -174,11 +174,11 @@ Output schema: [textList](outputs/textList.json). Cross-field refinements remain
 
 [numberList element guide](elements/numberList.md)
 
-Several number answers under one prompt, from min (default 1) to max entries.
+Several number answers under one prompt, from minEntries (default 1) to maxEntries entries, each between min and max.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `page`, `placeholder`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `integer`, `max`, `maxEntries`, `messages`, `min`, `minEntries`, `optOut`, `optional`, `page`, `placeholder`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
 

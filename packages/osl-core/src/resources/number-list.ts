@@ -2,17 +2,20 @@
  * `numberList` — several number answers under one prompt, with no labels of
  * their own.
  *
- * Authored as `numberList "<Name>" { prompt = "...", max = 6, integer = true }`.
- * `max` is how many answers can be given and is required; `min` is how many
- * must be given and defaults to 1. `integer = true` applies to each answer.
+ * Authored as `numberList "<Name>" { prompt = "...", maxEntries = 6, integer = true }`.
+ * `maxEntries` is how many answers can be given and is required; `minEntries`
+ * is how many must be given and defaults to 1. `integer`, `min` and `max` apply
+ * to each answer, as on `number`.
  */
 import { z } from "zod";
 import { IdentifierSchema } from "../shared/identifier.ts";
 import { arrayType, unanswered } from "../expressions/value-types.ts";
 import { defineResource } from "./definition.ts";
 import {
+  checkEntryCounts,
   checkNumericBounds,
   LIST_COUNT_FIELDS,
+  NUMBER_LIMIT_FIELDS,
   numberType,
   readTypedInputFields,
   typedInputFields,
@@ -27,12 +30,12 @@ export const NumberListResourceSchema = z
     name: IdentifierSchema,
     ...typedInputFields("numberList", ["required", "range"]),
     ...LIST_COUNT_FIELDS,
-    /** Only whole numbers are allowed in each answer. */
-    integer: z.boolean().optional(),
+    ...NUMBER_LIMIT_FIELDS,
   })
-  .superRefine((value, ctx) =>
-    checkNumericBounds({ min: value.min, max: value.max }, ctx, 1),
-  );
+  .superRefine((value, ctx) => {
+    checkEntryCounts(value, ctx);
+    checkNumericBounds(value, ctx);
+  });
 
 /** @public */
 export type NumberListResource = z.infer<typeof NumberListResourceSchema>;
@@ -41,7 +44,7 @@ export const numberListKind = defineResource<NumberListResource>({
   kind: "numberList",
   schema: NumberListResourceSchema,
   description:
-    "Several number answers under one prompt, from min (default 1) to max entries.",
+    "Several number answers under one prompt, from minEntries (default 1) to maxEntries entries, each between min and max.",
   authoring: "named",
   inputBinding: true,
   members: typedInputMembers<NumberListResource>(
@@ -56,15 +59,17 @@ export const numberListKind = defineResource<NumberListResource>({
   ),
   fromHcl(label, body, ctx) {
     const name = label!;
-    if (body.max === undefined)
-      throw new Error(`numberList "${name}" requires max`);
+    if (body.maxEntries === undefined)
+      throw new Error(`numberList "${name}" requires maxEntries`);
     return {
       kind: "numberList",
       name,
       ...readTypedInputFields("numberList", name, body, ctx, [
+        "minEntries",
+        "maxEntries",
+        "integer",
         "min",
         "max",
-        "integer",
       ]),
     } as NumberListResource;
   },

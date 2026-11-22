@@ -272,11 +272,11 @@ A field on another element is an unknown attribute.
 | `integer`                                     | No                 | Yes                    | No             |
 | `validation`, `messages`                      | Yes                | Yes                    | Yes            |
 
-On the list forms these fields apply to each answer, except `min` and `max`,
-which on `textList` and `numberList` count the answers (`max` is required, `min`
-defaults to 1). On `number`, `min` and `max` are number literals. On `date` and
-`time` they are the earliest and latest allowed values, each a literal or an
-expression. `format` is one of `email`, `phone` and `url`; a host checks the
+On the list forms these fields apply to each answer. How many answers a list
+takes is `minEntries` and `maxEntries`, on `textList` and `numberList` only:
+`maxEntries` is required and `minEntries` defaults to 1. On `number` and
+`numberList`, `min` and `max` are number literals. On `date` and `time` they are
+the earliest and latest allowed values, each a literal or an expression. `format` is one of `email`, `phone` and `url`; a host checks the
 answer is well formed by its own rules and cannot ignore the field.
 
 `validation` is a list of rules, each `{ expression, message }` with an optional
@@ -285,11 +285,13 @@ expression is boolean and reads the proposed answer through the element's own
 name; on a list it reads the whole list. A rule with a message shows it when the
 rule fails.
 
-`messages` replaces the wording of a built-in failure: `required` (no answer),
-`range` (outside `min`/`max`), `length` (outside `minLength`/`maxLength`) and
-`format` (failing `format` or `pattern`). An element accepts only the keys whose
-failure can occur on it. When a key is left out, the host uses its own wording.
-Each message is translatable, as `messages.required` and so on.
+`messages` replaces the wording of a built-in failure: `required` (no answer;
+on a list, fewer answers than `minEntries`), `range` (outside `min`/`max`),
+`length` (outside `minLength`/`maxLength`) and `format` (failing `format` or
+`pattern`). An element accepts only the keys whose failure can occur on it, and
+its page lists them; any other key is an error. When a key is left out, the host
+uses its own wording. Each message is translatable, as `messages.required` and
+so on.
 
 ### Patterns
 
