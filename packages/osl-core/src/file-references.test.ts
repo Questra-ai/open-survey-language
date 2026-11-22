@@ -37,17 +37,10 @@ display "welcome" {
 table "segments" {
   from = file("segments.csv")
 }
-cross "design" {
-  designFile = file("design.csv")
-  conceptsPerTask = 2
-  tasksPerVersion = 3
-  versions = 4
-  attribute "brand" {
-    levels = [{ value = "a" }, { value = "b" }]
-  }
-  attribute "price" {
-    levels = [{ value = 1 }, { value = 2 }]
-  }
+textHighlight "packs" {
+  prompt = "Mark the packs you like."
+  text = "[![Pack A](\${file("pack-a.png")})](#packA) or [the plain one](#plain)"
+  markers = [{ value = "like", label = "Like" }]
 }
 var "clip" {
   type = "text"
@@ -127,7 +120,7 @@ describe("file(name)", () => {
         { name: "logo.png", path: "program[2].content" },
         { name: "terms.pdf", path: "program[2].content" },
         { name: "segments.csv", path: "program[3].from" },
-        { name: "design.csv", path: "program[4].designFile" },
+        { name: "pack-a.png", path: "program[4].text" },
         { name: "intro.mp4", path: "program[5].expression" },
         { name: "pack-acme.png", path: "program[6].body[0].prompt" },
         { name: "pack-zenith.png", path: "program[6].body[0].prompt" },
@@ -152,13 +145,11 @@ describe("file(name)", () => {
     expect(errors(p, [french.file!])).toEqual([]);
   });
 
-  it("keeps table.from and cross.designFile as file names and round-trips them", async () => {
+  it("keeps table.from as a file name and round-trips it", async () => {
     const p = await program(survey);
     expect(p[3]).toMatchObject({ kind: "table", from: "segments.csv" });
-    expect(p[4]).toMatchObject({ kind: "cross", designFile: "design.csv" });
     const hcl = serializeProgramToHcl(p);
     expect(hcl).toContain('from = file("segments.csv")');
-    expect(hcl).toContain('designFile = file("design.csv")');
     expect(hcl).toContain('${file("pack-${brand.value}.png")}');
     expect(await program(hcl)).toEqual(p);
   });

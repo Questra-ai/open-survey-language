@@ -20,7 +20,7 @@ export * from "./input-fields.ts";
 export * from "./constraint.ts";
 export * from "./no-answer.ts";
 export * from "./element-fields.ts";
-export * from "./selection-strategy.ts";
+export * from "./highlight-text.ts";
 
 export * from "./resource-reference.ts";
 

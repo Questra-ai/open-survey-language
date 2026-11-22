@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "most": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                { "type": "string" },
+                { "type": "number" },
+                { "type": "boolean" }
+              ]
+            },
+            "label": { "type": "string" }
+          },
+          "required": ["value", "label"],
+          "additionalProperties": false
+        },
+        { "type": "null" }
+      ]
+    },
+    "least": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                { "type": "string" },
+                { "type": "number" },
+                { "type": "boolean" }
+              ]
+            },
+            "label": { "type": "string" }
+          },
+          "required": ["value", "label"],
+          "additionalProperties": false
+        },
+        { "type": "null" }
+      ]
+    },
+    "answered": { "type": "boolean" },
+    "presented": { "type": "boolean" }
+  },
+  "required": ["most", "least", "answered", "presented"],
+  "additionalProperties": false
+}

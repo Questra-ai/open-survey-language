@@ -160,7 +160,7 @@ Entire `table` as an array of row objects `{ column: value, … }` in sheet orde
 
 ### value
 
-Shared contract (resource-specific contracts below take precedence): The bound value of the resource. On typed inputs and `radio`, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`text` / `number` / `date` / `time` / `textList` / `numberList` / `radio` / `checkbox` / `rank` / `matrix` / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.
+Shared contract (resource-specific contracts below take precedence): The bound value of the resource. On typed inputs and `radio`, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. Available on input bindings (`text` / `number` / `date` / `time` / `textList` / `numberList` / `radio` / `checkbox` / `rank` / `matrix` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.
 
 Kind: property. Example: `s2.value === 1`.
 
@@ -178,11 +178,17 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 **numberList**: The answers given, in order, with blanks left out; null before submission or on opt-out. Integers when integer = true. Example: `ages.value`.
 
+**recording**: The recording as `{ id, seconds }`: a reference the host resolves and the length in seconds; null when nothing was recorded. Example: `Q22.value.seconds`.
+
 **radio**: The picked value, or null. Example: `pick.value`.
 
 **checkbox**: The picked values in the order picked; null before submission, [] for a submitted empty selection on an optional question. Example: `pick.value`.
 
 **rank**: The ranked values in rank order, or null. Example: `order.value[0]`.
+
+**conjoint**: The number the design gives the chosen profile; null when the none option was chosen or the screen was not answered. Example: `preferred.value`.
+
+**textHighlight**: Each unit's key mapped to the value of the marker applied to it, or null for an unmarked unit; null when the question was not answered. Example: `Q20.value.stains`.
 
 **param**: The supplied value, or the `default` when none was supplied; null when neither exists. Example: `region.value == "uk"`.
 
@@ -208,11 +214,19 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 **numberList**: Execution presented this element; false also for an answer recorded by autoSet. Example: `ages.presented`.
 
+**recording**: Execution presented this element. Example: `Q22.presented`.
+
 **radio**: Execution presented this element; false also permits an auto-set answer. Example: `pick.presented`.
 
 **checkbox**: Execution presented this element; false also permits an auto-set answer. Example: `pick.presented`.
 
 **rank**: Execution presented this element; false also permits an auto-set answer. Example: `order.presented`.
+
+**maxdiff**: Execution presented this element. Example: `priorities.presented`.
+
+**conjoint**: Execution presented this element. Example: `preferred.presented`.
+
+**textHighlight**: Execution presented this element. Example: `Q20.presented`.
 
 **display**: True when the display was shown to the respondent: execution reached it and its `when` held. Example: `intro.presented`.
 
@@ -236,11 +250,19 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 **numberList**: An answer or an opt-out was submitted. Example: `ages.answered`.
 
+**recording**: An answer or an opt-out was submitted. Example: `Q22.answered`.
+
 **radio**: An answer was submitted. Example: `pick.answered`.
 
 **checkbox**: An answer was submitted. Example: `pick.answered`.
 
 **rank**: An answer was submitted. Example: `order.answered`.
+
+**maxdiff**: An answer was submitted. Example: `priorities.answered`.
+
+**conjoint**: An answer was submitted. Example: `preferred.answered`.
+
+**textHighlight**: An answer was submitted. Example: `Q20.answered`.
 
 ### selected
 
@@ -248,7 +270,7 @@ Shared contract (resource-specific contracts below take precedence): The selecte
 
 Kind: property. Example: `q1.selected.label  // radio — single Choice; for checkbox use [for c in q1.selected : c.label]`.
 
-Resource kinds not ruled out by the registry: metadata, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, param, var, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, radio, checkbox, rank, matrix, conjoint, param, var, forEach, group.
 
 **radio**: The picked choice as `{ value, label, otherText }`, or null. `otherText` is the write-in of an `otherSpecify` choice, else null. Example: `pick.selected.otherText`.
 
@@ -256,33 +278,11 @@ Resource kinds not ruled out by the registry: metadata, recording, radio, checkb
 
 **rank**: The ranked choices as `{ value, label, otherText }` records in rank order; [] when unanswered. Example: `order.selected[0].label`.
 
+**conjoint**: The chosen profile as a record of attribute name to its level, each `{ value, label }`; null when none was chosen or the screen was not answered. Example: `preferred.selected.brand.label`.
+
 **param**: The declared choice whose value the param holds, as `{ value, label }`; null when it holds none. Only on a param that declares `choices`. Example: `region.selected.label`.
 
 **var**: The declared choice for the value the var holds, as `{ value, label }` (null when it holds none); for a var that holds a list, the declared choices for its values, in list order. Only on a var that declares `choices`. Example: `ageBand.selected.label`.
-
-### assigned
-
-The per-respondent assignment produced by a `sample` or `cross` resource. For sample the shape is `T[rounds][pickN]`; for cross it is `Tuple[tasksPerVersion][conceptsPerTask]`. The canonical iterator for `forEach` — wrap your per-screen ask (`maxdiff`, `conjoint`, or any `radio` / etc.) in `forEach { over = <name>.assigned, as = "..." }` so the loop runs once per round and the inner ask sees the per-iteration `T[]`.
-
-Kind: property. Example: `forEach "claimsLoop" { over = claimSets.assigned, as = "claim"; maxdiff "q1" { items = claim, ... } }`.
-
-Resource kinds not ruled out by the registry: sample, cross.
-
-### most
-
-On a `maxdiff` ask, the item the respondent picked as "most" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items` (typically the per-iteration `as` binding of an enclosing `forEach` over `<sample>.assigned`). When the sample's `items` are Choice-like records (`{ value, label, ... }`), `q1.most` is one such record and `q1.most.label` is the picked label. Read inside the body of the enclosing `forEach`. To get the array of picks across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.most]` — returns the per-screen picks as a `T[]` of length `rounds`.
-
-Kind: property. Example: `q1.most.label  // inside the enclosing forEach body`.
-
-Resource kinds not ruled out by the registry: maxdiff.
-
-### least
-
-On a `maxdiff` ask, the item the respondent picked as "least" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items`. When the sample's `items` are Choice-like records, `q1.least.label` is the picked label. To get the array across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.least]`.
-
-Kind: property. Example: `q1.least.label  // inside the enclosing forEach body`.
-
-Resource kinds not ruled out by the registry: maxdiff.
 
 ### rows
 
@@ -308,22 +308,6 @@ Kind: method. Example: `q1.answerCount("1") < 1`.
 
 Resource kinds not ruled out by the registry: matrix.
 
-### tokens
-
-On a `textHighlight`, the tokens axis. When `tokens.kind = "text"`, this is the authored passage object (`{ kind, text, unit? }`) — platforms expand `text` into word units at runtime. When `tokens.kind = "static"`, this is the explicit choice list. Carries NO respondent highlight data; read paints through `<textHighlight>.value[unitKey]`.
-
-Kind: property. Example: `q4.tokens.kind == "text"`.
-
-Resource kinds not ruled out by the registry: textHighlight.
-
-### markers
-
-On a `textHighlight`, the static array of marker pens — `{ value, label, color, ... }` records. Carries NO respondent data; use for iteration or labels. Each marker's `color` is the CSS paint used when that pen is active.
-
-Kind: property. Example: `[for m in q4.markers : m if m.color == "#39B54A"]`.
-
-Resource kinds not ruled out by the registry: textHighlight.
-
 ### id
 
 Shared contract (resource-specific contracts below take precedence): Stable declared page identity, equal to its name. Use pageName.id in page membership (page = pageName.id).
@@ -338,9 +322,9 @@ Resource kinds not ruled out by the registry: page.
 
 Shared contract (resource-specific contracts below take precedence): Value of the opt-out the respondent ticked, or null. When it is set, `value` is null.
 
-Kind: property. Example: `ages.optOut`.
+Kind: property. Example: `Q22.optOut`.
 
-Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList.
+Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording.
 
 **text**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `city.optOut`.
 
@@ -353,6 +337,18 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 **textList**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `needs.optOut`.
 
 **numberList**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `ages.optOut`.
+
+**recording**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `Q22.optOut`.
+
+### transcript
+
+Shared contract (resource-specific contracts below take precedence): The text of the recording, where the platform transcribes it; null when there is no transcript, or none yet.
+
+Kind: property. Example: `Q22.transcript`.
+
+Resource kinds not ruled out by the registry: recording.
+
+**recording**: The text of the recording, where the platform transcribes it; null when there is no transcript, or none yet. Example: `Q22.transcript`.
 
 ### choices
 
@@ -384,6 +380,36 @@ Resource kinds not ruled out by the registry: radio, checkbox, rank.
 
 **rank**: Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented. Example: `order.shown`.
 
+### most
+
+Shared contract (resource-specific contracts below take precedence): The item picked as most on this screen, as `{ value, label }` from `items`; null when the screen was not answered.
+
+Kind: property. Example: `priorities.most.label`.
+
+Resource kinds not ruled out by the registry: maxdiff.
+
+**maxdiff**: The item picked as most on this screen, as `{ value, label }` from `items`; null when the screen was not answered. Example: `priorities.most.label`.
+
+### least
+
+Shared contract (resource-specific contracts below take precedence): The item picked as least on this screen, as `{ value, label }` from `items`; null when the screen was not answered.
+
+Kind: property. Example: `priorities.least.label`.
+
+Resource kinds not ruled out by the registry: maxdiff.
+
+**maxdiff**: The item picked as least on this screen, as `{ value, label }` from `items`; null when the screen was not answered. Example: `priorities.least.label`.
+
+### none
+
+Shared contract (resource-specific contracts below take precedence): The respondent chose the none option.
+
+Kind: property. Example: `preferred.none`.
+
+Resource kinds not ruled out by the registry: conjoint.
+
+**conjoint**: The respondent chose the none option. Example: `preferred.none`.
+
 ### supplied
 
 Shared contract (resource-specific contracts below take precedence): True when a value was supplied from outside; false when the `default` was used or nothing arrived.
@@ -403,6 +429,26 @@ Kind: property. Example: `contains(gender.cells, "male")`.
 Resource kinds not ruled out by the registry: quota.
 
 **quota**: The names of the cells this respondent matched, as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's. Example: `contains(gender.cells, "male")`.
+
+### version
+
+Shared contract (resource-specific contracts below take precedence): The version this respondent was given, from the design's `version` column; null when the respondent was not assigned.
+
+Kind: property. Example: `claimSets.version`.
+
+Resource kinds not ruled out by the registry: assign.
+
+**assign**: The version this respondent was given, from the design's `version` column; null when the respondent was not assigned. Example: `claimSets.version`.
+
+### tasks
+
+Shared contract (resource-specific contracts below take precedence): The design's rows for this respondent's version, grouped by task in task order: one list per task, each holding that task's rows. [] when the respondent was not assigned.
+
+Kind: property. Example: `claimSets.tasks`.
+
+Resource kinds not ruled out by the registry: assign.
+
+**assign**: The design's rows for this respondent's version, grouped by task in task order: one list per task, each holding that task's rows. [] when the respondent was not assigned. Example: `claimSets.tasks`.
 
 ## Session fields
 

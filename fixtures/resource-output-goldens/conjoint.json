@@ -1,0 +1,31 @@
+{
+  "source": "conjoint \"preferred\" {\n  prompt     = \"Which would you choose?\"\n  profiles   = []\n  attributes = [{ name = \"brand\", label = \"Brand\", levels = [{ value = \"acme\", label = \"Acme\" }] }]\n  noneLabel  = \"None of these\"\n}\nvar \"choseNone\" {\n  expression = preferred.none\n}\n",
+  "member": "none",
+  "memberOffset": 258,
+  "hoverOffset": 259,
+  "referenceOffset": 250,
+  "expectedType": "boolean",
+  "forbidden": ["most", "least"],
+  "invalid": "conjoint \"preferred\" {\n  prompt     = \"Which would you choose?\"\n  profiles   = []\n  attributes = [{ name = \"brand\", label = \"Brand\", levels = [{ value = \"acme\", label = \"Acme\" }] }]\n}\nvar \"choseNone\" {\n  expression = preferred.none\n}\n",
+  "errorText": "only where it offers a none option",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 6,
+          "character": 15
+        },
+        "end": {
+          "line": 6,
+          "character": 29
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "expression references \"preferred.none\" but conjoint \"preferred\" does not expose \".none\": a conjoint has `.none` only where it offers a none option with `noneLabel`",
+      "start": 217,
+      "end": 231
+    }
+  ]
+}

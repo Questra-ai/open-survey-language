@@ -1,12 +1,18 @@
 import { checkboxMinimumSatisfied } from "../resources/checkbox-bounds.ts";
 /** Conservative declaration checks. A host must validate resolved answers at runtime. */
 import type { InputResource } from "../resources/index.ts";
+
+/** Inputs that take `default`, `disabled` and `autoSet`; the research questions do not. */
+export type InitializableInput = Exclude<
+  InputResource,
+  { kind: "maxdiff" | "conjoint" | "textHighlight" | "recording" }
+>;
 import type { VerifyContext } from "../resources/registry.ts";
 import { literalExpressionValue } from "../shared/expression-result.ts";
 import { flattenChoices } from "../shared/choice.ts";
 
 export function verifyInputDefault(
-  resource: InputResource,
+  resource: InitializableInput,
   ctx: VerifyContext,
 ): void {
   const literal =

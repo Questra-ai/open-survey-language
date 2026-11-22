@@ -419,7 +419,7 @@ export function hoverOsl(
         range: field.keyRange,
         contents: {
           kind: "markdown",
-          value: `**${block.kind}.${field.key}**\n\n${contracts.map((site) => `- ${site.path}: ${site.contract.kind === "expression" ? `expression → ${site.contract.expected === "resourceValue" ? "this resource’s value type" : formatValueType(site.contract.expected)} (${site.contract.scope} scope)` : site.contract.kind === "content" ? "templated content (resource scope)" : site.contract.kind === "reference" ? `${site.contract.targetKind} reference (${site.contract.relation})` : site.contract.kind === "text" ? "plain display text (translatable, not piped)" : site.contract.reason}`).join("\n")}`,
+          value: `**${block.kind}.${field.key}**\n\n${contracts.map((site) => `- ${site.path}: ${site.contract.kind === "expression" ? `expression → ${site.contract.expected === "resourceValue" ? "this resource’s value type" : formatValueType(site.contract.expected)} (${site.contract.scope} scope)` : site.contract.kind === "content" ? "templated content (resource scope)" : site.contract.kind === "highlight" ? "highlight passage: templated content whose [phrase](#key) links are the units (resource scope)" : site.contract.kind === "reference" ? `${site.contract.targetKind} reference (${site.contract.relation})` : site.contract.kind === "text" ? "plain display text (translatable, not piped)" : site.contract.reason}`).join("\n")}`,
         },
       };
   }

@@ -14,11 +14,11 @@ exports.run = async () => {
     assert(extension);
     await extension.activate();
     const source = await fs.readFile(
-      path.join(root, "examples/cross.osl"),
+      path.join(root, "examples/research.osl"),
       "utf8",
     );
     const document = await vscode.workspace.openTextDocument(
-      vscode.Uri.file(path.join(root, "examples/cross.osl")),
+      vscode.Uri.file(path.join(root, "examples/research.osl")),
     );
     assert.equal(document.languageId, "osl");
     const editor = await vscode.window.showTextDocument(document);
@@ -54,7 +54,7 @@ exports.run = async () => {
           doc.uri,
           doc.positionAt(item.offset),
         );
-        const c = r.items.find((c) => c.label === "cross");
+        const c = r.items.find((c) => c.label === item.labels[0]);
         assert(c);
         assert.equal(doc.offsetAt(c.range.start), item.start);
         assert.equal(doc.offsetAt(c.range.end), item.end);
@@ -82,7 +82,7 @@ exports.run = async () => {
       }
     }
     mark(
-      "Shared cross completion/hover/diagnostic golden matches native providers",
+      "Shared research completion/hover/diagnostic golden matches native providers",
     );
     const dynamic = JSON.parse(
       await fs.readFile(
@@ -230,7 +230,7 @@ exports.run = async () => {
           document.positionAt(0),
           document.positionAt(document.getText().length),
         ),
-        source.replace("versions = 10", "versions = 0"),
+        source.replace('color = "#39B54A"', 'color = "green"'),
       ),
     );
     await extension.exports.check(document);
@@ -239,7 +239,7 @@ exports.run = async () => {
         .getDiagnostics(document.uri)
         .some((d) => d.code === "schema"),
     );
-    mark("Actual cross schema edit publishes an error");
+    mark("Actual research schema edit publishes an error");
     await editor.edit((b) =>
       b.replace(
         new vscode.Range(
@@ -251,7 +251,7 @@ exports.run = async () => {
     );
     await extension.exports.check(document);
     assert.equal(vscode.languages.getDiagnostics(document.uri).length, 0);
-    mark("Cross repair clears diagnostics");
+    mark("Research repair clears diagnostics");
     for (const file of await fs.readdir(path.join(root, "examples"))) {
       if (!file.endsWith(".osl")) continue;
       const doc = await vscode.workspace.openTextDocument({
@@ -273,9 +273,11 @@ exports.run = async () => {
     const program = JSON.parse(
       vscode.window.activeTextEditor.document.getText(),
     );
-    assert(program.some((r) => r.kind === "cross" && r.conceptsPerTask === 2));
+    assert(
+      program.some((r) => r.kind === "assign" && r.design === "featureDesign"),
+    );
     assert(program.some((r) => r.kind === "forEach"));
-    mark("Verified-definition command preserves actual cross and loop IR");
+    mark("Verified-definition command preserves actual assign and loop IR");
     const result = {
       passed: true,
       vscode: vscode.version,

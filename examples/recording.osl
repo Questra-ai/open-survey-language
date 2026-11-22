@@ -1,61 +1,50 @@
-# Synthetic OSL language example.
+# Synthetic OSL recording example.
 metadata {
-  name = "Connected OSL example"
+  name   = "Packaging reactions"
   locale = "en-US"
 }
-outcome "ineligible" {
-  disposition = "screenOut"
-}
-outcome "inactive" {
-  disposition = "screenOut"
-  message     = "Thank you. No activity follow-up is needed."
-}
+
 outcome "finished" {
   disposition = "complete"
+  message     = "Thank you for sharing your thoughts."
 }
 
-radio "q1" {
-  prompt = "Are you interested in local activities?"
+radio "seenPack" {
+  prompt = "Have you seen the new packaging?"
   choices = [
     { value = true, label = "Yes" },
     { value = false, label = "No" }
   ]
 }
-terminate "eligibilityExit" {
-  when = q1.value == false
-  outcome = ineligible
-  message = "Thank you for your interest. This survey is for people interested in local activities."
+
+recording "packReaction" {
+  prompt     = "You answered ${seenPack.selected.label}. Tell us in your own words what you think of the new packaging."
+  when       = seenPack.value == true
+  audioOnly  = false
+  minSeconds = 10
+  maxSeconds = 90
+  optOut     = [{ value = "tech", label = "I'm having issues recording a video" }]
+  messages   = { range = "Please record between 10 and 90 seconds." }
 }
 
-checkbox "q2" {
-  prompt = "You answered ${q1.selected.label}. Which activities have you tried?"
-  min = 1
-  max = 3
+radio "writtenInstead" {
+  prompt = "Would you rather type your thoughts instead?"
+  when   = packReaction.optOut == "tech"
   choices = [
-    { value = "walking", label = "Walking" },
-    { value = "cycling", label = "Cycling" },
-    { value = "reading", label = "Reading" },
-    {
-      value = "none"
-      label = "None of these"
-      exclusive = true
-      terminate = { outcome = inactive }
-    }
+    { value = true, label = "Yes" },
+    { value = false, label = "No" }
   ]
 }
-# Equivalent named rule: the shortcut above runs first. Remove the choice's
-# terminate object to demonstrate the same outcome through this predicate.
-terminate "noActivities" {
-  when = contains(q2.value, "none")
-  outcome = inactive
+
+var "longReaction" {
+  expression = packReaction.answered && packReaction.value != null && packReaction.value.seconds >= 60
 }
 
-radio "q3" {
-  prompt = "Which of your selected activities is your favourite?"
-  when = q2.answered
-  choices = [for c in q2.shown : c if contains(q2.value, c.value)]
+display "summary" {
+  when    = packReaction.answered && packReaction.optOut == null
+  content = "Thank you. We received ${packReaction.value.seconds} seconds."
 }
+
 terminate "thankYou" {
   outcome = finished
-  message = "Thank you for sharing your favourite activity."
 }

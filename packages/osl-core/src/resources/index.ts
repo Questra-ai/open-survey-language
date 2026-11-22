@@ -25,12 +25,6 @@ import type { ResourceKindSpec } from "./registry.ts";
 // Re-export per-kind types so consumers can `import type { RadioResource } from '@questra-ai/osl-core/portable/types'`.
 export type { VarResource } from "./var.ts";
 export type { ConjointResource } from "./conjoint.ts";
-export type {
-  CrossAttribute,
-  CrossLevel,
-  CrossProhibit,
-  CrossResource,
-} from "./cross.ts";
 export type { ForEachResource } from "./for-each.ts";
 export type { GroupResource } from "./group.ts";
 export type { SkipResource } from "./skip.ts";
@@ -42,14 +36,10 @@ export type { RankResource } from "./rank.ts";
 export type { DisplayResource } from "./display.ts";
 export type { QuotaCell, QuotaResource } from "./quota.ts";
 export type { ParamResource } from "./param.ts";
-export type { SampleItem, SampleResource } from "./sample.ts";
+export type { AssignResource } from "./assign.ts";
 export type { TableResource } from "./table.ts";
-export type { RecordingSpec, RecordingResource } from "./recording.ts";
-export type {
-  TextHighlightMarker,
-  TextHighlightResource,
-  TextHighlightTokens,
-} from "./text-highlight.ts";
+export type { RecordingResource } from "./recording.ts";
+export type { TextHighlightResource } from "./text-highlight.ts";
 export type { TerminateResource } from "./terminate.ts";
 export type { OutcomeResource } from "./outcome.ts";
 export { checkOutcomeReference } from "./outcome.ts";
@@ -57,7 +47,6 @@ export { checkOutcomeReference } from "./outcome.ts";
 // Re-export per-kind schemas for direct zod consumption (e.g. testing).
 export { VarResourceSchema } from "./var.ts";
 export { ConjointResourceSchema } from "./conjoint.ts";
-export { CrossResourceSchema } from "./cross.ts";
 export { ForEachResourceSchema } from "./for-each.ts";
 export { GroupResourceSchema } from "./group.ts";
 export { SkipResourceSchema } from "./skip.ts";
@@ -69,18 +58,12 @@ export { RankResourceSchema } from "./rank.ts";
 export { DisplayResourceSchema } from "./display.ts";
 export { QuotaResourceSchema } from "./quota.ts";
 export { ParamResourceSchema } from "./param.ts";
-export { SampleResourceSchema } from "./sample.ts";
+export { AssignResourceSchema } from "./assign.ts";
 export { TableResourceSchema } from "./table.ts";
-export {
-  RecordingSpecSchema,
-  RecordingResourceSchema,
-  resolvedRecordingBounds,
-  DEFAULT_RECORDING_MAX_SECONDS,
-} from "./recording.ts";
+export { RecordingResourceSchema } from "./recording.ts";
 export {
   TextHighlightMarkerSchema,
   TextHighlightResourceSchema,
-  TextHighlightTokensSchema,
 } from "./text-highlight.ts";
 export { TerminateResourceSchema } from "./terminate.ts";
 export { OutcomeResourceSchema } from "./outcome.ts";

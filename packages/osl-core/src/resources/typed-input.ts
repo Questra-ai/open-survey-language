@@ -50,7 +50,7 @@ export const OptOutSchema = z
 export type MessageKey = "required" | "range" | "length" | "format";
 
 /** `messages` accepts only the failures that can occur on the element. */
-function messagesSchema(keys: readonly MessageKey[]) {
+export function messagesSchema(keys: readonly MessageKey[]) {
   return z
     .object(
       Object.fromEntries(keys.map((key) => [key, ContentSchema.optional()])),

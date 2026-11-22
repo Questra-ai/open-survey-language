@@ -4,7 +4,6 @@ export const RESOURCE_SOURCE_PATHS: Readonly<Record<string, string>> = {
   choiceList: "choice-list.ts",
   var: "var.ts",
   conjoint: "conjoint.ts",
-  cross: "cross.ts",
   forEach: "for-each.ts",
   group: "group.ts",
   skip: "skip.ts",
@@ -17,7 +16,7 @@ export const RESOURCE_SOURCE_PATHS: Readonly<Record<string, string>> = {
   display: "display.ts",
   quota: "quota.ts",
   param: "param.ts",
-  sample: "sample.ts",
+  assign: "assign.ts",
   text: "text.ts",
   number: "number.ts",
   date: "date.ts",
@@ -30,6 +29,8 @@ export const RESOURCE_SOURCE_PATHS: Readonly<Record<string, string>> = {
   terminate: "terminate.ts",
   outcome: "outcome.ts",
 };
+export { AssignResourceSchema } from "./assign.ts";
+export type { AssignResource } from "./assign.ts";
 export { CheckboxAnswerSchema } from "./checkbox-answer.ts";
 export type { CheckboxAnswer } from "./checkbox-answer.ts";
 export { checkboxAnswerSchemaFor } from "./checkbox-answer.ts";
@@ -40,8 +41,12 @@ export type { ChoiceListResource } from "./choice-list.ts";
 export { ChoiceListOutputsSchema } from "./choice-list.ts";
 export type { ChoiceListOutputs } from "./choice-list.ts";
 export { choiceListOutputs } from "./choice-list.ts";
+export { ConjointResourceSchema } from "./conjoint.ts";
+export type { ConjointResource } from "./conjoint.ts";
 export { DateResourceSchema } from "./date.ts";
 export type { DateResource } from "./date.ts";
+export { MaxdiffResourceSchema } from "./maxdiff.ts";
+export type { MaxdiffResource } from "./maxdiff.ts";
 export { NumberListResourceSchema } from "./number-list.ts";
 export type { NumberListResource } from "./number-list.ts";
 export { NumberResourceSchema } from "./number.ts";
@@ -56,6 +61,10 @@ export { RadioResourceSchema } from "./radio.ts";
 export type { RadioResource } from "./radio.ts";
 export { RankResourceSchema } from "./rank.ts";
 export type { RankResource } from "./rank.ts";
+export { RecordingResourceSchema } from "./recording.ts";
+export type { RecordingResource } from "./recording.ts";
+export { TextHighlightResourceSchema } from "./text-highlight.ts";
+export type { TextHighlightResource } from "./text-highlight.ts";
 export { TextListResourceSchema } from "./text-list.ts";
 export type { TextListResource } from "./text-list.ts";
 export { TextResourceSchema } from "./text.ts";

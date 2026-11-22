@@ -346,23 +346,16 @@ function collectNames(
  *     groups included).
  *   - `var` and `param` that declare `choices` (labels for their values).
  *   - `choiceList` (a top-level reusable list of choices and groups).
- *   - `sample` (the flat-pool selection — its `.items` is a plain
- *     value-bearing list; sample bindings expose `.value` and `.assigned`
- *     and are referenced by code in expressions).
  *
  * Skipped kinds: the typed inputs (no choices), `matrix`
- * (rows/cols use a different reference syntax), `cross` (per-attribute
- * leveling, not choice values), `forEach` / presentation resources (no
- * value semantics).
+ * (rows/cols use a different reference syntax), `forEach` / presentation
+ * resources (no value semantics).
  */
 function collectChoiceValues(
   r: Resource,
 ): ReadonlySet<ChoiceValue> | undefined {
   if (r.kind === "choiceList") {
     return new Set<ChoiceValue>(flattenChoices(r.choices).map((c) => c.value));
-  }
-  if (r.kind === "sample") {
-    return new Set<ChoiceValue>(r.items.map((c) => c.value));
   }
   if (r.kind === "radio" || r.kind === "checkbox" || r.kind === "rank") {
     if (r.choices.kind === "static") {

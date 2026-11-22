@@ -3,18 +3,19 @@ import { describe, expect, it } from "vitest";
 import { structuralDiagnostics } from "./structural-diagnostics.ts";
 
 const SYNTHETIC_STUDY = `forEach "Tasks" {
- over = Design.assigned
+ over = Design.tasks
  as = "item"
  maxdiff "Preference" {
  prompt = "Pick most and least"
- items = item
- leftLabel = "Most"
- rightLabel = "Least"
+ set = item
+ items = Claims.choices
+ mostLabel = "Most"
+ leastLabel = "Least"
  }
 }`;
 
 describe("structuralDiagnostics", () => {
-  it("allows items on maxdiff inside forEach", () => {
+  it("allows set and items on maxdiff inside forEach", () => {
     const diagnostics = structuralDiagnostics(SYNTHETIC_STUDY);
     expect(
       diagnostics.filter((item) => item.code === "unknown-attribute"),
@@ -29,7 +30,7 @@ forEach "loop" {
 
   maxdiff "Q1" {
     prompt = "Pick most and least"
-    items  = item
+    set    = item
     bogus  = true
   }
 }

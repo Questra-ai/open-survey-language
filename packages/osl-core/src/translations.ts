@@ -16,6 +16,7 @@ import {
   type Resource,
 } from "./resources/index.ts";
 import { extractContentTemplateSlots } from "./shared/content.ts";
+import { highlightUnitKeys } from "./shared/highlight-text.ts";
 import {
   expressionChoiceField,
   expressionChoiceLabels,
@@ -53,6 +54,11 @@ export type TranslatableField = {
   text: string;
   /** True for content with `${...}` piping; false for plain display text. */
   templated: boolean;
+  /**
+   * For a highlight passage, the keys of its `[phrase](#key)` units, sorted.
+   * A translation must keep the same keys.
+   */
+  units?: string[];
   /** Program path of the owning resource, for example `program[2].body[0]`. */
   resourcePath: string;
   /** Program path of the field, for example `program[2].prompt`. */
@@ -262,14 +268,16 @@ export function translatableFields(program: Program): TranslatableField[] {
       resource,
       (site, value) => {
         const kind = site.contract.kind;
-        if (kind !== "content" && kind !== "text") return;
+        if (kind !== "content" && kind !== "text" && kind !== "highlight")
+          return;
         if (typeof value !== "string" || value.length === 0) return;
         fields.push({
           element: elementKey(resource),
           kind: resource.kind,
           field: fieldKey(resource, site.path),
           text: value,
-          templated: kind === "content",
+          templated: kind !== "text",
+          ...(kind === "highlight" ? { units: highlightUnitKeys(value) } : {}),
           resourcePath,
           path: `${resourcePath}.${site.path}`,
         });
@@ -347,6 +355,11 @@ export type MismatchedTranslation = TranslationIssueOrigin & {
   expected: string[];
   /** Canonical `${...}` references of the translated text. */
   actual: string[];
+  /**
+   * For a highlight passage whose units differ from the source: the unit keys
+   * the translation lacks and the keys it adds.
+   */
+  units?: { missing: string[]; extra: string[] };
 };
 
 export type LocaleTranslationReport = {
@@ -439,6 +452,17 @@ function comparableReferences(text: string): string[] {
 
 function sourceReferences(field: TranslatableField): string[] {
   return field.templated ? comparableReferences(field.text) : [];
+}
+
+/** The unit keys a translated passage lacks and adds, or undefined when they match. */
+function unitDifference(
+  source: readonly string[],
+  translated: string,
+): { missing: string[]; extra: string[] } | undefined {
+  const actual = highlightUnitKeys(translated);
+  const missing = source.filter((key) => !actual.includes(key));
+  const extra = actual.filter((key) => !source.includes(key));
+  return missing.length || extra.length ? { missing, extra } : undefined;
 }
 
 /** A translated text from a translation file. */
@@ -635,12 +659,14 @@ export function createTranslationIndex(
           }
           const expected = sourceReferences(field);
           const actual = comparableReferences(entry.text);
-          if (expected.join("\u0000") !== actual.join("\u0000"))
+          const units = field.units && unitDifference(field.units, entry.text);
+          if (expected.join("\u0000") !== actual.join("\u0000") || units)
             mismatched.push({
               element,
               field: key,
               expected,
               actual,
+              ...(units ? { units } : {}),
               ...origin,
             });
         }
@@ -745,6 +771,29 @@ export function createTranslationIndex(
           references.length
             ? references.map((reference) => `\${${reference}}`).join(", ")
             : "none";
+        if (mismatch.units) {
+          const keys = (names: string[]) =>
+            names.map((name) => `"${name}"`).join(", ");
+          const parts = [
+            ...(mismatch.units.missing.length
+              ? [
+                  `it lacks the unit${mismatch.units.missing.length === 1 ? "" : "s"} ${keys(mismatch.units.missing)}`,
+                ]
+              : []),
+            ...(mismatch.units.extra.length
+              ? [
+                  `it adds the unit${mismatch.units.extra.length === 1 ? "" : "s"} ${keys(mismatch.units.extra)}`,
+                ]
+              : []),
+          ];
+          out.push({
+            path: located(locale, mismatch.element, mismatch.field),
+            level: "low",
+            reason: `${locale} translation of "${mismatch.field}"${from(mismatch)} must keep the same highlight units as the source text of ${described(mismatch.element)}: ${parts.join("; ")}`,
+          });
+        }
+        if (mismatch.expected.join("\u0000") === mismatch.actual.join("\u0000"))
+          continue;
         out.push({
           path: located(locale, mismatch.element, mismatch.field),
           level: "low",

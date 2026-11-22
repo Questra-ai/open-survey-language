@@ -1,0 +1,31 @@
+{
+  "source": "table \"claimDesign\" {\n  from    = file(\"claims.csv\")\n  columns = { version = \"number\", task = \"number\", item = \"number\" }\n}\nassign \"claimSets\" {\n  design = claimDesign\n}\nvar \"firstItem\" {\n  expression = claimSets.tasks[0][0].item\n}\n",
+  "member": "tasks",
+  "memberOffset": 213,
+  "hoverOffset": 214,
+  "referenceOffset": 205,
+  "expectedType": "Array<Array<{ item: number | null, task: number | null, version: number | null }>>",
+  "forbidden": ["value", "answered", "presented"],
+  "invalid": "table \"claimDesign\" {\n  from    = file(\"claims.csv\")\n  columns = { version = \"number\", task = \"number\", item = \"number\" }\n}\nassign \"claimSets\" {\n  design = claimDesign\n}\nvar \"firstItem\" {\n  expression = claimSets.tasks[0][0].label\n}\n",
+  "errorText": "does not expose member \"label\"",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 8,
+          "character": 15
+        },
+        "end": {
+          "line": 8,
+          "character": 42
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "expression object does not expose member \"label\"",
+      "start": 203,
+      "end": 230
+    }
+  ]
+}

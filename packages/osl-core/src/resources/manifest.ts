@@ -3,7 +3,6 @@ import { pageKind } from "./page.ts";
 import { choiceListKind, type ChoiceListResource } from "./choice-list.ts";
 import { varKind, type VarResource } from "./var.ts";
 import { conjointKind, type ConjointResource } from "./conjoint.ts";
-import { crossKind, type CrossResource } from "./cross.ts";
 import {
   forEachKind,
   registerForEachBodyResolver,
@@ -24,7 +23,7 @@ import { rankKind, type RankResource } from "./rank.ts";
 import { displayKind, type DisplayResource } from "./display.ts";
 import { quotaKind, type QuotaResource } from "./quota.ts";
 import { paramKind, type ParamResource } from "./param.ts";
-import { sampleKind, type SampleResource } from "./sample.ts";
+import { assignKind, type AssignResource } from "./assign.ts";
 import { textKind, type TextResource } from "./text.ts";
 import { numberKind, type NumberResource } from "./number.ts";
 import { dateKind, type DateResource } from "./date.ts";
@@ -66,8 +65,7 @@ export const RESOURCE_MANIFEST = [
   tableKind,
   skipKind,
   quotaKind,
-  sampleKind,
-  crossKind,
+  assignKind,
   forEachKind,
   groupKind,
 ] as const;

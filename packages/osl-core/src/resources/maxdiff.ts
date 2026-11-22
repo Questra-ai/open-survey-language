@@ -1,140 +1,106 @@
-import { elementType, unanswered } from "../expressions/value-types.ts";
 /**
- * `maxdiff` — MaxDiff-style most/least selection ask for ONE screen.
+ * `maxdiff` — one screen of a MaxDiff: the respondent sees a set of items and
+ * picks the one that matters most and the one that matters least.
  *
- * A `maxdiff` block represents a SINGLE screen — the respondent picks
- * one most + one least from the supplied `items`. To collect picks
- * across the full multi-round design, wrap the ask in a `forEach` over
- * the upstream `sample`'s `assigned` field; the loop iterates one set
- * per screen and the ask runs once per iteration.
+ *   assign "claimSets" { design = claimDesign }
  *
- *   sample "claimSets" {
- *     pickN  = 4
- *     rounds = 12
- *     strategy = { algorithm = "balanced" }
- *     items = [...]
- *   }
+ *   forEach "claimTask" {
+ *     over = claimSets.tasks
+ *     as   = "task"
  *
- *   forEach "claimsLoop" {
- *     over = claimSets.assigned
- *     as   = "claim"            # T[] — one set of pickN items
- *
- *     maxdiff "Q1" {
- *       prompt     = "Which message is most/least motivating?"
- *       items      = claim      # the per-iteration set
- *       leftLabel  = "Most Motivating"
- *       rightLabel = "Least Motivating"
+ *     maxdiff "priorities" {
+ *       prompt     = "Which of these matters most to you, and which matters least?"
+ *       set        = task
+ *       items      = claims.choices
+ *       mostLabel  = "Most important"
+ *       leastLabel = "Least important"
  *     }
  *   }
  *
- * Per-iteration binding accessors:
- *   - `<name>.most`  — the item value picked as "most" on this screen.
- *   - `<name>.least` — the item value picked as "least" on this screen.
- *
- * To read across all iterations from outside the loop, address the ask
- * through its enclosing loop:
- *
- *   [for it in claimsLoop.Q1 : it.most]    # T[] of length `rounds`
- *   [for it in claimsLoop.Q1 : it.least]   # T[] of length `rounds`
- *
- * Bare references to `Q1` from outside the loop are an undeclared-
- * identifier error — loop-body resource names are visible only inside
- * the body and via the `<loopName>.<resourceName>` form.
+ * `set` holds the rows of the current task; `items` is the list the design's
+ * numbers refer to, written out or produced by an expression. The order on
+ * the screen comes from the design, so there is nothing to order. A
+ * best-worst screen is always answered: it takes no `optional`, `default`,
+ * `disabled` or `autoSet`.
  */
 import { z } from "zod";
-import { ContentSchema, type Content } from "../shared/content.ts";
-import { expressionField, type Expression } from "../shared/expression.ts";
-import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
+import { ContentSchema } from "../shared/content.ts";
+import { expressionField } from "../shared/expression.ts";
+import { IdentifierSchema } from "../shared/identifier.ts";
+import type { OutputContext } from "../expressions/resource-types.ts";
+import { defineResource } from "./definition.ts";
 import {
-  INPUT_FIELDS,
-  readInputFields,
-  type InputFields,
-} from "../shared/input-fields.ts";
-import {
-  ELEMENT_FIELDS,
-  type ElementFields,
-} from "../shared/element-fields.ts";
-import { verifyInputResourceCommon } from "../verifier/input-resource.ts";
-import type { ResourceKindSpec } from "./registry.ts";
+  labelledListSchema,
+  labelledListToHcl,
+  labelledValueType,
+  NullableLabelledValueSchema,
+  nullable,
+  readLabelledList,
+  readResearchQuestionFields,
+  researchQuestionFields,
+  researchQuestionStatus,
+  verifyResearchQuestion,
+} from "./research-question.ts";
 
-/** A best-worst screen is always answered by the respondent. */
-const { optional: _optional, ...MAXDIFF_INPUT_FIELDS } = INPUT_FIELDS;
-
+/** @public */
 export const MaxdiffResourceSchema = z.object({
   kind: z.literal("maxdiff"),
   name: IdentifierSchema,
-  /**
-   * Expression that evaluates to a `T[]` of items shown on a single
-   * screen — typically the per-iteration `as` binding of an enclosing
-   * `forEach` over `<sampleName>.assigned`.
-   */
-  items: expressionField({ type: "array", items: "any" }),
-  leftLabel: ContentSchema,
-  rightLabel: ContentSchema,
-  ...MAXDIFF_INPUT_FIELDS,
-  ...ELEMENT_FIELDS,
+  ...researchQuestionFields("maxdiff", ["required"]),
+  /** The rows of the current task, usually the iterator of a loop over an `assign`'s tasks. */
+  set: expressionField({
+    type: "array",
+    items: { type: "object", fields: {}, open: true },
+  }),
+  /** The items the design's numbers refer to: `{ value, label }` entries. */
+  items: labelledListSchema("maxdiff items"),
+  /** Names the "most" judgment. */
+  mostLabel: ContentSchema,
+  /** Names the "least" judgment. */
+  leastLabel: ContentSchema,
 });
 
-export type MaxdiffResource = {
-  kind: "maxdiff";
-  name: Identifier;
-  items: Expression;
-  leftLabel: Content;
-  rightLabel: Content;
-} & Omit<InputFields, "optional"> &
-  ElementFields;
+/** @public */
+export type MaxdiffResource = z.infer<typeof MaxdiffResourceSchema>;
 
-export const maxdiffKind: ResourceKindSpec<MaxdiffResource> & {
-  inputBinding: true;
-} = {
+const pick = (judgment: "most" | "least") => ({
+  schema: NullableLabelledValueSchema,
+  description: `The item picked as ${judgment} on this screen, as \`{ value, label }\` from \`items\`; null when the screen was not answered.`,
+  example: `priorities.${judgment}.label`,
+  type: (resource: MaxdiffResource, ctx: OutputContext) =>
+    nullable(labelledValueType(resource.items, ctx)),
+});
+
+export const maxdiffKind = defineResource<MaxdiffResource>({
   kind: "maxdiff",
-  schema: MaxdiffResourceSchema as unknown as z.ZodType<MaxdiffResource>,
+  schema: MaxdiffResourceSchema,
   description:
-    "MaxDiff most/least input ask. Reads sets from an upstream `sample` resource and collects per-set best/worst picks.",
+    "One MaxDiff screen. The respondent picks the most and the least of a set of items: `set` holds the current task's rows, `items` the list the design's numbers refer to. Always answered.",
   authoring: "named",
-  exposes: { presented: true, value: false, answered: true },
   inputBinding: true,
-  outputs: {
-    most: { available: true, array: false },
-    least: { available: true, array: false },
+  members: {
+    most: pick("most"),
+    least: pick("least"),
+    ...researchQuestionStatus("priorities"),
   },
-  outputType(resource, member, ctx) {
-    const item = unanswered(elementType(ctx.expression(resource.items)));
-    if (member === "most" || member === "least") return item;
-  },
+  toHcl: labelledListToHcl("items"),
   fromHcl(label, body, ctx) {
     const name = label!;
-    const items = ctx.requireRuntimeExpression(body["items"], "items");
-    const leftLabel = ctx.readContent(body["leftLabel"]);
-    const rightLabel = ctx.readContent(body["rightLabel"]);
-    if (leftLabel === undefined) {
-      throw new Error(`maxdiff "${name}" must declare \`leftLabel\``);
-    }
-    if (rightLabel === undefined) {
-      throw new Error(`maxdiff "${name}" must declare \`rightLabel\``);
-    }
-    const { optional: _authoredOptional, ...fields } = readInputFields(
-      "maxdiff",
-      name,
-      body,
-      ctx,
-    );
+    const owner = `maxdiff "${name}"`;
+    for (const field of ["set", "items", "mostLabel", "leastLabel"])
+      if (body[field] === undefined)
+        throw new Error(`${owner} must declare \`${field}\``);
     return {
       kind: "maxdiff",
       name,
-      ...fields,
-      items,
-      leftLabel,
-      rightLabel,
-      ...ctx.readElementFields(body),
-    };
+      ...readResearchQuestionFields("maxdiff", name, body, ctx),
+      set: ctx.requireRuntimeExpression(body.set, "set"),
+      items: readLabelledList(body.items, owner, "items", ctx),
+      mostLabel: ctx.readContent(body.mostLabel),
+      leastLabel: ctx.readContent(body.leastLabel),
+    } as MaxdiffResource;
   },
   verify(resource, ctx) {
-    verifyInputResourceCommon(resource, ctx);
-    ctx.checkExpressionScope(resource.items, `${ctx.path}.items`);
-    ctx.checkPipeReferences(resource.leftLabel, `${ctx.path}.leftLabel`);
-    ctx.checkPipeReferences(resource.rightLabel, `${ctx.path}.rightLabel`);
-    ctx.checkContentMarkup(resource.leftLabel, `${ctx.path}.leftLabel`);
-    ctx.checkContentMarkup(resource.rightLabel, `${ctx.path}.rightLabel`);
+    verifyResearchQuestion(resource, ctx);
   },
-};
+});

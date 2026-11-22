@@ -90,7 +90,7 @@ const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     name: "value",
     kind: "property",
     description:
-      'The bound value of the resource. On typed inputs and `radio`, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`text` / `number` / `date` / `time` / `textList` / `numberList` / `radio` / `checkbox` / `rank` / `matrix` / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.',
+      "The bound value of the resource. On typed inputs and `radio`, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. Available on input bindings (`text` / `number` / `date` / `time` / `textList` / `numberList` / `radio` / `checkbox` / `rank` / `matrix` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.",
     appliesToKind: exposesValueByKind,
     example: "s2.value === 1",
   },
@@ -121,34 +121,6 @@ const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
       "q1.selected.label  // radio — single Choice; for checkbox use [for c in q1.selected : c.label]",
   },
   {
-    name: "assigned",
-    kind: "property",
-    description:
-      'The per-respondent assignment produced by a `sample` or `cross` resource. For sample the shape is `T[rounds][pickN]`; for cross it is `Tuple[tasksPerVersion][conceptsPerTask]`. The canonical iterator for `forEach` — wrap your per-screen ask (`maxdiff`, `conjoint`, or any `radio` / etc.) in `forEach { over = <name>.assigned, as = "..." }` so the loop runs once per round and the inner ask sees the per-iteration `T[]`.',
-    appliesToKind: outputAvailable("assigned"),
-    returnsArrayOnKind: outputArray("assigned"),
-    example:
-      'forEach "claimsLoop" { over = claimSets.assigned, as = "claim"; maxdiff "q1" { items = claim, ... } }',
-  },
-  {
-    name: "most",
-    kind: "property",
-    description:
-      'On a `maxdiff` ask, the item the respondent picked as "most" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items` (typically the per-iteration `as` binding of an enclosing `forEach` over `<sample>.assigned`). When the sample\'s `items` are Choice-like records (`{ value, label, ... }`), `q1.most` is one such record and `q1.most.label` is the picked label. Read inside the body of the enclosing `forEach`. To get the array of picks across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.most]` — returns the per-screen picks as a `T[]` of length `rounds`.',
-    appliesToKind: outputAvailable("most"),
-    returnsArrayOnKind: outputArray("most"),
-    example: "q1.most.label  // inside the enclosing forEach body",
-  },
-  {
-    name: "least",
-    kind: "property",
-    description:
-      'On a `maxdiff` ask, the item the respondent picked as "least" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items`. When the sample\'s `items` are Choice-like records, `q1.least.label` is the picked label. To get the array across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.least]`.',
-    appliesToKind: outputAvailable("least"),
-    returnsArrayOnKind: outputArray("least"),
-    example: "q1.least.label  // inside the enclosing forEach body",
-  },
-  {
     name: "rows",
     kind: "property",
     description:
@@ -174,24 +146,6 @@ const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
       "On a `matrix`, the number of rows (statements) whose selected answer is the given column. Argument is the column code. Contrast with the per-row count `q.row(n).value.length`.",
     appliesToKind: outputAvailable("answerCount"),
     example: 'q1.answerCount("1") < 1',
-  },
-
-  {
-    name: "tokens",
-    kind: "property",
-    description:
-      'On a `textHighlight`, the tokens axis. When `tokens.kind = "text"`, this is the authored passage object (`{ kind, text, unit? }`) — platforms expand `text` into word units at runtime. When `tokens.kind = "static"`, this is the explicit choice list. Carries NO respondent highlight data; read paints through `<textHighlight>.value[unitKey]`.',
-    appliesToKind: outputAvailable("tokens"),
-    example: 'q4.tokens.kind == "text"',
-  },
-  {
-    name: "markers",
-    kind: "property",
-    description:
-      "On a `textHighlight`, the static array of marker pens — `{ value, label, color, ... }` records. Carries NO respondent data; use for iteration or labels. Each marker's `color` is the CSS paint used when that pen is active.",
-    appliesToKind: outputAvailable("markers"),
-    returnsArrayOnKind: outputArray("markers"),
-    example: '[for m in q4.markers : m if m.color == "#39B54A"]',
   },
 ];
 
