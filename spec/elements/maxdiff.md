@@ -22,7 +22,7 @@ The order of the items on each screen comes from the design, which is balanced b
 
 It accepts `prompt`, `instructions`, `validation` (rules written as expressions) and `messages`, whose only key is `required`. A field this page does not list is an unknown attribute on this element.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations): `prompt`, `instructions`, `mostLabel`, `leastLabel`, `items.<value>.label` for a written-out list, and `messages.required`.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations): `prompt`, `instructions`, `mostLabel`, `leastLabel`, `items.<value>.label` and `messages.required`. An item written literally inside an `items` expression, such as the one in `concat(claims.choices, [{ value = 9, label = "Something else" }])`, is translated by the same key; an item from a shared list is translated where the list is written.
 
 ## Outputs and dependencies
 

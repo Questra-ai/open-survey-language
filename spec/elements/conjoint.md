@@ -26,7 +26,7 @@ It accepts `prompt`, `instructions`, `validation` (rules written as expressions)
 
 Showing the profiles as cards or as a table is presentation: the annotation `"osl/widget" = "card"` or `"osl/widget" = "table"` is the documented best practice. A host without that control shows the profiles its own way and collects the same data.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations): `prompt`, `instructions`, `noneLabel`, `attributes.<name>.label`, `attributes.<name>.levels.<value>.label` and `messages.required`.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations): `prompt`, `instructions`, `noneLabel`, `attributes.<name>.label`, `attributes.<name>.levels.<value>.label` and `messages.required`. An attribute or level written literally inside an `attributes` or `levels` expression is translated by the same key; one that comes from a shared list is translated where the list is written.
 
 ## Outputs and dependencies
 

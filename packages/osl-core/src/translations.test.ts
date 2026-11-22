@@ -139,6 +139,91 @@ outcome "out" {
   });
 });
 
+describe("labels written in a research question's list expressions", () => {
+  it("offers maxdiff items, conjoint attributes and levels by value and name, and localizes them in place", async () => {
+    const p = await program(`metadata {
+  name = "Study"
+  locale = "en"
+}
+choiceList "claims" {
+  choices = [{ value = 1, label = "Claim one" }]
+}
+choiceList "brands" {
+  choices = [{ value = "acme", label = "Acme" }]
+}
+maxdiff "md" {
+  prompt = "Most and least?"
+  set = []
+  items = concat(claims.choices, [{ value = 9, label = "Something else" }])
+  mostLabel = "Most"
+  leastLabel = "Least"
+}
+conjoint "byLevels" {
+  prompt = "Which?"
+  profiles = []
+  attributes = [{ name = "brand", label = "Brand", levels = concat(brands.choices, [{ value = "bolt", label = "Bolt" }]) }]
+}
+conjoint "byAttributes" {
+  prompt = "Which?"
+  profiles = []
+  attributes = concat(shared, [{ name = "price", label = "Price", levels = [{ value = 399, label = "$399" }] }])
+}
+`);
+    const fields = translatableFields(p)
+      .filter((f) => f.path.endsWith(".expression"))
+      .map((f) => [f.element, f.field, f.text]);
+    expect(fields).toEqual([
+      ["md", "items.9.label", "Something else"],
+      ["byLevels", "attributes.brand.levels.bolt.label", "Bolt"],
+      ["byAttributes", "attributes.price.label", "Price"],
+      ["byAttributes", "attributes.price.levels.399.label", "$399"],
+    ]);
+    const parsed = parseTranslationFile(
+      JSON.stringify({
+        format: "osl-translations/0",
+        locale: "de",
+        source: "en",
+        translations: {
+          md: { "items.9.label": "Etwas anderes" },
+          byLevels: { "attributes.brand.levels.bolt.label": "Blitz" },
+          byAttributes: {
+            "attributes.price.label": "Preis",
+            "attributes.price.levels.399.label": "399 €",
+          },
+        },
+      }),
+      "de.translations.json",
+    );
+    expect(parsed.errors).toEqual([]);
+    const de = localizeProgram(p, "de", [parsed.file!]);
+    expect(de[3]).toMatchObject({
+      items: {
+        kind: "expression",
+        expression:
+          'concat(claims.choices, [{ value = 9, label = "Etwas anderes" }])',
+      },
+    });
+    expect(de[4]).toMatchObject({
+      attributes: {
+        choices: [
+          {
+            levels: {
+              expression:
+                'concat(brands.choices, [{ value = "bolt", label = "Blitz" }])',
+            },
+          },
+        ],
+      },
+    });
+    expect(de[5]).toMatchObject({
+      attributes: {
+        expression:
+          'concat(shared, [{ name = "price", label = "Preis", levels = [{ value = 399, label = "399 €" }] }])',
+      },
+    });
+  });
+});
+
 describe("two-locale example", () => {
   it("reports what a partial file is missing and nothing once every file is supplied", async () => {
     const p = await program(example);

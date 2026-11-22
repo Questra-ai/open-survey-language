@@ -18,9 +18,10 @@ import {
 import { extractContentTemplateSlots } from "./shared/content.ts";
 import { highlightUnitKeys } from "./shared/highlight-text.ts";
 import {
-  expressionChoiceField,
-  expressionChoiceLabels,
-  replaceExpressionChoiceLabel,
+  expressionAttributeLabels,
+  expressionListLabels,
+  replaceExpressionLabel,
+  type ExpressionLabel,
 } from "./choice-literals.ts";
 import { FILE_FUNCTION } from "./shared/file-name.ts";
 import { FILE_MEMBERS } from "./expressions/functions.ts";
@@ -285,51 +286,92 @@ export function translatableFields(program: Program): TranslatableField[] {
       },
       BOUNDARIES,
     );
-    for (const [list, source] of expressionChoiceLists(resource))
-      for (const entry of expressionChoiceLabels(source)) {
+    for (const { path, source, labels } of expressionLists(resource))
+      for (const entry of labels(source)) {
         const field: TranslatableField = {
           element: elementKey(resource),
           kind: resource.kind,
-          field: expressionChoiceField(entry, list),
+          field: entry.field,
           text: entry.label,
           templated: true,
           resourcePath,
-          path: `${resourcePath}.${list}.expression`,
+          path: `${resourcePath}.${path}`,
         };
-        EXPRESSION_CHOICE_LABELS.add(field);
+        EXPRESSION_LABELS.set(field, labels);
         fields.push(field);
       }
   });
   return fields;
 }
 
-/** The lists of an element written as expressions: `choices`, or a grid's `rows` and `columns`. */
-function expressionChoiceLists(resource: Resource): Array<[string, string]> {
-  const lists: Array<
-    [string, { kind: string; expression?: string } | undefined]
-  > =
-    resource.kind === "radio" ||
-    resource.kind === "checkbox" ||
-    resource.kind === "rank"
-      ? [["choices", resource.choices]]
-      : resource.kind === "radioGrid" ||
-          resource.kind === "checkboxGrid" ||
-          resource.kind === "numberGrid" ||
-          resource.kind === "textGrid"
-        ? [
-            ["rows", resource.rows],
-            ["columns", resource.columns],
-          ]
-        : [];
-  return lists.flatMap(([list, source]) =>
+type ExpressionList = {
+  /** Path of the expression inside the element. */
+  path: string;
+  source: string;
+  /** The literal labels written in the expression. */
+  labels: (expression: string) => ExpressionLabel[];
+};
+
+/**
+ * The lists of an element written as expressions whose literal labels are
+ * translatable: `choices`, a grid's `rows` and `columns`, a `maxdiff`'s
+ * `items`, and a `conjoint`'s `attributes` or an attribute's `levels`.
+ */
+function expressionLists(resource: Resource): ExpressionList[] {
+  type Source = { kind: string; expression?: string } | undefined;
+  const list = (path: string, key: string, source: Source): ExpressionList[] =>
     source?.kind === "expression" && source.expression !== undefined
-      ? [[list, source.expression] as [string, string]]
-      : [],
-  );
+      ? [
+          {
+            path: `${path}.expression`,
+            source: source.expression,
+            labels: (expression) => expressionListLabels(expression, key),
+          },
+        ]
+      : [];
+  switch (resource.kind) {
+    case "radio":
+    case "checkbox":
+    case "rank":
+      return list("choices", "choices", resource.choices);
+    case "radioGrid":
+    case "checkboxGrid":
+    case "numberGrid":
+    case "textGrid":
+      return [
+        ...list("rows", "rows", resource.rows),
+        ...list("columns", "columns", resource.columns),
+      ];
+    case "maxdiff":
+      return list("items", "items", resource.items);
+    case "conjoint": {
+      const { attributes } = resource;
+      if (attributes.kind === "expression")
+        return [
+          {
+            path: "attributes.expression",
+            source: attributes.expression,
+            labels: expressionAttributeLabels,
+          },
+        ];
+      return attributes.choices.flatMap((attribute, i) =>
+        list(
+          `attributes.choices[${i}].levels`,
+          `attributes.${attribute.name}.levels`,
+          attribute.levels,
+        ),
+      );
+    }
+    default:
+      return [];
+  }
 }
 
-/** Fields that are a choice label written inside a `choices` expression. */
-const EXPRESSION_CHOICE_LABELS = new WeakSet<TranslatableField>();
+/** Fields that are a label written inside an expression, with how to find it again. */
+const EXPRESSION_LABELS = new WeakMap<
+  TranslatableField,
+  (expression: string) => ExpressionLabel[]
+>();
 
 /** Where a resolved string came from. */
 export type TranslationOrigin = "file" | "source";
@@ -725,14 +767,16 @@ export function createTranslationIndex(
       if (ambiguous.includes(field)) continue;
       const resolved = resolve(field.element, field.field, locale);
       if (resolved && resolved.origin !== "source") {
-        if (EXPRESSION_CHOICE_LABELS.has(field))
+        const labels = EXPRESSION_LABELS.get(field);
+        if (labels)
           setAtPath(
             { program: copy },
             field.path,
-            replaceExpressionChoiceLabel(
+            replaceExpressionLabel(
               getAtPath({ program: copy }, field.path) as string,
               field.field,
               resolved.text,
+              labels,
             ),
           );
         else setAtPath({ program: copy }, field.path, resolved.text);

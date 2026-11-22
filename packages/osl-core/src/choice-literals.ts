@@ -1,6 +1,8 @@
 /**
  * Choices written literally inside a `choices` expression, such as the
- * "None of them" in `concat(Q7.shown, [{ value = 97, label = "None of them" }])`.
+ * "None of them" in `concat(Q7.shown, [{ value = 97, label = "None of them" }])`,
+ * and likewise inside the other lists written as expressions: a grid's rows
+ * and columns, a `maxdiff`'s `items`, a `conjoint`'s `attributes` and levels.
  *
  * Their labels are translatable like any other choice label: a choice is
  * addressed by its value and a group by its key, wherever in the expression
@@ -80,11 +82,19 @@ function literal(node: Node | undefined): ChoiceValue | undefined {
     : undefined;
 }
 
-/** Every literal choice and group label written in a `choices` expression. */
-export function expressionChoiceLabels(
-  expression: string,
-): ExpressionChoiceLabel[] {
-  const out: ExpressionChoiceLabel[] = [];
+/** An object literal `{ … }` with a plain-string `label`, as written. */
+type LabelledObject = {
+  open: number;
+  close: number;
+  entries: Map<string, Node>;
+  label: string;
+  start: number;
+  end: number;
+};
+
+/** Every object literal in `expression` whose `label` is a plain string. */
+function labelledObjects(expression: string): LabelledObject[] {
+  const out: LabelledObject[] = [];
   for (let i = 0; i < expression.length; i++) {
     const c = expression[i]!;
     if (c === '"' || c === "'") {
@@ -100,28 +110,122 @@ export function expressionChoiceLabels(
     const entries = new Map(parsed.node.entries);
     const label = entries.get("label");
     if (label?.t !== "lit" || typeof label.v !== "string") continue;
-    const value = literal(entries.get("value"));
-    const key = literal(entries.get("key"));
-    const address =
-      value !== undefined
-        ? { value }
-        : typeof key === "string" && entries.has("choices")
-          ? { key }
-          : undefined;
-    if (address) out.push({ address, label: label.v, ...span });
+    out.push({ open: i, close, entries, label: label.v, ...span });
   }
   return out;
 }
 
+/** Every literal choice and group label written in a `choices` expression. */
+export function expressionChoiceLabels(
+  expression: string,
+): ExpressionChoiceLabel[] {
+  return labelledObjects(expression).flatMap(
+    ({ entries, label, start, end }) => {
+      const value = literal(entries.get("value"));
+      const key = literal(entries.get("key"));
+      const address =
+        value !== undefined
+          ? { value }
+          : typeof key === "string" && entries.has("choices")
+            ? { key }
+            : undefined;
+      return address ? [{ address, label, start, end }] : [];
+    },
+  );
+}
+
 /**
  * The translation field key of a literal: `choices.<value or key>.label`, or
- * the same under a grid's `rows` or `columns`.
+ * the same under another list, such as a grid's `rows` or a `maxdiff`'s
+ * `items`.
  */
 export function expressionChoiceField(
   entry: ExpressionChoiceLabel,
   list = "choices",
 ): string {
   return `${list}.${"value" in entry.address ? String(entry.address.value) : entry.address.key}.label`;
+}
+
+/** A literal label written in an expression, with its translation field key. */
+export type ExpressionLabel = {
+  field: string;
+  /** The label as written. */
+  label: string;
+  /** Span of the label's string literal, quotes included, in the expression. */
+  start: number;
+  end: number;
+};
+
+/**
+ * The literal labels of a list of choices written as an expression, keyed
+ * under `list`: `choices`, `rows`, `items` or `attributes.<name>.levels`.
+ */
+export function expressionListLabels(
+  expression: string,
+  list: string,
+): ExpressionLabel[] {
+  return expressionChoiceLabels(expression).map((entry) => ({
+    field: expressionChoiceField(entry, list),
+    label: entry.label,
+    start: entry.start,
+    end: entry.end,
+  }));
+}
+
+/**
+ * The literal labels of conjoint attributes written in an `attributes`
+ * expression: an attribute `{ name, label, levels }` by its name, and a level
+ * written inside an attribute by that attribute's name and its value.
+ */
+export function expressionAttributeLabels(
+  expression: string,
+): ExpressionLabel[] {
+  const objects = labelledObjects(expression);
+  const attributes = objects.flatMap((object) => {
+    const name = literal(object.entries.get("name"));
+    return typeof name === "string" && object.entries.has("levels")
+      ? [{ object, name }]
+      : [];
+  });
+  return objects.flatMap((object): ExpressionLabel[] => {
+    const span = { label: object.label, start: object.start, end: object.end };
+    const attribute = attributes.find((a) => a.object === object);
+    if (attribute)
+      return [{ field: `attributes.${attribute.name}.label`, ...span }];
+    const value = literal(object.entries.get("value"));
+    // The innermost attribute the level is written in.
+    const owner = attributes
+      .filter(
+        (a) => a.object.open < object.open && object.close < a.object.close,
+      )
+      .at(-1);
+    return value !== undefined && owner
+      ? [
+          {
+            field: `attributes.${owner.name}.levels.${String(value)}.label`,
+            ...span,
+          },
+        ]
+      : [];
+  });
+}
+
+/** Replace the label that `labels` finds in `expression` under `field` with `text`. */
+export function replaceExpressionLabel(
+  expression: string,
+  field: string,
+  text: string,
+  labels: (expression: string) => ExpressionLabel[],
+): string {
+  const entry = labels(expression).find(
+    (candidate) => candidate.field === field,
+  );
+  if (!entry) return expression;
+  return (
+    expression.slice(0, entry.start) +
+    JSON.stringify(text) +
+    expression.slice(entry.end)
+  );
 }
 
 /** Replace the label of the literal addressed by `field` with `text`. */
@@ -131,13 +235,7 @@ export function replaceExpressionChoiceLabel(
   text: string,
 ): string {
   const list = field.slice(0, field.indexOf("."));
-  const entry = expressionChoiceLabels(expression).find(
-    (candidate) => expressionChoiceField(candidate, list) === field,
-  );
-  if (!entry) return expression;
-  return (
-    expression.slice(0, entry.start) +
-    JSON.stringify(text) +
-    expression.slice(entry.end)
+  return replaceExpressionLabel(expression, field, text, (source) =>
+    expressionListLabels(source, list),
   );
 }
