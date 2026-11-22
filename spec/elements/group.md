@@ -1,23 +1,66 @@
-# `group` — Compose related elements
+# `group` — Order and condition elements
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
 Orders and conditions a run of elements.
 
-## Inputs
+## Fields
 
-Nested blocks supply the body: questions, [`display`](display.md), [`var`](var.md), [pages](page.md) and other groups. Names stay flat: a child is referenced by its own name from anywhere, never through the group. Optional `randomize` shuffles the order of the children without renaming them. `when`, when false, shows none of the children: a page's `when` skips one screen, a group's can skip a run of screens.
+Nested blocks are the group's children: questions, [`display`](display.md),
+[`var`](var.md), [pages](page.md) and other groups. Names stay flat: a child
+is read by its own name from anywhere, never through the group.
 
-A group never decides screens. Outside a page, each child is a position of its own in the survey's [order](page.md#order), in the group's order: a question or `display` is a page of its own, and a nested page is that page, so "rotate sections A, B and C" is a group of pages. Inside a page, all the children are on that page, so "shuffle Q5 to Q7 on one screen" is a page holding a group. A group inside a page cannot hold a page.
+```hcl
+radio "owner" {
+  prompt  = "Do you own a bicycle?"
+  choices = [{ value = true, label = "Yes" }, { value = false, label = "No" }]
+}
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
+group "cycling" {
+  when      = owner.value == true
+  randomize = true
 
-## Outputs and dependencies
+  page "frequency" {
+    number "rides" {
+      prompt  = "How many rides did you take last week?"
+      integer = true
+      min     = 0
+    }
+  }
 
-`presented` is supported. Child bindings retain their own type-specific outputs and composition scope rules.
+  page "routes" {
+    text "favourite" {
+      prompt = "What is your favourite route?"
+    }
+  }
+}
+```
 
-## Reference and example
+`randomize = true` shuffles the children for each respondent; left out, they
+keep their written order. `when`, when false, shows none of the children: a
+page's `when` skips one screen, a group's can skip a run of screens.
 
-- [Authored fields, output-member applicability and canonical mapping](../fields.md#group).
-- [Complete normalized input schema](../schemas/group.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/all-resources.osl).
+A group never decides screens. Outside a page, each child is a position of its
+own in the survey's [order](../language.md#pages-groups-and-survey-order): a
+question or `display` is a page of its own, and a nested page is that page, so
+shuffling sections is a group of pages, as above. Inside a page, all the
+children are on that page, so shuffling questions on one screen is a page
+holding a group. A group inside a page cannot hold a page. A `skip` into, out
+of or within a randomized group is an error.
+
+Like every element, it accepts [`annotations`](../language.md#annotations).
+A group has no human-readable fields.
+
+## Outputs
+
+| Output      | What it is                                                                       |
+| ----------- | -------------------------------------------------------------------------------- |
+| `presented` | Execution reached the group and its `when` held, so its children could be shown. |
+
+Each child keeps its own outputs.
+
+## Reference
+
+- [Fields and mapping](../fields.md#group) and the
+  [normalized schema](../schemas/group.json).
+- [all-resources.osl](../../examples/all-resources.osl).

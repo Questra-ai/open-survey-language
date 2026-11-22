@@ -1,25 +1,56 @@
-# `choiceList` — Reuse choice configuration
+# `choiceList` — Share a list of choices
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-Defines a reusable dictionary of choices.
+Declares a list of choices once, for several questions to use.
 
-## Inputs
+## Fields
 
-`choices` is a literal list of choices and groups, in the shape the [shared choice rules](radio.md#choices) define, with typed values unique across the list and content labels. Settings on a choice (`exclusive`, `otherSpecify`, `terminate`, `locked`, `when`) travel with the list wherever it is used. A list built from an expression is a `var`. This element has no respondent prompt or input state.
+`choices` is required: a literal list of choices and groups, as the
+[choice rules](../language.md#choices-and-groups) define, with values unique
+across the list. Settings on a choice (`locked`, `when`, `exclusive`,
+`otherSpecify`, `terminate`) travel with the list wherever it is used. A list
+worked out by an expression is a [`var`](var.md). A `choiceList` asks nothing
+and shows nothing.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
+```hcl
+choiceList "brands" {
+  choices = [
+    { value = 1, label = "Acme" },
+    { value = 2, label = "Bolt" },
+    { value = 3, label = "Cask" },
+    { value = 99, label = "None of these", exclusive = true, locked = true }
+  ]
+}
 
-## Outputs and dependencies
+checkbox "aware" {
+  prompt  = "Which of these brands have you heard of?"
+  choices = brands.choices
+}
 
-`choices` is the complete expression-visible member set: a question uses the list as `choices = brands.choices`. It returns detached, unevaluated configuration, groups included, with no respondent state. Reading it does not filter, randomize or evaluate templates. `value`, `selected`, `answered` and `presented` are unavailable.
+radio "favourite" {
+  prompt  = "Which of them is your favourite?"
+  choices = [for c in brands.choices : c if contains(aware.value, c.value) && c.value != 99]
+}
+```
 
-## Contract details
+Like every element, it accepts [`annotations`](../language.md#annotations).
+Its labels are translated on the `choiceList`, once for every question that
+uses it.
 
-See the [output schema](../outputs/choiceList.json) and [implementation status and rationale](../../docs/choicelist.md). Consumer template evaluation remains separate from reading configuration.
+## Outputs
 
-## Reference and example
+| Output    | What it is                                                        |
+| --------- | ----------------------------------------------------------------- |
+| `choices` | Its choices and groups in the order written, with their settings. |
 
-- [Authored fields, output-member applicability and canonical mapping](../fields.md#choicelist).
-- [Complete normalized input schema](../schemas/choiceList.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/choicelist-output.osl).
+Reading `choices` gives the list as written: it does not filter, reorder or
+evaluate anything, and carries no respondent state. A question that uses it
+applies its own `order` and each choice's `when`.
+
+## Reference
+
+- [Fields, outputs and mapping](../fields.md#choicelist), the
+  [normalized schema](../schemas/choiceList.json) and the
+  [output schema](../outputs/choiceList.json).
+- [shared-choices.osl](../../examples/shared-choices.osl).

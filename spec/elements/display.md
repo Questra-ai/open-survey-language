@@ -1,21 +1,41 @@
-# `display` — Display content
+# `display` — Show content
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-Displays content without collecting an answer.
+Shows content without asking anything.
 
-## Inputs
+## Fields
 
-`content` is [Markdown](../language.md#content-markup) with `${...}` piping; it is distinct from a question's `prompt` because it asks nothing. Optional `when` controls whether it is shown; nesting it in a [`page`](page.md) shows it with that page's other elements. An image or video is shown by placing the file in the content.
+`content` is required: [Markdown](../language.md#content-markup) with `${…}`
+slots. It is distinct from a question's `prompt` because it asks nothing.
+`when` shows it only while it holds; nested in a [`page`](page.md) it is shown
+with that page's other elements, and written alone it is a page of its own. An
+image, a video or an audio clip is shown by embedding a
+[file](../language.md#files) in the content.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
+```hcl
+text "name" {
+  prompt = "What should we call you?"
+}
 
-## Outputs and dependencies
+display "thanks" {
+  content = "Thank you, **${name.value}**.\n\n![Our team](${file("team.jpg").url})"
+  when    = name.answered
+}
+```
 
-`presented` is true when the display was shown. There is no answer value. Content checking validates references and the markup rule, not HTML sanitization.
+Like every element, it accepts [`annotations`](../language.md#annotations).
+`content` is translated in a [translation file](../language.md#translations).
 
-## Reference and example
+## Outputs
 
-- [Authored fields, output-member applicability and canonical mapping](../fields.md#display).
-- [Complete normalized input schema](../schemas/display.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/all-resources.osl).
+| Output      | What it is             |
+| ----------- | ---------------------- |
+| `presented` | The content was shown. |
+
+## Reference
+
+- [Fields, outputs and mapping](../fields.md#display), the
+  [normalized schema](../schemas/display.json) and the
+  [output schema](../outputs/display.json).
+- [recording.osl](../../examples/recording.osl).

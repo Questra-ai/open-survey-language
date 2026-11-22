@@ -2,11 +2,28 @@
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-A value worked out from other answers. It asks nothing and shows nothing.
+A value worked out from answers and other values. It asks nothing and shows
+nothing.
 
-## Inputs
+## Fields
 
 ```hcl
+number "S1" {
+  prompt  = "How old are you?"
+  integer = true
+  min     = 18
+  max     = 99
+}
+
+param "customerId" {
+  type = "text"
+}
+
+table "customers" {
+  from    = file("customers.csv")
+  columns = { id = "text", segment = "text", visits = "number" }
+}
+
 var "isAdult" {
   expression = S1.value >= 18
 }
@@ -25,19 +42,31 @@ var "ageBand" {
 }
 ```
 
-`expression` is required. It may produce a single value, a list or a record, such as a whole row from `lookupRow`. `type` is optional: `text`, `number`, `boolean`, `date` or `time`. Left out, the type is inferred from the expression; given, the expression is checked against it. A list or a record is always inferred.
+`expression` is required. It may produce a single value, a list or a record,
+such as a whole row from `lookupRow`. `type` is optional: `text`, `number`,
+`boolean`, `date` or `time`. Left out, the type is inferred from the
+expression; given, the expression is checked against it. A list or a record is
+always inferred.
 
-`choices` is an optional literal list of `{ value, label }` entries. It only adds labels: a coded variable is an expression that produces a code, or a list of codes, with `choices` to label them. Each value must be one the var can hold. Labels are translated, each addressed by its value.
+`choices` is an optional literal list of `{ value, label }` entries. It only
+adds labels: a coded variable is an expression that produces a code, or a list
+of codes, with `choices` to label them. Each value must be one the var can
+hold.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its choice labels can be translated in a [translation file](../language.md#translations).
+Like every element, it accepts [`annotations`](../language.md#annotations).
+Its choice labels are translated in a
+[translation file](../language.md#translations), each addressed by its value.
 
-## Outputs and dependencies
+## Outputs
 
-- `value`: the result, of the declared or inferred type.
-- `selected`: the declared choice for the value, as `{ value, label }`, or for a var that holds a list, the declared choices for its values in list order. Only on a var that declares `choices`; reading it otherwise is an error.
+| Output     | What it is                                                                                                                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`    | The result, of the declared or inferred type.                                                                                                                                                           |
+| `selected` | The declared choice for the value, as `{ value, label }`, or for a var that holds a list, the declared choices for its values in list order. Only on a var that declares `choices`; elsewhere an error. |
 
-## Reference and example
+## Reference
 
-- [Authored fields, output-member applicability and canonical mapping](../fields.md#var).
-- [Complete normalized input schema](../schemas/var.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/radio-natural.osl).
+- [Fields, outputs and mapping](../fields.md#var), the
+  [normalized schema](../schemas/var.json) and the
+  [output schema](../outputs/var.json).
+- [all-resources.osl](../../examples/all-resources.osl).

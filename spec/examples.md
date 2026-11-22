@@ -2,140 +2,137 @@
 
 [Specification overview](README.md) · [Shared language rules](language.md) · [Element reference](README.md#supported-element-types)
 
-These synthetic definitions demonstrate common combinations of OSL elements.
-Follow each link for a complete `.osl` file that can be inspected with the shared
-language tooling. They demonstrate authoring and verification; statistical design
-construction, respondent rendering and fielding require a host implementation.
+These synthetic surveys show how OSL elements work together. Each is a complete
+`.osl` file in [`examples/`](../examples/) that verifies with no findings; open
+one in an editor with the OSL extension to see its types and hover text, or
+run `osl-verify --print program` on it to see the compiled survey. Running a
+survey, building a research design and showing questions to respondents are a
+host's work.
 
-## Basic preferences
+## Weekend plans
 
-[Weekend preferences](../examples/weekend.osl) combines `metadata`, `radio` and
-`checkbox`. It demonstrates numeric, string and boolean choice values, selection
-bounds and an exclusive “none” choice. Start here for a short questionnaire with
-independent questions.
+[weekend.osl](../examples/weekend.osl) is the shortest kind of survey: three
+independent questions. A `radio` with numeric values, a `checkbox` with string
+values, `min` and `max` picks and an exclusive "None of these", and a `radio`
+with boolean values. `metadata` names the study and its source locale.
 
 ## Screening and carry-forward
 
-[Connected eligibility flow](../examples/connected.osl) starts with a boolean
-`radio`, screens out ineligible respondents through `terminate` and a named
-`outcome`, then collects activities with `checkbox`. A final `radio`
+[screening.osl](../examples/screening.osl) asks whether the respondent has
+tried a local activity and ends the survey for those who have not: a
+`terminate` with a declared `outcome` whose disposition is `screenOut`. The
+`checkbox` that follows shows its choices in a random order. The last `radio`
 takes its choices from `activities.shown`, filtered to the activities picked,
-so only selected activities become follow-up choices, in the order they were shown.
-Its `when` condition depends on the earlier input's `answered` output.
+so it offers only those, in the order the respondent saw them; its `when`
+reads the checkbox's `answered` output.
+
+## Pages and initial values
+
+[pages.osl](../examples/pages.osl) has three pages: a `display` alone on its
+page, a `page` holding three questions, and a `text` alone on its page. The
+order is the order they are written in, and the questions on the page keep
+their own names. On the page, `preference` starts at a `default`, and is
+`disabled` for a respondent who has taken the survey before; a default is a
+draft, not an answer, so `preference.value` is null until the respondent
+submits.
+
+## Every setting of a choice question
+
+[radio-settings.osl](../examples/radio-settings.osl) and
+[checkbox-settings.osl](../examples/checkbox-settings.osl) each show one
+question with every setting it has: choice groups with their own `order`, a
+choice shown only `when` a condition holds, a `locked` choice, a write-in
+(`otherSpecify`), a choice that ends the survey under an outcome, a
+`validation` rule, `messages`, `default`, `disabled` and `autoSet`; the
+radio also has an annotation. The checkbox also bounds its picks and has an exclusive choice;
+a later `radio` offers the picks as its choices. See
+[radio](elements/radio.md) and [checkbox](elements/checkbox.md).
+
+## Shared and derived choices
+
+[shared-choices.osl](../examples/shared-choices.osl) declares a list of
+brands once, in a `choiceList`, and uses it four ways: in full with an extra
+exclusive choice added by `concat`; filtered to the brands picked, in the
+order they were shown; as the picks of an earlier question
+(`bought.selected`); and through a `var` that works out the brands not yet
+known. A list read from an element keeps each choice's settings.
+
+## Grids
+
+[grids.osl](../examples/grids.osl) asks about several ideas at once. A
+`radioGrid` collects a judgment for each idea, and a second one gives each row
+its own pair of end labels. The ideas a respondent would enjoy become the rows
+of the later grids, through a `for` over the first grid's `rows`: a
+`checkboxGrid` shown as a card sort puts each idea in the seasons it would be
+used in, and a `numberGrid` asks for hours per idea, with an opt-out for the
+whole question. A `textGrid` collects a name and a street for each person to
+invite. The element says what each cell holds. See [grids](language.md#grids).
 
 ## Recorded answers
 
-[Packaging reactions](../examples/recording.osl) asks whether the respondent has
+[recording.osl](../examples/recording.osl) asks whether the respondent has
 seen a new pack, then asks for a `recording` only when they have, piping
-`${seenPack.selected.label}` into its prompt. The recording is between 10 and 90
-seconds and offers an opt-out for respondents who cannot record; a follow-up
-`radio` is shown only to those who ticked it. A `var` reads the recording's
-length from `packReaction.value.seconds`, a `display` pipes it back, and a
-`terminate` ends the survey with a named `outcome`. See
-[recording](elements/recording.md) for the value, the opt-out and the
-`transcript` output.
+`${seenPack.selected.label}` into its prompt. The recording is between 10 and
+90 seconds and offers an opt-out for respondents who cannot record; a
+follow-up `radio` is shown only to those who ticked it. A `var` reads the
+recording's length from `packReaction.value.seconds`, a `display` pipes it
+back, and a `terminate` ends the survey with a `complete` outcome. See
+[recording](elements/recording.md).
 
-## Multi-item feedback
+## Research designs
 
-[Neighbourhood ideas](../examples/grids.osl) asks about several ideas at once
-with grids. A `radioGrid` collects a judgment for each idea and a second one
-gives each row its own pair of end labels. The ideas a respondent would enjoy
-become the rows of the later grids, through a `for` over the first grid's
-`rows`: a `checkboxGrid` shown as a card sort puts each idea in the seasons it
-would be used, and a `numberGrid` asks for hours per idea, with a whole-question
-opt-out. A `textGrid` collects a name and a street for each person to invite.
-The element says what each cell holds; there is no separate answer mode.
+[research.osl](../examples/research.osl) runs a MaxDiff, a conjoint and a text
+highlighter.
 
-## Reusable and dynamic choices
+1. A `table` holds each design, built before fielding: a `version` column, a
+   `task` column and one row per item or profile shown.
+2. An `assign` gives each respondent one version of it, by least fill, and
+   exposes that version's `tasks`.
+3. A `forEach` over the tasks shows one screen per task.
+4. A `maxdiff` shows its task's rows as its `set`, takes the items' wording
+   from a `choiceList` through `items`, and records `most` and `least`. A
+   `conjoint` shows its task's rows as its `profiles`, declares the brand and
+   price attributes with their levels, offers a none option, and asks for the
+   profiles side by side with `"osl/widget" = "table"`. A `var` counts, across
+   the loop, the screens where the respondent chose none.
 
-[Choice dictionary outputs](../examples/choicelist-output.osl) shows how
-`choiceList.choices` supplies reusable configuration to consumers.
-[Natural single-choice expressions](../examples/radio-natural.osl) demonstrates
-derived choice arrays, comprehensions and predicates in `radio`.
-
-[Multi-select answers](../examples/checkbox-answer.osl) demonstrates `checkbox`
-configuration and answer access. Compare its selected answer records with the
-choice dictionary: respondent outputs carry answer information, while a dictionary
-carries unevaluated choice configuration. It groups its choices, each group with
-its own order. See the [checkbox contract](elements/checkbox.md) for the
-distinction between unanswered and empty states.
-
-## Pages and input behavior
-
-[Pages](../examples/declared-pages.osl) nests two questions on one page beside
-elements that are pages of their own. [Radio settings](../examples/radio-settings.osl)
-shows a `radio` with every setting, nested in a page.
-
-[Input initialization](../examples/input-initialization.osl) combines typed
-defaults and conditional editability. A default initializes a
-draft; it is not a submitted response. Timing expressions require host
-reevaluation and are not automatic advancement barriers.
+The design carries numbers and the survey carries the wording, so the wording
+can be translated. The language does not build designs, and the verifier never
+reads a design file: whoever fields the survey checks that the design's values
+are the values the questions declare. The file ends with a `textHighlight`: a
+sentence whose units are links, `[tough stains](#stains)`, with plain text and
+real square brackets between them, and two pens in the colours the prompt
+names. See [research designs](language.md#research-designs).
 
 ## Annotations
 
-[Annotated fit survey](../examples/annotations.osl) attaches `annotations` to
-`metadata`, a `page`, a `group`, a `forEach` loop and the inputs inside them,
-so a host can show two ordinary `radio` questions as one mannequin. It shows
-keys the specification defines (`osl/widget`, `osl/multiline`), keys in other
+[annotations.osl](../examples/annotations.osl) puts `annotations` on
+`metadata`, a `page`, a `group`, a `forEach` and the questions inside them, so
+a host can show two ordinary `radio` questions as one mannequin. It uses keys
+the specification defines (`osl/widget`, `osl/multiline`), keys in other
 namespaces, structured values and an escaped literal `${`. Removing every
-annotation leaves the survey's values, validation and logic unchanged; see the
-[annotations contract](../docs/annotations.md).
+annotation leaves the survey's values, validation and logic unchanged. See
+[annotations](language.md#annotations).
 
 ## Translations
 
-[Two-locale activities survey](../examples/translations.osl) is authored in
-English and offered in French and German, each in its own translation file
+[translations.osl](../examples/translations.osl) is written in English and
+offered in French and German, each in its own translation file
 ([fr](../examples/translations.fr.translations.json),
 [de](../examples/translations.de.translations.json)), using both dotted field
 keys and nested objects. A piped prompt keeps the same
-`${frequency.selected.label}` reference in every locale. A file that leaves
-fields out has them reported as missing; with both files, both locales are
-complete. See the [translations contract](../docs/translations.md).
+`${frequency.selected.label}` reference in every locale, and the outcome's
+`message` is translated while its `label` is not. A file that leaves fields
+out has them reported as missing; with both files, both locales are complete.
+See [translations](language.md#translations).
 
-## MaxDiff
+## Every element
 
-[Research designs](../examples/research.osl) runs a MaxDiff through four
-elements:
-
-1. A `table` holds the design, built before fielding: a `version` column, a
-   `task` column and one row per item shown.
-2. `assign` gives each respondent one version of it, by least fill, and exposes
-   that version's `tasks`.
-3. `forEach` iterates over `featureSets.tasks`, binding one task's rows to `task`.
-4. `maxdiff` shows that task as its `set`, words the items from a `choiceList`
-   through `items`, and collects `most` and `least`.
-
-The design carries numbers and the survey carries the wording, so the wording
-can be translated. Read [assign](elements/assign.md), [forEach](elements/forEach.md)
-and [maxdiff](elements/maxdiff.md) for their individual contracts.
-
-## Choice-based conjoint
-
-The same file runs a conjoint the same way: a design table with one row per
-profile and a column per attribute, an `assign`, and a `forEach` that passes
-each task to `conjoint` as its `profiles`. The `conjoint` declares the brand and
-price attributes with their levels and offers a none option; the
-`"osl/widget" = "table"` annotation asks for the profiles side by side. A `var`
-counts, across the loop, the screens where the respondent chose none.
-
-The language does not generate statistical designs or certify their quality, and
-the verifier never reads a design file. Whoever fields the survey checks that the
-design's values are values the questions declare; see
-[assign](elements/assign.md).
-
-## Text highlighting
-
-The same file ends with a `textHighlight`: a sentence whose units are written as
-links, `[tough stains](#stains)`, with plain text and real square brackets
-between them, and two pens with the colours the prompt names. Its answer maps
-each unit's key to the pen applied, as in `claimReaction.value.stains`. See
-[textHighlight](elements/textHighlight.md).
-
-## Language coverage
-
-[All resources](../examples/all-resources.osl) contains every registered type,
-including stored files, lookup data, external bindings, ranking,
-recording, highlighting, quotas, groups and routing. It is a
-vocabulary/conformance tour rather than a recommended single survey strategy.
-Use the focused examples above when learning how to combine elements for a
-particular research objective.
+[all-resources.osl](../examples/all-resources.osl) is a coffee shop's visitor
+survey that uses each of the 32 elements exactly once, one block each: a
+supplied store, a shared list of drinks, a design table that also holds
+prices, screening with an outcome, a quota, a randomized group holding a page,
+every typed input, choice question and grid, a MaxDiff and a conjoint in one
+loop, a skip, a text highlighter, a recording, a custom component and a
+closing display. It is a tour of the vocabulary; the examples above show how
+to combine elements for a particular purpose.

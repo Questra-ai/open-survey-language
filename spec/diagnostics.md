@@ -27,7 +27,7 @@ translation), missing translations are a `medium` finding per element, located
 at the element; an orphaned entry (no such element or
 human-readable field) is `medium`; translated text whose `${...}` references
 differ from its source is `low`. Findings about a translation file name the file
-and have no source range. See [translations](../docs/translations.md#verifier-diagnostics).
+and have no source range. See [translation diagnostics](language.md#translation-diagnostics).
 
 `verifyProgram` returns high/medium/low confidence counts and triage by program path.
 High-confidence nodes are not emitted as editor diagnostics. The service treats

@@ -4,7 +4,7 @@
 
 The respondent answers with a video or audio recording.
 
-## Inputs
+## Fields
 
 ```hcl
 recording "Q22" {
@@ -22,9 +22,9 @@ It also accepts `prompt`, `instructions`, `optional` and `validation` (rules wri
 
 Whether a host offers an upload beside recording, how large a file may be, the recording widget's own wording and how long recordings are kept are the host's. To play an existing video, embed a [stored file](../language.md#files) in content: `![alternative text](${file("clip.mp4").url})`.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations), including `messages.<failure>` and `optOut.<value>.label`.
+Like every element, it accepts [`annotations`](../language.md#annotations). Its human-readable fields are translated in a [translation file](../language.md#translations), among them `messages.<failure>` and `optOut.<value>.label`.
 
-## Outputs and dependencies
+## Outputs
 
 | Output       | What it is                                                                                                                   |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -36,8 +36,8 @@ Like every element, it accepts opaque [`annotations`](../language.md#annotations
 
 There is nothing to ask for a transcript: a platform that can transcribe does, and whether that is switched on is the host's configuration. Reading `transcript` is valid OSL wherever it is written, and the verifier never flags it. Whether a transcript exists while the respondent is still in the survey is a property of the platform: a target that cannot provide one in time reports it when the survey is compiled for it, naming the expression, and at run time the value is empty on a host where it is not ready yet. The language says what can be written; each platform says what it can honour.
 
-## Reference and example
+## Reference
 
-- [Authored fields, output-member applicability and canonical mapping](../fields.md#recording).
-- [Complete normalized input schema](../schemas/recording.json) and [output schema](../outputs/recording.json). Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/recording.osl).
+- [Fields, outputs and mapping](../fields.md#recording).
+- [Normalized schema](../schemas/recording.json) and [output schema](../outputs/recording.json).
+- [Example](../../examples/recording.osl).

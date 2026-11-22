@@ -4,11 +4,15 @@
 
 Asks one question across several rows; each row holds one or more picks from the columns, as a [`checkbox`](checkbox.md) does.
 
-## Inputs
+## Fields
 
-Configure a nonempty `prompt`, `rows` and `columns`, optional `rowOrder` and `columnOrder`, boolean validation predicates and shared input behavior. `rows`, `columns` and the two orders follow the [`radioGrid`](radioGrid.md#inputs) rules. A column may also be `exclusive`: picking it clears the row's other picks, which is how "None of these" is written in each row. A column may carry `terminate` as on `radioGrid`: a respondent who picks it in any row exits.
+Configure a nonempty `prompt`, `rows` and `columns`, optional `rowOrder` and `columnOrder`, boolean validation predicates and shared input behavior. `rows`, `columns` and the two orders follow the [`radioGrid`](radioGrid.md#fields) rules. A column may also be `exclusive`: picking it clears the row's other picks, which is how "None of these" is written in each row. A column may carry `terminate` as on `radioGrid`: a respondent who picks it in any row exits.
 
 ```hcl
+choiceList "brands" {
+  choices = [{ value = "acme", label = "Acme" }, { value = "bolt", label = "Bolt" }]
+}
+
 checkboxGrid "seen" {
   prompt  = "Where have you seen each brand?"
   rows    = brands.choices
@@ -29,15 +33,15 @@ checkboxGrid "seen" {
 
 Each count is a whole number; `min` and `max` are at least 1, `columnMin` at least 0 and `columnMax` at least 1. `min` must not exceed `max`, nor `columnMin` `columnMax`, and a `columnMin` larger than the number of literal rows is a `low` finding. "Don't know" is a column; a `checkboxGrid` has no opt-out.
 
-[Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. A field this page does not list is an unknown attribute on this element.
+[Initial values, editability and auto-set](../language.md#initial-values-editability-and-auto-set) defines `default`, `disabled` and `autoSet`; `when` shows the question only while it holds. A field this page does not list is an unknown attribute on this element.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations), keyed as on [`radioGrid`](radioGrid.md#inputs).
+Like every element, it accepts [`annotations`](../language.md#annotations). Its human-readable fields are translated in a [translation file](../language.md#translations), keyed as on [`radioGrid`](radioGrid.md#fields).
 
 ## Card sorts
 
 A card sort in which a card may go in several categories is a `checkboxGrid` with the annotation `"osl/widget" = "cardSort"`; each card is a row and each category a column. `columnMin` and `columnMax` bound the cards per category and `min` and `max` the categories per card. The widget name is a recommendation the verifier does not check; a host without a card-sort widget shows an ordinary grid and collects the same answer. See [`radioGrid`](radioGrid.md#card-sorts) for a card in one category.
 
-## Outputs and dependencies
+## Outputs
 
 | Output      | What it is                                                                                                                          |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -50,8 +54,8 @@ A card sort in which a card may go in several categories is a `checkboxGrid` wit
 
 `value` and `selected` are null before submission. Each remaining pick in a row is ordered by when it was last made. The member set is closed: any other member is an error.
 
-## Reference and example
+## Reference
 
-- [Authored fields, output-member applicability and canonical mapping](../fields.md#checkboxgrid).
-- [Complete normalized input schema](../schemas/checkboxGrid.json) and [output schema](../outputs/checkboxGrid.json). Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/grids.osl).
+- [Fields, outputs and mapping](../fields.md#checkboxgrid).
+- [Normalized schema](../schemas/checkboxGrid.json) and [output schema](../outputs/checkboxGrid.json).
+- [Example](../../examples/grids.osl).

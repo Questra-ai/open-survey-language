@@ -4,19 +4,56 @@
 
 Collects a set of choices, recording the order they were picked in.
 
-## Inputs
+## Fields
 
-`choices`, `order` and the per-choice settings follow the [shared choice rules](radio.md#choices). A `checkbox` choice may also be `exclusive = true`: it excludes the others and is recorded in `value`. This is how "Don't know" and "None of these" are written; there is no opt-out field.
+`prompt` and `choices` are required. `choices`, `order` and the per-choice
+settings follow the [choice rules](../language.md#choices-and-groups). A
+`checkbox` choice may also be `exclusive = true`: it excludes every other
+pick. This is how "Don't know" and "None of these" are written; there is no
+opt-out field.
 
-`min` is a positive integer, defaulting to 1; `max` is a positive bound when present. Only `optional = true` permits an empty answer. Nonempty answers still obey min/max, and exclusive choices must stand alone. A single consent tick is a `checkbox` with one choice and `min = 1`. Configure boolean validation predicates separately.
+```hcl
+checkbox "sports" {
+  prompt = "Which of these sports have you played this year?"
+  max    = 3
+  choices = [
+    { value = "tennis", label = "Tennis" },
+    { value = "swimming", label = "Swimming" },
+    { value = "running", label = "Running" },
+    { value = "other", label = "Something else", otherSpecify = true },
+    { value = "none", label = "None of these", exclusive = true, locked = true }
+  ]
+  messages = { range = "Please pick up to three." }
+}
+```
 
-`messages` accepts `required` (nothing picked) and `range` (a nonempty answer with fewer picks than `min` or more than `max`). Any other key is an error. See [`messages`](../language.md#typed-inputs-and-validation).
+`min` and `max` bound the number of picks in a nonempty answer. `min` is a
+positive integer and defaults to 1; `max` is a positive integer and defaults to
+unlimited; `min` must not exceed `max`. `min = 0` and `max = 0` are errors.
+`optional = true` is the only way to allow an empty answer, and it allows only
+that: with `min = 2`, an optional question accepts no picks or at least two,
+never exactly one. An exclusive choice must be the only pick, and does not
+lift `min`: a `min` above one leaves an exclusive choice unusable. A single
+consent tick is a `checkbox` with one choice.
 
-[Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. Consult this kind’s schema for accepted configuration; input fields are not universal.
+A `default` is a list of choice values. `default = []` is an error on a
+required question; on an optional one it starts the question empty. A
+nonempty default must respect `min`, `max`, the choices and exclusivity.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations), including `messages.<failure>`.
+`messages` accepts `required` (nothing picked) and `range` (a nonempty answer
+with fewer picks than `min` or more than `max`). `instructions`, `optional`
+and `validation` are as on every question; a `validation` rule reads the
+proposed list of picks as `sports.value`.
+[Initial values, editability and auto-set](../language.md#initial-values-editability-and-auto-set)
+defines `default`, `disabled` and `autoSet`; `when` shows the question only
+while it holds. A field this page does not list is an unknown attribute on this
+element.
 
-## Outputs and dependencies
+Like every element, it accepts [`annotations`](../language.md#annotations).
+Its human-readable fields are translated in a
+[translation file](../language.md#translations).
+
+## Outputs
 
 | Output      | What it is                                                                                              |
 | ----------- | ------------------------------------------------------------------------------------------------------- |
@@ -27,14 +64,24 @@ Like every element, it accepts opaque [`annotations`](../language.md#annotations
 | `answered`  | An answer (including an empty one) was submitted.                                                       |
 | `presented` | The question was shown.                                                                                 |
 
-When a respondent changes their mind, each remaining pick is ordered by when it was last made. The picks in the order shown are `[for c in Q1.shown : c if contains(Q1.value, c.value)]`. There is no top-level `otherText`; read `Q1.selected[0].otherText` or `[for c in Q1.selected : c.otherText]`.
+| State                           | `value`       | `selected`          | `answered` |
+| ------------------------------- | ------------- | ------------------- | ---------- |
+| Not answered, or skipped        | null          | `[]`                | false      |
+| Submitted empty (optional only) | `[]`          | `[]`                | true       |
+| Submitted picks                 | nonempty list | one record per pick | true       |
 
-## Contract details
+`value` and `selected` have the same length and order, with no value twice.
+When a respondent changes their mind, each remaining pick is ordered by when it
+was last made. The picks in the order shown are
+`[for c in sports.shown : c if contains(sports.value, c.value)]`. A write-in is
+read per pick: `sports.selected[0].otherText`, or
+`[for c in sports.selected : c.otherText]`; `sports.selected.label` is an
+error, because `selected` is a list. `otherText` is set only for a picked
+choice with `otherSpecify`.
 
-See the [complete answer contract](../../docs/checkbox.md) and [output schema](../outputs/checkbox.json) for null/empty states, count rules and configuration-aware validation.
+## Reference
 
-## Reference and example
-
-- [Authored fields, output-member applicability and canonical mapping](../fields.md#checkbox).
-- [Complete normalized input schema](../schemas/checkbox.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/checkbox-answer.osl).
+- [Fields, outputs and mapping](../fields.md#checkbox), the
+  [normalized schema](../schemas/checkbox.json) and the
+  [output schema](../outputs/checkbox.json).
+- [checkbox-settings.osl](../../examples/checkbox-settings.osl).

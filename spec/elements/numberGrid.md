@@ -4,11 +4,15 @@
 
 Asks one question across several rows; each cell holds a number, as a [`number`](number.md) does.
 
-## Inputs
+## Fields
 
-Configure a nonempty `prompt` and `rows`, and optionally `columns`, `rowOrder` and `columnOrder`. These follow the [`radioGrid`](radioGrid.md#inputs) rules, except that `columns` may be left out: each row then holds one cell. That is how "share 100 points between these brands" is written.
+Configure a nonempty `prompt` and `rows`, and optionally `columns`, `rowOrder` and `columnOrder`. These follow the [`radioGrid`](radioGrid.md#fields) rules, except that `columns` may be left out: each row then holds one cell. That is how "share 100 points between these brands" is written.
 
 ```hcl
+choiceList "brands" {
+  choices = [{ value = "acme", label = "Acme" }, { value = "bolt", label = "Bolt" }]
+}
+
 numberGrid "points" {
   prompt    = "Share 100 points between the brands."
   rows      = brands.choices
@@ -31,11 +35,11 @@ numberGrid "points" {
 
 `min` must not exceed `max`; with `integer = true`, `min`, `max`, and a `rowSum` or `columnSum` written as a number, must be whole numbers. `rowSum` and `columnSum` are each a number or an expression that gives one, such as an earlier answer (`rowSum = budget.value`); an expression is type-checked as a number and its references follow the ordinary scope rules. Ticking an opt-out clears and disables every cell, skips validation and satisfies a required question; one opt-out is recorded for the question. There is no opt-out per row: a respondent who knows some rows and not others leaves the unknown rows blank, which needs `optional = true`.
 
-[Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. A field this page does not list is an unknown attribute on this element; a grid has no `placeholder`.
+[Initial values, editability and auto-set](../language.md#initial-values-editability-and-auto-set) defines `default`, `disabled` and `autoSet`; `when` shows the question only while it holds. A field this page does not list is an unknown attribute on this element; a grid has no `placeholder`.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations), keyed as on [`radioGrid`](radioGrid.md#inputs), plus `prefix`, `suffix` and `optOut.<value>.label`.
+Like every element, it accepts [`annotations`](../language.md#annotations). Its human-readable fields are translated in a [translation file](../language.md#translations), keyed as on [`radioGrid`](radioGrid.md#fields), plus `prefix`, `suffix` and `optOut.<value>.label`.
 
-## Outputs and dependencies
+## Outputs
 
 | Output      | What it is                                                                                                                                                                      |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -48,8 +52,8 @@ Like every element, it accepts opaque [`annotations`](../language.md#annotations
 
 `value` is null before submission. Numbers are typed `integer` when `integer = true` and `number` otherwise. The member set is closed: any other member is an error.
 
-## Reference and example
+## Reference
 
-- [Authored fields, output-member applicability and canonical mapping](../fields.md#numbergrid).
-- [Complete normalized input schema](../schemas/numberGrid.json) and [output schema](../outputs/numberGrid.json). Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/grids.osl).
+- [Fields, outputs and mapping](../fields.md#numbergrid).
+- [Normalized schema](../schemas/numberGrid.json) and [output schema](../outputs/numberGrid.json).
+- [Example](../../examples/grids.osl).

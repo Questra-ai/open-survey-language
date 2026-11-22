@@ -2,21 +2,52 @@
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-Collects an ordered ranking of choices.
+Collects a ranking of choices, most preferred first.
 
-## Inputs
+## Fields
 
-Declare a `prompt`, `choices` and optional `min`/`max` bounds on how many choices must be ranked: "rank your top 3" is `min = 3, max = 3`. `choices`, `order` and the per-choice settings follow the [shared choice rules](radio.md#choices), except that a ranked choice takes neither `exclusive` nor `terminate`; `locked`, `when` and `otherSpecify` are allowed. Ties are not part of the language.
+`prompt` and `choices` are required. `choices`, `order` and the per-choice
+settings follow the [choice rules](../language.md#choices-and-groups), except
+that a ranked choice takes neither `exclusive` nor `terminate`; `locked`,
+`when` and `otherSpecify` are allowed. Ties are not part of the language.
 
-`messages` accepts `required` (nothing ranked) and `range` (fewer ranked choices than `min` or more than `max`). Any other key is an error. See [`messages`](../language.md#typed-inputs-and-validation).
+`min` (a whole number, at least 0) and `max` (a whole number, at least 1)
+bound how many choices are ranked; `min` must not exceed `max`. "Rank your top
+three" is `min = 3, max = 3`. A list carried forward from an earlier question
+limits the ranking to relevant options:
 
-A list carried forward from an earlier question limits the ranking to relevant options, for example `choices = [for c in Q1.shown : c if contains(Q1.value, c.value)]`.
+```hcl
+checkbox "tried" {
+  prompt = "Which of these snacks have you tried?"
+  choices = [
+    { value = "chips", label = "Chips" },
+    { value = "nuts", label = "Nuts" },
+    { value = "fruit", label = "Dried fruit" },
+    { value = "bars", label = "Cereal bars" }
+  ]
+}
 
-[Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. Consult this kind’s schema for accepted configuration; input fields are not universal.
+rank "favourites" {
+  prompt  = "Rank the snacks you have tried, favourite first."
+  choices = [for c in tried.shown : c if contains(tried.value, c.value)]
+  min     = 1
+  max     = 3
+}
+```
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations), including `messages.<failure>`.
+`messages` accepts `required` (nothing ranked) and `range` (fewer ranked
+choices than `min` or more than `max`). `instructions`, `optional` and
+`validation` are as on every question.
+[Initial values, editability and auto-set](../language.md#initial-values-editability-and-auto-set)
+defines `default`, `disabled` and `autoSet`; `when` shows the question only
+while it holds. A field this page does not list is an unknown attribute on this
+element.
 
-## Outputs and dependencies
+Like every element, it accepts [`annotations`](../language.md#annotations).
+Its human-readable fields are translated in a
+[translation file](../language.md#translations).
+
+## Outputs
 
 | Output      | What it is                                                                                        |
 | ----------- | ------------------------------------------------------------------------------------------------- |
@@ -27,11 +58,13 @@ Like every element, it accepts opaque [`annotations`](../language.md#annotations
 | `answered`  | A ranking was submitted.                                                                          |
 | `presented` | The question was shown.                                                                           |
 
-Two orders exist on this element: the order choices are presented in (`order`, `shown`) and the order the respondent ranks them in (`value`, `selected`).
+Two orders exist on this element: the order the choices are shown in
+(`order`, `shown`) and the order the respondent ranks them in (`value`,
+`selected`). `favourites.value[0]` is the top choice.
 
-## Reference and example
+## Reference
 
-- [Authored fields, output-member applicability and canonical mapping](../fields.md#rank).
-- [Complete normalized input schema](../schemas/rank.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Output schema](../outputs/rank.json).
-- [Complete synthetic example](../../examples/all-resources.osl).
+- [Fields, outputs and mapping](../fields.md#rank), the
+  [normalized schema](../schemas/rank.json) and the
+  [output schema](../outputs/rank.json).
+- [all-resources.osl](../../examples/all-resources.osl).

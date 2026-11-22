@@ -1,149 +1,185 @@
-# Shared language machinery
+# Shared language rules
 
 [Specification overview](README.md) · [Element reference](README.md#supported-element-types) · [Survey examples](examples.md)
 
-This page defines the rules shared by OSL elements (called resources in the schema and tooling). Individual element pages define their inputs, outputs and additional constraints.
+This page defines the rules every OSL element shares. Each
+[element page](README.md#supported-element-types) defines that element's
+fields, outputs and further rules. The generated [field catalog](fields.md),
+[expression reference](expressions.md), [dynamic-field inventory](dynamic-fields.json)
+and [diagnostics](diagnostics.md) list the same contract field by field.
 
-## Text and normalized representation
+## Text and normalized form
 
-The sole document extension is `.osl`. The syntax is HCL2: resource blocks,
-`key = value` attributes, quoted strings and heredocs, lists, object maps, numbers,
-booleans, null, and `#`, `//` or block comments. Attributes obey HCL newline rules.
-The pinned HCL parser supplies syntax diagnostics; the OSL mapping then constructs
-an ordered program array. HCL acceptance alone does not imply OSL validity.
+A survey is one `.osl` file. Its syntax is HCL2: blocks, `key = value`
+attributes, quoted strings and heredocs, lists, objects, numbers, booleans,
+`null`, and `#`, `//` or `/* */` comments. Attributes obey HCL's newline
+rules. Text that HCL accepts is not necessarily valid OSL: every block, field
+and expression is also checked against the rules below.
 
-`metadata { ... }` is anonymous. Other resource declarations have one quoted name,
-for example `number "age" { ... }`. Names MUST start with an ASCII letter,
-contain only letters/digits/underscores, and be at most 64 characters. Examples use
-lower camel case resource identifiers. Resource names and choice values are
-stable identities; display labels are not identities.
-The verifier checks duplicate names in composition scopes. Each normalized resource
-has a `kind` discriminator; named resources also have `name`. The serializer emits
-canonical HCL rather than preserving comments or original formatting.
+Each top-level block is an element. Its block type is the element's kind and
+its one quoted label is its name:
 
-Each resource's `fromHcl` mapping specifies its surface syntax. Notably, `choice`,
-`cell` blocks are nested syntax, not extra top-level
-resource kinds. `group` and `forEach` contain resource
-bodies. Normalized `kind`, `name` and `body` fields are supplied by block structure,
-not authored as ordinary attributes (metadata has its own authored `name`).
-See [all-resources.osl](../examples/all-resources.osl) for every resource kind and
-[research.osl](../examples/research.osl) for a MaxDiff, a conjoint and a text
-highlighter.
+```hcl
+number "age" {
+  integer = true
+  prompt  = "How old are you?"
+}
+```
 
-## Resources, types and answers
+`metadata { … }` is the one element without a name. A name starts with an
+ASCII letter, holds only letters, digits and underscores, and is at most 64
+characters. Names are unique across the file, including inside pages, groups
+and loops. A name and a choice value are stable identities; a label is
+wording and is not an identity.
 
-The [typed inputs](#typed-inputs-and-validation) collect text, numbers, dates and
-times, alone or as lists. Selection resources retain typed choice values and labels. Multi-selection and ranking produce arrays;
-each [grid](#grids) element says what its cells hold. A `maxdiff` answer is the
-items picked as most and least, each `{ value, label }`; a `conjoint` answer is
-the chosen profile; neither is an alias of single selection. A `textHighlight`
-answer maps each unit's key to the marker applied; a `recording` answer is
-`{ id, seconds }`, a reference the host resolves and the length.
-Input configuration, exclusive/other-specify choices, selection order,
-randomization and annotations are defined in the nested schemas.
-These authoring contracts do not require this repository to implement respondent UI.
+Some syntax inside an element is written as nested blocks without being an
+element: a `quota`'s `cell` blocks. `page`, `group` and `forEach` hold
+elements as nested blocks. A field the element does not have is an unknown
+attribute, and a block type that is not an element is an unknown element.
 
-A question's `choices` is a literal list or an expression that produces a list of
-choices, such as `brands.choices`, `Q1.selected` or
-`concat(Q7.shown, [{ value = 97, label = "None of them" }])`; the
-[choices](elements/radio.md#choices) rules are shared by `radio`, `checkbox` and
-`rank`. Choice values must satisfy their source and answer schemas. Ordering keeps
-locked entries in place and orders each group by its own `order`.
-`var` binds a value worked out by an expression; `param` declares a value supplied
-from outside. A [`custom`](elements/custom.md) element stands for something
-no other element describes: a component the host renders, whose outputs are declared
-as JSON Schema and read by name. Tables hold reference data, optionally with declared, typed columns. A survey refers to a stored file by name with
-[`file("name")`](#files); there is no asset element. Content is Markdown with
-`${...}` piping; pipe references and [content markup](#content-markup) are checked.
+A compiler turns the file into the normalized form: an ordered list of
+elements, each an object with its `kind` and, when named, its `name`; the
+elements nested in a `page`, `group` or `forEach` are its `body`. Each
+element's JSON Schema in [`schemas/`](schemas/) describes its normalized form.
+The serializer writes canonical HCL back from it; it does not keep comments or
+the original layout.
+
+## Elements, answers and outputs
+
+An element has **fields**, which are written in its block, and **outputs**,
+which other elements read in expressions. A question collects an answer and
+exposes it as `value`; other elements expose what they have to offer: a
+`choiceList` its `choices`, an `assign` the `version` and `tasks` it gave the
+respondent, a `quota` whether each cell is full. Each element page lists its
+outputs, and that list is closed: reading any other member is an error.
+
+| Answer                                             | Elements                                              |
+| -------------------------------------------------- | ----------------------------------------------------- |
+| One value of the element's type                    | `text`, `number`, `date`, `time`                      |
+| A list of values                                   | `textList`, `numberList`                              |
+| One choice value, or a list of them                | `radio`; `checkbox` (in pick order), `rank`           |
+| A record keyed by row value                        | `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid` |
+| The items picked as most and least                 | `maxdiff`                                             |
+| The chosen profile                                 | `conjoint`                                            |
+| Each unit's key mapped to the marker applied to it | `textHighlight`                                       |
+| `{ id, seconds }`, a reference the host resolves   | `recording`                                           |
+| The outputs it declares                            | `custom`                                              |
+| A value supplied from outside, or worked out       | `param`, `var`                                        |
+
+The other elements collect nothing: `metadata`, `page`, `group` and `forEach`
+for structure, `display` for content, `choiceList` and `table` for data,
+`assign` for research designs, and `skip`, `terminate`, `quota` and `outcome`
+for routing and outcomes. `answered` is true once an answer (or an opt-out) is
+submitted; `presented` is true when the element was shown. A question that
+`autoSet` answers is answered without being presented.
 
 ## Expressions and references
 
 An expression is written where a field takes one (`when`, `expression`,
-`choices`, a `validation` rule) and inside every `${...}` slot of content. HCL
-interpolation wrappers are normalized by the mapping. An expression is made of
-literals, element references and their members, arithmetic, comparison and
-logical operators, conditional expressions, lists and objects, indexing, calls
-to the functions of the [expression reference](expressions.md), splats and
-list/object comprehensions. Nothing else is in scope: a name that is not an
-element, a comprehension variable, a function or `session` is an undeclared identifier,
-and the verifier rejects unsupported syntax, unknown functions and invalid member
-use. The [expression reference](expressions.md) defines every function's
-signature, every member's meaning and the session fields.
+`choices`, a `validation` rule and the others the
+[dynamic-field inventory](dynamic-fields.json) lists) and inside every `${…}`
+slot of content. It is made of literals, element references and their
+members, arithmetic, comparison and logical operators, conditional
+expressions, lists and objects, indexing, splats, `for` comprehensions over
+lists and objects, and calls to the functions of the
+[expression reference](expressions.md). Nothing else is in scope: a name that
+is not an element, a comprehension variable or `session` is an undeclared
+identifier, and a call to a function the reference does not list is an
+unknown function. Both are errors.
 
-A function is called with the number of arguments its signature gives; a call
-with fewer or more is a `low` finding. An argument the signature writes as
-keywords, such as the `"and" | "or"` of `formatList` and the unit of
-`dateDiff`, is one of those keywords written literally; anything else is a `low`
-finding. The functions that take a regular expression (`regex`, `regexall` and
-`replace`) read it in the [portable pattern subset](#patterns), and a literal
-pattern outside the subset is a `low` finding; unlike a `pattern` field, these
-functions look for a match anywhere in their text.
+A function is called with the number of arguments its signature gives. An
+argument the signature writes as keywords, such as the `"and" | "or"` of
+`formatList` and the unit of `dateDiff`, is one of those keywords written
+literally. The functions that take a regular expression (`regex`, `regexall`
+and `replace`) read it in the [portable pattern subset](#patterns), and a
+literal pattern outside the subset is an error; unlike a `pattern` field,
+these functions look for a match anywhere in their text.
 
-`concat` is the only function that joins lists, and its result keeps the type of
-its items, so `choices = concat(brands.choices, [ … ])` is a list of choices.
-`join(items, separator)` joins values mechanically, for a code passed elsewhere.
-A list a respondent reads is written with `formatList(items, "and")` or
-`formatList(items, "or")`: the host writes it by the standard rules of the
-language the respondent is taking the survey in, conjunction included, so
-"Acme, Bolt and Cask" reads "Acme, Bolt et Cask" in French. No translatable
-wording sits inside a `${...}` slot, so a translation's slots still match its
-source and a translator never edits one.
+### Reading an answer
 
-`shuffle`, and `order = "shuffle"` on a question, are stable per respondent: the
-same respondent gets the same order for the whole of their session, so going
-back a page does not reshuffle, and the order recorded is the order shown. The
-[choices](elements/radio.md#choices) rules define each `order`: `shuffle`,
-`alphabetical` (by the labels the respondent reads), `rotate` (the written order
-from a starting entry chosen per respondent, wrapping around) and `flip` (the
-written order or its reverse, chosen per respondent).
+An answer is always read through `.value`. An element's name on its own is
+the element, not its answer, and a function never takes an element in place
+of one: `Q1 == 1`, `contains(Q2, 3)` and `length(Q2)` are errors that say to
+write `Q1.value` and `Q2.value`. The same holds for a `var` and a `param`, and
+for an element read through a loop pass (`pass.rating.value`, not
+`pass.rating`). An element with no value, such as a `custom`, is read only
+through its members.
 
-Dates are ISO 8601 text without a time zone, as a `date` answer holds them.
-`today()` is the current date at day precision (`2024-05-31`), dates compare
-directly, and `dateDiff(a, b, unit)` counts whole `years`, `months` or `days`
-from `a` to `b`.
+```hcl invalid low
+radio "Q1" {
+  prompt  = "Have you visited before?"
+  choices = [{ value = 1, label = "Yes" }, { value = 2, label = "No" }]
+}
 
-`session` holds exactly five fields: `session.device.type` (`desktop`, `tablet`
-or `mobile`), `session.device.os` and `session.device.browser` (the operating
-system and browser families), `session.locale` (the language the respondent is
-taking the survey in) and `session.elapsedSeconds` (the time since the
-respondent started, measured by the host and including time away from the
-screen). Reading anything else from `session`, or `session` or
-`session.device` as a whole, is a `low` finding. Each host says which fields it
-can honour.
+display "welcomeBack" {
+  content = "Welcome back."
+  when    = Q1 == 1 # error: write Q1.value == 1
+}
+```
 
-An answer is always read through `.value`. An element's name on its own is the
-element, not its answer, and a function never takes an element in place of one:
-`Q1 == 1`, `contains(Q2, 3)` and `length(Q2)` are `low` findings that say to write
-`Q1.value`, `Q2.value`. The same holds for a `var` and a `param`, and for an element
-read through a loop pass (`pass.rating.value`, not `pass.rating`). An element with no
-value, such as a `custom`, is read only through its members. A name on its own is
-written in three places only, where it means the element itself: a `forEach`'s name
-is the list of its passes; a `table`'s name is the first argument of `lookup`,
-`lookupRow`, `lookupRows`, `column` and `rows`; and an `outcome`'s name is the
-`outcome` of a choice's inline `terminate` written in a list expression. A field
-that names an element, such as `terminate.outcome`, `skip.to` or `assign.design`, is
-a reference, not an expression ([Composition and control](#composition-and-control)).
+A name on its own is written in three places only, where it means the element
+itself: a `forEach`'s name is the list of its passes; a `table`'s name is the
+first argument of `lookup`, `lookupRow`, `lookupRows`, `column` and `rows`;
+and an `outcome`'s name is the `outcome` of a choice's inline `terminate`
+written in a list expression. A field that names an element, such as
+`terminate.outcome`, `quota.outcome`, `skip.to` and `assign.design`, is a
+reference written as the bare name, never a quoted string; it must name an
+element of the right kind.
 
-`.value`, `.presented` and `.answered` have distinct capabilities determined by kind.
-Selection members preserve scalar versus array shapes. Array property broadcasting
-is not implicit: use comprehensions to extract fields. A [`forEach`](elements/forEach.md)'s
-name is the list of its passes; a pass has `item`, `index` and the body's elements,
-each with all its members. Inside the body, `<loop>.item` and `<loop>.index` are the
-current pass and siblings are referenced by name; anywhere else a pass is read by index
-(`<loop>[0].rating.value`) or with a `for` over the list, and body names do not
-escape. An index that can fall outside the list, and inside the body a read of a pass
-that may come later, are errors unless guarded.
+A list member is not broadcast: `Q1.selected.label` on a `checkbox` is an
+error, and `[for c in Q1.selected : c.label]` (or the splat
+`Q1.selected[*].label`) reads every label.
 
-Ordinary references follow resource scope and execution order. Hidden/data resources
-have the dependency ordering and allowed forward references implemented in
-`order-hidden-resources.ts` and verifier scope rules. Dependencies, unavailable values, incompatible access,
-undefined references and type/arity mismatches are checked where statically decidable.
+### Lists and wording
+
+`concat` is the one function that joins lists, and its result keeps the type
+of its items, so `choices = concat(brands.choices, [ … ])` is a list of
+choices. `join(items, separator)` joins values mechanically, for a code
+passed elsewhere. A list a respondent reads is written with
+`formatList(items, "and")` or `formatList(items, "or")`: the host writes it
+by the rules of the language the respondent is taking the survey in,
+conjunction included, so "Acme, Bolt and Cask" reads "Acme, Bolt et Cask" in
+French. No translatable wording sits inside a `${…}` slot, so a translation's
+slots match its source and a translator never edits one.
+
+`shuffle`, and every per-respondent [order](#choices-and-groups), are stable
+for each respondent: the same respondent gets the same order for the whole of
+their session, so going back a page does not reshuffle, and the order
+recorded is the order shown.
+
+### Dates and the session
+
+Dates and times are ISO 8601 text without a time zone, as a `date` or `time`
+answer holds them. `today()` is the current date at day precision
+(`2024-05-31`), dates at the same precision compare directly, and
+`dateDiff(a, b, unit)` counts whole `years`, `months` or `days` from `a` to
+`b`.
+
+`session` holds exactly five fields: `session.device.type` (`desktop`,
+`tablet` or `mobile`), `session.device.os` and `session.device.browser` (the
+operating system and browser families), `session.locale` (the language the
+respondent is taking the survey in) and `session.elapsedSeconds` (the time
+since the respondent started, measured by the host and including time away
+from the screen). Reading anything else from `session`, or `session` or
+`session.device` as a whole, is an error. Each host says which fields it can
+honour.
+
+### Scope
+
+Any element outside a loop may be read from anywhere outside a loop, before or
+after it is written: what it holds at that point is whatever has been
+answered. Inside a `forEach` body the loop's own [handle](#loops) and the
+body's elements are in scope as well. A `validation` rule reads the element's
+own proposed answer through its name. A choice's `when` cannot depend on its
+own question's answer. Unknown names, wrong member use, references to values
+that cannot exist yet, and wrong argument counts and types are checked
+wherever they can be decided from the text.
 
 ## Files
 
 A survey never holds a file's bytes and never says where they are stored. It
-names a file with the global function `file(name)`, and the host that runs the
-survey maps the name to the bytes it stores for that survey.
+names a file with the function `file(name)`, and the host that runs the survey
+maps the name to the bytes it stores for that survey.
 
 ```hcl
 display "welcome" {
@@ -166,32 +202,31 @@ table "segments" {
   | `file("terms.txt").text`    | The file's contents as text              |
   | `file("regions.json").json` | The file's contents parsed into values   |
 
-  `.url` is for images, video, audio and links in content and for passing a file
-  to a component; `.text` pipes a passage kept in a file; `.json` reads
-  reference data or settings. A host sets a size limit for reading contents and
-  may refuse a content read as a platform diagnostic.
+  `.url` is for images, video, audio and links in content and for passing a
+  file to a component; `.text` pipes a passage kept in a file; `.json` reads
+  reference data or settings. A host sets a size limit for reading contents
+  and may refuse a content read.
 
 - A bare `file("name")` is written only as [`table.from`](elements/table.md),
   with a fixed name. There the host reads the file's bytes; the normalized
-  resource stores the name. The host, not the language, validates the file's
-  type and contents. A bare `file(…)` in content or in any other expression is a
-  `low` finding that says to add a member.
+  element stores the name. The host, not the language, checks the file's type
+  and contents. A bare `file(…)` anywhere else is an error that says to add a
+  member.
 - A name is 1 to 255 characters and contains no `\` and no control character.
   A name MAY be a path: segments separated by `/`, as in
   `file("images/logo.png")`. Every segment MUST be non-empty and MUST NOT be
   `.` or `..`, so a name never starts or ends with `/` and never climbs out of
-  the survey's files. Names are compared exactly, as whole strings: the
-  language attaches no meaning to a folder beyond its place in the name.
+  the survey's files. Names are compared exactly, as whole strings.
 
 **Every file name is known statically.** A host can therefore list the files a
 survey needs, and refuse to run a survey whose file is missing, before any
-respondent arrives. To that end the string literal may contain `${...}` slots
-only where the compiler can enumerate them: a slot MUST be `<loop>.item.value`
-or `<loop>.item.label` of an enclosing `forEach`
-whose `over` expands to a finite static list (a literal list, a `choiceList`,
-the choices, rows or columns of a declared element, a selection from them, or
-a comprehension or conditional over those). The call then denotes one file per
-item, or per combination of items when it uses the items of nested loops.
+respondent arrives. The string literal may contain `${…}` slots only where
+every name it can produce is known: a slot MUST be `<loop>.item.value` or
+`<loop>.item.label` of an enclosing `forEach` whose `over` is a finite static
+list (a literal list, a `choiceList`, the choices, rows or columns of a
+declared element, a selection from them, or a comprehension or conditional
+over those). The call then names one file per item, or per combination of
+items when it uses the items of nested loops.
 
 ```hcl
 choiceList "brands" {
@@ -206,31 +241,26 @@ forEach "eachBrand" {
 }
 ```
 
-Any other argument is a `low` finding: a missing or extra argument, an argument
-that is not a string literal (an answer, a received value, a computation), a slot
-that is not such an item member, a loop whose source is not finite and
-static (for example one that depends on a received value, or the tasks of an
-`assign`), a label that is itself templated, or a resulting name that
-breaks the name rule. A lookup into an inline `table` is not enumerated.
-
-A conforming compiler exposes the list: the core's `referencedFiles(program,
-translationFiles)` returns every referenced name, whichever member reads it,
-with the path of the field it came from — content fields (a highlight passage
-among them), expressions, translation files and `table.from` — together with
-the findings above.
-A file that is referenced but absent is a host condition, not a language
-finding: the language does not know which files exist.
+Any other argument is an error: a missing or extra argument, an argument that
+is not a string literal (an answer, a supplied value, a calculation), a slot
+that is not such an item member, a loop whose list is not finite and static
+(one that depends on a `param`, or the tasks of an `assign`), a label that is
+itself templated, or a resulting name that breaks the name rule. A lookup into
+an inline `table` is not enumerated. A file that is named but absent is the
+host's condition, not a language error: the language does not know which
+files exist.
 
 ## Content markup
 
 A content field (a prompt, instructions, a label, a message, `display.content`
 and every other field the [dynamic-field inventory](dynamic-fields.json) lists
-with kind `content`, including its translations) holds
-[CommonMark](https://spec.commonmark.org/) with `${...}` slots. Content carries
-meaning and discrete formatting; layout belongs to whatever renders the survey.
+with kind `content`, translations included) holds
+[CommonMark](https://spec.commonmark.org/) with `${…}` slots. Content carries
+meaning and discrete formatting; layout belongs to whatever renders the
+survey.
 
-Raw HTML is not part of content, with three exceptions for what Markdown cannot
-express:
+Raw HTML is not part of content, with three exceptions for what Markdown
+cannot express:
 
 | Allowed                    | Meaning                                                                                                       |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -238,17 +268,17 @@ express:
 | `<br>`                     | Line break (`<br/>` is accepted). No attributes.                                                              |
 | `<span style="…">…</span>` | Text colour. Exactly one attribute, a quoted `style` holding only `color` and `background-color` declarations |
 
-Any other HTML tag, any other attribute, any other style property, an HTML
-comment, a declaration or a processing instruction is a `low` finding. A `<u>` or
-`<span>` MUST be closed and properly nested. A style value is a plain colour
-(`red`, `#c00`, `rgb(200, 0, 0)`): letters, digits and `# ( ) , . % / -` only. A
-tag MUST NOT contain a `${...}` slot. Extensions to CommonMark, such as tables,
-are not part of content.
+Any other HTML tag, attribute or style property, an HTML comment, a
+declaration or a processing instruction is an error. A `<u>` or `<span>` MUST
+be closed and properly nested. A style value is a plain colour (`red`,
+`#c00`, `rgb(200, 0, 0)`): letters, digits and `# ( ) , . % / -` only. A tag
+MUST NOT contain a `${…}` slot. Extensions to CommonMark, such as tables, are
+not part of content.
 
-The check skips `${...}` slots and `%{...}` directives, fenced code blocks and
-code spans, backslash-escaped `<`, and autolinks (`<https://example.com>`). A `<`
-that does not begin a tag (`3 < 5`) is text. A tag inside an indented code block
-is still reported; use a fenced block.
+The check skips `${…}` slots and `%{…}` directives, fenced code blocks and
+code spans, backslash-escaped `<`, and autolinks (`<https://example.com>`). A
+`<` that does not begin a tag (`3 < 5`) is text. A tag inside an indented
+code block is still reported; use a fenced block.
 
 The image form, `![alternative text](url)`, means "embed this file here",
 whatever the file's type: an image, a video or an audio clip. The alternative
@@ -256,12 +286,13 @@ text belongs to the placement, not to the file. A link, `[text](url)`, offers
 the file or page without embedding it.
 
 ```hcl
-prompt = "Watch the clip, then answer.\n\n![A person opening the box](${file("unboxing.mp4").url})"
+display "clip" {
+  content = "Watch the clip, then answer.\n\n![A person opening the box](${file("unboxing.mp4").url})"
+}
 ```
 
-This specification does not include a Markdown renderer; producing what the
-respondent sees is the host's job. Informatively, a host that renders HTML maps
-content as CommonMark does, with these points fixed by this section:
+Producing what the respondent sees is the host's job. A host that renders
+HTML maps content as CommonMark does, with these points fixed:
 
 | Content                                  | HTML                                                                                |
 | ---------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -274,88 +305,116 @@ content as CommonMark does, with these points fixed by this section:
 | `<u>`, `<br>`, the restricted `<span>`   | Themselves                                                                          |
 | A slot value                             | Text, escaped by the host; a slot never introduces markup                           |
 
-## Composition and control
+## Choices and groups
 
-`page` nests the elements of one screen, `group` orders and conditions nested
-resources, and `forEach` repeats a resource body once per item of `over`. Static source/choice/loop expansion
-utilities are provided by the core. `when` conditions control resource participation.
+`radio`, `checkbox` and `rank` share these rules; a grid's `rows` and
+`columns` follow them too ([Grids](#grids)).
 
-A field that names another element is written as its name, never as a quoted
-string: `terminate.outcome`, `quota.outcome`, `skip.to` and `assign.design`. Every such name must
-resolve; an unknown name is an error. A `skip` jumps forward to a later question,
-`display` or `page`, and a skip to a page lands on that page. The elements it passes over are shown only when its `when` is false
-(never, when it has no `when`), so every tool derives their visibility the same
-way. A skip into, out of or within a `group` whose order is randomized is an error,
-because "further on" has no fixed meaning there.
+`choices` is a literal list or any expression that produces a list of
+choices, and nothing else:
 
-An outcome is never required. Every survey has two built-in outcomes, named after
-their dispositions and never declared: a `terminate` with no `outcome` ends with
-`screenOut`, and a respondent who finishes the survey without a terminate ends with
-`complete`. Declaring an `outcome` named `screenOut` or `complete` is an error. A
-declared `outcome` states its `disposition` (`complete`, `screenOut` or `overQuota`)
-once, with a reporting `label` that is not translated and the closing `message` the
-respondent reads, which is; a `terminate`'s own `message` overrides it for that exit,
-and with no message anywhere the host uses its own wording. A `quota` holds named `cell` blocks, each with a `when` and a required `limit`,
-counting respondents who complete. With an `outcome`, which must have the
-disposition `overQuota`, a respondent who matches a full cell ends with it; without
-one, the quota never ends anyone and `<quota>.<cell>.full` can be read to route. A
-respondent who matches no cell carries on, uncounted; a study that wants such
-respondents removed says so with a `terminate`. Quotas hold counts, never
-percentages. Reachability and termination checks report statically detectable
-blocked or inconsistent paths.
+```hcl
+checkbox "Q7" {
+  prompt  = "Which of these brands have you heard of?"
+  choices = [{ value = 1, label = "Acme" }, { value = 2, label = "Bolt" }]
+}
 
-A research design — the versions of a MaxDiff or a conjoint and the tasks in
-each — is data, built before fielding and held in a `table`. The language never
-builds one. An [`assign`](elements/assign.md) names that table (`design`) and
-gives each respondent one version and its `tasks`; a `forEach` over the tasks
-shows one screen per task. A version is always chosen by least fill, and a
-version's count rises when a respondent assigned to it completes the survey. The
-values in a design must be values the question that shows them declares. Both
-rules bind whoever fields the survey; the verifier reads only the survey's own
-text and never a design file.
+radio "Q8" {
+  prompt  = "Which of these brands did you buy most recently?"
+  choices = concat(Q7.shown, [{ value = 97, label = "None of them", locked = true }])
+}
+```
 
-Verification is conservative static analysis, not exhaustive execution of every survey
-path, a quota service or proof that every expression evaluates successfully for all
-respondents. Dynamic values, stored files, quota state and fielding assignments are
-runtime responsibilities. Core confidence findings map to editor severities as described
-in [diagnostics](diagnostics.md).
+A shared list is `brands.choices`; earlier picks are `Q1.selected`; a subset
+is a `for` with a condition; extra choices are added with `concat`. The order
+an earlier question showed its choices in is its `shown` output, so
+`[for c in Q1.shown : c if contains(Q1.value, c.value)]` carries picks forward
+in the order they were seen. A list read from an element keeps each entry's
+settings.
 
-## Shared input behavior and presentation
+An entry of a literal list is a choice or a group:
 
-On respondent inputs, `when` controls participation, `default` initializes an
-unanswered draft once, and `disabled` controls editability. A default must match
-the input's value type and does not itself submit an answer. Disabling an input
-does not hide it, clear its value, mark it answered or bypass validation.
-`autoSet` retains its separate conditional skip-and-bind behavior.
+- A **choice** is the entry with a `value`: `{ value, label }`, plus optional
+  `locked`, `when`, `otherSpecify` and `terminate`, and on a `checkbox`
+  `exclusive`. A value is a string, a number or a boolean.
+- A **group** is `{ key, label, order, locked, choices }`. `key` names the
+  group and addresses its heading in a translation file; `label` is the
+  heading; `choices` holds one or more choices. A group holds choices only,
+  never another group.
 
-The full [input behavior contract](../docs/input-behavior.md) specifies validation,
-initialization across retry/resume and host responsibilities. A `param` default
-has its own external-binding meaning. These fields are not interchangeable.
+```hcl
+radio "Q2" {
+  prompt = "Which brand do you buy most often?"
+  order  = "rotate"
+  choices = [
+    {
+      key     = "domestic"
+      label   = "Domestic brands"
+      order   = "shuffle"
+      choices = [{ value = 1, label = "Acme" }, { value = 2, label = "Bolt" }]
+    },
+    { value = 99, label = "None of these", locked = true }
+  ]
+}
+```
 
-There is no widget registry. Configuration fields vary by element type; a field
-accepted on one input is not automatically accepted on another. A preferred
-control is presentation, written as the `osl/widget` [annotation](#annotations).
+Choice values are unique across the whole list, groups included, by type and
+value: `1` and `"1"` are different values, and `null` is never a value. Group
+keys are unique. A key a choice or group does not have is an unknown
+attribute. A choice or group written literally inside an expression, such as
+the "None of them" above, takes exactly the settings a literal list takes,
+written the same way: `locked`, `exclusive`, `otherSpecify` and `terminate`
+as `true` or `false` (or the record `otherSpecify` and `terminate` allow), and
+`when` as a condition. The `outcome` of its `terminate` is a reference to an
+outcome, checked as on a literal list.
+
+| Setting         | Meaning                                                                                                                                                                                                                                                                                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `locked = true` | Keeps the choice in its written position when the list is reordered. On a group, keeps the whole group in place.                                                                                                                                                                                                                                                  |
+| `when`          | Shows the choice only while the condition holds. It cannot depend on the question's own answer.                                                                                                                                                                                                                                                                   |
+| `otherSpecify`  | `true` or `{ prompt, required }`: a write-in that accompanies the choice. Its text is read as `selected.otherText`.                                                                                                                                                                                                                                               |
+| `terminate`     | `true`, or `{ outcome, message }` with both fields optional: picking the choice ends the survey. `outcome` names an outcome as a reference; without it the exit ends with the built-in outcome `screenOut`. `message` replaces the outcome's closing message for this exit; it is content and is translated (`choices.<value>.terminate.message`). Not on `rank`. |
+| `exclusive`     | On a `checkbox` only: the choice excludes every other pick. "Don't know" and "None of these" are written this way.                                                                                                                                                                                                                                                |
+
+`order` is one of four values; without it the list is shown in the order
+written:
+
+| `order`        | The entries are shown                                                                                                |
+| -------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `shuffle`      | In a random order chosen for each respondent.                                                                        |
+| `alphabetical` | Sorted by their labels as the respondent reads them, in the language the respondent is taking the survey in.         |
+| `rotate`       | In the written order, starting from an entry chosen for each respondent and wrapping around: A B C D may be C D A B. |
+| `flip`         | In the written order or fully reversed, chosen for each respondent: A B C D or D C B A.                              |
+
+`order` applies to the list it is written on: the question's `order` arranges
+the top-level entries and moves a group as one unit; a group's `order`
+arranges only its own choices. A group inherits nothing from the question.
+Locked entries keep their written positions at both levels and the others are
+arranged in the remaining positions, and choices never move between groups.
+
+A choice question has no opt-out field: "Don't know" or "Prefer not to say" is
+a choice (with `exclusive = true` on a `checkbox`).
 
 ## Typed inputs and validation
 
 The typed inputs collect one value whose type is the element:
 [`text`](elements/text.md), [`number`](elements/number.md),
-[`date`](elements/date.md) and [`time`](elements/time.md), and several unlabelled
-answers of one type: [`textList`](elements/textList.md) and
-[`numberList`](elements/numberList.md). Besides `prompt`, `instructions`, `when`,
-`default`, `disabled`, `autoSet` and `optional`, each accepts:
+[`date`](elements/date.md) and [`time`](elements/time.md), and several
+unlabelled answers of one type: [`textList`](elements/textList.md) and
+[`numberList`](elements/numberList.md). Besides `prompt`, `instructions`,
+`when`, `default`, `disabled`, `autoSet` and `optional`, each accepts:
 
-- `placeholder`: plain text shown in an empty box. It is translatable and is not
-  an answer.
+- `placeholder`: plain text shown in an empty box. It is translatable and is
+  not an answer.
 - `optOut`: a list of `{ value, label }` entries, such as
   `[{ value = "dk", label = "Don't know" }]`. Ticking one clears the answer,
-  skips validation and satisfies a required question; its value is recorded in
-  the `optOut` output and `value` stays null. Values are unique, by type and
-  value, as choice values are.
+  skips validation and satisfies a required question; its value is recorded
+  in the `optOut` output and `value` stays null. Values are unique, by type
+  and value, as choice values are.
 - `validation` and `messages`, described below.
 
-Simple limits are plain fields, and each applies only where this table allows.
-A field on another element is an unknown attribute.
+Simple limits are plain fields, and each applies only where this table
+allows. A field on another element is an unknown attribute.
 
 | Field                                         | `text`, `textList`, `textGrid` | `number`, `numberList`, `numberGrid` | `date`, `time` |
 | --------------------------------------------- | ------------------------------ | ------------------------------------ | -------------- |
@@ -366,31 +425,32 @@ A field on another element is an unknown attribute.
 
 On a [grid](#grids) these fields apply to each cell. On the list forms they
 apply to each answer. How many answers a list takes is `minEntries` and
-`maxEntries`, on `textList` and `numberList` only: `maxEntries` is required and
-`minEntries` defaults to 1. On `number`, `numberList` and `numberGrid`, `min`
-and `max` are number literals. On `date` and `time` they are the earliest and
-latest allowed values, each a literal or an expression. `format` is one of
-`email`, `phone` and `url`; a host checks the
-answer is well formed by its own rules and cannot ignore the field.
+`maxEntries`, on `textList` and `numberList` only: `maxEntries` is required
+and `minEntries` defaults to 1. On `number`, `numberList` and `numberGrid`,
+`min` and `max` are number literals. On `date` and `time` they are the
+earliest and latest allowed values, each a literal or an expression. `format`
+is one of `email`, `phone` and `url`; a host checks the answer is well formed
+by its own rules and cannot ignore the field.
 
-`validation` is a list of rules, each `{ expression, message }` with an optional
-`message`. Every element that has `validation` takes this one form. The
-expression is boolean and reads the proposed answer through the element's own
-name; on a list it reads the whole list. A rule with a message shows it when the
-rule fails.
+`validation` is a list of rules, each `{ expression, message }` with an
+optional `message`. Every element that has `validation` takes this one form.
+The expression is boolean and reads the proposed answer through the element's
+own name; on a list it reads the whole list. A rule with a message shows it
+when the rule fails.
 
 `messages` replaces the wording of a built-in failure: `required` (no answer;
 on a list, fewer answers than `minEntries`), `range` (outside `min`/`max`),
 `length` (outside `minLength`/`maxLength`) and `format` (failing `format` or
 `pattern`). The typed inputs, the choice questions `radio`, `checkbox` and
-`rank`, the four [grids](#grids), the research questions `maxdiff`, `conjoint`,
-`textHighlight` and `recording`, and `custom` accept it. On `checkbox` and
-`rank`, `range` is a number of picks outside their `min`/`max`; on
-`textHighlight`, a number of marked units outside its `min`/`max`; on
-`recording`, a length outside `minSeconds`/`maxSeconds`; on a grid each
-element's page says what `range` covers. A `numberGrid` also takes `sum`, for a
-row or column whose cells do not add up to its `rowSum` or `columnSum`. An element accepts only the keys whose
-failure can occur on it, and its page lists them; any other key is an error. When a key is left out,
+`rank`, the four [grids](#grids), the research questions `maxdiff`,
+`conjoint`, `textHighlight` and `recording`, and `custom` accept it. On
+`checkbox` and `rank`, `range` is a number of picks outside their
+`min`/`max`; on `textHighlight`, a number of marked units outside its
+`min`/`max`; on `recording`, a length outside `minSeconds`/`maxSeconds`; on a
+grid each element's page says what `range` covers. A `numberGrid` also takes
+`sum`, for a row or column whose cells do not add up to its `rowSum` or
+`columnSum`. An element accepts only the keys whose failure can occur on it,
+and its page lists them; any other key is an error. When a key is left out,
 the host uses its own wording. Each message is translatable, as
 `messages.required` and so on.
 
@@ -398,27 +458,78 @@ the host uses its own wording. Each message is translatable, as
 
 `pattern` is a regular expression the whole answer must match, as if written
 `^(?:pattern)$`. It is limited to the subset that every mainstream regular
-expression engine reads the same way, so a pattern that verifies behaves the same
-on every host:
+expression engine reads the same way, so a pattern that verifies behaves the
+same on every host:
 
 - literals: any character except `\ ^ $ . | ? * + ( ) [ ] { }`, which are
   written escaped (`\.`); `/` may also be escaped;
-- character classes: `.` and bracket classes such as `[a-z0-9]` and `[^,]`. In a
-  class, `\`, `[` and `]` are written escaped, and so is `-` unless it is the
-  first or last member; `^` may be escaped. Doubled `&&`, `--`, `~~` and `||`
-  are not allowed in a class;
+- character classes: `.` and bracket classes such as `[a-z0-9]` and `[^,]`.
+  In a class, `\`, `[` and `]` are written escaped, and so is `-` unless it is
+  the first or last member; `^` may be escaped. Doubled `&&`, `--`, `~~` and
+  `||` are not allowed in a class;
 - anchors: `^` and `$`;
 - groups: `( … )` and `(?: … )`;
 - alternation: `|`;
-- quantifiers: `*`, `+`, `?`, `{n}`, `{n,}` and `{n,m}`, with counts up to 1000,
-  each after something it can repeat.
+- quantifiers: `*`, `+`, `?`, `{n}`, `{n,}` and `{n,m}`, with counts up to
+  1000, each after something it can repeat.
 
-Anything else is a `low` finding, in particular lookahead and lookbehind,
+Anything else is an error, in particular lookahead and lookbehind,
 backreferences, named groups, inline flags, lazy and possessive quantifiers,
 shorthand classes such as `\d`, `\w` and `\s` (engines disagree on whether
-they match non-ASCII characters; write `[0-9]`), and escapes such as `\b`, `\n`
-and `\u0041`. In HCL a backslash inside a quoted string is itself escaped:
-`pattern = "[0-9]+\\.[0-9]{2}"`.
+they match non-ASCII characters; write `[0-9]`), and escapes such as `\b`,
+`\n` and `A`. In HCL a backslash inside a quoted string is itself
+escaped: `pattern = "[0-9]+\\.[0-9]{2}"`.
+
+### Initial values, editability and auto-set
+
+Every question except `maxdiff`, `conjoint`, `recording`, `textHighlight` and
+`custom` accepts `default`, `disabled` and `autoSet`. Each is an expression in
+the ordinary scope.
+
+```hcl
+radio "returning" {
+  prompt  = "Have you taken this survey before?"
+  choices = [{ value = true, label = "Yes" }, { value = false, label = "No" }]
+}
+radio "preference" {
+  prompt = "Which option do you prefer?"
+  choices = [
+    { value = "a", label = "First option" },
+    { value = "b", label = "Second option" }
+  ]
+  default  = "a"
+  disabled = returning.value == true
+}
+```
+
+- **`default`** produces the question's value type. The host evaluates it
+  once, when an unanswered instance of the question is first shown, and fills
+  the answer in with it. A default is a draft, not a submitted answer: it does
+  not set `answered`, and `value` stays null until the respondent submits. A
+  null result leaves the question empty; zero and false are values. A default
+  is never applied again over an answer, including one the respondent cleared
+  or opted out of: a retry, a resume or a revisit of the same question keeps
+  what the respondent left, and a new loop pass starts afresh. The host checks
+  a default against the question's type, choices, limits and `validation`
+  before using it, and never turns an invalid default into an answer.
+- **`disabled`** is boolean. True stops the respondent changing the answer,
+  its write-ins and its opt-outs; false or omitted allows it. Disabling does
+  not hide the question, clear or change its value, mark it answered, relax
+  its requiredness or validation, or change its `when`. A required disabled
+  question needs a valid initial value for the respondent to continue; one
+  that is always disabled, with no default and no `autoSet` that can answer
+  it, is an error. The host decides editability from its own state and refuses
+  a change made while the question is disabled.
+- **`autoSet = { when, value }`** skips and answers the question: when `when`
+  holds, the question is not shown and its answer is `value`, evaluated in the
+  same scope; otherwise it is shown as usual. An auto-set answer is `answered`
+  and not `presented`. `value` must be a valid answer; a default is not used
+  on that path.
+
+A `param`'s `default` is the value used when nothing is supplied from outside;
+it is not an initial answer, and a `param` has no `disabled`. A choice's
+`locked` keeps the choice in place when the list is reordered and has nothing
+to do with `disabled`.
 
 ## Grids
 
@@ -432,137 +543,389 @@ holds, so the answer's type follows from it:
 | [`numberGrid`](elements/numberGrid.md)     | A number in each cell          | A record of numbers keyed by column |
 | [`textGrid`](elements/textGrid.md)         | Text in each cell              | A record of strings keyed by column |
 
-`rows` and `columns` are lists like a question's [choices](elements/radio.md#choices):
-a literal list of entries and groups, or an expression. An entry has a `value`
-and a `label`, and may be `locked` or shown only `when` a condition holds; a row
-may also carry its own `leftLabel` and `rightLabel`, and a `checkboxGrid` column
-may be `exclusive`. A column of a `radioGrid` or `checkboxGrid` may carry
-`terminate` (`true` or `{ outcome, message }`, both optional, as on a choice): a
-respondent who picks that column in any row exits. A row never takes `terminate`. `rowOrder` and `columnOrder` take the same four orders as a
-question's `order`. A `numberGrid` or `textGrid` may leave out `columns`, so each
-row holds one cell.
+`rows` and `columns` are lists like a question's
+[choices](#choices-and-groups): a literal list of entries and groups, or an
+expression. An entry has a `value` and a `label`, and may be `locked` or shown
+only `when` a condition holds; a row may also carry its own `leftLabel` and
+`rightLabel`, and a `checkboxGrid` column may be `exclusive`. A column of a
+`radioGrid` or `checkboxGrid` may carry `terminate` (`true` or
+`{ outcome, message }`, both optional, as on a choice): a respondent who picks
+that column in any row exits. A row never takes `terminate`. `rowOrder` and
+`columnOrder` take the same four orders as a question's `order`. A
+`numberGrid` or `textGrid` may leave out `columns`, so each row holds one
+cell.
 
 Answers are read by row value: `Q3.value["taste"]`, and on the two pick grids
 `Q3.selected["taste"].label`. A "Don't know" on a pick grid is a column. A
-`numberGrid` or `textGrid` may have one `optOut` for the whole question; ticking
-it clears every cell. A card sort is a `radioGrid` or `checkboxGrid` with the
-`osl/widget` annotation `cardSort`.
+`numberGrid` or `textGrid` may have one `optOut` for the whole question;
+ticking it clears every cell. A card sort is a `radioGrid` or `checkboxGrid`
+with the `osl/widget` annotation `cardSort`.
+
+## Pages, groups and survey order
+
+A survey's order is the order its elements are written in. There is no
+ordering field.
+
+1. **A page sits where its `page` block is written.** Moving the block moves
+   the page and everything on it.
+2. **A presented element written outside any page is a page of its own**,
+   where it is written. The presented elements are the questions (`text`,
+   `number`, `date`, `time`, `textList`, `numberList`, `radio`, `checkbox`,
+   `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `maxdiff`,
+   `conjoint`, `recording`, `textHighlight`, `custom`) and `display`.
+3. **The elements of a page are shown in the order they are written in it.**
+
+A [`page`](elements/page.md) holds questions, `display`, `var` and `group`. It
+never holds another page, at any depth, nor a `forEach`, routing, or another
+data, design or declaration element. A page with no element in it shows
+nothing. Nesting in a page, a group or a loop never changes how an element is
+referenced: names stay flat.
+
+`skip`, `terminate` and `quota` take effect where they are written: after the
+positions before them and before the positions after them. A `skip` may name a
+page and lands on it; a `skip` to an element nested in a page goes to that
+page. Data elements (`param`, `var`, `assign`) and declarations (`outcome`,
+`choiceList`, `table`, `metadata`) are not pages, and where they are written
+does not change the order. The verifier judges reachability at positions: a
+page written after an unconditional `terminate`, or inside the span an
+unconditional `skip` passes over, is unreachable with everything on it, and a
+page whose `when` is the constant `false` never shows.
+
+A [`group`](elements/group.md) orders and conditions its children; it never
+decides screens. Outside a page, each child is a position of its own, one
+after another in the group's order: a question or `display` is a page of its
+own, and a nested page is that page. Inside a page, all the children are on
+that page. `randomize = true` shuffles the children for each respondent:
+outside a page that shuffles their positions, so shuffling sections A, B and
+C is a group of pages; inside a page it shuffles them within that screen, so
+shuffling Q5 to Q7 on one screen is a page holding a group. The elements of a
+page keep their written order unless a group shuffles them.
+
+### Loops
+
+A [`forEach`](elements/forEach.md) repeats its body once per item of `over`
+and sits where it is written. Each pass shows its body in order, each child a
+position of its own, so a body that should share one screen nests a `page`.
+Passes never share a page, so a loop is never inside a page.
+
+The loop's name is the list of its passes. A pass has `item`, `index` and the
+body's elements, each with all its members. Inside the body, `<loop>.item` and
+`<loop>.index` are the current pass and the body's elements are read by name;
+anywhere else a pass is read by index (`<loop>[0].rating.value`) or with a
+`for` over the list, and body names are not in scope. An index that can fall
+outside the list, and inside the body a read of the answers of a pass that
+may come later, are errors unless guarded; the
+[`forEach`](elements/forEach.md#indexes) page lists the guards.
+
+## Routing and outcomes
+
+A [`skip`](elements/skip.md) jumps forward to a later question, `display` or
+`page`, named by reference (`to = Q9`). The elements it passes over are shown
+only when its `when` is false (never, when it has no `when`), so every tool
+derives their visibility the same way. A skip into, out of or within a `group`
+whose order is randomized is an error, because "further on" has no fixed
+meaning there.
+
+An outcome is never required. Every survey has two built-in outcomes, named
+after their dispositions and never declared: a `terminate` with no `outcome`
+ends with `screenOut`, and a respondent who finishes the survey without a
+terminate ends with `complete`. Declaring an `outcome` named `screenOut` or
+`complete` is an error. A declared [`outcome`](elements/outcome.md) states its
+`disposition` (`complete`, `screenOut` or `overQuota`) once, with a reporting
+`label` that is not translated and the closing `message` the respondent reads,
+which is. A [`terminate`](elements/terminate.md)'s own `message` overrides the
+outcome's for that exit, and with no message anywhere the host uses its own
+wording. A choice or a pick-grid column can end the survey the same way with
+its inline `terminate`.
+
+A [`quota`](elements/quota.md) holds named `cell` blocks, each with a `when`
+and a required `limit`, counting respondents who complete. With an `outcome`,
+which must have the disposition `overQuota`, a respondent who matches a full
+cell ends with it; without one, the quota never ends anyone and
+`<quota>.<cell>.full` can be read to route. A respondent who matches no cell
+carries on, uncounted; a study that wants such respondents removed says so
+with a `terminate`. Quotas hold counts, never percentages.
+
+## Research designs
+
+A research design (the versions of a MaxDiff or a conjoint and the tasks in
+each) is data, built before fielding and held in a `table`. The language
+never builds one. An [`assign`](elements/assign.md) names that table
+(`design`) and gives each respondent one version and its `tasks`; a `forEach`
+over the tasks shows one screen per task, a [`maxdiff`](elements/maxdiff.md)
+or a [`conjoint`](elements/conjoint.md). A version is always chosen by least
+fill, and a version's count rises when a respondent assigned to it completes
+the survey. The values in a design must be values the question that shows them
+declares. Both rules bind whoever fields the survey; the verifier reads only
+the survey's own text and never a design file.
 
 ## Annotations
 
-Every element, including `page`, `group`, `forEach` and `metadata`, accepts an
-optional `annotations` attribute: presentation data that a host may use to show
-the element differently, or ignore. Choices and other syntax inside an element
-do not accept it, and annotations are not inherited by nested elements.
+Every element, `page`, `group`, `forEach` and `metadata` included, accepts an
+optional `annotations` attribute: presentation data that a host may use to
+show the element differently, or ignore.
 
 ```hcl
-group "sizing" {
+radio "chest" {
+  prompt  = "How does the jacket fit across the chest?"
+  choices = [
+    { value = "tight", label = "Too tight" },
+    { value = "right", label = "About right" }
+  ]
   annotations = {
+    "osl/widget"     = "dropdown"
     "acme/component" = "mannequin"
-    "acme/options"   = { zones = ["chest", "waist"] }
+    "acme/options"   = { zone = "chest", mirrored = false }
   }
 }
 ```
 
-**An annotation never changes what OSL defines**, so a host that ignores it
-still runs a valid survey. If the survey's wording would be wrong when a host
-ignores a setting, the setting is not presentation and MUST NOT be an
-annotation. Annotations are not translated, so nothing a respondent reads
-belongs in one.
+**An annotation never changes what OSL defines.** A host that ignores every
+annotation still runs a valid survey that collects the same data. If the
+survey's wording would be wrong when a host ignores a setting, the setting is
+not presentation and MUST NOT be an annotation: a prompt that says "highlight
+what you like in green" is only true if the pen is green, so a marker's colour
+is a field of `textHighlight`. Annotations are not translated, so nothing a
+respondent reads belongs in one; a placeholder, a label or a message is a
+field of the element.
 
-Keys are non-empty strings, namespaced as `namespace/name` (for example
-`acme/component`). A namespace is recommended, not required: a key without one
-remains valid and preserved, and the verifier reports it as a `medium` finding.
-Every namespace is open except `osl/`, which is reserved for the keys this
-specification defines; any other key in it (matched without regard to case) is
-a `low` finding located at the key.
+Syntax inside an element that is not itself an element (choices, rows,
+columns, quota cells, conjoint attributes) does not take annotations;
+`annotations` there is an unknown attribute. Annotations are not inherited:
+an annotation on a group, loop or page says nothing about the elements inside
+it.
 
-| Key             | Value                                           | Meaning                                                             |
-| --------------- | ----------------------------------------------- | ------------------------------------------------------------------- |
-| `osl/widget`    | A widget name, or `{ name = "…", props = {…} }` | The control a host should use to present the element, if it has one |
-| `osl/multiline` | `true`                                          | A paragraph-sized box for a text answer                             |
-| `osl/mask`      | A mask name, such as `"phone"`                  | A typing aid; the stored value is the unformatted one               |
+Annotations never change values, validation, logic or the data contract. They
+are invisible to expressions: no output member exposes them, and a reference
+inside an annotation string is not a reference. They do not affect answer
+shapes, requiredness, choices, defaults, editability, ordering, routing,
+quotas, which page an element is on or timing, and a translation file cannot
+address them. A host ignores the annotations it does not understand and
+presents the element in its usual way.
 
-Only the key is checked: the verifier never inspects a value. Widget names
-(`dropdown`, `slider`, `cardSort`, `card`, `table`) and mask names are
-documented best practices, not a closed list.
+### Keys
 
-Values are JSON-compatible literals: string, number, boolean, null, list or
-object, nested as needed. They are not expressions and are not interpolated: no
-output member exposes them, a bare expression or a string containing an HCL
-template sequence (`${...}`, `%{...}`) is rejected, and the escapes `$${` and
-`%%{` produce a literal `${` and `%{`. A conforming compiler preserves every
-annotation in the normalized resource exactly as authored, emitting object keys
-in code-unit order, and the serializer round-trips them.
+A key is a non-empty string, namespaced as `namespace/name`, for example
+`acme/component`: two or more `/`-separated segments, each starting with a
+letter or digit and continuing with letters, digits, `.`, `_` or `-`. The
+namespace says who defines the meaning (a host, a team, a tool), so that
+independent consumers do not collide. HCL requires quotes around a key that
+is not a plain identifier, so namespaced keys are always quoted.
 
-The [annotations contract](../docs/annotations.md) defines the full rules and
-the recommended widget names.
+- **A namespace is recommended, not required.** A key without one is valid and
+  kept; the verifier reports it as a warning.
+- **Every namespace is open except `osl/`.** There is no registry of
+  namespaces, and a key in any other namespace never produces a diagnostic.
+- **`osl/` is reserved** for the keys this specification defines. Any other
+  key under `osl/` is an error located at the key, so a typo such as
+  `osl/widgets` is not silently ignored. The namespace is matched without
+  regard to case: `OSL/widget` is in it too, and is an error.
+
+| Key             | Value                                                                                | Meaning                                                                                                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `osl/widget`    | A widget name, or an object such as `{ name = "cardSort", props = { columns = 2 } }` | The control a host should use to present the element, if it has one. A host without it presents the element in its usual way and collects the same data.                                       |
+| `osl/multiline` | `true`                                                                               | A paragraph-sized box for a text answer. The answer is the same string either way.                                                                                                             |
+| `osl/mask`      | A mask name, such as `"phone"`                                                       | Helps a respondent type, for example by adding dashes and spaces. The stored value is the unformatted one, so a mask never changes the data. A rule about the data is a `format` or `pattern`. |
+
+Only the key is checked. The verifier never inspects the value of a defined
+key, so widget and mask names are recommendations rather than a closed list.
+These widget names are recommended, so that hosts offering the same control
+call it the same thing; in the object form, `name` is the widget and `props`
+holds its options:
+
+| Name       | On                | Presentation                                     |
+| ---------- | ----------------- | ------------------------------------------------ |
+| `dropdown` | A single choice   | The choices in a drop-down list                  |
+| `slider`   | A number          | A slider between the allowed minimum and maximum |
+| `cardSort` | A grid of picks   | The rows as cards, sorted into the columns       |
+| `card`     | Conjoint profiles | Each profile as a card                           |
+| `table`    | Conjoint profiles | The profiles side by side in a table             |
+
+A widget never adds a rule. A limit on how many cards a column of a card sort
+takes is a field of the grid, because it is a rule about the answer.
+
+### Values
+
+A value is a JSON-compatible literal: string, number, boolean, null, list or
+object, nested as needed. Values are not checked beyond that. They are not
+expressions and are not interpolated: a bare expression
+(`"acme/hint" = age.value`) is an error, and so is a string holding an HCL
+template sequence (`${…}` or `%{…}`), because in HCL that syntax means
+"evaluate this". The escapes `$${` and `%%{` write a literal `${` and `%{`. A
+value that merely looks like an expression, such as `"age.value > 1"`, is an
+ordinary string. Numbers are JSON numbers; an integer beyond the IEEE 754 safe
+range loses precision and is written as a string.
+
+A compiler keeps every annotation in the normalized element exactly as
+written, after escapes are decoded, with object keys in code-unit order;
+`annotations = {}` is kept as an empty object. Adding, changing or removing an
+annotation changes nothing else in the normalized survey, and produces the
+same verifier findings apart from those about its own key.
 
 ## Translations
 
-`metadata.locale` is the source locale: the language of the text authored in the
-element fields. Translations are supplied only in translation files: JSON
-documents named `*.translations.json`, one per target locale, keyed by element
-name and field key. The target locales are the locales that have any
-translation; they are not declared in the definition.
+A survey is written in one **source locale**, `metadata.locale` (`en-US` when
+it is left out). Translations supply its human-readable text in other
+**target locales**, one translation file per locale. The target locales are
+the locales that have any translation; they are not declared in the survey.
+A locale is a BCP 47-shaped tag (`fr`, `fr-CA`, `zh-Hant`), compared exactly
+as written.
+
+Text for a locale falls back to each parent obtained by removing the last
+subtag (`fr-CA` → `fr`), then to the source text. With translations for `fr`
+and `fr-CA`, the `fr` text serves every field `fr-CA` does not translate and
+counts as translated for it.
+
+### Human-readable fields
+
+A field is translatable exactly when its schema marks it as human-readable:
+**content** (prompts, instructions, labels, messages, display content: text
+that can pipe values) or **plain text** without piping (`metadata.name`, a
+`placeholder`, the `prefix` and `suffix` of `number` and `numberGrid`). The
+[dynamic-field inventory](dynamic-fields.json) lists every such field of every
+element. A field with empty source text is not translated. Names, choice
+values, expressions, annotations and an `outcome`'s `label` are never
+translated.
+
+| Elements                                              | Human-readable fields                                                                                                                                                                                                                                                                                                                |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `metadata`                                            | `name`                                                                                                                                                                                                                                                                                                                               |
+| Every question                                        | `prompt`, `instructions`, `validation.<n>.message`, `messages.<failure>`                                                                                                                                                                                                                                                             |
+| Typed inputs                                          | `placeholder`, per opt-out: `optOut.<value>.label`; on `number`, `prefix` and `suffix`                                                                                                                                                                                                                                               |
+| `radio`, `checkbox`, `rank`, `choiceList`             | per choice: `choices.<value>.label`, `.otherSpecify.prompt`, `.terminate.message`; per group: `choices.<key>.label`                                                                                                                                                                                                                  |
+| `param`, `var`                                        | per choice: `choices.<value>.label`                                                                                                                                                                                                                                                                                                  |
+| `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid` | per row and column: `rows.<value>.label`, `rows.<value>.leftLabel`, `rows.<value>.rightLabel`, `columns.<value>.label`; per group: `rows.<key>.label`, `columns.<key>.label`; on the pick grids, `columns.<value>.terminate.message`; on `numberGrid` and `textGrid`, `optOut.<value>.label`; on `numberGrid`, `prefix` and `suffix` |
+| `maxdiff`                                             | `mostLabel`, `leastLabel`, per item: `items.<value>.label`                                                                                                                                                                                                                                                                           |
+| `conjoint`                                            | `noneLabel`, per attribute: `attributes.<name>.label`, `attributes.<name>.levels.<value>.label`                                                                                                                                                                                                                                      |
+| `textHighlight`                                       | `text` (keeping its unit keys), per marker: `markers.<value>.label`                                                                                                                                                                                                                                                                  |
+| `recording`                                           | per opt-out: `optOut.<value>.label`                                                                                                                                                                                                                                                                                                  |
+| `custom`                                              | as every question; its `props` are expressions and are not translated                                                                                                                                                                                                                                                                |
+| `display`                                             | `content`                                                                                                                                                                                                                                                                                                                            |
+| `terminate`, `outcome`                                | `message`                                                                                                                                                                                                                                                                                                                            |
+
+`page`, `group`, `forEach`, `skip`, `quota`, `table` and `assign` have no
+human-readable fields.
+
+A **field key** addresses one human-readable field of one element: the
+field's path inside the element, with list entries addressed by identity, not
+position. A choice, row, column, item, marker or level is addressed by its
+`value` (`choices.weekly.label`, `columns.1.label`, `choices.true.label`),
+even inside a group; a group by its `key` (`choices.domestic.label` is the
+group's heading); a conjoint attribute by its `name`
+(`attributes.price.levels.10.label`); any other list entry by its zero-based
+index (`validation.0.message`). A value is written as its string form, so `1`
+and `"1"` give the same key; when two fields of one element would share a key
+the element is an error and those fields are not translatable until the values
+differ.
+
+Choices that come from a `choiceList` are translated on the `choiceList`, not
+on each question that uses it. A choice or group written literally inside a
+list expression, such as the "None of them" in
+`concat(Q7.shown, [{ value = 97, label = "None of them" }])`, is addressed by
+the key it would have in a written-out list (`choices.97.label`,
+`choices.97.terminate.message`), and so are literal entries in a grid's
+`rows` and `columns`, a `maxdiff`'s `items` and a `conjoint`'s `attributes`
+and `levels` (`items.9.label`, `attributes.price.levels.399.label`). Only text
+written as a plain string is translatable there.
+
+### Translation files
+
+A translation file is a JSON document for one target locale, keyed by element
+name and then by field key. Its name ends in `.translations.json`, for example
+`survey.de.translations.json`.
 
 ```json
 {
   "format": "osl-translations/0",
-  "locale": "fr",
+  "locale": "de",
+  "source": "en",
   "translations": {
+    "@metadata": { "name": "Aktivitäten vor Ort" },
     "frequency": {
-      "prompt": "À quelle fréquence ?",
-      "choices.weekly.label": "Chaque semaine"
+      "prompt": "Wie oft nehmen Sie an Aktivitäten vor Ort teil?",
+      "choices.weekly.label": "Jede Woche",
+      "choices": { "rarely": { "label": "Selten" } }
     }
   }
 }
 ```
 
-A field key addresses one human-readable field of the element: a field the
-schema marks as content, a highlight passage or plain display text. List items are addressed by
-identity (`choices.<value>.label`), not position. A choice in a group is still
-addressed by its value; the group's heading is addressed by its key
-(`choices.<key>.label`). A choice written literally inside a `choices` expression
-is addressed by its value too. Nested objects are equivalent
-to dotted keys. A later file takes precedence over an earlier one. Text for a
-locale falls back to its parent locales (`fr-CA` → `fr`) and then to the source
-text.
+| Member         | Required | Meaning                                                                                            |
+| -------------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `format`       | yes      | Exactly `osl-translations/0`: the format's name and its major version                              |
+| `locale`       | yes      | The target locale this file supplies                                                               |
+| `source`       | no       | The source locale the text was translated from; a mismatch with `metadata.locale` is a warning     |
+| `translations` | yes      | Object of element name → field key → translated text; nested objects are equivalent to dotted keys |
 
-Translated text MUST keep the same set of `${...}` references as its source; a
-difference is a `low` finding. A slot that is exactly one read of a
-[file](#files), such as `${file("logo.png").url}`, is exempt, so a locale can
-show its own file; it is still enumerated and checked like any other file
-reference. A translated [highlight passage](elements/textHighlight.md) MUST keep
-the same set of unit keys as its source; a missing or extra key is a `low`
-finding that names it. Translated content obeys the
-[content markup](#content-markup) rule. For each target locale the verifier reports
-missing translations (`medium`, once per element) and orphaned entries that match
-no element or human-readable field (`medium`). The
-[translations contract](../docs/translations.md) defines field keys, the file
-format, fallback, diagnostics and the localization API.
+The anonymous `metadata` block uses the element key `@metadata`. Nested
+objects are equivalent to dotted keys: `"choices": { "walking": { "label":
+"Marche" } }` and `"choices.walking.label": "Marche"` are the same entry. The
+complete schema is [translation-file.json](schemas/translation-file.json).
 
-A survey's order is document order. A [page](elements/page.md) nests the
-elements shown together on one screen and sits where its `page` block is
-written; a presented element (a question or `display`) written outside any page
-is a page of its own, where it is written, and a `forEach` sits where it is
-written. Nesting in a page or a group never changes how an element is
-referenced: names stay flat. There is no ordering attribute. Routing and quotas
-take effect where they are written; the [order contract](../docs/pages.md#order)
-defines how groups, loops, `skip` and randomization place their elements.
+`format` ends in the major version of the translation file format, a bare
+non-negative integer: `osl-translations/0`. There is no minor version, patch
+version or suffix: `osl-translations/0.1` and `osl-translations/v0` are
+malformed. A reader MUST accept every file of a major version it supports,
+MUST ignore members it does not recognise, MUST treat an absent optional
+member as absent, and MUST NOT guess at a file of a major version it does not
+support. A writer MUST NOT rely on a reader understanding an optional member.
+An entry for an element or field the survey does not have is not an unknown
+member: it is an orphaned entry, reported as a warning.
 
-## Conformance and implementation boundaries
+Any number of files combine into one catalog. Files apply in the order given,
+each overriding earlier entries for the same locale, element and field key, so
+**a later file takes precedence over an earlier one**. An entry with empty text
+is ignored.
 
-A conforming authoring tool must use these mappings, schemas and verification rules,
-and preserve diagnostic source ranges. Both editor adapters use the same service.
-Golden tests pin completion, hover and diagnostic behavior; full core tests pin
-parsing, serialization, expressions, composition and design constraints. Normalized
-IR roundtrips are required for the synthetic examples.
+### Translated text
 
-The generated [field catalog](fields.md), [expression reference](expressions.md),
-[dynamic-field inventory](dynamic-fields.json) and [diagnostics](diagnostics.md)
-connect these rules to the implementation. JSON Schema describes normalized data;
-HCL mappings, semantic refinements and verifier rules supply additional constraints.
-Some output-member applicability remains unresolved: a member that the
-registry does not rule out is not a complete, guaranteed runtime output contract.
-Resource-owned output contracts take precedence where provided.
+Translated text is content: Markdown with `${…}` slots, checked for its
+[markup](#content-markup) and the [files](#files) it names like any other
+content. It MUST keep the same set of `${…}` references as its source; they
+are compared as expressions, so spacing, order and repetition do not matter,
+and a translation that adds, drops or changes a reference is an error, because
+it would change what is piped. A slot that is exactly one read of a file, such
+as `${file("logo.png").url}`, is not compared, so a locale can show its own
+file:
+
+```json
+{
+  "welcome": {
+    "content": "![Notre logo](${file(\"logo-fr.png\").url}) Bienvenue, ${firstName.value}."
+  }
+}
+```
+
+A translated [highlight passage](elements/textHighlight.md) MUST keep the same
+set of unit keys as its source; a missing or extra key is an error that names
+the unit. Plain text has no slots, so its translation has none.
+
+### Translation diagnostics
+
+| Condition                                                                 | Level   | Located at                   |
+| ------------------------------------------------------------------------- | ------- | ---------------------------- |
+| **Missing**: a target locale lacks a translation for fields of an element | warning | the element                  |
+| **Orphaned**: an entry names no element, or no human-readable field of it | warning | the translation file by name |
+| **Mismatched references** or highlight unit keys                          | error   | the translation file by name |
+| A file for the source locale                                              | warning | the translation file         |
+| A file's `source` differs from `metadata.locale`                          | warning | the translation file         |
+| Two fields of an element share a field key                                | error   | the element                  |
+
+A locale translated on some elements and missing on others is reported once
+per element and target locale, naming the fields. A survey under translation
+therefore still verifies. Without translation files no translation diagnostic
+is produced.
+
+## Verification and conformance
+
+Verification is conservative static analysis of the survey's text: it is not
+an execution of every path, a quota service, or proof that every expression
+succeeds for every respondent. Supplied values, stored files, quota counts and
+design assignment are the host's at run time. The [diagnostics](diagnostics.md)
+page lists the levels and how editors show them.
+
+A conforming tool uses the mappings, schemas and rules of this specification
+and reports diagnostics with their source ranges. JSON Schema describes the
+normalized form; the element pages and this page add the rules a schema cannot
+express. Where this prose and the reference implementation disagree, that is a
+defect to fix in both together.

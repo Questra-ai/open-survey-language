@@ -7,7 +7,7 @@
 
 <h3 align="center">One typed, readable language for defining surveys.<br>Mistakes show up as you write, not when a respondent reaches the page.</h3>
 
-<p align="center"><b>Open source</b> · Apache-2.0 · working draft 0.1.0 · not feature complete</p>
+<p align="center"><b>Open source</b> · Apache-2.0 · working draft 0.1.0</p>
 
 ---
 
@@ -65,23 +65,22 @@ The VS Code and Monaco integrations run the same verification through the shared
 
 ## Status
 
-OSL is open source under the [Apache License 2.0](LICENSE). The specification is a **working draft (0.1.0)** and is **not feature complete**: the language and its tooling evolve together in this repository, and incompatible changes can still happen before 1.0. Its goal is an openly available specification and open-source tooling that any survey platform can adopt. Questra is the initial steward and VS Code publisher; see [governance](GOVERNANCE.md).
+OSL is open source under the [Apache License 2.0](LICENSE). The specification is a **working draft (0.1.0)**: the language and its tooling evolve together in this repository, and incompatible changes can still happen before 1.0. Its goal is an openly available specification and open-source tooling that any survey platform can adopt. Questra is the initial steward and VS Code publisher; see [governance](GOVERNANCE.md).
 
-This repository contains the full current OSL language: every resource kind,
-including research designs, expressions and composition.
-The language modules are maintained here alongside the
-[specification](spec/README.md).
-Specification and implementations evolve in the same PR; [governance](GOVERNANCE.md)
-and [contributing](CONTRIBUTING.md) define acceptance and release policy.
+This repository holds the whole language, with its
+[specification](spec/README.md): the 32 element types, expressions, pages,
+routing and research designs. The specification and its implementation change
+in the same pull request; [governance](GOVERNANCE.md) and
+[contributing](CONTRIBUTING.md) define acceptance and release policy.
 
 ## Read the specification
 
-Start with the [specification overview](spec/README.md) for the language’s goals,
-HCL foundation and end-to-end type-safety model. Continue with:
+Start with the [specification overview](spec/README.md) for the language's
+goals, its HCL foundation and how types carry through a survey. Continue with:
 
-- [Shared language machinery](spec/language.md): identities, input/output contracts, piping, expressions and composition.
-- [Element reference](spec/README.md#supported-element-types): a dedicated page for each supported element type.
-- [Survey examples](spec/examples.md): common combinations for screening, carry-forward, feedback, recordings, MaxDiff, conjoint and text highlighting.
+- [Shared language rules](spec/language.md): names, outputs, expressions, files, content, choices, typed inputs, grids, pages and order, routing, annotations and translations.
+- [Element reference](spec/README.md#supported-element-types): a page for each element type, with its fields, outputs and an example.
+- [Survey examples](spec/examples.md): complete surveys for screening, carry-forward, pages, shared choices, grids, recordings, MaxDiff, conjoint, text highlighting, annotations and translations.
 - [Governance and status](spec/README.md#governance-and-status): the working draft, conformance and change process.
 
 ## Architecture
@@ -89,6 +88,8 @@ HCL foundation and end-to-end type-safety model. Continue with:
 | Location                        | Responsibility                                                                       |
 | ------------------------------- | ------------------------------------------------------------------------------------ |
 | `spec/`                         | Normative working draft, generated field catalog, diagnostic catalog                 |
+| `docs/`                         | Contributor documentation                                                            |
+| `examples/`                     | Complete synthetic surveys                                                           |
 | `packages/osl-core`             | Schema, portable verification, expression/content checking; Node HCL facade          |
 | `packages/osl-language-service` | Host-neutral diagnostics, completion, hover, symbols and navigation; injected parser |
 | `packages/osl-browser-parser`   | Browser adapter for the pinned HCL Go/WASM parser                                    |
@@ -258,12 +259,13 @@ neither the globals nor the parse on its main thread can import
 parser function that posts the source to it: a parser is any
 `(filename, source) => Promise<unknown>`.
 
-See [verification](docs/verification.md) and
-[third-party notices](THIRD_PARTY_NOTICES.md).
+See [third-party notices](THIRD_PARTY_NOTICES.md) for bundled components.
 
-See [pages](docs/pages.md) for pages and survey order,
-[annotations](docs/annotations.md) for presentation annotations and the reserved `osl/` keys, and [translations](docs/translations.md) for
-source and target locales and translation files.
+Contributor documentation is in [`docs/`](docs/): how the
+[verifier and the checks](docs/verification.md) work, how to
+[add or change an element](docs/adding-resources.md), and how the tooling
+implements [translations](docs/translations.md) and
+[annotations](docs/annotations.md).
 
 ## Inspiration
 

@@ -6,7 +6,7 @@ Declares one way a survey can end. Several exits can share it and are counted to
 
 Every survey has two outcomes that are never declared, each named after its disposition: `screenOut`, which a [`terminate`](terminate.md) with no `outcome` ends with, and `complete`, which a respondent who finishes the survey without a terminate ends with. Neither has a label or a message, so the host uses its own wording unless a terminate gives a `message`. An outcome is declared only to count a group of exits separately or to give them their own wording; declaring an outcome named `screenOut` or `complete` is an error.
 
-## Inputs
+## Fields
 
 ```hcl
 outcome "underage" {
@@ -18,14 +18,14 @@ outcome "underage" {
 
 `disposition` is required: `complete`, `screenOut` or `overQuota`. It is how the ending counts towards sample size, quotas and payment, and it is stated once, here. `label` is an optional name for reporting; it is plain text and is not offered to translators. `message` is the optional closing text the respondent reads; it is content, so it can pipe values, and it is translated.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its `message` can be translated in a [translation file](../language.md#translations); its `label` cannot.
+Like every element, it accepts [`annotations`](../language.md#annotations). Its `message` is translated in a [translation file](../language.md#translations); its `label` is not.
 
-## Outputs and dependencies
+## Outputs
 
 None. An outcome, declared or built in, is named by [`terminate.outcome`](terminate.md), by a [`quota`](quota.md)'s `outcome` and by a choice that ends the survey; it is not read in expressions and it is not a skip destination.
 
-## Reference and example
+## Reference
 
-- [Authored fields, output-member applicability and canonical mapping](../fields.md#outcome).
-- [Complete normalized input schema](../schemas/outcome.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/connected.osl).
+- [Fields, outputs and mapping](../fields.md#outcome).
+- [Normalized schema](../schemas/outcome.json).
+- [Example](../../examples/screening.osl).

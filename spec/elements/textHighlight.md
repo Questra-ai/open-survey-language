@@ -4,7 +4,7 @@
 
 The respondent marks units of a passage with pens, for example what they like in green and what they dislike in red.
 
-## Inputs
+## Fields
 
 ```hcl
 textHighlight "Q20" {
@@ -38,9 +38,9 @@ Each of these is an error. Because the same syntax is a hyperlink in ordinary Ma
 
 It accepts `prompt`, `instructions`, `optional`, `validation` (rules written as expressions) and `messages`, with the keys `required` and `range`. A field this page does not list is an unknown attribute on this element.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations): `prompt`, `instructions`, `text`, `markers.<value>.label` and `messages.<failure>`. A translator keeps the link syntax and may move a unit or change its wording, but a translation of `text` must keep the same unit keys as the source; a missing or an extra key is an error that names the unit.
+Like every element, it accepts [`annotations`](../language.md#annotations). Its human-readable fields are translated in a [translation file](../language.md#translations): `prompt`, `instructions`, `text`, `markers.<value>.label` and `messages.<failure>`. A translator keeps the link syntax and may move a unit or change its wording, but a translation of `text` must keep the same unit keys as the source; a missing or an extra key is an error that names the unit.
 
-## Outputs and dependencies
+## Outputs
 
 | Output      | What it is                                                                                                                                                        |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -50,8 +50,8 @@ Like every element, it accepts opaque [`annotations`](../language.md#annotations
 
 Keys survive edits and translations, so answers line up across both. Reading a unit the passage does not have is an error.
 
-## Reference and example
+## Reference
 
-- [Authored fields, output-member applicability and canonical mapping](../fields.md#texthighlight).
-- [Complete normalized input schema](../schemas/textHighlight.json) and [output schema](../outputs/textHighlight.json). Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/research.osl).
+- [Fields, outputs and mapping](../fields.md#texthighlight).
+- [Normalized schema](../schemas/textHighlight.json) and [output schema](../outputs/textHighlight.json).
+- [Example](../../examples/research.osl).

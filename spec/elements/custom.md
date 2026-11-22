@@ -4,9 +4,9 @@
 
 Something a questionnaire asks for that no OSL element can describe. It gives the thing a name, a place in the order, wording, and data that later logic can read.
 
-**Use the most specific real element, and `custom` only when none fits.** A host can check, test and translate a real element; it can do none of that for a component the language does not know. When a standard question should only look or behave differently, keep the question and add an [annotation](../language.md#annotations): a host that ignores an annotation still shows a valid question. `custom` is for when no element describes the thing at all.
+`custom` is for what no other element describes. A host can check and translate an element the language defines, and can do neither for a component it does not know. A question that should only look different is that question with an [annotation](../language.md#annotations), which a host may ignore and still show a valid question.
 
-## Inputs
+## Fields
 
 ```hcl
 radio "S1" {
@@ -57,7 +57,7 @@ Props and outputs are **the contract between the survey and a component the lang
 
 Props are expressions and are never translated, so wording a respondent reads belongs in `prompt` or `instructions`, not in a prop. A prop that passes a stored file names it with an explicit member, such as `file("shelf.png").url`; every file a prop names is listed with the survey's other [files](../language.md#files).
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations): `prompt`, `instructions`, `validation.<n>.message` and `messages.required`.
+Like every element, it accepts [`annotations`](../language.md#annotations). Its human-readable fields are translated in a [translation file](../language.md#translations): `prompt`, `instructions`, `validation.<n>.message` and `messages.required`.
 
 ### Output schemas
 
@@ -75,7 +75,7 @@ Each output is declared with real [JSON Schema](https://json-schema.org/), the v
 
 Any other keyword, `pattern` included, is an error located at that keyword, and so is a keyword on a type it does not apply to. An output may be declared loosely (`{ type = "array" }`) or in full; the more that is declared, the more a host checks. An output may not be called `answered` or `presented`, and its name is an identifier.
 
-## Outputs and dependencies
+## Outputs
 
 A custom element exposes exactly the outputs it declares, plus `answered` and `presented`. Later expressions read each output by name, `Q5.count`, and are checked against the type its schema gives:
 
@@ -95,10 +95,8 @@ Every output is null until the element is answered. Reading an output the elemen
 1. Only declared outputs are accepted, every declared output is present, and each value matches its schema. `customOutputsJsonSchema` turns an element's `outputs` into one JSON Schema object that an off-the-shelf validator can apply: an object whose `properties` are the outputs, all `required`, with no additional properties. The keywords in the subset mean the same in every current JSON Schema draft.
 2. Every `validation` expression must hold, read against the returned outputs. A rule with a `message` is shown to the respondent so they can correct the answer; a rule without one is rejected like a schema failure.
 
-Nothing about a component can be inferred, so a test plan has to state what to expect of each custom element explicitly.
+## Reference
 
-## Reference and example
-
-- [Authored fields, output-member applicability and canonical mapping](../fields.md#custom).
-- [Complete normalized input schema](../schemas/custom.json) and [output schema](../outputs/custom.json) for `answered` and `presented`. Mapping and semantic refinements remain part of the contract.
-- [Complete synthetic example](../../examples/all-resources.osl).
+- [Fields, outputs and mapping](../fields.md#custom).
+- [Normalized schema](../schemas/custom.json) and [output schema](../outputs/custom.json) for `answered` and `presented`.
+- [Example](../../examples/all-resources.osl).
