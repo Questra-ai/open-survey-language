@@ -674,7 +674,7 @@ skip "afterQ5" { to = Q9 }
     );
   });
 
-  it("requires an outcome on every terminate and a disposition on every outcome", async () => {
+  it("requires a disposition on every outcome but no outcome on a terminate", async () => {
     const r = await compileHcl('outcome "o" {}\nterminate "t" {}');
     expect(r.error).toBeUndefined();
     const validated = ProgramSchema.safeParse(r.program);
@@ -682,7 +682,6 @@ skip "afterQ5" { to = Q9 }
     if (!validated.success)
       expect(validated.error.issues.map((i) => i.path)).toEqual([
         [0, "disposition"],
-        [1, "outcome"],
       ]);
   });
 

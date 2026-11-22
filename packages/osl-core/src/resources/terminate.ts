@@ -1,15 +1,16 @@
 /**
- * `terminate` — ends the survey with a declared `outcome`.
+ * `terminate` — ends the survey.
  *
  *     terminate "S1_out" {
  *       when    = S1.value < 18
  *       outcome = underage
  *     }
  *
- * `outcome` names the outcome (a reference, not a quoted string) and is
- * required. `message`, when given, replaces the outcome's closing message
- * for this exit only. Without `when` the terminate ends every respondent
- * who reaches it.
+ * `outcome` names the outcome (a reference, not a quoted string). Without
+ * one, the terminate ends with the built-in outcome `screenOut`. `message`,
+ * when given, replaces the outcome's closing message for this exit only;
+ * with no message anywhere the host uses its own wording. Without `when` the
+ * terminate ends every respondent who reaches it.
  */
 import { z } from "zod";
 import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
@@ -24,8 +25,8 @@ export const TerminateResourceSchema = z.object({
   kind: z.literal("terminate"),
   name: IdentifierSchema,
   when: expressionField("boolean").optional(),
-  /** The declared `outcome` this exit ends with, by name. */
-  outcome: IdentifierSchema,
+  /** The outcome this exit ends with, by name; `screenOut` when omitted. */
+  outcome: IdentifierSchema.optional(),
   /** Replaces the outcome's closing message for this exit. Translatable. */
   message: ContentSchema.optional(),
   ...ANNOTATION_FIELDS,
@@ -36,7 +37,7 @@ export const terminateKind = defineResource<TerminateResource>({
   kind: "terminate",
   schema: TerminateResourceSchema,
   description:
-    "Ends the survey with the declared `outcome` it names (required, a reference). Optional `when` limits who it ends; optional `message` replaces the outcome's closing message for this exit.",
+    "Ends the survey. Optional `outcome` names the outcome it ends with (a reference); without one it ends with the built-in outcome `screenOut`. Optional `when` limits who it ends; optional `message` replaces the outcome's closing message for this exit.",
   authoring: "named",
   members: {},
   toHcl(resource, ctx) {
@@ -48,7 +49,7 @@ export const terminateKind = defineResource<TerminateResource>({
         )
         .map(([key, value]) =>
           key === "outcome"
-            ? ctx.expression(key, resource.outcome)
+            ? ctx.expression(key, value as string)
             : ctx.attribute(key, value),
         ),
     );
@@ -74,13 +75,14 @@ export const terminateKind = defineResource<TerminateResource>({
     } as TerminateResource;
   },
   verify(resource, ctx) {
-    checkOutcomeReference(
-      resource.outcome,
-      `${ctx.path}.outcome`,
-      ctx.scope,
-      ctx.emit,
-      { owner: "`terminate.outcome`" },
-    );
+    if (resource.outcome !== undefined)
+      checkOutcomeReference(
+        resource.outcome,
+        `${ctx.path}.outcome`,
+        ctx.scope,
+        ctx.emit,
+        { owner: "`terminate.outcome`" },
+      );
     ctx.scope.declared.set(resource.name, "terminate");
   },
 });

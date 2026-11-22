@@ -69,9 +69,39 @@ terminate "S1_out" { outcome = S1 }`),
         "program[1].outcome",
         "low",
         [
-          '"S1" is not an outcome; `terminate.outcome` must name a declared `outcome`',
+          '"S1" is not an outcome; `terminate.outcome` must name a declared `outcome` or a built-in one (`screenOut` or `complete`)',
         ],
       ],
+    ]);
+  });
+
+  it("ends with a built-in outcome when none is named, or when one is named", async () => {
+    expect(
+      await findings(`${S1}
+terminate "S1_out" {
+  when    = S1.value == 1
+  message = "Thank you for your interest."
+}
+terminate "quality" {
+  when    = S1.value == 2
+  outcome = screenOut
+}
+terminate "early" { outcome = complete }`),
+    ).toEqual([]);
+  });
+
+  it("reports an outcome declared with a built-in name", async () => {
+    const reason = (name: string) =>
+      `outcome "${name}" is built in: every survey has the outcomes "screenOut" and "complete" without declaring them. Give this outcome another name`;
+    expect(
+      await findings(`outcome "screenOut" { disposition = "screenOut" }
+outcome "complete" {
+  disposition = "complete"
+  message     = "Thank you."
+}`),
+    ).toEqual([
+      ["program[0]", "low", [reason("screenOut")]],
+      ["program[1]", "low", [reason("complete")]],
     ]);
   });
 
@@ -191,6 +221,15 @@ quota "gender" {
     ]);
     expect(await findings(gender("outcome = missing"))).toEqual([
       ["program[3].outcome", "low", ['outcome "missing" is not declared']],
+    ]);
+    expect(await findings(gender("outcome = screenOut"))).toEqual([
+      [
+        "program[3].outcome",
+        "low",
+        [
+          'outcome "screenOut" has the disposition "screenOut"; `quota.outcome` must name an outcome whose disposition is "overQuota"',
+        ],
+      ],
     ]);
   });
 

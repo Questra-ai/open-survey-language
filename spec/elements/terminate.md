@@ -2,7 +2,7 @@
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-Ends the survey with a declared outcome.
+Ends the survey with an outcome: one that is declared, or the built-in `screenOut`.
 
 ## Inputs
 
@@ -13,7 +13,7 @@ terminate "S1_out" {
 }
 ```
 
-`outcome` is required and names a declared [`outcome`](outcome.md) as a reference, without quotes. Nothing defaults to a screen-out: a name that is missing, unknown or not an outcome is an error. `when` limits who the terminate ends; without it, every respondent who reaches it ends there. `message` optionally replaces the outcome's closing message for this exit only; it is content and is translated.
+`outcome` is optional and names an [`outcome`](outcome.md) as a reference, without quotes: a declared one, or one of the built-in outcomes `screenOut` and `complete`. A terminate with no `outcome` ends the respondent with the built-in outcome `screenOut` (disposition `screenOut`). A name that is unknown or not an outcome is an error. `when` limits who the terminate ends; without it, every respondent who reaches it ends there. `message` optionally replaces the outcome's closing message for this exit only; it is content and is translated. With no message on the terminate or its outcome, the host uses its own wording.
 
 A terminate takes effect where it is written. A question written after an unconditional terminate is unreachable, unless a [`skip`](skip.md) goes to it.
 

@@ -284,10 +284,14 @@ resolve; an unknown name is an error. A `skip` jumps forward to a later question
 way. A skip into, out of or within a `group` whose order is randomized is an error,
 because "further on" has no fixed meaning there.
 
-Every `terminate` names its `outcome`; there is no default. An `outcome` states its
-`disposition` (`complete`, `screenOut` or `overQuota`) once, with a reporting
-`label` that is not translated and the closing `message` the respondent reads, which
-is. A `quota` holds named `cell` blocks, each with a `when` and a required `limit`,
+An outcome is never required. Every survey has two built-in outcomes, named after
+their dispositions and never declared: a `terminate` with no `outcome` ends with
+`screenOut`, and a respondent who finishes the survey without a terminate ends with
+`complete`. Declaring an `outcome` named `screenOut` or `complete` is an error. A
+declared `outcome` states its `disposition` (`complete`, `screenOut` or `overQuota`)
+once, with a reporting `label` that is not translated and the closing `message` the
+respondent reads, which is; a `terminate`'s own `message` overrides it for that exit,
+and with no message anywhere the host uses its own wording. A `quota` holds named `cell` blocks, each with a `when` and a required `limit`,
 counting respondents who complete. With an `outcome`, which must have the
 disposition `overQuota`, a respondent who matches a full cell ends with it; without
 one, the quota never ends anyone and `<quota>.<cell>.full` can be read to route. A

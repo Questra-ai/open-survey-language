@@ -2786,7 +2786,7 @@
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             }
           },
-          "required": ["kind", "name", "outcome"],
+          "required": ["kind", "name"],
           "additionalProperties": false
         },
         {

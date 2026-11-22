@@ -582,7 +582,7 @@ Output schema: [var](outputs/var.json). Cross-field refinements remain normative
 
 [terminate element guide](elements/terminate.md)
 
-Ends the survey with the declared `outcome` it names (required, a reference). Optional `when` limits who it ends; optional `message` replaces the outcome's closing message for this exit.
+Ends the survey. Optional `outcome` names the outcome it ends with (a reference); without one it ends with the built-in outcome `screenOut`. Optional `when` limits who it ends; optional `message` replaces the outcome's closing message for this exit.
 
 HCL form: one quoted identifier label.
 
@@ -600,7 +600,7 @@ Output schema: [terminate](outputs/terminate.json). Cross-field refinements rema
 
 [outcome element guide](elements/outcome.md)
 
-A way the survey can end: its `disposition` (`complete`, `screenOut` or `overQuota`), a reporting `label` and the closing `message`. Named by `terminate.outcome` and `quota.outcome`; it is not read in expressions.
+A way the survey can end: its `disposition` (`complete`, `screenOut` or `overQuota`), a reporting `label` and the closing `message`. Named by `terminate.outcome` and `quota.outcome`; it is not read in expressions. Every survey also has the built-in outcomes `screenOut` and `complete`, which are never declared.
 
 HCL form: one quoted identifier label.
 

@@ -1,4 +1,4 @@
-outcome "screenOut" {
+outcome "declined" {
   disposition = "screenOut"
   label       = "Does not want to continue"
   message     = "Thank you for your time."
@@ -49,7 +49,7 @@ page "preferences" {
             value = "stop"
             label = "I do not want to continue"
             exclusive = true
-            terminate = { outcome = screenOut }
+            terminate = { outcome = declined }
           }
         ]
       }

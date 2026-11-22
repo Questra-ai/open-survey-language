@@ -207,7 +207,7 @@ test("every kind offers exactly its members in completion and hover", () => {
   }
 });
 
-test("a terminate names its outcome by reference, always, and the reference must resolve", async () => {
+test("a terminate names its outcome by reference, and the reference must resolve", async () => {
   const result = await compileHcl(
     'outcome "screenedOut" { disposition = "screenOut" }\nterminate "Exit" { outcome = screenedOut }',
   );
@@ -230,12 +230,13 @@ test("a terminate names its outcome by reference, always, and the reference must
       ).error,
       /outcome must name a declared outcome without quotes/,
     );
-  // Required: nothing defaults to a screen-out.
-  assert.equal(
-    ProgramSchema.safeParse((await compileHcl('terminate "Exit" {}')).program)
-      .success,
-    false,
+  // Optional: a terminate with none ends with the built-in screenOut.
+  const bare = ProgramSchema.parse(
+    (await compileHcl('terminate "Exit" {}')).program,
   );
+  assert.equal(bare[0].outcome, undefined);
+  assert.equal(verifyProgram(bare).triage.length, 0);
+  assert.equal(serializeProgramToHcl(bare).includes("outcome"), false);
   // Resolved whether or not the survey declares any outcome.
   const unknown = ProgramSchema.parse(
     (await compileHcl('terminate "Exit" { outcome = unknown }')).program,

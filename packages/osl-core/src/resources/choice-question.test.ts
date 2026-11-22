@@ -221,7 +221,7 @@ radio "Q" {
         path: "program[2].choices.choices[0].choices[0].terminate.outcome",
         level: "low",
         reasons: [
-          '"notAnOutcome" is not an outcome; a choice\'s `terminate.outcome` must name a declared `outcome`',
+          '"notAnOutcome" is not an outcome; a choice\'s `terminate.outcome` must name a declared `outcome` or a built-in one (`screenOut` or `complete`)',
         ],
       },
     ]);

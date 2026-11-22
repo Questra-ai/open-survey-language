@@ -4,6 +4,8 @@
 
 Declares one way a survey can end. Several exits can share it and are counted together; exits that count alike stay distinct for the researcher.
 
+Every survey has two outcomes that are never declared, each named after its disposition: `screenOut`, which a [`terminate`](terminate.md) with no `outcome` ends with, and `complete`, which a respondent who finishes the survey without a terminate ends with. Neither has a label or a message, so the host uses its own wording unless a terminate gives a `message`. An outcome is declared only to count a group of exits separately or to give them their own wording; declaring an outcome named `screenOut` or `complete` is an error.
+
 ## Inputs
 
 ```hcl
@@ -20,7 +22,7 @@ Like every element, it accepts opaque [`annotations`](../language.md#annotations
 
 ## Outputs and dependencies
 
-None. An outcome is named by [`terminate.outcome`](terminate.md), by a [`quota`](quota.md)'s `outcome` and by a choice that ends the survey; it is not read in expressions and it is not a skip destination.
+None. An outcome, declared or built in, is named by [`terminate.outcome`](terminate.md), by a [`quota`](quota.md)'s `outcome` and by a choice that ends the survey; it is not read in expressions and it is not a skip destination.
 
 ## Reference and example
 

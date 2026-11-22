@@ -27,8 +27,10 @@ so this entry describes the language as it is, not how it got here.
   `for`. An index that can fall outside the list, or that reads a later pass's
   answers from inside the body, is an error unless guarded.
 - **Routing and data.** An `outcome` states its `disposition`, a reporting
-  `label` and the translated closing `message`; every `terminate` names one as a
-  reference (`outcome = underage`). A `skip` jumps forward to a later question or
+  `label` and the translated closing `message`; a `terminate` may name one as a
+  reference (`outcome = underage`). An outcome is never required: a `terminate`
+  with none ends with the built-in outcome `screenOut`, and finishing without a
+  terminate ends with the built-in outcome `complete`. A `skip` jumps forward to a later question or
   `display` named by reference (`to = Q9`). A `quota` holds `cell` blocks with a
   `when` and a required `limit`, an optional `overQuota` outcome, and outputs
   `<quota>.<cell>.full` and `<quota>.cells`. A `param` has a `type`, optional
