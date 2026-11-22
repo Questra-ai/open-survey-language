@@ -4,10 +4,13 @@
  * Authored as `numberGrid "<Name>" { prompt = "...", rows = [ ... ], columns = [ ... ] }`.
  * `integer`, `min` and `max` apply to each cell. `rowSum` and `columnSum` set
  * what each row's or each column's cells must add up to, which is how points
- * are allocated. Without `columns`, each row holds one cell.
+ * are allocated: a number, or an expression such as an earlier answer. A
+ * total that does not match fails with the `sum` message. Without `columns`,
+ * each row holds one cell.
  */
 import { z } from "zod";
 import { IdentifierSchema } from "../shared/identifier.ts";
+import { expressionField } from "../shared/expression.ts";
 import { DisplayTextSchema } from "../shared/translations.ts";
 import { unanswered } from "../expressions/value-types.ts";
 import { defineResource } from "./definition.ts";
@@ -39,8 +42,12 @@ const NumberGridColumnsSchema = gridColumnsSchema(
 
 const { placeholder: _placeholder, ...NUMBER_GRID_FIELDS } = typedInputFields(
   "numberGrid",
-  ["required", "range"],
+  ["required", "range", "sum"],
 );
+
+/** A total: a number, or an expression that gives one. */
+const sumField = () =>
+  z.union([z.number(), expressionField("number")]).optional();
 const { columns: NumberGridColumnsField, ...NUMBER_GRID_AXES } = gridAxisFields(
   NumberGridRowsSchema,
   NumberGridColumnsSchema,
@@ -57,10 +64,10 @@ export const NumberGridResourceSchema = z
     ...NUMBER_GRID_FIELDS,
     /** `integer`, `min` and `max` limit each cell. */
     ...NUMBER_LIMIT_FIELDS,
-    /** What the cells of each row must add up to. */
-    rowSum: z.number().optional(),
+    /** What the cells of each row must add up to: a number or an expression. */
+    rowSum: sumField(),
     /** What the cells of each column must add up to; without columns, all the cells. */
-    columnSum: z.number().optional(),
+    columnSum: sumField(),
     /** Wording shown before each cell, such as "$". */
     prefix: DisplayTextSchema.optional(),
     /** Wording shown after each cell, such as "%". */
@@ -70,7 +77,7 @@ export const NumberGridResourceSchema = z
     checkNumericBounds(value, ctx);
     if (value.integer === true)
       for (const key of ["rowSum", "columnSum"] as const)
-        if (value[key] !== undefined && !Number.isInteger(value[key]))
+        if (typeof value[key] === "number" && !Number.isInteger(value[key]))
           ctx.addIssue({
             code: "custom",
             path: [key],
@@ -94,7 +101,7 @@ export const numberGridKind = defineResource<NumberGridResource>({
   kind: "numberGrid",
   schema: NumberGridResourceSchema,
   description:
-    "Grid of numbers. Each cell holds a number, limited by integer, min and max; rowSum and columnSum set what rows or columns add up to.",
+    "Grid of numbers. Each cell holds a number, limited by integer, min and max; rowSum and columnSum (a number or an expression) set what rows or columns add up to.",
   authoring: "named",
   inputBinding: true,
   members: {
@@ -138,11 +145,23 @@ export const numberGridKind = defineResource<NumberGridResource>({
         "integer",
         "min",
         "max",
-        "rowSum",
-        "columnSum",
         "prefix",
         "suffix",
       ]),
+      ...Object.fromEntries(
+        (["rowSum", "columnSum"] as const).flatMap((key) => {
+          const value = ctx.mapValue(body[key]);
+          if (body[key] === undefined) return [];
+          return [
+            [
+              key,
+              typeof value === "number"
+                ? value
+                : ctx.requireRuntimeExpression(body[key], key),
+            ],
+          ];
+        }),
+      ),
       ...readGridAxes("numberGrid", name, body, ctx, {
         columnsRequired: false,
         columnOmit: ["exclusive", "terminate", "otherSpecify"],

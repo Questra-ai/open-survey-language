@@ -2352,6 +2352,19 @@
       { "path": "optOut[*].label", "kind": "content", "scope": "resource" },
       { "path": "messages.required", "kind": "content", "scope": "resource" },
       { "path": "messages.range", "kind": "content", "scope": "resource" },
+      { "path": "messages.sum", "kind": "content", "scope": "resource" },
+      {
+        "path": "rowSum",
+        "kind": "expression",
+        "expected": "number",
+        "scope": "resource"
+      },
+      {
+        "path": "columnSum",
+        "kind": "expression",
+        "expected": "number",
+        "scope": "resource"
+      },
       { "path": "prefix", "kind": "text" },
       { "path": "suffix", "kind": "text" }
     ]

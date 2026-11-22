@@ -399,6 +399,61 @@ checkboxGrid "seen" {
     expect(await schemaIssues(grid("textGrid", 'range = "a"'))).toEqual([
       [[0, "messages"], 'Unrecognized key: "range"'],
     ]);
+    // Only a numberGrid totals its cells.
+    expect(
+      await schemaIssues(grid("numberGrid", 'required = "a", sum = "b"')),
+    ).toEqual([]);
+    expect(await schemaIssues(grid("radioGrid", 'sum = "a"'))).toEqual([
+      [[0, "messages"], 'Unrecognized key: "sum"'],
+    ]);
+  });
+
+  it("total rows or columns to a number or to an expression", async () => {
+    const source = (sum: string) => `number "budget" {
+  prompt = "How many points do you have?"
+  integer = true
+}
+numberGrid "share" {
+  prompt   = "Share your points between the brands."
+  rows     = [{ value = "acme", label = "Acme" }, { value = "bolt", label = "Bolt" }]
+  columns  = [{ value = "now", label = "Now" }, { value = "later", label = "Later" }]
+  ${sum}
+  messages = { sum = "The points must add up to \${budget.value}." }
+}`;
+    const p = await program(source("rowSum = budget.value\n  columnSum = 100"));
+    expect(p[1]).toMatchObject({ rowSum: "budget.value", columnSum: 100 });
+    expect(findings(p)).toEqual([]);
+    expect(await program(serializeProgramToHcl(p))).toEqual(p);
+    expect(
+      translatableFields(p)
+        .filter((f) => f.field.startsWith("messages"))
+        .map((f) => [f.field, f.text]),
+    ).toEqual([["messages.sum", "The points must add up to ${budget.value}."]]);
+    expect(
+      findings(
+        await program(
+          source("rowSum = missing.value\n  columnSum = budget.value > 1"),
+        ),
+      ),
+    ).toEqual([
+      [
+        "program[1].columnSum",
+        "low",
+        "expression produces boolean but this field expects number",
+      ],
+      [
+        "program[1].rowSum",
+        "medium",
+        'expression references undeclared identifier "missing"',
+      ],
+    ]);
+    expect(findings(await program(source("rowSum = budget")))).toEqual([
+      [
+        "program[1].rowSum",
+        "low",
+        '"budget" is a number, not its answer: write `budget.value` to read the answer',
+      ],
+    ]);
   });
 
   it("flag a radioGrid with one column, a column minimum no row count can meet, and a pattern outside the subset", async () => {

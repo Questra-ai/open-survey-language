@@ -92,7 +92,8 @@ so this entry describes the language as it is, not how it got here.
   picks in each row (`min`, `max`, an `exclusive` column). A pick grid's column
   may carry `terminate`, like a choice: picking it in any row exits. A `numberGrid` limits
   each cell like a `number` and totals rows or columns with `rowSum` and
-  `columnSum`; a `textGrid` limits each cell like a `text`. Both may leave out
+  `columnSum`, each a number or an expression, with a `sum` message for a total
+  that does not match; a `textGrid` limits each cell like a `text`. Both may leave out
   `columns`, and both take one `optOut` for the whole question. A card sort is a
   pick grid with `"osl/widget" = "cardSort"`. `number` and `numberGrid` take a
   `prefix` and `suffix`.

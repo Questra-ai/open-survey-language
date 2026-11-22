@@ -378,7 +378,7 @@ Output schema: [checkboxGrid](outputs/checkboxGrid.json). Cross-field refinement
 
 [numberGrid element guide](elements/numberGrid.md)
 
-Grid of numbers. Each cell holds a number, limited by integer, min and max; rowSum and columnSum set what rows or columns add up to.
+Grid of numbers. Each cell holds a number, limited by integer, min and max; rowSum and columnSum (a number or an expression) set what rows or columns add up to.
 
 HCL form: one quoted identifier label.
 

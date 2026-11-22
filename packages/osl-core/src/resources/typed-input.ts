@@ -47,7 +47,7 @@ export const OptOutSchema = z
   });
 
 /** Built-in failures whose wording `messages` may replace. */
-export type MessageKey = "required" | "range" | "length" | "format";
+export type MessageKey = "required" | "range" | "length" | "format" | "sum";
 
 /**
  * `messages` accepts only the failures that can occur on the element: any

@@ -2085,7 +2085,8 @@
               "type": "object",
               "properties": {
                 "required": { "type": "string" },
-                "range": { "type": "string" }
+                "range": { "type": "string" },
+                "sum": { "type": "string" }
               },
               "additionalProperties": false
             },
@@ -2098,8 +2099,18 @@
               "description": "Largest allowed number.",
               "type": "number"
             },
-            "rowSum": { "type": "number" },
-            "columnSum": { "type": "number" },
+            "rowSum": {
+              "anyOf": [
+                { "type": "number" },
+                { "type": "string", "minLength": 1 }
+              ]
+            },
+            "columnSum": {
+              "anyOf": [
+                { "type": "number" },
+                { "type": "string", "minLength": 1 }
+              ]
+            },
             "prefix": { "type": "string" },
             "suffix": { "type": "string" }
           },

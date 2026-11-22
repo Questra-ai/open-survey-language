@@ -19,17 +19,17 @@ numberGrid "points" {
 }
 ```
 
-| Setting            | Meaning                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------------------ |
-| `integer`          | Only whole numbers are allowed in each cell.                                                     |
-| `min`, `max`       | The smallest and largest number allowed in each cell, as number literals.                        |
-| `rowSum`           | What the cells of each row must add up to. It needs `columns`.                                   |
-| `columnSum`        | What the cells of each column must add up to; without `columns`, what all the cells add up to.   |
-| `prefix`, `suffix` | Wording shown before and after each cell, such as `"$"` or `"%"`. Translatable.                  |
-| `optOut`           | One list of `{ value, label }` opt-outs for the whole question, as on [`number`](number.md).     |
-| `messages`         | Wording for the failures `required` (a blank cell) and `range` (a cell outside `min` and `max`). |
+| Setting            | Meaning                                                                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `integer`          | Only whole numbers are allowed in each cell.                                                                                                                              |
+| `min`, `max`       | The smallest and largest number allowed in each cell, as number literals.                                                                                                 |
+| `rowSum`           | What the cells of each row must add up to: a number or an expression. It needs `columns`.                                                                                 |
+| `columnSum`        | What the cells of each column must add up to; without `columns`, what all the cells add up to.                                                                            |
+| `prefix`, `suffix` | Wording shown before and after each cell, such as `"$"` or `"%"`. Translatable.                                                                                           |
+| `optOut`           | One list of `{ value, label }` opt-outs for the whole question, as on [`number`](number.md).                                                                              |
+| `messages`         | Wording for the failures `required` (a blank cell), `range` (a cell outside `min` and `max`) and `sum` (a row or column that does not add up to `rowSum` or `columnSum`). |
 
-`min` must not exceed `max`; with `integer = true`, `min`, `max`, `rowSum` and `columnSum` must be whole numbers. `rowSum` and `columnSum` are number literals. Ticking an opt-out clears and disables every cell, skips validation and satisfies a required question; one opt-out is recorded for the question. There is no opt-out per row: a respondent who knows some rows and not others leaves the unknown rows blank, which needs `optional = true`.
+`min` must not exceed `max`; with `integer = true`, `min`, `max`, and a `rowSum` or `columnSum` written as a number, must be whole numbers. `rowSum` and `columnSum` are each a number or an expression that gives one, such as an earlier answer (`rowSum = budget.value`); an expression is type-checked as a number and its references follow the ordinary scope rules. Ticking an opt-out clears and disables every cell, skips validation and satisfies a required question; one opt-out is recorded for the question. There is no opt-out per row: a respondent who knows some rows and not others leaves the unknown rows blank, which needs `optional = true`.
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. A field this page does not list is an unknown attribute on this element; a grid has no `placeholder`.
 
