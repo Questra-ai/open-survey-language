@@ -8,6 +8,7 @@ outcome "ineligible" {
 }
 outcome "inactive" {
   disposition = "screenOut"
+  message     = "Thank you. No activity follow-up is needed."
 }
 outcome "finished" {
   disposition = "complete"
@@ -47,7 +48,6 @@ checkbox "q2" {
 terminate "noActivities" {
   when = contains(q2.value, "none")
   outcome = inactive
-  message = "Thank you. No activity follow-up is needed."
 }
 
 radio "q3" {

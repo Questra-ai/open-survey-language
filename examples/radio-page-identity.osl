@@ -4,6 +4,7 @@ page "preferences" {}
 outcome "screenOut" {
   disposition = "screenOut"
   label       = "Does not want to continue"
+  message     = "Thank you for your time."
 }
 
 var "eligible" {
