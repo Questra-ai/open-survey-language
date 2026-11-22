@@ -6,13 +6,13 @@ Displays content without collecting an answer.
 
 ## Inputs
 
-`content` contains HTML-bearing text with `${...}` piping. Optional `when` controls participation; page membership describes presentation context.
+`content` is [Markdown](../language.md#content-markup) with `${...}` piping; it is distinct from a question's `prompt` because it asks nothing. Optional `when` controls whether it is shown; page membership places it on a declared page. An image or video is shown by placing the file in the content.
 
 Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 
 ## Outputs and dependencies
 
-`presented` records presentation. There is no answer value. Content checking validates references and tag balance, not HTML sanitization.
+`presented` is true when the display was shown. There is no answer value. Content checking validates references and the markup rule, not HTML sanitization.
 
 ## Reference and example
 

@@ -1,20 +1,29 @@
-# `skip` — Route to a later question
+# `skip` — Jump forward
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-Declares a conditional jump to a downstream input or presentation screen.
+A conditional jump forward to a later question or screen, written the way a questionnaire says "skip to Q9".
 
 ## Inputs
 
-`target` names an allowed destination and `when` supplies the condition. A page declaration, termination directive, design or other logic resource is not a valid target. Forward target resolution is distinct from forward value access.
+```hcl
+skip "afterQ5" {
+  when = Q5.value == 2
+  to   = Q9
+}
+```
 
-A `skip` takes effect where it is written in the survey's [order](page.md#order). When its target is on a declared page, it goes to that page, which sits where its `page` block is written.
+`to` is required and names the destination as a reference, without quotes. It must be a question or a [`display`](display.md) written after the skip; an unknown name, an earlier element, or an element of any other kind (a page, a terminate, a skip, a data or design element) is an error. `when` is the condition; without it the skip always jumps.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
+The elements a skip passes over are shown only when its `when` is false, and never when it has no `when`. Every tool derives their visibility this way. A skip into, out of or within a [`group`](group.md) whose order is randomized is an error, because "further on" has no fixed meaning there. A condition on each skipped element says the same thing; [prefer `when`](../authoring.md#logic) where that condition is simple.
+
+A `skip` takes effect where it is written in the survey's [order](page.md#order). When its destination is on a declared page, it goes to that page, which sits where its `page` block is written.
+
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
 
 ## Outputs and dependencies
 
-`presented` is the supported state member. Reachability checks report statically detectable invalid paths; the host performs navigation.
+None. Reachability checks report the elements a skip makes unreachable; the host performs the navigation.
 
 ## Reference and example
 

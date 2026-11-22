@@ -148,12 +148,12 @@ registered type.
 | Content and data     | [display](elements/display.md)             | Display content without collecting an answer   |
 |                      | [choiceList](elements/choiceList.md)       | Reusable choice configuration                  |
 |                      | [table](elements/table.md)                 | Tabular lookup data                            |
-|                      | [param](elements/param.md)                 | Typed external bindings                        |
+|                      | [param](elements/param.md)                 | A typed value supplied from outside            |
 |                      | [var](elements/var.md)                     | Typed derived values                           |
 | Routing and outcomes | [skip](elements/skip.md)                   | Jump to a downstream question or screen        |
-|                      | [quota](elements/quota.md)                 | Recruitment buckets and constraints            |
+|                      | [quota](elements/quota.md)                 | Named cells with limits on completes           |
 |                      | [terminate](elements/terminate.md)         | End a survey path                              |
-|                      | [outcome](elements/outcome.md)             | Named outcome codes and dispositions           |
+|                      | [outcome](elements/outcome.md)             | A way the survey can end, and its disposition  |
 | Research designs     | [sample](elements/sample.md)               | Assign sets of items from a pool               |
 |                      | [cross](elements/cross.md)                 | Declare generated or imported conjoint designs |
 

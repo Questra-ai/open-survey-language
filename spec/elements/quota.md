@@ -1,18 +1,40 @@
-# `quota` — Declare recruitment cells
+# `quota` — Limit completes by cell
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-Defines named quota buckets and their eligibility predicates.
+Named cells, each with a condition and a limit. Respondents who complete and match a cell are counted against it.
 
 ## Inputs
 
-Nested `bucket` blocks contain `when` predicates and optional absolute target/min/max counts. Bare buckets are tally counters.
+```hcl
+quota "gender" {
+  outcome = quotaFull
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
+  cell "male" {
+    when  = S2.value == 1
+    limit = 500
+  }
+  cell "female" {
+    when  = S2.value == 2
+    limit = 500
+  }
+}
+```
+
+Each `cell` block has a name, a `when` and a required `limit`: the number of completes the cell takes. A quota has at least one cell; cell names are unique within it and none is called `cells`. Limits are counts; a percentage is turned into a count when the quota is written. Grouping respondents without a limit is not a quota but a [`var`](var.md) with `choices`.
+
+`outcome` is optional and names a declared [`outcome`](outcome.md) whose disposition is `overQuota`. With it, a respondent who matches a full cell ends with that outcome. Without it, the quota never ends anyone, but whether a cell is full can be read to route. The quota's own `when` limits who is eligible for any of its cells.
+
+A respondent who matches no cell carries on, uncounted. Every host must behave this way; a study that wants such respondents removed says so with a [`terminate`](terminate.md).
+
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
 
 ## Outputs and dependencies
 
-No declared respondent answer output. The language checks the quota definition; tally persistence and enforcement require a host quota service.
+- `<quota>.<cell>.full`: true once that cell has reached its `limit`.
+- `<quota>.cells`: the names of the cells this respondent matched.
+
+The counts themselves belong to the host's quota service. Only completes are counted.
 
 ## Reference and example
 

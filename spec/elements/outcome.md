@@ -1,18 +1,26 @@
-# `outcome` — Name a survey outcome
+# `outcome` — Declare a way the survey can end
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-Declares a reusable termination code with reporting meaning.
+Declares one way a survey can end. Several exits can share it and are counted together; exits that count alike stay distinct for the researcher.
 
 ## Inputs
 
-The block name is the code used by `terminate.code`. `disposition` classifies the outcome and optional `label` supplies meaningful display text.
+```hcl
+outcome "underage" {
+  disposition = "screenOut"
+  label       = "Under 18"
+  message     = "Thank you for your interest. This study is for adults only."
+}
+```
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
+`disposition` is required: `complete`, `screenOut` or `overQuota`. It is how the ending counts towards sample size, quotas and payment, and it is stated once, here. `label` is an optional name for reporting; it is plain text and is not offered to translators. `message` is the optional closing text the respondent reads; it is content, so it can pipe values, and it is translated.
+
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its `message` can be translated in a [translation file](../language.md#translations); its `label` cannot.
 
 ## Outputs and dependencies
 
-No declared respondent answer output. Termination directives refer to the declared code; it is not a question or skip destination.
+None. An outcome is named by [`terminate.outcome`](terminate.md), by a [`quota`](quota.md)'s `outcome` and by a choice that ends the survey; it is not read in expressions and it is not a skip destination.
 
 ## Reference and example
 

@@ -48,10 +48,11 @@ itself.
   cases rather than writing a `skip` past it. The condition then sits on the
   element it governs and stays correct when elements are moved. Keep `skip` for
   jumps that a condition on the skipped elements cannot express simply.
-- **Declare each outcome once.** Write one `outcome` per outcome and
-  refer to it by name from every `terminate` that ends with it; a duplicate
-  name is reported. Give it a `label` or `disposition` only when the outcome needs
-  one.
+- **Declare each outcome once.** Write one `outcome` per way the survey can
+  end, with its `disposition`, and name it from every `terminate` that ends
+  with it; a duplicate name is reported. Put the closing text in the outcome's
+  `message`, so it is written and translated once; give a `terminate` its own
+  `message` only when that exit needs different wording.
 - **Terminate where it is decided.** A `terminate` takes effect where it is
   written, so place it right after the question whose answer decides it, with
   that condition in `when`.
@@ -112,8 +113,8 @@ radio "S1" {
 }
 
 terminate "S1End" {
-  code = "notWorking"
-  when = S1.value == false
+  outcome = notWorking
+  when    = S1.value == false
 }
 
 page "commute" {}

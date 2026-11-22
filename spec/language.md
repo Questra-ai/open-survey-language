@@ -22,7 +22,7 @@ has a `kind` discriminator; named resources also have `name`. The serializer emi
 canonical HCL rather than preserving comments or original formatting.
 
 Each resource's `fromHcl` mapping specifies its surface syntax. Notably, `choice`,
-`attribute`, `holdout` and `bucket` blocks are nested syntax, not extra top-level
+`attribute`, `holdout` and `cell` blocks are nested syntax, not extra top-level
 resource kinds. `group` and `forEach` contain resource
 bodies. Normalized `kind`, `name` and `body` fields are supplied by block structure,
 not authored as ordinary attributes (metadata has its own authored `name`).
@@ -45,8 +45,8 @@ Choice sources support literal choices, named lists, prior selections, filtering
 alignment and runtime expressions. Carry-forward checks resolve compatible bindings;
 choice values must satisfy their source and answer schemas. Ordering and randomization
 must retain pinned/excluded/grouped choice semantics in the shared expansion utilities.
-`var` binds typed derived values; `param` declares externally supplied values.
-Tables declare typed tabular data. A survey refers to a stored file by name with
+`var` binds a value worked out by an expression; `param` declares a value supplied
+from outside. Tables hold reference data, optionally with declared, typed columns. A survey refers to a stored file by name with
 [`file("name")`](#files); there is no asset element. Content is Markdown with
 `${...}` piping; pipe references and [content markup](#content-markup) are checked.
 
@@ -198,16 +198,27 @@ content as CommonMark does, with these points fixed by this section:
 
 `group` groups nested resources and ordering behavior. `forEach` iterates its declared
 source with a lexical iterator and a resource body. Static source/choice/loop expansion
-utilities are provided by the core. `skip` targets must resolve to allowed destinations;
-forward target existence is distinct from a forward value reference. `when` conditions
-control resource participation. Quota buckets define named predicates and absolute
-targets. Termination references
-use the `terminate.code` identifier string. HCL mapping defaults an omitted code to
-`screenOut`. If the program declares any `outcome` resources, the verifier
-requires the code to match one; it preserves the current permissive behavior when
-no reason registry is declared. The normalized IR does not yet contain a native
-reference node for this link. Reachability and termination checks report
-statically detectable blocked or inconsistent paths.
+utilities are provided by the core. `when` conditions control resource participation.
+
+A field that names another element is written as a bare name, never as a quoted
+string: `terminate.outcome`, `quota.outcome` and `skip.to`. Every such name must
+resolve; an unknown name is an error. A `skip` jumps forward to a later question or
+`display`. The elements it passes over are shown only when its `when` is false
+(never, when it has no `when`), so every tool derives their visibility the same
+way. A skip into, out of or within a `group` whose order is randomized is an error,
+because "further on" has no fixed meaning there.
+
+Every `terminate` names its `outcome`; there is no default. An `outcome` states its
+`disposition` (`complete`, `screenOut` or `overQuota`) once, with a reporting
+`label` that is not translated and the closing `message` the respondent reads, which
+is. A `quota` holds named `cell` blocks, each with a `when` and a required `limit`,
+counting respondents who complete. With an `outcome`, which must have the
+disposition `overQuota`, a respondent who matches a full cell ends with it; without
+one, the quota never ends anyone and `<quota>.<cell>.full` can be read to route. A
+respondent who matches no cell carries on, uncounted; a study that wants such
+respondents removed says so with a `terminate`. Quotas hold counts, never
+percentages. Reachability and termination checks report statically detectable
+blocked or inconsistent paths.
 
 Verification is conservative static analysis, not exhaustive execution of every survey
 path, a quota service or proof that every expression evaluates successfully for all

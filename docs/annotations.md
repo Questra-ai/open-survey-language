@@ -26,7 +26,7 @@ See [annotations.osl](../examples/annotations.osl) for a complete definition.
 Every resource kind accepts the optional `annotations` attribute: all
 respondent inputs and content elements, `page`, `group`, `forEach` (loops),
 data and routing elements, and the anonymous `metadata` block for study-level
-annotations. Nested syntax that is not a resource (choices, quota buckets, cross
+annotations. Nested syntax that is not a resource (choices, quota cells, cross
 attributes) does not carry annotations in this draft;
 per-choice data can be expressed on the owning element, keyed by choice value.
 
