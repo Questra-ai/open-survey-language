@@ -91,7 +91,11 @@ source and a translator never edits one.
 
 `shuffle`, and `order = "shuffle"` on a question, are stable per respondent: the
 same respondent gets the same order for the whole of their session, so going
-back a page does not reshuffle, and the order recorded is the order shown.
+back a page does not reshuffle, and the order recorded is the order shown. The
+[choices](elements/radio.md#choices) rules define each `order`: `shuffle`,
+`alphabetical` (by the labels the respondent reads), `rotate` (the written order
+from a starting entry chosen per respondent, wrapping around) and `flip` (the
+written order or its reverse, chosen per respondent).
 
 Dates are ISO 8601 text without a time zone, as a `date` answer holds them.
 `today()` is the current date at day precision (`2024-05-31`), dates compare

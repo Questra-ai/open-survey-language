@@ -70,11 +70,20 @@ export const ChoiceSchema = z.object({
 export type Choice = z.infer<typeof ChoiceSchema>;
 
 /**
- * How a list of choices is ordered for each respondent. It applies to the list
- * it is written on: a question's `order` arranges its top-level entries (a
- * group moves as one unit) and a group's `order` arranges only that group's
- * choices. Locked entries keep their written position. A respondent sees the
- * same order for the whole session.
+ * How a list of choices is ordered for each respondent:
+ *
+ *   - `shuffle`: a random order chosen for each respondent;
+ *   - `alphabetical`: sorted by the labels the respondent reads, in the
+ *     language they are taking the survey in;
+ *   - `rotate`: the written order, starting from an entry chosen for each
+ *     respondent and wrapping around (A B C D may be C D A B);
+ *   - `flip`: the written order or fully reversed, chosen for each respondent.
+ *
+ * It applies to the list it is written on: a question's `order` arranges its
+ * top-level entries (a group moves as one unit) and a group's `order`
+ * arranges only that group's choices. Locked entries keep their written
+ * position and the others are arranged in the remaining positions. A
+ * respondent sees the same order for the whole session.
  */
 export const ChoiceOrderSchema = z.enum([
   "shuffle",

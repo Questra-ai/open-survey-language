@@ -59,7 +59,16 @@ Per-choice settings:
 | `otherSpecify`  | `true` or `{ prompt, required }`: a write-in that accompanies the choice. Its text is read as `selected.otherText`.                                                                                                                                                                                                                                                          |
 | `terminate`     | `true`, or `{ outcome, message }` with both fields optional: picking the choice ends the survey. `outcome` names a declared outcome or a built-in one as a reference; without it the exit ends with the built-in outcome `screenOut`. `message` replaces the outcome's closing message for this exit; it is content and is translated (`choices.<value>.terminate.message`). |
 
-`order` is one of `shuffle`, `alphabetical`, `rotate` and `flip`. It applies to the list it is written on: the question's `order` arranges the top-level entries and moves a group as one unit; a group's `order` arranges only its own choices. A group inherits nothing from the question. Locked entries keep their place at both levels, and choices never move between groups. A respondent sees the same order for the whole session.
+`order` is one of four values; without it the list is shown in the order written:
+
+| `order`        | The entries are shown                                                                                                |
+| -------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `shuffle`      | In a random order chosen for each respondent.                                                                        |
+| `alphabetical` | Sorted by their labels as the respondent reads them, in the language the respondent is taking the survey in.         |
+| `rotate`       | In the written order, starting from an entry chosen for each respondent and wrapping around: A B C D may be C D A B. |
+| `flip`         | In the written order or fully reversed, chosen for each respondent: A B C D or D C B A.                              |
+
+`order` applies to the list it is written on: the question's `order` arranges the top-level entries and moves a group as one unit; a group's `order` arranges only its own choices. A group inherits nothing from the question. Locked entries keep their written positions at both levels and the others are arranged in the remaining positions, and choices never move between groups. A respondent sees the same order for the whole session.
 
 There is no opt-out field on a choice question: "Don't know" or "Prefer not to say" is a choice (with `exclusive = true` on a `checkbox`).
 
