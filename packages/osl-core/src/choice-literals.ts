@@ -47,12 +47,14 @@ function closingBracket(source: string, start: number): number {
   return source.length - 1;
 }
 
-/** The `label` string literal directly inside the object `{ … }` at `open`. */
-function labelLiteral(
+/** Offset where the value of `name` starts, directly inside the object `{ … }` at `open`. */
+function fieldValue(
   source: string,
   open: number,
   close: number,
-): { start: number; end: number } | undefined {
+  name: string,
+): number | undefined {
+  const pattern = new RegExp(`^${name}\\s*[=:]\\s*`);
   for (let i = open + 1; i < close; i++) {
     const c = source[i]!;
     if (c === '"' || c === "'") {
@@ -63,14 +65,53 @@ function labelLiteral(
       i = closingBracket(source, i);
       continue;
     }
-    const key = /^label\s*[=:]\s*/.exec(source.slice(i, close));
-    if (key && !/[A-Za-z0-9_]/.test(source[i - 1] ?? "")) {
-      const start = i + key[0].length;
-      if (source[start] !== '"') return undefined;
-      return { start, end: stringEnd(source, start) };
-    }
+    const key = pattern.exec(source.slice(i, close));
+    if (key && !/[A-Za-z0-9_]/.test(source[i - 1] ?? ""))
+      return i + key[0].length;
   }
   return undefined;
+}
+
+/** The string literal that is the value of `name` directly inside the object at `open`. */
+function stringField(
+  source: string,
+  open: number,
+  close: number,
+  name: string,
+): { start: number; end: number } | undefined {
+  const start = fieldValue(source, open, close, name);
+  if (start === undefined || source[start] !== '"') return undefined;
+  return { start, end: stringEnd(source, start) };
+}
+
+/** The `label` string literal directly inside the object `{ … }` at `open`. */
+function labelLiteral(
+  source: string,
+  open: number,
+  close: number,
+): { start: number; end: number } | undefined {
+  return stringField(source, open, close, "label");
+}
+
+/**
+ * The `message` string literal of a choice's inline terminate,
+ * `terminate = { message = "…" }`, inside the choice object at `open`.
+ */
+function terminateMessageLiteral(
+  source: string,
+  open: number,
+  close: number,
+): { start: number; end: number; text: string } | undefined {
+  const at = fieldValue(source, open, close, "terminate");
+  if (at === undefined || source[at] !== "{") return undefined;
+  const span = stringField(source, at, closingBracket(source, at), "message");
+  if (!span) return undefined;
+  const parsed = parseExpression(source.slice(span.start, span.end));
+  return parsed.ok &&
+    parsed.node.t === "lit" &&
+    typeof parsed.node.v === "string"
+    ? { ...span, text: parsed.node.v }
+    : undefined;
 }
 
 function literal(node: Node | undefined): ChoiceValue | undefined {
@@ -159,17 +200,39 @@ export type ExpressionLabel = {
 /**
  * The literal labels of a list of choices written as an expression, keyed
  * under `list`: `choices`, `rows`, `items` or `attributes.<name>.levels`.
+ * A literal choice's inline terminate message is offered under the choice
+ * too: `choices.<value>.terminate.message`.
  */
 export function expressionListLabels(
   expression: string,
   list: string,
 ): ExpressionLabel[] {
-  return expressionChoiceLabels(expression).map((entry) => ({
+  const labels = expressionChoiceLabels(expression).map((entry) => ({
     field: expressionChoiceField(entry, list),
     label: entry.label,
     start: entry.start,
     end: entry.end,
   }));
+  const messages = labelledObjects(expression).flatMap(
+    ({ open, close, entries }): ExpressionLabel[] => {
+      const value = literal(entries.get("value"));
+      const message =
+        value === undefined
+          ? undefined
+          : terminateMessageLiteral(expression, open, close);
+      return message
+        ? [
+            {
+              field: `${list}.${String(value)}.terminate.message`,
+              label: message.text,
+              start: message.start,
+              end: message.end,
+            },
+          ]
+        : [];
+    },
+  );
+  return [...labels, ...messages].sort((a, b) => a.start - b.start);
 }
 
 /**

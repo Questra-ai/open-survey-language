@@ -7,68 +7,106 @@ import {
 import type { CheckboxResource } from "../resources/checkbox.ts";
 import type { RadioResource } from "../resources/radio.ts";
 import type { TerminateResource } from "../resources/terminate.ts";
+import { DEFAULT_TERMINATE_OUTCOME } from "../resources/outcome.ts";
 
 type ChoiceInputResource = RadioResource | CheckboxResource;
 
 /**
  * One bucket of choice-level terminates: the choices on a single
- * `radio` / `checkbox` resource that all end the survey with the same outcome.
+ * `radio` / `checkbox` resource that end the survey the same way, with the
+ * same outcome and the same message.
  */
 export interface ChoiceTerminateGroup {
   /** The owning input resource. */
   resource: ChoiceInputResource;
-  /** Synthetic terminate resource name (`<resource>_term[_<outcome>]`). */
+  /** Synthetic terminate resource name (`<resource>_term[_<outcome>[_<n>]]`). */
   syntheticName: Identifier;
-  /** The `outcome` element the choices end the survey with. */
+  /**
+   * The outcome the choices end the survey with: the one they name, or the
+   * built-in `screenOut` when they name none.
+   */
   outcome: Identifier;
+  /** The message that replaces the outcome's for this exit, when given. */
+  message?: string;
   /** Choices in this bucket, in document order. */
   choices: Choice[];
 }
 
 /**
- * Group choice-level `terminate` settings by outcome. Returns an empty
- * list when the resource has no terminating choices (or its choices come
- * from an expression).
+ * Group choice-level `terminate` settings by outcome and message. Returns an
+ * empty list when the resource has no terminating choices (or its choices
+ * come from an expression).
  */
 export function groupChoiceTerminates(
   resource: ChoiceInputResource,
 ): ChoiceTerminateGroup[] {
   if (resource.choices.kind !== "static") return [];
+  return groupTerminatingEntries(
+    resource,
+    flattenChoices<Choice>(resource.choices.choices),
+  );
+}
 
-  const buckets = new Map<string, { outcome: Identifier; choices: Choice[] }>();
-  for (const choice of flattenChoices<Choice>(resource.choices.choices)) {
-    if (!choice.terminate) continue;
-    const outcome = choice.terminate.outcome as Identifier;
-    const existing = buckets.get(outcome);
-    if (!existing) buckets.set(outcome, { outcome, choices: [choice] });
-    else existing.choices.push(choice);
+/**
+ * Bucket entries that carry a `terminate` by outcome and message, naming each
+ * bucket's synthetic terminate after the owning resource.
+ */
+export function groupTerminatingEntries<
+  R extends { name: string },
+  E extends Choice,
+>(
+  resource: R,
+  entries: readonly E[],
+): Array<{
+  resource: R;
+  syntheticName: Identifier;
+  outcome: Identifier;
+  message?: string;
+  choices: E[];
+}> {
+  const buckets = new Map<
+    string,
+    { outcome: Identifier; message?: string; choices: E[] }
+  >();
+  for (const entry of entries) {
+    if (!entry.terminate) continue;
+    const outcome = (entry.terminate.outcome ??
+      DEFAULT_TERMINATE_OUTCOME) as Identifier;
+    const message = entry.terminate.message;
+    const key = JSON.stringify([outcome, message ?? null]);
+    const existing = buckets.get(key);
+    if (existing) existing.choices.push(entry);
+    else
+      buckets.set(key, {
+        outcome,
+        ...(message !== undefined ? { message } : {}),
+        choices: [entry],
+      });
   }
-
-  if (buckets.size === 0) return [];
-
-  const out: ChoiceTerminateGroup[] = [];
-  const multi = buckets.size > 1;
-  for (const bucket of buckets.values()) {
-    const syntheticName = (
-      multi
+  const all = [...buckets.values()];
+  const perOutcome = (outcome: string) =>
+    all.filter((bucket) => bucket.outcome === outcome).length;
+  const seen = new Map<string, number>();
+  return all.map((bucket) => {
+    const n = (seen.get(bucket.outcome) ?? 0) + 1;
+    seen.set(bucket.outcome, n);
+    const base =
+      all.length > 1
         ? `${resource.name}_term_${bucket.outcome}`
-        : `${resource.name}_term`
+        : `${resource.name}_term`;
+    const syntheticName = (
+      perOutcome(bucket.outcome) > 1 ? `${base}_${n}` : base
     ) as Identifier;
-    out.push({
-      resource,
-      syntheticName,
-      outcome: bucket.outcome,
-      choices: bucket.choices,
-    });
-  }
-  return out;
+    return { resource, syntheticName, ...bucket };
+  });
 }
 
 /**
  * Return a list of synthetic `terminate` resources lifted from the
- * choice-level `terminate` flags on the input. Returns an empty list
- * when the resource has no flagged choices (or its choices are not
- * `static`).
+ * choice-level `terminate` settings on the input. Each carries the outcome
+ * (the built-in `screenOut` when the choices name none) and the message, when
+ * given. Returns an empty list when the resource has no terminating choices
+ * (or its choices are not `static`).
  *
  * The synthetic `when` is a generic OSL expression — adapters
  * that prefer platform-native row references should consume
@@ -81,6 +119,7 @@ export function synthesizeChoiceTerminates(
     kind: "terminate",
     name: group.syntheticName,
     outcome: group.outcome,
+    ...(group.message !== undefined ? { message: group.message } : {}),
     when: buildChoiceTerminateWhen(
       group.resource,
       group.choices.map((c) => c.value),

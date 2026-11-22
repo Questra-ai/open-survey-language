@@ -12,7 +12,7 @@ This is a language/package implementation, not a respondent engine or OSP integr
 - `default` initializes an unanswered input once and dynamic `disabled` controls input editability; see [input behavior](input-behavior.md). Choice `locked` keeps a choice (or a group) in its written position when the list is reordered.
 - Top-level radio outputs are closed: value, selected, choices, shown, answered and presented. Selected is `{ value, label, otherText }`. Nested unknown properties and external untyped results remain conservatively inferred and are not exhaustive runtime proof.
 - `RadioAnswerSchema` checks value/selected agreement and answered state on the answer part of the outputs (value, selected, answered, presented). It is not a configuration-aware answer validator. The worked states below are proposals from the design discussion, not the implemented contract.
-- A choice's `terminate = { outcome = name }` must name a declared `outcome` element.
+- A choice's `terminate` is `true` or `{ outcome = name, message = "…" }` with both fields optional; an `outcome` it names must be declared or built in (`screenOut`, `complete`), and without one the exit ends with `screenOut`.
 - Both editors derive types and diagnostics from the shared language service. Forward global references and lexical loop scope remain unchanged.
 
 The remainder records the design rationale and outstanding consumer decisions. “Proposed” describes that discussion; the implemented subset and limitations above take precedence. No runtime lifecycle recommendation is silently implemented by the parser.

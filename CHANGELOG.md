@@ -77,7 +77,8 @@ so this entry describes the language as it is, not how it got here.
   `concat(Q7.shown, [ … ])`). A list holds choices and groups
   (`{ key, label, order, choices }`); a choice may be `locked`, conditional
   (`when`), carry an `otherSpecify` write-in or end the survey under an
-  `outcome` (`terminate = { outcome = x }`). `order` is `shuffle`,
+  outcome (`terminate = true`, or `terminate = { outcome = x, message = "…" }`
+  with both fields optional). `order` is `shuffle`,
   `alphabetical`, `rotate` or `flip`, and a group has its own. Each element
   outputs `value`, `selected` (`{ value, label, otherText }`), `choices`, `shown`,
   `answered` and `presented`, and accepts `messages` (`required`, and `range` on

@@ -81,7 +81,7 @@ export const choiceListKind = defineResource<ChoiceListResource>({
         ? entry.choices.map((choice, j) => [choice, `${at}.choices[${j}]`])
         : [[entry, at]];
       for (const [choice, path] of choices)
-        if (choice.terminate !== undefined)
+        if (choice.terminate?.outcome !== undefined)
           checkOutcomeReference(
             choice.terminate.outcome,
             `${path}.terminate.outcome`,

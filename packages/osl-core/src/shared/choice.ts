@@ -19,13 +19,19 @@ export const ChoiceValueSchema = z.union([z.string(), z.number(), z.boolean()]);
 export type ChoiceValue = z.infer<typeof ChoiceValueSchema>;
 
 /**
- * Choice-level terminate: picking the choice ends the survey under the named
- * `outcome` element, written as a reference (`{ outcome = nonBuyer }`).
+ * Choice-level terminate: picking the choice ends the survey. Written
+ * `terminate = true`, or `terminate = { outcome = nonBuyer, message = "…" }`
+ * with both fields optional; `true` is the record with neither. Without an
+ * `outcome` the exit ends with the built-in outcome `screenOut`. `message`
+ * replaces the outcome's closing message for this exit and is translated,
+ * addressed under the choice (`choices.<value>.terminate.message`).
  */
 export const ChoiceTerminateSchema = z
   .object({
-    /** Name of the `outcome` element the survey ends with. */
-    outcome: IdentifierSchema,
+    /** The outcome the survey ends with, by name; `screenOut` when omitted. */
+    outcome: IdentifierSchema.optional(),
+    /** Replaces the outcome's closing message for this exit. Translatable. */
+    message: ContentSchema.optional(),
   })
   .strict();
 export type ChoiceTerminate = z.infer<typeof ChoiceTerminateSchema>;

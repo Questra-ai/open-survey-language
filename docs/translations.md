@@ -77,7 +77,7 @@ respondents.
 | `metadata`                                             | `name`                                                                                                                                                                                                                                                                                             |
 | Every respondent input                                 | `prompt`, `instructions`, `validation.<n>.message`                                                                                                                                                                                                                                                 |
 | Typed inputs (`text`, `number`, `date`, `time`, lists) | `placeholder`, `messages.<failure>`, per opt-out: `optOut.<value>.label`; on `number`, `prefix` and `suffix`                                                                                                                                                                                       |
-| `radio`, `checkbox`, `rank`, `choiceList`              | per choice: `choices.<value>.label`, `.otherSpecify.prompt`; per choice group: `choices.<key>.label`                                                                                                                                                                                               |
+| `radio`, `checkbox`, `rank`, `choiceList`              | per choice: `choices.<value>.label`, `.otherSpecify.prompt`, `.terminate.message`; per choice group: `choices.<key>.label`                                                                                                                                                                         |
 | `radio`, `checkbox`, `rank`                            | `messages.<failure>`                                                                                                                                                                                                                                                                               |
 | `param`, `var`                                         | per choice: `choices.<value>.label`                                                                                                                                                                                                                                                                |
 | `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`  | per row and column: `rows.<value>.label`, `rows.<value>.leftLabel`, `rows.<value>.rightLabel`, `columns.<value>.label`; per group: `rows.<key>.label`, `columns.<key>.label`; `messages.<failure>`; on `numberGrid` and `textGrid`, `optOut.<value>.label`; on `numberGrid`, `prefix` and `suffix` |
@@ -111,8 +111,9 @@ The key of a literal choice list is written as the author wrote the list
 on the `choiceList`, not on each question that uses it. A choice or group written
 literally inside a `choices` expression, such as the "None of them" in
 `concat(Q7.shown, [{ value = 97, label = "None of them" }])`, is addressed by its
-value or key the same way (`choices.97.label`); only a label written as a plain
-string is translatable there. The same holds for a grid's `rows` and `columns`,
+value or key the same way (`choices.97.label`), and so is its inline terminate
+message (`choices.97.terminate.message`); only text written as a plain string is
+translatable there. The same holds for a grid's `rows` and `columns`,
 a `maxdiff`'s `items`, and a `conjoint`'s `attributes` and each attribute's
 `levels`: a literal written inside such an expression is addressed by the key it
 would have in a written-out list (`items.9.label`,

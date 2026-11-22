@@ -87,6 +87,42 @@ describe("choice lists", () => {
     expect(await program(serializeProgramToHcl(p))).toEqual(p);
   });
 
+  it("reads an inline terminate as true or with an optional outcome and message", async () => {
+    const p = await program(`outcome "nonBuyer" { disposition = "screenOut" }
+radio "Q1" {
+  prompt = "How often do you buy?"
+  choices = [
+    { value = 1, label = "Weekly" },
+    { value = 2, label = "Never", terminate = true },
+    { value = 3, label = "Rarely", terminate = { message = "Thank you for your time." } },
+    { value = 4, label = "Not anymore", terminate = { outcome = nonBuyer, message = "Thanks." } },
+    { value = 5, label = "Unsure", terminate = { outcome = screenOut } }
+  ]
+}`);
+    expect(p[1]).toMatchObject({
+      choices: {
+        choices: [
+          { value: 1 },
+          { value: 2, terminate: {} },
+          { value: 3, terminate: { message: "Thank you for your time." } },
+          { value: 4, terminate: { outcome: "nonBuyer", message: "Thanks." } },
+          { value: 5, terminate: { outcome: "screenOut" } },
+        ],
+      },
+    });
+    expect(findings(p)).toEqual([]);
+    expect(serializeProgramToHcl(p)).toContain("terminate = true");
+    expect(await program(serializeProgramToHcl(p))).toEqual(p);
+    expect(
+      translatableFields(p)
+        .filter((f) => f.field.includes("terminate"))
+        .map((f) => [f.element, f.field, f.text]),
+    ).toEqual([
+      ["Q1", "choices.3.terminate.message", "Thank you for your time."],
+      ["Q1", "choices.4.terminate.message", "Thanks."],
+    ]);
+  });
+
   it.each([
     "brands.choices",
     "Q0.selected",
@@ -155,12 +191,12 @@ rank "Q1" {
       "A choice's terminate.outcome must name an outcome element without quotes",
     ],
     [
-      'choices = [{ value = 1, label = "A", terminate = { outcome = out, message = "Bye" } }]',
-      `Unknown attribute "message" on a choice's terminate.`,
+      'choices = [{ value = 1, label = "A", terminate = { outcome = out, reason = "Bye" } }]',
+      `Unknown attribute "reason" on a choice's terminate.`,
     ],
     [
-      'choices = [{ value = 1, label = "A", terminate = true }]',
-      "A choice's terminate must be `{ outcome = <outcome name> }`",
+      'choices = [{ value = 1, label = "A", terminate = "out" }]',
+      'A choice\'s terminate must be `true` or `{ outcome = <outcome name>, message = "…" }` with both fields optional',
     ],
   ])("rejects %s", async (choices, message) => {
     expect(
@@ -172,20 +208,21 @@ radio "Q" {
     ).toContain(message);
   });
 
-  it.each(["exclusive = true", "terminate = { outcome = out }"])(
-    "rejects %s on a ranked choice",
-    async (setting) => {
-      expect(
-        await compileError(`outcome "out" { disposition = "screenOut" }
+  it.each([
+    "exclusive = true",
+    "terminate = { outcome = out }",
+    "terminate = true",
+  ])("rejects %s on a ranked choice", async (setting) => {
+    expect(
+      await compileError(`outcome "out" { disposition = "screenOut" }
 rank "Q" {
   prompt = "Rank"
   choices = [{ value = 1, label = "A", ${setting} }]
 }`),
-      ).toContain(
-        `Unknown attribute "${setting.split(" ")[0]}" on a choice of rank "Q".`,
-      );
-    },
-  );
+    ).toContain(
+      `Unknown attribute "${setting.split(" ")[0]}" on a choice of rank "Q".`,
+    );
+  });
 
   it("rejects an order that is not one of the four", async () => {
     const result = await compileHcl(`radio "Q" {
@@ -347,6 +384,42 @@ radio "Q8" {
         .map((f) => f.text),
     ).toEqual(["Aucune", "More", 'Autre « marque » "x"']);
     expect(verifyProgram(fr).lowCount).toBe(0);
+  });
+
+  it("addresses an inline terminate message under its choice, inside expressions too", async () => {
+    const p = await program(`radio "Q1" {
+  prompt = "Pick"
+  choices = [{ value = 1, label = "Acme" }, { value = 2, label = "Bolt" }]
+}
+radio "Q2" {
+  prompt = "Pick again"
+  choices = concat(Q1.shown, [{ value = 99, label = "None", terminate = { message = "Thank you." } }])
+}`);
+    expect(
+      translatableFields(p)
+        .filter((f) => f.element === "Q2" && f.field !== "prompt")
+        .map((f) => [f.field, f.text]),
+    ).toEqual([
+      ["choices.99.label", "None"],
+      ["choices.99.terminate.message", "Thank you."],
+    ]);
+    const fr = localizeProgram(p, "fr", [
+      {
+        locale: "fr",
+        translations: {
+          Q2: {
+            "choices.99.label": "Aucune",
+            "choices.99.terminate.message": "Merci.",
+          },
+        },
+      },
+    ]);
+    const q2 = fr[1] as Extract<Program[number], { kind: "radio" }>;
+    expect(q2.choices).toEqual({
+      kind: "expression",
+      expression:
+        'concat(Q1.shown, [{ value = 99, label = "Aucune", terminate = { message = "Merci." } }])',
+    });
   });
 });
 

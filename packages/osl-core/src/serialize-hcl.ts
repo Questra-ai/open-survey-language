@@ -207,6 +207,9 @@ function serializeObject(
   );
   if (entries.length === 0) return "{}";
   const lines = entries.map(([key, attr]) => {
+    // A choice's inline terminate with neither field is written `true`.
+    if (key === "terminate" && isRecord(attr) && Object.keys(attr).length === 0)
+      return `${indent(depth + 1)}terminate = true`;
     const childKey =
       parentKey === "autoSet" && (key === "when" || key === "value")
         ? "expression"

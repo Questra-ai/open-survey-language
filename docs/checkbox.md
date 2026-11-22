@@ -51,7 +51,9 @@ these" is a choice with `exclusive = true`.
 `order` is one of `shuffle`, `alphabetical`, `rotate` and `flip`. It arranges the
 top-level entries, moving a group as one unit; a group's own `order` arranges its
 choices, and a group inherits nothing from the question. A choice's
-`terminate = { outcome = name }` ends the survey under that `outcome` element.
+`terminate = true` or `terminate = { outcome = name, message = "…" }`, both fields
+optional, ends the survey: under that `outcome`, or the built-in `screenOut`
+when none is named, with the message replacing the outcome's for this exit.
 
 ## Complete expression-visible outputs
 

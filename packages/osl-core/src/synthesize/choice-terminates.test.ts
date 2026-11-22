@@ -167,4 +167,42 @@ describe("synthesizeChoiceTerminates", () => {
       'contains(Q.value, "has\\"quote")',
     );
   });
+
+  it("ends with the built-in screenOut when no outcome is named, and carries each message", () => {
+    const r = radio("S1", {
+      kind: "static",
+      choices: [
+        { value: 1, label: "A", terminate: {} },
+        { value: 2, label: "B", terminate: { message: "Sorry." } },
+        { value: 3, label: "C", terminate: { message: "Sorry." } },
+        {
+          value: 4,
+          label: "D",
+          terminate: { outcome: "TermA" as Identifier, message: "Bye." },
+        },
+      ],
+    });
+    expect(synthesizeChoiceTerminates(r)).toEqual([
+      {
+        kind: "terminate",
+        name: "S1_term_screenOut_1",
+        outcome: "screenOut",
+        when: "S1.value == 1",
+      },
+      {
+        kind: "terminate",
+        name: "S1_term_screenOut_2",
+        outcome: "screenOut",
+        message: "Sorry.",
+        when: "S1.value == 2 || S1.value == 3",
+      },
+      {
+        kind: "terminate",
+        name: "S1_term_TermA",
+        outcome: "TermA",
+        message: "Bye.",
+        when: "S1.value == 4",
+      },
+    ]);
+  });
 });

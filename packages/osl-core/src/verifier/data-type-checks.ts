@@ -173,7 +173,7 @@ function visitChoice(
   if (typeof c.label === "string") {
     checkContentMarkup(c.label, `${choicePath}.label`, ctx.findings);
   }
-  if (c.terminate !== undefined)
+  if (c.terminate?.outcome !== undefined)
     checkOutcomeReference(
       c.terminate.outcome,
       `${choicePath}.terminate.outcome`,

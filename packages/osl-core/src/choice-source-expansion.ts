@@ -472,13 +472,24 @@ function otherSpecifyFromLiteral(
   return out;
 }
 
-/** `terminate = { outcome = nonBuyer }` → `{ outcome: "nonBuyer" }`. */
+/**
+ * `terminate = true` → `{}`; `terminate = { outcome = nonBuyer, message = "…" }`
+ * → `{ outcome: "nonBuyer", message: "…" }`, each field optional.
+ */
 function terminateFromLiteral(
   node: OslExpressionNode | undefined,
 ): Choice["terminate"] | undefined {
+  if (node?.t === "lit" && node.v === true) return {};
   if (node?.t !== "obj") return undefined;
-  const outcome = new Map(node.entries).get("outcome");
-  return outcome?.t === "ident" ? { outcome: outcome.name } : undefined;
+  const entries = new Map(node.entries);
+  const outcome = entries.get("outcome");
+  const message = entries.get("message");
+  return {
+    ...(outcome?.t === "ident" ? { outcome: outcome.name } : {}),
+    ...(message?.t === "lit" && typeof message.v === "string"
+      ? { message: message.v }
+      : {}),
+  };
 }
 
 /** Literal choice values from `99` or `[9, 10]`. */

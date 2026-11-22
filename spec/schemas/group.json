@@ -752,9 +752,9 @@
                                           "minLength": 1,
                                           "maxLength": 64,
                                           "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                                        }
+                                        },
+                                        "message": { "type": "string" }
                                       },
-                                      "required": ["outcome"],
                                       "additionalProperties": false
                                     },
                                     "otherSpecify": {
@@ -795,9 +795,9 @@
                                     "minLength": 1,
                                     "maxLength": 64,
                                     "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                                  }
+                                  },
+                                  "message": { "type": "string" }
                                 },
-                                "required": ["outcome"],
                                 "additionalProperties": false
                               },
                               "otherSpecify": {
@@ -957,9 +957,9 @@
                                           "minLength": 1,
                                           "maxLength": 64,
                                           "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                                        }
+                                        },
+                                        "message": { "type": "string" }
                                       },
-                                      "required": ["outcome"],
                                       "additionalProperties": false
                                     },
                                     "otherSpecify": {
@@ -1001,9 +1001,9 @@
                                     "minLength": 1,
                                     "maxLength": 64,
                                     "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                                  }
+                                  },
+                                  "message": { "type": "string" }
                                 },
-                                "required": ["outcome"],
                                 "additionalProperties": false
                               },
                               "otherSpecify": {
@@ -2888,9 +2888,9 @@
                                   "minLength": 1,
                                   "maxLength": 64,
                                   "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                                }
+                                },
+                                "message": { "type": "string" }
                               },
-                              "required": ["outcome"],
                               "additionalProperties": false
                             },
                             "otherSpecify": {
@@ -2932,9 +2932,9 @@
                             "minLength": 1,
                             "maxLength": 64,
                             "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                          }
+                          },
+                          "message": { "type": "string" }
                         },
-                        "required": ["outcome"],
                         "additionalProperties": false
                       },
                       "otherSpecify": {

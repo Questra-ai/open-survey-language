@@ -228,25 +228,37 @@ function readBooleanFlag(raw: unknown, attr: string): boolean {
   );
 }
 
-/** `terminate = { outcome = nonBuyer }`, a reference to an `outcome` element. */
-function mapChoiceTerminate(raw: unknown): ChoiceTerminate | undefined {
+/**
+ * `terminate = true`, or `terminate = { outcome = nonBuyer, message = "…" }`
+ * with both fields optional. `outcome` is a reference to an `outcome` element.
+ */
+export function mapChoiceTerminate(raw: unknown): ChoiceTerminate | undefined {
   if (raw === undefined) return undefined;
+  const flag = stripInterp(raw);
+  if (flag === true) return {};
+  if (flag === false) return undefined;
   if (!isObject(raw))
     throw new Error(
-      `A choice's terminate must be \`{ outcome = <outcome name> }\`. Got: ${JSON.stringify(raw)}`,
+      `A choice's terminate must be \`true\` or \`{ outcome = <outcome name>, message = "…" }\` with both fields optional. Got: ${JSON.stringify(raw)}`,
     );
   for (const key of Object.keys(raw))
-    if (key !== "outcome")
+    if (key !== "outcome" && key !== "message")
       throw new Error(`Unknown attribute "${key}" on a choice's terminate.`);
-  const outcome =
-    typeof raw["outcome"] === "string"
-      ? /^\$\{\s*([A-Za-z][A-Za-z0-9_]*)\s*\}$/.exec(raw["outcome"])?.[1]
-      : undefined;
-  if (outcome === undefined)
-    throw new Error(
-      `A choice's terminate.outcome must name an outcome element without quotes (for example \`{ outcome = nonBuyer }\`). Got: ${JSON.stringify(raw["outcome"])}`,
-    );
-  return { outcome };
+  const terminate: ChoiceTerminate = {};
+  if (raw["outcome"] !== undefined) {
+    const outcome =
+      typeof raw["outcome"] === "string"
+        ? /^\$\{\s*([A-Za-z][A-Za-z0-9_]*)\s*\}$/.exec(raw["outcome"])?.[1]
+        : undefined;
+    if (outcome === undefined)
+      throw new Error(
+        `A choice's terminate.outcome must name an outcome element without quotes (for example \`{ outcome = nonBuyer }\`). Got: ${JSON.stringify(raw["outcome"])}`,
+      );
+    terminate.outcome = outcome;
+  }
+  const message = readContent(raw["message"]);
+  if (message !== undefined) terminate.message = message;
+  return terminate;
 }
 
 /**

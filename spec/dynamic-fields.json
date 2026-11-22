@@ -395,6 +395,11 @@
         "scope": "resource"
       },
       {
+        "path": "choices.choices[*].choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
         "path": "choices.choices[*].choices[*].otherSpecify.prompt",
         "kind": "content",
         "scope": "resource"
@@ -403,6 +408,11 @@
         "path": "choices.choices[*].choices[*].when",
         "kind": "expression",
         "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].terminate.message",
+        "kind": "content",
         "scope": "resource"
       },
       {
@@ -444,8 +454,11 @@
                         "locked": "boolean",
                         "terminate": {
                           "type": "object",
-                          "fields": { "outcome": "string" },
-                          "optional": []
+                          "fields": {
+                            "outcome": "string",
+                            "message": "string"
+                          },
+                          "optional": ["outcome", "message"]
                         },
                         "otherSpecify": {
                           "type": "object",
@@ -479,8 +492,8 @@
                   "locked": "boolean",
                   "terminate": {
                     "type": "object",
-                    "fields": { "outcome": "string" },
-                    "optional": []
+                    "fields": { "outcome": "string", "message": "string" },
+                    "optional": ["outcome", "message"]
                   },
                   "otherSpecify": {
                     "type": "object",
@@ -538,9 +551,9 @@
                               "minLength": 1,
                               "maxLength": 64,
                               "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                            }
+                            },
+                            "message": { "type": "string" }
                           },
-                          "required": ["outcome"],
                           "additionalProperties": false
                         },
                         "otherSpecify": {
@@ -581,9 +594,9 @@
                         "minLength": 1,
                         "maxLength": 64,
                         "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                      }
+                      },
+                      "message": { "type": "string" }
                     },
-                    "required": ["outcome"],
                     "additionalProperties": false
                   },
                   "otherSpecify": {
@@ -663,6 +676,11 @@
         "scope": "resource"
       },
       {
+        "path": "choices.choices[*].choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
         "path": "choices.choices[*].choices[*].otherSpecify.prompt",
         "kind": "content",
         "scope": "resource"
@@ -671,6 +689,11 @@
         "path": "choices.choices[*].choices[*].when",
         "kind": "expression",
         "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "choices.choices[*].terminate.message",
+        "kind": "content",
         "scope": "resource"
       },
       {
@@ -713,8 +736,11 @@
                         "exclusive": "boolean",
                         "terminate": {
                           "type": "object",
-                          "fields": { "outcome": "string" },
-                          "optional": []
+                          "fields": {
+                            "outcome": "string",
+                            "message": "string"
+                          },
+                          "optional": ["outcome", "message"]
                         },
                         "otherSpecify": {
                           "type": "object",
@@ -750,8 +776,8 @@
                   "exclusive": "boolean",
                   "terminate": {
                     "type": "object",
-                    "fields": { "outcome": "string" },
-                    "optional": []
+                    "fields": { "outcome": "string", "message": "string" },
+                    "optional": ["outcome", "message"]
                   },
                   "otherSpecify": {
                     "type": "object",
@@ -816,9 +842,9 @@
                               "minLength": 1,
                               "maxLength": 64,
                               "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                            }
+                            },
+                            "message": { "type": "string" }
                           },
-                          "required": ["outcome"],
                           "additionalProperties": false
                         },
                         "otherSpecify": {
@@ -860,9 +886,9 @@
                         "minLength": 1,
                         "maxLength": 64,
                         "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                      }
+                      },
+                      "message": { "type": "string" }
                     },
-                    "required": ["outcome"],
                     "additionalProperties": false
                   },
                   "otherSpecify": {
@@ -2911,6 +2937,11 @@
         "scope": "resource"
       },
       {
+        "path": "choices[*].choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
         "path": "choices[*].choices[*].otherSpecify.prompt",
         "kind": "content",
         "scope": "resource"
@@ -2919,6 +2950,11 @@
         "path": "choices[*].choices[*].when",
         "kind": "expression",
         "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "choices[*].terminate.message",
+        "kind": "content",
         "scope": "resource"
       },
       {
