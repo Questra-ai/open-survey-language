@@ -28,13 +28,13 @@ import {
 import { IdentifierSchema } from "../shared/identifier.ts";
 import { INPUT_FIELDS } from "../shared/input-fields.ts";
 import {
+  unanswered,
   unionType,
   valueTypeOf,
   type ValueType,
 } from "../expressions/value-types.ts";
 import { defineResource } from "./definition.ts";
 import {
-  nullable,
   readResearchQuestionFields,
   researchQuestionFields,
   researchQuestionStatus,
@@ -134,7 +134,7 @@ export const textHighlightKind = defineResource<TextHighlightResource>({
       description:
         "Each unit's key mapped to the value of the marker applied to it, or null for an unmarked unit; null when the question was not answered.",
       example: "Q20.value.stains",
-      type: (resource) => nullable(valueType(resource)),
+      type: (resource) => unanswered(valueType(resource)),
     },
     ...researchQuestionStatus("Q20"),
   },

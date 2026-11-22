@@ -30,6 +30,7 @@ import { expressionField } from "../shared/expression.ts";
 import { IdentifierSchema } from "../shared/identifier.ts";
 import { HclAttributeError } from "../shared/name-reference.ts";
 import {
+  unanswered,
   unionType,
   valueTypeOf,
   type ValueType,
@@ -38,7 +39,6 @@ import { defineResource } from "./definition.ts";
 import {
   LabelledValueSchema,
   NullableLabelledValueSchema,
-  nullable,
   readResearchQuestionFields,
   researchQuestionFields,
   researchQuestionStatus,
@@ -150,7 +150,7 @@ export const conjointKind = defineResource<ConjointResource>({
       description:
         "The chosen profile as a record of attribute name to its level, each `{ value, label }`; null when none was chosen or the screen was not answered.",
       example: "preferred.selected.brand.label",
-      type: (resource) => nullable(selectedType(resource)),
+      type: (resource) => unanswered(selectedType(resource)),
     },
     none: {
       schema: z.boolean(),

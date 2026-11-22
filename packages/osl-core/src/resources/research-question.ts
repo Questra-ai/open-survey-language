@@ -10,7 +10,7 @@ import { choiceSourceSchema } from "../shared/choice-source.ts";
 import { ContentSchema } from "../shared/content.ts";
 import { ELEMENT_FIELDS } from "../shared/element-fields.ts";
 import { INPUT_FIELDS, readInputFields } from "../shared/input-fields.ts";
-import { memberType, unionType } from "../expressions/value-types.ts";
+import { memberType } from "../expressions/value-types.ts";
 import type { ValueType } from "../expressions/value-types.ts";
 import { choiceSourceType } from "../shared/answer-types.ts";
 import type { OutputContext } from "../expressions/resource-types.ts";
@@ -155,8 +155,6 @@ export function researchQuestionStatus(name: string) {
     },
   };
 }
-
-export const nullable = (type: ValueType): ValueType => unionType(type, "null");
 
 /** Declares the question in scope and visits its validation rules. */
 export function verifyResearchQuestion(

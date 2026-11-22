@@ -28,13 +28,13 @@ import { ContentSchema } from "../shared/content.ts";
 import { expressionField } from "../shared/expression.ts";
 import { IdentifierSchema } from "../shared/identifier.ts";
 import type { OutputContext } from "../expressions/resource-types.ts";
+import { unanswered } from "../expressions/value-types.ts";
 import { defineResource } from "./definition.ts";
 import {
   labelledListSchema,
   labelledListToHcl,
   labelledValueType,
   NullableLabelledValueSchema,
-  nullable,
   readLabelledList,
   readResearchQuestionFields,
   researchQuestionFields,
@@ -68,7 +68,7 @@ const pick = (judgment: "most" | "least") => ({
   description: `The item picked as ${judgment} on this screen, as \`{ value, label }\` from \`items\`; null when the screen was not answered.`,
   example: `priorities.${judgment}.label`,
   type: (resource: MaxdiffResource, ctx: OutputContext) =>
-    nullable(labelledValueType(resource.items, ctx)),
+    unanswered(labelledValueType(resource.items, ctx)),
 });
 
 export const maxdiffKind = defineResource<MaxdiffResource>({
