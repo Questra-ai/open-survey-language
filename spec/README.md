@@ -50,14 +50,14 @@ schemas and tooling. The block type selects the element kind, and its quoted nam
 is its stable identifier:
 
 ```hcl
-scalar "age" {
-  scalar = "integer"
+number "age" {
+  integer = true
   prompt = "How old are you?"
 }
 ```
 
-Here `scalar` is the element type, `age` is its identifier, and `scalar = "integer"`
-configures its value type. Names must start with an ASCII letter, contain only
+Here `number` is the element type, `age` is its identifier, and `integer = true`
+allows only whole numbers. Names must start with an ASCII letter, contain only
 letters, digits and underscores, and be at most 64 characters. They must be unique
 within the applicable composition scope. `metadata` is the anonymous exception.
 Display labels are separate from identities; changing a choice label does not
@@ -85,8 +85,7 @@ radio "destination" {
   ]
 }
 
-scalar "reason" {
-  scalar = "text"
+text "reason" {
   prompt = "You chose ${destination.selected.label}. What appeals to you?"
   when = destination.answered
 }
@@ -136,7 +135,12 @@ registered type.
 |                      | [page](elements/page.md)                   | Page identity, membership and ordering         |
 |                      | [group](elements/group.md)                 | Compose related elements and their ordering    |
 |                      | [forEach](elements/forEach.md)             | Repeat elements over a collection              |
-| Respondent inputs    | [scalar](elements/scalar.md)               | Text, numeric and date values                  |
+| Respondent inputs    | [text](elements/text.md)                   | A text value                                   |
+|                      | [number](elements/number.md)               | A number                                       |
+|                      | [date](elements/date.md)                   | A date, to a chosen precision                  |
+|                      | [time](elements/time.md)                   | A time of day                                  |
+|                      | [textList](elements/textList.md)           | Several unlabelled text answers                |
+|                      | [numberList](elements/numberList.md)       | Several unlabelled number answers              |
 |                      | [radio](elements/radio.md)                 | One selected choice                            |
 |                      | [checkbox](elements/checkbox.md)           | Multiple selected choices                      |
 |                      | [rank](elements/rank.md)                   | Ranked choices                                 |
@@ -170,7 +174,7 @@ conformance examples.
 | Personalize prompts and record outcomes           | Selection outputs, content piping, termination | [Piping and completion](examples.md#piping-and-completion)               |
 | Compare several ideas on one grid                 | matrix, radio                                  | [Multi-item feedback](examples.md#multi-item-feedback)                   |
 | Reuse and filter a choice dictionary              | choiceList, radio, expressions                 | [Reusable and dynamic choices](examples.md#reusable-and-dynamic-choices) |
-| Organize questions and initialize editable drafts | page, scalar, radio, checkbox                  | [Pages and input behavior](examples.md#pages-and-input-behavior)         |
+| Organize questions and initialize editable drafts | page, text, number, radio, checkbox            | [Pages and input behavior](examples.md#pages-and-input-behavior)         |
 | Give a front end opaque rendering hints           | Annotations on page, group, forEach, inputs    | [Annotations](examples.md#annotations)                                   |
 | Offer one survey in several languages             | translation files                              | [Translations](examples.md#translations)                                 |
 | Prioritize features with best/worst tasks         | sample, forEach, maxdiff                       | [MaxDiff](examples.md#maxdiff)                                           |

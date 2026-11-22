@@ -7,7 +7,7 @@ This is a language/package implementation, not a respondent engine or OSP integr
 ## Implementation status
 
 - Direct `choices = options.value` and comprehensions lower to the existing tagged expression IR. Canonical radio HCL emits the direct form; the tagged forms are also read.
-- `validation = [{ expression = ..., message = ... }]` lowers to tagged predicate IR. Other constraint kinds, unrelated input fields, conflicting ordering controls, duplicate typed values and empty prompts fail.
+- `validation = [{ expression = ..., message = ... }]` is kept as written in the IR. Any other rule shape, unrelated input fields, conflicting ordering controls, duplicate typed values and empty prompts fail.
 - `input.orderFrom` remains supported as an expression returning an array of choice values, matching the existing ordering helper. It has ordinary lexical scope, without implicit per-choice aliases.
 - `default` initializes an unanswered input once and dynamic `disabled` controls input editability; see [input behavior](input-behavior.md). Choice `locked` remains accepted with its existing choice-level meaning; input-level disabled is not a drop-in replacement for it.
 - Top-level radio outputs are closed: value, selected, answered, presented, otherText, noAnswer and entryTrace. Selected now describes only value and resolved label. Nested unknown properties and external untyped results remain conservatively inferred and are not exhaustive runtime proof.

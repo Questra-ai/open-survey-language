@@ -22,9 +22,8 @@ radio "preference" {
   ]
 }
 
-scalar "reason" {
+text "reason" {
   page = preferences.id
-  scalar = "text"
   prompt = "Why do you prefer it?"
 }
 ```
@@ -46,7 +45,8 @@ ordering attribute.
 1. **A declared page sits where its `page` block is written.** Moving the block
    moves the page.
 2. **A presented element that names no page is a page of its own**, where the
-   element is written. Presented elements are the questions (`scalar`, `radio`,
+   element is written. Presented elements are the questions (`text`, `number`,
+   `date`, `time`, `textList`, `numberList`, `radio`,
    `checkbox`, `rank`, `matrix`, `maxdiff`, `conjoint`,
    `recording`, `textHighlight`), `display` and `group`. A `forEach` is a
    position too, where it is written; its iterations are paged as described

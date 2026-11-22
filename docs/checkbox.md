@@ -43,8 +43,8 @@ it does not silently bypass min/max. Do not configure a minimum above one if an
 exclusive choice must be usable. Choice `locked` retains preselected/non-changeable
 meaning; hosts enforce it separately from `lockPosition` display ordering.
 
-`validation` accepts only boolean `{ expression, message? }` predicates (the old
-`kind = "expression"` wrapper remains accepted). During submission predicates
+`validation` accepts only boolean `{ expression, message? }` predicates, the one
+form of validation rule on every element. During submission predicates
 address the candidate value. `noAnswer = { code, label }` is a separate explicit
 opt-out: it satisfies requiredness and bypasses selection-count/value predicates.
 Opt-out is not an exclusive

@@ -29,21 +29,18 @@ display "welcome" {
 # Page 2: two questions on one page.
 page "about" {}
 
-scalar "age" {
+number "age" {
   page   = about.id
-  scalar = "number"
   prompt = "How old are you?"
 }
 
-scalar "city" {
+text "city" {
   page   = about.id
-  scalar = "text"
   prompt = "Which city do you live in?"
 }
 
 # Page 3.
-scalar "comments" {
-  scalar = "text"
+text "comments" {
   prompt = "Anything else to add?"
 }
 ```
