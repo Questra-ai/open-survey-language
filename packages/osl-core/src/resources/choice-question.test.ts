@@ -146,6 +146,67 @@ rank "Q1" {
   });
 
   it.each([
+    "otherSpecify = true",
+    "otherSpecify = false",
+    'otherSpecify = { prompt = "Which?", required = true }',
+    "locked = true",
+    "locked = false",
+    "exclusive = true",
+    "when = Q0.value == 1",
+    "terminate = true",
+    'terminate = { message = "Thank you." }',
+    'terminate = { outcome = nonBuyer, message = "Thank you." }',
+    "terminate = { outcome = screenOut }",
+  ])(
+    "accepts a literal entry in an expression written as a literal list writes it: %s",
+    async (setting) => {
+      const source = (
+        choices: string,
+      ) => `outcome "nonBuyer" { disposition = "screenOut" }
+radio "Q0" {
+  prompt  = "Do you buy?"
+  choices = [{ value = 1, label = "Yes" }, { value = 2, label = "No" }]
+}
+checkbox "Q1" {
+  prompt  = "Which?"
+  choices = ${choices}
+}`;
+      const entry = `{ value = 99, label = "Other", ${setting} }`;
+      expect(findings(await program(source(`[${entry}]`)))).toEqual([]);
+      expect(
+        findings(
+          await program(
+            source(
+              `concat(Q0.shown, [${entry}, { key = "g", label = "G", locked = false, choices = [${entry.replace("99", "98")}] }])`,
+            ),
+          ),
+        ),
+      ).toEqual([]);
+    },
+  );
+
+  it("checks the outcome of an inline terminate written in an expression", async () => {
+    const p = await program(`radio "Q0" {
+  prompt  = "Do you buy?"
+  choices = [{ value = 1, label = "Yes" }]
+}
+radio "Q1" {
+  prompt  = "Which?"
+  choices = concat(Q0.shown, [{ value = 98, label = "A", terminate = { outcome = missing } }, { value = 99, label = "B", terminate = { outcome = Q0 } }])
+}`);
+    expect(findings(p)).toEqual([
+      {
+        path: "program[1].choices.expression",
+        level: "low",
+        reasons: [
+          'outcome "missing" is not declared',
+          '"Q0" is not an outcome; a choice\'s `terminate.outcome` must name a declared `outcome` or a built-in one (`screenOut` or `complete`)',
+        ],
+      },
+    ]);
+  });
+
+  it.each([
     [
       'choices = { kind = "static", choices = [{ value = 1, label = "A" }] }',
       'radio "Q" choices must be a list of choices or an expression',

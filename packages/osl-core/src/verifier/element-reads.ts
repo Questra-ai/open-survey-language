@@ -9,8 +9,9 @@
  *   - a `forEach` name is the list of its passes;
  *   - a `table` name is the first argument of a function that reads a table
  *     (`lookup`, `lookupRow`, `lookupRows`, `column`, `rows`);
- *   - an `outcome` name is the `outcome` of a choice's inline `terminate`
- *     written in a list expression.
+ *   - the `outcome` of a choice's inline `terminate` written in a list
+ *     expression is a reference to an outcome, checked as one (see
+ *     `inlineTerminateOutcomes`).
  *
  * The same rule holds for an element read through a loop pass:
  * `pass.rating.value`, never `pass.rating`.
@@ -101,10 +102,9 @@ export function elementReads(
 
   /**
    * `allowed` names a position where an element read whole is meaningful:
-   * `table` for a table function's first argument, `outcome` for an inline
-   * terminate's outcome.
+   * `table` for a table function's first argument.
    */
-  const visit = (n: Node, allowed?: "table" | "outcome"): void => {
+  const visit = (n: Node, allowed?: "table"): void => {
     switch (n.t) {
       case "ident": {
         if (isLocal(n.name)) return;
@@ -158,10 +158,10 @@ export function elementReads(
         return;
       case "obj":
         for (const [key, value] of n.entries) {
-          if (key === "terminate" && value.t === "obj")
+          if (key === "terminate" && value.t === "obj") {
             for (const [field, inner] of value.entries)
-              visit(inner, field === "outcome" ? "outcome" : undefined);
-          else visit(value);
+              if (field !== "outcome" || inner.t !== "ident") visit(inner);
+          } else visit(value);
         }
         return;
       case "arrow":
@@ -207,6 +207,29 @@ function written(n: Node): string {
       ? `${written(n.obj)}[${n.prop}]`
       : `${written(n.obj)}.${n.prop}`;
   return "…";
+}
+
+/**
+ * The outcomes named by the inline terminates of the literal entries in a
+ * list expression: `{ value = 9, label = "None", terminate = { outcome = x } }`.
+ * Each is a reference to an outcome, not an expression.
+ */
+export function inlineTerminateOutcomes(node: Node): string[] {
+  const out: string[] = [];
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) return value.forEach(visit);
+    if (!value || typeof value !== "object" || !("t" in value)) return;
+    const n = value as Node;
+    if (n.t === "obj")
+      for (const [key, inner] of n.entries)
+        if (key === "terminate" && inner.t === "obj")
+          for (const [field, outcome] of inner.entries)
+            if (field === "outcome" && outcome.t === "ident")
+              out.push(outcome.name);
+    Object.values(n).forEach(visit);
+  };
+  visit(node);
+  return out;
 }
 
 /** What an element read whole should be written as instead. */

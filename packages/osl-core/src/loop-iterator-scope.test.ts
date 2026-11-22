@@ -128,6 +128,55 @@ var "wrong" {
       ],
     ]);
   });
+
+  it("reports an unknown member of a pass's element in every field that holds an expression", async () => {
+    const result = await findings(`choiceList "claims" {
+  choices = [{ value = 1, label = "A" }, { value = 2, label = "B" }, { value = 3, label = "C" }]
+}
+table "design" {
+  from    = file("design.csv")
+  columns = { version = "number", task = "number", item = "number" }
+}
+assign "sets" {
+  design = design
+}
+forEach "tasks" {
+  over = sets.tasks
+  maxdiff "Q1" {
+    prompt     = "Which?"
+    set        = tasks.item
+    items      = claims.choices
+    mostLabel  = "Most"
+    leastLabel = "Least"
+  }
+}
+var "picks" {
+  expression = [for t in tasks : t.Q1.mostx]
+}
+display "shown" {
+  when    = length([for t in tasks : t.Q1.mosty]) > 0
+  content = "\${length([for t in tasks : t.Q1.mostz])}"
+}
+forEach "again" {
+  over = [for t in tasks : t.Q1.mostw]
+  display "each" {
+    content = "Again."
+  }
+}
+`);
+    expect(result).toEqual([
+      [
+        "program[4].expression",
+        'expression object does not expose member "mostx"',
+      ],
+      [
+        "program[5].content",
+        'expression object does not expose member "mostz"',
+      ],
+      ["program[5].when", 'expression object does not expose member "mosty"'],
+      ["program[6].over", 'expression object does not expose member "mostw"'],
+    ]);
+  });
 });
 
 describe("loop indexes", () => {

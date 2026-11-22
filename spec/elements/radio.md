@@ -34,6 +34,8 @@ An entry of a literal list is a choice or a group:
 - A **choice** is the entry with a `value`: `{ value, label }`, plus optional `locked`, `when`, `otherSpecify` and `terminate`. `exclusive` is a `checkbox` setting.
 - A **group** is `{ key, label, order, locked, choices }`. `key` names the group and addresses its heading in a translation file; `label` is the heading; `choices` holds one or more choices. A group holds choices only, never another group.
 
+A choice or group written literally inside an expression, such as the "None of them" above, takes exactly the settings a literal list takes, written the same way: `locked`, `exclusive`, `otherSpecify` and `terminate` as `true` or `false` (or the record `otherSpecify` and `terminate` allow), and `when` as a condition. The `outcome` of its `terminate` is a reference to an outcome, checked as on a literal list.
+
 ```hcl
 choices = [
   {

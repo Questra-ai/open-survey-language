@@ -152,6 +152,80 @@ export function mapChoiceEntries<C, G extends GroupOf<C>>(
 }
 
 /**
+ * How each choice setting is written, in a literal list and in a list
+ * expression alike: a flag is `true` or `false`, `otherSpecify` and
+ * `terminate` are `true`, `false` or their record, and inside an expression a
+ * `when` is the condition's boolean. The normalized form keeps only what is
+ * on (`locked: true`, `otherSpecify: {}`, `terminate: {}`).
+ */
+const WRITTEN_SETTINGS: Readonly<Record<string, z.ZodType>> = {
+  locked: z.boolean(),
+  exclusive: z.boolean(),
+  when: z.boolean(),
+  otherSpecify: z.union([z.boolean(), ChoiceOtherSpecifySchema]),
+  terminate: z.union([z.boolean(), ChoiceTerminateSchema]),
+};
+
+/** The settings a choice shape has, in their written form. */
+function writtenSettings(shape: Readonly<Record<string, unknown>>) {
+  return Object.fromEntries(
+    Object.entries(WRITTEN_SETTINGS)
+      .filter(([key]) => Object.hasOwn(shape, key))
+      .map(([key, schema]) => [key, schema.optional()]),
+  );
+}
+
+/** Written forms of list schemas, by the normalized list schema. */
+const WRITTEN_LISTS = new WeakMap<z.ZodType, z.ZodType>();
+
+/**
+ * The written form of a list of choices: what a literal entry inside a list
+ * expression may be, such as the "None of them" in
+ * `concat(Q7.shown, [{ value = 97, label = "None of them", terminate = true }])`.
+ * It accepts exactly what a literal list accepts. A list with no written
+ * form of its own is written as it is normalized.
+ */
+export function writtenListSchema(list: z.ZodType): z.ZodType {
+  return WRITTEN_LISTS.get(list) ?? list;
+}
+
+function entriesSchema<C extends z.ZodType, G extends z.ZodType>(
+  choice: C,
+  group: G,
+  owner: string,
+) {
+  return z.array(z.union([group, choice])).superRefine((entries, ctx) => {
+    const values = new Set<string>();
+    const keys = new Set<string>();
+    (entries as ChoiceEntry[]).forEach((entry, i) => {
+      const choices: Array<readonly [Choice, (string | number)[]]> = [];
+      if (isChoiceGroup<Choice, ChoiceGroup>(entry)) {
+        if (keys.has(entry.key))
+          ctx.addIssue({
+            code: "custom",
+            path: [i, "key"],
+            message: `${owner} group keys must be unique`,
+          });
+        keys.add(entry.key);
+        entry.choices.forEach((choice, j) =>
+          choices.push([choice, [i, "choices", j]]),
+        );
+      } else choices.push([entry, [i]]);
+      for (const [choice, path] of choices) {
+        const key = `${typeof choice.value}:${JSON.stringify(choice.value)}`;
+        if (values.has(key))
+          ctx.addIssue({
+            code: "custom",
+            path: [...path, "value"],
+            message: `${owner} choice values must be unique by type and value`,
+          });
+        values.add(key);
+      }
+    });
+  });
+}
+
+/**
  * The list form of `choices`: entries that are choices or groups, with choice
  * values unique by type and value across the whole list and group keys unique.
  */
@@ -159,35 +233,14 @@ export function choiceEntriesSchema<C extends z.ZodType<Choice>>(
   choice: C,
   owner: string,
 ) {
-  return z
-    .array(z.union([choiceGroupSchema(choice), choice]))
-    .superRefine((entries, ctx) => {
-      const values = new Set<string>();
-      const keys = new Set<string>();
-      (entries as ChoiceEntry[]).forEach((entry, i) => {
-        const choices: Array<readonly [Choice, (string | number)[]]> = [];
-        if (isChoiceGroup<Choice, ChoiceGroup>(entry)) {
-          if (keys.has(entry.key))
-            ctx.addIssue({
-              code: "custom",
-              path: [i, "key"],
-              message: `${owner} group keys must be unique`,
-            });
-          keys.add(entry.key);
-          entry.choices.forEach((choice, j) =>
-            choices.push([choice, [i, "choices", j]]),
-          );
-        } else choices.push([entry, [i]]);
-        for (const [choice, path] of choices) {
-          const key = `${typeof choice.value}:${JSON.stringify(choice.value)}`;
-          if (values.has(key))
-            ctx.addIssue({
-              code: "custom",
-              path: [...path, "value"],
-              message: `${owner} choice values must be unique by type and value`,
-            });
-          values.add(key);
-        }
-      });
-    });
+  const list = entriesSchema(choice, choiceGroupSchema(choice), owner);
+  if (choice instanceof z.ZodObject) {
+    const written = choice.extend(writtenSettings(choice.shape));
+    const group = choiceGroupSchema(written);
+    WRITTEN_LISTS.set(
+      list,
+      entriesSchema(written, group.extend(writtenSettings(group.shape)), owner),
+    );
+  }
+  return list;
 }

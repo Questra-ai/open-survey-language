@@ -14,19 +14,24 @@ import { z } from "zod";
 import {
   ChoiceSchema,
   choiceEntriesSchema,
+  writtenListSchema,
   type Choice,
   type ChoiceEntry,
 } from "./choice.ts";
 import { expressionField, type Expression } from "./expression.ts";
 
-/** A literal list or an expression, for the given list schema. */
+/**
+ * A literal list or an expression, for the given list schema. An expression
+ * is checked against the list's written form, so a literal entry inside it
+ * accepts exactly what a literal list accepts.
+ */
 export function choiceSourceSchema<L extends z.ZodType>(list: L) {
   return z.discriminatedUnion("kind", [
     z.object({ kind: z.literal("static"), choices: list }),
     z.object({
       kind: z.literal("expression"),
       /** Must evaluate to a list of choices. */
-      expression: expressionField(list),
+      expression: expressionField(writtenListSchema(list)),
     }),
   ]);
 }

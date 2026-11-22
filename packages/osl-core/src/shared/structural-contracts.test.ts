@@ -164,7 +164,7 @@ describe("ordinary structural result schemas", () => {
     ).toBe(true);
     expect(
       verifyProgram(
-        program('[{value=1,label="One",locked=false}]'),
+        program('[{value=1,label="One",locked="yes"}]'),
       ).triage.some((f) =>
         f.reasons.some((r) =>
           r.includes("literal expression result violates schema"),

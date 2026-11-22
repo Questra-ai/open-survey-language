@@ -390,7 +390,14 @@ function collectReferences(
         for (const i of n.items) visit(i);
         return;
       case "obj":
-        for (const [, v] of n.entries) visit(v);
+        for (const [key, v] of n.entries) {
+          // An inline terminate's outcome is a reference to an outcome,
+          // checked as one with the list it is written in.
+          if (key === "terminate" && v.t === "obj") {
+            for (const [field, inner] of v.entries)
+              if (field !== "outcome" || inner.t !== "ident") visit(inner);
+          } else visit(v);
+        }
         return;
       case "arrow":
         localScope.push(new Set(n.params));

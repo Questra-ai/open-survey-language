@@ -18,6 +18,7 @@ import {
   type Expression,
   type InputSpec,
 } from "../shared/index.ts";
+import { ChoiceGroupSchema, ChoiceSchema } from "../shared/choice.ts";
 
 import { isObject } from "./helpers.ts";
 import {
@@ -116,23 +117,9 @@ export function mapChoiceEntries(
   );
 }
 
-const CHOICE_ATTRIBUTES = new Set([
-  "value",
-  "label",
-  "locked",
-  "exclusive",
-  "terminate",
-  "otherSpecify",
-  "when",
-]);
-
-const CHOICE_GROUP_ATTRIBUTES = new Set([
-  "key",
-  "label",
-  "order",
-  "locked",
-  "choices",
-]);
+/** The settings a choice and a group may be written with, from their schemas. */
+const CHOICE_ATTRIBUTES = new Set(Object.keys(ChoiceSchema.shape));
+const CHOICE_GROUP_ATTRIBUTES = new Set(Object.keys(ChoiceGroupSchema.shape));
 
 /** An entry with a `value` is a choice; an entry without one is a group. */
 function mapChoiceEntry(

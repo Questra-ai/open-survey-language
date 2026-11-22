@@ -21,6 +21,8 @@ import {
 } from "./expression-checks.ts";
 import { checkContentMarkup } from "./content-markup.ts";
 import { checkChoiceGroups } from "./choice-group-labels.ts";
+import { inlineTerminateOutcomes } from "./element-reads.ts";
+import { parseExpression } from "../expressions/index.ts";
 
 export type DataTypeCheckCtx = {
   scope: Scope;
@@ -146,6 +148,16 @@ function visitChoiceSource(
             ctx.arrayBindingScalarComparisonLevel,
         },
       );
+      const parsed = parseExpression(src.expression);
+      if (parsed.ok)
+        for (const outcome of new Set(inlineTerminateOutcomes(parsed.node)))
+          checkOutcomeReference(
+            outcome,
+            `${path}.expression`,
+            ctx.scope,
+            (finding) => ctx.findings.push(finding),
+            { owner: "a choice's `terminate.outcome`" },
+          );
       return;
     }
   }
