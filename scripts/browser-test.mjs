@@ -71,7 +71,7 @@ try {
     (await createLanguageService(parse).diagnostics(golden.diagnostic.source))
       .diagnostics,
   );
-  for (const name of ["all-resources", "cross", "research", "matrix"]) {
+  for (const name of ["all-resources", "cross", "research", "grids"]) {
     const source = await readFile(`examples/${name}.osl`, "utf8");
     const actual = await page.evaluate(async (text) => {
       const { model, adapter } = window.oslDemo;

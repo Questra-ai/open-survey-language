@@ -186,39 +186,6 @@ export function checkExpressionScope(
         if (quota?.kind === "quota" && isQuotaCell(quota, ref.member)) continue;
       }
 
-      // Matrix `<X>.r<digits>` shorthand — a convention in which row IDs
-      // literally look like `r1`, `r2`. The IR keeps row codes as the row Choice's `value`
-      // literal (typically integers), so the canonical access is
-      // `<X>.value[<rowCode>]`. Surface a targeted finding so authors
-      // and LLM candidates get the exact rewrite rather than the
-      // generic "matrix does not expose .r1" message that would land
-      // via `resourceKindExposesMember` once `r1` lookups in
-      // EXPRESSION_MEMBERS return `undefined` (treated as
-      // "don't-flag"). Also covers `<X>.c<digits>` for column-side
-      // shorthand (less common but follows the same pattern).
-      if (kind === "matrix") {
-        const rowMatch = /^r(\d+)$/.exec(ref.member);
-        const colMatch = /^c(\d+)$/.exec(ref.member);
-        if (rowMatch) {
-          const idx = rowMatch[1]!;
-          findings.push({
-            path,
-            level: "medium",
-            reason: `expression references "${ref.root}.${ref.member}" but matrix rows are accessed via \`${ref.root}.value[${idx}]\` (the row's integer \`value\` as the key) — the \`.r${idx}\` shorthand is not part of the IR`,
-          });
-          continue;
-        }
-        if (colMatch) {
-          const idx = colMatch[1]!;
-          findings.push({
-            path,
-            level: "medium",
-            reason: `expression references "${ref.root}.${ref.member}" but matrix columns are accessed via the per-row cell record (\`${ref.root}.value[<rowCode>][${idx}]\` for rate/allocate, or \`contains(${ref.root}.value[<rowCode>], ${idx})\` for pickMany) — the \`.c${idx}\` shorthand is not part of the IR`,
-          });
-          continue;
-        }
-      }
-
       const exposes = resourceKindExposesMember(kind, ref.member);
       if (exposes === false) {
         findings.push({

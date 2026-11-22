@@ -49,7 +49,6 @@ import {
   mapChoice,
   mapChoiceEntries,
   mapChoiceSource,
-  mapMatrixAnswer,
   mapValue,
   readElementFields,
 } from "./shared-mappers.ts";
@@ -284,7 +283,6 @@ function makeHclMapContext(): HclMapContext {
     mapChoiceSource,
     mapChoiceEntries,
     mapChoice,
-    mapMatrixAnswer,
     asInputSpec,
     asValidation,
   };

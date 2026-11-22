@@ -34,7 +34,7 @@ const ctx: ChoiceSourceRegistry = {
     ],
   ]),
   choiceVars: new Map(),
-  matrices: new Map(),
+  grids: new Map(),
 };
 
 describe("finite appended choices", () => {

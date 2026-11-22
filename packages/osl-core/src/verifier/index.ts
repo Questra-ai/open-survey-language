@@ -350,8 +350,8 @@ function collectNames(
  *     value-bearing list; sample bindings expose `.value` and `.assigned`
  *     and are referenced by code in expressions).
  *
- * Skipped kinds: the typed inputs (no choices), `matrix`
- * (rows/cols use a different reference syntax), `cross` (per-attribute
+ * Skipped kinds: the typed inputs (no choices), the grids (rows and
+ * columns are read by key, not compared as values), `cross` (per-attribute
  * leveling, not choice values), `forEach` / presentation resources (no
  * value semantics).
  */

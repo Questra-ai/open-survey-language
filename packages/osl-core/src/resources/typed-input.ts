@@ -50,7 +50,7 @@ export const OptOutSchema = z
 export type MessageKey = "required" | "range" | "length" | "format";
 
 /** `messages` accepts only the failures that can occur on the element. */
-function messagesSchema(keys: readonly MessageKey[]) {
+export function messagesSchema(keys: readonly MessageKey[]) {
   return z
     .object(
       Object.fromEntries(keys.map((key) => [key, ContentSchema.optional()])),
@@ -156,16 +156,7 @@ export function readTypedInputFields(
   if (placeholder !== undefined) out.placeholder = placeholder;
   if (body.optOut !== undefined) out.optOut = readOptOut(body.optOut, ctx);
   if (body.messages !== undefined)
-    out.messages = ctx.isObject(body.messages)
-      ? Object.fromEntries(
-          Object.entries(body.messages).map(([key, value]) => [
-            key,
-            typeof value === "string"
-              ? ctx.readContent(value)
-              : ctx.mapValue(value),
-          ]),
-        )
-      : ctx.mapValue(body.messages);
+    out.messages = readMessages(body.messages, ctx);
   for (const key of plainFields)
     if (body[key] !== undefined) out[key] = ctx.mapValue(body[key]);
   for (const key of expressionFields)
@@ -174,7 +165,21 @@ export function readTypedInputFields(
   return { ...out, ...ctx.readElementFields(body) };
 }
 
-function readOptOut(raw: unknown, ctx: HclMapContext): unknown {
+/** HCL → IR for `messages`: each wording is content. */
+export function readMessages(raw: unknown, ctx: HclMapContext): unknown {
+  return ctx.isObject(raw)
+    ? Object.fromEntries(
+        Object.entries(raw).map(([key, value]) => [
+          key,
+          typeof value === "string"
+            ? ctx.readContent(value)
+            : ctx.mapValue(value),
+        ]),
+      )
+    : ctx.mapValue(raw);
+}
+
+export function readOptOut(raw: unknown, ctx: HclMapContext): unknown {
   if (!Array.isArray(raw)) return ctx.mapValue(raw);
   return raw.map((entry) => {
     if (!ctx.isObject(entry)) return ctx.mapValue(entry);

@@ -74,7 +74,7 @@ Number input. Collects a number, whole when integer = true, between min and max.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `page`, `placeholder`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `page`, `placeholder`, `prefix`, `prompt`, `suffix`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
 
@@ -302,21 +302,125 @@ Output schema: [rank](outputs/rank.json). Cross-field refinements remain normati
 
 - **presented**: Execution presented this element; false also permits an auto-set answer. Example: `order.presented`.
 
-## matrix
+## radioGrid
 
-[matrix element guide](elements/matrix.md)
+[radioGrid element guide](elements/radioGrid.md)
 
-Grid input. Rows × cols with per-cell semantics encoded in `answer` (pickOne/pickMany/rate/allocate).
+Grid of single picks. Each row holds one pick from the columns; columnMin and columnMax bound how many rows pick each column.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `answer`, `autoSet`, `cols`, `default`, `disabled`, `endLabels`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `rows`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `columnMax`, `columnMin`, `columnOrder`, `columns`, `default`, `disabled`, `instructions`, `messages`, `optional`, `page`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [rows](expressions.md#rows), [cols](expressions.md#cols), [answerCount](expressions.md#answercount).
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns).
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/matrix.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/matrix.ts)
+[Complete normalized schema](schemas/radioGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/radio-grid.ts)
+
+Output schema: [radioGrid](outputs/radioGrid.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: The picked column value of each row, keyed by row value: `taste.value["sweet"]`. A row left blank on an optional grid is null; the whole value is null before submission. Example: `taste.value["sweet"]`.
+
+- **selected**: The picked column of each row as `{ value, label }`, keyed by row value: `taste.selected["sweet"].label`. A row left blank is null; the whole value is null before submission. Example: `taste.selected["sweet"].label`.
+
+- **rows**: Its rows and row groups in the order written, with their settings. No respondent state. Example: `[for r in taste.rows : r.label]`.
+
+- **columns**: Its columns and column groups in the order written, with their settings. No respondent state. Example: `[for c in taste.columns : c.label]`.
+
+- **answered**: An answer was submitted. Example: `taste.answered`.
+
+- **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `taste.presented`.
+
+## checkboxGrid
+
+[checkboxGrid element guide](elements/checkboxGrid.md)
+
+Grid of multiple picks. Each row holds one or more picks from the columns, between min and max; columnMin and columnMax bound how many rows pick each column.
+
+HCL form: one quoted identifier label.
+
+Fields: `annotations`, `autoSet`, `columnMax`, `columnMin`, `columnOrder`, `columns`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `page`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
+
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns).
+
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+
+[Complete normalized schema](schemas/checkboxGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/checkbox-grid.ts)
+
+Output schema: [checkboxGrid](outputs/checkboxGrid.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: The picked column values of each row in the order picked, keyed by row value: `contains(seen.value["park"], "spring")`. A row left blank on an optional grid is []; the whole value is null before submission. Example: `contains(seen.value["park"], "spring")`.
+
+- **selected**: The picked columns of each row as `{ value, label }` records in the order picked, keyed by row value: `[for c in seen.selected["park"] : c.label]`. The whole value is null before submission. Example: `[for c in seen.selected["park"] : c.label]`.
+
+- **rows**: Its rows and row groups in the order written, with their settings. No respondent state. Example: `[for r in seen.rows : r.label]`.
+
+- **columns**: Its columns and column groups in the order written, with their settings. No respondent state. Example: `[for c in seen.columns : c.label]`.
+
+- **answered**: An answer was submitted. Example: `seen.answered`.
+
+- **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `seen.presented`.
+
+## numberGrid
+
+[numberGrid element guide](elements/numberGrid.md)
+
+Grid of numbers. Each cell holds a number, limited by integer, min and max; rowSum and columnSum set what rows or columns add up to.
+
+HCL form: one quoted identifier label.
+
+Fields: `annotations`, `autoSet`, `columnOrder`, `columnSum`, `columns`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `page`, `prefix`, `prompt`, `rowOrder`, `rowSum`, `rows`, `suffix`, `validation`, `when`.
+
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout), [rows](expressions.md#rows), [columns](expressions.md#columns).
+
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+
+[Complete normalized schema](schemas/numberGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/number-grid.ts)
+
+Output schema: [numberGrid](outputs/numberGrid.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: The numbers of each row, keyed by row value: a record keyed by column value (`spend.value["food"]["week"]`), or, without columns, the row's one number (`spend.value["food"]`). A blank cell is null; the whole value is null before submission and on an opt-out. Example: `spend.value["food"]["week"]`.
+
+- **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `spend.optOut`.
+
+- **answered**: An answer or an opt-out was submitted. Example: `spend.answered`.
+
+- **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `spend.presented`.
+
+- **rows**: Its rows and row groups in the order written, with their settings. No respondent state. Example: `[for r in spend.rows : r.label]`.
+
+- **columns**: Its columns and column groups in the order written, with their settings. No respondent state. Example: `[for c in spend.columns : c.label]`.
+
+## textGrid
+
+[textGrid element guide](elements/textGrid.md)
+
+Grid of text. Each cell holds text, limited by minLength, maxLength, format and pattern.
+
+HCL form: one quoted identifier label.
+
+Fields: `annotations`, `autoSet`, `columnOrder`, `columns`, `default`, `disabled`, `format`, `instructions`, `maxLength`, `messages`, `minLength`, `optOut`, `optional`, `page`, `pattern`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
+
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout), [rows](expressions.md#rows), [columns](expressions.md#columns).
+
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+
+[Complete normalized schema](schemas/textGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text-grid.ts)
+
+Output schema: [textGrid](outputs/textGrid.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: The text of each row, keyed by row value: a record keyed by column value (`contacts.value["first"]["email"]`), or, without columns, the row's one text (`contacts.value["first"]`). A blank cell is null; the whole value is null before submission and on an opt-out. Example: `contacts.value["first"]["email"]`.
+
+- **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `contacts.optOut`.
+
+- **answered**: An answer or an opt-out was submitted. Example: `contacts.answered`.
+
+- **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `contacts.presented`.
+
+- **rows**: Its rows and row groups in the order written, with their settings. No respondent state. Example: `[for r in contacts.rows : r.label]`.
+
+- **columns**: Its columns and column groups in the order written, with their settings. No respondent state. Example: `[for c in contacts.columns : c.label]`.
 
 ## maxdiff
 

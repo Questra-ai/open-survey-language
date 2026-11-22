@@ -113,9 +113,15 @@ export function expressionChoiceLabels(
   return out;
 }
 
-/** The translation field key of a literal: `choices.<value or key>.label`. */
-export function expressionChoiceField(entry: ExpressionChoiceLabel): string {
-  return `choices.${"value" in entry.address ? String(entry.address.value) : entry.address.key}.label`;
+/**
+ * The translation field key of a literal: `choices.<value or key>.label`, or
+ * the same under a grid's `rows` or `columns`.
+ */
+export function expressionChoiceField(
+  entry: ExpressionChoiceLabel,
+  list = "choices",
+): string {
+  return `${list}.${"value" in entry.address ? String(entry.address.value) : entry.address.key}.label`;
 }
 
 /** Replace the label of the literal addressed by `field` with `text`. */
@@ -124,8 +130,9 @@ export function replaceExpressionChoiceLabel(
   field: string,
   text: string,
 ): string {
+  const list = field.slice(0, field.indexOf("."));
   const entry = expressionChoiceLabels(expression).find(
-    (candidate) => expressionChoiceField(candidate) === field,
+    (candidate) => expressionChoiceField(candidate, list) === field,
   );
   if (!entry) return expression;
   return (

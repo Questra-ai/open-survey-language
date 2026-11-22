@@ -281,7 +281,9 @@
             },
             "integer": { "type": "boolean" },
             "min": { "type": "number" },
-            "max": { "type": "number" }
+            "max": { "type": "number" },
+            "prefix": { "type": "string" },
+            "suffix": { "type": "string" }
           },
           "required": ["kind", "name", "prompt"],
           "additionalProperties": false
@@ -727,72 +729,6 @@
               "type": "object",
               "properties": {
                 "randomize": {
-                  "anyOf": [
-                    { "type": "boolean" },
-                    {
-                      "type": "string",
-                      "enum": ["shuffle", "flip", "rflip", "rotate", "rrotate"]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "strategy": {
-                          "type": "string",
-                          "enum": [
-                            "shuffle",
-                            "flip",
-                            "rflip",
-                            "rotate",
-                            "rrotate"
-                          ]
-                        },
-                        "items": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        },
-                        "groups": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "randomizeRows": {
-                  "anyOf": [
-                    { "type": "boolean" },
-                    {
-                      "type": "string",
-                      "enum": ["shuffle", "flip", "rflip", "rotate", "rrotate"]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "strategy": {
-                          "type": "string",
-                          "enum": [
-                            "shuffle",
-                            "flip",
-                            "rflip",
-                            "rotate",
-                            "rrotate"
-                          ]
-                        },
-                        "items": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        },
-                        "groups": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "randomizeCols": {
                   "anyOf": [
                     { "type": "boolean" },
                     {
@@ -1497,7 +1433,7 @@
         {
           "type": "object",
           "properties": {
-            "kind": { "type": "string", "const": "matrix" },
+            "kind": { "type": "string", "const": "radioGrid" },
             "name": {
               "type": "string",
               "minLength": 1,
@@ -1552,30 +1488,105 @@
                                       "type": "boolean",
                                       "const": true
                                     },
-                                    "exclusive": {
+                                    "when": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "leftLabel": { "type": "string" },
+                                    "rightLabel": { "type": "string" }
+                                  },
+                                  "required": ["value", "label"],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": ["key", "label", "choices"],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "anyOf": [
+                                  { "type": "string" },
+                                  { "type": "number" },
+                                  { "type": "boolean" }
+                                ]
+                              },
+                              "label": { "type": "string" },
+                              "locked": { "type": "boolean", "const": true },
+                              "when": { "type": "string", "minLength": 1 },
+                              "leftLabel": { "type": "string" },
+                              "rightLabel": { "type": "string" }
+                            },
+                            "required": ["value", "label"],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["kind", "choices"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "expression" },
+                    "expression": { "type": "string", "minLength": 1 }
+                  },
+                  "required": ["kind", "expression"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "columns": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "static" },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64,
+                                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                              },
+                              "label": { "type": "string" },
+                              "order": {
+                                "type": "string",
+                                "enum": [
+                                  "shuffle",
+                                  "alphabetical",
+                                  "rotate",
+                                  "flip"
+                                ]
+                              },
+                              "locked": { "type": "boolean", "const": true },
+                              "choices": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "value": {
+                                      "anyOf": [
+                                        { "type": "string" },
+                                        { "type": "number" },
+                                        { "type": "boolean" }
+                                      ]
+                                    },
+                                    "label": { "type": "string" },
+                                    "locked": {
                                       "type": "boolean",
                                       "const": true
-                                    },
-                                    "terminate": {
-                                      "type": "object",
-                                      "properties": {
-                                        "outcome": {
-                                          "type": "string",
-                                          "minLength": 1,
-                                          "maxLength": 64,
-                                          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                                        }
-                                      },
-                                      "required": ["outcome"],
-                                      "additionalProperties": false
-                                    },
-                                    "otherSpecify": {
-                                      "type": "object",
-                                      "properties": {
-                                        "prompt": { "type": "string" },
-                                        "required": { "type": "boolean" }
-                                      },
-                                      "additionalProperties": false
                                     },
                                     "when": { "type": "string", "minLength": 1 }
                                   },
@@ -1599,28 +1610,6 @@
                               },
                               "label": { "type": "string" },
                               "locked": { "type": "boolean", "const": true },
-                              "exclusive": { "type": "boolean", "const": true },
-                              "terminate": {
-                                "type": "object",
-                                "properties": {
-                                  "outcome": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 64,
-                                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                                  }
-                                },
-                                "required": ["outcome"],
-                                "additionalProperties": false
-                              },
-                              "otherSpecify": {
-                                "type": "object",
-                                "properties": {
-                                  "prompt": { "type": "string" },
-                                  "required": { "type": "boolean" }
-                                },
-                                "additionalProperties": false
-                              },
                               "when": { "type": "string", "minLength": 1 }
                             },
                             "required": ["value", "label"],
@@ -1644,7 +1633,196 @@
                 }
               ]
             },
-            "cols": {
+            "rowOrder": {
+              "type": "string",
+              "enum": ["shuffle", "alphabetical", "rotate", "flip"]
+            },
+            "columnOrder": {
+              "type": "string",
+              "enum": ["shuffle", "alphabetical", "rotate", "flip"]
+            },
+            "columnMin": {
+              "description": "Fewest rows that pick each column.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "columnMax": {
+              "description": "Most rows that pick each column.",
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "prompt": { "type": "string" },
+            "instructions": { "type": "string" },
+            "validation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "expression": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["expression"],
+                "additionalProperties": false
+              }
+            },
+            "autoSet": {
+              "type": "object",
+              "properties": {
+                "when": { "type": "string", "minLength": 1 },
+                "value": { "type": "string", "minLength": 1 }
+              },
+              "required": ["when", "value"],
+              "additionalProperties": false
+            },
+            "default": { "type": "string", "minLength": 1 },
+            "disabled": { "type": "string", "minLength": 1 },
+            "optional": { "type": "boolean" },
+            "messages": {
+              "type": "object",
+              "properties": {
+                "required": { "type": "string" },
+                "range": { "type": "string" }
+              },
+              "additionalProperties": false
+            },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
+            },
+            "when": { "type": "string", "minLength": 1 }
+          },
+          "required": ["kind", "name", "rows", "columns", "prompt"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "checkboxGrid" },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "rows": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "static" },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64,
+                                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                              },
+                              "label": { "type": "string" },
+                              "order": {
+                                "type": "string",
+                                "enum": [
+                                  "shuffle",
+                                  "alphabetical",
+                                  "rotate",
+                                  "flip"
+                                ]
+                              },
+                              "locked": { "type": "boolean", "const": true },
+                              "choices": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "value": {
+                                      "anyOf": [
+                                        { "type": "string" },
+                                        { "type": "number" },
+                                        { "type": "boolean" }
+                                      ]
+                                    },
+                                    "label": { "type": "string" },
+                                    "locked": {
+                                      "type": "boolean",
+                                      "const": true
+                                    },
+                                    "when": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "leftLabel": { "type": "string" },
+                                    "rightLabel": { "type": "string" }
+                                  },
+                                  "required": ["value", "label"],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": ["key", "label", "choices"],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "anyOf": [
+                                  { "type": "string" },
+                                  { "type": "number" },
+                                  { "type": "boolean" }
+                                ]
+                              },
+                              "label": { "type": "string" },
+                              "locked": { "type": "boolean", "const": true },
+                              "when": { "type": "string", "minLength": 1 },
+                              "leftLabel": { "type": "string" },
+                              "rightLabel": { "type": "string" }
+                            },
+                            "required": ["value", "label"],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["kind", "choices"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "expression" },
+                    "expression": { "type": "string", "minLength": 1 }
+                  },
+                  "required": ["kind", "expression"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "columns": {
               "oneOf": [
                 {
                   "type": "object",
@@ -1696,27 +1874,6 @@
                                       "type": "boolean",
                                       "const": true
                                     },
-                                    "terminate": {
-                                      "type": "object",
-                                      "properties": {
-                                        "outcome": {
-                                          "type": "string",
-                                          "minLength": 1,
-                                          "maxLength": 64,
-                                          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                                        }
-                                      },
-                                      "required": ["outcome"],
-                                      "additionalProperties": false
-                                    },
-                                    "otherSpecify": {
-                                      "type": "object",
-                                      "properties": {
-                                        "prompt": { "type": "string" },
-                                        "required": { "type": "boolean" }
-                                      },
-                                      "additionalProperties": false
-                                    },
                                     "when": { "type": "string", "minLength": 1 }
                                   },
                                   "required": ["value", "label"],
@@ -1740,27 +1897,6 @@
                               "label": { "type": "string" },
                               "locked": { "type": "boolean", "const": true },
                               "exclusive": { "type": "boolean", "const": true },
-                              "terminate": {
-                                "type": "object",
-                                "properties": {
-                                  "outcome": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 64,
-                                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                                  }
-                                },
-                                "required": ["outcome"],
-                                "additionalProperties": false
-                              },
-                              "otherSpecify": {
-                                "type": "object",
-                                "properties": {
-                                  "prompt": { "type": "string" },
-                                  "required": { "type": "boolean" }
-                                },
-                                "additionalProperties": false
-                              },
                               "when": { "type": "string", "minLength": 1 }
                             },
                             "required": ["value", "label"],
@@ -1784,227 +1920,38 @@
                 }
               ]
             },
-            "answer": {
-              "oneOf": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": { "type": "string", "const": "pickOne" }
-                  },
-                  "required": ["kind"],
-                  "additionalProperties": false
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": { "type": "string", "const": "pickMany" },
-                    "min": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "maximum": 9007199254740991
-                    },
-                    "max": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    }
-                  },
-                  "required": ["kind"],
-                  "additionalProperties": false
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": { "type": "string", "const": "rate" },
-                    "scalar": {
-                      "type": "string",
-                      "enum": ["integer", "number", "boolean"]
-                    }
-                  },
-                  "required": ["kind", "scalar"],
-                  "additionalProperties": false
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "kind": { "type": "string", "const": "allocate" },
-                    "scalar": {
-                      "type": "string",
-                      "enum": ["integer", "number"]
-                    },
-                    "rowSum": {
-                      "type": "object",
-                      "properties": {
-                        "target": {
-                          "anyOf": [
-                            { "type": "number" },
-                            { "type": "string", "minLength": 1 }
-                          ]
-                        },
-                        "tolerance": { "type": "number" }
-                      },
-                      "additionalProperties": false
-                    },
-                    "colSum": {
-                      "type": "object",
-                      "properties": {
-                        "target": {
-                          "anyOf": [
-                            { "type": "number" },
-                            { "type": "string", "minLength": 1 }
-                          ]
-                        },
-                        "tolerance": { "type": "number" }
-                      },
-                      "additionalProperties": false
-                    },
-                    "valueRange": {
-                      "type": "object",
-                      "properties": {
-                        "min": { "type": "number" },
-                        "max": { "type": "number" }
-                      },
-                      "additionalProperties": false
-                    },
-                    "prefix": { "type": "string" },
-                    "suffix": { "type": "string" }
-                  },
-                  "required": ["kind", "scalar"],
-                  "additionalProperties": false
-                }
-              ]
+            "rowOrder": {
+              "type": "string",
+              "enum": ["shuffle", "alphabetical", "rotate", "flip"]
             },
-            "endLabels": {
-              "type": "object",
-              "properties": {
-                "row": {
-                  "type": "object",
-                  "properties": {
-                    "left": { "type": "string" },
-                    "right": { "type": "string" }
-                  },
-                  "additionalProperties": false
-                },
-                "col": {
-                  "type": "object",
-                  "properties": {
-                    "top": { "type": "string" },
-                    "bottom": { "type": "string" }
-                  },
-                  "additionalProperties": false
-                }
-              },
-              "additionalProperties": false
+            "columnOrder": {
+              "type": "string",
+              "enum": ["shuffle", "alphabetical", "rotate", "flip"]
+            },
+            "min": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "max": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "columnMin": {
+              "description": "Fewest rows that pick each column.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "columnMax": {
+              "description": "Most rows that pick each column.",
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
             },
             "prompt": { "type": "string" },
             "instructions": { "type": "string" },
-            "input": {
-              "type": "object",
-              "properties": {
-                "randomize": {
-                  "anyOf": [
-                    { "type": "boolean" },
-                    {
-                      "type": "string",
-                      "enum": ["shuffle", "flip", "rflip", "rotate", "rrotate"]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "strategy": {
-                          "type": "string",
-                          "enum": [
-                            "shuffle",
-                            "flip",
-                            "rflip",
-                            "rotate",
-                            "rrotate"
-                          ]
-                        },
-                        "items": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        },
-                        "groups": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "randomizeRows": {
-                  "anyOf": [
-                    { "type": "boolean" },
-                    {
-                      "type": "string",
-                      "enum": ["shuffle", "flip", "rflip", "rotate", "rrotate"]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "strategy": {
-                          "type": "string",
-                          "enum": [
-                            "shuffle",
-                            "flip",
-                            "rflip",
-                            "rotate",
-                            "rrotate"
-                          ]
-                        },
-                        "items": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        },
-                        "groups": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "randomizeCols": {
-                  "anyOf": [
-                    { "type": "boolean" },
-                    {
-                      "type": "string",
-                      "enum": ["shuffle", "flip", "rflip", "rotate", "rrotate"]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "strategy": {
-                          "type": "string",
-                          "enum": [
-                            "shuffle",
-                            "flip",
-                            "rflip",
-                            "rotate",
-                            "rrotate"
-                          ]
-                        },
-                        "items": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        },
-                        "groups": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "alphabetize": { "type": "boolean" },
-                "orderFrom": { "type": "string", "minLength": 1 }
-              },
-              "additionalProperties": false
-            },
             "validation": {
               "type": "array",
               "items": {
@@ -2028,22 +1975,15 @@
             },
             "default": { "type": "string", "minLength": 1 },
             "disabled": { "type": "string", "minLength": 1 },
-            "noAnswer": {
+            "optional": { "type": "boolean" },
+            "messages": {
               "type": "object",
               "properties": {
-                "code": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64,
-                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                },
-                "label": { "type": "string" },
-                "optional": { "type": "boolean" }
+                "required": { "type": "string" },
+                "range": { "type": "string" }
               },
-              "required": ["code", "label"],
               "additionalProperties": false
             },
-            "optional": { "type": "boolean" },
             "annotations": {
               "type": "object",
               "propertyNames": { "type": "string", "minLength": 1 },
@@ -2066,7 +2006,605 @@
             },
             "when": { "type": "string", "minLength": 1 }
           },
-          "required": ["kind", "name", "rows", "cols", "answer", "prompt"],
+          "required": ["kind", "name", "rows", "columns", "prompt"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "numberGrid" },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "rows": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "static" },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64,
+                                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                              },
+                              "label": { "type": "string" },
+                              "order": {
+                                "type": "string",
+                                "enum": [
+                                  "shuffle",
+                                  "alphabetical",
+                                  "rotate",
+                                  "flip"
+                                ]
+                              },
+                              "locked": { "type": "boolean", "const": true },
+                              "choices": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "value": {
+                                      "anyOf": [
+                                        { "type": "string" },
+                                        { "type": "number" },
+                                        { "type": "boolean" }
+                                      ]
+                                    },
+                                    "label": { "type": "string" },
+                                    "locked": {
+                                      "type": "boolean",
+                                      "const": true
+                                    },
+                                    "when": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "leftLabel": { "type": "string" },
+                                    "rightLabel": { "type": "string" }
+                                  },
+                                  "required": ["value", "label"],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": ["key", "label", "choices"],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "anyOf": [
+                                  { "type": "string" },
+                                  { "type": "number" },
+                                  { "type": "boolean" }
+                                ]
+                              },
+                              "label": { "type": "string" },
+                              "locked": { "type": "boolean", "const": true },
+                              "when": { "type": "string", "minLength": 1 },
+                              "leftLabel": { "type": "string" },
+                              "rightLabel": { "type": "string" }
+                            },
+                            "required": ["value", "label"],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["kind", "choices"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "expression" },
+                    "expression": { "type": "string", "minLength": 1 }
+                  },
+                  "required": ["kind", "expression"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "rowOrder": {
+              "type": "string",
+              "enum": ["shuffle", "alphabetical", "rotate", "flip"]
+            },
+            "columnOrder": {
+              "type": "string",
+              "enum": ["shuffle", "alphabetical", "rotate", "flip"]
+            },
+            "columns": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "static" },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64,
+                                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                              },
+                              "label": { "type": "string" },
+                              "order": {
+                                "type": "string",
+                                "enum": [
+                                  "shuffle",
+                                  "alphabetical",
+                                  "rotate",
+                                  "flip"
+                                ]
+                              },
+                              "locked": { "type": "boolean", "const": true },
+                              "choices": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "value": {
+                                      "anyOf": [
+                                        { "type": "string" },
+                                        { "type": "number" },
+                                        { "type": "boolean" }
+                                      ]
+                                    },
+                                    "label": { "type": "string" },
+                                    "locked": {
+                                      "type": "boolean",
+                                      "const": true
+                                    },
+                                    "when": { "type": "string", "minLength": 1 }
+                                  },
+                                  "required": ["value", "label"],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": ["key", "label", "choices"],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "anyOf": [
+                                  { "type": "string" },
+                                  { "type": "number" },
+                                  { "type": "boolean" }
+                                ]
+                              },
+                              "label": { "type": "string" },
+                              "locked": { "type": "boolean", "const": true },
+                              "when": { "type": "string", "minLength": 1 }
+                            },
+                            "required": ["value", "label"],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["kind", "choices"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "expression" },
+                    "expression": { "type": "string", "minLength": 1 }
+                  },
+                  "required": ["kind", "expression"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "prompt": { "type": "string" },
+            "instructions": { "type": "string" },
+            "validation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "expression": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["expression"],
+                "additionalProperties": false
+              }
+            },
+            "autoSet": {
+              "type": "object",
+              "properties": {
+                "when": { "type": "string", "minLength": 1 },
+                "value": { "type": "string", "minLength": 1 }
+              },
+              "required": ["when", "value"],
+              "additionalProperties": false
+            },
+            "default": { "type": "string", "minLength": 1 },
+            "disabled": { "type": "string", "minLength": 1 },
+            "optional": { "type": "boolean" },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
+            },
+            "when": { "type": "string", "minLength": 1 },
+            "optOut": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      { "type": "string" },
+                      { "type": "number" },
+                      { "type": "boolean" }
+                    ]
+                  },
+                  "label": { "type": "string" }
+                },
+                "required": ["value", "label"],
+                "additionalProperties": false
+              }
+            },
+            "messages": {
+              "type": "object",
+              "properties": {
+                "required": { "type": "string" },
+                "range": { "type": "string" }
+              },
+              "additionalProperties": false
+            },
+            "integer": { "type": "boolean" },
+            "min": { "type": "number" },
+            "max": { "type": "number" },
+            "rowSum": { "type": "number" },
+            "columnSum": { "type": "number" },
+            "prefix": { "type": "string" },
+            "suffix": { "type": "string" }
+          },
+          "required": ["kind", "name", "rows", "prompt"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": { "type": "string", "const": "textGrid" },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "rows": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "static" },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64,
+                                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                              },
+                              "label": { "type": "string" },
+                              "order": {
+                                "type": "string",
+                                "enum": [
+                                  "shuffle",
+                                  "alphabetical",
+                                  "rotate",
+                                  "flip"
+                                ]
+                              },
+                              "locked": { "type": "boolean", "const": true },
+                              "choices": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "value": {
+                                      "anyOf": [
+                                        { "type": "string" },
+                                        { "type": "number" },
+                                        { "type": "boolean" }
+                                      ]
+                                    },
+                                    "label": { "type": "string" },
+                                    "locked": {
+                                      "type": "boolean",
+                                      "const": true
+                                    },
+                                    "when": {
+                                      "type": "string",
+                                      "minLength": 1
+                                    },
+                                    "leftLabel": { "type": "string" },
+                                    "rightLabel": { "type": "string" }
+                                  },
+                                  "required": ["value", "label"],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": ["key", "label", "choices"],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "anyOf": [
+                                  { "type": "string" },
+                                  { "type": "number" },
+                                  { "type": "boolean" }
+                                ]
+                              },
+                              "label": { "type": "string" },
+                              "locked": { "type": "boolean", "const": true },
+                              "when": { "type": "string", "minLength": 1 },
+                              "leftLabel": { "type": "string" },
+                              "rightLabel": { "type": "string" }
+                            },
+                            "required": ["value", "label"],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["kind", "choices"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "expression" },
+                    "expression": { "type": "string", "minLength": 1 }
+                  },
+                  "required": ["kind", "expression"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "rowOrder": {
+              "type": "string",
+              "enum": ["shuffle", "alphabetical", "rotate", "flip"]
+            },
+            "columnOrder": {
+              "type": "string",
+              "enum": ["shuffle", "alphabetical", "rotate", "flip"]
+            },
+            "columns": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "static" },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64,
+                                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                              },
+                              "label": { "type": "string" },
+                              "order": {
+                                "type": "string",
+                                "enum": [
+                                  "shuffle",
+                                  "alphabetical",
+                                  "rotate",
+                                  "flip"
+                                ]
+                              },
+                              "locked": { "type": "boolean", "const": true },
+                              "choices": {
+                                "minItems": 1,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "value": {
+                                      "anyOf": [
+                                        { "type": "string" },
+                                        { "type": "number" },
+                                        { "type": "boolean" }
+                                      ]
+                                    },
+                                    "label": { "type": "string" },
+                                    "locked": {
+                                      "type": "boolean",
+                                      "const": true
+                                    },
+                                    "when": { "type": "string", "minLength": 1 }
+                                  },
+                                  "required": ["value", "label"],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": ["key", "label", "choices"],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "value": {
+                                "anyOf": [
+                                  { "type": "string" },
+                                  { "type": "number" },
+                                  { "type": "boolean" }
+                                ]
+                              },
+                              "label": { "type": "string" },
+                              "locked": { "type": "boolean", "const": true },
+                              "when": { "type": "string", "minLength": 1 }
+                            },
+                            "required": ["value", "label"],
+                            "additionalProperties": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "required": ["kind", "choices"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "expression" },
+                    "expression": { "type": "string", "minLength": 1 }
+                  },
+                  "required": ["kind", "expression"],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "prompt": { "type": "string" },
+            "instructions": { "type": "string" },
+            "validation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "expression": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["expression"],
+                "additionalProperties": false
+              }
+            },
+            "autoSet": {
+              "type": "object",
+              "properties": {
+                "when": { "type": "string", "minLength": 1 },
+                "value": { "type": "string", "minLength": 1 }
+              },
+              "required": ["when", "value"],
+              "additionalProperties": false
+            },
+            "default": { "type": "string", "minLength": 1 },
+            "disabled": { "type": "string", "minLength": 1 },
+            "optional": { "type": "boolean" },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
+            },
+            "when": { "type": "string", "minLength": 1 },
+            "optOut": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      { "type": "string" },
+                      { "type": "number" },
+                      { "type": "boolean" }
+                    ]
+                  },
+                  "label": { "type": "string" }
+                },
+                "required": ["value", "label"],
+                "additionalProperties": false
+              }
+            },
+            "messages": {
+              "type": "object",
+              "properties": {
+                "required": { "type": "string" },
+                "length": { "type": "string" },
+                "format": { "type": "string" }
+              },
+              "additionalProperties": false
+            },
+            "minLength": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "maxLength": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            },
+            "format": { "type": "string", "enum": ["email", "phone", "url"] },
+            "pattern": { "type": "string", "minLength": 1 }
+          },
+          "required": ["kind", "name", "rows", "prompt"],
           "additionalProperties": false
         },
         {
@@ -2088,72 +2626,6 @@
               "type": "object",
               "properties": {
                 "randomize": {
-                  "anyOf": [
-                    { "type": "boolean" },
-                    {
-                      "type": "string",
-                      "enum": ["shuffle", "flip", "rflip", "rotate", "rrotate"]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "strategy": {
-                          "type": "string",
-                          "enum": [
-                            "shuffle",
-                            "flip",
-                            "rflip",
-                            "rotate",
-                            "rrotate"
-                          ]
-                        },
-                        "items": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        },
-                        "groups": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "randomizeRows": {
-                  "anyOf": [
-                    { "type": "boolean" },
-                    {
-                      "type": "string",
-                      "enum": ["shuffle", "flip", "rflip", "rotate", "rrotate"]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "strategy": {
-                          "type": "string",
-                          "enum": [
-                            "shuffle",
-                            "flip",
-                            "rflip",
-                            "rotate",
-                            "rrotate"
-                          ]
-                        },
-                        "items": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        },
-                        "groups": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "randomizeCols": {
                   "anyOf": [
                     { "type": "boolean" },
                     {
@@ -2281,72 +2753,6 @@
               "type": "object",
               "properties": {
                 "randomize": {
-                  "anyOf": [
-                    { "type": "boolean" },
-                    {
-                      "type": "string",
-                      "enum": ["shuffle", "flip", "rflip", "rotate", "rrotate"]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "strategy": {
-                          "type": "string",
-                          "enum": [
-                            "shuffle",
-                            "flip",
-                            "rflip",
-                            "rotate",
-                            "rrotate"
-                          ]
-                        },
-                        "items": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        },
-                        "groups": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "randomizeRows": {
-                  "anyOf": [
-                    { "type": "boolean" },
-                    {
-                      "type": "string",
-                      "enum": ["shuffle", "flip", "rflip", "rotate", "rrotate"]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "strategy": {
-                          "type": "string",
-                          "enum": [
-                            "shuffle",
-                            "flip",
-                            "rflip",
-                            "rotate",
-                            "rrotate"
-                          ]
-                        },
-                        "items": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        },
-                        "groups": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "randomizeCols": {
                   "anyOf": [
                     { "type": "boolean" },
                     {
@@ -2559,72 +2965,6 @@
               "type": "object",
               "properties": {
                 "randomize": {
-                  "anyOf": [
-                    { "type": "boolean" },
-                    {
-                      "type": "string",
-                      "enum": ["shuffle", "flip", "rflip", "rotate", "rrotate"]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "strategy": {
-                          "type": "string",
-                          "enum": [
-                            "shuffle",
-                            "flip",
-                            "rflip",
-                            "rotate",
-                            "rrotate"
-                          ]
-                        },
-                        "items": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        },
-                        "groups": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "randomizeRows": {
-                  "anyOf": [
-                    { "type": "boolean" },
-                    {
-                      "type": "string",
-                      "enum": ["shuffle", "flip", "rflip", "rotate", "rrotate"]
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "strategy": {
-                          "type": "string",
-                          "enum": [
-                            "shuffle",
-                            "flip",
-                            "rflip",
-                            "rotate",
-                            "rrotate"
-                          ]
-                        },
-                        "items": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        },
-                        "groups": {
-                          "type": "string",
-                          "enum": ["shuffle", "pin"]
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "randomizeCols": {
                   "anyOf": [
                     { "type": "boolean" },
                     {

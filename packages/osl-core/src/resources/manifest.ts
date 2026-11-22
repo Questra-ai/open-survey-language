@@ -16,7 +16,13 @@ import {
 } from "./group.ts";
 import { skipKind, type SkipResource } from "./skip.ts";
 import { checkboxKind, type CheckboxResource } from "./checkbox.ts";
-import { matrixKind, type MatrixResource } from "./matrix.ts";
+import { radioGridKind, type RadioGridResource } from "./radio-grid.ts";
+import {
+  checkboxGridKind,
+  type CheckboxGridResource,
+} from "./checkbox-grid.ts";
+import { numberGridKind, type NumberGridResource } from "./number-grid.ts";
+import { textGridKind, type TextGridResource } from "./text-grid.ts";
 import { maxdiffKind, type MaxdiffResource } from "./maxdiff.ts";
 import { metadataKind, type MetadataResource } from "./metadata.ts";
 import { radioKind, type RadioResource } from "./radio.ts";
@@ -53,7 +59,10 @@ export const RESOURCE_MANIFEST = [
   radioKind,
   checkboxKind,
   rankKind,
-  matrixKind,
+  radioGridKind,
+  checkboxGridKind,
+  numberGridKind,
+  textGridKind,
   maxdiffKind,
   conjointKind,
   textHighlightKind,

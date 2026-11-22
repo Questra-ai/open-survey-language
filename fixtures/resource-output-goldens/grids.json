@@ -1,0 +1,31 @@
+{
+  "source": "radioGrid \"Taste\" {\n  prompt = \"How do you rate each flavour?\"\n  annotations = { \"osl/widget\" = \"cardSort\" }\n  rows = [{ value = \"sweet\", label = \"Sweet\", leftLabel = \"Too little\", rightLabel = \"Too much\" }]\n  columns = [{ value = 1, label = \"Poor\" }, { value = 2, label = \"Good\" }]\n}\nvar \"Snapshot\" {\n  type = \"text\"\n  expression = Taste.selected[\"sweet\"].label\n}\n",
+  "member": "selected",
+  "memberOffset": 339,
+  "hoverOffset": 341,
+  "referenceOffset": 333,
+  "expectedType": "{ value: integer, label: string }",
+  "forbidden": ["optOut", "cols", "answerCount", "choices", "shown"],
+  "invalid": "radioGrid \"Taste\" {\n  prompt = \"How do you rate each flavour?\"\n  annotations = { \"osl/widget\" = \"cardSort\" }\n  rows = [{ value = \"sweet\", label = \"Sweet\", leftLabel = \"Too little\", rightLabel = \"Too much\" }]\n  columns = [{ value = 1, label = \"Poor\" }, { value = 2, label = \"Good\" }]\n}\nvar \"Snapshot\" {\n  type = \"text\"\n  expression = Taste.optOut\n}\n",
+  "errorText": "does not expose",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 8,
+          "character": 15
+        },
+        "end": {
+          "line": 8,
+          "character": 27
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "expression references \"Taste.optOut\" but radioGrid does not expose \".optOut\"",
+      "start": 333,
+      "end": 345
+    }
+  ]
+}

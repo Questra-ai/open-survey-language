@@ -5,7 +5,7 @@ import {
   type ChoiceVarResource,
   type ChoiceSourceRegistry,
 } from "./choice-source-expansion.ts";
-import type { ChoiceListResource, MatrixResource } from "./types.ts";
+import type { ChoiceListResource, RadioGridResource } from "./types.ts";
 import {
   applyLiteralOrderFrom,
   parseLiteralOrderFromValues,
@@ -20,7 +20,7 @@ function registry(
     choiceInputs: inputs,
     choiceLists: new Map(),
     choiceVars: varResources,
-    matrices: new Map(),
+    grids: new Map(),
   };
 }
 
@@ -115,10 +115,10 @@ describe("expandChoiceSource expression over a var with labelled values", () => 
   });
 });
 
-describe("expandChoiceSource matrix row origin", () => {
-  it("retains the producer for filtered M.rows comprehensions", () => {
-    const matrix: MatrixResource = {
-      kind: "matrix",
+describe("expandChoiceSource over a grid's rows", () => {
+  it("expands filtered rows in the order written, each guarded by its answer", () => {
+    const grid: RadioGridResource = {
+      kind: "radioGrid",
       name: "Q48",
       prompt: "Visit?",
       rows: {
@@ -128,15 +128,17 @@ describe("expandChoiceSource matrix row origin", () => {
           { value: 2, label: "Entertainment" },
         ],
       },
-      cols: {
+      columns: {
         kind: "static",
-        choices: [{ value: 2, label: "Yes" }],
+        choices: [
+          { value: 1, label: "No" },
+          { value: 2, label: "Yes" },
+        ],
       },
-      answer: { kind: "pickOne" },
     };
     const ctx: ChoiceSourceRegistry = {
       ...registry(),
-      matrices: new Map([["Q48", matrix]]),
+      grids: new Map([["Q48", grid]]),
     };
 
     const result = expandChoiceSource(
@@ -149,8 +151,17 @@ describe("expandChoiceSource matrix row origin", () => {
 
     expect(result.kind).toBe("static");
     if (result.kind !== "static") return;
-    expect(result.sourceOrder).toEqual({ sourceName: "Q48" });
+    expect(result.sourceOrder).toBeUndefined();
+    expect(result.choices.map((c) => ("value" in c ? c.value : c.key))).toEqual(
+      [1, 2],
+    );
     expect(result.choices[0]?.when).toBe("Q48.value[1] == 2");
+
+    const columns = expandChoiceSource(
+      { kind: "expression", expression: "Q48.columns" },
+      ctx,
+    );
+    expect(columns.kind === "static" && columns.choices.length).toBe(2);
   });
 });
 
@@ -176,7 +187,7 @@ describe("expandChoiceSource conditional (ternary) expression", () => {
         ["regionsB", regionsB],
       ]),
       choiceVars: new Map(),
-      matrices: new Map(),
+      grids: new Map(),
     };
   }
 

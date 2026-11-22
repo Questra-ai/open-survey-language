@@ -1,0 +1,76 @@
+metadata {
+  name = "A place for us"
+  locale = "en-US"
+}
+
+radioGrid "ideas" {
+  prompt = "Which ideas would you enjoy in your neighbourhood?"
+  instructions = "Think about what you would personally use."
+  rows = [
+    { value = "garden", label = "A shared community garden" },
+    { value = "repair", label = "A monthly repair workshop" },
+    { value = "walk", label = "A weekly neighbourhood walk" }
+  ]
+  columns = [
+    { value = false, label = "Not for me" },
+    { value = true, label = "For me" }
+  ]
+  rowOrder = "shuffle"
+}
+
+radioGrid "feel" {
+  prompt = "How would you describe the neighbourhood today?"
+  rows = [
+    { value = "pace", label = "Pace", leftLabel = "Calm", rightLabel = "Busy" },
+    { value = "look", label = "Look", leftLabel = "Tired", rightLabel = "Cared for" }
+  ]
+  columns = [
+    { value = 1, label = "1" },
+    { value = 2, label = "2" },
+    { value = 3, label = "3" },
+    { value = 4, label = "4" },
+    { value = 5, label = "5" }
+  ]
+}
+
+checkboxGrid "seasons" {
+  prompt = "Put each idea you would enjoy in the seasons you would use it."
+  annotations = { "osl/widget" = { name = "cardSort", props = { columns = 2 } } }
+  rows = [for r in ideas.rows : r if ideas.value[r.value] == true]
+  columns = [
+    { value = "spring", label = "Spring" },
+    { value = "summer", label = "Summer" },
+    { value = "never", label = "Not in any season", exclusive = true, locked = true }
+  ]
+  max = 2
+  columnMax = 3
+}
+
+numberGrid "hours" {
+  prompt = "How many hours a month would you give each idea you would enjoy?"
+  rows = [for r in ideas.rows : r if ideas.value[r.value] == true]
+  integer = true
+  min = 0
+  max = 40
+  suffix = "hours"
+  optOut = [{ value = "unsure", label = "I can't say yet" }]
+}
+
+textGrid "helpers" {
+  prompt = "Who else would you invite?"
+  rows = [
+    { value = "first", label = "First person" },
+    { value = "second", label = "Second person" }
+  ]
+  columns = [
+    { value = "name", label = "Name" },
+    { value = "street", label = "Street" }
+  ]
+  maxLength = 60
+  optional = true
+}
+
+radio "updates" {
+  prompt = "Would you like to hear about the next step?"
+  choices = [{ value = true, label = "Yes" }, { value = false, label = "No" }]
+}

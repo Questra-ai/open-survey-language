@@ -27,15 +27,25 @@ import type {
   VarResource,
   Identifier,
   CheckboxResource,
-  MatrixResource,
+  CheckboxGridResource,
+  NumberGridResource,
   RadioResource,
+  RadioGridResource,
   RankResource,
   SampleItem,
   SampleResource,
+  TextGridResource,
 } from "./types.ts";
 
 export type ChoiceInputResource =
   RadioResource | CheckboxResource | RankResource;
+
+/** An element whose answers sit in a grid of rows and columns. */
+export type GridResource =
+  | RadioGridResource
+  | CheckboxGridResource
+  | NumberGridResource
+  | TextGridResource;
 
 /** A `var` that labels the values it holds with `choices`. */
 export type ChoiceVarResource = VarResource & {
@@ -46,7 +56,7 @@ export interface ChoiceSourceRegistry {
   choiceLists: ReadonlyMap<string, ChoiceListResource>;
   choiceInputs: ReadonlyMap<string, ChoiceInputResource>;
   choiceVars: ReadonlyMap<string, ChoiceVarResource>;
-  matrices: ReadonlyMap<string, MatrixResource>;
+  grids: ReadonlyMap<string, GridResource>;
   samples?: ReadonlyMap<string, SampleResource>;
   varResources?: ReadonlyMap<string, VarResource>;
 }
@@ -57,7 +67,7 @@ export type ExpandChoiceSourceResult =
       choices: ChoiceEntry[];
       /**
        * Runtime presentation order inherited from another element: the
-       * order its choices (`<name>.shown`) or a matrix's rows were shown in.
+       * order its choices were shown in (`<name>.shown`).
        */
       sourceOrder?: { sourceName: Identifier };
     }
@@ -800,16 +810,11 @@ function finiteChoicesFromSource(
 
   const owner = node.obj.name;
   switch (node.prop) {
-    case "rows": {
-      const matrix = ctx.matrices.get(owner);
-      const finite = matrix ? choicesFromChoiceSource(matrix.rows, ctx) : null;
-      return finite
-        ? { ...finite, sourceOrder: { sourceName: owner as Identifier } }
-        : null;
-    }
-    case "cols": {
-      const matrix = ctx.matrices.get(owner);
-      return matrix ? choicesFromChoiceSource(matrix.cols, ctx) : null;
+    case "rows":
+    case "columns": {
+      // A grid's rows and columns in the order written.
+      const axis = ctx.grids.get(owner)?.[node.prop];
+      return axis ? choicesFromChoiceSource(axis, ctx) : null;
     }
     case "choices": {
       const list = ctx.choiceLists.get(owner);

@@ -212,26 +212,26 @@ describe("resource-produced and field-expected types", () => {
     ).toContain("Array<");
     expect(mismatches(program)).toEqual([]);
   });
-  it("checks nested matrix allocation bounds in both valid and invalid forms", () => {
+  it("checks a grid's rows and columns written as expressions", () => {
     const axis = { kind: "static", choices: [{ value: 1, label: "One" }] };
-    const matrix = {
-      kind: "matrix",
+    const grid = {
+      kind: "numberGrid",
       name: "Allocation",
       prompt: "Allocate",
-      rows: axis,
-      cols: axis,
-      answer: {
-        kind: "allocate",
-        scalar: "number",
-        rowSum: { target: "Total.value" },
-      },
+      rows: { kind: "expression", expression: "Brands.choices" },
+      columns: axis,
     };
-    expect(mismatches([number("Total"), matrix])).toEqual([]);
-    const bad = structuredClone(matrix);
-    bad.answer.rowSum.target = '"not numeric"';
+    const brands = {
+      kind: "choiceList",
+      name: "Brands",
+      choices: [{ value: "a", label: "A" }],
+    };
+    expect(mismatches([brands, grid])).toEqual([]);
+    const bad = structuredClone(grid);
+    bad.rows.expression = "Total.value";
     expect(
       mismatches([number("Total"), bad]).some(
-        (f) => f.path === "program[1].answer.rowSum.target",
+        (f) => f.path === "program[1].rows.expression",
       ),
     ).toBe(true);
   });

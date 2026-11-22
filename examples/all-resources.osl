@@ -94,12 +94,47 @@ rank "rank" {
  choices=[for c in picks.shown : c if contains(picks.value, c.value)]
 }
 
-# matrix
-matrix "ratings" {
+# radioGrid
+radioGrid "ratings" {
   prompt="Rate each item"
- rows=[{value="r1",label="One"}]
- cols=[{value=1,label="Low"},{value=2,label="High"}]
- answer={kind="pickOne"}
+ rows=[{value="r1",label="One",leftLabel="Cheap",rightLabel="Dear"},{key="more",label="More",choices=[{value="r2",label="Two"}]}]
+ columns=[{value=1,label="Low"},{value=2,label="High"}]
+ rowOrder="shuffle"
+ columnMax=2
+ messages={required="Please rate every item."}
+}
+
+# checkboxGrid
+checkboxGrid "seen" {
+  prompt="Where did you see each brand?"
+ annotations={ "osl/widget"="cardSort" }
+ rows=options.choices
+ columns=[{value="tv",label="TV"},{value="web",label="Online"},{value="none",label="Nowhere",exclusive=true,locked=true}]
+ columnOrder="flip"
+ min=1
+ max=2
+}
+
+# numberGrid
+numberGrid "spend" {
+  prompt="How many points would you give each idea?"
+ rows=[{value="a",label="Idea A"},{value="b",label="Idea B"}]
+ integer=true
+ min=0
+ max=100
+ columnSum=100
+ suffix="points"
+ optOut=[{value="dk",label="Don't know"}]
+}
+
+# textGrid
+textGrid "contacts" {
+  prompt="Who do you call first?"
+ rows=[{value="first",label="First"},{value="second",label="Second"}]
+ columns=[{value="name",label="Name"},{value="email",label="Email"}]
+ maxLength=80
+ optional=true
+ messages={length="Please keep each answer under 80 characters."}
 }
 
 # recording

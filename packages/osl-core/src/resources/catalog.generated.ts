@@ -9,7 +9,10 @@ export const RESOURCE_SOURCE_PATHS: Readonly<Record<string, string>> = {
   group: "group.ts",
   skip: "skip.ts",
   checkbox: "checkbox.ts",
-  matrix: "matrix.ts",
+  radioGrid: "radio-grid.ts",
+  checkboxGrid: "checkbox-grid.ts",
+  numberGrid: "number-grid.ts",
+  textGrid: "text-grid.ts",
   maxdiff: "maxdiff.ts",
   metadata: "metadata.ts",
   radio: "radio.ts",
@@ -33,6 +36,8 @@ export const RESOURCE_SOURCE_PATHS: Readonly<Record<string, string>> = {
 export { CheckboxAnswerSchema } from "./checkbox-answer.ts";
 export type { CheckboxAnswer } from "./checkbox-answer.ts";
 export { checkboxAnswerSchemaFor } from "./checkbox-answer.ts";
+export { CheckboxGridResourceSchema } from "./checkbox-grid.ts";
+export type { CheckboxGridResource } from "./checkbox-grid.ts";
 export { CheckboxResourceSchema } from "./checkbox.ts";
 export type { CheckboxResource } from "./checkbox.ts";
 export { ChoiceListResourceSchema } from "./choice-list.ts";
@@ -42,6 +47,8 @@ export type { ChoiceListOutputs } from "./choice-list.ts";
 export { choiceListOutputs } from "./choice-list.ts";
 export { DateResourceSchema } from "./date.ts";
 export type { DateResource } from "./date.ts";
+export { NumberGridResourceSchema } from "./number-grid.ts";
+export type { NumberGridResource } from "./number-grid.ts";
 export { NumberListResourceSchema } from "./number-list.ts";
 export type { NumberListResource } from "./number-list.ts";
 export { NumberResourceSchema } from "./number.ts";
@@ -52,10 +59,14 @@ export { PageResourceSchema } from "./page.ts";
 export type { PageResource } from "./page.ts";
 export { RadioAnswerSchema } from "./radio-answer.ts";
 export type { RadioAnswer } from "./radio-answer.ts";
+export { RadioGridResourceSchema } from "./radio-grid.ts";
+export type { RadioGridResource } from "./radio-grid.ts";
 export { RadioResourceSchema } from "./radio.ts";
 export type { RadioResource } from "./radio.ts";
 export { RankResourceSchema } from "./rank.ts";
 export type { RankResource } from "./rank.ts";
+export { TextGridResourceSchema } from "./text-grid.ts";
+export type { TextGridResource } from "./text-grid.ts";
 export { TextListResourceSchema } from "./text-list.ts";
 export type { TextListResource } from "./text-list.ts";
 export { TextResourceSchema } from "./text.ts";

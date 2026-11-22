@@ -184,11 +184,10 @@ describe("file(name)", () => {
   prompt = "Pick"
   choices = [{ value = 1, label = "One" }, { value = 2, label = "Two" }]
 }
-matrix "grid" {
+radioGrid "grid" {
   prompt = "Rate"
   rows = [{ value = "r1", label = "Row one" }]
-  cols = [{ value = 1, label = "Low" }, { value = 2, label = "High" }]
-  answer = { kind = "pickOne" }
+  columns = [{ value = 1, label = "Low" }, { value = 2, label = "High" }]
 }
 forEach "literal" {
   over = [{ value = "x", label = "Ex" }, { value = "y", label = "Why" }]

@@ -1,13 +1,12 @@
 import { readResourceReference } from "../shared/resource-reference.ts";
 /**
  * Shared HCL → IR mappers for nested values that show up in multiple
- * resource kinds: choice lists, Choice, MatrixAnswer, plus the fields every
+ * resource kinds: choice lists, Choice, plus the fields every
  * element shares.
  *
  * Pure functions: each takes a raw value (or value plus a `stripInterp`
  * helper) and returns the typed IR shape.
  */
-import { MATRIX_ANSWER_KIND_NAMES } from "../shared/matrix-answer.ts";
 import {
   type Choice,
   type ChoiceEntry,
@@ -19,18 +18,15 @@ import {
   type Constraint,
   type Expression,
   type InputSpec,
-  type MatrixAnswer,
 } from "../shared/index.ts";
 
-import { isObject, toNumber as toNumberRaw } from "./helpers.ts";
+import { isObject } from "./helpers.ts";
 import {
   readContent,
   requireRuntimeExpression,
   stripInterp,
   unwrapRuntimeExpression,
 } from "./interp.ts";
-
-const toNumber = (v: unknown) => toNumberRaw(v, stripInterp);
 
 export function mapValue(raw: unknown): unknown {
   if (Array.isArray(raw)) return raw.map(mapValue);
@@ -94,6 +90,8 @@ export type ChoiceEntriesOptions = {
   attribute?: string;
   /** Choice attributes this element does not accept. */
   omit?: readonly string[];
+  /** Further label attributes an entry of this list accepts, read as content. */
+  labels?: readonly string[];
 };
 
 /**
@@ -187,7 +185,7 @@ export function mapChoice(
   if (!isObject(raw)) throw new Error("Choice must be an object");
   const node = raw;
   for (const key of Object.keys(node)) {
-    if (!CHOICE_ATTRIBUTES.has(key))
+    if (!CHOICE_ATTRIBUTES.has(key) && !options?.labels?.includes(key))
       throw new Error(`Unknown attribute "${key}" on a choice.`);
     if (options?.omit?.includes(key))
       throw new Error(
@@ -207,6 +205,10 @@ export function mapChoice(
   if (terminate !== undefined) choice.terminate = terminate;
   const otherSpecify = mapChoiceOtherSpecify(node["otherSpecify"]);
   if (otherSpecify !== undefined) choice.otherSpecify = otherSpecify;
+  for (const key of options?.labels ?? []) {
+    const text = readContent(node[key]);
+    if (text !== undefined) (choice as Record<string, unknown>)[key] = text;
+  }
   return choice;
 }
 
@@ -277,87 +279,6 @@ function mapChoiceOtherSpecify(raw: unknown): ChoiceOtherSpecify | undefined {
   throw new Error(
     `Choice.otherSpecify must be \`true\` or an object \`{ prompt?, required? }\`. Got: ${JSON.stringify(raw)}`,
   );
-}
-
-export function mapMatrixAnswer(raw: unknown): MatrixAnswer {
-  if (!isObject(raw)) {
-    throw new Error("matrix.answer must be an object with a `kind` field");
-  }
-  const node = raw;
-  const kind = stripInterp(node["kind"]) as string;
-  switch (kind) {
-    case "pickOne":
-      return { kind: "pickOne" };
-    case "pickMany": {
-      const out: MatrixAnswer = { kind: "pickMany" };
-      const min = toNumber(node["min"]);
-      const max = toNumber(node["max"]);
-      if (min !== undefined) out.min = min;
-      if (max !== undefined) out.max = max;
-      return out;
-    }
-    case "rate":
-      return {
-        kind: "rate",
-        scalar: stripInterp(node["scalar"]) as "integer" | "number" | "boolean",
-      };
-    case "allocate": {
-      const out: MatrixAnswer = {
-        kind: "allocate",
-        scalar: stripInterp(node["scalar"]) as "integer" | "number",
-      };
-      const rowSum = mapSum(node["rowSum"]);
-      const colSum = mapSum(node["colSum"]);
-      if (rowSum) (out as { rowSum?: typeof rowSum }).rowSum = rowSum;
-      if (colSum) (out as { colSum?: typeof colSum }).colSum = colSum;
-      const valueRange = mapValueRange(node["valueRange"]);
-      if (valueRange)
-        (out as { valueRange?: typeof valueRange }).valueRange = valueRange;
-      const prefix = stripInterp(node["prefix"]);
-      if (typeof prefix === "string" && prefix.length > 0) {
-        (out as { prefix?: string }).prefix = prefix;
-      }
-      const suffix = stripInterp(node["suffix"]);
-      if (typeof suffix === "string" && suffix.length > 0) {
-        (out as { suffix?: string }).suffix = suffix;
-      }
-      return out;
-    }
-    default:
-      throw new Error(
-        `Unknown matrix.answer kind: ${kind} (expected ${MATRIX_ANSWER_KIND_NAMES.join("|")})`,
-      );
-  }
-}
-
-function mapSum(
-  raw: unknown,
-): { target?: number | string; tolerance?: number } | undefined {
-  if (!isObject(raw)) return undefined;
-  const node = raw;
-  const out: { target?: number | string; tolerance?: number } = {};
-  if (node["target"] !== undefined) {
-    const target = node["target"];
-    out.target =
-      typeof target === "number" ? target : (stripInterp(target) as string);
-  }
-  const tolerance = toNumber(node["tolerance"]);
-  if (tolerance !== undefined) out.tolerance = tolerance;
-  return out;
-}
-
-function mapValueRange(
-  raw: unknown,
-): { min?: number; max?: number } | undefined {
-  if (!isObject(raw)) return undefined;
-  const node = raw;
-  const min = toNumber(node["min"]);
-  const max = toNumber(node["max"]);
-  if (min === undefined && max === undefined) return undefined;
-  return {
-    ...(min !== undefined ? { min } : {}),
-    ...(max !== undefined ? { max } : {}),
-  };
 }
 
 export function readElementFields(

@@ -88,7 +88,10 @@ test("registry schemas and input metadata cover every fixture resource, includin
     "radio",
     "checkbox",
     "rank",
-    "matrix",
+    "radioGrid",
+    "checkboxGrid",
+    "numberGrid",
+    "textGrid",
     "maxdiff",
     "conjoint",
     "recording",
@@ -128,6 +131,10 @@ test("registry schemas and input metadata cover every fixture resource, includin
           radio: noInputOrNoAnswer,
           checkbox: noInputOrNoAnswer,
           rank: noInputOrNoAnswer,
+          radioGrid: noInputOrNoAnswer,
+          checkboxGrid: noInputOrNoAnswer,
+          numberGrid: noInputOrNoAnswer,
+          textGrid: noInputOrNoAnswer,
         };
         if (!omitted[r.kind]?.includes("optional"))
           assert.equal(

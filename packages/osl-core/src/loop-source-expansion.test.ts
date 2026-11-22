@@ -27,8 +27,16 @@ function registryFromProgram(program: Program) {
       )
       .map((r) => [r.name, r]),
   );
-  const matrices = new Map(
-    program.filter((r) => r.kind === "matrix").map((r) => [r.name, r]),
+  const grids = new Map(
+    program
+      .filter(
+        (r) =>
+          r.kind === "radioGrid" ||
+          r.kind === "checkboxGrid" ||
+          r.kind === "numberGrid" ||
+          r.kind === "textGrid",
+      )
+      .map((r) => [r.name, r]),
   );
   return {
     samples,
@@ -36,7 +44,7 @@ function registryFromProgram(program: Program) {
     choiceLists,
     choiceInputs,
     choiceVars,
-    matrices,
+    grids,
   };
 }
 
@@ -73,11 +81,11 @@ describe("expandLoopSource", () => {
     });
   });
 
-  it("expands matrix row comprehension with per-slot conditions", () => {
+  it("expands a grid row comprehension with per-slot conditions", () => {
     const program: Program = [
       { kind: "metadata", name: "T", locale: "en-US" },
       {
-        kind: "matrix",
+        kind: "radioGrid",
         name: "Q11",
         prompt: "Rate items",
         rows: {
@@ -88,7 +96,7 @@ describe("expandLoopSource", () => {
             { value: 5, label: "Item E" },
           ],
         },
-        cols: {
+        columns: {
           kind: "static",
           choices: [
             { value: 1, label: "Low" },
@@ -96,8 +104,7 @@ describe("expandLoopSource", () => {
             { value: 5, label: "Very high" },
           ],
         },
-        answer: { kind: "pickOne" },
-      } as never,
+      },
     ];
     const over =
       "[for r in Q11.rows : r if contains([1, 2, 5], r.value) && (Q11.value[r.value] == 4 || Q11.value[r.value] == 5)]";
@@ -112,7 +119,7 @@ describe("expandLoopSource", () => {
     expect(result.slots[0]).toMatchObject({
       value: 1,
       label: "Item A",
-      provenance: { kind: "matrix-row", matrixName: "Q11" },
+      provenance: { kind: "grid-row", gridName: "Q11" },
     });
     expect(result.slots[0]?.when).toContain("contains([1, 2, 5]");
   });

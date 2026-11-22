@@ -276,27 +276,47 @@ export function translatableFields(program: Program): TranslatableField[] {
       },
       BOUNDARIES,
     );
-    if (
-      (resource.kind === "radio" ||
-        resource.kind === "checkbox" ||
-        resource.kind === "rank") &&
-      resource.choices.kind === "expression"
-    )
-      for (const entry of expressionChoiceLabels(resource.choices.expression)) {
+    for (const [list, source] of expressionChoiceLists(resource))
+      for (const entry of expressionChoiceLabels(source)) {
         const field: TranslatableField = {
           element: elementKey(resource),
           kind: resource.kind,
-          field: expressionChoiceField(entry),
+          field: expressionChoiceField(entry, list),
           text: entry.label,
           templated: true,
           resourcePath,
-          path: `${resourcePath}.choices.expression`,
+          path: `${resourcePath}.${list}.expression`,
         };
         EXPRESSION_CHOICE_LABELS.add(field);
         fields.push(field);
       }
   });
   return fields;
+}
+
+/** The lists of an element written as expressions: `choices`, or a grid's `rows` and `columns`. */
+function expressionChoiceLists(resource: Resource): Array<[string, string]> {
+  const lists: Array<
+    [string, { kind: string; expression?: string } | undefined]
+  > =
+    resource.kind === "radio" ||
+    resource.kind === "checkbox" ||
+    resource.kind === "rank"
+      ? [["choices", resource.choices]]
+      : resource.kind === "radioGrid" ||
+          resource.kind === "checkboxGrid" ||
+          resource.kind === "numberGrid" ||
+          resource.kind === "textGrid"
+        ? [
+            ["rows", resource.rows],
+            ["columns", resource.columns],
+          ]
+        : [];
+  return lists.flatMap(([list, source]) =>
+    source?.kind === "expression" && source.expression !== undefined
+      ? [[list, source.expression] as [string, string]]
+      : [],
+  );
 }
 
 /** Fields that are a choice label written inside a `choices` expression. */
