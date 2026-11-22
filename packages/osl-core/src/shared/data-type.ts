@@ -52,16 +52,6 @@ export type DataType =
       kind: "grid";
       rows: ChoiceEntriesSource;
       columns?: ChoiceEntriesSource;
-    }
-  /**
-   * Only `textHighlight`'s choice tokens still describe themselves this way;
-   * the shape goes when `textHighlight` stops building it.
-   */
-  | {
-      kind: "matrix";
-      rows: ChoiceEntriesSource;
-      cols: ChoiceEntriesSource;
-      answer: { kind: "pickOne" };
     };
 
 export const DataTypeSchema: z.ZodType<DataType> = z.lazy(() =>

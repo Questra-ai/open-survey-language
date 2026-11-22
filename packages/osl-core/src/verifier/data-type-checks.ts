@@ -94,10 +94,6 @@ export function visitDataType(
       if (type.columns !== undefined)
         visitChoiceSource(type.columns, `${path}.columns`, ctx, selfRefName);
       return;
-    case "matrix":
-      visitChoiceSource(type.rows, `${path}.rows`, ctx, selfRefName);
-      visitChoiceSource(type.cols, `${path}.cols`, ctx, selfRefName);
-      return;
     default:
       return;
   }
