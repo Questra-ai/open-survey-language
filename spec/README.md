@@ -127,8 +127,8 @@ correct definition, by hand or by tool.
 
 Each page explains the element's purpose, configuration inputs, outputs and
 dependencies, with links to complete schemas and synthetic examples. The
-[generated field catalog](fields.md) remains the exhaustive field index for all
-24 registered types.
+[generated field catalog](fields.md) remains the exhaustive field index for every
+registered type.
 
 | Area                 | Element                                    | Purpose                                        |
 | -------------------- | ------------------------------------------ | ---------------------------------------------- |

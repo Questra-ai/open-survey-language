@@ -56,7 +56,7 @@ test("every example verifies and round-trips through full HCL parser", async () 
     assert.deepEqual(ProgramSchema.parse(again.program), r.program, file);
   }
 });
-test("all 24 current resource kinds appear in fixture, completion and hover", async () => {
+test("every registered resource kind appears in fixture, completion and hover", async () => {
   const text = await readFile("examples/all-resources.osl", "utf8");
   const r = await service.diagnostics(text);
   const kinds = new Set();
@@ -68,7 +68,6 @@ test("all 24 current resource kinds appear in fixture, completion and hover", as
     }
   }
   visit(r.program);
-  assert.equal(RESOURCE_KINDS.length, 24);
   assert.deepEqual([...kinds].sort(), RESOURCE_KINDS.map((r) => r.kind).sort());
   assert.deepEqual(
     service

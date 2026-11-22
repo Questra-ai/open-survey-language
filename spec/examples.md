@@ -108,7 +108,7 @@ design uses a named `file` and the separate import-mode constraints described in
 
 ## Language coverage
 
-[All resources](../examples/all-resources.osl) contains all 24 registered types,
+[All resources](../examples/all-resources.osl) contains every registered type,
 including stored files, lookup data, external bindings, ranking,
 recording, highlighting, quotas, groups and routing. It is a
 vocabulary/conformance tour rather than a recommended single survey strategy.

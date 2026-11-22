@@ -5,7 +5,7 @@
 The first working draft of the Open Survey Language. Nothing has been released,
 so this entry describes the language as it is, not how it got here.
 
-- **Language.** A survey is a `.osl` file of HCL blocks, one per element. 24
+- **Language.** A survey is a `.osl` file of HCL blocks, one per element. The
   element kinds: `metadata`, `page`, `group` and `forEach` for structure;
   `scalar`, `radio`, `checkbox`, `rank`, `matrix`, `maxdiff`,
   `conjoint`, `recording` and `textHighlight` for answers; `display`,

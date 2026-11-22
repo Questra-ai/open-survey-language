@@ -213,15 +213,15 @@ exports.run = async () => {
       all.uri,
       new vscode.Position(0, 0),
     );
-    for (const kind of [
-      "cross",
-      "sample",
-      "group",
-      "table",
-      "recording",
-      "textHighlight",
-    ])
-      assert(suggestions.items.some((c) => c.label === kind));
+    const { RESOURCE_KINDS } = await import(
+      require("node:url").pathToFileURL(path.join(root, "dist/core.js")).href
+    );
+    assert(RESOURCE_KINDS.length > 0);
+    for (const { kind } of RESOURCE_KINDS)
+      assert(
+        suggestions.items.some((c) => c.label === kind),
+        kind,
+      );
     mark("Complete resource vocabulary exposed in native completion");
     await vscode.window.showTextDocument(document);
     await editor.edit((b) =>

@@ -1,324 +1,114 @@
 {
   "metadata": {
-    "value": [false, null],
-    "presented": [false, null],
-    "answered": [false, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, null]
   },
   "scalar": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
-    "selected": [null, false],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, false]
   },
   "recording": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, null]
   },
   "radio": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
-    "selected": [null, false],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, false]
   },
   "checkbox": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
-    "selected": [null, true],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, true]
   },
   "rank": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
-    "selected": [null, true],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, true]
   },
   "matrix": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
     "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
     "rows": [true, true],
     "cols": [true, true],
-    "answerCount": [true, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "answerCount": [true, null]
   },
   "maxdiff": {
-    "value": [false, null],
     "presented": [true, null],
     "answered": [true, null],
     "selected": [null, null],
-    "assigned": [false, null],
     "most": [true, false],
-    "least": [true, false],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "least": [true, false]
   },
   "conjoint": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, null]
   },
   "textHighlight": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
     "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
     "tokens": [true, null],
     "markers": [true, true]
   },
   "display": {
-    "value": [false, null],
     "presented": [true, null],
-    "answered": [false, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, null]
   },
   "param": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, null]
   },
   "var": {
     "value": [true, null],
-    "presented": [false, null],
-    "answered": [false, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, null]
   },
   "terminate": {
-    "value": [false, null],
     "presented": [true, null],
-    "answered": [false, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, null]
   },
   "outcome": {
-    "value": [false, null],
-    "presented": [false, null],
-    "answered": [false, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, null]
   },
   "choiceList": {
-    "value": [false, null],
-    "presented": [false, null],
-    "answered": [false, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, null]
   },
   "table": {
-    "value": [false, null],
-    "presented": [false, null],
-    "answered": [false, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, null]
   },
   "skip": {
-    "value": [false, null],
     "presented": [true, null],
-    "answered": [false, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, null]
   },
   "quota": {
-    "value": [false, null],
-    "presented": [false, null],
-    "answered": [false, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, null]
   },
   "sample": {
-    "value": [false, null],
-    "presented": [false, null],
-    "answered": [false, null],
     "selected": [null, null],
-    "assigned": [true, true],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "assigned": [true, true]
   },
   "cross": {
-    "value": [false, null],
-    "presented": [false, null],
-    "answered": [false, null],
     "selected": [null, null],
-    "assigned": [true, true],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "assigned": [true, true]
   },
   "forEach": {
-    "value": [false, null],
-    "presented": [false, null],
-    "answered": [false, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, null]
   },
   "group": {
-    "value": [false, null],
     "presented": [true, null],
-    "answered": [false, null],
-    "selected": [null, null],
-    "assigned": [false, null],
-    "most": [false, null],
-    "least": [false, null],
-    "rows": [false, null],
-    "cols": [false, null],
-    "answerCount": [false, null],
-    "tokens": [false, null],
-    "markers": [false, null]
+    "selected": [null, null]
   }
 }

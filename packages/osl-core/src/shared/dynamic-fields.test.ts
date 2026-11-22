@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { RESOURCE_KINDS, getResourceKind } from "../resources/index.ts";
+import {
+  RESOURCE_KINDS,
+  RESOURCE_SOURCE_PATHS,
+  getResourceKind,
+} from "../resources/index.ts";
 import { ContentSchema } from "./content.ts";
 import { ExpressionSchema, expressionField } from "./expression.ts";
 import {
@@ -55,7 +59,11 @@ describe("schema-linked dynamic contracts", () => {
   });
   it("enumerates all resource schemas without crossing resource scope boundaries", () => {
     const boundaries = new Set(RESOURCE_KINDS.map((kind) => kind.schema));
-    expect(RESOURCE_KINDS).toHaveLength(24);
+    // The generated catalog is read from the manifest's imports, so the loop
+    // below must cover every kind the manifest registers.
+    expect(RESOURCE_KINDS.map((kind) => kind.kind).sort()).toEqual(
+      Object.keys(RESOURCE_SOURCE_PATHS).sort(),
+    );
     for (const kind of RESOURCE_KINDS) {
       const inventory = dynamicFieldInventory(kind.schema, boundaries);
       for (const site of inventory) {

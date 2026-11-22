@@ -29,10 +29,14 @@ const baseline = JSON.parse(
   await readFile("fixtures/resource-members.json", "utf8"),
 );
 
+// resource-members.json lists, per kind, only the members that differ from
+// "not available" (`[false, null]`); every other member defaults to that. A kind
+// that gains or loses a member still fails until its entry changes. Kinds are
+// compared as sets: the fixture's key order is not a contract.
 test("every kind keeps its output applicability and cardinality contract", () => {
   assert.deepEqual(
-    RESOURCE_KINDS.map((r) => r.kind),
-    ["page", ...Object.keys(baseline)],
+    RESOURCE_KINDS.map((r) => r.kind).sort(),
+    ["page", ...Object.keys(baseline)].sort(),
   );
   for (const r of RESOURCE_KINDS) {
     const expected = {

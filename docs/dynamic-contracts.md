@@ -119,7 +119,7 @@ single-document service, not a multi-file compiler.
 ## Evidence and explicit unknowns
 
 `shared/dynamic-fields.test.ts` covers wrapper/union traversal, absent optional
-objects, metadata serialization and all 24 registry entries. The dynamic verifier
+objects, metadata serialization and every registry entry. The dynamic verifier
 tests mutate every instantiated dynamic leaf across all eight synthetic examples
 to an unknown reference, then replace typed expressions with incompatible values.
 Focused cases cover optional choice text, constraints, implicit filter parameters,

@@ -47,7 +47,8 @@ inputs and exposed outputs; adding only a Zod schema is insufficient.
    every named kind's member editor behavior. Its `resource-members.json`
    baseline freezes the member contract (`null` = unknown). Extend deliberately
    for a new kind/member; do not regenerate blindly to make failures disappear.
-   Update the explicit 24-kind inventory assertions and docs when adding a kind.
+   Kind inventories in tests derive from the manifest; list the new kind in
+   `resource-members.json` (only the members it has) and update docs that name kinds.
 8. Run `npm run spec:generate`, review generated schema and input/output catalogs,
    then `npm run check`, `npm run lint`, `npm run spec:check`, `npm run test:browser`,
    `npm run test:vscode`, `npm run package:vsix`, and `npm run test:vsix`. `npm test`
