@@ -80,7 +80,7 @@ Start with the [specification overview](spec/README.md) for the language’s goa
 HCL foundation and end-to-end type-safety model. Continue with:
 
 - [Shared language machinery](spec/language.md): identities, input/output contracts, piping, expressions and composition.
-- [Element reference](spec/README.md#supported-element-types): a dedicated page for each of the 26 supported types.
+- [Element reference](spec/README.md#supported-element-types): a dedicated page for each supported element type.
 - [Survey examples](spec/examples.md): common combinations for screening, carry-forward, feedback, recordings, MaxDiff, conjoint and text highlighting.
 - [Governance and status](spec/README.md#governance-and-status): the working draft, conformance and change process.
 
