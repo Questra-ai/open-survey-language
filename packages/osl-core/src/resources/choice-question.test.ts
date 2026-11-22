@@ -1,0 +1,353 @@
+import { describe, expect, it } from "vitest";
+import {
+  compileHcl,
+  localizeProgram,
+  ProgramSchema,
+  serializeProgramToHcl,
+  translatableFields,
+  verifyProgram,
+  type Program,
+} from "../index.ts";
+import { buildResourceScopes } from "./scopes.ts";
+import { resourceTypeEnvironment } from "../expressions/type-environment.ts";
+import {
+  formatValueType,
+  inferExpressionType,
+} from "../expressions/value-types.ts";
+
+async function program(source: string): Promise<Program> {
+  const result = await compileHcl(source);
+  expect(result.error).toBeUndefined();
+  return ProgramSchema.parse(result.program);
+}
+
+async function compileError(source: string) {
+  return (await compileHcl(source)).error;
+}
+
+const findings = (p: Program) =>
+  verifyProgram(p).triage.map((f) => ({
+    path: f.path,
+    level: f.level,
+    reasons: f.reasons,
+  }));
+
+const grouped = `outcome "nonBuyer" {}
+checkbox "Q1" {
+  prompt = "Which brands have you bought?"
+  order  = "rotate"
+  choices = [
+    {
+      key     = "domestic"
+      label   = "Domestic brands"
+      order   = "shuffle"
+      locked  = true
+      choices = [
+        { value = 1, label = "Acme" },
+        { value = 2, label = "Bolt", when = true }
+      ]
+    },
+    { value = 3, label = "Other", otherSpecify = { prompt = "Which?", required = true } },
+    { value = 99, label = "None", exclusive = true, locked = true, terminate = { outcome = nonBuyer } }
+  ]
+}`;
+
+describe("choice lists", () => {
+  it("reads groups, order and every per-choice setting, and round-trips them", async () => {
+    const p = await program(grouped);
+    expect(p[1]).toMatchObject({
+      order: "rotate",
+      choices: {
+        kind: "static",
+        choices: [
+          {
+            key: "domestic",
+            label: "Domestic brands",
+            order: "shuffle",
+            locked: true,
+            choices: [
+              { value: 1, label: "Acme" },
+              { value: 2, label: "Bolt", when: "true" },
+            ],
+          },
+          {
+            value: 3,
+            otherSpecify: { prompt: "Which?", required: true },
+          },
+          {
+            value: 99,
+            exclusive: true,
+            locked: true,
+            terminate: { outcome: "nonBuyer" },
+          },
+        ],
+      },
+    });
+    expect(findings(p)).toEqual([]);
+    expect(await program(serializeProgramToHcl(p))).toEqual(p);
+  });
+
+  it.each([
+    "brands.choices",
+    "Q0.selected",
+    "[for c in Q0.shown : c if contains(Q0.value, c.value)]",
+    'concat(Q0.shown, [{ value = 97, label = "None of them" }])',
+  ])("accepts any expression that produces choices: %s", async (choices) => {
+    const p = await program(`choiceList "brands" {
+  choices = [{ value = 1, label = "Acme" }, { value = 2, label = "Bolt" }]
+}
+checkbox "Q0" {
+  prompt = "Which have you heard of?"
+  choices = brands.choices
+}
+rank "Q1" {
+  prompt = "Rank them."
+  choices = ${choices}
+}`);
+    expect(p[2]).toMatchObject({ choices: { kind: "expression" } });
+    expect(findings(p)).toEqual([]);
+    expect(await program(serializeProgramToHcl(p))).toEqual(p);
+  });
+
+  it.each([
+    [
+      'choices = { kind = "static", choices = [{ value = 1, label = "A" }] }',
+      'radio "Q" choices must be a list of choices or an expression',
+    ],
+    [
+      'choices = "brands"',
+      'radio "Q" choices must be a list of choices or an expression',
+    ],
+    [
+      "choices = [brands.choices]",
+      'radio "Q" choices entries must be choices `{ value, label }` or groups `{ key, label, choices }`',
+    ],
+    [
+      'choices = [{ value = 1, label = "A", showIf = true }]',
+      'Unknown attribute "showIf" on a choice.',
+    ],
+    [
+      'choices = [{ value = 1, label = "A", group = "g" }]',
+      'Unknown attribute "group" on a choice.',
+    ],
+    [
+      'choices = [{ value = 1, label = "A", exclusive = true }]',
+      'Unknown attribute "exclusive" on a choice of radio "Q".',
+    ],
+    [
+      'choices = [{ key = "g", label = "G", when = true, choices = [{ value = 1, label = "A" }] }]',
+      'Unknown attribute "when" on a choice group.',
+    ],
+    [
+      'choices = [{ key = "g", choices = [{ value = 1, label = "A" }] }]',
+      'Choice group "g" requires a label.',
+    ],
+    [
+      'choices = [{ key = "g", label = "G", choices = [] }]',
+      'Choice group "g" requires a nonempty `choices` list.',
+    ],
+    [
+      'choices = [{ key = "g", label = "G", choices = [{ key = "h", label = "H", choices = [{ value = 1, label = "A" }] }] }]',
+      'Choice group "g" cannot contain another group; a group holds choices.',
+    ],
+    [
+      'choices = [{ value = 1, label = "A", terminate = { outcome = "out" } }]',
+      "A choice's terminate.outcome must name an outcome element without quotes",
+    ],
+    [
+      'choices = [{ value = 1, label = "A", terminate = { outcome = out, message = "Bye" } }]',
+      `Unknown attribute "message" on a choice's terminate.`,
+    ],
+    [
+      'choices = [{ value = 1, label = "A", terminate = true }]',
+      "A choice's terminate must be `{ outcome = <outcome name> }`",
+    ],
+  ])("rejects %s", async (choices, message) => {
+    expect(
+      await compileError(`outcome "out" {}
+radio "Q" {
+  prompt = "Pick"
+  ${choices}
+}`),
+    ).toContain(message);
+  });
+
+  it.each(["exclusive = true", "terminate = { outcome = out }"])(
+    "rejects %s on a ranked choice",
+    async (setting) => {
+      expect(
+        await compileError(`outcome "out" {}
+rank "Q" {
+  prompt = "Rank"
+  choices = [{ value = 1, label = "A", ${setting} }]
+}`),
+      ).toContain(
+        `Unknown attribute "${setting.split(" ")[0]}" on a choice of rank "Q".`,
+      );
+    },
+  );
+
+  it("rejects an order that is not one of the four", async () => {
+    const result = await compileHcl(`radio "Q" {
+  prompt = "Pick"
+  order = "random"
+  choices = [{ value = 1, label = "A" }]
+}`);
+    expect(result.error).toBeUndefined();
+    expect(ProgramSchema.safeParse(result.program).success).toBe(false);
+  });
+
+  it("reports a choice terminate that names no outcome, inside groups and lists too", async () => {
+    const p = await program(`var "notAnOutcome" {
+  type = "number"
+  expression = 1
+}
+choiceList "shared" {
+  choices = [{ value = 1, label = "A", terminate = { outcome = missing } }]
+}
+radio "Q" {
+  prompt = "Pick"
+  choices = [
+    { key = "g", label = "G", choices = [{ value = 1, label = "A", terminate = { outcome = notAnOutcome } }] }
+  ]
+}`);
+    expect(findings(p)).toEqual([
+      {
+        path: "program[1].choices[0].terminate.outcome",
+        level: "low",
+        reasons: [
+          'choice "1" terminate names "missing", which is not an outcome element',
+        ],
+      },
+      {
+        path: "program[2].choices.choices[0].choices[0].terminate.outcome",
+        level: "low",
+        reasons: [
+          'choice "1" terminate names "notAnOutcome", which is not an outcome element',
+        ],
+      },
+    ]);
+  });
+});
+
+describe("choice question outputs", () => {
+  const source = `radio "Pick" {
+  prompt = "Pick"
+  choices = [
+    { key = "g", label = "G", choices = [{ value = 1, label = "One" }] },
+    { value = "other", label = "Other", otherSpecify = true }
+  ]
+}
+checkbox "Many" {
+  prompt = "Pick several"
+  choices = [{ value = true, label = "Yes" }, { value = false, label = "No" }]
+}
+rank "Order" {
+  prompt = "Rank"
+  choices = [for c in Pick.shown : c if c.value != "other"]
+}`;
+
+  it.each([
+    ["Pick.value", "integer | string | null"],
+    ["Pick.selected.otherText", "string | null"],
+    ["Pick.shown[0].value", "integer | string"],
+    ["Many.value", "Array<boolean> | null"],
+    ["Many.selected[0].label", "string"],
+    ["Order.value", "Array<integer | string> | null"],
+    ["Order.selected[0].otherText", "string | null"],
+  ])("types %s as %s", async (expression, type) => {
+    const p = await program(source);
+    const index = buildResourceScopes(p);
+    const env = resourceTypeEnvironment(index, index.byPath.get("program[2]")!);
+    expect(formatValueType(inferExpressionType(expression, env))).toBe(type);
+  });
+
+  it.each(["otherText", "noAnswer", "input", "rows"])(
+    "has a closed member set: %s is not a member",
+    async (member) => {
+      const p = await program(
+        `${source}\nvar "Probe" {\n  type = "string"\n  expression = Order.${member}\n}`,
+      );
+      expect(
+        findings(p).some((f) =>
+          f.reasons.some((r) => r.includes(`does not expose ".${member}"`)),
+        ),
+      ).toBe(true);
+    },
+  );
+});
+
+describe("choice translations", () => {
+  const source = `metadata {
+  name = "Brands"
+  locale = "en"
+}
+radio "Q7" {
+  prompt = "Pick"
+  choices = [
+    { key = "domestic", label = "Domestic", choices = [{ value = 1, label = "Acme" }] },
+    { value = 2, label = "Bolt" }
+  ]
+}
+radio "Q8" {
+  prompt = "Pick again"
+  choices = concat(Q7.shown, [{ value = 97, label = "None of them" }, { key = "more", label = "More", choices = [{ value = 98, label = "Other \\"brand\\"" }] }])
+}`;
+
+  it("addresses a group heading by its key and a choice by its value, inside expressions too", async () => {
+    const p = await program(source);
+    expect(
+      translatableFields(p)
+        .filter((f) => f.element !== "@metadata" && f.field !== "prompt")
+        .map((f) => [f.element, f.field, f.text]),
+    ).toEqual([
+      ["Q7", "choices.domestic.label", "Domestic"],
+      ["Q7", "choices.1.label", "Acme"],
+      ["Q7", "choices.2.label", "Bolt"],
+      ["Q8", "choices.97.label", "None of them"],
+      ["Q8", "choices.more.label", "More"],
+      ["Q8", "choices.98.label", 'Other "brand"'],
+    ]);
+  });
+
+  it("localizes literal labels written inside an expression and keeps it parseable", async () => {
+    const p = await program(source);
+    const fr = localizeProgram(p, "fr", [
+      {
+        locale: "fr",
+        translations: {
+          Q7: {
+            "choices.domestic.label": "Nationales",
+            "choices.1.label": "Acmé",
+          },
+          Q8: {
+            "choices.97.label": "Aucune",
+            "choices.98.label": 'Autre « marque » "x"',
+          },
+        },
+      },
+    ]);
+    expect(fr[1]).toMatchObject({
+      choices: {
+        choices: [
+          {
+            key: "domestic",
+            label: "Nationales",
+            choices: [{ label: "Acmé" }],
+          },
+          { value: 2, label: "Bolt" },
+        ],
+      },
+    });
+    const q8 = fr[2] as Extract<Program[number], { kind: "radio" }>;
+    if (q8.choices.kind !== "expression")
+      throw new Error("expected expression");
+    expect(q8.choices.expression).toContain('label = "Aucune"');
+    expect(
+      translatableFields(fr)
+        .filter((f) => f.element === "Q8" && f.field !== "prompt")
+        .map((f) => f.text),
+    ).toEqual(["Aucune", "More", 'Autre « marque » "x"']);
+    expect(verifyProgram(fr).lowCount).toBe(0);
+  });
+});

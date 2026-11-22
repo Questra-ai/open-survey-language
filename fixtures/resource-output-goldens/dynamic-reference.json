@@ -1,12 +1,12 @@
 {
-  "source": "metadata {\n  name = \"Synthetic radio contract\"\n}\nvar \"AnswerOptions\" {\n  type = \"array\"\n  expression = [{ value = true, label = \"Yes\" }, { value = false, label = \"No\" }]\n}\nradio \"Consent\" {\n  prompt = \"May we continue?\"\n  choices = { kind = \"expression\", expression = AnswerOptions.value }\n}\nvar \"ConsentCopy\" {\n  type = \"boolean\"\n  expression = Consent.value\n}\nradio \"Rating\" {\n  prompt = \"Choose a rating\"\n  choices = [{ value = 1, label = \"One\" }, { value = 2, label = \"Two\" }]\n  validation = [{ kind = \"expression\", expression = Rating.value > 0, message = \"Choose a positive rating\" }]\n}\nvar \"RatingCopy\" {\n  type = \"number\"\n  expression = Rating.value\n}\n",
-  "memberOffset": 354,
-  "hoverOffset": 359,
+  "source": "metadata {\n  name = \"Synthetic radio contract\"\n}\nvar \"AnswerOptions\" {\n  type = \"array\"\n  expression = [{ value = true, label = \"Yes\" }, { value = false, label = \"No\" }]\n}\nradio \"Consent\" {\n  prompt = \"May we continue?\"\n  choices = AnswerOptions.value\n}\nvar \"ConsentCopy\" {\n  type = \"boolean\"\n  expression = Consent.value\n}\nradio \"Rating\" {\n  prompt = \"Choose a rating\"\n  choices = [{ value = 1, label = \"One\" }, { value = 2, label = \"Two\" }]\n  validation = [{ kind = \"expression\", expression = Rating.value > 0, message = \"Choose a positive rating\" }]\n}\nvar \"RatingCopy\" {\n  type = \"number\"\n  expression = Rating.value\n}\n",
+  "memberOffset": 316,
+  "hoverOffset": 321,
   "expectedType": "boolean | null",
-  "invalid": "metadata {\n  name = \"Synthetic radio contract\"\n}\nvar \"AnswerOptions\" {\n  type = \"array\"\n  expression = [{ value = true, label = \"Yes\" }, { value = false, label = \"No\" }]\n}\nradio \"Consent\" {\n  prompt = \"May we continue?\"\n  choices = { kind = \"expression\", expression = AnswerOptions.value }\n}\nvar \"ConsentCopy\" {\n  type = \"number\"\n  expression = Consent.value\n}\nradio \"Rating\" {\n  prompt = \"Choose a rating\"\n  choices = [{ value = 1, label = \"One\" }, { value = 2, label = \"Two\" }]\n  validation = [{ kind = \"expression\", expression = Rating.value > 0, message = \"Choose a positive rating\" }]\n}\nvar \"RatingCopy\" {\n  type = \"number\"\n  expression = Rating.value\n}\n",
+  "invalid": "metadata {\n  name = \"Synthetic radio contract\"\n}\nvar \"AnswerOptions\" {\n  type = \"array\"\n  expression = [{ value = true, label = \"Yes\" }, { value = false, label = \"No\" }]\n}\nradio \"Consent\" {\n  prompt = \"May we continue?\"\n  choices = AnswerOptions.value\n}\nvar \"ConsentCopy\" {\n  type = \"number\"\n  expression = Consent.value\n}\nradio \"Rating\" {\n  prompt = \"Choose a rating\"\n  choices = [{ value = 1, label = \"One\" }, { value = 2, label = \"Two\" }]\n  validation = [{ kind = \"expression\", expression = Rating.value > 0, message = \"Choose a positive rating\" }]\n}\nvar \"RatingCopy\" {\n  type = \"number\"\n  expression = Rating.value\n}\n",
   "invalidSpan": "Consent.value",
   "member": "value",
-  "referenceOffset": 349,
+  "referenceOffset": 311,
   "errorText": "expression produces boolean | null but this field expects number",
   "expectedDiagnostics": [
     {
@@ -24,8 +24,8 @@
       "source": "osl-verify",
       "code": "low",
       "message": "expression produces boolean | null but this field expects number",
-      "start": 345,
-      "end": 358
+      "start": 307,
+      "end": 320
     }
   ]
 }

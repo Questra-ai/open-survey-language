@@ -149,8 +149,11 @@ radio "pick" {
   prompt = "<p>Pick one</p>"
   instructions = "Choose <u>one</u>."
   choices = [
-    { value = 1, label = "<em>One</em>", groupLabel = "<strong>Group</strong>", group = "g" },
-    { value = 2, label = "Two", group = "g" }
+    {
+      key = "g"
+      label = "<strong>Group</strong>"
+      choices = [{ value = 1, label = "<em>One</em>" }, { value = 2, label = "Two" }]
+    }
   ]
 }
 `);
@@ -175,12 +178,12 @@ radio "pick" {
       .map((entry) => [entry.path, entry.reasons.map((r) => r.split(";")[0])]);
     expect(found).toEqual([
       [
-        "program[1].choices.choices[0].groupLabel",
-        ["HTML tag <strong> is not allowed in content"],
+        "program[1].choices.choices[0].choices[0].label",
+        ["HTML tag <em> is not allowed in content"],
       ],
       [
         "program[1].choices.choices[0].label",
-        ["HTML tag <em> is not allowed in content"],
+        ["HTML tag <strong> is not allowed in content"],
       ],
       ["program[1].prompt", ["HTML tag <p> is not allowed in content"]],
       [

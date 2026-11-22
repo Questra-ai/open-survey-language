@@ -10,7 +10,6 @@ import {
   applyLiteralOrderFrom,
   parseLiteralOrderFromValues,
   reorderChoicesByValues,
-  resolveFromSelectionsOrder,
 } from "./selection-order.ts";
 
 function registry(
@@ -25,35 +24,7 @@ function registry(
   };
 }
 
-describe("resolveFromSelectionsOrder", () => {
-  it("defaults to docOrder", () => {
-    expect(
-      resolveFromSelectionsOrder({
-        kind: "fromSelections",
-        sourceName: "Q1",
-      }),
-    ).toBe("docOrder");
-  });
-
-  it("reads root order and align.order", () => {
-    expect(
-      resolveFromSelectionsOrder({
-        kind: "fromSelections",
-        sourceName: "Q1",
-        order: "sourceOrder",
-      }),
-    ).toBe("sourceOrder");
-    expect(
-      resolveFromSelectionsOrder({
-        kind: "fromSelections",
-        sourceName: "Q1",
-        align: { order: "random" },
-      }),
-    ).toBe("random");
-  });
-});
-
-describe("expandChoiceSource fromSelections order routing", () => {
+describe("expandChoiceSource over another question's outputs", () => {
   const ctx = registry(
     new Map([
       [
@@ -74,44 +45,34 @@ describe("expandChoiceSource fromSelections order routing", () => {
     ]),
   );
 
-  it("returns carryForward for sourceOrder without materializing choices", () => {
-    expect(
-      expandChoiceSource(
-        {
-          kind: "fromSelections",
-          sourceName: "Q1",
-          order: "sourceOrder",
-        },
-        ctx,
-      ),
-    ).toEqual({
-      kind: "carryForward",
-      sourceName: "Q1",
-      order: "sourceOrder",
+  it("keeps the order Q1 was shown in for picks filtered from Q1.shown", () => {
+    const result = expandChoiceSource(
+      {
+        kind: "expression",
+        expression: "[for c in Q1.shown : c if contains(Q1.value, c.value)]",
+      },
+      ctx,
+    );
+    expect(result).toEqual({
+      kind: "static",
+      sourceOrder: { sourceName: "Q1" },
+      choices: [
+        { value: "a", label: "A", when: 'contains(Q1.value, "a")' },
+        { value: "b", label: "B", when: 'contains(Q1.value, "b")' },
+      ],
     });
   });
 
-  it("expands static choices for docOrder", () => {
+  it("gates every possible pick for Q1.selected", () => {
     const result = expandChoiceSource(
-      { kind: "fromSelections", sourceName: "Q1" },
+      { kind: "expression", expression: "Q1.selected" },
       ctx,
     );
     expect(result.kind).toBe("static");
     if (result.kind !== "static") return;
     expect(result.choices).toHaveLength(2);
-    expect(result.choices[0]?.showIf).toBe('contains(Q1, "a")');
-  });
-
-  it("expands static choices for random", () => {
-    const result = expandChoiceSource(
-      {
-        kind: "fromSelections",
-        sourceName: "Q1",
-        order: "random",
-      },
-      ctx,
-    );
-    expect(result.kind).toBe("static");
+    expect(result.sourceOrder).toBeUndefined();
+    expect(result.choices[0]).toMatchObject({ when: 'contains(Q1, "a")' });
   });
 });
 
@@ -142,22 +103,18 @@ describe("expandChoiceSource expression over choice-backed var", () => {
     expect(result.kind).toBe("static");
     if (result.kind !== "static") return;
     expect(result.choices).toHaveLength(2);
-    expect(result.choices[0]?.showIf).toBe("contains(Q92_ITEM, 1)");
-    expect(result.choices[1]?.showIf).toBe("contains(Q92_ITEM, 8)");
+    expect(result.choices[0]?.when).toBe("contains(Q92_ITEM, 1)");
+    expect(result.choices[1]?.when).toBe("contains(Q92_ITEM, 8)");
   });
 
-  it("expands fromSelections over a choice-backed var", () => {
+  it("expands the selected buckets of a choice-backed var", () => {
     const result = expandChoiceSource(
-      {
-        kind: "fromSelections",
-        sourceName: "Q92_ITEM",
-        order: "random",
-      },
+      { kind: "expression", expression: "Q92_ITEM.selected" },
       ctx,
     );
     expect(result.kind).toBe("static");
     if (result.kind !== "static") return;
-    expect(result.choices[0]?.showIf).toContain("contains(Q92_ITEM, 1)");
+    expect(result.choices[0]?.when).toContain("contains(Q92_ITEM, 1)");
   });
 });
 
@@ -196,7 +153,7 @@ describe("expandChoiceSource matrix row origin", () => {
     expect(result.kind).toBe("static");
     if (result.kind !== "static") return;
     expect(result.sourceOrder).toEqual({ sourceName: "Q48" });
-    expect(result.choices[0]?.showIf).toBe("Q48.value[1] == 2");
+    expect(result.choices[0]?.when).toBe("Q48.value[1] == 2");
   });
 });
 
@@ -241,19 +198,19 @@ describe("expandChoiceSource conditional (ternary) expression", () => {
     expect(result.choices[0]).toMatchObject({
       value: 1,
       label: "A-1",
-      showIf: "(D1.value == 1)",
+      when: "(D1.value == 1)",
     });
     expect(result.choices[2]).toMatchObject({
       value: 1,
       label: "B-1",
-      showIf: "!(D1.value == 1) && (D1.value == 2)",
+      when: "!(D1.value == 1) && (D1.value == 2)",
     });
   });
 
-  it("merges branch guard with an existing choice showIf", () => {
+  it("merges branch guard with an existing choice condition", () => {
     const ctx = listRegistry();
     const list = ctx.choiceLists.get("regionsA")!;
-    (list.choices[0] as { showIf?: string }).showIf = "foo == 1";
+    (list.choices[0] as { when?: string }).when = "foo == 1";
     const result = expandChoiceSource(
       {
         kind: "expression",
@@ -263,7 +220,7 @@ describe("expandChoiceSource conditional (ternary) expression", () => {
     );
     expect(result.kind).toBe("static");
     if (result.kind !== "static") return;
-    expect(result.choices[0]?.showIf).toBe("(foo == 1) && ((D1.value == 1))");
+    expect(result.choices[0]?.when).toBe("(foo == 1) && ((D1.value == 1))");
   });
 
   it("marks unsupported when a branch is not a finite known source", () => {
@@ -319,9 +276,9 @@ describe("expandChoiceSource concat of piped selections + static choices", () =>
       "Yoplait",
       "Store Brand/Private Label",
     ]);
-    expect(result.choices[0]?.showIf).toBe("contains(Q1, 1)");
-    expect(result.choices[1]?.showIf).toBe("contains(Q1, 2)");
-    expect(result.choices[2]?.showIf).toBeUndefined();
+    expect(result.choices[0]?.when).toBe("contains(Q1, 1)");
+    expect(result.choices[1]?.when).toBe("contains(Q1, 2)");
+    expect(result.choices[2]?.when).toBeUndefined();
   });
 
   it("prepends static choices before piped selections", () => {
@@ -342,8 +299,8 @@ describe("expandChoiceSource concat of piped selections + static choices", () =>
       label: "All of the above",
       exclusive: true,
     });
-    expect(result.choices[0]?.showIf).toBeUndefined();
-    expect(result.choices[1]?.showIf).toBe("contains(Q1, 1)");
+    expect(result.choices[0]?.when).toBeUndefined();
+    expect(result.choices[1]?.when).toBe("contains(Q1, 1)");
   });
 
   it("drops choices excluded by a constant-folded filter", () => {
@@ -370,7 +327,7 @@ describe("expandChoiceSource concat of piped selections + static choices", () =>
     expect(result.kind).toBe("static");
     if (result.kind !== "static") return;
     expect(result.choices.map((c) => c.value)).toEqual([1, 2]);
-    expect(result.choices.every((c) => c.showIf?.includes("contains(Q1"))).toBe(
+    expect(result.choices.every((c) => c.when?.includes("contains(Q1"))).toBe(
       true,
     );
   });
@@ -432,9 +389,9 @@ describe("mapped finite selections", () => {
       "AAA Daily Advantage Visa",
       "AAA Travel Advantage Visa",
     ]);
-    expect(result.choices[0]?.showIf).toContain("contains(S8, 13)");
-    expect(result.choices[2]?.showIf).toContain("contains(S9, 1)");
-    expect(result.choices[3]?.showIf).toContain("contains(S9, 2)");
+    expect(result.choices[0]?.when).toContain("contains(S8, 13)");
+    expect(result.choices[2]?.when).toContain("contains(S9, 1)");
+    expect(result.choices[3]?.when).toContain("contains(S9, 2)");
   });
 });
 
@@ -482,8 +439,8 @@ describe("Choice-array var aliases", () => {
       ).toEqual({
         kind: "static",
         choices: [
-          { value: 1, label: "Option 1", showIf: "1 <= Q1.value" },
-          { value: 2, label: "Option 2", showIf: "2 <= Q1.value" },
+          { value: 1, label: "Option 1", when: "1 <= Q1.value" },
+          { value: 2, label: "Option 2", when: "2 <= Q1.value" },
         ],
       });
     },
@@ -501,7 +458,7 @@ describe("Choice-array var aliases", () => {
     ).toEqual({
       kind: "static",
       choices: [
-        { value: 1, label: "Option 1", showIf: "1 <= Q1.value" },
+        { value: 1, label: "Option 1", when: "1 <= Q1.value" },
         { value: 99, label: "None", exclusive: true },
       ],
     });
@@ -600,9 +557,9 @@ describe("list comprehensions over a literal list", () => {
     ).toEqual({
       kind: "static",
       choices: [
-        { value: -1, label: "-1", showIf: "contains(Codes.value, -1)" },
-        { value: 0, label: "0", showIf: "contains(Codes.value, 0)" },
-        { value: 1, label: "1", showIf: "contains(Codes.value, 1)" },
+        { value: -1, label: "-1", when: "contains(Codes.value, -1)" },
+        { value: 0, label: "0", when: "contains(Codes.value, 0)" },
+        { value: 1, label: "1", when: "contains(Codes.value, 1)" },
       ],
     });
   });
@@ -644,7 +601,7 @@ describe("list comprehensions over a literal list", () => {
       '[for y in [1, 2] : { value = y, label = "${y}" } if y <= Q1.value]',
     );
     expect(
-      guarded.kind === "static" && guarded.choices.map((c) => c.showIf),
+      guarded.kind === "static" && guarded.choices.map((c) => c.when),
     ).toEqual(["1 <= Q1.value", "2 <= Q1.value"]);
   });
 
@@ -687,7 +644,7 @@ describe("expandChoiceSource except()", () => {
     expect(result.kind).toBe("static");
     if (result.kind !== "static") return;
     expect(result.choices.map((c) => c.value)).toEqual([1, 2]);
-    expect(result.choices[0]?.showIf).toBe("contains(Q1, 1)");
+    expect(result.choices[0]?.when).toBe("contains(Q1, 1)");
   });
 
   it("strips multiple sentinel values", () => {
@@ -730,9 +687,9 @@ describe("expandChoiceSource inline choice object flags", () => {
           value = 1,
           label = "Other",
           otherSpecify = true,
-          terminate = "TermOther",
+          terminate = { outcome = nonBuyer },
           exclusive = true,
-          lockPosition = true
+          locked = true
         }]`,
       },
       registry(),
@@ -743,21 +700,20 @@ describe("expandChoiceSource inline choice object flags", () => {
       value: 1,
       label: "Other",
       otherSpecify: {},
-      terminate: { code: "TermOther" },
+      terminate: { outcome: "nonBuyer" },
       exclusive: true,
-      lockPosition: true,
+      locked: true,
     });
   });
 
-  it("preserves otherSpecify prompt and terminate object forms", () => {
+  it("preserves the otherSpecify object form", () => {
     const result = expandChoiceSource(
       {
         kind: "expression",
         expression: `[{
           value = 1,
           label = "Other",
-          otherSpecify = { prompt = "Please specify", required = true },
-          terminate = { code = "TermX", message = "Done" }
+          otherSpecify = { prompt = "Please specify", required = true }
         }]`,
       },
       registry(),
@@ -768,7 +724,65 @@ describe("expandChoiceSource inline choice object flags", () => {
       value: 1,
       label: "Other",
       otherSpecify: { prompt: "Please specify", required: true },
-      terminate: { code: "TermX", message: "Done" },
+    });
+  });
+
+  it("keeps a literal group with its own order", () => {
+    const result = expandChoiceSource(
+      {
+        kind: "expression",
+        expression: `concat(
+          [{ key = "domestic", label = "Domestic", order = "shuffle", choices = [{ value = 1, label = "Acme" }] }],
+          [{ value = 99, label = "None", locked = true }]
+        )`,
+      },
+      registry(),
+    );
+    expect(result).toEqual({
+      kind: "static",
+      choices: [
+        {
+          key: "domestic",
+          label: "Domestic",
+          order: "shuffle",
+          choices: [{ value: 1, label: "Acme" }],
+        },
+        { value: 99, label: "None", locked: true },
+      ],
+    });
+  });
+});
+
+describe("expandChoiceSource of a whole list", () => {
+  it("inserts a choiceList read whole, and expands a filtered one", () => {
+    const words: ChoiceListResource = {
+      kind: "choiceList",
+      name: "Words",
+      choices: [
+        { value: 1, label: "One" },
+        { key: "more", label: "More", choices: [{ value: 2, label: "Two" }] },
+      ],
+    };
+    const ctx = { ...registry(), choiceLists: new Map([["Words", words]]) };
+    expect(
+      expandChoiceSource(
+        { kind: "expression", expression: "Words.choices" },
+        ctx,
+      ),
+    ).toEqual({ kind: "insert", listName: "Words" });
+    expect(
+      expandChoiceSource(
+        {
+          kind: "expression",
+          expression: "[for c in Words.choices : c if c.value != 1]",
+        },
+        ctx,
+      ),
+    ).toEqual({
+      kind: "static",
+      choices: [
+        { key: "more", label: "More", choices: [{ value: 2, label: "Two" }] },
+      ],
     });
   });
 });
@@ -806,10 +820,10 @@ describe("expandChoiceSource ternary with listComp / literal branches", () => {
     expect(result.kind).toBe("static");
     if (result.kind !== "static") return;
     expect(result.choices.map((c) => c.value)).toEqual([1, 2, 9]);
-    expect(result.choices[0]?.showIf).toBe(
+    expect(result.choices[0]?.when).toBe(
       "(contains(Q1, 1)) && ((D1.value == 1))",
     );
-    expect(result.choices[2]?.showIf).toBe("!(D1.value == 1)");
+    expect(result.choices[2]?.when).toBe("!(D1.value == 1)");
   });
 });
 

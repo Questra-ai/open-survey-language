@@ -23,27 +23,28 @@ export const ChoiceValueSchema = z.union([z.string(), z.number(), z.boolean()]);
 export type ChoiceValue = z.infer<typeof ChoiceValueSchema>;
 
 /**
- * Choice-level terminate flag. Optional `code` references a
- * `outcome` resource so choice-level terminates share the same
- * reason taxonomy as resource-level `terminate`. Omit `code` if the
- * disposition is purely cosmetic (e.g. the choice is labeled "Terminate"
- * but the actual routing is handled by an upstream rule).
+ * Choice-level terminate: picking the choice ends the survey under the named
+ * `outcome` element, written as a reference (`{ outcome = nonBuyer }`).
  */
-export const ChoiceTerminateSchema = z.object({
-  code: IdentifierSchema.optional(),
-  message: ContentSchema.optional(),
-});
+export const ChoiceTerminateSchema = z
+  .object({
+    /** Name of the `outcome` element the survey ends with. */
+    outcome: IdentifierSchema,
+  })
+  .strict();
 export type ChoiceTerminate = z.infer<typeof ChoiceTerminateSchema>;
 
 /**
  * Choice-level otherSpecify flag. Optional `prompt` is the sub-prompt
  * shown above the free-text input.
  */
-export const ChoiceOtherSpecifySchema = z.object({
-  prompt: ContentSchema.optional(),
-  /** Require nonempty text only when this choice is selected. Omission preserves target defaults. */
-  required: z.boolean().optional(),
-});
+export const ChoiceOtherSpecifySchema = z
+  .object({
+    prompt: ContentSchema.optional(),
+    /** Require nonempty text only when this choice is selected. Omission preserves target defaults. */
+    required: z.boolean().optional(),
+  })
+  .strict();
 export type ChoiceOtherSpecify = z.infer<typeof ChoiceOtherSpecifySchema>;
 
 export const ChoiceSchema = z.object({
@@ -53,16 +54,7 @@ export const ChoiceSchema = z.object({
    */
   value: ChoiceValueSchema,
   label: ContentSchema,
-  /**
-   * Pin this choice to its current index in the `choices` array when the
-   * parent input randomizes. The position is implicit — wherever the choice
-   * sits in the declared array is where it stays.
-   *
-   * Only emit when prose explicitly marks the choice as `(Anchor)`,
-   * `(Anchor bottom)`, `(Anchor top)`, `[ANCHOR]`, or `[PN: ANCHOR]`.
-   */
-  lockPosition: z.literal(true).optional(),
-  /** Preselected and non-changeable by the respondent. */
+  /** Keeps this choice in its written position when its list is reordered. */
   locked: z.literal(true).optional(),
   /** In a multi-select, selecting this choice clears all others. */
   exclusive: z.literal(true).optional(),
@@ -70,16 +62,130 @@ export const ChoiceSchema = z.object({
   terminate: ChoiceTerminateSchema.optional(),
   /** Surfaces a free-text follow-up input. See `ChoiceOtherSpecify`. */
   otherSpecify: ChoiceOtherSpecifySchema.optional(),
-  showIf: expressionField("boolean").optional(),
+  /** Shows the choice only while true. */
   when: expressionField("boolean").optional(),
-  /**
-   * Optional grouping tag for grouped randomization. When the surrounding
-   * `InputSpec.randomize` is the structured variant, choices with the same
-   * `group` are shuffled together (`items: 'shuffle'`) and the groups
-   * themselves can be either shuffled or pinned independently.
-   */
-  group: IdentifierSchema.optional(),
-  /** Authored visible heading for this group; omit for grouping without a heading. */
-  groupLabel: ContentSchema.optional(),
 });
 export type Choice = z.infer<typeof ChoiceSchema>;
+
+/**
+ * How a list of choices is ordered for each respondent. It applies to the list
+ * it is written on: a question's `order` arranges its top-level entries (a
+ * group moves as one unit) and a group's `order` arranges only that group's
+ * choices. Locked entries keep their written position. A respondent sees the
+ * same order for the whole session.
+ */
+export const ChoiceOrderSchema = z.enum([
+  "shuffle",
+  "alphabetical",
+  "rotate",
+  "flip",
+]);
+export type ChoiceOrder = z.infer<typeof ChoiceOrderSchema>;
+
+/** A group entry for the given choice shape: `{ key, label, order?, locked?, choices }`. */
+export function choiceGroupSchema<C extends z.ZodType>(choice: C) {
+  return z
+    .object({
+      /** Stable key; addresses the group's heading in a translation file. */
+      key: IdentifierSchema,
+      /** The group's visible heading. */
+      label: ContentSchema,
+      /** Order of this group's own choices; nothing is inherited from the question. */
+      order: ChoiceOrderSchema.optional(),
+      /** Keeps the group in its written position when the question is reordered. */
+      locked: z.literal(true).optional(),
+      choices: z.array(choice).min(1),
+    })
+    .strict();
+}
+
+export const ChoiceGroupSchema = choiceGroupSchema(ChoiceSchema);
+export type ChoiceGroup = z.infer<typeof ChoiceGroupSchema>;
+
+/** A list entry: a choice (it has a `value`) or a group of choices. */
+export const ChoiceEntrySchema = z.union([ChoiceGroupSchema, ChoiceSchema]);
+export type ChoiceEntry = Choice | ChoiceGroup;
+
+type GroupOf<C> = { key: string; choices: C[] };
+
+export function isChoiceGroup<C, G extends GroupOf<C>>(
+  entry: C | G,
+): entry is G {
+  return (
+    typeof entry === "object" &&
+    entry !== null &&
+    "key" in entry &&
+    Array.isArray((entry as { choices?: unknown }).choices)
+  );
+}
+
+/** Every choice of a list in written order, groups opened in place. */
+export function flattenChoices<C>(entries: ReadonlyArray<C | GroupOf<C>>): C[] {
+  return entries.flatMap((entry) =>
+    isChoiceGroup<C, GroupOf<C>>(entry) ? entry.choices : [entry],
+  );
+}
+
+/**
+ * Map every choice of a list, keeping groups. `null` drops a choice; a group
+ * left with no choices is dropped.
+ */
+export function mapChoiceEntries<C, G extends GroupOf<C>>(
+  entries: ReadonlyArray<C | G>,
+  fn: (choice: C) => C | null,
+): Array<C | G> {
+  const out: Array<C | G> = [];
+  for (const entry of entries) {
+    if (isChoiceGroup<C, G>(entry)) {
+      const choices = entry.choices
+        .map(fn)
+        .filter((choice): choice is C => choice !== null);
+      if (choices.length) out.push({ ...entry, choices });
+    } else {
+      const mapped = fn(entry);
+      if (mapped !== null) out.push(mapped);
+    }
+  }
+  return out;
+}
+
+/**
+ * The list form of `choices`: entries that are choices or groups, with choice
+ * values unique by type and value across the whole list and group keys unique.
+ */
+export function choiceEntriesSchema<C extends z.ZodType<Choice>>(
+  choice: C,
+  owner: string,
+) {
+  return z
+    .array(z.union([choiceGroupSchema(choice), choice]))
+    .superRefine((entries, ctx) => {
+      const values = new Set<string>();
+      const keys = new Set<string>();
+      (entries as ChoiceEntry[]).forEach((entry, i) => {
+        const choices: Array<readonly [Choice, (string | number)[]]> = [];
+        if (isChoiceGroup<Choice, ChoiceGroup>(entry)) {
+          if (keys.has(entry.key))
+            ctx.addIssue({
+              code: "custom",
+              path: [i, "key"],
+              message: `${owner} group keys must be unique`,
+            });
+          keys.add(entry.key);
+          entry.choices.forEach((choice, j) =>
+            choices.push([choice, [i, "choices", j]]),
+          );
+        } else choices.push([entry, [i]]);
+        for (const [choice, path] of choices) {
+          const key = `${typeof choice.value}:${JSON.stringify(choice.value)}`;
+          if (values.has(key))
+            ctx.addIssue({
+              code: "custom",
+              path: [...path, "value"],
+              message: `${owner} choice values must be unique by type and value`,
+            });
+          values.add(key);
+        }
+      });
+    });
+}

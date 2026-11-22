@@ -27,8 +27,8 @@ checkbox "q2" {
 
 radio "q3" {
   prompt = "Would you like to do this again?"
-  choices = { kind = "static", choices = [
+  choices = [
     { value = true, label = "Yes" },
     { value = false, label = "No" }
-  ] }
+  ]
 }

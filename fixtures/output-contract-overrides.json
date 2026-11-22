@@ -1,8 +1,8 @@
 {
   "radio": {
     "selected": [true, false],
-    "otherText": [true, false],
-    "noAnswer": [true, false],
+    "choices": [true, true],
+    "shown": [true, true],
     "value": [true, false],
     "answered": [true, false],
     "presented": [true, false]
@@ -16,10 +16,11 @@
   },
   "checkbox": {
     "selected": [true, true],
+    "choices": [true, true],
+    "shown": [true, true],
     "value": [true, true],
     "answered": [true, false],
-    "presented": [true, false],
-    "noAnswer": [true, false]
+    "presented": [true, false]
   },
   "scalar": {}
 }

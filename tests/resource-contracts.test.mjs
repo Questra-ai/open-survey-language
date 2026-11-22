@@ -109,8 +109,15 @@ test("registry schemas and input metadata cover every fixture resource, includin
           r.kind,
         );
         // A single typed value has nothing to order; a best-worst screen is
-        // always answered.
-        const omitted = { scalar: ["input"], maxdiff: ["optional"] };
+        // always answered. A choice question orders with `order`, and "Don't
+        // know" on it is a choice.
+        const omitted = {
+          scalar: ["input"],
+          maxdiff: ["optional"],
+          radio: ["input", "noAnswer"],
+          checkbox: ["input", "noAnswer"],
+          rank: ["input", "noAnswer"],
+        };
         if (!omitted[r.kind]?.includes("optional"))
           assert.equal(
             spec.schema.safeParse({ ...r, optional: "yes" }).success,

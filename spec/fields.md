@@ -76,13 +76,13 @@ Output members with unresolved applicability: [selected](expressions.md#selected
 
 [radio element guide](elements/radio.md)
 
-Single-select input. Respondent picks one choice from a ChoiceSource.
+Single-select input. Respondent picks one choice from a literal list or an expression.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `optional`, `order`, `page`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [otherText](expressions.md#othertext), [noAnswer](expressions.md#noanswer).
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown).
 
 Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
@@ -90,17 +90,17 @@ Output members with unresolved applicability: none. Acceptance is not a complete
 
 Output schema: [radio](outputs/radio.json). Cross-field refinements remain normative in the resource module.
 
-- **value**: Submitted typed value or null. Example: `pick.value`.
+- **value**: The picked value, or null. Example: `pick.value`.
 
-- **selected**: Nullable submitted value/resolved-label snapshot; configuration is separate. Example: `pick.selected.label`.
+- **selected**: The picked choice as `{ value, label, otherText }`, or null. `otherText` is the write-in of an `otherSpecify` choice, else null. Example: `pick.selected.otherText`.
 
-- **answered**: A choice or explicit opt-out was submitted. Example: `pick.answered`.
+- **choices**: Its choices and groups in the order written, with their settings. No respondent state. Example: `pick.choices`.
 
-- **presented**: Execution presented this resource. Example: `pick.presented`.
+- **shown**: Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented. Example: `pick.shown`.
 
-- **otherText**: Submitted other-specify text, or null. Example: `pick.otherText`.
+- **answered**: An answer was submitted. Example: `pick.answered`.
 
-- **noAnswer**: Submitted opt-out code, or null. Example: `pick.noAnswer`.
+- **presented**: Execution presented this element; false also permits an auto-set answer. Example: `pick.presented`.
 
 ## checkbox
 
@@ -110,9 +110,9 @@ Multi-select input. Requires at least one selection by default; optional permits
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `max`, `min`, `noAnswer`, `optional`, `page`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `max`, `min`, `optional`, `order`, `page`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [noAnswer](expressions.md#noanswer).
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown).
 
 Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
@@ -120,31 +120,47 @@ Output members with unresolved applicability: none. Acceptance is not a complete
 
 Output schema: [checkbox](outputs/checkbox.json). Cross-field refinements remain normative in the resource module.
 
-- **value**: Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection on an optional question. Example: `pick.value`.
+- **value**: The picked values in the order picked; null before submission, [] for a submitted empty selection on an optional question. Example: `pick.value`.
 
-- **selected**: Clean submitted value/resolved-label records in value order, with per-choice nullable otherText; [] when unanswered or opted out. No choice configuration. Example: `pick.selected[0].otherText`.
+- **selected**: The picked choices as `{ value, label, otherText }` records in the order picked; [] when unanswered. Each remaining pick is ordered by when it was last made. Example: `pick.selected[0].otherText`.
 
-- **answered**: An array (including empty) or explicit opt-out was submitted. Example: `pick.answered`.
+- **choices**: Its choices and groups in the order written, with their settings. No respondent state. Example: `pick.choices`.
 
-- **presented**: Execution presented this resource; false also permits an auto-set answer. Example: `pick.presented`.
+- **shown**: Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented. Example: `pick.shown`.
 
-- **noAnswer**: Submitted opt-out code, or null. An explicit opt-out satisfies requiredness and bypasses value predicates and count bounds. Example: `pick.noAnswer`.
+- **answered**: An answer was submitted. Example: `pick.answered`.
+
+- **presented**: Execution presented this element; false also permits an auto-set answer. Example: `pick.presented`.
 
 ## rank
 
 [rank element guide](elements/rank.md)
 
-Ranked input. Respondent ranks choices from a ChoiceSource (optionally min/max bounded).
+Ranked input. Respondent ranks choices from a literal list or an expression, bounded by min/max.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `max`, `min`, `noAnswer`, `optional`, `page`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `max`, `min`, `optional`, `order`, `page`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown).
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/rank.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/rank.ts)
+
+Output schema: [rank](outputs/rank.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: The ranked values in rank order, or null. Example: `order.value[0]`.
+
+- **selected**: The ranked choices as `{ value, label, otherText }` records in rank order; [] when unanswered. Example: `order.selected[0].label`.
+
+- **choices**: Its choices and groups in the order written, with their settings. No respondent state. Example: `order.choices`.
+
+- **shown**: Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented. Example: `order.shown`.
+
+- **answered**: An answer was submitted. Example: `order.answered`.
+
+- **presented**: Execution presented this element; false also permits an auto-set answer. Example: `order.presented`.
 
 ## matrix
 
@@ -294,7 +310,7 @@ Output members with unresolved applicability: [selected](expressions.md#selected
 
 [choiceList element guide](elements/choiceList.md)
 
-Reusable list of choices. Spliced into any Ask via `ChoiceSource = { kind: "fromList", listName: "<name>" }`.
+Reusable list of choices and groups. A question uses it as `choices = <name>.choices`.
 
 HCL form: one quoted identifier label.
 

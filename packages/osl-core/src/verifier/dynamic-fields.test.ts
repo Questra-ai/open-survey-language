@@ -99,7 +99,7 @@ describe("automatic dynamic field validation", () => {
     visitResources(program, "program");
     expect(checked).toBeGreaterThan(0);
   });
-  it("checks optional choice text, allocation targets, constraints and filter scope", () => {
+  it("checks optional choice text, group headings, choice conditions and constraints", () => {
     const program = ProgramSchema.parse([
       {
         kind: "radio",
@@ -109,10 +109,16 @@ describe("automatic dynamic field validation", () => {
           kind: "static",
           choices: [
             {
-              value: 1,
-              label: "${MissingLabel}",
-              otherSpecify: { prompt: "${MissingOther}" },
-              groupLabel: "${MissingGroup}",
+              key: "g",
+              label: "${MissingGroup}",
+              choices: [
+                {
+                  value: 1,
+                  label: "${MissingLabel}",
+                  otherSpecify: { prompt: "${MissingOther}" },
+                  when: "MissingWhen.answered",
+                },
+              ],
             },
           ],
         },
@@ -122,13 +128,10 @@ describe("automatic dynamic field validation", () => {
         name: "Next",
         prompt: "Next",
         choices: {
-          kind: "fromSelections",
-          sourceName: "Q",
-          filter: "choice.value == 1",
+          kind: "expression",
+          expression: "[for c in Q.shown : c if c.value == 1]",
         },
-        input: { orderFrom: "[1]" },
         validation: [{ kind: "expression", expression: "MissingBound > 0" }],
-        noAnswer: { code: "none", label: "${MissingNoAnswer}" },
       },
     ]);
     const result = verifyProgram(program);
@@ -136,8 +139,8 @@ describe("automatic dynamic field validation", () => {
       "MissingLabel",
       "MissingOther",
       "MissingGroup",
+      "MissingWhen",
       "MissingBound",
-      "MissingNoAnswer",
     ])
       expect(
         result.triage.some((finding) =>
@@ -147,9 +150,7 @@ describe("automatic dynamic field validation", () => {
       ).toBe(true);
     expect(
       result.triage.some((finding) =>
-        finding.reasons.some((reason) =>
-          reason.includes('undeclared identifier "choice"'),
-        ),
+        finding.reasons.some((reason) => reason.includes('"c"')),
       ),
     ).toBe(false);
   });

@@ -16,7 +16,6 @@ const empty = {
   selected: [],
   answered: false,
   presented: true,
-  noAnswer: null,
 };
 const record = (value: string | number | boolean) => ({
   value,
@@ -43,7 +42,7 @@ describe("checkbox aligned contract", () => {
     for (const choices of [
       "Options.value",
       "[for option in Options.value : option]",
-      '{kind="expression", expression=Options.value}',
+      'concat(Options.value, [{value="none",label="None of these",exclusive=true}])',
     ]) {
       const text = `var "Options" {\n type="array"\n expression=[{value=0,label="Zero"},{value=false,label="No"}]\n}\ncheckbox "Pick" {\n prompt="Choose"\n choices=${choices}\n validation=[{expression=length(Pick.value) <= 2}]\n}`;
       const result = await compileHcl(text);
@@ -59,12 +58,8 @@ describe("checkbox aligned contract", () => {
   });
   it.each([
     { prompt: "<p> </p>" },
-    { input: { mask: { kind: "email" } } },
-    { input: { randomizeRows: true } },
-    { input: { randomize: true, alphabetize: true } },
-    { input: { orderFrom: "[1]", randomize: true } },
+    { order: "rflip" },
     { validation: [{ kind: "min", value: 1 }] },
-    { noAnswer: { code: "skip", label: "Skip", optional: true } },
     { min: -1 },
     { max: 0 },
     { min: 1.5 },
@@ -80,7 +75,13 @@ describe("checkbox aligned contract", () => {
     {
       choices: {
         kind: "static",
-        choices: [{ value: 1, label: "A", when: "true" }],
+        choices: [{ value: 1, label: "A", showIf: "true" }],
+      },
+    },
+    {
+      choices: {
+        kind: "static",
+        choices: [{ value: 1, label: "A", terminate: { code: "out" } }],
       },
     },
   ])("rejects invalid normalized configuration %j", (patch) => {
@@ -92,8 +93,7 @@ describe("checkbox aligned contract", () => {
     'min = "wrong"',
     "validation = 42",
     'validation = [{kind="min",value=1}]',
-    'noAnswer = {code="skip",label="Skip",optional=false}',
-    "input = {randomizeCols=true}",
+    'order = "random"',
   ])("rejects authored invalid configuration %s", async (extra) => {
     const result = await compileHcl(
       `checkbox "Pick" {\n prompt="Choose"\n choices=[{value=1,label="One"}]\n ${extra}\n}`,
@@ -108,7 +108,7 @@ describe("checkbox aligned contract", () => {
       source.replace('default = ["first"]', 'default = ["missing"]'),
       source.replace('default = ["first"]', 'default = "first"'),
       source.replace('default = ["first"]', 'default = ["first", "first"]'),
-      'var "C" {\n type="array"\n expression=[1]\n}\ncheckbox "Pick" {\n prompt="Choose"\n choices={kind="fromSelections",sourceName="C"}\n}',
+      'var "C" {\n type="array"\n expression=[1]\n}\ncheckbox "Pick" {\n prompt="Choose"\n choices=C.value\n}',
       'checkbox "Pick" {\n prompt="Choose"\n choices=[for x in [1] : {label="Missing value"}]\n}',
     ]) {
       const r = await compileHcl(text);
@@ -117,7 +117,7 @@ describe("checkbox aligned contract", () => {
       ).toBeTruthy();
     }
   });
-  it("distinguishes pending, empty, opt-out, skipped and auto-set", () => {
+  it("distinguishes pending, empty, skipped and auto-set", () => {
     for (const presented of [true, false]) {
       expect(CheckboxAnswerSchema.parse({ ...empty, presented })).toEqual({
         ...empty,
@@ -128,14 +128,6 @@ describe("checkbox aligned contract", () => {
           ...empty,
           presented,
           value: [],
-          answered: true,
-        }).success,
-      ).toBe(true);
-      expect(
-        CheckboxAnswerSchema.safeParse({
-          ...empty,
-          presented,
-          noAnswer: "preferNot",
           answered: true,
         }).success,
       ).toBe(true);
@@ -166,12 +158,10 @@ describe("checkbox aligned contract", () => {
   it.each([
     { answered: true },
     { value: [] },
-    { noAnswer: "skip" },
     { selected: [record(1)] },
     { value: [1], selected: [record("1")], answered: true },
     { value: [1, 2], selected: [record(2), record(1)], answered: true },
     { value: [1, 1], selected: [record(1), record(1)], answered: true },
-    { value: [], answered: true, noAnswer: "skip" },
     {
       value: [1],
       selected: [{ ...record(1), exclusive: true }],
@@ -209,7 +199,7 @@ describe("checkbox aligned contract", () => {
 });
 
 import { checkboxAnswerSchemaFor } from "./checkbox-answer.ts";
-it("checks resolved membership, count bounds, exclusivity, opt-out and per-choice auxiliary data without executing a host", () => {
+it("checks resolved membership, count bounds, exclusivity and per-choice auxiliary data without executing a host", () => {
   const choices = [
     { value: 1, label: "One" },
     {
@@ -219,10 +209,7 @@ it("checks resolved membership, count bounds, exclusivity, opt-out and per-choic
     },
     { value: false, label: "None", exclusive: true as const },
   ];
-  const schema = checkboxAnswerSchemaFor(
-    { min: 1, max: 2, noAnswer: { code: "skip", label: "Skip" } },
-    choices,
-  );
+  const schema = checkboxAnswerSchemaFor({ min: 1, max: 2 }, choices);
   const answer = (values: (string | number | boolean)[]) => ({
     ...empty,
     value: values,
@@ -230,12 +217,6 @@ it("checks resolved membership, count bounds, exclusivity, opt-out and per-choic
     answered: true,
   });
   expect(schema.safeParse(empty).success).toBe(true);
-  expect(
-    schema.safeParse({ ...empty, noAnswer: "skip", answered: true }).success,
-  ).toBe(true);
-  expect(
-    schema.safeParse({ ...empty, noAnswer: "wrong", answered: true }).success,
-  ).toBe(false);
   expect(schema.safeParse(answer([false])).success).toBe(true);
   for (const values of [[], [2], [1, false], [1, "1", false], ["1"]])
     expect(schema.safeParse(answer(values)).success).toBe(false);

@@ -26,53 +26,38 @@ radio "preference" {
 
   choices = [
     {
-      value = "first"
-      label = "First option"
-      group = "standard"
-      groupLabel = "Standard options"
-      showIf = eligible.value
+      key = "standard"
+      label = "Standard options"
+      order = "shuffle"
+      choices = [
+        { value = "first", label = "First option", when = eligible.value },
+        { value = "second", label = "Second option" }
+      ]
     },
     {
-      value = "second"
-      label = "Second option"
-      group = "standard"
-      groupLabel = "Standard options"
-    },
-    {
-      value = "other"
-      label = "Other, please specify"
-      lockPosition = true
-      group = "additional"
-      groupLabel = "Additional options"
-      otherSpecify = {
-        prompt = "Describe your preference."
-        required = true
-      }
-    },
-    {
-      value = "stop"
-      label = "I do not want to continue"
-      lockPosition = true
-      group = "additional"
-      groupLabel = "Additional options"
-      terminate = {
-        code = "screenOut"
-        message = "Thank you for your time."
-      }
+      key = "additional"
+      label = "Additional options"
+      choices = [
+        {
+          value = "other"
+          label = "Other, please specify"
+          otherSpecify = {
+            prompt = "Describe your preference."
+            required = true
+          }
+        },
+        {
+          value = "stop"
+          label = "I do not want to continue"
+          terminate = { outcome = screenOut }
+        }
+      ]
     }
   ]
 
-  input = {
-    randomize = {
-      strategy = "shuffle"
-      items = "shuffle"
-      groups = "pin"
-    }
-  }
-
   validation = [
     {
-      expression = preference.value != "other" || preference.otherText != null
+      expression = preference.value != "other" || preference.selected.otherText != null
       message = "Please describe your other preference."
     }
   ]
@@ -80,11 +65,6 @@ radio "preference" {
   autoSet = {
     when = useKnownAnswer.value
     value = "first"
-  }
-
-  noAnswer = {
-    code = "preferNot"
-    label = "Prefer not to answer"
   }
 }
 

@@ -39,10 +39,10 @@ describe("synthesizeChoiceTerminates", () => {
     expect(synthesizeChoiceTerminates(r)).toEqual([]);
   });
 
-  it("returns [] for non-static choice sources", () => {
+  it("returns [] for choices produced by an expression", () => {
     const r = radio("S1", {
-      kind: "fromSelections",
-      sourceName: "P" as Identifier,
+      kind: "expression",
+      expression: "P.selected",
     });
     expect(synthesizeChoiceTerminates(r)).toEqual([]);
   });
@@ -52,7 +52,11 @@ describe("synthesizeChoiceTerminates", () => {
       kind: "static",
       choices: [
         { value: 1, label: "A" },
-        { value: 2, label: "B", terminate: { code: "TermS1" as Identifier } },
+        {
+          value: 2,
+          label: "B",
+          terminate: { outcome: "TermS1" as Identifier },
+        },
       ],
     });
     const synth = synthesizeChoiceTerminates(r);
@@ -67,8 +71,16 @@ describe("synthesizeChoiceTerminates", () => {
       kind: "static",
       choices: [
         { value: 1, label: "A" },
-        { value: 4, label: "D", terminate: { code: "TermS1" as Identifier } },
-        { value: 5, label: "E", terminate: { code: "TermS1" as Identifier } },
+        {
+          value: 4,
+          label: "D",
+          terminate: { outcome: "TermS1" as Identifier },
+        },
+        {
+          value: 5,
+          label: "E",
+          terminate: { outcome: "TermS1" as Identifier },
+        },
       ],
     });
     const [t] = synthesizeChoiceTerminates(r);
@@ -79,8 +91,8 @@ describe("synthesizeChoiceTerminates", () => {
     const r = radio("S1", {
       kind: "static",
       choices: [
-        { value: 4, label: "D", terminate: { code: "TermA" as Identifier } },
-        { value: 5, label: "E", terminate: { code: "TermB" as Identifier } },
+        { value: 4, label: "D", terminate: { outcome: "TermA" as Identifier } },
+        { value: 5, label: "E", terminate: { outcome: "TermB" as Identifier } },
       ],
     });
     const synth = synthesizeChoiceTerminates(r);
@@ -98,12 +110,12 @@ describe("synthesizeChoiceTerminates", () => {
         {
           value: "none",
           label: "None",
-          terminate: { code: "TermM" as Identifier },
+          terminate: { outcome: "TermM" as Identifier },
         },
         {
           value: "never",
           label: "Never",
-          terminate: { code: "TermM" as Identifier },
+          terminate: { outcome: "TermM" as Identifier },
         },
       ],
     });
@@ -111,36 +123,30 @@ describe("synthesizeChoiceTerminates", () => {
     expect(t!.when).toBe('contains(M1, "none") || contains(M1, "never")');
   });
 
-  it("defaults missing code to screenOut", () => {
-    const r = radio("S1", {
-      kind: "static",
-      choices: [{ value: 1, label: "A", terminate: {} }],
-    });
-    const [t] = synthesizeChoiceTerminates(r);
-    expect(t!.code).toBe("screenOut");
-  });
-
-  it("preserves first non-empty message in a bucket", () => {
+  it("collects terminating choices inside groups", () => {
     const r = radio("S1", {
       kind: "static",
       choices: [
-        { value: 1, label: "A", terminate: { code: "X" as Identifier } },
+        { value: 1, label: "A" },
         {
-          value: 2,
-          label: "B",
-          terminate: { code: "X" as Identifier, message: "Sorry" },
+          key: "exits",
+          label: "Exits",
+          choices: [
+            { value: 8, label: "B", terminate: { outcome: "X" as Identifier } },
+          ],
         },
       ],
     });
     const [t] = synthesizeChoiceTerminates(r);
-    expect(t!.message).toBe("Sorry");
+    expect(t!.code).toBe("X");
+    expect(t!.when).toBe("S1.value == 8");
   });
 
   it("boolean and number value literals are unquoted; strings quoted", () => {
     const r = radio("Mix", {
       kind: "static",
       choices: [
-        { value: true, label: "Y", terminate: { code: "X" as Identifier } },
+        { value: true, label: "Y", terminate: { outcome: "X" as Identifier } },
       ],
     });
     expect(synthesizeChoiceTerminates(r)[0]!.when).toBe("Mix.value == true");
@@ -153,7 +159,7 @@ describe("synthesizeChoiceTerminates", () => {
         {
           value: 'has"quote',
           label: "X",
-          terminate: { code: "X" as Identifier },
+          terminate: { outcome: "X" as Identifier },
         },
       ],
     });

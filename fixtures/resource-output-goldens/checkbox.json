@@ -1,22 +1,22 @@
 {
-  "source": "checkbox \"Pick\" {\n  prompt = \"Choose\"\n  choices = [{ value = 1, label = \"One\" }]\n  noAnswer = { code = \"skip\", label = \"Skip\" }\n}\nvar \"Text\" {\n  type = \"string\"\n  expression = Pick.selected[0].otherText\n}\n",
+  "source": "checkbox \"Pick\" {\n  prompt = \"Choose\"\n  choices = [{ value = 1, label = \"One\" }]\n}\nvar \"Text\" {\n  type = \"string\"\n  expression = Pick.selected[0].otherText\n}\n",
   "member": "otherText",
-  "memberOffset": 193,
-  "hoverOffset": 198,
-  "referenceOffset": 178,
+  "memberOffset": 146,
+  "hoverOffset": 151,
+  "referenceOffset": 131,
   "expectedType": "string | null",
   "forbidden": ["showIf", "group", "terminate", "exclusive"],
-  "invalid": "checkbox \"Pick\" {\n  prompt = \"Choose\"\n  choices = [{ value = 1, label = \"One\" }]\n  noAnswer = { code = \"skip\", label = \"Skip\" }\n}\nvar \"Text\" {\n  type = \"string\"\n  expression = Pick.selected[0].showIf\n}\n",
+  "invalid": "checkbox \"Pick\" {\n  prompt = \"Choose\"\n  choices = [{ value = 1, label = \"One\" }]\n}\nvar \"Text\" {\n  type = \"string\"\n  expression = Pick.selected[0].showIf\n}\n",
   "errorText": "does not expose",
   "expectedDiagnostics": [
     {
       "range": {
         "start": {
-          "line": 7,
+          "line": 6,
           "character": 15
         },
         "end": {
-          "line": 7,
+          "line": 6,
           "character": 38
         }
       },
@@ -24,8 +24,8 @@
       "source": "osl-verify",
       "code": "low",
       "message": "expression object does not expose member \"showIf\"",
-      "start": 176,
-      "end": 199
+      "start": 129,
+      "end": 152
     }
   ]
 }

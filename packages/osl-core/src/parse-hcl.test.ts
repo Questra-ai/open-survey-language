@@ -106,7 +106,7 @@ scalar "A1" {
     const src = `
 checkbox "A1" {
   prompt  = "?"
-  choices = { kind = "static", choices = [{ value = 1, label = "A" }] }
+  choices = [{ value = 1, label = "A" }]
 }
 `;
     const [ask] = scanProgramSource(src);
@@ -230,10 +230,10 @@ recording "Q43" {
     const hcl = `
 checkbox "S1" {
   prompt  = "?"
-  choices = { kind = "static", choices = [
+  choices = [
     { value = 1, label = "A" },
     { value = 2, label = "B" }
-  ]}
+  ]
 }
 
 scalar "S2" {
@@ -326,25 +326,19 @@ group "TourismBlock" {
   checkbox "Q18" {
     prompt = "Benefits?"
     max    = 3
-    choices = {
-      kind = "static"
-      choices = [
+    choices = [
         { value = 1, label = "A" },
         { value = 2, label = "B" }
       ]
-    }
   }
 
   checkbox "Q19" {
     prompt = "Issues?"
     max    = 3
-    choices = {
-      kind = "static"
-      choices = [
+    choices = [
         { value = 1, label = "X" },
         { value = 2, label = "Y" }
       ]
-    }
   }
 }
 `;
@@ -426,10 +420,10 @@ forEach "loop" {
 
   radio "rating" {
     prompt  = "Rate?"
-    choices = { kind = "static", choices = [
+    choices = [
       { value = 1, label = "Poor" },
       { value = 2, label = "Good" }
-    ]}
+    ]
   }
 
   scalar "reason" {
@@ -539,9 +533,9 @@ forEach "outer" {
     const hcl = `
 radio "Q1" {
   prompt  = "Top-level Q1"
-  choices = { kind = "static", choices = [
+  choices = [
     { value = 1, label = "Yes" }
-  ]}
+  ]
 }
 
 forEach "loop" {
@@ -550,9 +544,9 @@ forEach "loop" {
 
   radio "Q1" {
     prompt  = "Loop-body Q1: \${item.label}"
-    choices = { kind = "static", choices = [
+    choices = [
       { value = 10, label = "Loop-A" }
-    ]}
+    ]
   }
 }
 `;
@@ -577,10 +571,10 @@ scalar "CNTMJR" {
 
 radio "Q1H" {
   prompt  = "Which one was the primary reason?"
-  choices = { kind = "static", choices = [
+  choices = [
     { value = 1, label = "Coverage" },
     { value = 2, label = "Cost" }
-  ]}
+  ]
   autoSet = { when = CNTMJR.value < 2, value = Q1_NEW[0] }
 }
 `;
@@ -768,14 +762,14 @@ var "AssignedCells" {
   expression = [1, 2, 3]
 }
 
-radio "Q1" {
-  prompt = "Pick one"
-  input = { orderFrom = [3, 1, 2] }
-  choices = { kind = "static", choices = [
+checkbox "Q1" {
+  prompt = "Pick some"
+  default = [3, 1, 2]
+  choices = [
     { value = 1, label = "A" },
     { value = 2, label = "B" },
     { value = 3, label = "C" }
-  ]}
+  ]
 }
 `;
     const r = await compileHcl(hcl);
@@ -785,21 +779,21 @@ radio "Q1" {
         p.kind === "var" && (p as { name: string }).name === "AssignedCells",
     ) as { expression?: string } | undefined;
     const q1 = r.program!.find(
-      (p) => p.kind === "radio" && (p as { name: string }).name === "Q1",
-    ) as { input?: { orderFrom?: string } } | undefined;
+      (p) => p.kind === "checkbox" && (p as { name: string }).name === "Q1",
+    ) as { default?: string } | undefined;
 
     expect(assigned?.expression).toBe("[1, 2, 3]");
-    expect(q1?.input?.orderFrom).toBe("[3, 1, 2]");
+    expect(q1?.default).toBe("[3, 1, 2]");
   });
 
   it("accepts flat var coded values with descriptions", async () => {
     const hcl = `
 radio "Q1" {
   prompt  = "Pick one"
-  choices = { kind = "static", choices = [
+  choices = [
     { value = 1, label = "A" },
     { value = 2, label = "B" }
-  ]}
+  ]
 }
 
 var "Derived" {
@@ -838,10 +832,10 @@ var "Derived" {
     const hcl = `
 radio "Q1" {
   prompt  = "Pick one"
-  choices = { kind = "static", choices = [
+  choices = [
     { value = 1, label = "A" },
     { value = 2, label = "B" }
-  ]}
+  ]
 }
 
 var "Derived" {
@@ -903,9 +897,9 @@ var "Derived" {
     const hcl = `
 radio "Q1" {
   prompt  = "Pick one"
-  choices = { kind = "static", choices = [
+  choices = [
     { value = 1, label = "A" }
-  ]}
+  ]
 }
 
 var "Derived" {
@@ -933,9 +927,9 @@ var "Derived" {
     const hcl = `
 radio "Q1" {
   prompt  = "Pick one"
-  choices = { kind = "static", choices = [
+  choices = [
     { value = 1, label = "A" }
-  ]}
+  ]
 }
 
 var "PRI_TEXT" {
@@ -1109,7 +1103,7 @@ forEach "emailLoop" {
     }
   });
 
-  it("parses Choice.group and structured randomizeRows on matrix", async () => {
+  it("parses matrix row groups and structured randomizeRows", async () => {
     const hcl = `
 metadata {
   name = "P"
@@ -1119,22 +1113,18 @@ metadata {
 matrix "S11" {
   prompt = "How often?"
   input = { randomizeRows = { groups = "shuffle", items = "pin" } }
-  rows = {
-    kind = "static"
-    choices = [
-      { value = "A", label = "VH1", group = "paramountNets" },
-      { value = "B", label = "MTV", group = "paramountNets" },
-      { value = "D", label = "CMT", group = "cmtCbs" },
+  rows = [
+      { key = "paramountNets", label = "Network A", choices = [
+        { value = "A", label = "VH1" },
+        { value = "B", label = "MTV" }
+      ] },
+      { key = "cmtCbs", label = "Network B", choices = [{ value = "D", label = "CMT" }] },
       { value = 25, label = "The Cactus Channel" }
     ]
-  }
-  cols = {
-    kind = "static"
-    choices = [
+  cols = [
       { value = 5, label = "Once a week or more" },
       { value = 1, label = "Never" }
     ]
-  }
   answer = { kind = "pickOne" }
 }
 `;
@@ -1151,12 +1141,9 @@ matrix "S11" {
     });
     expect(matrix.rows.kind).toBe("static");
     if (matrix.rows.kind !== "static") return;
-    expect(matrix.rows.choices.map((c) => c.group)).toEqual([
-      "paramountNets",
-      "paramountNets",
-      "cmtCbs",
-      undefined,
-    ]);
+    expect(
+      matrix.rows.choices.map((c) => ("key" in c ? c.key : c.value)),
+    ).toEqual(["paramountNets", "cmtCbs", 25]);
   });
 
   describe("sample resource", () => {
@@ -2010,7 +1997,7 @@ it.each([true, false])(
   async (required) => {
     const source = `radio "Q" {
  prompt="Pick"
- choices={kind="static",choices=[{value="other",label="Other",otherSpecify={prompt="Details",required=${required}}}]}
+ choices=[{value="other",label="Other",otherSpecify={prompt="Details",required=${required}}}]
 }`;
     const result = await compileHcl(source);
     expect(result.error).toBeUndefined();

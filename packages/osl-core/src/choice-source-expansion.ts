@@ -1,20 +1,28 @@
 /**
- * Finite ChoiceSource expansion shared by platform adapters.
+ * Finite choice list expansion shared by platform adapters.
  *
  * Platforms cannot create truly dynamic answer rows in their export formats,
- * so selected carry-forward compiles as an exhaustive upstream option list
- * with per-choice visibility predicates.
+ * so a `choices` expression compiles as an exhaustive list of every choice it
+ * can produce, each with a `when` that says when it is shown. Groups written
+ * in a literal list are kept.
  */
 
 import {
   parseExpression,
   type Node as OslExpressionNode,
 } from "./expressions/index.ts";
-import { resolveFromSelectionsOrder } from "./selection-order.ts";
+import {
+  flattenChoices,
+  isChoiceGroup,
+  mapChoiceEntries,
+  type ChoiceGroup,
+  type ChoiceEntry,
+  type ChoiceOrder,
+} from "./shared/choice.ts";
 import type {
   Choice,
   ChoiceListResource,
-  ChoiceSource,
+  ChoiceEntriesSource,
   VarResource,
   Identifier,
   CheckboxResource,
@@ -42,92 +50,62 @@ export interface ChoiceSourceRegistry {
   varResources?: ReadonlyMap<string, VarResource>;
 }
 
-export type FromSelectionsCarryForwardOrder =
-  "sourceOrder" | "random" | "docOrder";
-
 export type ExpandChoiceSourceResult =
   | {
       kind: "static";
-      choices: Choice[];
-      /** Runtime presentation order inherited from a producer matrix's rows. */
+      choices: ChoiceEntry[];
+      /**
+       * Runtime presentation order inherited from another element: the
+       * order its choices (`<name>.shown`) or a matrix's rows were shown in.
+       */
       sourceOrder?: { sourceName: Identifier };
     }
-  | { kind: "insert"; choices: Extract<ChoiceSource, { kind: "fromList" }> }
-  | {
-      kind: "carryForward";
-      sourceName: Identifier;
-      order: FromSelectionsCarryForwardOrder;
-      filter?: string;
-    }
+  /** `choices = <list>.choices`: the whole of a `choiceList`, unchanged. */
+  | { kind: "insert"; listName: Identifier }
   | { kind: "unsupported"; reason: string };
 
 export function expandChoiceSource(
-  source: ChoiceSource,
+  source: ChoiceEntriesSource,
   ctx: ChoiceSourceRegistry,
 ): ExpandChoiceSourceResult {
-  switch (source.kind) {
-    case "static":
-      return { kind: "static", choices: source.choices };
-    case "fromList":
-      if (source.filter === undefined) {
-        return { kind: "insert", choices: source };
-      }
-      return expandFilteredFiniteSource(
-        finiteChoicesFromSource({ t: "ident", name: source.listName }, ctx),
-        parseFilterExpression(source.filter),
-        "choice",
-      );
-    case "fromSelections":
-      return expandFromSelectionsChoiceSource(source, ctx);
-    case "expression":
-      return expandExpressionChoiceSource(source.expression, ctx);
-  }
-}
-
-function expandFromSelectionsChoiceSource(
-  source: Extract<ChoiceSource, { kind: "fromSelections" }>,
-  ctx: ChoiceSourceRegistry,
-): ExpandChoiceSourceResult {
-  const input = ctx.choiceInputs.get(source.sourceName);
-  const varResource = ctx.choiceVars.get(source.sourceName);
-  if (!input && !varResource) {
-    return {
-      kind: "unsupported",
-      reason: `fromSelections source "${source.sourceName}" is not a known choice input or choice-backed var`,
-    };
-  }
-
-  const order = resolveFromSelectionsOrder(source);
-  if (order === "sourceOrder") {
-    return {
-      kind: "carryForward",
-      sourceName: source.sourceName,
-      order,
-      ...(source.filter !== undefined ? { filter: source.filter } : {}),
-    };
-  }
-
-  const selected = selectedChoicesFromNamedSource(source.sourceName, ctx);
-  if (!selected) {
-    return {
-      kind: "unsupported",
-      reason: `fromSelections source "${source.sourceName}" does not resolve to a finite known choice source`,
-    };
-  }
-
-  return expandFilteredFiniteSource(
-    selected,
-    parseFilterExpression(source.filter),
-    "choice",
-  );
+  if (source.kind === "static")
+    return { kind: "static", choices: source.choices };
+  const parsed = parseExpression(source.expression);
+  if (
+    parsed.ok &&
+    parsed.node.t === "member" &&
+    parsed.node.prop === "choices" &&
+    parsed.node.obj.t === "ident" &&
+    ctx.choiceLists.has(parsed.node.obj.name)
+  )
+    return { kind: "insert", listName: parsed.node.obj.name as Identifier };
+  return expandExpressionChoiceSource(source.expression, ctx);
 }
 
 function choicesFromSampleItems(items: SampleItem[]): Choice[] {
   return items.map((item) => ({
     value: item.value,
     label: typeof item.label === "string" ? item.label : String(item.value),
-    ...(item.group !== undefined ? { group: item.group } : {}),
-    ...(item.randomizeExempt === true ? { lockPosition: true as const } : {}),
+    ...(item.randomizeExempt === true ? { locked: true as const } : {}),
+  }));
+}
+
+/** A choice-backed var's choices as a list: their bucket `when` is not shown-ness. */
+function varChoices(varResource: ChoiceVarResource): ChoiceEntriesSource {
+  if (varResource.choices.kind !== "static") return varResource.choices;
+  return {
+    kind: "static",
+    choices: varResource.choices.choices.map(
+      ({ when: _when, ...choice }) => choice,
+    ),
+  };
+}
+
+/** Add a condition to every choice's `when`. */
+function gateEntries(entries: ChoiceEntry[], gate: string): ChoiceEntry[] {
+  return mapChoiceEntries<Choice, ChoiceGroup>(entries, (choice) => ({
+    ...choice,
+    when: mergeWhen(choice.when, gate),
   }));
 }
 
@@ -146,20 +124,22 @@ function expandExpressionChoiceSource(
   return expandExpressionNode(parsed.node, ctx);
 }
 
+type StaticResult = Extract<ExpandChoiceSourceResult, { kind: "static" }>;
+
 /**
  * Expand a parsed choice-producing expression node into a finite static
  * choice list (or `unsupported`).
  *
  * Supported shapes:
- *   - identity list comps over known sources (`[for c in Q.selected : c if …]`)
+ *   - identity list comps over known sources (`[for c in Q.shown : c if …]`)
  *   - list comps mapping a literal list of values to Choice objects
  *     (`[for y in [2010, 2009] : { value = y, label = "${y}" }]`)
  *   - ternaries over finite branches
  *   - `concat(…)` of finite choice arrays and literal choices (piped
  *     selections plus appended static options, etc.)
  *   - `except(source, value | values)` stripping sentinel codes by `.value`
- *   - inline arrays of Choice object literals
- *   - bare known sources (`Q.selected`, `Q.choices`, list idents, …)
+ *   - inline arrays of Choice and group object literals
+ *   - bare known sources (`Q.selected`, `Q.shown`, `Q.choices`, list idents, …)
  */
 function expandExpressionNode(
   node: OslExpressionNode,
@@ -190,8 +170,7 @@ function expandExpressionNode(
   // Conditional choice expressions (`test ? a.choices : b.choices : []`)
   // cannot stay dynamic in a static export, so flatten the whole ternary
   // chain into one exhaustive list, guarding each branch's choices with the
-  // predicate(s) that select it. Mirrors the carry-forward philosophy of an
-  // upstream option list + per-choice visibility predicates.
+  // predicate(s) that select it.
   if (node.t === "cond") {
     const choices = expandConditionalChoiceSource(node, ctx);
     if (choices) return { kind: "static", choices };
@@ -246,7 +225,7 @@ function expandMappedFiniteSource(
     };
   }
   const choices: Choice[] = [];
-  for (const source of finite.choices) {
+  for (const source of flattenChoices<Choice>(finite.choices)) {
     const substituted = substituteIterator(
       body,
       iterName,
@@ -265,11 +244,10 @@ function expandMappedFiniteSource(
       substituteIterator(filter, iterName, source, finite.scalarValues);
     const folded = predicate && tryFoldBoolean(predicate);
     if (folded === false) continue;
-    if (mapped.showIf)
-      mapped.showIf = mergeShowIf(source.showIf, mapped.showIf);
-    else mapped.showIf = source.showIf;
+    if (mapped.when) mapped.when = mergeWhen(source.when, mapped.when);
+    else if (source.when !== undefined) mapped.when = source.when;
     if (predicate && folded !== true) {
-      mapped.showIf = mergeShowIf(mapped.showIf, renderExpression(predicate));
+      mapped.when = mergeWhen(mapped.when, renderExpression(predicate));
     }
     choices.push(mapped);
   }
@@ -296,8 +274,8 @@ function foldLiteralConditions(node: OslExpressionNode): OslExpressionNode {
 
 /**
  * `concat(a, b, …)` — concatenate finite choice arrays into one exhaustive
- * export list. An argument may also be one literal choice object, which is
- * appended without losing its visibility predicates.
+ * export list. An argument may also be one literal choice or group object,
+ * which is appended without losing its visibility conditions.
  */
 function expandConcatChoices(
   node: Extract<OslExpressionNode, { t: "call" }>,
@@ -305,11 +283,11 @@ function expandConcatChoices(
 ): ExpandChoiceSourceResult | null {
   if (node.callee.t !== "ident" || node.callee.name !== "concat") return null;
   if (node.args.length === 0) return null;
-  const out: Choice[] = [];
+  const out: ChoiceEntry[] = [];
   for (const arg of node.args) {
-    const choice = arg.t === "obj" ? choiceFromObjectLiteral(arg) : null;
-    if (choice) {
-      out.push(choice);
+    const entry = arg.t === "obj" ? entryFromObjectLiteral(arg) : null;
+    if (entry) {
+      out.push(entry);
       continue;
     }
     const expanded = expandExpressionNode(arg, ctx);
@@ -370,16 +348,16 @@ function expandExceptChoices(
 
   return {
     kind: "static",
-    choices: source.choices.filter(
-      (choice) => !excluded.has(choiceValueKey(choice.value)),
+    choices: mapChoiceEntries<Choice, ChoiceGroup>(source.choices, (choice) =>
+      excluded.has(choiceValueKey(choice.value)) ? null : choice,
     ),
   };
 }
 
 function choicesFromLiteralArray(
   node: Extract<OslExpressionNode, { t: "arr" }>,
-): Choice[] | null {
-  const choices: Choice[] = [];
+): ChoiceEntry[] | null {
+  const choices: ChoiceEntry[] = [];
   for (const item of node.items) {
     const expanded = choicesFromArrayItem(item);
     if (!expanded) return null;
@@ -388,24 +366,50 @@ function choicesFromLiteralArray(
   return choices;
 }
 
-function choicesFromArrayItem(node: OslExpressionNode): Choice[] | null {
-  const literal = choiceFromObjectLiteral(node);
+function choicesFromArrayItem(node: OslExpressionNode): ChoiceEntry[] | null {
+  const literal = entryFromObjectLiteral(node);
   if (literal) return [literal];
   if (node.t !== "cond") return null;
   const yes = choicesFromArrayItem(node.cons);
   const no = choicesFromArrayItem(node.alt);
   if (!yes || !no) return null;
   const gate = renderExpression(node.test);
-  return [
-    ...yes.map((choice) => ({
-      ...choice,
-      showIf: mergeShowIf(choice.showIf, `(${gate})`),
-    })),
-    ...no.map((choice) => ({
-      ...choice,
-      showIf: mergeShowIf(choice.showIf, `!(${gate})`),
-    })),
-  ];
+  return [...gateEntries(yes, `(${gate})`), ...gateEntries(no, `!(${gate})`)];
+}
+
+/** A literal choice, or a literal group `{ key, label, order?, locked?, choices }`. */
+function entryFromObjectLiteral(node: OslExpressionNode): ChoiceEntry | null {
+  if (node.t !== "obj") return null;
+  const entries = new Map(node.entries);
+  if (entries.has("value")) return choiceFromObjectLiteral(node);
+  const key = entries.get("key");
+  const label = entries.get("label");
+  const choices = entries.get("choices");
+  if (
+    key?.t !== "lit" ||
+    typeof key.v !== "string" ||
+    label?.t !== "lit" ||
+    typeof label.v !== "string" ||
+    choices?.t !== "arr"
+  )
+    return null;
+  const members: Choice[] = [];
+  for (const item of choices.items) {
+    const choice = choiceFromObjectLiteral(item);
+    if (!choice) return null;
+    members.push(choice);
+  }
+  const order = entries.get("order");
+  const group: ChoiceGroup = {
+    key: key.v,
+    label: label.v,
+    ...(order?.t === "lit" && typeof order.v === "string"
+      ? { order: order.v as ChoiceOrder }
+      : {}),
+    choices: members,
+  };
+  if (literalTrueFlag(entries.get("locked"))) group.locked = true;
+  return group;
 }
 
 function choiceFromObjectLiteral(node: OslExpressionNode): Choice | null {
@@ -430,29 +434,18 @@ function choiceFromObjectLiteral(node: OslExpressionNode): Choice | null {
     label: labelNode.v,
   };
 
-  const lockPosition = literalTrueFlag(entries.get("lockPosition"));
-  if (lockPosition) choice.lockPosition = true;
   const locked = literalTrueFlag(entries.get("locked"));
   if (locked) choice.locked = true;
   const exclusive = literalTrueFlag(entries.get("exclusive"));
   if (exclusive) choice.exclusive = true;
 
-  const groupNode = entries.get("group");
-  if (groupNode?.t === "lit" && typeof groupNode.v === "string") {
-    choice.group = groupNode.v;
-  }
-  const groupLabelNode = entries.get("groupLabel");
-  if (groupLabelNode?.t === "lit" && typeof groupLabelNode.v === "string") {
-    choice.groupLabel = groupLabelNode.v;
-  }
-
-  const showIfNode = entries.get("showIf");
-  if (showIfNode) {
+  const whenNode = entries.get("when");
+  if (whenNode) {
     // Allow either a string lit or a bare expression node.
-    choice.showIf =
-      showIfNode.t === "lit" && typeof showIfNode.v === "string"
-        ? showIfNode.v
-        : renderExpression(showIfNode);
+    choice.when =
+      whenNode.t === "lit" && typeof whenNode.v === "string"
+        ? whenNode.v
+        : renderExpression(whenNode);
   }
 
   const otherSpecify = otherSpecifyFromLiteral(entries.get("otherSpecify"));
@@ -490,33 +483,13 @@ function otherSpecifyFromLiteral(
   return out;
 }
 
-/**
- * `terminate = "TermX"` → `{ code: "TermX" }`;
- * `terminate = true` → `{}`;
- * `terminate = { code = "TermX" }` → object.
- */
+/** `terminate = { outcome = nonBuyer }` → `{ outcome: "nonBuyer" }`. */
 function terminateFromLiteral(
   node: OslExpressionNode | undefined,
 ): Choice["terminate"] | undefined {
-  if (!node) return undefined;
-  if (node.t === "lit") {
-    if (node.v === true) return {};
-    if (typeof node.v === "string") return { code: node.v };
-    return undefined;
-  }
-  if (node.t !== "obj") return undefined;
-
-  const entries = new Map(node.entries);
-  const codeNode = entries.get("code");
-  const messageNode = entries.get("message");
-  const terminate: NonNullable<Choice["terminate"]> = {};
-  if (codeNode?.t === "lit" && typeof codeNode.v === "string") {
-    terminate.code = codeNode.v;
-  }
-  if (messageNode?.t === "lit" && typeof messageNode.v === "string") {
-    terminate.message = messageNode.v;
-  }
-  return terminate;
+  if (node?.t !== "obj") return undefined;
+  const outcome = new Map(node.entries).get("outcome");
+  return outcome?.t === "ident" ? { outcome: outcome.name } : undefined;
 }
 
 /** Literal choice values from `99` or `[9, 10]`. */
@@ -564,8 +537,8 @@ function choiceValueKey(value: Choice["value"]): string {
 function expandConditionalChoiceSource(
   node: Extract<OslExpressionNode, { t: "cond" }>,
   ctx: ChoiceSourceRegistry,
-): Choice[] | null {
-  const out: Choice[] = [];
+): ChoiceEntry[] | null {
+  const out: ChoiceEntry[] = [];
   const priorNegations: string[] = [];
   let cur: OslExpressionNode = node;
 
@@ -590,23 +563,18 @@ function expandConditionalChoiceSource(
 /**
  * Resolve one conditional branch to its (guarded) choices. An empty array
  * literal contributes no choices; inline Choice object arrays and any other
- * finite known source have each choice's `showIf` merged with the
+ * finite known source have each choice's `when` merged with the
  * conjunction of `guardParts`.
  */
 function guardedBranchChoices(
   source: OslExpressionNode,
   ctx: ChoiceSourceRegistry,
   guardParts: string[],
-): Choice[] | null {
+): ChoiceEntry[] | null {
   const expanded = expandExpressionNode(source, ctx);
   if (expanded.kind !== "static") return null;
   if (guardParts.length === 0) return expanded.choices;
-
-  const guard = guardParts.join(" && ");
-  return expanded.choices.map((choice) => ({
-    ...choice,
-    showIf: mergeShowIf(choice.showIf, guard),
-  }));
+  return gateEntries(expanded.choices, guardParts.join(" && "));
 }
 
 function expandFilteredFiniteSource(
@@ -621,44 +589,38 @@ function expandFilteredFiniteSource(
     };
   }
 
+  const order: Pick<StaticResult, "sourceOrder"> = finite.sourceOrder
+    ? { sourceOrder: finite.sourceOrder }
+    : {};
   if (filter === undefined) {
-    return {
-      kind: "static",
-      choices: finite.choices,
-      ...(finite.sourceOrder ? { sourceOrder: finite.sourceOrder } : {}),
-    };
+    return { kind: "static", choices: finite.choices, ...order };
   }
 
-  const choices: Choice[] = [];
-  for (const choice of finite.choices) {
-    const substituted = substituteIterator(
-      filter,
-      iterName,
-      choice,
-      finite.scalarValues,
-    );
-    const folded = tryFoldBoolean(substituted);
-    if (folded === false) continue;
-    if (folded === true) {
-      choices.push(choice);
-      continue;
-    }
-    choices.push({
-      ...choice,
-      showIf: mergeShowIf(choice.showIf, renderExpression(substituted)),
-    });
-  }
-  return {
-    kind: "static",
-    choices,
-    ...(finite.sourceOrder ? { sourceOrder: finite.sourceOrder } : {}),
-  };
+  const choices = mapChoiceEntries<Choice, ChoiceGroup>(
+    finite.choices,
+    (choice) => {
+      const substituted = substituteIterator(
+        filter,
+        iterName,
+        choice,
+        finite.scalarValues,
+      );
+      const folded = tryFoldBoolean(substituted);
+      if (folded === false) return null;
+      if (folded === true) return choice;
+      return {
+        ...choice,
+        when: mergeWhen(choice.when, renderExpression(substituted)),
+      };
+    },
+  );
+  return { kind: "static", choices, ...order };
 }
 
 /**
  * Constant-fold simple boolean expressions after iterator substitution so
  * compile-time filters like `c.value != 11` or `!contains([99], c.value)` can
- * drop (or keep) choices rather than emitting dead `showIf` predicates.
+ * drop (or keep) choices rather than emitting dead `when` conditions.
  */
 function tryFoldBoolean(node: OslExpressionNode): boolean | undefined {
   if (node.t === "lit" && typeof node.v === "boolean") return node.v;
@@ -755,7 +717,7 @@ function tryFoldContainsCall(
 }
 
 type FiniteChoiceSource = {
-  choices: Choice[];
+  choices: ChoiceEntry[];
   sourceOrder?: { sourceName: Identifier };
   /** The iterator yields primitive values rather than Choice objects. */
   scalarValues?: boolean;
@@ -836,13 +798,13 @@ function finiteChoicesFromSource(
       const finite = choicesFromChoiceSource(varResource.choices, ctx);
       if (!finite) return null;
       return {
-        choices: finite.choices.map((choice) => ({
-          ...choice,
-          showIf: mergeShowIf(
-            choice.showIf,
-            varSelectedShowIf(varResource, choice),
-          ),
-        })),
+        choices: mapChoiceEntries<Choice, ChoiceGroup>(
+          finite.choices,
+          ({ when: _bucket, ...choice }) => ({
+            ...choice,
+            when: varSelectedWhen(varResource, choice),
+          }),
+        ),
       };
     }
 
@@ -874,9 +836,21 @@ function finiteChoicesFromSource(
       const list = ctx.choiceLists.get(owner);
       if (list) return { choices: list.choices };
       const varResource = ctx.choiceVars.get(owner);
-      if (varResource) return choicesFromChoiceSource(varResource.choices, ctx);
+      if (varResource)
+        return choicesFromChoiceSource(varChoices(varResource), ctx);
       const input = ctx.choiceInputs.get(owner);
       return input ? choicesFromChoiceSource(input.choices, ctx) : null;
+    }
+    case "shown": {
+      // The choices in the order this respondent saw them.
+      const input = ctx.choiceInputs.get(owner);
+      const finite = input ? choicesFromChoiceSource(input.choices, ctx) : null;
+      return finite
+        ? {
+            choices: flattenChoices<Choice>(finite.choices),
+            sourceOrder: { sourceName: owner as Identifier },
+          }
+        : null;
     }
     case "selected":
       return selectedChoicesFromNamedSource(owner, ctx);
@@ -912,7 +886,7 @@ function finiteChoicesFromSource(
         choices: values.map((value) => ({
           value,
           label: String(value),
-          showIf: `contains(${owner}.value, ${renderExpression(literalNode(value))})`,
+          when: `contains(${owner}.value, ${renderExpression(literalNode(value))})`,
         })),
       };
     }
@@ -926,42 +900,16 @@ function finiteChoicesFromSource(
 }
 
 function choicesFromChoiceSource(
-  source: ChoiceSource,
+  source: ChoiceEntriesSource,
   ctx: ChoiceSourceRegistry,
 ): FiniteChoiceSource | null {
   if (source.kind === "static") return { choices: source.choices };
-  if (source.kind === "fromList") {
-    const list = ctx.choiceLists.get(source.listName);
-    if (!list) return null;
-    if (source.filter === undefined) return { choices: list.choices };
-    const expanded = expandFilteredFiniteSource(
-      { choices: list.choices },
-      parseFilterExpression(source.filter),
-      "choice",
-    );
-    return expanded.kind === "static" ? { choices: expanded.choices } : null;
-  }
-  if (source.kind === "fromSelections") {
-    const expanded = expandFromSelectionsChoiceSource(source, ctx);
-    return expanded.kind === "static" ? { choices: expanded.choices } : null;
-  }
-  if (source.kind === "expression") {
-    const expanded = expandExpressionChoiceSource(source.expression, ctx);
-    return expanded.kind === "static" ? { choices: expanded.choices } : null;
-  }
-  return null;
+  const expanded = expandExpressionChoiceSource(source.expression, ctx);
+  return expanded.kind === "static" ? { choices: expanded.choices } : null;
 }
 
 function isIdentityBody(node: OslExpressionNode, iterName: string): boolean {
   return node.t === "ident" && node.name === iterName;
-}
-
-function parseFilterExpression(
-  filter: string | undefined,
-): OslExpressionNode | undefined {
-  if (filter === undefined) return undefined;
-  const parsed = parseExpression(filter);
-  return parsed.ok ? parsed.node : undefined;
 }
 
 function substituteIterator(
@@ -1202,27 +1150,21 @@ function selectedChoicesFromNamedSource(
     const finite = choicesFromChoiceSource(input.choices, ctx);
     if (!finite) return null;
     return {
-      choices: finite.choices.map((choice) => ({
+      choices: flattenChoices<Choice>(finite.choices).map((choice) => ({
         ...choice,
-        showIf: mergeShowIf(
-          choice.showIf,
-          selectedPredicate(input, choice.value),
-        ),
+        when: mergeWhen(choice.when, selectedPredicate(input, choice.value)),
       })),
     };
   }
 
   const varResource = ctx.choiceVars.get(sourceName);
   if (!varResource) return null;
-  const finite = choicesFromChoiceSource(varResource.choices, ctx);
+  const finite = choicesFromChoiceSource(varChoices(varResource), ctx);
   if (!finite) return null;
   return {
-    choices: finite.choices.map((choice) => ({
+    choices: flattenChoices<Choice>(finite.choices).map((choice) => ({
       ...choice,
-      showIf: mergeShowIf(
-        choice.showIf,
-        varSelectedShowIf(varResource, choice),
-      ),
+      when: varSelectedWhen(varResource, choice),
     })),
   };
 }
@@ -1236,7 +1178,7 @@ function selectedPredicate(
     : `contains(${input.name}, ${JSON.stringify(value)})`;
 }
 
-function varSelectedShowIf(
+function varSelectedWhen(
   varResource: ChoiceVarResource,
   choice: Choice,
 ): string {
@@ -1248,6 +1190,6 @@ function varSelectedShowIf(
     : `contains(${varResource.name}, ${JSON.stringify(choice.value)})`;
 }
 
-function mergeShowIf(existing: string | undefined, added: string): string {
+function mergeWhen(existing: string | undefined, added: string): string {
   return existing ? `(${existing}) && (${added})` : added;
 }

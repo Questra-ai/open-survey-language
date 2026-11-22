@@ -27,10 +27,12 @@
     "selected": [null, true]
   },
   "rank": {
-    "value": [true, null],
-    "presented": [true, null],
-    "answered": [true, null],
-    "selected": [null, true]
+    "value": [true, true],
+    "presented": [true, false],
+    "answered": [true, false],
+    "selected": [true, true],
+    "choices": [true, true],
+    "shown": [true, true]
   },
   "matrix": {
     "value": [true, null],

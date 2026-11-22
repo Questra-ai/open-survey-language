@@ -203,49 +203,6 @@ describe("verifyProgram", () => {
       );
       expect(finding).toBeUndefined();
     });
-
-    it("accepts the bare-body `choice` filter form on a fromSelections source", () => {
-      // The IR's `ChoiceSource.filter` accepts either an arrow predicate
-      // (`c => c.value !== 99`) or a bare-body expression with the implicit
-      // single-arg param (`choice.value !== 99`). The verifier injects
-      // `choice` as a builtin in this position so the bare-body form does
-      // not produce a spurious "undeclared identifier" finding.
-      const r = verifyProgram(
-        program(
-          baseRadio({ name: "S1" } as Partial<Resource>),
-          baseCheckbox({
-            name: "S2",
-            choices: {
-              kind: "fromSelections",
-              sourceName: "S1",
-              filter: "choice.value !== 99",
-            },
-          } as unknown as Partial<Resource>),
-        ),
-      );
-      const finding = r.triage.find((t) => t.path.endsWith(".filter"));
-      expect(finding).toBeUndefined();
-    });
-
-    it("also accepts the `c` and `item` aliases as the implicit filter param", () => {
-      for (const param of ["c", "item"]) {
-        const r = verifyProgram(
-          program(
-            baseRadio({ name: "S1" } as Partial<Resource>),
-            baseCheckbox({
-              name: "S2",
-              choices: {
-                kind: "fromSelections",
-                sourceName: "S1",
-                filter: `${param}.value !== 99`,
-              },
-            } as unknown as Partial<Resource>),
-          ),
-        );
-        const finding = r.triage.find((t) => t.path.endsWith(".filter"));
-        expect(finding, `param ${param}`).toBeUndefined();
-      }
-    });
   });
 
   describe("choice-value existence in expressions", () => {
@@ -392,10 +349,10 @@ describe("verifyProgram", () => {
       expect(finding).toBeUndefined();
     });
 
-    it("does NOT flag when the binding is not statically choice-backed (fromSelections source)", () => {
-      // Q1 sources its choices from another ask (transitive); the
-      // verifier doesn't statically know its choice set, so any value
-      // reference is unverifiable. Skip rather than false-positive.
+    it("does NOT flag when the binding's choices come from an expression", () => {
+      // Q1 takes its choices from another question's picks; the verifier
+      // doesn't statically know its choice set, so any value reference is
+      // unverifiable. Skip rather than false-positive.
       const Q0 = baseCheckbox({
         name: "Q0",
         choices: {
@@ -408,7 +365,7 @@ describe("verifyProgram", () => {
       } as Partial<Resource>);
       const Q1 = baseCheckbox({
         name: "Q1",
-        choices: { kind: "fromSelections", sourceName: "Q0" },
+        choices: { kind: "expression", expression: "Q0.selected" },
       } as Partial<Resource>);
       const next = baseRadio({
         name: "Q2",
@@ -1769,7 +1726,7 @@ describe("verifyProgram", () => {
   });
 
   describe("self-referential choice gates", () => {
-    it("flags a checkbox choice whose showIf references the parent ask", () => {
+    it("flags a checkbox choice whose when references the parent ask", () => {
       const m = baseCheckbox({
         name: "Q_BEVS",
         choices: {
@@ -1780,7 +1737,7 @@ describe("verifyProgram", () => {
             {
               value: "decafCoffee",
               label: "Decaf coffee",
-              showIf: 'contains(Q_BEVS, "dripCoffee")',
+              when: 'contains(Q_BEVS, "dripCoffee")',
             },
           ],
         },
@@ -1792,10 +1749,10 @@ describe("verifyProgram", () => {
         ),
       );
       expect(finding?.level).toBe("medium");
-      expect(finding?.path).toContain(".choices[2].showIf");
+      expect(finding?.path).toContain(".choices[2].when");
     });
 
-    it("flags a radio choice whose when is invalid on a presented input", () => {
+    it("flags a choice in a group whose when references the parent ask", () => {
       const o = baseRadio({
         name: "Q_TAG",
         choices: {
@@ -1803,9 +1760,9 @@ describe("verifyProgram", () => {
           choices: [
             { value: 1, label: "A" },
             {
-              value: 2,
-              label: "B",
-              when: "Q_TAG.value == 1",
+              key: "more",
+              label: "More",
+              choices: [{ value: 2, label: "B", when: "Q_TAG.value == 1" }],
             },
           ],
         },
@@ -1813,14 +1770,14 @@ describe("verifyProgram", () => {
       const r = verifyProgram(program(o));
       const finding = r.triage.find((t) =>
         t.reasons.some((reason) =>
-          reason.includes("declares `when` on a presented input"),
+          reason.includes('references its own parent "Q_TAG"'),
         ),
       );
       expect(finding?.level).toBe("medium");
-      expect(finding?.path).toContain(".choices[1].when");
+      expect(finding?.path).toContain(".choices[1].choices[0].when");
     });
 
-    it("does not flag a choice whose showIf references an UPSTREAM ask", () => {
+    it("does not flag a choice whose when references an UPSTREAM ask", () => {
       const upstream = baseRadio({
         name: "Q_AGE",
         choices: {
@@ -1840,7 +1797,7 @@ describe("verifyProgram", () => {
             {
               value: "decafCoffee",
               label: "Decaf coffee",
-              showIf: 'Q_AGE.value == "over40"',
+              when: 'Q_AGE.value == "over40"',
             },
           ],
         },

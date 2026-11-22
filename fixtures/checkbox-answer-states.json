@@ -14,8 +14,7 @@
       }
     ],
     "answered": true,
-    "presented": true,
-    "noAnswer": null
+    "presented": true
   },
   "exclusive": {
     "value": ["none"],
@@ -27,8 +26,7 @@
       }
     ],
     "answered": true,
-    "presented": true,
-    "noAnswer": null
+    "presented": true
   },
   "other": {
     "value": ["first", "other"],
@@ -45,36 +43,25 @@
       }
     ],
     "answered": true,
-    "presented": true,
-    "noAnswer": null
+    "presented": true
   },
   "unanswered": {
     "value": null,
     "selected": [],
     "answered": false,
-    "presented": true,
-    "noAnswer": null
+    "presented": true
   },
   "skipped": {
     "value": null,
     "selected": [],
     "answered": false,
-    "presented": false,
-    "noAnswer": null
+    "presented": false
   },
   "empty": {
     "value": [],
     "selected": [],
     "answered": true,
-    "presented": true,
-    "noAnswer": null
-  },
-  "optOut": {
-    "value": null,
-    "selected": [],
-    "answered": true,
-    "presented": true,
-    "noAnswer": "preferNot"
+    "presented": true
   },
   "autoSet": {
     "value": ["first", "second"],
@@ -91,7 +78,6 @@
       }
     ],
     "answered": true,
-    "presented": false,
-    "noAnswer": null
+    "presented": false
   }
 }

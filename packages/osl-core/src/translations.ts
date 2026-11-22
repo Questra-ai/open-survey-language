@@ -16,6 +16,11 @@ import {
   type Resource,
 } from "./resources/index.ts";
 import { extractContentTemplateSlots } from "./shared/content.ts";
+import {
+  expressionChoiceField,
+  expressionChoiceLabels,
+  replaceExpressionChoiceLabel,
+} from "./choice-literals.ts";
 import { FILE_FUNCTION } from "./shared/file-name.ts";
 import { visitDynamicFields } from "./shared/dynamic-fields.ts";
 import {
@@ -177,9 +182,11 @@ const SEGMENT = /([A-Za-z_][A-Za-z0-9_]*)|\[(\d+)\]|\[("(?:[^"\\]|\\.)*")\]/g;
 
 /**
  * Field key for a normalized field path. List items are addressed by identity
- * rather than position: a choice by its `value`, a named item by its `name`.
- * The `choices` wrapper of a literal choice source is not part of the key, so
- * the key matches what the author wrote (`choices.weekly.label`).
+ * rather than position: a choice by its `value`, a choice group by its `key`, a
+ * named item by its `name`. The `choices` wrapper of a literal choice source is
+ * not part of the key, so the key matches what the author wrote
+ * (`choices.weekly.label`); nor is a group, so a choice in a group is still
+ * addressed by its value alone.
  */
 function fieldKey(resource: Resource, sitePath: string): string {
   const key: string[] = [];
@@ -191,7 +198,13 @@ function fieldKey(resource: Resource, sitePath: string): string {
         current !== resource &&
         isRecord(current) &&
         current.kind === "static";
-      if (!wrapper) key.push(match[1]);
+      const group =
+        match[1] === "choices" &&
+        isRecord(current) &&
+        typeof current.key === "string" &&
+        Array.isArray(current.choices);
+      if (group) key.pop();
+      else if (!wrapper) key.push(match[1]);
       current = isRecord(current) ? current[match[1]] : undefined;
     } else if (match[2] !== undefined) {
       const item = Array.isArray(current)
@@ -204,6 +217,12 @@ function fieldKey(resource: Resource, sitePath: string): string {
         key.push(String(item.value));
       else if (isRecord(item) && typeof item.name === "string")
         key.push(item.name);
+      else if (
+        isRecord(item) &&
+        typeof item.key === "string" &&
+        Array.isArray(item.choices)
+      )
+        key.push(item.key);
       else key.push(match[2]);
       current = item;
     } else {
@@ -258,9 +277,31 @@ export function translatableFields(program: Program): TranslatableField[] {
       },
       BOUNDARIES,
     );
+    if (
+      (resource.kind === "radio" ||
+        resource.kind === "checkbox" ||
+        resource.kind === "rank") &&
+      resource.choices.kind === "expression"
+    )
+      for (const entry of expressionChoiceLabels(resource.choices.expression)) {
+        const field: TranslatableField = {
+          element: elementKey(resource),
+          kind: resource.kind,
+          field: expressionChoiceField(entry),
+          text: entry.label,
+          templated: true,
+          resourcePath,
+          path: `${resourcePath}.choices.expression`,
+        };
+        EXPRESSION_CHOICE_LABELS.add(field);
+        fields.push(field);
+      }
   });
   return fields;
 }
+
+/** Fields that are a choice label written inside a `choices` expression. */
+const EXPRESSION_CHOICE_LABELS = new WeakSet<TranslatableField>();
 
 /** Where a resolved string came from. */
 export type TranslationOrigin = "file" | "source";
@@ -444,14 +485,25 @@ export function translatedTexts(
   return out;
 }
 
-function setAtPath(root: unknown, path: string, value: string): void {
-  const segments = [...path.matchAll(SEGMENT)].map((match) =>
+function pathSegments(path: string): Array<string | number> {
+  return [...path.matchAll(SEGMENT)].map((match) =>
     match[1] !== undefined
       ? match[1]
       : match[2] !== undefined
         ? Number(match[2])
         : (JSON.parse(match[3]!) as string),
   );
+}
+
+function getAtPath(root: unknown, path: string): unknown {
+  let current = root as Record<string | number, unknown> | undefined;
+  for (const segment of pathSegments(path))
+    current = current?.[segment] as Record<string | number, unknown>;
+  return current;
+}
+
+function setAtPath(root: unknown, path: string, value: string): void {
+  const segments = pathSegments(path);
   let current = root as Record<string | number, unknown>;
   for (const segment of segments.slice(0, -1))
     current = current[segment] as Record<string | number, unknown>;
@@ -618,8 +670,19 @@ export function createTranslationIndex(
     for (const field of fields) {
       if (ambiguous.includes(field)) continue;
       const resolved = resolve(field.element, field.field, locale);
-      if (resolved && resolved.origin !== "source")
-        setAtPath({ program: copy }, field.path, resolved.text);
+      if (resolved && resolved.origin !== "source") {
+        if (EXPRESSION_CHOICE_LABELS.has(field))
+          setAtPath(
+            { program: copy },
+            field.path,
+            replaceExpressionChoiceLabel(
+              getAtPath({ program: copy }, field.path) as string,
+              field.field,
+              resolved.text,
+            ),
+          );
+        else setAtPath({ program: copy }, field.path, resolved.text);
+      }
     }
     return copy;
   };

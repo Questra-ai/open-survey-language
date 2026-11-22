@@ -1,23 +1,30 @@
 /**
  * Data-type recursion — walks an input resource's answer shape (choices /
- * matrix axes / experiment pool) and verifies its choice sources, choice
- * list references, filter expressions, and matrix shape sanity.
+ * matrix axes) and verifies its choices and groups, choice conditions,
+ * choice-level terminate outcomes, and matrix shape sanity.
  *
  * Driven from each input-resource kind's `verify` rule (which constructs
  * a synthetic `DataType` from its top-level fields) and from
  * `var`/`param` which expose `DataType` natively.
  */
-import { FILTER_IMPLICIT_PARAMS } from "../shared/input-fields.ts";
-import type { Choice } from "../shared/choice.ts";
-import type { ChoiceSource, DataType, MatrixAnswer } from "../shared/index.ts";
+import {
+  flattenChoices,
+  isChoiceGroup,
+  type Choice,
+  type ChoiceGroup,
+} from "../shared/choice.ts";
+import type {
+  ChoiceEntriesSource,
+  DataType,
+  MatrixAnswer,
+} from "../shared/index.ts";
 import type { Finding, Scope } from "../resources/registry.ts";
 import {
   checkExpressionScope,
   expressionMentionsIdentifier,
 } from "./expression-checks.ts";
 import { checkContentMarkup } from "./content-markup.ts";
-import { checkChoiceGroupLabels } from "./choice-group-labels.ts";
-import { scopeHasName } from "./scope.ts";
+import { checkChoiceGroups } from "./choice-group-labels.ts";
 
 export type DataTypeCheckCtx = {
   scope: Scope;
@@ -27,8 +34,12 @@ export type DataTypeCheckCtx = {
   arrayBindingScalarComparisonLevel?: Finding["level"];
 };
 
-/** Which choice-level predicate field is valid for this DataType walk. */
-export type ChoicePredicateMode = "showIf" | "when";
+/**
+ * What a choice's `when` means in this walk: whether a question shows the
+ * choice (`visibility`), or which bucket a choice-backed `var` records
+ * (`when`, required on every choice).
+ */
+export type ChoicePredicateMode = "visibility" | "when";
 
 function isNumericChoiceValue(value: Choice["value"]): value is number {
   return typeof value === "number" && Number.isFinite(value);
@@ -81,7 +92,7 @@ export function visitDataType(
    * expressions that reference this identifier are flagged as self-referential.
    */
   selfRefName?: string,
-  choicePredicate: ChoicePredicateMode = "showIf",
+  choicePredicate: ChoicePredicateMode = "visibility",
 ): void {
   ctx.visited.add(path);
   switch (type.kind) {
@@ -119,11 +130,11 @@ export function visitDataType(
 }
 
 function visitChoiceSource(
-  src: ChoiceSource,
+  src: ChoiceEntriesSource,
   path: string,
   ctx: DataTypeCheckCtx,
   selfRefName?: string,
-  choicePredicate: ChoicePredicateMode = "showIf",
+  choicePredicate: ChoicePredicateMode = "visibility",
 ): void {
   ctx.visited.add(path);
   switch (src.kind) {
@@ -131,145 +142,34 @@ function visitChoiceSource(
       // Non-sequential numeric codes are valid (for example 98/999
       // for special states), so we don't enforce anything on the value
       // sequence here.
-      const endpointOnlyScale = isEndpointOnlyLabelledScale(src.choices);
-      checkChoiceGroupLabels(src.choices, `${path}.choices`, ctx.findings);
-      src.choices.forEach((c, i) => {
-        const choicePath = `${path}.choices[${i}]`;
-        ctx.visited.add(choicePath);
-        if (
-          !endpointOnlyScale &&
-          typeof c.label === "string" &&
-          c.label.trim().length === 0
-        ) {
-          ctx.findings.push({
-            path: choicePath,
-            level: "low",
-            reason: "choice label is empty",
-          });
-        }
-        if (typeof c.label === "string") {
-          checkContentMarkup(c.label, `${choicePath}.label`, ctx.findings);
-        }
-        if (choicePredicate === "showIf") {
-          if (c.when !== undefined) {
-            ctx.findings.push({
-              path: `${choicePath}.when`,
-              level: "medium",
-              reason: `choice "${String(c.value)}" declares \`when\` on a presented input — use \`showIf\` for option visibility, or model recoding as a separate \`var\` resource.`,
-            });
-          }
-          if (c.showIf !== undefined) {
-            checkExpressionScope(
-              c.showIf,
-              `${choicePath}.showIf`,
-              ctx.scope,
-              ctx.findings,
-              undefined,
-              {
-                undeclaredIdentifierLevel: ctx.undeclaredIdentifierLevel,
-                arrayBindingScalarComparisonLevel:
-                  ctx.arrayBindingScalarComparisonLevel,
-              },
-            );
-            if (
-              selfRefName !== undefined &&
-              expressionMentionsIdentifier(c.showIf, selfRefName)
-            ) {
-              ctx.findings.push({
-                path: `${choicePath}.showIf`,
-                level: "medium",
-                reason: `choice "${String(c.value)}" \`showIf\` references its own parent "${selfRefName}" — option visibility cannot depend on the parent ask's own answer (the parent has no data when its options are rendered). Reference an UPSTREAM resource instead, or move the gate to a follow-up question's \`when\`.`,
-              });
-            }
-          }
-        } else {
-          if (c.showIf !== undefined) {
-            ctx.findings.push({
-              path: `${choicePath}.showIf`,
-              level: "medium",
-              reason: `choice "${String(c.value)}" declares \`showIf\` on a choice-backed \`var\` — use \`when\` for bucket predicates.`,
-            });
-          }
-          if (c.when === undefined) {
-            ctx.findings.push({
-              path: `${choicePath}.when`,
-              level: "medium",
-              reason: `choice "${String(c.value)}" is missing \`when\` — choice-backed var buckets need a predicate.`,
-            });
-          } else {
-            checkExpressionScope(
-              c.when,
-              `${choicePath}.when`,
-              ctx.scope,
-              ctx.findings,
-              undefined,
-              {
-                undeclaredIdentifierLevel: ctx.undeclaredIdentifierLevel,
-                arrayBindingScalarComparisonLevel:
-                  ctx.arrayBindingScalarComparisonLevel,
-              },
-            );
-            if (
-              selfRefName !== undefined &&
-              expressionMentionsIdentifier(c.when, selfRefName)
-            ) {
-              ctx.findings.push({
-                path: `${choicePath}.when`,
-                level: "medium",
-                reason: `choice "${String(c.value)}" \`when\` references its own parent "${selfRefName}" — bucket predicates cannot depend on the var's own answer.`,
-              });
-            }
-          }
-        }
+      const endpointOnlyScale = isEndpointOnlyLabelledScale(
+        flattenChoices(src.choices),
+      );
+      checkChoiceGroups(src.choices, `${path}.choices`, ctx.findings);
+      src.choices.forEach((entry, i) => {
+        const entryPath = `${path}.choices[${i}]`;
+        if (isChoiceGroup<Choice, ChoiceGroup>(entry)) {
+          ctx.visited.add(entryPath);
+          entry.choices.forEach((choice, j) =>
+            visitChoice(
+              choice,
+              `${entryPath}.choices[${j}]`,
+              ctx,
+              endpointOnlyScale,
+              selfRefName,
+              choicePredicate,
+            ),
+          );
+        } else
+          visitChoice(
+            entry,
+            entryPath,
+            ctx,
+            endpointOnlyScale,
+            selfRefName,
+            choicePredicate,
+          );
       });
-      return;
-    }
-    case "fromSelections": {
-      if (!scopeHasName(ctx.scope, src.sourceName)) {
-        ctx.findings.push({
-          path,
-          level: "low",
-          reason: `fromSelections references undeclared "${src.sourceName}"`,
-        });
-      }
-      if (src.filter !== undefined) {
-        checkExpressionScope(
-          src.filter,
-          `${path}.filter`,
-          ctx.scope,
-          ctx.findings,
-          FILTER_IMPLICIT_PARAMS,
-          {
-            undeclaredIdentifierLevel: ctx.undeclaredIdentifierLevel,
-            arrayBindingScalarComparisonLevel:
-              ctx.arrayBindingScalarComparisonLevel,
-          },
-        );
-      }
-      return;
-    }
-    case "fromList": {
-      if (!ctx.scope.choiceLists.has(src.listName)) {
-        ctx.findings.push({
-          path,
-          level: "low",
-          reason: `fromList references undeclared list "${src.listName}"`,
-        });
-      }
-      if (src.filter !== undefined) {
-        checkExpressionScope(
-          src.filter,
-          `${path}.filter`,
-          ctx.scope,
-          ctx.findings,
-          FILTER_IMPLICIT_PARAMS,
-          {
-            undeclaredIdentifierLevel: ctx.undeclaredIdentifierLevel,
-            arrayBindingScalarComparisonLevel:
-              ctx.arrayBindingScalarComparisonLevel,
-          },
-        );
-      }
       return;
     }
     case "expression": {
@@ -287,6 +187,74 @@ function visitChoiceSource(
       );
       return;
     }
+  }
+}
+
+function visitChoice(
+  c: Choice,
+  choicePath: string,
+  ctx: DataTypeCheckCtx,
+  endpointOnlyScale: boolean,
+  selfRefName: string | undefined,
+  choicePredicate: ChoicePredicateMode,
+): void {
+  ctx.visited.add(choicePath);
+  if (
+    !endpointOnlyScale &&
+    typeof c.label === "string" &&
+    c.label.trim().length === 0
+  ) {
+    ctx.findings.push({
+      path: choicePath,
+      level: "low",
+      reason: "choice label is empty",
+    });
+  }
+  if (typeof c.label === "string") {
+    checkContentMarkup(c.label, `${choicePath}.label`, ctx.findings);
+  }
+  if (
+    c.terminate !== undefined &&
+    !ctx.scope.terminationCodes.has(c.terminate.outcome)
+  ) {
+    ctx.findings.push({
+      path: `${choicePath}.terminate.outcome`,
+      level: "low",
+      reason: `choice "${String(c.value)}" terminate names "${c.terminate.outcome}", which is not an outcome element`,
+    });
+  }
+  if (choicePredicate === "when" && c.when === undefined) {
+    ctx.findings.push({
+      path: `${choicePath}.when`,
+      level: "medium",
+      reason: `choice "${String(c.value)}" is missing \`when\` — choice-backed var buckets need a predicate.`,
+    });
+    return;
+  }
+  if (c.when === undefined) return;
+  checkExpressionScope(
+    c.when,
+    `${choicePath}.when`,
+    ctx.scope,
+    ctx.findings,
+    undefined,
+    {
+      undeclaredIdentifierLevel: ctx.undeclaredIdentifierLevel,
+      arrayBindingScalarComparisonLevel: ctx.arrayBindingScalarComparisonLevel,
+    },
+  );
+  if (
+    selfRefName !== undefined &&
+    expressionMentionsIdentifier(c.when, selfRefName)
+  ) {
+    ctx.findings.push({
+      path: `${choicePath}.when`,
+      level: "medium",
+      reason:
+        choicePredicate === "when"
+          ? `choice "${String(c.value)}" \`when\` references its own parent "${selfRefName}" — bucket predicates cannot depend on the var's own answer.`
+          : `choice "${String(c.value)}" \`when\` references its own parent "${selfRefName}" — whether a choice is shown cannot depend on the question's own answer (the question has no data while its choices are shown). Reference an earlier element instead, or move the condition to a follow-up question's \`when\`.`,
+    });
   }
 }
 
@@ -308,7 +276,7 @@ function checkMatrixAnswer(
   if (
     ans.kind === "pickOne" &&
     cols.kind === "static" &&
-    cols.choices.length < 2
+    flattenChoices(cols.choices).length < 2
   ) {
     findings.push({
       path,
@@ -328,8 +296,9 @@ function checkMatrixAnswer(
     });
   }
   if (ans.kind === "rate" && cols.kind === "static") {
-    const endpointOnlyScale = isEndpointOnlyLabelledScale(cols.choices);
-    cols.choices.forEach((c, i) => {
+    const choices = flattenChoices(cols.choices);
+    const endpointOnlyScale = isEndpointOnlyLabelledScale(choices);
+    choices.forEach((c, i) => {
       if (
         !endpointOnlyScale &&
         typeof c.label === "string" &&

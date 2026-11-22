@@ -266,19 +266,13 @@ scalar "C4b" {
   it("round-trips allocate with display-only colSum (no target)", async () => {
     const hcl = `matrix "QS2" {
   prompt = "Vehicles per month"
-  rows = {
-    kind = "static"
-    choices = [
-      { value = 1, label = "New" },
-      { value = 2, label = "Used" }
-    ]
-  }
-  cols = {
-    kind = "static"
-    choices = [
-      { value = 1, label = "Number" }
-    ]
-  }
+  rows = [
+    { value = 1, label = "New" },
+    { value = 2, label = "Used" }
+  ]
+  cols = [
+    { value = 1, label = "Number" }
+  ]
   answer = {
     kind   = "allocate"
     scalar = "integer"

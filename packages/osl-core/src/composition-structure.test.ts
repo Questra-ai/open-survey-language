@@ -75,42 +75,71 @@ describe("composition structure", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("round-trips visible headings separately from group identifiers through a shared list", async () => {
-    const program = await parse(`choiceList "Services" {
+  it("round-trips choice groups through a shared list", async () => {
+    const program = await parse(`outcome "Out" {}
+    choiceList "Services" {
       choices = [
-        { value = 10, label = "Telephone", group = "support", groupLabel = "**Customer support & advice**" },
-        { value = 30, label = "Web chat", group = "support", groupLabel = "**Customer support & advice**" },
-        { value = 50, label = "Other", group = "other" }
+        {
+          key = "support"
+          label = "**Customer support & advice**"
+          order = "shuffle"
+          choices = [
+            { value = 10, label = "Telephone" },
+            { value = 30, label = "Web chat", locked = true }
+          ]
+        },
+        { value = 50, label = "Other", terminate = { outcome = Out } }
       ]
     }
     checkbox "Used" {
       prompt = "Which services?"
-      choices = { kind = "fromList", listName = "Services" }
+      choices = Services.choices
     }`);
     expect(verifyProgram(program).lowCount).toBe(0);
     expect(await parse(serializeProgramToHcl(program))).toEqual(program);
-    expect(program[0]).toMatchObject({
+    expect(program[1]).toMatchObject({
       choices: [
         {
-          group: "support",
-          groupLabel: "**Customer support & advice**",
+          key: "support",
+          label: "**Customer support & advice**",
+          order: "shuffle",
+          choices: [{ value: 10 }, { value: 30, locked: true }],
         },
-        {
-          group: "support",
-          groupLabel: "**Customer support & advice**",
-        },
-        { group: "other" },
+        { value: 50, terminate: { outcome: "Out" } },
       ],
     });
   });
 
-  it.each([
-    '{ value = 1, label = "A", groupLabel = "Heading" }',
-    '{ value = 1, label = "A", group = "g", groupLabel = "Heading A" }, { value = 2, label = "B", group = "g", groupLabel = "Heading B" }',
-  ])("rejects missing group IDs or inconsistent headings", async (choices) => {
+  it("rejects a blank group heading", async () => {
     const program = await parse(
-      `checkbox "Q" {\n prompt = "Choose"\n choices = [${choices}]\n }`,
+      `checkbox "Q" {\n prompt = "Choose"\n choices = [{ key = "g", label = " ", choices = [{ value = 1, label = "A" }] }]\n }`,
     );
-    expect(verifyProgram(program).lowCount).toBeGreaterThan(0);
+    expect(
+      verifyProgram(program).triage.map((finding) => finding.reasons),
+    ).toContainEqual(['choice group "g" label is empty']);
   });
+
+  it.each([
+    [
+      '{ key = "g", label = "A", choices = [{ value = 1, label = "One" }] }, { key = "g", label = "B", choices = [{ value = 2, label = "Two" }] }',
+      "checkbox group keys must be unique",
+    ],
+    [
+      '{ key = "g", label = "A", choices = [{ value = 1, label = "One" }] }, { value = 1, label = "Again" }',
+      "checkbox choice values must be unique by type and value",
+    ],
+  ])(
+    "rejects duplicate keys and values across groups",
+    async (choices, message) => {
+      const result = await compileHcl(
+        `checkbox "Q" {\n prompt = "Choose"\n choices = [${choices}]\n }`,
+      );
+      expect(result.error).toBeUndefined();
+      const parsed = ProgramSchema.safeParse(result.program);
+      expect(parsed.success).toBe(false);
+      expect(parsed.error?.issues.map((issue) => issue.message)).toContain(
+        message,
+      );
+    },
+  );
 });

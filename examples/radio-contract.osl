@@ -7,7 +7,7 @@ var "answerOptions" {
 }
 radio "consent" {
   prompt = "May we continue?"
-  choices = { kind = "expression", expression = answerOptions.value }
+  choices = answerOptions.value
 }
 var "consentCopy" {
   type = "boolean"

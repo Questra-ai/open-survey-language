@@ -43,3 +43,5 @@ export { RadioAnswerSchema } from "./radio-answer.ts";
 export type { RadioAnswer } from "./radio-answer.ts";
 export { RadioResourceSchema } from "./radio.ts";
 export type { RadioResource } from "./radio.ts";
+export { RankResourceSchema } from "./rank.ts";
+export type { RankResource } from "./rank.ts";

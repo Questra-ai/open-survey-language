@@ -41,11 +41,9 @@ test("combined dictionary output feeds direct radio comprehension and retains ty
   assert(
     RadioAnswerSchema.safeParse({
       value: true,
-      selected: { value: true, label: "Yes" },
+      selected: { value: true, label: "Yes", otherText: null },
       answered: true,
       presented: true,
-      otherText: null,
-      noAnswer: null,
     }).success,
   );
   assert(
