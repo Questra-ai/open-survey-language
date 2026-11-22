@@ -1,8 +1,9 @@
 /**
- * Function-call checks — every call to a registered function has the number
- * of arguments the function takes, a keyword argument is one of its literal
- * keywords, and a literal regular expression stays inside the portable
- * pattern subset.
+ * Function-call checks — every call names a registered function, has the
+ * number of arguments the function takes, a keyword argument is one of its
+ * literal keywords, and a literal regular expression stays inside the
+ * portable pattern subset. A function's name is never an element, a loop
+ * variable or anything else in scope: `age(1)` calls a function `age`.
  *
  * `file()` is checked with the file references, where its argument rules
  * live (see `../file-references.ts`).
@@ -13,6 +14,35 @@ import { portablePatternIssue } from "../shared/pattern.ts";
 import { FILE_FUNCTION } from "../shared/file-name.ts";
 
 const FUNCTIONS = new Map(STANDARD_FUNCTIONS.map((fn) => [fn.name, fn]));
+
+/** Edit distance, for suggesting a registered name close to a mistyped one. */
+function distance(a: string, b: string): number {
+  let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j++)
+      current[j] = Math.min(
+        previous[j]! + 1,
+        current[j - 1]! + 1,
+        previous[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    previous = current;
+  }
+  return previous[b.length]!;
+}
+
+/** The registered function whose name is closest, when one is close. */
+function nearestFunction(name: string): string | undefined {
+  const lower = name.toLowerCase();
+  let best: { name: string; distance: number } | undefined;
+  for (const candidate of FUNCTIONS.keys()) {
+    const d = distance(lower, candidate.toLowerCase());
+    if (!best || d < best.distance) best = { name: candidate, distance: d };
+  }
+  return best && best.distance <= Math.max(1, Math.floor(name.length / 3))
+    ? best.name
+    : undefined;
+}
 
 function count(n: number): string {
   return `${n} argument${n === 1 ? "" : "s"}`;
@@ -35,26 +65,22 @@ export function checkFunctionCalls(
   node: Node,
   path: string,
   findings: Finding[],
-  localNames: ReadonlySet<string> = new Set(),
 ): void {
   const report = (reason: string) => {
     if (!findings.some((f) => f.path === path && f.reason === reason))
       findings.push({ path, level: "low", reason });
   };
-  const scopes: ReadonlySet<string>[] = [localNames];
-  const isLocal = (name: string) => scopes.some((names) => names.has(name));
-  const within = (names: Array<string | null>, visit: () => void) => {
-    scopes.push(new Set(names.filter((name) => name !== null)));
-    visit();
-    scopes.pop();
-  };
   const visit = (n: Node): void => {
     switch (n.t) {
       case "call": {
         const fn =
-          n.callee.t === "ident" && !isLocal(n.callee.name)
-            ? FUNCTIONS.get(n.callee.name)
-            : undefined;
+          n.callee.t === "ident" ? FUNCTIONS.get(n.callee.name) : undefined;
+        if (n.callee.t === "ident" && !fn) {
+          const near = nearestFunction(n.callee.name);
+          report(
+            `unknown function "${n.callee.name}"${near ? `; did you mean ${near}()?` : ""}`,
+          );
+        }
         if (fn && fn.name !== FILE_FUNCTION) {
           const { min, max } = fn.arity;
           if (n.args.length < min || (max !== undefined && n.args.length > max))
@@ -108,20 +134,18 @@ export function checkFunctionCalls(
         for (const [, value] of n.entries) visit(value);
         return;
       case "arrow":
-        return within(n.params, () => visit(n.body));
+        return visit(n.body);
       case "listFor":
         visit(n.source);
-        return within([n.valueVar, n.keyVar], () => {
-          visit(n.body);
-          if (n.filter) visit(n.filter);
-        });
+        visit(n.body);
+        if (n.filter) visit(n.filter);
+        return;
       case "objectFor":
         visit(n.source);
-        return within([n.valueVar, n.keyVar], () => {
-          visit(n.keyExpr);
-          visit(n.valueExpr);
-          if (n.filter) visit(n.filter);
-        });
+        visit(n.keyExpr);
+        visit(n.valueExpr);
+        if (n.filter) visit(n.filter);
+        return;
       case "tpl":
         for (const expression of n.exprs) visit(expression);
         return;

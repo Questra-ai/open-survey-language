@@ -155,6 +155,66 @@ var "rounded" {
     ]);
   });
 
+  it("reports a call to a function that is not registered, wherever it is written", async () => {
+    const p = await program(`${questions}
+quota "FINAL_AGE" {
+  cell "young" {
+    when  = share.value < 25
+    limit = 10
+  }
+}
+display "d" {
+  content = "\${upperr(brands.selected[0].label)} \${shares(1)}"
+  when    = quotaFull(FINAL_AGE.young)
+}
+var "v" {
+  expression = [for x in brands.value : x(1) if lenght(brands.value) > 0]
+}
+`);
+    expect(findings(p)).toEqual([
+      {
+        path: "program[5].content",
+        level: "low",
+        reasons: [
+          'unknown function "upperr"; did you mean upper()?',
+          'unknown function "shares"',
+        ],
+      },
+      {
+        path: "program[5].when",
+        level: "low",
+        reasons: ['unknown function "quotaFull"'],
+      },
+      {
+        path: "program[6].expression",
+        level: "low",
+        reasons: [
+          'unknown function "x"',
+          'unknown function "lenght"; did you mean length()?',
+        ],
+      },
+    ]);
+  });
+
+  it("leaves registered functions, comprehensions, objects and file() alone", async () => {
+    const p = await program(`${questions}
+table "codes" {
+  rows = [{ code = 1, region = "North" }]
+}
+var "v" {
+  expression = {
+    picked = [for c in brands.selected : upper(c.label) if contains(brands.value, c.value)]
+    region = lookup(codes, "code", 1, "region")
+    count  = length(rows(codes))
+  }
+}
+display "d" {
+  content = "![Logo](\${file("logo.png").url}) \${formatList([for c in brands.selected : c.label], "and")}"
+}
+`);
+    expect(findings(p)).toEqual([]);
+  });
+
   it("types results, and concat keeps the type of its items", async () => {
     const p = await program(`${questions}
 choiceList "extra" {

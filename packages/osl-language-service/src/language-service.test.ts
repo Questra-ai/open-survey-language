@@ -55,7 +55,7 @@ text "Q1" {
     expect(diagnostic?.range.start.line).toBe(2);
   });
 
-  it("reports verifier diagnostics for undeclared identifiers", async () => {
+  it("reports verifier diagnostics for undeclared identifiers and unknown functions", async () => {
     const text = `
 text "S4a" {
   prompt = "State?"
@@ -63,17 +63,20 @@ text "S4a" {
 
 var "Region" {
   type = "text"
-  expression = regionFromState(S4a)
+  expression = regionFromState(S4a.value, Area.value)
 }
 `;
     const doc = await parseOslDocument(text);
-    const diagnostic = doc.diagnostics.find((item) =>
-      item.message.includes("regionFromState"),
-    );
-    expect(diagnostic?.severity).toBe("error");
-    expect(diagnostic?.message).toContain(
-      'undeclared identifier "regionFromState"',
-    );
+    expect(
+      doc.diagnostics
+        .filter((item) => item.code === "low")
+        .map((item) => [item.severity, item.message]),
+    ).toEqual([
+      [
+        "error",
+        'unknown function "regionFromState"\nexpression references undeclared identifier "Area"',
+      ],
+    ]);
   });
 
   it("reports unknown resource kinds and attributes from structural diagnostics", async () => {

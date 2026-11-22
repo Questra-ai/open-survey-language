@@ -96,7 +96,7 @@ export function checkExpressionScope(
   }
   checkChoiceValueReferences(parsed.node, path, scope, findings);
   checkTableColumnReferences(parsed.node, path, scope, findings);
-  checkFunctionCalls(parsed.node, path, findings, extraBuiltins);
+  checkFunctionCalls(parsed.node, path, findings);
   checkArrayBindingScalarComparison(
     parsed.node,
     path,
@@ -368,7 +368,9 @@ function collectReferences(
         return;
       }
       case "call":
-        visit(n.callee);
+        // A callee names a function, never an element: `checkFunctionCalls`
+        // reports one that is not registered.
+        if (n.callee.t !== "ident") visit(n.callee);
         for (const a of n.args) visit(a);
         return;
       case "unary":
