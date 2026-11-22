@@ -8,15 +8,15 @@ inputs and exposed outputs; adding only a Zod schema is insufficient.
 
 1. Define the normalized schema and exported TypeScript type. Reuse `INPUT_FIELDS`
    and `ELEMENT_FIELDS` where their semantics apply. Keep specialized answer
-   schemas (matrix, research designs) separate. State required fields,
+   schemas (research designs) separate. State required fields,
    defaults, null/sentinel behavior and output shape in the resource/member docs.
 2. Define a `ResourceKindSpec`: schema, description, authoring shape, `fromHcl`,
    optional `verify`, and common `exposes` capabilities. For respondent input
    bindings set `inputBinding: true` and call `verifyInputResourceCommon`; then
    perform resource-specific checks. Use the public `InputResource` type instead
    of creating another private kind list.
-3. Put specialized output facts in `outputs`, for example matrix's
-   `rows: { available: true, array: true }`. `array: false` means known non-array;
+3. Put specialized output facts in `outputs`, for example
+   `items: { available: true, array: true }`. `array: false` means known non-array;
    omission means unknown. Keep `value`, `presented`, `answered` in `exposes`.
    For a new member name add its description, property/method shape, example and
    applicability policy to `expressions/members.ts`, using `outputAvailable` and

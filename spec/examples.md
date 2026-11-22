@@ -34,10 +34,14 @@ outcomes stay connected through ordinary language contracts.
 
 ## Multi-item feedback
 
-[Neighbourhood ideas](../examples/matrix.osl) uses `matrix` to collect a boolean
-judgment for each idea, followed by a `radio` about future updates. The row and
-column configuration provides the dimensions; `answer.kind` defines what an
-answer to each row means.
+[Neighbourhood ideas](../examples/grids.osl) asks about several ideas at once
+with grids. A `radioGrid` collects a judgment for each idea and a second one
+gives each row its own pair of end labels. The ideas a respondent would enjoy
+become the rows of the later grids, through a `for` over the first grid's
+`rows`: a `checkboxGrid` shown as a card sort puts each idea in the seasons it
+would be used, and a `numberGrid` asks for hours per idea, with a whole-question
+opt-out. A `textGrid` collects a name and a street for each person to invite.
+The element says what each cell holds; there is no separate answer mode.
 
 ## Reusable and dynamic choices
 

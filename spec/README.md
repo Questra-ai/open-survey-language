@@ -145,7 +145,10 @@ registered type.
 |                      | [radio](elements/radio.md)                 | One selected choice                            |
 |                      | [checkbox](elements/checkbox.md)           | Multiple selected choices                      |
 |                      | [rank](elements/rank.md)                   | Ranked choices                                 |
-|                      | [matrix](elements/matrix.md)               | Answers across row and column dimensions       |
+|                      | [radioGrid](elements/radioGrid.md)         | One pick per row from the columns              |
+|                      | [checkboxGrid](elements/checkboxGrid.md)   | Several picks per row from the columns         |
+|                      | [numberGrid](elements/numberGrid.md)       | A number in each cell of a grid                |
+|                      | [textGrid](elements/textGrid.md)           | Text in each cell of a grid                    |
 |                      | [maxdiff](elements/maxdiff.md)             | Most/least choices within a task               |
 |                      | [conjoint](elements/conjoint.md)           | A profile choice within a conjoint task        |
 |                      | [recording](elements/recording.md)         | Respondent video or audio recordings           |
@@ -173,7 +176,7 @@ conformance examples.
 | A short preference survey                         | metadata, radio, checkbox                      | [Basic preferences](examples.md#basic-preferences)                       |
 | Screen eligibility, then follow up on selections  | radio, checkbox, terminate, outcome            | [Screening and carry-forward](examples.md#screening-and-carry-forward)   |
 | Personalize prompts and record outcomes           | Selection outputs, content piping, termination | [Piping and completion](examples.md#piping-and-completion)               |
-| Compare several ideas on one grid                 | matrix, radio                                  | [Multi-item feedback](examples.md#multi-item-feedback)                   |
+| Compare several ideas on one grid                 | radioGrid, checkboxGrid, numberGrid, textGrid  | [Multi-item feedback](examples.md#multi-item-feedback)                   |
 | Reuse and filter a choice dictionary              | choiceList, radio, expressions                 | [Reusable and dynamic choices](examples.md#reusable-and-dynamic-choices) |
 | Organize questions and initialize editable drafts | page, text, number, radio, checkbox            | [Pages and input behavior](examples.md#pages-and-input-behavior)         |
 | Give a host presentation hints                    | Annotations on page, group, forEach, inputs    | [Annotations](examples.md#annotations)                                   |

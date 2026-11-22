@@ -33,7 +33,7 @@ See [all-resources.osl](../examples/all-resources.osl) for every resource kind a
 
 The [typed inputs](#typed-inputs-and-validation) collect text, numbers, dates and
 times, alone or as lists. Selection resources retain typed choice values and labels. Multi-selection and ranking produce arrays;
-matrices use their declared answer modes. Conjoint and MaxDiff use
+each [grid](#grids) element says what its cells hold. Conjoint and MaxDiff use
 their own schema-defined shapes, rather than being aliases of single selection.
 Text highlights map token keys to markers; video responses bind consumer-specific
 recording handles.
@@ -265,14 +265,14 @@ answers of one type: [`textList`](elements/textList.md) and
 Simple limits are plain fields, and each applies only where this table allows.
 A field on another element is an unknown attribute.
 
-| Field                                         | `text`, `textList` | `number`, `numberList` | `date`, `time` |
-| --------------------------------------------- | ------------------ | ---------------------- | -------------- |
-| `format`, `pattern`, `minLength`, `maxLength` | Yes                | No                     | No             |
-| `min`, `max`                                  | No                 | Yes                    | Yes            |
-| `integer`                                     | No                 | Yes                    | No             |
-| `validation`, `messages`                      | Yes                | Yes                    | Yes            |
+| Field                                         | `text`, `textList`, `textGrid` | `number`, `numberList`, `numberGrid` | `date`, `time` |
+| --------------------------------------------- | ------------------------------ | ------------------------------------ | -------------- |
+| `format`, `pattern`, `minLength`, `maxLength` | Yes                            | No                                   | No             |
+| `min`, `max`                                  | No                             | Yes                                  | Yes            |
+| `integer`                                     | No                             | Yes                                  | No             |
+| `validation`, `messages`                      | Yes                            | Yes                                  | Yes            |
 
-On the list forms these fields apply to each answer, except `min` and `max`,
+On a [grid](#grids) these fields apply to each cell. On the list forms they apply to each answer, except `min` and `max`,
 which on `textList` and `numberList` count the answers (`max` is required, `min`
 defaults to 1). On `number`, `min` and `max` are number literals. On `date` and
 `time` they are the earliest and latest allowed values, each a literal or an
@@ -316,6 +316,32 @@ shorthand classes such as `\d`, `\w` and `\s` (engines disagree on whether
 they match non-ASCII characters; write `[0-9]`), and escapes such as `\b`, `\n`
 and `\u0041`. In HCL a backslash inside a quoted string is itself escaped:
 `pattern = "[0-9]+\\.[0-9]{2}"`.
+
+## Grids
+
+A grid asks one question across several rows. The element says what each row
+holds, so the answer's type follows from it:
+
+| Element                                    | Each row holds                 | Value for a row                     |
+| ------------------------------------------ | ------------------------------ | ----------------------------------- |
+| [`radioGrid`](elements/radioGrid.md)       | One pick from the columns      | A column value                      |
+| [`checkboxGrid`](elements/checkboxGrid.md) | Several picks from the columns | A list of column values             |
+| [`numberGrid`](elements/numberGrid.md)     | A number in each cell          | A record of numbers keyed by column |
+| [`textGrid`](elements/textGrid.md)         | Text in each cell              | A record of strings keyed by column |
+
+`rows` and `columns` are lists like a question's [choices](elements/radio.md#choices):
+a literal list of entries and groups, or an expression. An entry has a `value`
+and a `label`, and may be `locked` or shown only `when` a condition holds; a row
+may also carry its own `leftLabel` and `rightLabel`, and a `checkboxGrid` column
+may be `exclusive`. `rowOrder` and `columnOrder` take the same four orders as a
+question's `order`. A `numberGrid` or `textGrid` may leave out `columns`, so each
+row holds one cell.
+
+Answers are read by row value: `Q3.value["taste"]`, and on the two pick grids
+`Q3.selected["taste"].label`. A "Don't know" on a pick grid is a column. A
+`numberGrid` or `textGrid` may have one `optOut` for the whole question; ticking
+it clears every cell. A card sort is a `radioGrid` or `checkboxGrid` with the
+`osl/widget` annotation `cardSort`.
 
 ## Annotations
 

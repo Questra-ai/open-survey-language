@@ -6,7 +6,7 @@ Collects one number.
 
 ## Inputs
 
-`integer = true` allows only whole numbers. `min` and `max` are the smallest and largest allowed answers, written as number literals; with `integer = true` they must be whole numbers, and `min` must not exceed `max`. `messages` accepts `required` and `range`.
+`integer = true` allows only whole numbers. `min` and `max` are the smallest and largest allowed answers, written as number literals; with `integer = true` they must be whole numbers, and `min` must not exceed `max`. `messages` accepts `required` and `range`. `prefix` and `suffix` are wording shown before and after the box, such as `"$"` or `"%"`; they are plain, translatable text.
 
 ```hcl
 number "age" {
@@ -25,7 +25,7 @@ number "age" {
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. The [typed inputs](../language.md#typed-inputs-and-validation) section defines the fields every typed input shares: `prompt`, `instructions`, `placeholder`, `optional`, `optOut`, `validation` and `messages`. A field this page does not list is an unknown attribute on this element.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations), including `placeholder`, `messages.<failure>` and `optOut.<value>.label`.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations), including `placeholder`, `prefix`, `suffix`, `messages.<failure>` and `optOut.<value>.label`.
 
 ## Outputs and dependencies
 

@@ -60,8 +60,8 @@ A field is translatable exactly when its schema marks it as human-readable:
 
 - **content**: templated text that can pipe values with `${...}` (prompts,
   instructions, labels, messages, display content);
-- **text**: plain display text without piping (`metadata.name`, matrix
-  `answer.prefix` and `answer.suffix`).
+- **text**: plain display text without piping (`metadata.name`, the `prefix`
+  and `suffix` of `number` and `numberGrid`).
 
 The list is derived from the schemas, not maintained by hand. The generated
 [dynamic-field inventory](../spec/dynamic-fields.json) lists every `content` and
@@ -72,22 +72,22 @@ translatable. Identifiers, choice values, codes, expressions and
 `outcome`'s `label`, which names the outcome for reporting and is not shown to
 respondents.
 
-| Element types                                          | Human-readable fields                                                                                                                                                                  |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `metadata`                                             | `name`                                                                                                                                                                                 |
-| Every respondent input                                 | `prompt`, `instructions`, `validation.<n>.message`, `noAnswer.label`                                                                                                                   |
-| Typed inputs (`text`, `number`, `date`, `time`, lists) | `placeholder`, `messages.<failure>`, per opt-out: `optOut.<value>.label`                                                                                                               |
-| `radio`, `checkbox`, `rank`, `choiceList`              | per choice: `choices.<value>.label`, `.otherSpecify.prompt`; per choice group: `choices.<key>.label`                                                                                   |
-| `param`, `var`                                         | per choice: `choices.<value>.label`                                                                                                                                                    |
-| `matrix`                                               | per row and column: `rows.<value>.label`, `cols.<value>.label` (and the other choice fields), `endLabels.row.left/right`, `endLabels.col.top/bottom`, `answer.prefix`, `answer.suffix` |
-| `maxdiff`                                              | `leftLabel`, `rightLabel`                                                                                                                                                              |
-| `conjoint`                                             | `noneLabel`                                                                                                                                                                            |
-| `textHighlight`                                        | `tokens.text`, `tokens.<value>.label`, `markers.<value>.label`                                                                                                                         |
-| `display`                                              | `content`                                                                                                                                                                              |
-| `terminate`                                            | `message`                                                                                                                                                                              |
-| `outcome`                                              | `message` (its `label` is for reporting and is not translated)                                                                                                                         |
-| `sample`                                               | `items.<value>.label`                                                                                                                                                                  |
-| `cross`                                                | `attributes.<name>.label`, `attributes.<name>.levels.<value>.label`                                                                                                                    |
+| Element types                                          | Human-readable fields                                                                                                                                                                                                                                                                              |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `metadata`                                             | `name`                                                                                                                                                                                                                                                                                             |
+| Every respondent input                                 | `prompt`, `instructions`, `validation.<n>.message`, `noAnswer.label`                                                                                                                                                                                                                               |
+| Typed inputs (`text`, `number`, `date`, `time`, lists) | `placeholder`, `messages.<failure>`, per opt-out: `optOut.<value>.label`; on `number`, `prefix` and `suffix`                                                                                                                                                                                       |
+| `radio`, `checkbox`, `rank`, `choiceList`              | per choice: `choices.<value>.label`, `.otherSpecify.prompt`; per choice group: `choices.<key>.label`                                                                                                                                                                                               |
+| `param`, `var`                                         | per choice: `choices.<value>.label`                                                                                                                                                                                                                                                                |
+| `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`  | per row and column: `rows.<value>.label`, `rows.<value>.leftLabel`, `rows.<value>.rightLabel`, `columns.<value>.label`; per group: `rows.<key>.label`, `columns.<key>.label`; `messages.<failure>`; on `numberGrid` and `textGrid`, `optOut.<value>.label`; on `numberGrid`, `prefix` and `suffix` |
+| `maxdiff`                                              | `leftLabel`, `rightLabel`                                                                                                                                                                                                                                                                          |
+| `conjoint`                                             | `noneLabel`                                                                                                                                                                                                                                                                                        |
+| `textHighlight`                                        | `tokens.text`, `tokens.<value>.label`, `markers.<value>.label`                                                                                                                                                                                                                                     |
+| `display`                                              | `content`                                                                                                                                                                                                                                                                                          |
+| `terminate`                                            | `message`                                                                                                                                                                                                                                                                                          |
+| `outcome`                                              | `message` (its `label` is for reporting and is not translated)                                                                                                                                                                                                                                     |
+| `sample`                                               | `items.<value>.label`                                                                                                                                                                                                                                                                              |
+| `cross`                                                | `attributes.<name>.label`, `attributes.<name>.levels.<value>.label`                                                                                                                                                                                                                                |
 
 `page`, `group`, `forEach`, `skip`, `quota` and `table` have no human-readable
 fields today.
@@ -99,7 +99,7 @@ field's path inside the element, with list items addressed by identity instead
 of position:
 
 - a choice, row, column, card, category, marker, item or level by its `value`:
-  `choices.weekly.label`, `cols.1.label`, `choices.true.label`. A choice in a
+  `choices.weekly.label`, `columns.1.label`, `choices.true.label`. A choice in a
   group is still addressed by its value alone;
 - a choice group by its `key`: `choices.domestic.label` is the group's heading;
 - a cross attribute by its `name`: `attributes.price.levels.10.label`;

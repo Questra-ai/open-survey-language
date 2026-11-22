@@ -8,7 +8,7 @@ so this entry describes the language as it is, not how it got here.
 - **Language.** A survey is a `.osl` file of HCL blocks, one per element. The
   element kinds: `metadata`, `page`, `group` and `forEach` for structure;
   `text`, `number`, `date`, `time`, `textList`, `numberList`, `radio`,
-  `checkbox`, `rank`, `matrix`, `maxdiff`,
+  `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `maxdiff`,
   `conjoint`, `recording` and `textHighlight` for answers; `display`,
   `choiceList`, `table`, `param` and `var` for content and
   data; `skip`, `quota`, `terminate` and `outcome` for routing and
@@ -43,6 +43,18 @@ so this entry describes the language as it is, not how it got here.
   `alphabetical`, `rotate` or `flip`, and a group has its own. Each element
   outputs `value`, `selected` (`{ value, label, otherText }`), `choices`, `shown`,
   `answered` and `presented`.
+- **Grids.** `radioGrid`, `checkboxGrid`, `numberGrid` and `textGrid` ask one
+  question across `rows` and `columns`, each a list like `choices` (groups
+  included) or an expression, ordered by `rowOrder` and `columnOrder`. A row may
+  carry its own `leftLabel` and `rightLabel`. Answers are read by row value
+  (`Q3.value["taste"]`, `Q3.selected["taste"].label`). The pick grids bound how
+  many rows pick each column (`columnMin`, `columnMax`) and a `checkboxGrid` the
+  picks in each row (`min`, `max`, an `exclusive` column). A `numberGrid` limits
+  each cell like a `number` and totals rows or columns with `rowSum` and
+  `columnSum`; a `textGrid` limits each cell like a `text`. Both may leave out
+  `columns`, and both take one `optOut` for the whole question. A card sort is a
+  pick grid with `"osl/widget" = "cardSort"`. `number` and `numberGrid` take a
+  `prefix` and `suffix`.
 - **Content** is CommonMark Markdown with a small allowed set of inline HTML.
 - **Annotations**: presentation data on every element, including `metadata`,
   that a host may ignore; an annotation never changes what OSL defines and holds
