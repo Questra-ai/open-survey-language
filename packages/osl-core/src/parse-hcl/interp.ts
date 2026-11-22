@@ -58,7 +58,7 @@ export function unescapeHclString(s: string): string {
  * hcl2json:
  *
  *   - Bare HCL expression (`when = Q1.value > 18`)        → `"${Q1.value > 18}"` → unwrap → `Q1.value > 18`.
- *   - Bare HCL function call (`expression = contains(S1,1)`) → `"${contains(S1, 1)}"` → unwrap → `contains(S1, 1)`.
+ *   - Bare HCL function call (`expression = contains(S1.value, 1)`) → `"${contains(S1.value, 1)}"` → unwrap → `contains(S1.value, 1)`.
  *   - Quoted literal (`default = "fallback"`)             → `"fallback"` (no wrapper) → coerce to string literal source `"fallback"`.
  *   - Quoted literal number / bool                        → kept as the typed value, coerced to expression source.
  *   - Quoted template (`expression = "Hello, ${X}"`)      → `"Hello, ${X}"` (partial template) → template-literal source.

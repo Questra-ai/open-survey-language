@@ -75,7 +75,11 @@ describe("finite appended choices", () => {
     if (result.kind !== "static") throw new Error("Expected finite choices");
     expect(
       result.choices.map((c) => ("when" in c ? c.when : undefined)),
-    ).toEqual(['contains(Used, "drill")', 'contains(Used, "saw")', undefined]);
+    ).toEqual([
+      'contains(Used.value, "drill")',
+      'contains(Used.value, "saw")',
+      undefined,
+    ]);
   });
 
   it("appends a literal array of choices like a single choice", () => {

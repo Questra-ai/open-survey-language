@@ -1,12 +1,12 @@
 {
-  "source": "choiceList \"brands\" {\n  choices = [\n    { value = \"acme\", label = \"Acme\" },\n    { value = \"zenith\", label = \"Zenith\" }\n  ]\n}\ntable \"segments\" {\n  from = file(\"segments.csv\")\n}\nforEach \"eachBrand\" {\n  over = brands\n  display \"pack\" {\n    content = \"![${eachBrand.item.label}](${file(\"pack-${eachBrand.item.value}.png\").url}) **${eachBrand.item.label}** is <u>new</u>.\"\n  }\n}\n",
+  "source": "choiceList \"brands\" {\n  choices = [\n    { value = \"acme\", label = \"Acme\" },\n    { value = \"zenith\", label = \"Zenith\" }\n  ]\n}\ntable \"segments\" {\n  from = file(\"segments.csv\")\n}\nforEach \"eachBrand\" {\n  over = brands.choices\n  display \"pack\" {\n    content = \"![${eachBrand.item.label}](${file(\"pack-${eachBrand.item.value}.png\").url}) **${eachBrand.item.label}** is <u>new</u>.\"\n  }\n}\n",
   "member": "file",
-  "memberOffset": 277,
-  "hoverOffset": 279,
+  "memberOffset": 285,
+  "hoverOffset": 287,
   "referenceOffset": 209,
   "expectedType": "file(name: string) -> file",
   "forbidden": ["source", "mimeType"],
-  "invalid": "choiceList \"brands\" {\n  choices = [\n    { value = \"acme\", label = \"Acme\" },\n    { value = \"zenith\", label = \"Zenith\" }\n  ]\n}\ntable \"segments\" {\n  from = file(\"segments.csv\")\n}\nforEach \"eachBrand\" {\n  over = brands\n  display \"pack\" {\n    content = \"<p>![${eachBrand.item.label}](${file(\"pack-${eachBrand.index}.png\").url}) <b>${eachBrand.item.label}</b></p>\"\n  }\n}\n",
+  "invalid": "choiceList \"brands\" {\n  choices = [\n    { value = \"acme\", label = \"Acme\" },\n    { value = \"zenith\", label = \"Zenith\" }\n  ]\n}\ntable \"segments\" {\n  from = file(\"segments.csv\")\n}\nforEach \"eachBrand\" {\n  over = brands.choices\n  display \"pack\" {\n    content = \"<p>![${eachBrand.item.label}](${file(\"pack-${eachBrand.index}.png\").url}) <b>${eachBrand.item.label}</b></p>\"\n  }\n}\n",
   "errorText": "cannot be enumerated",
   "expectedDiagnostics": [
     {
@@ -24,8 +24,8 @@
       "source": "osl-verify",
       "code": "low",
       "message": "HTML tag <p> is not allowed in content; separate paragraphs with a blank line. Content is Markdown: the only HTML allowed in content is <u>…</u>, <br> and <span style=\"…\"> with `color` and `background-color`\nHTML tag <b> is not allowed in content; write **bold**. Content is Markdown: the only HTML allowed in content is <u>…</u>, <br> and <span style=\"…\"> with `color` and `background-color`\nfile(\"…\"): `${eachBrand.index}` cannot be enumerated. A slot in a file name must be `<loop>.item.value` or `<loop>.item.label` of an enclosing forEach over a finite static list, so that every file name is known before the survey runs",
-      "start": 247,
-      "end": 357
+      "start": 255,
+      "end": 365
     }
   ]
 }

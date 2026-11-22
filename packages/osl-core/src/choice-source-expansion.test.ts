@@ -72,7 +72,9 @@ describe("expandChoiceSource over another question's outputs", () => {
     if (result.kind !== "static") return;
     expect(result.choices).toHaveLength(2);
     expect(result.sourceOrder).toBeUndefined();
-    expect(result.choices[0]).toMatchObject({ when: 'contains(Q1, "a")' });
+    expect(result.choices[0]).toMatchObject({
+      when: 'contains(Q1.value, "a")',
+    });
   });
 });
 
@@ -89,21 +91,6 @@ describe("expandChoiceSource expression over a var with labelled values", () => 
 
   const ctx = registry(new Map(), new Map([["Q92_ITEM", q92Item]]));
 
-  it("expands identity list comprehensions over a var ident", () => {
-    const result = expandChoiceSource(
-      {
-        kind: "expression",
-        expression: "[for c in Q92_ITEM : c]",
-      },
-      ctx,
-    );
-    expect(result.kind).toBe("static");
-    if (result.kind !== "static") return;
-    expect(result.choices).toHaveLength(2);
-    expect(result.choices[0]?.when).toBe("contains(Q92_ITEM, 1)");
-    expect(result.choices[1]?.when).toBe("contains(Q92_ITEM, 8)");
-  });
-
   it("expands the selected values of a var with labelled values", () => {
     const result = expandChoiceSource(
       { kind: "expression", expression: "Q92_ITEM.selected" },
@@ -111,7 +98,7 @@ describe("expandChoiceSource expression over a var with labelled values", () => 
     );
     expect(result.kind).toBe("static");
     if (result.kind !== "static") return;
-    expect(result.choices[0]?.when).toContain("contains(Q92_ITEM, 1)");
+    expect(result.choices[0]?.when).toContain("contains(Q92_ITEM.value, 1)");
   });
 });
 
@@ -284,8 +271,8 @@ describe("expandChoiceSource concat of piped selections + static choices", () =>
       "Yoplait",
       "Store Brand/Private Label",
     ]);
-    expect(result.choices[0]?.when).toBe("contains(Q1, 1)");
-    expect(result.choices[1]?.when).toBe("contains(Q1, 2)");
+    expect(result.choices[0]?.when).toBe("contains(Q1.value, 1)");
+    expect(result.choices[1]?.when).toBe("contains(Q1.value, 2)");
     expect(result.choices[2]?.when).toBeUndefined();
   });
 
@@ -308,7 +295,7 @@ describe("expandChoiceSource concat of piped selections + static choices", () =>
       exclusive: true,
     });
     expect(result.choices[0]?.when).toBeUndefined();
-    expect(result.choices[1]?.when).toBe("contains(Q1, 1)");
+    expect(result.choices[1]?.when).toBe("contains(Q1.value, 1)");
   });
 
   it("drops choices excluded by a constant-folded filter", () => {
@@ -397,9 +384,9 @@ describe("mapped finite selections", () => {
       "AAA Daily Advantage Visa",
       "AAA Travel Advantage Visa",
     ]);
-    expect(result.choices[0]?.when).toContain("contains(S8, 13)");
-    expect(result.choices[2]?.when).toContain("contains(S9, 1)");
-    expect(result.choices[3]?.when).toContain("contains(S9, 2)");
+    expect(result.choices[0]?.when).toContain("contains(S8.value, 13)");
+    expect(result.choices[2]?.when).toContain("contains(S9.value, 1)");
+    expect(result.choices[3]?.when).toContain("contains(S9.value, 2)");
   });
 });
 
@@ -436,7 +423,7 @@ describe("Choice-array var aliases", () => {
     ]),
   };
 
-  it.each(["Choices", "Choices.value", "Alias", "Alias.value"])(
+  it.each(["Choices.value", "Alias.value"])(
     "expands %s with labels and respondent-dependent conditions intact",
     (expression) => {
       expect(
@@ -647,7 +634,7 @@ describe("expandChoiceSource except()", () => {
     expect(result.kind).toBe("static");
     if (result.kind !== "static") return;
     expect(result.choices.map((c) => c.value)).toEqual([1, 2]);
-    expect(result.choices[0]?.when).toBe("contains(Q1, 1)");
+    expect(result.choices[0]?.when).toBe("contains(Q1.value, 1)");
   });
 
   it("strips multiple sentinel values", () => {
@@ -824,7 +811,7 @@ describe("expandChoiceSource ternary with listComp / literal branches", () => {
     if (result.kind !== "static") return;
     expect(result.choices.map((c) => c.value)).toEqual([1, 2, 9]);
     expect(result.choices[0]?.when).toBe(
-      "(contains(Q1, 1)) && ((D1.value == 1))",
+      "(contains(Q1.value, 1)) && ((D1.value == 1))",
     );
     expect(result.choices[2]?.when).toBe("!(D1.value == 1)");
   });

@@ -6,7 +6,7 @@
  *
  * Authoring layering:
  *   - Expression-typed attributes are bare HCL expressions
- *     (`when = Q1.value > 18`, `expression = contains(S1, 1)`). After
+ *     (`when = Q1.value > 18`, `expression = contains(S1.value, 1)`). After
  *     `@cdktf/hcl2json` they arrive as `"${...}"`-wrapped strings; the
  *     wrapper is stripped in `interp.ts`.
  *   - Content-typed attributes are quoted strings with native HCL

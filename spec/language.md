@@ -107,13 +107,26 @@ screen). Reading anything else from `session`, or `session` or
 `session.device` as a whole, is a `low` finding. Each host says which fields it
 can honour.
 
+An answer is always read through `.value`. An element's name on its own is the
+element, not its answer, and a function never takes an element in place of one:
+`Q1 == 1`, `contains(Q2, 3)` and `length(Q2)` are `low` findings that say to write
+`Q1.value`, `Q2.value`. The same holds for a `var` and a `param`, and for an element
+read through a loop pass (`pass.rating.value`, not `pass.rating`). An element with no
+value, such as a `custom`, is read only through its members. A name on its own is
+written in three places only, where it means the element itself: a `forEach`'s name
+is the list of its passes; a `table`'s name is the first argument of `lookup`,
+`lookupRow`, `lookupRows`, `column` and `rows`; and an `outcome`'s name is the
+`outcome` of a choice's inline `terminate` written in a list expression. A field
+that names an element, such as `terminate.outcome`, `skip.to` or `assign.design`, is
+a reference, not an expression ([Composition and control](#composition-and-control)).
+
 `.value`, `.presented` and `.answered` have distinct capabilities determined by kind.
 Selection members preserve scalar versus array shapes. Array property broadcasting
 is not implicit: use comprehensions to extract fields. A [`forEach`](elements/forEach.md)'s
 name is the list of its passes; a pass has `item`, `index` and the body's elements,
 each with all its members. Inside the body, `<loop>.item` and `<loop>.index` are the
-current pass and siblings are referenced bare; anywhere else a pass is read by index
-(`<loop>[0].rating.value`) or with a `for` over the list, and bare body names do not
+current pass and siblings are referenced by name; anywhere else a pass is read by index
+(`<loop>[0].rating.value`) or with a `for` over the list, and body names do not
 escape. An index that can fall outside the list, and inside the body a read of a pass
 that may come later, are errors unless guarded.
 
@@ -181,7 +194,7 @@ choiceList "brands" {
   choices = [{ value = "acme", label = "Acme" }, { value = "zenith", label = "Zenith" }]
 }
 forEach "eachBrand" {
-  over = brands
+  over = brands.choices
   display "pack" {
     # pack-acme.png and pack-zenith.png
     content = "![${eachBrand.item.label}](${file("pack-${eachBrand.item.value}.png").url})"
@@ -263,8 +276,8 @@ content as CommonMark does, with these points fixed by this section:
 resources, and `forEach` repeats a resource body once per item of `over`. Static source/choice/loop expansion
 utilities are provided by the core. `when` conditions control resource participation.
 
-A field that names another element is written as a bare name, never as a quoted
-string: `terminate.outcome`, `quota.outcome` and `skip.to`. Every such name must
+A field that names another element is written as its name, never as a quoted
+string: `terminate.outcome`, `quota.outcome`, `skip.to` and `assign.design`. Every such name must
 resolve; an unknown name is an error. A `skip` jumps forward to a later question or
 `display`. The elements it passes over are shown only when its `when` is false
 (never, when it has no `when`), so every tool derives their visibility the same

@@ -139,7 +139,7 @@ describe("expandLoopSource", () => {
         },
       } as never,
     ];
-    const over = "contains(Q14, 1) ? Q26.selected : null";
+    const over = "contains(Q14.value, 1) ? Q26.selected : null";
     const result = expandLoopSource(
       over,
       "channel",
@@ -148,8 +148,8 @@ describe("expandLoopSource", () => {
     expect(result.kind).toBe("finite-slots");
     if (result.kind !== "finite-slots") return;
     expect(result.slots).toHaveLength(2);
-    expect(result.slots[0]?.when).toContain("contains(Q14, 1)");
-    expect(result.slots[0]?.when).toContain("contains(Q26, 1)");
+    expect(result.slots[0]?.when).toContain("contains(Q14.value, 1)");
+    expect(result.slots[0]?.when).toContain("contains(Q26.value, 1)");
   });
 
   it("expands choiceList.choices member", () => {
@@ -188,7 +188,7 @@ describe("expandLoopSource", () => {
       },
     ];
     const result = expandLoopSource(
-      "TourismBlockOrder",
+      "TourismBlockOrder.value",
       "arm",
       registryFromProgram(program),
     );
@@ -213,7 +213,7 @@ describe("expandLoopSource", () => {
       },
     ];
     const result = expandLoopSource(
-      "BlockOrder",
+      "BlockOrder.value",
       "arm",
       registryFromProgram(program),
     );

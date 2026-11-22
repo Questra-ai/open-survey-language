@@ -77,8 +77,12 @@ describe("resource-produced and field-expected types", () => {
       },
     ]);
     const context = env(program);
-    expect(formatValueType(context.resolve("Dynamic"))).toBe("boolean | null");
-    expect(formatValueType(context.resolve("List"))).toBe("string | null");
+    expect(formatValueType(context.resolve("Dynamic", "value"))).toBe(
+      "boolean | null",
+    );
+    expect(formatValueType(context.resolve("List", "value"))).toBe(
+      "string | null",
+    );
     expect(mismatches(program)).toEqual([]);
   });
   it.each([

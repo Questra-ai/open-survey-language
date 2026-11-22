@@ -40,7 +40,7 @@ var "lowCount" {
 }
 ```
 
-- **Inside the body**, `brand.item` and `brand.index` with no index mean the current pass. Siblings are referenced bare (`rating.value`). Another pass is reached by index: `brand[brand.index - 1].item`.
+- **Inside the body**, `brand.item` and `brand.index` with no index mean the current pass. Siblings are referenced by name (`rating.value`). Another pass is reached by index: `brand[brand.index - 1].item`.
 - **Outside the body**, a loop is read by index (`brand[0].rating.value`) or with a `for` over the list. `brand.item` or `brand.index` with no index is an error there, and so is any other member of the loop itself (`brand.rating`). Body names do not escape: `rating` outside the loop is undeclared.
 - **Names in the body** are unique across the file, like every other name. Nesting in a `page` or `group` inside the body does not change them.
 

@@ -86,7 +86,7 @@ export type Scope = {
   /**
    * Choice values declared on each statically-choice-backed binding,
    * indexed by resource name. Used by the value-existence check to flag
-   * expressions like `contains(S6, 5)` where `5` isn't a valid choice
+   * expressions like `contains(S6.value, 5)` where `5` isn't a valid choice
    * value of `S6`. Only populated for resources whose choices are a literal
    * list (and `choiceList` resources, which always are). Choices produced by
    * an expression are computed at runtime and are skipped.

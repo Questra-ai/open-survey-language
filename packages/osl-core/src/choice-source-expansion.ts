@@ -128,7 +128,7 @@ type StaticResult = Extract<ExpandChoiceSourceResult, { kind: "static" }>;
  *     selections plus appended static options, etc.)
  *   - `except(source, value | values)` stripping sentinel codes by `.value`
  *   - inline arrays of Choice and group object literals
- *   - bare known sources (`Q.selected`, `Q.shown`, `Q.choices`, list idents, …)
+ *   - known sources (`Q.selected`, `Q.shown`, `Q.choices`, `list.value`, …)
  */
 function expandExpressionNode(
   node: OslExpressionNode,
@@ -772,28 +772,8 @@ function finiteChoicesFromSource(
   node: OslExpressionNode,
   ctx: ChoiceSourceRegistry,
 ): FiniteChoiceSource | null {
-  if (node.t === "ident") {
-    const list = ctx.choiceLists.get(node.name);
-    if (list) return { choices: list.choices };
-
-    const varResource = ctx.choiceVars.get(node.name);
-    if (varResource) {
-      return {
-        choices: varResource.choices.map((choice) => ({
-          ...choice,
-          when: varSelectedWhen(varResource, choice),
-        })),
-      };
-    }
-
-    const input = ctx.choiceInputs.get(node.name);
-    if (input) return choicesFromChoiceSource(input.choices, ctx);
-
-    // Primitive/array vars (e.g. shuffle([{ value, label }, …]) aliases
-    // used as forEach.over) — re-expand the stored expression.
-    return choicesFromArrayVar(node.name, ctx);
-  }
-
+  // An element's name on its own is not a list: a source is always read
+  // through a member (`brands.choices`, `Q1.selected`, `list.value`).
   if (node.t !== "member") return null;
   if (node.obj.t !== "ident") return null;
 
@@ -1136,7 +1116,7 @@ function selectedPredicate(
 ): string {
   return input.kind === "radio"
     ? `${input.name}.value == ${JSON.stringify(value)}`
-    : `contains(${input.name}, ${JSON.stringify(value)})`;
+    : `contains(${input.name}.value, ${JSON.stringify(value)})`;
 }
 
 function varSelectedWhen(
@@ -1147,7 +1127,7 @@ function varSelectedWhen(
   // value, or contained in a list. Whether the var holds a list is judged
   // from its expression alone, as no type environment exists here.
   return varHoldsList(varResource)
-    ? `contains(${varResource.name}, ${JSON.stringify(choice.value)})`
+    ? `contains(${varResource.name}.value, ${JSON.stringify(choice.value)})`
     : `${varResource.name}.value == ${JSON.stringify(choice.value)}`;
 }
 

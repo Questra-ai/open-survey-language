@@ -65,6 +65,7 @@ export function resourceTypeEnvironment(
       fields: Object.fromEntries(
         names.map((member) => [member, output(resource, member)]),
       ),
+      element: resource.kind,
     };
   };
   /** One pass of a loop: its item, its index and its body's elements. */
@@ -91,9 +92,11 @@ export function resourceTypeEnvironment(
           : memberType(SESSION_VALUE_TYPE, member);
       const resolved = resolveScopedName(scope, name);
       const resource = resolved ? index.resources.get(resolved) : undefined;
-      if (resource?.kind === "forEach" && member === undefined)
-        return arrayType(pass(resource));
-      return resource ? output(resource, member ?? "value") : "any";
+      if (!resource) return "any";
+      // A name read whole is the element, not its answer: a loop is its list
+      // of passes, and any other element is its members.
+      if (member === undefined) return element(resource) ?? "any";
+      return output(resource, member);
     },
     call(name, args) {
       const fn = STANDARD_FUNCTIONS.find((fn) => fn.name === name);

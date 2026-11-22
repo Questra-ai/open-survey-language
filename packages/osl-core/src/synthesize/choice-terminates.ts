@@ -94,9 +94,10 @@ function buildChoiceTerminateWhen(
 ): string {
   const isMulti = resource.kind === "checkbox";
   const lits = values.map(literalForExpression);
-  if (isMulti) {
-    return lits.map((l) => `contains(${resource.name}, ${l})`).join(" || ");
-  }
+  if (isMulti)
+    return lits.length === 1
+      ? `contains(${resource.name}.value, ${lits[0]})`
+      : `containsAny(${resource.name}.value, [${lits.join(", ")}])`;
   return lits.map((l) => `${resource.name}.value == ${l}`).join(" || ");
 }
 

@@ -6,14 +6,10 @@ import { IdentifierSchema } from "./identifier.ts";
 /**
  * Choice value — used in expressions AND as the dataset export code.
  *
- * - Strings can be ANY string. Identifier-shaped strings (matching
- *   `IdentifierSchema`'s `^[A-Za-z][A-Za-z0-9_]*$`) can be referenced in
- *   expressions as barewords: `contains(S5, yogurt)`. Strings containing
- *   spaces, hyphens, or other non-identifier characters are still legal
- *   choice values but MUST be referenced in expressions as quoted strings:
- *   `contains(S5, "Semi-retired")`. The same applies when a free-form
- *   string is the canonical bucket name on a derived `var` choice.
- * - Numbers are referenced as numeric literals: `S2 == 6`.
+ * - Strings can be any string. In an expression a string value is a
+ *   quoted string: `contains(S5.value, "yogurt")`,
+ *   `contains(S5.value, "Semi-retired")`.
+ * - Numbers are referenced as numeric literals: `S2.value == 6`.
  * - Booleans are referenced as `true` / `false`.
  *
  * One field replaces the prior `name` + `value` pair. The dataset code IS

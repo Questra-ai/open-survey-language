@@ -40,13 +40,13 @@ Sum of the supplied numbers, given as a list or as arguments.
 
 `length(items: any[]) -> number`
 
-Number of items in an array. On a checkbox / rank binding `length(q)` is the count of selected choices.
+Number of items in a list. `length(Q1.value)` is the number of choices picked on a `checkbox` or ranked on a `rank`. An element is never an argument: its answer is `Q1.value`.
 
 ### contains
 
 `contains(items: T[], value: T) -> boolean`
 
-Whether `items` contains `value`. On checkbox / rank bindings this is the canonical "did the respondent pick this choice" predicate; on radio the normalizer collapses it to `<binding> == <value>`. To test several values at once, use `containsAny` or `containsAll`.
+Whether the list `items` contains `value`. `contains(Q1.value, 3)` is true when the respondent picked 3 on a `checkbox` or ranked it on a `rank`; on a `radio`, whose answer is one value, write `Q1.value == 3`. An element is never an argument: its answer is `Q1.value`. To test several values at once, use `containsAny` or `containsAll`.
 
 ### containsAny
 
@@ -64,19 +64,19 @@ Whether `list` contains every one of `values`: `containsAll(Q1.value, [1, 2])` i
 
 `except(items: T[], exclude: T | T[]) -> T[]`
 
-Set difference. Returns `items` with every value in `exclude` removed. `exclude` is either a single value or an array of values. Works on arrays of values (`except(q1, [9, 10])`) and on arrays of choices (`except(q.selected, 8)` compares each choice's `value`). Use it to leave out codes such as "Other" (9) and "None of these" (10) before counting: `length(except(q1, [9, 10]))`.
+Set difference. Returns `items` with every value in `exclude` removed. `exclude` is either a single value or an array of values. Works on arrays of values (`except(q1.value, [9, 10])`) and on arrays of choices (`except(q.selected, 8)` compares each choice's `value`). Use it to leave out codes such as "Other" (9) and "None of these" (10) before counting: `length(except(q1.value, [9, 10]))`.
 
 ### top
 
 `top(items: T[], n: number) -> T[]`
 
-First `n` items of an already-ranked list (no re-sorting). On `rank` bindings, `top(q, n)` is the first `n` ranked selections. On any array, returns a slice of the first `n` elements.
+First `n` items of an already-ranked list (no re-sorting). On a `rank`, `top(q.value, n)` is the first `n` values ranked. On any array, returns a slice of the first `n` elements.
 
 ### recode
 
 `recode(items: T[], mapping: { [from]: to }) -> T[]`
 
-Map each item through a table of replacements, returning a new array of the same length. `mapping` is an object whose keys are the values to replace and whose values are their replacements (`recode(q1, { 7: 10, 8: 11 })` turns 7 into 10 and 8 into 11). Items not in the mapping pass through unchanged.
+Map each item through a table of replacements, returning a new array of the same length. `mapping` is an object whose keys are the values to replace and whose values are their replacements (`recode(q1.value, { 7: 10, 8: 11 })` turns 7 into 10 and 8 into 11). Items not in the mapping pass through unchanged.
 
 ### shuffle
 
@@ -224,7 +224,7 @@ The file's contents parsed into values: lists, records, text, numbers, booleans 
 
 ### value
 
-Shared contract (resource-specific contracts below take precedence): The bound value of the resource. On typed inputs and `radio`, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. Available on input bindings (`text` / `number` / `date` / `time` / `textList` / `numberList` / `radio` / `checkbox` / `rank` / the grids / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.
+Shared contract (resource-specific contracts below take precedence): The answer or value of the element. An answer is always read through `.value`: the element's name on its own is the element, not its answer, so `Q1 == 1` and `contains(Q1, 1)` are errors. Available on input bindings (`text` / `number` / `date` / `time` / `textList` / `numberList` / `radio` / `checkbox` / `rank` / the grids / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.
 
 Kind: property. Example: `s2.value === 1`.
 

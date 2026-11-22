@@ -31,6 +31,9 @@ import { checkTableColumnReferences } from "./table-columns.ts";
 import { checkFunctionCalls } from "./function-calls.ts";
 import { scopeHasName, scopeLookupKind } from "./scope.ts";
 import { checkLoopIndexes } from "./loop-index.ts";
+import { elementReadReason, elementReads } from "./element-reads.ts";
+import { resolveScopedName } from "./scope.ts";
+import { resourceTypeEnvironment } from "../expressions/type-environment.ts";
 
 /**
  * Always-in-scope names: the literal keywords. Joined with the function and
@@ -106,6 +109,7 @@ export function checkExpressionScope(
   // member access on a name uses a field that the resource's kind
   // exposes (`.presented` / `.value` / `.answered`).
   checkLoopIndexes(expr, path, scope, findings, extraBuiltins);
+  checkElementReads(parsed.node, path, scope, findings, extraBuiltins);
   const refs = collectReferences(
     parsed.node,
     (name) => scopeLookupKind(scope, name) === "forEach",
@@ -220,6 +224,39 @@ export function checkExpressionScope(
         }
       }
     }
+  }
+}
+
+/** An element's name is not its answer; see `./element-reads.ts`. */
+function checkElementReads(
+  node: Node,
+  path: string,
+  scope: Scope,
+  findings: Finding[],
+  locals?: ReadonlySet<string>,
+): void {
+  const seen = new Set<string>();
+  for (const read of elementReads(node, {
+    locals,
+    lookup(name) {
+      const resolved = resolveScopedName(scope, name);
+      return {
+        kind: resolved === undefined ? undefined : scope.declared.get(resolved),
+        resource:
+          resolved === undefined
+            ? undefined
+            : scope.resourceScopes?.resources.get(resolved),
+      };
+    },
+    env:
+      scope.resourceScopes && scope.resourceScope
+        ? resourceTypeEnvironment(scope.resourceScopes, scope.resourceScope)
+        : undefined,
+  })) {
+    const reason = elementReadReason(read);
+    if (seen.has(reason)) continue;
+    seen.add(reason);
+    findings.push({ path, level: "low", reason });
   }
 }
 
@@ -399,11 +436,10 @@ function collectReferences(
 // ---------------------------------------------------------------------------
 
 /**
- * Detect expressions that reference a literal value `V` against a
- * choice-backed binding `X` where `V` is not one of `X`'s declared
- * choice values. Catches the classic "prose typo" failure mode where
- * the source document references a value on the wrong question
- * (e.g. `contains(S6, 5)` when "Cereal" is at S5, not S6).
+ * Detect expressions that compare an answer `X.value` with a literal `V`
+ * that is not one of `X`'s declared choice values: the value is written
+ * against the wrong question (`contains(S6.value, 5)` when 5 is a choice of
+ * S5). When the value is declared on another element, the finding names it.
  *
  * Only fires when:
  *   - `X` is a statically-choice-backed resource (its choice set is
@@ -412,18 +448,9 @@ function collectReferences(
  *   - `V` is a literal (number / string / boolean), not a computed
  *     expression — runtime values can't be checked.
  *
- * Patterns detected:
- *   - `contains(X, V)`           — multi-select membership.
- *   - `contains(X.value, V)`     — same, with explicit `.value`.
- *   - `X == V` / `X != V` / strict variants — single-select equality.
- *   - `X.value == V` / strict / negated — same with explicit `.value`.
- *   - Symmetric: `V == X` / `V == X.value`.
- *
- * The finding text is structured so the streaming retry loop can
- * recognize it via a regex hook in `composeRetryHint` — see
- * `questra-agent.ts`. When the same value IS declared on a different
- * binding, the suggestion text names that binding so the model has a
- * concrete corrective target.
+ * Patterns detected, each also with the operands swapped:
+ *   - `contains(X.value, V)`: membership.
+ *   - `X.value == V`, `X.value != V` and the strict variants: equality.
  */
 export function checkChoiceValueReferences(
   node: Node,
@@ -518,14 +545,13 @@ export function checkChoiceValueReferences(
 
 /**
  * Kind-aware comparison-shape check — flags scalar `==` / `!=` against
- * a binding whose value is an ARRAY (`checkbox`, `rank`). The canonical
- * idiom for array-valued bindings is `contains(Q, v)` / `!contains(Q, v)`,
- * not `Q == v` / `Q != v` / `Q.value == v` / `Q.value != v` (which
- * compares the entire array to a scalar literal instead of testing membership).
+ * a binding whose value is an ARRAY (`checkbox`, `rank`). The idiom for
+ * array-valued answers is `contains(Q.value, v)` / `!contains(Q.value, v)`,
+ * not `Q.value == v` / `Q.value != v` (which compares the entire array to a
+ * scalar literal instead of testing membership).
  *
- * Accepted shapes that this check probes:
- *   - `X == V` / `X != V` / strict variants — and symmetric `V == X`.
- *   - `X.value == V` / strict / negated — and symmetric `V == X.value`.
+ * Shapes probed: `X.value == V`, its strict and negated variants, and the
+ * symmetric `V == X.value`.
  *
  * The literal `V` must be a non-null scalar (string / number / boolean) —
  * `Q.value == null` is left alone because authors sometimes use it as a
@@ -670,32 +696,23 @@ function checkArrayBindingPair(
   // the natural form.
   const litRepr = typeof value === "string" ? `"${value}"` : String(value);
   const rewrite = negated
-    ? `!contains(${binding}, ${litRepr})`
-    : `contains(${binding}, ${litRepr})`;
+    ? `!contains(${binding}.value, ${litRepr})`
+    : `contains(${binding}.value, ${litRepr})`;
   const kindLabel = kind === "checkbox" ? "multi-select" : "ranked";
 
   findings.push({
     path,
     level,
-    reason: `expression compares \`${binding}\` (a ${kindLabel} \`${kind}\` binding — its value is an array) against scalar literal ${litRepr}; this compares the whole array, not membership. Use \`${rewrite}\` for a question-level membership test; to filter choices, compare the current choice's value instead`,
+    reason: `expression compares \`${binding}.value\` (a ${kindLabel} \`${kind}\` binding — its value is an array) against scalar literal ${litRepr}; this compares the whole array, not membership. Use \`${rewrite}\` for a question-level membership test; to filter choices, compare the current choice's value instead`,
   });
 }
 
 /**
- * If `n` is a binding reference suitable for choice-value lookup, return
- * the binding's root identifier name; otherwise return `undefined`.
- *
- * Accepted shapes:
- *   - `X`            (bare ident)
- *   - `X.value`      (explicit `.value` accessor — semantically the
- *                    same as bare X for value comparison)
- *
- * Rejected: deeper member chains, computed indexing, calls, etc. — those
- * carry richer semantics that the value-existence check shouldn't try
- * to interpret.
+ * If `n` reads an answer, `X.value`, return `X`; otherwise `undefined`.
+ * A name on its own is not an answer (see `./element-reads.ts`), and deeper
+ * member chains, indexing and calls are not interpreted.
  */
 function extractBindingRoot(n: Node): string | undefined {
-  if (n.t === "ident") return n.name;
   if (
     n.t === "member" &&
     !n.computed &&

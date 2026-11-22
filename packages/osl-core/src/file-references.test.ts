@@ -47,7 +47,7 @@ var "clip" {
   expression = file("intro.mp4").url
 }
 forEach "eachBrand" {
-  over = brands
+  over = brands.choices
   text "opinion" {
     prompt = "![\${eachBrand.item.label}](\${file("pack-\${eachBrand.item.value}.png").url}) What do you think of \${eachBrand.item.label}?"
   }

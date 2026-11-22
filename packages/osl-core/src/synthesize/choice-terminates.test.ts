@@ -102,7 +102,7 @@ describe("synthesizeChoiceTerminates", () => {
     ]);
   });
 
-  it("checkbox, multiple choices same outcome → unioned contains", () => {
+  it("checkbox, multiple choices same outcome → containsAny", () => {
     const r = checkbox("M1", {
       kind: "static",
       choices: [
@@ -120,7 +120,7 @@ describe("synthesizeChoiceTerminates", () => {
       ],
     });
     const [t] = synthesizeChoiceTerminates(r);
-    expect(t!.when).toBe('contains(M1, "none") || contains(M1, "never")');
+    expect(t!.when).toBe('containsAny(M1.value, ["none", "never"])');
   });
 
   it("collects terminating choices inside groups", () => {
@@ -164,7 +164,7 @@ describe("synthesizeChoiceTerminates", () => {
       ],
     });
     expect(synthesizeChoiceTerminates(r)[0]!.when).toBe(
-      'contains(Q, "has\\"quote")',
+      'contains(Q.value, "has\\"quote")',
     );
   });
 });

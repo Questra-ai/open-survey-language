@@ -4,8 +4,8 @@
  *
  * Each `${...}` slot is parsed as a full expression (not just a bare
  * identifier), since HCL's native templating allows arbitrary
- * expressions inside the slot — `${length(Q1)}`,
- * `${contains(S5, 1) ? "Yes" : "No"}`, `${Q1.selected.label}`. Once
+ * expressions inside the slot — `${length(Q1.value)}`,
+ * `${contains(S5.value, 1) ? "Yes" : "No"}`, `${Q1.selected.label}`. Once
  * parsed, the slot is delegated to `checkExpressionScope` so it runs
  * the same scope check every other expression-typed attribute does.
  */

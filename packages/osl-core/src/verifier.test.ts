@@ -130,7 +130,7 @@ describe("verifyProgram", () => {
           baseRadio(),
           baseRadio({
             name: "S2",
-            when: "contains(S1, 1)",
+            when: "contains(S1.value, 1)",
           } as Partial<Resource>),
         ),
       );
@@ -151,8 +151,8 @@ describe("verifyProgram", () => {
         kind: "quota",
         name: "productCell",
         cells: [
-          { name: "powder", when: "contains(Q0A, 1)", limit: 320 },
-          { name: "cream", when: "contains(Q0A, 2)", limit: 320 },
+          { name: "powder", when: "contains(Q0A.value, 1)", limit: 320 },
+          { name: "cream", when: "contains(Q0A.value, 2)", limit: 320 },
         ],
       } as unknown as Resource;
       const Q0A = baseCheckbox({ name: "Q0A" } as Partial<Resource>);
@@ -169,7 +169,7 @@ describe("verifyProgram", () => {
           baseCheckbox({ name: "Q1" } as Partial<Resource>),
           baseRadio({
             name: "S2",
-            when: "length(Q1) > 0 && contains(Q1, 1)",
+            when: "length(Q1.value) > 0 && contains(Q1.value, 1)",
           } as Partial<Resource>),
         ),
       );
@@ -183,10 +183,10 @@ describe("verifyProgram", () => {
   describe("choice-value existence in expressions", () => {
     // The classic prose-typo failure mode the check is designed to catch:
     // the prose says "Ask S6 if selected Cereal at S5" but author writes
-    // `contains(S6, 5)` (wrong question). S6 has no item with value 5;
+    // `contains(S6.value, 5)` (wrong question). S6 has no item with value 5;
     // S5 does — and the finding should point that out so a reviewer can
     // resolve the typo.
-    it("flags `contains(<binding>, <V>)` when V is not a choice of the binding", () => {
+    it("flags `contains(<binding>.value, <V>)` when V is not a choice of the binding", () => {
       const S5 = baseCheckbox({
         name: "S5",
         choices: {
@@ -206,7 +206,7 @@ describe("verifyProgram", () => {
       } as Partial<Resource>);
       const term = {
         kind: "terminate",
-        when: "!contains(S6, 5)",
+        when: "!contains(S6.value, 5)",
       } as unknown as Resource;
       const r = verifyProgram(program(S5, S6, term));
       const finding = r.triage.find(
@@ -222,7 +222,7 @@ describe("verifyProgram", () => {
       ).toBe(true);
     });
 
-    it("flags `<binding> == <V>` when V is not a choice of the binding", () => {
+    it("flags `<binding>.value == <V>` when V is not a choice of the binding", () => {
       const S2 = baseRadio({
         name: "S2",
         choices: {
@@ -235,7 +235,7 @@ describe("verifyProgram", () => {
       } as Partial<Resource>);
       const next = baseRadio({
         name: "S3",
-        when: "S2 == 99",
+        when: "S2.value == 99",
       } as Partial<Resource>);
       const r = verifyProgram(program(S2, next));
       const finding = r.triage.find(
@@ -248,7 +248,7 @@ describe("verifyProgram", () => {
       expect(finding?.level).toBe("medium");
     });
 
-    it("also flags the symmetric form `<V> == <binding>`", () => {
+    it("also flags the symmetric form `<V> == <binding>.value`", () => {
       const S2 = baseRadio({
         name: "S2",
         choices: {
@@ -261,7 +261,7 @@ describe("verifyProgram", () => {
       } as Partial<Resource>);
       const next = baseRadio({
         name: "S3",
-        when: "99 == S2",
+        when: "99 == S2.value",
       } as Partial<Resource>);
       const r = verifyProgram(program(S2, next));
       const finding = r.triage.find(
@@ -313,7 +313,7 @@ describe("verifyProgram", () => {
       } as Partial<Resource>);
       const next = baseRadio({
         name: "S3",
-        when: "S2 == 1",
+        when: "S2.value == 1",
       } as Partial<Resource>);
       const r = verifyProgram(program(S2, next));
       const finding = r.triage.find(
@@ -344,7 +344,7 @@ describe("verifyProgram", () => {
       } as Partial<Resource>);
       const next = baseRadio({
         name: "Q2",
-        when: "contains(Q1, 999)",
+        when: "contains(Q1.value, 999)",
       } as Partial<Resource>);
       const r = verifyProgram(program(Q0, Q1, next));
       const finding = r.triage.find(
@@ -358,7 +358,7 @@ describe("verifyProgram", () => {
     });
 
     it("does NOT flag when the value side is computed (not a literal)", () => {
-      // `contains(Q1, otherVar.value)` — the right-hand value is a
+      // `contains(Q1.value, otherVar.value)` — the right-hand value is a
       // runtime expression. Skip rather than guess.
       const Q1 = baseCheckbox({
         name: "Q1",
@@ -378,7 +378,7 @@ describe("verifyProgram", () => {
       } as unknown as Resource;
       const next = baseRadio({
         name: "Q2",
-        when: "contains(Q1, TARGET.value)",
+        when: "contains(Q1.value, TARGET.value)",
       } as Partial<Resource>);
       const r = verifyProgram(program(Q1, helper, next));
       const finding = r.triage.find(
@@ -393,7 +393,7 @@ describe("verifyProgram", () => {
 
     it('lists multiple "did you mean" suggestions when the value lives on several bindings', () => {
       // Code 1 is a valid choice on both S5 and S6 — when the model
-      // writes `contains(S7, 1)` and S7 has no item 1, the finding
+      // writes `contains(S7.value, 1)` and S7 has no item 1, the finding
       // should mention both S5 and S6 as candidates.
       const S5 = baseCheckbox({
         name: "S5",
@@ -409,7 +409,7 @@ describe("verifyProgram", () => {
       } as Partial<Resource>);
       const term = {
         kind: "terminate",
-        when: "contains(S7, 1)",
+        when: "contains(S7.value, 1)",
       } as unknown as Resource;
       const r = verifyProgram(program(S5, S6, S7, term));
       const finding = r.triage.find(
@@ -435,7 +435,7 @@ describe("verifyProgram", () => {
       } as Partial<Resource>);
       const next = baseRadio({
         name: "S3",
-        when: "contains(S2, 99) || S2 == 99",
+        when: "contains(S2.value, 99) || S2.value == 99",
       } as Partial<Resource>);
       const r = verifyProgram(program(S2, next));
       const findings = r.triage.filter(
@@ -553,24 +553,26 @@ describe("verifyProgram", () => {
   });
 
   describe("array-binding scalar comparison", () => {
-    // The canonical idiom for `checkbox` / `rank` (array-valued
-    // bindings) is `contains(Q, v)` / `!contains(Q, v)`. A literal
-    // `Q == v` / `Q != v` / `Q.value == v` always evaluates against the
+    // The idiom for `checkbox` / `rank` (array-valued answers) is
+    // `contains(Q.value, v)` / `!contains(Q.value, v)`. A literal
+    // `Q.value == v` / `Q.value != v` always evaluates against the
     // entire array vs. a scalar — never matches any non-empty selection.
     // The verifier surfaces this with a concrete rewrite hint.
 
-    it("flags `checkbox` bare-name `==` against a numeric literal and steers to `contains`", () => {
+    it("flags `checkbox` `.value` `==` against a numeric literal and steers to `contains`", () => {
       const ask: Resource = baseCheckbox({ name: "S14" });
       const t: Resource = {
         kind: "terminate",
         name: "terminate1",
-        when: "S14 == 99",
+        when: "S14.value == 99",
       } as Resource;
       const r = verifyProgram(program(ask, t));
       const finding = r.triage.find(
         (f) =>
           f.path === "program[1].when" &&
-          f.reasons.some((reason) => reason.includes("contains(S14, 99)")),
+          f.reasons.some((reason) =>
+            reason.includes("contains(S14.value, 99)"),
+          ),
       );
       expect(finding?.level).toBe("medium");
       const text = finding!.reasons.join(" ");
@@ -589,7 +591,9 @@ describe("verifyProgram", () => {
       const finding = r.triage.find(
         (f) =>
           f.path === "program[1].when" &&
-          f.reasons.some((reason) => reason.includes("!contains(S14, 12)")),
+          f.reasons.some((reason) =>
+            reason.includes("!contains(S14.value, 12)"),
+          ),
       );
       expect(finding?.level).toBe("medium");
     });
@@ -608,13 +612,15 @@ describe("verifyProgram", () => {
       const t: Resource = {
         kind: "terminate",
         name: "terminate1",
-        when: 'S14 == "a"',
+        when: 'S14.value == "a"',
       } as Resource;
       const r = verifyProgram(program(ask, t));
       const finding = r.triage.find(
         (f) =>
           f.path === "program[1].when" &&
-          f.reasons.some((reason) => reason.includes('contains(S14, "a")')),
+          f.reasons.some((reason) =>
+            reason.includes('contains(S14.value, "a")'),
+          ),
       );
       expect(finding?.level).toBe("medium");
     });
@@ -635,7 +641,7 @@ describe("verifyProgram", () => {
       const t: Resource = {
         kind: "terminate",
         name: "terminate1",
-        when: "R1 == 1",
+        when: "R1.value == 1",
       } as Resource;
       const r = verifyProgram(program(ask, t));
       const finding = r.triage.find(
@@ -646,7 +652,7 @@ describe("verifyProgram", () => {
       expect(finding?.level).toBe("medium");
       const text = finding!.reasons.join(" ");
       expect(text).toContain("ranked");
-      expect(text).toContain("contains(R1, 1)");
+      expect(text).toContain("contains(R1.value, 1)");
     });
 
     it("does NOT flag `radio` `==` (single-select scalar comparison is canonical)", () => {
@@ -654,7 +660,7 @@ describe("verifyProgram", () => {
       const t: Resource = {
         kind: "terminate",
         name: "terminate1",
-        when: "Q4 == 1",
+        when: "Q4.value == 1",
       } as Resource;
       const r = verifyProgram(program(ask, t));
       const finding = r.triage.find(
@@ -665,12 +671,12 @@ describe("verifyProgram", () => {
       expect(finding).toBeUndefined();
     });
 
-    it("does NOT flag `Q == null` (presence-guard idiom — separate check)", () => {
+    it("does NOT flag `Q.value == null` (presence-guard idiom — separate check)", () => {
       const ask: Resource = baseCheckbox({ name: "S14" });
       const t: Resource = {
         kind: "terminate",
         name: "terminate1",
-        when: "S14 == null",
+        when: "S14.value == null",
       } as Resource;
       const r = verifyProgram(program(ask, t));
       const finding = r.triage.find(
@@ -681,12 +687,12 @@ describe("verifyProgram", () => {
       expect(finding).toBeUndefined();
     });
 
-    it("does NOT flag `length(Q) == 0` (the LHS is a function call, not the binding)", () => {
+    it("does NOT flag `length(Q.value) == 0` (the LHS is a function call, not the binding)", () => {
       const ask: Resource = baseCheckbox({ name: "S14" });
       const t: Resource = {
         kind: "terminate",
         name: "terminate1",
-        when: "length(S14) == 0",
+        when: "length(S14.value) == 0",
       } as Resource;
       const r = verifyProgram(program(ask, t));
       const finding = r.triage.find(
@@ -703,14 +709,14 @@ describe("verifyProgram", () => {
       const t: Resource = {
         kind: "terminate",
         name: "terminate1",
-        when: "S14 != 99 && S15 != 99",
+        when: "S14.value != 99 && S15.value != 99",
       } as Resource;
       const r = verifyProgram(program(a, b, t));
       const finding = r.triage.find((f) => f.path === "program[2].when");
       expect(finding).toBeDefined();
       const text = finding!.reasons.join(" ");
-      expect(text).toContain("!contains(S14, 99)");
-      expect(text).toContain("!contains(S15, 99)");
+      expect(text).toContain("!contains(S14.value, 99)");
+      expect(text).toContain("!contains(S15.value, 99)");
     });
 
     it("dedupes a single (binding, op, value) triple within one expression", () => {
@@ -718,13 +724,13 @@ describe("verifyProgram", () => {
       const t: Resource = {
         kind: "terminate",
         name: "terminate1",
-        when: "S14 == 99 || S14 == 99",
+        when: "S14.value == 99 || S14.value == 99",
       } as Resource;
       const r = verifyProgram(program(ask, t));
       const finding = r.triage.find((f) => f.path === "program[1].when");
       expect(finding).toBeDefined();
       const matches = finding!.reasons.filter((reason) =>
-        reason.includes("contains(S14, 99)"),
+        reason.includes("contains(S14.value, 99)"),
       );
       expect(matches.length).toBe(1);
     });
@@ -754,7 +760,7 @@ describe("verifyProgram", () => {
       const after: Resource = {
         kind: "var",
         name: "Q2",
-        expression: "Q1",
+        expression: "Q1.most",
       } as Resource;
       const r = verifyProgram(program(fe, after));
       const finding = r.triage.find(
@@ -951,7 +957,7 @@ describe("verifyProgram", () => {
         kind: "var",
         name: "echo",
         items: "integer",
-        expression: "Q18",
+        expression: "Q18.value",
       } as Resource;
       const r = verifyProgram(program(g, after));
       const finding = r.triage.find(
@@ -1066,7 +1072,7 @@ describe("verifyProgram", () => {
           baseCheckbox({ name: "Q1" } as Partial<Resource>),
           baseRadio({
             name: "S2",
-            prompt: "You selected ${length(Q1)} items.",
+            prompt: "You selected ${length(Q1.value)} items.",
           } as Partial<Resource>),
         ),
       );
@@ -1441,7 +1447,11 @@ describe("verifyProgram", () => {
       const fromList = (expression: string) =>
         conjoint({ attributes: { kind: "expression", expression } });
       expect(
-        inLoop(fromList("phoneAttributes"), "Q5.selected.brand.label", shared),
+        inLoop(
+          fromList("phoneAttributes.value"),
+          "Q5.selected.brand.label",
+          shared,
+        ),
       ).toEqual([]);
       expect(
         inLoop(fromList("missing"), "Q5.answered").map(([path]) => path),
@@ -1470,7 +1480,7 @@ describe("verifyProgram", () => {
             {
               value: "decafCoffee",
               label: "Decaf coffee",
-              when: 'contains(Q_BEVS, "dripCoffee")',
+              when: 'contains(Q_BEVS.value, "dripCoffee")',
             },
           ],
         },

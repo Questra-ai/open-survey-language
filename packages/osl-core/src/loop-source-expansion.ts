@@ -178,7 +178,8 @@ function resolveAssignment(
   const memberMatch = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)\.tasks$/);
   if (memberMatch && assigns.has(memberMatch[1]!)) return memberMatch[1]!;
 
-  const identMatch = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)$/);
+  // A var's value: `over = order.value`, where `order` holds an assignment's tasks.
+  const identMatch = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)\.value$/);
   if (identMatch) {
     const name = identMatch[1]!;
     const varResource = varResources?.get(name);
@@ -214,18 +215,18 @@ function inferProvenance(
     if (source.prop === "selected") {
       return { kind: "input-choice", sourceName: owner };
     }
-  }
-  if (source.t === "ident") {
     if (
-      ctx.choiceInputs.has(source.name) ||
-      ctx.choiceLists.has(source.name) ||
-      ctx.choiceVars.has(source.name)
+      source.prop === "choices" &&
+      (ctx.choiceInputs.has(owner) ||
+        ctx.choiceLists.has(owner) ||
+        ctx.choiceVars.has(owner))
     ) {
-      return { kind: "input-choice", sourceName: source.name };
+      return { kind: "input-choice", sourceName: owner };
     }
-    const varResource = ctx.varResources?.get(source.name);
-    if (varResource && varHoldsList(varResource)) {
-      return { kind: "array-literal" };
+    if (source.prop === "value") {
+      const varResource = ctx.varResources?.get(owner);
+      if (varResource && varHoldsList(varResource))
+        return { kind: "array-literal" };
     }
   }
   if (source.t === "arr") {
@@ -241,7 +242,7 @@ function detectRandomizeOrder(
 ): boolean {
   if (expressionIsShuffle(node)) return true;
   const trimmed = over.trim();
-  const ident = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)$/);
+  const ident = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)\.value$/);
   if (!ident) return false;
   const varResource = ctx.varResources?.get(ident[1]!);
   if (!varResource || !varHoldsList(varResource)) return false;

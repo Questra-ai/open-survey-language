@@ -50,7 +50,7 @@ page "fit" {
 }
 
 forEach "followUps" {
-  over = [for zone in [chest, waist] : zone.selected if zone.value != "right"]
+  over = [for pick in [chest.selected, waist.selected] : pick if pick.value != "right"]
   annotations = {
     "acme/carousel" = true
   }

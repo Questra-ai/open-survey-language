@@ -15,6 +15,11 @@ export type ValueType =
       fields: Readonly<Record<string, ValueType>>;
       optional?: readonly string[];
       open?: boolean;
+      /**
+       * Set when the object is an element read whole, such as a body element
+       * of a loop pass: its kind. Its answer is read through `.value`.
+       */
+      element?: string;
     }
   | { type: "union"; options: readonly ValueType[] };
 
@@ -85,6 +90,9 @@ export function valueTypeAssignable(
   expected: ValueType,
 ): boolean {
   if (actual === "any" || expected === "any") return true;
+  // An element read whole is reported as such; its members are not compared.
+  if (typeof actual === "object" && actual.type === "object" && actual.element)
+    return true;
   if (typeof actual === "object" && actual.type === "union") {
     const values = actual.options.filter((t) => t !== "null");
     return (values.length ? values : actual.options).every((t) =>

@@ -1180,7 +1180,7 @@ ${extra}
       const r = await compileHcl(`
 conjoint "preferred" {
   prompt     = "Which would you choose?"
-  profiles   = task
+  profiles   = phoneTask.item
   attributes = [
     { name = "brand", label = "Brand", levels = [{ value = "acme", label = "Acme" }, { value = "bolt", label = "Bolt" }] },
     { name = "price", label = "Price", levels = [{ value = 399, label = "$399" }] }
@@ -1195,7 +1195,7 @@ conjoint "preferred" {
           kind: "conjoint",
           name: "preferred",
           prompt: "Which would you choose?",
-          profiles: "task",
+          profiles: "phoneTask.item",
           attributes: {
             kind: "static",
             choices: [
@@ -1234,13 +1234,13 @@ choiceList "brands" {
 
 conjoint "byLevels" {
   prompt     = "Which would you choose?"
-  profiles   = task
+  profiles   = phoneTask.item
   attributes = [{ name = "brand", label = "Brand", levels = brands.choices }]
 }
 
 conjoint "byAttributes" {
   prompt     = "Which would you choose?"
-  profiles   = task
+  profiles   = phoneTask.item
   attributes = phoneAttributes.value
 }
 `);
@@ -1270,7 +1270,7 @@ conjoint "byAttributes" {
       expect(
         (
           await compileHcl(
-            'conjoint "c" {\n  prompt = "P"\n  profiles = task\n  attributes = "brand"\n}\n',
+            'conjoint "c" {\n  prompt = "P"\n  profiles = phoneTask.item\n  attributes = "brand"\n}\n',
           )
         ).error,
       ).toContain('conjoint "c" attributes must be a list such as');
@@ -1278,7 +1278,7 @@ conjoint "byAttributes" {
 
     it("rejects an unknown field on an attribute or a level", async () => {
       const source = (attribute: string) =>
-        `conjoint "c" {\n  prompt = "P"\n  profiles = task\n  attributes = [${attribute}]\n}\n`;
+        `conjoint "c" {\n  prompt = "P"\n  profiles = phoneTask.item\n  attributes = [${attribute}]\n}\n`;
       expect(
         (
           await compileHcl(
