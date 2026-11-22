@@ -28,11 +28,12 @@ export const AnnotationValueSchema: z.ZodType<AnnotationValue> = z
   });
 
 /**
- * Freeform annotations: an opaque key-value bag carried by any resource.
- * Keys are non-empty strings, namespaced by convention (`namespace/name`).
- * Values are opaque JSON-compatible data. Annotations are never expressions,
- * are never interpolated, and never change values, validation, logic or the
- * data contract. Unknown annotations are valid and preserved.
+ * Annotations: presentation data carried by any element, which a host may
+ * ignore. Keys are non-empty strings, namespaced by convention
+ * (`namespace/name`); the `osl/` namespace is reserved for the keys the
+ * specification defines. Values are JSON-compatible data. Annotations are
+ * never expressions, are never interpolated or translated, and never change
+ * what OSL defines. Keys in any other namespace are valid and preserved.
  * @public
  */
 export const AnnotationsSchema = z.record(
@@ -58,6 +59,62 @@ export const ANNOTATION_KEY_CONVENTION =
 /** @public */
 export function isNamespacedAnnotationKey(key: string): boolean {
   return ANNOTATION_KEY_CONVENTION.test(key);
+}
+
+/**
+ * The namespace reserved for annotation keys the specification defines. Every
+ * other namespace is open.
+ * @public
+ */
+export const OSL_ANNOTATION_NAMESPACE = "osl";
+
+/**
+ * The annotation keys the specification defines, with the value each takes.
+ * Each is presentation a host may ignore. Only the key is checked: the
+ * verifier never inspects a value, so widget and mask names are documented
+ * best practices rather than a closed list.
+ * @public
+ */
+export const OSL_ANNOTATION_KEYS = {
+  "osl/widget": {
+    value:
+      'a widget name, or an object such as `{ name = "cardSort", props = { columns = 2 } }`',
+    description:
+      "The control a host should use to present the element, if it has one. A host without it presents the element in its usual way and collects the same data. Common names: `dropdown` for a single choice, `slider` for a number, `cardSort` for a grid of picks, `card` or `table` for conjoint profiles.",
+  },
+  "osl/multiline": {
+    value: "`true`",
+    description:
+      "A paragraph-sized box for a text answer. The answer is the same string either way.",
+  },
+  "osl/mask": {
+    value: 'a mask name, such as `"phone"`',
+    description:
+      "Helps a respondent type, for example by adding dashes and spaces. The stored value is the unformatted one, so a mask never changes the data; a rule about the data is a `format` or `pattern`, not a mask.",
+  },
+} as const satisfies Record<string, { value: string; description: string }>;
+/** @public */
+export type OslAnnotationKey = keyof typeof OSL_ANNOTATION_KEYS;
+
+/**
+ * True when a key is in the reserved `osl/` namespace. The namespace is
+ * matched without regard to case, so `OSL/widget` is reserved too and is
+ * reported instead of passing as another namespace.
+ * @public
+ */
+export function isReservedAnnotationKey(key: string): boolean {
+  const slash = key.indexOf("/");
+  return (
+    slash > 0 && key.slice(0, slash).toLowerCase() === OSL_ANNOTATION_NAMESPACE
+  );
+}
+
+/**
+ * True for a key the specification defines, such as `osl/widget`.
+ * @public
+ */
+export function isDefinedAnnotationKey(key: string): key is OslAnnotationKey {
+  return Object.hasOwn(OSL_ANNOTATION_KEYS, key);
 }
 
 /** Thrown by the HCL mapping; `fragment` is the offending source text. */

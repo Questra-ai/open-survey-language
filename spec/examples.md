@@ -64,12 +64,13 @@ reevaluation and are not automatic advancement barriers.
 
 ## Annotations
 
-[Annotated fit survey](../examples/annotations.osl) attaches opaque
-`annotations` to `metadata`, a `page`, a `group`, a `forEach` loop and the inputs
-inside them, so a front end can render two ordinary `radio` questions as one
-mannequin. It shows namespaced keys, structured values, an escaped literal
-`${` and an unknown vendor annotation. Removing every annotation leaves the survey's values, validation
-and logic unchanged; see the [annotations contract](../docs/annotations.md).
+[Annotated fit survey](../examples/annotations.osl) attaches `annotations` to
+`metadata`, a `page`, a `group`, a `forEach` loop and the inputs inside them,
+so a host can show two ordinary `radio` questions as one mannequin. It shows
+keys the specification defines (`osl/widget`, `osl/multiline`), keys in other
+namespaces, structured values and an escaped literal `${`. Removing every
+annotation leaves the survey's values, validation and logic unchanged; see the
+[annotations contract](../docs/annotations.md).
 
 ## Translations
 

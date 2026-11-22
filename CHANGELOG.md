@@ -18,7 +18,12 @@ so this entry describes the language as it is, not how it got here.
   members), `for` comprehensions and `${…}` piping in content. A survey names a
   file with `file("name")`. See the [expression reference](spec/expressions.md).
 - **Content** is CommonMark Markdown with a small allowed set of inline HTML.
-- **Annotations**: opaque, namespaced presentation data on every element.
+- **Annotations**: presentation data on every element, including `metadata`,
+  that a host may ignore; an annotation never changes what OSL defines and holds
+  nothing a respondent reads. Keys are namespaced; a key without a namespace is
+  a warning. The `osl/` namespace is reserved for the keys the specification
+  defines (`osl/widget`, `osl/multiline`, `osl/mask`), and any other key in it
+  is an error. Values are plain values or objects and are never checked.
 - **Translations**: one source locale; translation files in the
   `osl-translations/0` format, one per target locale. The target locales are
   the locales that have any translation.

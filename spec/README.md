@@ -108,9 +108,10 @@ order is the order the pages and elements are written in. Conditional participat
 
 Respondent inputs distinguish visibility, initial values, editability and submitted
 answers. `default` initializes a draft once, `disabled` controls editing, and
-`autoSet` has separate skip-and-bind semantics. Freeform `annotations`, an opaque
-key-value bag on any element, are likewise stored and passed through without
-changing values, validation or logic.
+`autoSet` has separate skip-and-bind semantics. `annotations`, presentation data
+on any element that a host may ignore, are stored and passed through without
+changing values, validation or logic; the `osl/` namespace holds the keys the
+specification defines.
 
 A definition is authored in a source locale (`metadata.locale`). Translation
 files, one per target locale, supply its human-readable text in other locales;
@@ -171,7 +172,7 @@ conformance examples.
 | Compare several ideas on one grid                 | matrix, radio                                  | [Multi-item feedback](examples.md#multi-item-feedback)                   |
 | Reuse and filter a choice dictionary              | choiceList, radio, expressions                 | [Reusable and dynamic choices](examples.md#reusable-and-dynamic-choices) |
 | Organize questions and initialize editable drafts | page, scalar, radio, checkbox                  | [Pages and input behavior](examples.md#pages-and-input-behavior)         |
-| Give a front end opaque rendering hints           | Annotations on page, group, forEach, inputs    | [Annotations](examples.md#annotations)                                   |
+| Give a host presentation hints                    | Annotations on page, group, forEach, inputs    | [Annotations](examples.md#annotations)                                   |
 | Offer one survey in several languages             | translation files                              | [Translations](examples.md#translations)                                 |
 | Prioritize features with best/worst tasks         | sample, forEach, maxdiff                       | [MaxDiff](examples.md#maxdiff)                                           |
 | Evaluate attribute trade-offs                     | cross, forEach, conjoint, var                  | [Choice-based conjoint](examples.md#choice-based-conjoint)               |

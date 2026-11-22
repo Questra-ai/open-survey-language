@@ -32,6 +32,9 @@ import {
   verifyProgram,
   type Program,
   type ScannedSourceBlock,
+  OSL_ANNOTATION_KEYS,
+  isDefinedAnnotationKey,
+  type OslAnnotationKey,
 } from "@questra-ai/osl-core/portable";
 import {
   EXPRESSION_MEMBERS,
@@ -45,6 +48,11 @@ import { expressionReferenceOffsets } from "./expression-reference-offsets.ts";
 import { authoringContext } from "./authoring-context.ts";
 import { hclAttributesForKind } from "./hcl-attributes.ts";
 import { structuralDiagnostics } from "./structural-diagnostics.ts";
+import {
+  annotationKeyAt,
+  annotationKeyName,
+  oslAnnotationKeyMarkdown,
+} from "./annotation-keys.ts";
 
 export { structuralDiagnostics } from "./structural-diagnostics.ts";
 export { scanProgramBlocksFlat } from "@questra-ai/osl-core/portable";
@@ -63,7 +71,7 @@ export type OslDocument = {
  */
 const FIELD_NOTES: Readonly<Record<string, string>> = {
   annotations:
-    'Opaque key-value annotations, for example `annotations = { "ui/component" = "mannequin" }`. Keys are namespaced by convention (`namespace/name`); values are JSON-compatible literals (string, number, boolean, null, list, object). Annotations are not expressions and are not interpolated; they never change values, validation, logic or the data contract. Unknown annotations are valid and preserved in compiled output.',
+    'Opaque key-value annotations: presentation a host may ignore, for example `annotations = { "osl/widget" = "dropdown", "acme/theme" = "dark" }`. Keys are namespaced (`namespace/name`); a key without one is a warning. The `osl/` namespace is reserved for the keys the specification defines (`osl/widget`, `osl/multiline`, `osl/mask`), and any other key in it is an error. Values are JSON-compatible literals (string, number, boolean, null, list, object); they are not expressions, not interpolated and not translated, so nothing a respondent reads belongs in one. An annotation never changes what OSL defines.',
 };
 
 /** Source spans of every `annotations` value: opaque data, not code. */
@@ -256,13 +264,14 @@ export function completeOsl(
     return resourceKindCompletions();
   }
 
-  // Annotation values are opaque literals: no expression or field completion.
+  // Annotation values are opaque literals: no expression or field completion,
+  // only the keys the specification defines at a key of the outermost object.
   const opaque = attributeAtOffset(block, offset);
   if (
     opaque?.key === "annotations" &&
     offset > opaque.offset + opaque.key.length
   )
-    return [];
+    return oslAnnotationKeyCompletions(document.text, opaque, offset);
 
   const reference = referenceSite(document, offset);
   if (
@@ -375,7 +384,25 @@ export function hoverOsl(
         value: `**${block.kind}.${field.key}**\n\n${FIELD_NOTES[field.key]}`,
       },
     };
-  if (inOpaqueValue(document.text, offset)) return undefined;
+  if (inOpaqueValue(document.text, offset)) {
+    const annotations = block && attributeAtOffset(block, offset);
+    const token =
+      annotations?.key === "annotations"
+        ? annotationKeyAt(
+            document.text,
+            annotations.valueOffset ?? annotations.offset,
+            annotations.endOffset,
+            offset,
+          )
+        : undefined;
+    const key = token && annotationKeyName(token.key);
+    return token && key && isDefinedAnnotationKey(key)
+      ? {
+          range: index.range(token.start, token.end),
+          contents: { kind: "markdown", value: oslAnnotationKeyMarkdown(key) },
+        }
+      : undefined;
+  }
   if (field && block) {
     const spec = RESOURCE_KINDS.find((spec) => spec.kind === block.kind);
     const contracts = spec
@@ -810,6 +837,36 @@ function attributeAtOffset(block: ScannedSourceBlock, offset: number) {
   return block.attributes.find(
     (attr) => offset >= attr.offset && offset <= attr.endOffset,
   );
+}
+
+/** The keys the specification defines, offered at a key of an annotations object. */
+function oslAnnotationKeyCompletions(
+  text: string,
+  attr: ScannedSourceBlock["attributes"][number],
+  offset: number,
+): CompletionItem[] {
+  const token = annotationKeyAt(
+    text,
+    attr.valueOffset ?? attr.offset,
+    attr.endOffset,
+    offset,
+  );
+  if (!token) return [];
+  const typed = annotationKeyName(text.slice(token.start, offset));
+  const index = createTextIndex(text);
+  return Object.keys(OSL_ANNOTATION_KEYS)
+    .filter((key) => key.startsWith(typed))
+    .map((key) => ({
+      label: JSON.stringify(key),
+      kind: "property" as const,
+      detail: OSL_ANNOTATION_KEYS[key as OslAnnotationKey].value,
+      documentation: {
+        kind: "markdown" as const,
+        value: oslAnnotationKeyMarkdown(key as OslAnnotationKey),
+      },
+      insertText: `${JSON.stringify(key)} = `,
+      replacementRange: index.range(token.start, token.end),
+    }));
 }
 
 function resourceKindCompletions(): CompletionItem[] {

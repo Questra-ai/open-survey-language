@@ -227,40 +227,59 @@ The full [input behavior contract](../docs/input-behavior.md) specifies validati
 initialization across retry/resume and host responsibilities. A `param` default
 has its own external-binding meaning. These fields are not interchangeable.
 
-There is no universal widget registry. Configuration fields vary by element type;
-a field accepted on one input is not automatically accepted on another.
+There is no widget registry. Configuration fields vary by element type; a field
+accepted on one input is not automatically accepted on another. A preferred
+control is presentation, written as the `osl/widget` [annotation](#annotations).
 
 ## Annotations
 
 Every element, including `page`, `group`, `forEach` and `metadata`, accepts an
-optional `annotations` attribute: an opaque key-value bag that a front end can
-use to render the same canonical element differently.
+optional `annotations` attribute: presentation data that a host may use to show
+the element differently, or ignore. Choices and other syntax inside an element
+do not accept it, and annotations are not inherited by nested elements.
 
 ```hcl
 group "sizing" {
   annotations = {
-    "ui/component" = "mannequin"
-    "ui/options"   = { zones = ["chest", "waist"] }
+    "acme/component" = "mannequin"
+    "acme/options"   = { zones = ["chest", "waist"] }
   }
 }
 ```
 
-Keys are non-empty strings, namespaced by convention as `namespace/name` (for
-example `ui/component`). The convention is recommended, not required: a key that
-does not follow it remains valid and preserved, and the verifier reports it as a
-`medium` finding. Values are JSON-compatible literals: string, number, boolean,
-null, list or object.
+**An annotation never changes what OSL defines**, so a host that ignores it
+still runs a valid survey. If the survey's wording would be wrong when a host
+ignores a setting, the setting is not presentation and MUST NOT be an
+annotation. Annotations are not translated, so nothing a respondent reads
+belongs in one.
 
-Annotations MUST NOT change values, validation, logic or the data contract. They
-are not expressions and are not interpolated: no output member exposes them, a
-bare expression or a string containing an HCL template sequence (`${...}`,
-`%{...}`) is rejected, and the escapes `$${` and `%%{` produce a literal `${` and
-`%{`. Unknown annotations are valid. A conforming compiler preserves every
+Keys are non-empty strings, namespaced as `namespace/name` (for example
+`acme/component`). A namespace is recommended, not required: a key without one
+remains valid and preserved, and the verifier reports it as a `medium` finding.
+Every namespace is open except `osl/`, which is reserved for the keys this
+specification defines; any other key in it (matched without regard to case) is
+a `low` finding located at the key.
+
+| Key             | Value                                           | Meaning                                                             |
+| --------------- | ----------------------------------------------- | ------------------------------------------------------------------- |
+| `osl/widget`    | A widget name, or `{ name = "…", props = {…} }` | The control a host should use to present the element, if it has one |
+| `osl/multiline` | `true`                                          | A paragraph-sized box for a text answer                             |
+| `osl/mask`      | A mask name, such as `"phone"`                  | A typing aid; the stored value is the unformatted one               |
+
+Only the key is checked: the verifier never inspects a value. Widget names
+(`dropdown`, `slider`, `cardSort`, `card`, `table`) and mask names are
+documented best practices, not a closed list.
+
+Values are JSON-compatible literals: string, number, boolean, null, list or
+object, nested as needed. They are not expressions and are not interpolated: no
+output member exposes them, a bare expression or a string containing an HCL
+template sequence (`${...}`, `%{...}`) is rejected, and the escapes `$${` and
+`%%{` produce a literal `${` and `%{`. A conforming compiler preserves every
 annotation in the normalized resource exactly as authored, emitting object keys
-in code-unit order, and the serializer round-trips them. Annotations are not
-inherited by nested elements.
+in code-unit order, and the serializer round-trips them.
 
-The [annotations contract](../docs/annotations.md) defines the full rules.
+The [annotations contract](../docs/annotations.md) defines the full rules and
+the recommended widget names.
 
 ## Translations
 

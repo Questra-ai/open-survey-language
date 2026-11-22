@@ -39,8 +39,7 @@ describe("annotations authoring", () => {
   });
 
   it("treats annotation values as opaque: no completion, hover, definition or references", () => {
-    const blank = source.indexOf("{ step = 1 }\n") + "{ step = 1 }\n".length;
-    expect(service.completions(source, blank)).toEqual([]);
+    expect(service.completions(source, source.indexOf("step = 1"))).toEqual([]);
     expect(service.completions(source, source.indexOf('"age"\n') + 1)).toEqual(
       [],
     );
@@ -70,5 +69,64 @@ describe("annotations authoring", () => {
       ["warning", "medium"],
     ]);
     expect(bare.slice(warnings[0]!.start, warnings[0]!.end)).toBe("component");
+  });
+
+  it("offers and documents the keys the specification defines, only at a key", () => {
+    const blank = source.indexOf("{ step = 1 }\n") + "{ step = 1 }\n".length;
+    const keys = service.completions(source, blank);
+    expect(keys.map((c) => [c.label, c.insertText, c.start, c.end])).toEqual([
+      ['"osl/widget"', '"osl/widget" = ', blank, blank],
+      ['"osl/multiline"', '"osl/multiline" = ', blank, blank],
+      ['"osl/mask"', '"osl/mask" = ', blank, blank],
+    ]);
+    expect(keys[0]!.detail).toContain("a widget name, or an object");
+
+    // What is typed of a key narrows the list and is replaced whole.
+    const typed = source.replace('"ui/options"', '"osl/m"');
+    const at = typed.indexOf('"osl/m"');
+    expect(
+      service
+        .completions(typed, at + '"osl/m'.length)
+        .map((c) => [c.label, c.start, c.end]),
+    ).toEqual([
+      ['"osl/multiline"', at, at + '"osl/m"'.length],
+      ['"osl/mask"', at, at + '"osl/m"'.length],
+    ]);
+    // Not inside a nested object, a value or a comment.
+    const nested = source.replace("{ step = 1 }", "{ step = 1,\n\n }");
+    expect(
+      service.completions(nested, nested.indexOf("step = 1,\n") + 10),
+    ).toEqual([]);
+    const commented = source.replace(
+      '"ui/component"',
+      '# "osl/w\n"ui/component"',
+    );
+    expect(
+      service.completions(commented, commented.indexOf('# "osl/w') + 7),
+    ).toEqual([]);
+
+    const widget = source.replace('"ui/component"', '"osl/widget"');
+    const hover = service.hover(widget, widget.indexOf("osl/widget") + 4);
+    expect(hover?.markdown).toContain('**annotations["osl/widget"]**');
+    expect(hover?.markdown).toContain("the verifier checks only the key");
+    expect(widget.slice(hover!.start, hover!.end)).toBe('"osl/widget"');
+    expect(service.hover(source, source.indexOf("ui/component") + 4)).toBe(
+      undefined,
+    );
+  });
+
+  it("reports an unknown key in the reserved osl/ namespace as an error at the key", async () => {
+    const typo = source.replace('"ui/component"', '"osl/widgets"');
+    const errors = (await service.diagnostics(typo)).diagnostics;
+    expect(errors.map((d) => [d.severity, d.code])).toEqual([["error", "low"]]);
+    expect(typo.slice(errors[0]!.start, errors[0]!.end)).toBe('"osl/widgets"');
+    expect(errors[0]!.message).toContain(
+      "the osl/ namespace is reserved for the keys the specification defines (osl/widget, osl/multiline, osl/mask)",
+    );
+    const defined = source.replace(
+      '"ui/component" = "age"',
+      '"osl/widget" = { name = "stepper", props = { step = 1 } }',
+    );
+    expect((await service.diagnostics(defined)).diagnostics).toEqual([]);
   });
 });

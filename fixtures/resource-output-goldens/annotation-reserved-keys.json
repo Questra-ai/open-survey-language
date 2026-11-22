@@ -1,0 +1,31 @@
+{
+  "source": "page \"intro\" {\n  annotations = { \"acme/layout\" = \"hero\" }\n}\nradio \"size\" {\n  page = intro.id\n  prompt = \"Which size fits?\"\n  choices = [{ value = \"s\", label = \"Small\" }, { value = \"m\", label = \"Medium\" }]\n  annotations = {\n    \"osl/widget\" = { name = \"dropdown\", props = { searchable = false } }\n  }\n}\ndisplay \"thanks\" {\n  content = \"Thank you.\"\n\n}\n",
+  "member": "annotations",
+  "memberOffset": 346,
+  "hoverOffset": 209,
+  "referenceOffset": 85,
+  "expectedType": "Opaque key-value annotations",
+  "forbidden": ["intro", "session", "prompt"],
+  "invalid": "page \"intro\" {\n  annotations = { \"acme/layout\" = \"hero\" }\n}\nradio \"size\" {\n  page = intro.id\n  prompt = \"Which size fits?\"\n  choices = [{ value = \"s\", label = \"Small\" }, { value = \"m\", label = \"Medium\" }]\n  annotations = {\n    \"osl/widgets\" = { name = \"dropdown\", props = { searchable = false } }\n  }\n}\ndisplay \"thanks\" {\n  content = \"Thank you.\"\n\n}\n",
+  "errorText": "is not defined",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 8,
+          "character": 4
+        },
+        "end": {
+          "line": 8,
+          "character": 17
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "annotation key \"osl/widgets\" is not defined: the osl/ namespace is reserved for the keys the specification defines (osl/widget, osl/multiline, osl/mask). Use one of them, or a namespace of your own",
+      "start": 227,
+      "end": 240
+    }
+  ]
+}

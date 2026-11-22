@@ -59,8 +59,11 @@ export function createLanguageService(parser: HclParser) {
       const document = documentFor(text);
       const prefix =
         /[A-Za-z_][A-Za-z0-9_]*$/.exec(text.slice(0, offset))?.[0] ?? "";
+      // An item with its own replacement range already matches what is typed.
       return completeOsl(document, index.positionAt(offset))
-        .filter((c) => !prefix || c.label.startsWith(prefix))
+        .filter(
+          (c) => !prefix || c.replacementRange || c.label.startsWith(prefix),
+        )
         .map((c) => ({
           ...c,
           detail:

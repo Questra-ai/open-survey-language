@@ -262,7 +262,7 @@ See [verification](docs/verification.md) and
 [third-party notices](THIRD_PARTY_NOTICES.md).
 
 See [declared pages](docs/pages.md) for native page references and placement,
-[annotations](docs/annotations.md) for opaque key-value annotations, and [translations](docs/translations.md) for
+[annotations](docs/annotations.md) for presentation annotations and the reserved `osl/` keys, and [translations](docs/translations.md) for
 source and target locales and translation files.
 
 ## Inspiration

@@ -46,7 +46,7 @@ test("root core export carries annotations and the translation APIs", async () =
     (await core.compileHcl(await readFile("examples/annotations.osl", "utf8")))
       .program,
   );
-  assert.deepEqual(annotated[1].annotations, { "ui/layout": "split" });
+  assert.deepEqual(annotated[1].annotations, { "acme/layout": "split" });
   const program = core.ProgramSchema.parse(
     (await core.compileHcl(await readFile("examples/translations.osl", "utf8")))
       .program,

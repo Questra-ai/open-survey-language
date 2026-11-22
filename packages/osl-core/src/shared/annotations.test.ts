@@ -3,8 +3,11 @@ import {
   AnnotationsSchema,
   ProgramSchema,
   RESOURCE_KINDS,
+  OSL_ANNOTATION_KEYS,
   compileHcl,
+  isDefinedAnnotationKey,
   isNamespacedAnnotationKey,
+  isReservedAnnotationKey,
   serializeProgramToHcl,
   sourceRangeForProgramPath,
   verifyProgram,
@@ -214,5 +217,88 @@ terminate "finish" {
         [range.start.line]!.slice(range.start.character, range.end.character);
     });
     expect(spans).toEqual(["component", '"my key"']);
+  });
+
+  it("reserves the osl/ namespace for the keys the specification defines", async () => {
+    expect(Object.keys(OSL_ANNOTATION_KEYS)).toEqual([
+      "osl/widget",
+      "osl/multiline",
+      "osl/mask",
+    ]);
+    for (const key of ["osl/widget", "osl/x", "OSL/widget", "Osl/a/b"])
+      expect(isReservedAnnotationKey(key), key).toBe(true);
+    for (const key of ["osl", "oslx/widget", "acme/osl/widget", "/osl", "ui/x"])
+      expect(isReservedAnnotationKey(key), key).toBe(false);
+    expect(isDefinedAnnotationKey("osl/mask")).toBe(true);
+    expect(isDefinedAnnotationKey("OSL/mask")).toBe(false);
+
+    // Only the key is checked: any value, including an object, is accepted.
+    const defined = `metadata {
+  name = "Annotated"
+  annotations = { "osl/widget" = "anything" }
+}
+display "note" {
+  content = "Thanks."
+  annotations = {
+    "osl/widget"    = { name = "cardSort", props = { columns = 2, labels = ["a"] } }
+    "osl/multiline" = true
+    "osl/mask"      = "not-a-known-mask"
+    "acme/osl"      = 1
+  }
+}
+`;
+    const accepted = verifyProgram(await program(defined));
+    expect(accepted.lowCount).toBe(0);
+    expect(accepted.mediumCount).toBe(0);
+
+    // An unknown key under osl/, on any element including metadata, is an
+    // error at the key, whatever its case.
+    const source = defined
+      .replace('"osl/widget" = "anything"', '"osl/widgets" = "anything"')
+      .replace('"osl/mask" ', '"OSL/Mask" ')
+      .replace('"acme/osl" ', "osl        ");
+    const verified = verifyProgram(await program(source));
+    expect(
+      verified.triage.map((f) => [f.path, f.level, f.reasons[0]!.slice(0, 40)]),
+    ).toEqual([
+      [
+        'program[0].annotations["osl/widgets"]',
+        "low",
+        'annotation key "osl/widgets" is not defi',
+      ],
+      [
+        'program[1].annotations["OSL/Mask"]',
+        "low",
+        'annotation key "OSL/Mask" is not defined',
+      ],
+      [
+        'program[1].annotations["osl"]',
+        "medium",
+        'annotation key "osl" is not namespaced; ',
+      ],
+    ]);
+    expect(verified.triage[0]!.reasons).toEqual([
+      'annotation key "osl/widgets" is not defined: the osl/ namespace is reserved for the keys the specification defines (osl/widget, osl/multiline, osl/mask). Use one of them, or a namespace of your own',
+    ]);
+    const spans = verified.triage.map((f) => {
+      const range = sourceRangeForProgramPath(source, f.path)!;
+      return source
+        .split("\n")
+        [range.start.line]!.slice(range.start.character, range.end.character);
+    });
+    expect(spans).toEqual(['"osl/widgets"', '"OSL/Mask"', "osl"]);
+  });
+
+  it("is not accepted on a choice", async () => {
+    const result = await compileHcl(`radio "pick" {
+  prompt = "Pick one"
+  choices = [
+    { value = "a", label = "A", annotations = { "osl/widget" = "x" } },
+    { value = "b", label = "B" }
+  ]
+}
+`);
+    expect(result.program).toBeUndefined();
+    expect(result.error).toContain('Unknown attribute "annotations"');
   });
 });

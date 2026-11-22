@@ -37,7 +37,12 @@ import {
 } from "../expressions/value-types.ts";
 import { buildResourceScopes } from "../resources/scopes.ts";
 import type { ChoiceValue } from "../shared/choice.ts";
-import { isNamespacedAnnotationKey } from "../shared/annotations.ts";
+import {
+  OSL_ANNOTATION_KEYS,
+  isDefinedAnnotationKey,
+  isNamespacedAnnotationKey,
+  isReservedAnnotationKey,
+} from "../shared/annotations.ts";
 import { createTranslationIndex, translatedTexts } from "../translations.ts";
 import { referencedFiles } from "../file-references.ts";
 import { contentMarkupIssues } from "../shared/content-markup.ts";
@@ -525,8 +530,10 @@ function visitResource(
 }
 
 /**
- * Annotations are opaque: values are never inspected and unknown keys are
- * valid. The only check is advisory, on the documented key convention.
+ * Only annotation keys are checked; values are never inspected. A key in the
+ * reserved `osl/` namespace must be one the specification defines, so a typo
+ * is not silently ignored. Keys in every other namespace are valid; a key
+ * without a namespace is valid with an advisory warning.
  */
 function verifyAnnotationKeys(
   resource: Resource,
@@ -535,8 +542,18 @@ function verifyAnnotationKeys(
   visited: Set<string>,
 ): void {
   for (const key of Object.keys(resource.annotations ?? {})) {
-    if (isNamespacedAnnotationKey(key)) continue;
+    if (isDefinedAnnotationKey(key)) continue;
     const keyPath = `${path}.annotations[${JSON.stringify(key)}]`;
+    if (isReservedAnnotationKey(key)) {
+      visited.add(keyPath);
+      findings.push({
+        path: keyPath,
+        level: "low",
+        reason: `annotation key ${JSON.stringify(key)} is not defined: the osl/ namespace is reserved for the keys the specification defines (${Object.keys(OSL_ANNOTATION_KEYS).join(", ")}). Use one of them, or a namespace of your own`,
+      });
+      continue;
+    }
+    if (isNamespacedAnnotationKey(key)) continue;
     visited.add(keyPath);
     findings.push({
       path: keyPath,

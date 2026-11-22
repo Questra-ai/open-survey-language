@@ -16,9 +16,11 @@ then the canonical verifier. CLI and both editors consume these results.
 
 Annotation diagnostics: a bare expression or HCL template sequence inside
 `annotations` is a `parse` error located at the template sequence (or at the
-`annotations` key); a key that does not follow the `namespace/name` convention is
-a `medium` finding located at that key. Unknown annotations produce no
-diagnostic.
+`annotations` key); a key in the reserved `osl/` namespace that the
+specification does not define is a `low` finding located at that key; a key
+that does not follow the `namespace/name` convention is a `medium` finding
+located at that key. Keys in any other namespace produce no diagnostic, and
+values are never checked.
 
 Translation diagnostics: for each target locale (each locale that has any
 translation), missing translations are a `medium` finding per element, located

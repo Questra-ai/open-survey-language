@@ -1,26 +1,26 @@
-# Freeform annotations: the same canonical elements, with opaque key-value data
-# a front end may use to render them differently. Nothing here changes values,
-# validation, logic or the data contract; a client that ignores every
-# annotation still conducts the same survey.
+# Annotations: presentation data a host may use to show the same elements
+# differently. A host that ignores every annotation still runs the same
+# survey: an annotation never changes what OSL defines, and nothing a
+# respondent reads goes in one, because annotations are not translated.
 metadata {
   name   = "Synthetic fit survey"
   locale = "en"
   annotations = {
-    "study/wave" = 3
+    "acme/theme" = "light"
   }
 }
 
 page "fit" {
   annotations = {
-    "ui/layout" = "split"
+    "acme/layout" = "split"
   }
 }
 
 group "sizing" {
   page = fit.id
   annotations = {
-    "ui/component" = "mannequin"
-    "ui/options"   = { zones = ["chest", "waist"], mirrored = false }
+    "acme/component" = "mannequin"
+    "acme/options"   = { zones = ["chest", "waist"], mirrored = false }
   }
 
   radio "chest" {
@@ -31,7 +31,7 @@ group "sizing" {
       { value = "loose", label = "Too loose" }
     ]
     annotations = {
-      "ui/zone" = "chest"
+      "acme/zone" = "chest"
     }
   }
 
@@ -43,7 +43,9 @@ group "sizing" {
       { value = "loose", label = "Too loose" }
     ]
     annotations = {
-      "ui/zone" = "waist"
+      # A key the specification defines: show the choices as a dropdown.
+      "osl/widget" = "dropdown"
+      "acme/zone"  = "waist"
     }
   }
 }
@@ -52,17 +54,18 @@ forEach "followUps" {
   over = [for zone in [chest, waist] : zone.selected if zone.value != "right"]
   as   = "issue"
   annotations = {
-    "ui/carousel" = true
+    "acme/carousel" = true
   }
 
   scalar "detail" {
     scalar = "text"
     prompt = "You answered ${issue.label}. What would improve the fit?"
     annotations = {
+      "osl/multiline" = true
       # A literal dollar-brace is written with the HCL escape; annotation
       # strings are never interpolated.
-      "ui/placeholder"          = "For example: $${size} is too short"
-      "vendor.example/unknown"  = { anything = [1, "two", null] }
+      "acme/template"       = "fit-$${zone}"
+      "example.org/unknown" = { anything = [1, "two", null] }
     }
   }
 }

@@ -166,7 +166,7 @@ test("cross generate/import constraints and expression references share diagnost
   );
   assert.equal(verifyProgram(valid).lowCount, 0);
 });
-test("unknown annotations are valid and preserved in compiled output", async () => {
+test("annotations are valid and preserved in compiled output", async () => {
   const source = await readFile("examples/annotations.osl", "utf8");
   const result = await service.diagnostics(source);
   assert.deepEqual(result.diagnostics, []);
@@ -179,19 +179,26 @@ test("unknown annotations are valid and preserved in compiled output", async () 
         index(r.body);
     }
   })(program);
-  assert.deepEqual(byName.get("metadata").annotations, { "study/wave": 3 });
-  assert.deepEqual(byName.get("fit").annotations, { "ui/layout": "split" });
-  assert.deepEqual(byName.get("sizing").annotations, {
-    "ui/component": "mannequin",
-    "ui/options": { mirrored: false, zones: ["chest", "waist"] },
+  assert.deepEqual(byName.get("metadata").annotations, {
+    "acme/theme": "light",
   });
-  assert.deepEqual(byName.get("chest").annotations, { "ui/zone": "chest" });
+  assert.deepEqual(byName.get("fit").annotations, { "acme/layout": "split" });
+  assert.deepEqual(byName.get("sizing").annotations, {
+    "acme/component": "mannequin",
+    "acme/options": { mirrored: false, zones: ["chest", "waist"] },
+  });
+  assert.deepEqual(byName.get("chest").annotations, { "acme/zone": "chest" });
+  assert.deepEqual(byName.get("waist").annotations, {
+    "acme/zone": "waist",
+    "osl/widget": "dropdown",
+  });
   assert.deepEqual(byName.get("followUps").annotations, {
-    "ui/carousel": true,
+    "acme/carousel": true,
   });
   assert.deepEqual(byName.get("detail").annotations, {
-    "ui/placeholder": "For example: ${size} is too short",
-    "vendor.example/unknown": { anything: [1, "two", null] },
+    "acme/template": "fit-${zone}",
+    "example.org/unknown": { anything: [1, "two", null] },
+    "osl/multiline": true,
   });
   // Canonical HCL round trip preserves every annotation.
   const again = await compileHcl(serializeProgramToHcl(program));
