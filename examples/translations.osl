@@ -10,7 +10,7 @@ metadata {
   }
 }
 
-terminationReason "inactive" {
+outcome "inactive" {
   label       = "No activities"
   disposition = "screenOut"
   translations = {
@@ -18,7 +18,7 @@ terminationReason "inactive" {
   }
 }
 
-oneOf "frequency" {
+radio "frequency" {
   prompt = "How often do you take part in local activities?"
   choices = [
     { value = "weekly", label = "Every week" },
@@ -36,7 +36,7 @@ oneOf "frequency" {
   }
 }
 
-manyOf "activities" {
+checkbox "activities" {
   # Translated text keeps the same ${...} references as its source.
   prompt       = "You said ${frequency.selected.label}. Which activities have you tried?"
   instructions = "Select all that apply."

@@ -9,16 +9,16 @@ construction, respondent rendering and fielding require a host implementation.
 
 ## Basic preferences
 
-[Weekend preferences](../examples/weekend.osl) combines `metadata`, `oneOf` and
-`manyOf`. It demonstrates numeric, string and boolean choice values, selection
+[Weekend preferences](../examples/weekend.osl) combines `metadata`, `radio` and
+`checkbox`. It demonstrates numeric, string and boolean choice values, selection
 bounds and an exclusive “none” choice. Start here for a short questionnaire with
 independent questions.
 
 ## Screening and carry-forward
 
 [Connected eligibility flow](../examples/connected.osl) starts with a boolean
-`oneOf`, screens out ineligible respondents through `terminate` and a named
-`terminationReason`, then collects activities with `manyOf`. A final `oneOf`
+`radio`, screens out ineligible respondents through `terminate` and a named
+`outcome`, then collects activities with `checkbox`. A final `radio`
 uses `fromSelections` so only selected activities become follow-up choices.
 Its `when` condition depends on the earlier input's `answered` output.
 
@@ -34,7 +34,7 @@ outcomes stay connected through ordinary language contracts.
 ## Multi-item feedback
 
 [Neighbourhood ideas](../examples/matrix.osl) uses `matrix` to collect a boolean
-judgment for each idea, followed by a `oneOf` about future updates. The row and
+judgment for each idea, followed by a `radio` about future updates. The row and
 column configuration provides the dimensions; `answer.kind` defines what an
 answer to each row means.
 
@@ -42,19 +42,19 @@ answer to each row means.
 
 [Choice dictionary outputs](../examples/choicelist-output.osl) shows how
 `choiceList.choices` supplies reusable configuration to consumers.
-[Natural single-choice expressions](../examples/oneof-natural.osl) demonstrates
-derived choice arrays, comprehensions and predicates in `oneOf`.
+[Natural single-choice expressions](../examples/radio-natural.osl) demonstrates
+derived choice arrays, comprehensions and predicates in `radio`.
 
-[Multi-select answers](../examples/manyof-answer.osl) demonstrates `manyOf`
+[Multi-select answers](../examples/checkbox-answer.osl) demonstrates `checkbox`
 configuration and answer access. Compare its selected answer records with the
 choice dictionary: respondent outputs carry answer information, while a dictionary
-carries unevaluated choice configuration. See the [manyOf contract](elements/manyOf.md)
+carries unevaluated choice configuration. See the [checkbox contract](elements/checkbox.md)
 for the distinction between unanswered, empty and opted-out states.
 
 ## Pages and input behavior
 
 [Declared pages](../examples/declared-pages.osl) demonstrates explicit page
-identities and membership. [Page identity](../examples/oneof-page-identity.osl)
+identities and membership. [Page identity](../examples/radio-page-identity.osl)
 and [page telemetry](../examples/page-telemetry.osl) show identity references and
 expressions consuming server-inferred timing.
 
@@ -67,7 +67,7 @@ reevaluation and are not automatic advancement barriers.
 
 [Annotated fit survey](../examples/annotations.osl) attaches opaque
 `annotations` to `metadata`, a `page`, a `group`, a `forEach` loop and the inputs
-inside them, so a front end can render two ordinary `oneOf` questions as one
+inside them, so a front end can render two ordinary `radio` questions as one
 mannequin. It shows namespaced keys, structured values, an escaped literal
 `${`, an unknown vendor annotation, and a `tags` list coexisting with
 annotations. Removing every annotation leaves the survey's values, validation
@@ -90,18 +90,18 @@ both locales are complete. See the [translations contract](../docs/translations.
 
 1. `sample` declares four rounds of three items drawn from a feature pool.
 2. `forEach` iterates over `featureDesign.assigned`, binding one round to `task`.
-3. `maxdiffPick` consumes that task's items and collects most/least judgments.
+3. `maxdiff` consumes that task's items and collects most/least judgments.
 
 This separates the assignment design from the question that consumes each set.
 Read [sample](elements/sample.md), [forEach](elements/forEach.md) and
-[maxdiffPick](elements/maxdiffPick.md) for their individual contracts.
+[maxdiff](elements/maxdiff.md) for their individual contracts.
 
 ## Choice-based conjoint
 
 [Product trade-offs](../examples/cross.osl) declares a `cross` with format and
 price attributes, design dimensions and a prohibited combination. A `forEach`
-passes assigned tasks to `conjointPick`, which includes a none option and a
-follow-up purchase question. A `compute` traverses the loop's answer bindings.
+passes assigned tasks to `conjoint`, which includes a none option and a
+follow-up purchase question. A `var` traverses the loop's answer bindings.
 
 The definition specifies design and consumption contracts. The language verifier
 does not generate statistical designs or certify their quality. Importing a

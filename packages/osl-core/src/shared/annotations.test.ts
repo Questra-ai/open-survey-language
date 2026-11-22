@@ -72,12 +72,12 @@ function "double" {
   }
   return = n * 2
 }
-oneOf "size" {
+radio "size" {
   page = intro.id
   prompt = "Which size fits? ![Size chart](\${file("sizes.png")})"
   choices = [{ value = "s", label = "Small" }, { value = "m", label = "Medium" }]
 }
-compute "score" {
+var "score" {
   type = "number"
   expression = double(1)
 }
@@ -90,11 +90,11 @@ forEach "loop" {
   }
 }
 group "closing" {
-  present "thanks" {
+  display "thanks" {
     content = "Thank you."
   }
 }
-terminationReason "done" {
+outcome "done" {
   disposition = "complete"
 }
 quota "targets" {

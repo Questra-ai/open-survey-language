@@ -28,13 +28,13 @@ export type ExpressionMemberSpec = {
    * Returning `undefined` means "I don't know" — the verifier defers to
    * a permissive default (no finding emitted). Use this for members
    * whose applicability depends on the binding's DataType, not on its
-   * resource kind (e.g. `.contains` only makes sense on manyOf/oneOf
+   * resource kind (e.g. `.contains` only makes sense on checkbox/radio
    * answers, but the check happens elsewhere).
    */
   appliesToKind?: (kind: Resource["kind"]) => boolean | undefined;
   /**
    * Predicate over a resource kind: returns `true` when accessing this
-   * member yields an ARRAY (e.g. `selected` on `manyOf`/`orderOf`).
+   * member yields an ARRAY (e.g. `selected` on `checkbox`/`rank`).
    * The verifier uses this to flag the broadcast pattern
    * `<binding>.<arrayMember>.<prop>` and steer the author toward a
    * `[for it in <binding>.<arrayMember> : it.<prop>]` comprehension
@@ -90,7 +90,7 @@ const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     name: "value",
     kind: "property",
     description:
-      'The bound value of the resource. On `scalar` / `oneOf` inputs, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `videoResponse`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `oneOf` / `manyOf` / `orderOf` / `matrix` / `cardSort` / `maxdiffPick` / `conjointPick` / `videoResponse` / `textHighlight`), `compute`, and `receive`.',
+      'The bound value of the resource. On `scalar` / `radio` inputs, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `radio` / `checkbox` / `rank` / `matrix` / `cardSort` / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.',
     appliesToKind: exposesValueByKind,
     example: "s2.value === 1",
   },
@@ -106,7 +106,7 @@ const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     name: "answered",
     kind: "property",
     description:
-      "True when the respondent submitted or supplied a value for this binding (distinct from `.presented`, which is only that the resource ran). Available on input bindings and `receive`.",
+      "True when the respondent submitted or supplied a value for this binding (distinct from `.presented`, which is only that the resource ran). Available on input bindings and `param`.",
     appliesToKind: exposesAnsweredByKind,
     example: "q1.answered",
   },
@@ -123,26 +123,26 @@ const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     name: "selected",
     kind: "property",
     description:
-      "The selected Choice for `oneOf`/`scalar` (a single Choice — `q.selected.label` accesses its label), or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`q.selected.label` for a `manyOf`) is forbidden — use `[for c in q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], q.value)` predicates.",
+      "The selected Choice for `radio`/`scalar` (a single Choice — `q.selected.label` accesses its label), or `Choice[]` for `checkbox`/`rank` (the array of selected Choices in selection / rank order). Bare member access on the array form (`q.selected.label` for a `checkbox`) is forbidden — use `[for c in q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `var` whose `choice {}` blocks use `when = contains([...], q.value)` predicates.",
     returnsArrayOnKind: outputArray("selected"),
     example:
-      "q1.selected.label  // oneOf — single Choice; for manyOf use [for c in q1.selected : c.label]",
+      "q1.selected.label  // radio — single Choice; for checkbox use [for c in q1.selected : c.label]",
   },
   {
     name: "assigned",
     kind: "property",
     description:
-      'The per-respondent assignment produced by a `sample` or `cross` resource. For sample the shape is `T[rounds][pickN]`; for cross it is `Tuple[tasksPerVersion][conceptsPerTask]`. The canonical iterator for `forEach` — wrap your per-screen ask (`maxdiffPick`, `conjointPick`, or any `oneOf` / etc.) in `forEach { over = <name>.assigned, as = "..." }` so the loop runs once per round and the inner ask sees the per-iteration `T[]`.',
+      'The per-respondent assignment produced by a `sample` or `cross` resource. For sample the shape is `T[rounds][pickN]`; for cross it is `Tuple[tasksPerVersion][conceptsPerTask]`. The canonical iterator for `forEach` — wrap your per-screen ask (`maxdiff`, `conjoint`, or any `radio` / etc.) in `forEach { over = <name>.assigned, as = "..." }` so the loop runs once per round and the inner ask sees the per-iteration `T[]`.',
     appliesToKind: outputAvailable("assigned"),
     returnsArrayOnKind: outputArray("assigned"),
     example:
-      'forEach "claimsLoop" { over = claimSets.assigned, as = "claim"; maxdiffPick "q1" { items = claim, ... } }',
+      'forEach "claimsLoop" { over = claimSets.assigned, as = "claim"; maxdiff "q1" { items = claim, ... } }',
   },
   {
     name: "most",
     kind: "property",
     description:
-      'On a `maxdiffPick` ask, the item the respondent picked as "most" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items` (typically the per-iteration `as` binding of an enclosing `forEach` over `<sample>.assigned`). When the sample\'s `items` are Choice-like records (`{ value, label, ... }`), `q1.most` is one such record and `q1.most.label` is the picked label. Read inside the body of the enclosing `forEach`. To get the array of picks across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.most]` — returns the per-screen picks as a `T[]` of length `rounds`.',
+      'On a `maxdiff` ask, the item the respondent picked as "most" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items` (typically the per-iteration `as` binding of an enclosing `forEach` over `<sample>.assigned`). When the sample\'s `items` are Choice-like records (`{ value, label, ... }`), `q1.most` is one such record and `q1.most.label` is the picked label. Read inside the body of the enclosing `forEach`. To get the array of picks across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.most]` — returns the per-screen picks as a `T[]` of length `rounds`.',
     appliesToKind: outputAvailable("most"),
     returnsArrayOnKind: outputArray("most"),
     example: "q1.most.label  // inside the enclosing forEach body",
@@ -151,7 +151,7 @@ const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     name: "least",
     kind: "property",
     description:
-      'On a `maxdiffPick` ask, the item the respondent picked as "least" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items`. When the sample\'s `items` are Choice-like records, `q1.least.label` is the picked label. To get the array across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.least]`.',
+      'On a `maxdiff` ask, the item the respondent picked as "least" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items`. When the sample\'s `items` are Choice-like records, `q1.least.label` is the picked label. To get the array across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.least]`.',
     appliesToKind: outputAvailable("least"),
     returnsArrayOnKind: outputArray("least"),
     example: "q1.least.label  // inside the enclosing forEach body",

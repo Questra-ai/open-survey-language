@@ -23,7 +23,7 @@ group "sizing" {
     "ui/options"   = { zones = ["chest", "waist"], mirrored = false }
   }
 
-  oneOf "chest" {
+  radio "chest" {
     prompt = "How does the jacket fit across the chest?"
     choices = [
       { value = "tight", label = "Too tight" },
@@ -37,7 +37,7 @@ group "sizing" {
     }
   }
 
-  oneOf "waist" {
+  radio "waist" {
     prompt = "How does the jacket fit at the waist?"
     choices = [
       { value = "tight", label = "Too tight" },

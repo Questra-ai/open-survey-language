@@ -1,5 +1,5 @@
 {
-  "oneOf": {
+  "radio": {
     "selected": [true, false],
     "entryTrace": [true, true],
     "otherText": [true, false],
@@ -17,7 +17,7 @@
     "telemetry": [true, false],
     "id": [true, false]
   },
-  "manyOf": {
+  "checkbox": {
     "selected": [true, true],
     "value": [true, true],
     "answered": [true, false],

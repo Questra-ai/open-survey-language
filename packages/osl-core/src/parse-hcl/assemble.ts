@@ -22,7 +22,7 @@ import { readTranslations, type Translations } from "../shared/translations.ts";
  * Nested-body resources (`forEach`, `group`) nest other resources; the
  * scanner recovers each parent's child blocks in document order, and the
  * assembler recurses into the body — looking up children inside the
- * parent's own hcl2json subtree (`forEach.<label>[0].oneOf.Q1[0]`, etc.)
+ * parent's own hcl2json subtree (`forEach.<label>[0].radio.Q1[0]`, etc.)
  * — and attaches the resulting `Resource[]` via a private symbol key for
  * the kind's `fromHcl` to read.
  */
@@ -56,7 +56,7 @@ import {
   asValidation,
   mapChoice,
   mapChoiceSource,
-  mapComputeChoice,
+  mapVarChoice,
   mapExternalSource,
   mapMatrixAnswer,
   mapValue,
@@ -88,8 +88,8 @@ export function assembleProgram(
  * Assemble one scanned block against `treeNode` (the hcl2json subtree
  * containing the block's per-kind grouping). Per-frame `cursors` drain
  * repeated kind+label slots in order — fresh cursors at each forEach
- * recursion guarantee that, e.g., `oneOf "Q1"` at the top level and an
- * `oneOf "Q1"` inside a forEach body don't drain the same hcl2json
+ * recursion guarantee that, e.g., `radio "Q1"` at the top level and an
+ * `radio "Q1"` inside a forEach body don't drain the same hcl2json
  * array.
  */
 function assembleBlock(
@@ -374,7 +374,7 @@ function makeHclMapContext(): HclMapContext {
     readResourceTags,
     mapChoiceSource,
     mapChoice,
-    mapComputeChoice,
+    mapVarChoice,
     mapExternalSource,
     mapMatrixAnswer,
     asInputSpec,

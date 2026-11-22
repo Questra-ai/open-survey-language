@@ -7,10 +7,10 @@ describe("orderHiddenResourcesAfterDependencies", () => {
     const program: Program = [
       metadata(),
       quota("sampleCells", ["Q2 == 1", "Q8 == 2"]),
-      oneOf("Q1"),
-      oneOf("Q2"),
-      oneOf("Q8"),
-      oneOf("Q9"),
+      radio("Q1"),
+      radio("Q2"),
+      radio("Q8"),
+      radio("Q9"),
     ];
 
     expect(names(orderHiddenResourcesAfterDependencies(program))).toEqual([
@@ -23,12 +23,12 @@ describe("orderHiddenResourcesAfterDependencies", () => {
     ]);
   });
 
-  it("moves computes before fixed visible consumers when dependencies allow it", () => {
+  it("moves vars before fixed visible consumers when dependencies allow it", () => {
     const program: Program = [
       metadata(),
-      oneOf("Q1"),
-      oneOf("Q2", { when: "Derived == 1" }),
-      compute("Derived", "Q1 == 1"),
+      radio("Q1"),
+      radio("Q2", { when: "Derived == 1" }),
+      varResource("Derived", "Q1 == 1"),
     ];
 
     expect(names(orderHiddenResourcesAfterDependencies(program))).toEqual([
@@ -43,11 +43,11 @@ describe("orderHiddenResourcesAfterDependencies", () => {
     const program: Program = [
       metadata(),
       sample("earlySample"),
-      oneOf("Q1"),
+      radio("Q1"),
       quota("lateQuota", ["Q3 == 1"]),
-      oneOf("Q2"),
-      oneOf("Q3"),
-      compute("helper", "Q1 == 1"),
+      radio("Q2"),
+      radio("Q3"),
+      varResource("helper", "Q1 == 1"),
     ];
 
     const ordered = orderHiddenResourcesAfterDependencies(program);
@@ -64,14 +64,14 @@ describe("orderHiddenResourcesAfterDependencies", () => {
     ]);
   });
 
-  it("does not let unrelated hidden resources block a compute from its visible consumer", () => {
+  it("does not let unrelated hidden resources block a var from its visible consumer", () => {
     const program: Program = [
       metadata(),
-      oneOf("Q1"),
-      oneOf("Q2", { when: "helper == true" }),
+      radio("Q1"),
+      radio("Q2", { when: "helper == true" }),
       quota("lateQuota", ["Q3 == 1"]),
-      oneOf("Q3"),
-      compute("helper", "Q1 == 1"),
+      radio("Q3"),
+      varResource("helper", "Q1 == 1"),
     ];
 
     expect(names(orderHiddenResourcesAfterDependencies(program))).toEqual([
@@ -88,9 +88,9 @@ describe("orderHiddenResourcesAfterDependencies", () => {
     const program: Program = [
       metadata(),
       quota("sampleCells", ['Q2 == "Q8"']),
-      oneOf("Q1"),
-      oneOf("Q2"),
-      oneOf("Q8"),
+      radio("Q1"),
+      radio("Q2"),
+      radio("Q8"),
     ];
 
     expect(names(orderHiddenResourcesAfterDependencies(program))).toEqual([
@@ -102,22 +102,22 @@ describe("orderHiddenResourcesAfterDependencies", () => {
     ]);
   });
 
-  it("moves compute resources after matrix and multi-select dependencies used in comprehensions", () => {
+  it("moves var resources after matrix and multi-select dependencies used in comprehensions", () => {
     const program: Program = [
       metadata(),
-      compute(
+      varResource(
         "selfHasNoListedAsthmaMedication",
         "length([for row in Q14a.rows : row if contains([1, 2, 3, 4, 5, 6, 7, 9, 10], row.value) && contains([1, 2], Q14a.value[row.value])]) == 0 && length([for value in Q14b : value if contains([16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36], value)]) == 0",
       ),
-      compute(
+      varResource(
         "childHasNoListedAsthmaMedication",
         "length([for row in Q15a.rows : row if contains([1, 2], Q15a.value[row.value])]) == 0 && length([for value in Q15b : value if contains([16, 17, 18], value)]) == 0",
       ),
-      oneOf("Q1"),
+      radio("Q1"),
       matrix("Q14a"),
-      manyOf("Q14b"),
+      checkbox("Q14b"),
       matrix("Q15a"),
-      manyOf("Q15b"),
+      checkbox("Q15b"),
       {
         kind: "terminate",
         name: "terminate7",
@@ -144,9 +144,9 @@ function metadata(): Resource {
   return { kind: "metadata", name: "Test", locale: "en-US" };
 }
 
-function oneOf(name: string, extra: Partial<Resource> = {}): Resource {
+function radio(name: string, extra: Partial<Resource> = {}): Resource {
   return {
-    kind: "oneOf",
+    kind: "radio",
     name,
     prompt: name,
     choices: {
@@ -160,9 +160,9 @@ function oneOf(name: string, extra: Partial<Resource> = {}): Resource {
   } as Resource;
 }
 
-function manyOf(name: string): Resource {
+function checkbox(name: string): Resource {
   return {
-    kind: "manyOf",
+    kind: "checkbox",
     name,
     prompt: name,
     choices: {
@@ -200,9 +200,9 @@ function matrix(name: string): Resource {
   };
 }
 
-function compute(name: string, expression: string): Resource {
+function varResource(name: string, expression: string): Resource {
   return {
-    kind: "compute",
+    kind: "var",
     name,
     type: "boolean",
     expression,
@@ -246,7 +246,7 @@ function visibleNames(program: Program): string[] {
   return names(
     program.filter(
       (resource) =>
-        !["compute", "quota", "sample", "cross"].includes(resource.kind),
+        !["var", "quota", "sample", "cross"].includes(resource.kind),
     ),
   );
 }

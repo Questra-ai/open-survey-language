@@ -1,26 +1,26 @@
 import { describe, expect, it } from "vitest";
 
-import type { ManyOfResource } from "../resources/many-of.ts";
-import type { OneOfResource } from "../resources/one-of.ts";
+import type { CheckboxResource } from "../resources/checkbox.ts";
+import type { RadioResource } from "../resources/radio.ts";
 import type { Identifier } from "../shared/identifier.ts";
 
 import { synthesizeChoiceTerminates } from "./choice-terminates.ts";
 
-function oneOf(name: string, choices: OneOfResource["choices"]): OneOfResource {
+function radio(name: string, choices: RadioResource["choices"]): RadioResource {
   return {
-    kind: "oneOf",
+    kind: "radio",
     name: name as Identifier,
     prompt: "p",
     choices,
   };
 }
 
-function manyOf(
+function checkbox(
   name: string,
-  choices: ManyOfResource["choices"],
-): ManyOfResource {
+  choices: CheckboxResource["choices"],
+): CheckboxResource {
   return {
-    kind: "manyOf",
+    kind: "checkbox",
     name: name as Identifier,
     prompt: "p",
     choices,
@@ -29,7 +29,7 @@ function manyOf(
 
 describe("synthesizeChoiceTerminates", () => {
   it("returns [] when no choice carries terminate", () => {
-    const r = oneOf("S1", {
+    const r = radio("S1", {
       kind: "static",
       choices: [
         { value: 1, label: "A" },
@@ -40,15 +40,15 @@ describe("synthesizeChoiceTerminates", () => {
   });
 
   it("returns [] for non-static choice sources", () => {
-    const r = oneOf("S1", {
+    const r = radio("S1", {
       kind: "fromSelections",
       sourceName: "P" as Identifier,
     });
     expect(synthesizeChoiceTerminates(r)).toEqual([]);
   });
 
-  it("oneOf, single flagged choice → equality predicate", () => {
-    const r = oneOf("S1", {
+  it("radio, single flagged choice → equality predicate", () => {
+    const r = radio("S1", {
       kind: "static",
       choices: [
         { value: 1, label: "A" },
@@ -62,8 +62,8 @@ describe("synthesizeChoiceTerminates", () => {
     expect(synth[0]!.when).toBe("S1.value == 2");
   });
 
-  it("oneOf, multiple choices same code → unioned with ||", () => {
-    const r = oneOf("S1", {
+  it("radio, multiple choices same code → unioned with ||", () => {
+    const r = radio("S1", {
       kind: "static",
       choices: [
         { value: 1, label: "A" },
@@ -75,8 +75,8 @@ describe("synthesizeChoiceTerminates", () => {
     expect(t!.when).toBe("S1.value == 4 || S1.value == 5");
   });
 
-  it("oneOf, mixed codes → one synthetic per bucket, named by code", () => {
-    const r = oneOf("S1", {
+  it("radio, mixed codes → one synthetic per bucket, named by code", () => {
+    const r = radio("S1", {
       kind: "static",
       choices: [
         { value: 4, label: "D", terminate: { code: "TermA" as Identifier } },
@@ -90,8 +90,8 @@ describe("synthesizeChoiceTerminates", () => {
     ]);
   });
 
-  it("manyOf, multiple choices same code → unioned contains", () => {
-    const r = manyOf("M1", {
+  it("checkbox, multiple choices same code → unioned contains", () => {
+    const r = checkbox("M1", {
       kind: "static",
       choices: [
         { value: "red", label: "Red" },
@@ -112,7 +112,7 @@ describe("synthesizeChoiceTerminates", () => {
   });
 
   it("defaults missing code to screenOut", () => {
-    const r = oneOf("S1", {
+    const r = radio("S1", {
       kind: "static",
       choices: [{ value: 1, label: "A", terminate: {} }],
     });
@@ -121,7 +121,7 @@ describe("synthesizeChoiceTerminates", () => {
   });
 
   it("preserves first non-empty message in a bucket", () => {
-    const r = oneOf("S1", {
+    const r = radio("S1", {
       kind: "static",
       choices: [
         { value: 1, label: "A", terminate: { code: "X" as Identifier } },
@@ -137,7 +137,7 @@ describe("synthesizeChoiceTerminates", () => {
   });
 
   it("boolean and number value literals are unquoted; strings quoted", () => {
-    const r = oneOf("Mix", {
+    const r = radio("Mix", {
       kind: "static",
       choices: [
         { value: true, label: "Y", terminate: { code: "X" as Identifier } },
@@ -147,7 +147,7 @@ describe("synthesizeChoiceTerminates", () => {
   });
 
   it("escapes embedded quotes in string values", () => {
-    const r = manyOf("Q", {
+    const r = checkbox("Q", {
       kind: "static",
       choices: [
         {

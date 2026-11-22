@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { Program, Resource } from "./types.ts";
 import { verifyProgram } from "./verifier.ts";
 
-const baseOneOf = (overrides: Partial<Resource> = {}): Resource =>
+const baseRadio = (overrides: Partial<Resource> = {}): Resource =>
   ({
-    kind: "oneOf",
+    kind: "radio",
     name: "S1",
     prompt: "Pick one of these.",
     choices: {
@@ -17,9 +17,9 @@ const baseOneOf = (overrides: Partial<Resource> = {}): Resource =>
     ...overrides,
   }) as Resource;
 
-const baseManyOf = (overrides: Partial<Resource> = {}): Resource =>
+const baseCheckbox = (overrides: Partial<Resource> = {}): Resource =>
   ({
-    kind: "manyOf",
+    kind: "checkbox",
     name: "M1",
     prompt: "Pick all that apply.",
     choices: {
@@ -38,7 +38,7 @@ describe("verifyProgram", () => {
   describe("duplicate top-level resource names", () => {
     it("flags a second top-level resource sharing a name with the first as low", () => {
       const r = verifyProgram(
-        program(baseOneOf({ name: "Q1" }), baseOneOf({ name: "Q1" })),
+        program(baseRadio({ name: "Q1" }), baseRadio({ name: "Q1" })),
       );
       const finding = r.triage.find(
         (t) =>
@@ -54,7 +54,7 @@ describe("verifyProgram", () => {
 
     it("does not flag the first occurrence of a duplicate name", () => {
       const r = verifyProgram(
-        program(baseOneOf({ name: "Q1" }), baseOneOf({ name: "Q1" })),
+        program(baseRadio({ name: "Q1" }), baseRadio({ name: "Q1" })),
       );
       const finding = r.triage.find(
         (t) =>
@@ -102,12 +102,12 @@ describe("verifyProgram", () => {
 
     it("flags a forEach body resource colliding with a top-level resource", () => {
       const r = verifyProgram(
-        program(baseOneOf({ name: "Q1" }), {
+        program(baseRadio({ name: "Q1" }), {
           kind: "forEach",
           name: "loop",
           over: "[1, 2]",
           as: "i",
-          body: [baseOneOf({ name: "Q1" })],
+          body: [baseRadio({ name: "Q1" })],
         } as Resource),
       );
       const finding = r.triage.find(
@@ -123,7 +123,7 @@ describe("verifyProgram", () => {
 
   describe("declared pages", () => {
     it("checks typed references and permits forward declarations", () => {
-      const ask = baseOneOf({
+      const ask = baseRadio({
         page: { kind: "resourceReference", targetKind: "page", name: "Intro" },
       });
       expect(
@@ -141,7 +141,7 @@ describe("verifyProgram", () => {
 
   describe("expression scope", () => {
     it("flags `when` referencing an undeclared identifier", () => {
-      const ask = baseOneOf({
+      const ask = baseRadio({
         when: "contains(NotARealQ, 1)",
       } as Partial<Resource>);
       const r = verifyProgram(program(ask));
@@ -152,8 +152,8 @@ describe("verifyProgram", () => {
     it("accepts `when` referencing an upstream input binding", () => {
       const r = verifyProgram(
         program(
-          baseOneOf(),
-          baseOneOf({
+          baseRadio(),
+          baseRadio({
             name: "S2",
             when: "contains(S1, 1)",
           } as Partial<Resource>),
@@ -171,7 +171,7 @@ describe("verifyProgram", () => {
       // denominator. Surface a low-confidence finding pointing at the
       // offending bucket field.
       const metadata = { kind: "metadata", name: "X" } as unknown as Resource;
-      const Q1 = baseManyOf({ name: "Q1" } as Partial<Resource>);
+      const Q1 = baseCheckbox({ name: "Q1" } as Partial<Resource>);
       const quota = {
         kind: "quota",
         name: "percentBucket",
@@ -193,7 +193,7 @@ describe("verifyProgram", () => {
         name: "X",
         totalRespondents: 800,
       } as unknown as Resource;
-      const Q1 = baseManyOf({ name: "Q1" } as Partial<Resource>);
+      const Q1 = baseCheckbox({ name: "Q1" } as Partial<Resource>);
       const quota = {
         kind: "quota",
         name: "percentBucket",
@@ -221,7 +221,7 @@ describe("verifyProgram", () => {
           { name: "cream", when: "contains(Q0A, 2)", target: 320 },
         ],
       } as unknown as Resource;
-      const Q0A = baseManyOf({ name: "Q0A" } as Partial<Resource>);
+      const Q0A = baseCheckbox({ name: "Q0A" } as Partial<Resource>);
       const r = verifyProgram(program(quota, Q0A));
       const finding = r.triage.find((t) =>
         t.path.startsWith("program[0].buckets"),
@@ -232,8 +232,8 @@ describe("verifyProgram", () => {
     it("treats `length` and `contains` as builtin functions", () => {
       const r = verifyProgram(
         program(
-          baseManyOf({ name: "Q1" } as Partial<Resource>),
-          baseOneOf({
+          baseCheckbox({ name: "Q1" } as Partial<Resource>),
+          baseRadio({
             name: "S2",
             when: "length(Q1) > 0 && contains(Q1, 1)",
           } as Partial<Resource>),
@@ -253,8 +253,8 @@ describe("verifyProgram", () => {
       // not produce a spurious "undeclared identifier" finding.
       const r = verifyProgram(
         program(
-          baseOneOf({ name: "S1" } as Partial<Resource>),
-          baseManyOf({
+          baseRadio({ name: "S1" } as Partial<Resource>),
+          baseCheckbox({
             name: "S2",
             choices: {
               kind: "fromSelections",
@@ -272,8 +272,8 @@ describe("verifyProgram", () => {
       for (const param of ["c", "item"]) {
         const r = verifyProgram(
           program(
-            baseOneOf({ name: "S1" } as Partial<Resource>),
-            baseManyOf({
+            baseRadio({ name: "S1" } as Partial<Resource>),
+            baseCheckbox({
               name: "S2",
               choices: {
                 kind: "fromSelections",
@@ -296,7 +296,7 @@ describe("verifyProgram", () => {
     // S5 does — and the finding should point that out so a reviewer can
     // resolve the typo.
     it("flags `contains(<binding>, <V>)` when V is not a choice of the binding", () => {
-      const S5 = baseManyOf({
+      const S5 = baseCheckbox({
         name: "S5",
         choices: {
           kind: "static",
@@ -306,7 +306,7 @@ describe("verifyProgram", () => {
           ],
         },
       } as Partial<Resource>);
-      const S6 = baseManyOf({
+      const S6 = baseCheckbox({
         name: "S6",
         choices: {
           kind: "static",
@@ -332,7 +332,7 @@ describe("verifyProgram", () => {
     });
 
     it("flags `<binding> == <V>` when V is not a choice of the binding", () => {
-      const S2 = baseOneOf({
+      const S2 = baseRadio({
         name: "S2",
         choices: {
           kind: "static",
@@ -342,7 +342,7 @@ describe("verifyProgram", () => {
           ],
         },
       } as Partial<Resource>);
-      const next = baseOneOf({
+      const next = baseRadio({
         name: "S3",
         when: "S2 == 99",
       } as Partial<Resource>);
@@ -358,7 +358,7 @@ describe("verifyProgram", () => {
     });
 
     it("also flags the symmetric form `<V> == <binding>`", () => {
-      const S2 = baseOneOf({
+      const S2 = baseRadio({
         name: "S2",
         choices: {
           kind: "static",
@@ -368,7 +368,7 @@ describe("verifyProgram", () => {
           ],
         },
       } as Partial<Resource>);
-      const next = baseOneOf({
+      const next = baseRadio({
         name: "S3",
         when: "99 == S2",
       } as Partial<Resource>);
@@ -384,7 +384,7 @@ describe("verifyProgram", () => {
     });
 
     it("also flags `<binding>.value == <V>` (explicit `.value` accessor)", () => {
-      const S2 = baseOneOf({
+      const S2 = baseRadio({
         name: "S2",
         choices: {
           kind: "static",
@@ -394,7 +394,7 @@ describe("verifyProgram", () => {
           ],
         },
       } as Partial<Resource>);
-      const next = baseOneOf({
+      const next = baseRadio({
         name: "S3",
         when: "S2.value == 99",
       } as Partial<Resource>);
@@ -410,7 +410,7 @@ describe("verifyProgram", () => {
     });
 
     it("does NOT flag a valid value reference", () => {
-      const S2 = baseOneOf({
+      const S2 = baseRadio({
         name: "S2",
         choices: {
           kind: "static",
@@ -420,7 +420,7 @@ describe("verifyProgram", () => {
           ],
         },
       } as Partial<Resource>);
-      const next = baseOneOf({
+      const next = baseRadio({
         name: "S3",
         when: "S2 == 1",
       } as Partial<Resource>);
@@ -437,7 +437,7 @@ describe("verifyProgram", () => {
       // Q1 sources its choices from another ask (transitive); the
       // verifier doesn't statically know its choice set, so any value
       // reference is unverifiable. Skip rather than false-positive.
-      const Q0 = baseManyOf({
+      const Q0 = baseCheckbox({
         name: "Q0",
         choices: {
           kind: "static",
@@ -447,11 +447,11 @@ describe("verifyProgram", () => {
           ],
         },
       } as Partial<Resource>);
-      const Q1 = baseManyOf({
+      const Q1 = baseCheckbox({
         name: "Q1",
         choices: { kind: "fromSelections", sourceName: "Q0" },
       } as Partial<Resource>);
-      const next = baseOneOf({
+      const next = baseRadio({
         name: "Q2",
         when: "contains(Q1, 999)",
       } as Partial<Resource>);
@@ -467,9 +467,9 @@ describe("verifyProgram", () => {
     });
 
     it("does NOT flag when the value side is computed (not a literal)", () => {
-      // `contains(Q1, otherCompute.value)` — the right-hand value is a
+      // `contains(Q1, otherVar.value)` — the right-hand value is a
       // runtime expression. Skip rather than guess.
-      const Q1 = baseManyOf({
+      const Q1 = baseCheckbox({
         name: "Q1",
         choices: {
           kind: "static",
@@ -480,12 +480,12 @@ describe("verifyProgram", () => {
         },
       } as Partial<Resource>);
       const helper = {
-        kind: "compute",
+        kind: "var",
         name: "TARGET",
         type: "integer",
         expression: "1",
       } as unknown as Resource;
-      const next = baseOneOf({
+      const next = baseRadio({
         name: "Q2",
         when: "contains(Q1, TARGET.value)",
       } as Partial<Resource>);
@@ -504,15 +504,15 @@ describe("verifyProgram", () => {
       // Code 1 is a valid choice on both S5 and S6 — when the model
       // writes `contains(S7, 1)` and S7 has no item 1, the finding
       // should mention both S5 and S6 as candidates.
-      const S5 = baseManyOf({
+      const S5 = baseCheckbox({
         name: "S5",
         choices: { kind: "static", choices: [{ value: 1, label: "A" }] },
       } as Partial<Resource>);
-      const S6 = baseManyOf({
+      const S6 = baseCheckbox({
         name: "S6",
         choices: { kind: "static", choices: [{ value: 1, label: "A" }] },
       } as Partial<Resource>);
-      const S7 = baseManyOf({
+      const S7 = baseCheckbox({
         name: "S7",
         choices: { kind: "static", choices: [{ value: 99, label: "X" }] },
       } as Partial<Resource>);
@@ -538,11 +538,11 @@ describe("verifyProgram", () => {
       // The same erroneous pair appearing on both sides of a logical OR
       // should produce a single finding, not two — the model only needs
       // to be told once.
-      const S2 = baseOneOf({
+      const S2 = baseRadio({
         name: "S2",
         choices: { kind: "static", choices: [{ value: 1, label: "A" }] },
       } as Partial<Resource>);
-      const next = baseOneOf({
+      const next = baseRadio({
         name: "S3",
         when: "contains(S2, 99) || S2 == 99",
       } as Partial<Resource>);
@@ -568,8 +568,8 @@ describe("verifyProgram", () => {
     it("does NOT flag `S1.presented` — input bindings expose presented", () => {
       const r = verifyProgram(
         program(
-          baseOneOf(),
-          baseOneOf({ name: "S2", when: "S1.presented" } as Partial<Resource>),
+          baseRadio(),
+          baseRadio({ name: "S2", when: "S1.presented" } as Partial<Resource>),
         ),
       );
       const expr = r.triage.filter((t) => t.path.endsWith(".when"));
@@ -581,8 +581,8 @@ describe("verifyProgram", () => {
     it("does NOT flag `S1.value` — input bindings expose value", () => {
       const r = verifyProgram(
         program(
-          baseOneOf(),
-          baseOneOf({
+          baseRadio(),
+          baseRadio({
             name: "S2",
             when: "S1.value === 1",
           } as Partial<Resource>),
@@ -603,7 +603,7 @@ describe("verifyProgram", () => {
             name: "Brands",
             choices: [{ value: 1, label: "Acme" }],
           } as Resource,
-          baseOneOf({ when: "Brands.value" } as Partial<Resource>),
+          baseRadio({ when: "Brands.value" } as Partial<Resource>),
         ),
       );
       const finding = r.triage.find((t) =>
@@ -622,7 +622,7 @@ describe("verifyProgram", () => {
             name: "Brands",
             choices: [{ value: 1, label: "Acme" }],
           } as Resource,
-          baseOneOf({ when: "Brands.presented" } as Partial<Resource>),
+          baseRadio({ when: "Brands.presented" } as Partial<Resource>),
         ),
       );
       const finding = r.triage.find((t) =>
@@ -633,7 +633,7 @@ describe("verifyProgram", () => {
       expect(finding?.level).toBe("low");
     });
 
-    it("flags `quota.value` in compute routing as low (blocking)", () => {
+    it("flags `quota.value` in var routing as low (blocking)", () => {
       const r = verifyProgram(
         program(
           {
@@ -642,7 +642,7 @@ describe("verifyProgram", () => {
             buckets: [{ name: "total", when: "true", max: 99999 }],
           } as Resource,
           {
-            kind: "compute",
+            kind: "var",
             name: "tagStart",
             type: "single",
             choices: {
@@ -668,7 +668,7 @@ describe("verifyProgram", () => {
     it("accepts arbitrary researcher-defined codes", () => {
       // Termination codes are author-defined — there is no fixed canonical
       // enum. The verifier accepts any non-empty code that resolves to a
-      // declared `terminationReason` resource.
+      // declared `outcome` resource.
       const r = verifyProgram(
         program({
           kind: "terminate",
@@ -683,28 +683,28 @@ describe("verifyProgram", () => {
     });
 
     it("forward-jumps to a target declared later are silent", () => {
-      // `goto` is the entire point of forward jumping. The verifier only
-      // flags goto when the target is declared NOWHERE in the program; a
+      // `skip` is the entire point of forward jumping. The verifier only
+      // flags skip when the target is declared NOWHERE in the program; a
       // jump to a target that appears later in document order is the
       // normal, intended use and should produce no finding.
       const r = verifyProgram(
         program(
-          baseOneOf(),
-          { kind: "goto", name: "JumpAhead", target: "S99" } as Resource,
-          baseOneOf({ name: "S99", prompt: "Way later." } as Partial<Resource>),
+          baseRadio(),
+          { kind: "skip", name: "JumpAhead", target: "S99" } as Resource,
+          baseRadio({ name: "S99", prompt: "Way later." } as Partial<Resource>),
         ),
       );
       const finding = r.triage.find((t) => t.path.endsWith(".target"));
       expect(finding).toBeUndefined();
     });
 
-    it("flags a goto whose target is declared nowhere as medium", () => {
-      // A broken goto target is a real broken-program reference —
+    it("flags a skip whose target is declared nowhere as medium", () => {
+      // A broken skip target is a real broken-program reference —
       // downstream platform adapters reject it at upload time, so the
       // verifier elevates it past the advisory tier.
       const r = verifyProgram(
-        program(baseOneOf(), {
-          kind: "goto",
+        program(baseRadio(), {
+          kind: "skip",
           name: "JumpAhead",
           target: "NoSuchAsk",
         } as Resource),
@@ -715,12 +715,12 @@ describe("verifyProgram", () => {
       expect(finding?.reasons[0]).toMatch(/page declaration/);
     });
 
-    it("flags a goto whose target is a terminate resource as medium", () => {
+    it("flags a skip whose target is a terminate resource as medium", () => {
       const r = verifyProgram(
         program(
-          baseOneOf(),
+          baseRadio(),
           {
-            kind: "goto",
+            kind: "skip",
             name: "JumpToEnd",
             target: "terminate1",
             when: "S1.value == 99",
@@ -739,19 +739,19 @@ describe("verifyProgram", () => {
       expect(finding?.reasons[0]).toMatch(/choice.*terminate/);
     });
 
-    it("flags a goto whose target is another goto as medium", () => {
+    it("flags a skip whose target is another skip as medium", () => {
       const r = verifyProgram(
         program(
-          baseOneOf(),
-          { kind: "goto", name: "goto1", target: "goto2" } as Resource,
-          { kind: "goto", name: "goto2", target: "S99" } as Resource,
-          baseOneOf({ name: "S99", prompt: "Later." } as Partial<Resource>),
+          baseRadio(),
+          { kind: "skip", name: "skip1", target: "skip2" } as Resource,
+          { kind: "skip", name: "skip2", target: "S99" } as Resource,
+          baseRadio({ name: "S99", prompt: "Later." } as Partial<Resource>),
         ),
       );
       const finding = r.triage.find(
         (t) => t.path === "program[1].target" && t.level === "medium",
       );
-      expect(finding?.reasons[0]).toMatch(/goto resource/);
+      expect(finding?.reasons[0]).toMatch(/skip resource/);
     });
 
     it("accepts canonical terminate reasons", () => {
@@ -770,14 +770,14 @@ describe("verifyProgram", () => {
   });
 
   describe("array-binding scalar comparison", () => {
-    // The canonical idiom for `manyOf` / `orderOf` (array-valued
+    // The canonical idiom for `checkbox` / `rank` (array-valued
     // bindings) is `contains(Q, v)` / `!contains(Q, v)`. A literal
     // `Q == v` / `Q != v` / `Q.value == v` always evaluates against the
     // entire array vs. a scalar — never matches any non-empty selection.
     // The verifier surfaces this with a concrete rewrite hint.
 
-    it("flags `manyOf` bare-name `==` against a numeric literal and steers to `contains`", () => {
-      const ask: Resource = baseManyOf({ name: "S14" });
+    it("flags `checkbox` bare-name `==` against a numeric literal and steers to `contains`", () => {
+      const ask: Resource = baseCheckbox({ name: "S14" });
       const t: Resource = {
         kind: "terminate",
         name: "terminate1",
@@ -792,11 +792,11 @@ describe("verifyProgram", () => {
       expect(finding?.level).toBe("medium");
       const text = finding!.reasons.join(" ");
       expect(text).toContain("multi-select");
-      expect(text).toContain("manyOf");
+      expect(text).toContain("checkbox");
     });
 
-    it("flags `manyOf` `.value` `!=` against a numeric literal and steers to `!contains`", () => {
-      const ask: Resource = baseManyOf({ name: "S14" });
+    it("flags `checkbox` `.value` `!=` against a numeric literal and steers to `!contains`", () => {
+      const ask: Resource = baseCheckbox({ name: "S14" });
       const t: Resource = {
         kind: "terminate",
         name: "terminate1",
@@ -811,8 +811,8 @@ describe("verifyProgram", () => {
       expect(finding?.level).toBe("medium");
     });
 
-    it("flags `manyOf` `==` against a string literal with quoted suggestion", () => {
-      const ask: Resource = baseManyOf({
+    it("flags `checkbox` `==` against a string literal with quoted suggestion", () => {
+      const ask: Resource = baseCheckbox({
         name: "S14",
         choices: {
           kind: "static",
@@ -836,9 +836,9 @@ describe("verifyProgram", () => {
       expect(finding?.level).toBe("medium");
     });
 
-    it("flags `orderOf` `==` and reports the binding as ranked", () => {
+    it("flags `rank` `==` and reports the binding as ranked", () => {
       const ask: Resource = {
-        kind: "orderOf",
+        kind: "rank",
         name: "R1",
         prompt: "Rank these.",
         choices: {
@@ -858,7 +858,7 @@ describe("verifyProgram", () => {
       const finding = r.triage.find(
         (f) =>
           f.path === "program[1].when" &&
-          f.reasons.some((reason) => reason.includes("orderOf")),
+          f.reasons.some((reason) => reason.includes("rank")),
       );
       expect(finding?.level).toBe("medium");
       const text = finding!.reasons.join(" ");
@@ -866,8 +866,8 @@ describe("verifyProgram", () => {
       expect(text).toContain("contains(R1, 1)");
     });
 
-    it("does NOT flag `oneOf` `==` (single-select scalar comparison is canonical)", () => {
-      const ask: Resource = baseOneOf({ name: "Q4" });
+    it("does NOT flag `radio` `==` (single-select scalar comparison is canonical)", () => {
+      const ask: Resource = baseRadio({ name: "Q4" });
       const t: Resource = {
         kind: "terminate",
         name: "terminate1",
@@ -883,7 +883,7 @@ describe("verifyProgram", () => {
     });
 
     it("does NOT flag `Q == null` (presence-guard idiom — separate check)", () => {
-      const ask: Resource = baseManyOf({ name: "S14" });
+      const ask: Resource = baseCheckbox({ name: "S14" });
       const t: Resource = {
         kind: "terminate",
         name: "terminate1",
@@ -899,7 +899,7 @@ describe("verifyProgram", () => {
     });
 
     it("does NOT flag `length(Q) == 0` (the LHS is a function call, not the binding)", () => {
-      const ask: Resource = baseManyOf({ name: "S14" });
+      const ask: Resource = baseCheckbox({ name: "S14" });
       const t: Resource = {
         kind: "terminate",
         name: "terminate1",
@@ -915,8 +915,8 @@ describe("verifyProgram", () => {
     });
 
     it("flags both sides of a compound expression", () => {
-      const a: Resource = baseManyOf({ name: "S14" });
-      const b: Resource = baseManyOf({ name: "S15" });
+      const a: Resource = baseCheckbox({ name: "S14" });
+      const b: Resource = baseCheckbox({ name: "S15" });
       const t: Resource = {
         kind: "terminate",
         name: "terminate1",
@@ -931,7 +931,7 @@ describe("verifyProgram", () => {
     });
 
     it("dedupes a single (binding, op, value) triple within one expression", () => {
-      const ask: Resource = baseManyOf({ name: "S14" });
+      const ask: Resource = baseCheckbox({ name: "S14" });
       const t: Resource = {
         kind: "terminate",
         name: "terminate1",
@@ -1001,7 +1001,7 @@ describe("verifyProgram", () => {
         over: "[1, 2, 3]",
         as: "item",
         body: [
-          baseOneOf({
+          baseRadio({
             name: "S2",
             when: "item === 1",
           } as Partial<Resource>),
@@ -1022,7 +1022,7 @@ describe("verifyProgram", () => {
         as: "item",
         body: [],
       } as Resource;
-      const after = baseOneOf({
+      const after = baseRadio({
         name: "S2",
         when: "item === 1",
       } as Partial<Resource>);
@@ -1041,7 +1041,7 @@ describe("verifyProgram", () => {
         as: "claim",
         body: [
           {
-            kind: "maxdiffPick",
+            kind: "maxdiff",
             name: "Q1",
             prompt: "Which?",
             items: "claim",
@@ -1051,7 +1051,7 @@ describe("verifyProgram", () => {
         ],
       } as Resource;
       const after: Resource = {
-        kind: "compute",
+        kind: "var",
         name: "Q2",
         type: "array",
         expression: "[for it in claimsLoop.Q1 : it.most]",
@@ -1071,7 +1071,7 @@ describe("verifyProgram", () => {
         as: "claim",
         body: [
           {
-            kind: "maxdiffPick",
+            kind: "maxdiff",
             name: "Q1",
             prompt: "Which?",
             items: "claim",
@@ -1081,7 +1081,7 @@ describe("verifyProgram", () => {
         ],
       } as Resource;
       const after: Resource = {
-        kind: "compute",
+        kind: "var",
         name: "Q2",
         type: "array",
         expression: "Q1",
@@ -1103,7 +1103,7 @@ describe("verifyProgram", () => {
         as: "claim",
         body: [
           {
-            kind: "maxdiffPick",
+            kind: "maxdiff",
             name: "Q1",
             prompt: "Which?",
             items: "claim",
@@ -1113,7 +1113,7 @@ describe("verifyProgram", () => {
         ],
       } as Resource;
       const after: Resource = {
-        kind: "compute",
+        kind: "var",
         name: "Q2",
         type: "array",
         expression: "claimsLoop.Q1.most",
@@ -1137,7 +1137,7 @@ describe("verifyProgram", () => {
         as: "claim",
         body: [
           {
-            kind: "maxdiffPick",
+            kind: "maxdiff",
             name: "Q1",
             prompt: "Which?",
             items: "claim",
@@ -1145,7 +1145,7 @@ describe("verifyProgram", () => {
             rightLabel: "Least",
           },
           {
-            kind: "compute",
+            kind: "var",
             name: "Q1Echo",
             type: "value",
             expression: "Q1.most",
@@ -1262,7 +1262,7 @@ describe("verifyProgram", () => {
         answer: { kind: "pickOne" },
       } as Resource;
       const c: Resource = {
-        kind: "compute",
+        kind: "var",
         name: "rowLabels",
         type: "array",
         expression: "Q2.rows.label",
@@ -1304,7 +1304,7 @@ describe("verifyProgram", () => {
         },
         answer: { kind: "rate", scalar: "number", scale: { min: 1, max: 5 } },
       } as Resource;
-      const ask: Resource = baseOneOf({
+      const ask: Resource = baseRadio({
         name: "Q31",
         when: "Q30.r1 == 5",
       });
@@ -1338,7 +1338,7 @@ describe("verifyProgram", () => {
         },
         answer: { kind: "rate", scalar: "number", scale: { min: 1, max: 5 } },
       } as Resource;
-      const ask: Resource = baseOneOf({
+      const ask: Resource = baseRadio({
         name: "Q31",
         when: "Q30.c1 == 5",
       });
@@ -1357,7 +1357,7 @@ describe("verifyProgram", () => {
       // Whole-loop gating moved from `when` into `over`. A ternary that
       // evaluates to `null` skips the loop; the verifier must accept the
       // shape without spurious findings.
-      const upstream = baseOneOf({ name: "Q0" });
+      const upstream = baseRadio({ name: "Q0" });
       const fe: Resource = {
         kind: "forEach",
         name: "L1",
@@ -1381,7 +1381,7 @@ describe("verifyProgram", () => {
         randomize: "flip",
         body: [
           {
-            kind: "manyOf",
+            kind: "checkbox",
             name: "Q18",
             prompt: "Benefits?",
             choices: {
@@ -1392,7 +1392,7 @@ describe("verifyProgram", () => {
         ],
       } as Resource;
       const after: Resource = {
-        kind: "compute",
+        kind: "var",
         name: "echo",
         type: "array",
         items: "integer",
@@ -1429,7 +1429,7 @@ describe("verifyProgram", () => {
         name: "Outer",
         body: [
           {
-            kind: "goto",
+            kind: "skip",
             name: "Skip",
             target: "Q18",
           },
@@ -1438,7 +1438,7 @@ describe("verifyProgram", () => {
       const r = verifyProgram(program(g));
       const finding = r.triage.find((t) =>
         t.reasons.some((reason) =>
-          reason.includes('does not allow body kind "goto"'),
+          reason.includes('does not allow body kind "skip"'),
         ),
       );
       expect(finding?.level).toBe("low");
@@ -1447,7 +1447,7 @@ describe("verifyProgram", () => {
 
   describe("content markup", () => {
     it("flags HTML outside the allowed tags in prompt", () => {
-      const ask = baseOneOf({ prompt: "A <strong>bold thing." });
+      const ask = baseRadio({ prompt: "A <strong>bold thing." });
       const r = verifyProgram(program(ask));
       const finding = r.triage.find((t) =>
         t.reasons.some((r) => r.includes("<strong> is not allowed")),
@@ -1456,7 +1456,7 @@ describe("verifyProgram", () => {
     });
 
     it("flags an allowed tag that is never closed", () => {
-      const ask = baseOneOf({ prompt: "An <u>underlined thing." });
+      const ask = baseRadio({ prompt: "An <u>underlined thing." });
       const r = verifyProgram(program(ask));
       const finding = r.triage.find((t) =>
         t.reasons.some((r) => r.includes("<u> is never closed")),
@@ -1465,7 +1465,7 @@ describe("verifyProgram", () => {
     });
 
     it("accepts Markdown with the allowed tags", () => {
-      const ask = baseOneOf({
+      const ask = baseRadio({
         prompt:
           'A **bold** <u>underlined</u> <span style="color: #c00">red</span> thing.<br>Next line.',
       });
@@ -1477,8 +1477,8 @@ describe("verifyProgram", () => {
     it("does not flag a `${ident}` slot that resolves in scope", () => {
       const r = verifyProgram(
         program(
-          baseOneOf({ name: "S1" } as Partial<Resource>),
-          baseOneOf({
+          baseRadio({ name: "S1" } as Partial<Resource>),
+          baseRadio({
             name: "S2",
             prompt: "You picked ${S1.value}, continue?",
           } as Partial<Resource>),
@@ -1493,7 +1493,7 @@ describe("verifyProgram", () => {
     it("flags a `${ident}` slot that does not resolve", () => {
       const r = verifyProgram(
         program(
-          baseOneOf({
+          baseRadio({
             name: "S1",
             prompt: "Hello, ${MissingBinding}!",
           } as Partial<Resource>),
@@ -1508,8 +1508,8 @@ describe("verifyProgram", () => {
     it("accepts a function call inside a `${...}` slot", () => {
       const r = verifyProgram(
         program(
-          baseManyOf({ name: "Q1" } as Partial<Resource>),
-          baseOneOf({
+          baseCheckbox({ name: "Q1" } as Partial<Resource>),
+          baseRadio({
             name: "S2",
             prompt: "You selected ${length(Q1)} items.",
           } as Partial<Resource>),
@@ -1541,7 +1541,7 @@ describe("verifyProgram", () => {
     it("accepts a leastFill sample whose balanceOn references upstream bindings", () => {
       const r = verifyProgram(
         program(
-          baseOneOf({ name: "hS2b" } as Partial<Resource>),
+          baseRadio({ name: "hS2b" } as Partial<Resource>),
           baseSample({
             strategy: {
               algorithm: "leastFill",
@@ -1583,16 +1583,16 @@ describe("verifyProgram", () => {
       expect(finding?.level).toBe("medium");
     });
 
-    it("declares <name>.assigned as in-scope for downstream computes", () => {
+    it("declares <name>.assigned as in-scope for downstream vars", () => {
       const r = verifyProgram(
         program(baseSample(), {
-          kind: "compute",
+          kind: "var",
           name: "Q0A",
           type: "array",
           expression: "flatten(productCells.assigned)",
         } as Resource),
       );
-      // The compute's expression should not flag productCells (declared as
+      // The var's expression should not flag productCells (declared as
       // a sample) nor `.assigned` (registered as an applicable member).
       const finding = r.triage.find(
         (t) =>
@@ -1631,7 +1631,7 @@ describe("verifyProgram", () => {
         ...overrides,
       }) as Resource;
 
-    it("declares <name>.assigned as in-scope for downstream conjointPick", () => {
+    it("declares <name>.assigned as in-scope for downstream conjoint", () => {
       const loop: Resource = {
         kind: "forEach",
         name: "tasksLoop",
@@ -1639,7 +1639,7 @@ describe("verifyProgram", () => {
         as: "task",
         body: [
           {
-            kind: "conjointPick",
+            kind: "conjoint",
             name: "Q5",
             prompt: "Which package?",
             profiles: "task",
@@ -1663,7 +1663,7 @@ describe("verifyProgram", () => {
         as: "task",
         body: [
           {
-            kind: "conjointPick",
+            kind: "conjoint",
             name: "Q5",
             prompt: "Which package?",
             profiles: "task",
@@ -1736,10 +1736,10 @@ describe("verifyProgram", () => {
     });
   });
 
-  describe("maxdiffPick resource", () => {
+  describe("maxdiff resource", () => {
     it("flags items that reference an undeclared identifier", () => {
       const ask: Resource = {
-        kind: "maxdiffPick",
+        kind: "maxdiff",
         name: "Q1",
         prompt: "Which most/least?",
         items: "undeclaredSet",
@@ -1776,7 +1776,7 @@ describe("verifyProgram", () => {
         as: "claim",
         body: [
           {
-            kind: "maxdiffPick",
+            kind: "maxdiff",
             name: "Q1",
             prompt: "Which most/least?",
             items: "claim",
@@ -1791,10 +1791,10 @@ describe("verifyProgram", () => {
     });
   });
 
-  describe("conjointPick resource", () => {
+  describe("conjoint resource", () => {
     it("flags profiles that reference an undeclared identifier", () => {
       const ask: Resource = {
-        kind: "conjointPick",
+        kind: "conjoint",
         name: "Q5",
         prompt: "Which?",
         profiles: "undeclaredTask",
@@ -1810,8 +1810,8 @@ describe("verifyProgram", () => {
   });
 
   describe("self-referential choice gates", () => {
-    it("flags a manyOf choice whose showIf references the parent ask", () => {
-      const m = baseManyOf({
+    it("flags a checkbox choice whose showIf references the parent ask", () => {
+      const m = baseCheckbox({
         name: "Q_BEVS",
         choices: {
           kind: "static",
@@ -1836,8 +1836,8 @@ describe("verifyProgram", () => {
       expect(finding?.path).toContain(".choices[2].showIf");
     });
 
-    it("flags a oneOf choice whose when is invalid on a presented input", () => {
-      const o = baseOneOf({
+    it("flags a radio choice whose when is invalid on a presented input", () => {
+      const o = baseRadio({
         name: "Q_TAG",
         choices: {
           kind: "static",
@@ -1862,7 +1862,7 @@ describe("verifyProgram", () => {
     });
 
     it("does not flag a choice whose showIf references an UPSTREAM ask", () => {
-      const upstream = baseOneOf({
+      const upstream = baseRadio({
         name: "Q_AGE",
         choices: {
           kind: "static",
@@ -1872,7 +1872,7 @@ describe("verifyProgram", () => {
           ],
         },
       });
-      const m = baseManyOf({
+      const m = baseCheckbox({
         name: "Q_BEVS",
         choices: {
           kind: "static",
@@ -1897,10 +1897,10 @@ describe("verifyProgram", () => {
   });
 
   describe("endpoint-only labelled rating scales", () => {
-    it("allows a dense 1–5 oneOf with blank interior labels", () => {
+    it("allows a dense 1–5 radio with blank interior labels", () => {
       const r = verifyProgram(
         program(
-          baseOneOf({
+          baseRadio({
             name: "MQ1",
             choices: {
               kind: "static",
@@ -1955,7 +1955,7 @@ describe("verifyProgram", () => {
     it("flags blank endpoint labels on a numeric scale", () => {
       const r = verifyProgram(
         program(
-          baseOneOf({
+          baseRadio({
             name: "MQ1",
             choices: {
               kind: "static",
@@ -1979,7 +1979,7 @@ describe("verifyProgram", () => {
     it("flags non-dense numeric codeframes with interior blanks", () => {
       const r = verifyProgram(
         program(
-          baseOneOf({
+          baseRadio({
             name: "MQ1",
             choices: {
               kind: "static",
@@ -2018,9 +2018,9 @@ describe("verifyProgram", () => {
     it("flags a question after an unconditional terminate", () => {
       const r = verifyProgram(
         program(
-          baseOneOf({ name: "Q1" }),
+          baseRadio({ name: "Q1" }),
           { kind: "terminate", name: "finish", code: "screenOut" } as Resource,
-          baseOneOf({ name: "Q2", prompt: "Never reached." }),
+          baseRadio({ name: "Q2", prompt: "Never reached." }),
         ),
       );
       const finding = findUnreachable(r, "program[2]");
@@ -2033,14 +2033,14 @@ describe("verifyProgram", () => {
     it("does not flag a question after a CONDITIONAL terminate", () => {
       const r = verifyProgram(
         program(
-          baseOneOf({ name: "Q1" }),
+          baseRadio({ name: "Q1" }),
           {
             kind: "terminate",
             name: "screen",
             code: "screenOut",
             when: "Q1.value == 2",
           } as Resource,
-          baseOneOf({ name: "Q2", prompt: "Still reachable." }),
+          baseRadio({ name: "Q2", prompt: "Still reachable." }),
         ),
       );
       expect(anyUnreachable(r)).toBeUndefined();
@@ -2048,7 +2048,7 @@ describe("verifyProgram", () => {
 
     it("does not flag when the terminate is the last step", () => {
       const r = verifyProgram(
-        program(baseOneOf({ name: "Q1" }), {
+        program(baseRadio({ name: "Q1" }), {
           kind: "terminate",
           name: "complete",
           code: "screenOut",
@@ -2057,62 +2057,62 @@ describe("verifyProgram", () => {
       expect(anyUnreachable(r)).toBeUndefined();
     });
 
-    it("flags a step skipped inside an unconditional goto span", () => {
+    it("flags a step skipped inside an unconditional skip span", () => {
       const r = verifyProgram(
         program(
-          baseOneOf({ name: "Q1" }),
-          { kind: "goto", name: "jump", target: "Q3" } as Resource,
-          baseOneOf({ name: "Q2", prompt: "Skipped over." }),
-          baseOneOf({ name: "Q3", prompt: "Landing spot." }),
+          baseRadio({ name: "Q1" }),
+          { kind: "skip", name: "jump", target: "Q3" } as Resource,
+          baseRadio({ name: "Q2", prompt: "Skipped over." }),
+          baseRadio({ name: "Q3", prompt: "Landing spot." }),
         ),
       );
-      // Q2 is between the unconditional goto and its target → unreachable.
+      // Q2 is between the unconditional skip and its target → unreachable.
       const skipped = findUnreachable(r, "program[2]");
       expect(skipped?.level).toBe("low");
-      expect(skipped?.reasons[0]).toContain("unconditional goto");
+      expect(skipped?.reasons[0]).toContain("unconditional skip");
       expect(skipped?.relatedPaths).toEqual(["program[1]"]);
       // Q3 is the jump target → reachable, not flagged.
       expect(findUnreachable(r, "program[3]")).toBeUndefined();
     });
 
-    it("does not flag a span behind a CONDITIONAL goto", () => {
+    it("does not flag a span behind a CONDITIONAL skip", () => {
       const r = verifyProgram(
         program(
-          baseOneOf({ name: "Q1" }),
+          baseRadio({ name: "Q1" }),
           {
-            kind: "goto",
+            kind: "skip",
             name: "jump",
             target: "Q3",
             when: "Q1.value == 1",
           } as Resource,
-          baseOneOf({ name: "Q2", prompt: "Reachable for some." }),
-          baseOneOf({ name: "Q3", prompt: "Landing spot." }),
+          baseRadio({ name: "Q2", prompt: "Reachable for some." }),
+          baseRadio({ name: "Q3", prompt: "Landing spot." }),
         ),
       );
       expect(anyUnreachable(r)).toBeUndefined();
     });
 
-    it("does not flag a post-terminate step that a goto can jump to", () => {
+    it("does not flag a post-terminate step that a skip can jump to", () => {
       const r = verifyProgram(
         program(
-          baseOneOf({ name: "Q1" }),
+          baseRadio({ name: "Q1" }),
           {
-            kind: "goto",
+            kind: "skip",
             name: "rescue",
             target: "Q2",
             when: "Q1.value == 2",
           } as Resource,
           { kind: "terminate", name: "finish", code: "screenOut" } as Resource,
-          baseOneOf({ name: "Q2", prompt: "Reachable via the goto." }),
+          baseRadio({ name: "Q2", prompt: "Reachable via the skip." }),
         ),
       );
-      // Q2 follows an unconditional terminate but is a goto target → revived.
+      // Q2 follows an unconditional terminate but is a skip target → revived.
       expect(anyUnreachable(r)).toBeUndefined();
     });
 
     it("flags a question whose own `when` is constant false", () => {
       const r = verifyProgram(
-        program(baseOneOf({ name: "Q1", when: "false" })),
+        program(baseRadio({ name: "Q1", when: "false" })),
       );
       const finding = r.triage.find(
         (t) =>
@@ -2130,13 +2130,13 @@ describe("verifyProgram", () => {
           over: "Q0.selected",
           as: "row",
           body: [
-            baseOneOf({ name: "L1" }),
+            baseRadio({ name: "L1" }),
             {
               kind: "terminate",
               name: "bodyFinish",
               code: "screenOut",
             } as Resource,
-            baseOneOf({ name: "L2", prompt: "Dead in the loop." }),
+            baseRadio({ name: "L2", prompt: "Dead in the loop." }),
           ],
         } as Resource),
       );

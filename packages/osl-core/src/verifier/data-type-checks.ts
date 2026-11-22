@@ -5,7 +5,7 @@
  *
  * Driven from each input-resource kind's `verify` rule (which constructs
  * a synthetic `DataType` from its top-level fields) and from
- * `compute`/`receive` which expose `DataType` natively.
+ * `var`/`param` which expose `DataType` natively.
  */
 import { FILTER_IMPLICIT_PARAMS } from "../shared/input-fields.ts";
 import type { Choice } from "../shared/choice.ts";
@@ -85,9 +85,9 @@ export function visitDataType(
 ): void {
   ctx.visited.add(path);
   switch (type.kind) {
-    case "oneOf":
-    case "manyOf":
-    case "orderOf":
+    case "radio":
+    case "checkbox":
+    case "rank":
       visitChoiceSource(
         type.choices,
         `${path}.choices`,
@@ -155,7 +155,7 @@ function visitChoiceSource(
             ctx.findings.push({
               path: `${choicePath}.when`,
               level: "medium",
-              reason: `choice "${String(c.value)}" declares \`when\` on a presented input — use \`showIf\` for option visibility, or model recoding as a separate \`compute\` resource.`,
+              reason: `choice "${String(c.value)}" declares \`when\` on a presented input — use \`showIf\` for option visibility, or model recoding as a separate \`var\` resource.`,
             });
           }
           if (c.showIf !== undefined) {
@@ -187,14 +187,14 @@ function visitChoiceSource(
             ctx.findings.push({
               path: `${choicePath}.showIf`,
               level: "medium",
-              reason: `choice "${String(c.value)}" declares \`showIf\` on a choice-backed \`compute\` — use \`when\` for bucket predicates.`,
+              reason: `choice "${String(c.value)}" declares \`showIf\` on a choice-backed \`var\` — use \`when\` for bucket predicates.`,
             });
           }
           if (c.when === undefined) {
             ctx.findings.push({
               path: `${choicePath}.when`,
               level: "medium",
-              reason: `choice "${String(c.value)}" is missing \`when\` — choice-backed compute buckets need a predicate.`,
+              reason: `choice "${String(c.value)}" is missing \`when\` — choice-backed var buckets need a predicate.`,
             });
           } else {
             checkExpressionScope(
@@ -216,7 +216,7 @@ function visitChoiceSource(
               ctx.findings.push({
                 path: `${choicePath}.when`,
                 level: "medium",
-                reason: `choice "${String(c.value)}" \`when\` references its own parent "${selfRefName}" — bucket predicates cannot depend on the compute's own answer.`,
+                reason: `choice "${String(c.value)}" \`when\` references its own parent "${selfRefName}" — bucket predicates cannot depend on the var's own answer.`,
               });
             }
           }

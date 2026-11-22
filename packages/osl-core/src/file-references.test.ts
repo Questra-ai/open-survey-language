@@ -36,7 +36,7 @@ choiceList "brands" {
     fr = { "choices.acme.label" = "Acme", "choices.zenith.label" = "Zénith" }
   }
 }
-present "welcome" {
+display "welcome" {
   content = "![Our logo](\${file("logo.png")}) Welcome. [Terms](\${file("terms.pdf")})"
   translations = {
     fr = { content = "![Notre logo](\${file("logo-fr.png")}) Bienvenue. [Conditions](\${file("terms.pdf")})" }
@@ -57,7 +57,7 @@ cross "design" {
     levels = [{ value = 1 }, { value = 2 }]
   }
 }
-compute "clip" {
+var "clip" {
   type = "string"
   expression = file("intro.mp4")
 }
@@ -208,7 +208,7 @@ describe("file(name)", () => {
   });
 
   it("enumerates iterator slots over every finite static source", async () => {
-    const p = await program(`manyOf "pick" {
+    const p = await program(`checkbox "pick" {
   prompt = "Pick"
   choices = [{ value = 1, label = "One" }, { value = 2, label = "Two" }]
 }
@@ -221,17 +221,17 @@ matrix "grid" {
 forEach "literal" {
   over = [{ value = "x", label = "Ex" }, { value = "y", label = "Why" }]
   as = "item"
-  present "a" { content = "![\${item.label}](\${file("\${item.value}-\${item.label}.png")})" }
+  display "a" { content = "![\${item.label}](\${file("\${item.value}-\${item.label}.png")})" }
   forEach "picked" {
     over = pick.selected
     as = "choice"
-    present "b" { content = "\${file("\${item.value}_\${choice.value}.png")}" }
+    display "b" { content = "\${file("\${item.value}_\${choice.value}.png")}" }
   }
 }
 forEach "rows" {
   over = grid.rows
   as = "row"
-  present "c" { content = "\${file("row-\${row.value}.png")}" }
+  display "c" { content = "\${file("row-\${row.value}.png")}" }
 }
 `);
     const { files, findings } = referencedFiles(p);
@@ -249,7 +249,7 @@ forEach "rows" {
   });
 
   it("reports arguments that cannot be enumerated, at the field that holds them", async () => {
-    const p = await program(`receive "region" {
+    const p = await program(`param "region" {
   type = "text"
   from = { kind = "queryString", key = "region" }
 }
@@ -257,16 +257,16 @@ scalar "age" {
   scalar = "number"
   prompt = "Age \${file()} \${file("a.png", "b.png")} \${file(region.value)} \${file("map-\${region.value}.png")} \${file("img//a.png")} \${file("ok.png")}"
 }
-compute "list" {
+var "list" {
   type = "array"
   expression = region.value == "x" ? [1, 2] : [3]
 }
 forEach "dynamic" {
   over = [for n in list.value : { value = n, label = "N" }]
   as = "entry"
-  present "shown" { content = "\${file("n-\${entry.value}.png")} \${file("n-\${entry.other}.png")} \${file("n-\${upper(entry.label)}.png")}" }
+  display "shown" { content = "\${file("n-\${entry.value}.png")} \${file("n-\${entry.other}.png")} \${file("n-\${upper(entry.label)}.png")}" }
 }
-compute "clip" {
+var "clip" {
   type = "string"
   expression = file(region.value) + file("fixed.mp4")
 }
@@ -321,7 +321,7 @@ compute "clip" {
     const p = await program(`forEach "loop" {
   over = [{ value = "x", label = "Ex" }]
   as = "item"
-  compute "names" {
+  var "names" {
     type = "array"
     expression = [for item in [1, 2] : file("f-\${item.value}.png")]
   }

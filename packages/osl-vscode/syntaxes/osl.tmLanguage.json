@@ -13,7 +13,7 @@
     },
     {
       "name": "keyword.control.osl",
-      "match": "\\b(page|metadata|scalar|videoResponse|oneOf|manyOf|orderOf|matrix|cardSort|maxdiffPick|conjointPick|textHighlight|present|receive|compute|function|terminate|terminationReason|choiceList|table|goto|quota|sample|cross|forEach|group)\\b"
+      "match": "\\b(page|metadata|scalar|recording|radio|checkbox|rank|matrix|cardSort|maxdiff|conjoint|textHighlight|display|param|var|function|terminate|outcome|choiceList|table|skip|quota|sample|cross|forEach|group)\\b"
     },
     { "name": "constant.language.osl", "match": "\\b(true|false|null)\\b" },
     { "name": "constant.numeric.osl", "match": "\\b[0-9]+(?:\\.[0-9]+)?\\b" },

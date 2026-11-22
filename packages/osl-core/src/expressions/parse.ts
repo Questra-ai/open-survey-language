@@ -138,7 +138,7 @@ function stripComputedKeys(node: Node): Node {
 /**
  * Parse an expression for use as a substitution body in `EquivalenceEnv.defs`.
  * Returns `undefined` if the expression doesn't parse — callers should skip
- * unparseable computes rather than treating them as opaque strings, since
+ * unparseable vars rather than treating them as opaque strings, since
  * substituting an unknown body would produce false matches.
  */
 export function parseExpressionForDef(expr: Expression): Node | undefined {

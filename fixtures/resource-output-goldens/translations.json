@@ -1,12 +1,12 @@
 {
-  "source": "metadata {\n  name = \"Study\"\n  locale = \"en\"\n  locales = [\"fr\"]\n  translations = {\n    fr = { name = \"Étude\" }\n  }\n}\npage \"intro\" {\n\n}\nscalar \"age\" {\n  page = intro.id\n  scalar = \"integer\"\n  prompt = \"How old are you?\"\n  translations = {\n    fr = {\n      prompt = \"Quel âge avez-vous ?\"\n    }\n  }\n}\npresent \"note\" {\n  content = \"You are ${age.value}.\"\n  when = age.answered\n  translations = {\n    fr = {\n      content = \"Vous avez ${age.value} ans.\"\n    }\n  }\n}\n",
+  "source": "metadata {\n  name = \"Study\"\n  locale = \"en\"\n  locales = [\"fr\"]\n  translations = {\n    fr = { name = \"Étude\" }\n  }\n}\npage \"intro\" {\n\n}\nscalar \"age\" {\n  page = intro.id\n  scalar = \"integer\"\n  prompt = \"How old are you?\"\n  translations = {\n    fr = {\n      prompt = \"Quel âge avez-vous ?\"\n    }\n  }\n}\ndisplay \"note\" {\n  content = \"You are ${age.value}.\"\n  when = age.answered\n  translations = {\n    fr = {\n      content = \"Vous avez ${age.value} ans.\"\n    }\n  }\n}\n",
   "member": "translations",
   "memberOffset": 131,
   "hoverOffset": 224,
   "referenceOffset": 361,
   "expectedType": "Inline translations",
   "forbidden": ["age", "session", "prompt"],
-  "invalid": "metadata {\n  name = \"Study\"\n  locale = \"en\"\n  locales = [\"fr\"]\n  translations = {\n    fr = { name = \"Étude\" }\n  }\n}\npage \"intro\" {\n\n}\nscalar \"age\" {\n  page = intro.id\n  scalar = \"integer\"\n  prompt = \"How old are you?\"\n  translations = {\n    fr = {\n      prompt = \"Quel âge avez-vous ?\"\n    }\n  }\n}\npresent \"note\" {\n  content = \"You are ${age.value}.\"\n  when = age.answered\n  translations = {\n    fr = {\n      content = \"Vous avez un âge.\"\n    }\n  }\n}\n",
+  "invalid": "metadata {\n  name = \"Study\"\n  locale = \"en\"\n  locales = [\"fr\"]\n  translations = {\n    fr = { name = \"Étude\" }\n  }\n}\npage \"intro\" {\n\n}\nscalar \"age\" {\n  page = intro.id\n  scalar = \"integer\"\n  prompt = \"How old are you?\"\n  translations = {\n    fr = {\n      prompt = \"Quel âge avez-vous ?\"\n    }\n  }\n}\ndisplay \"note\" {\n  content = \"You are ${age.value}.\"\n  when = age.answered\n  translations = {\n    fr = {\n      content = \"Vous avez un âge.\"\n    }\n  }\n}\n",
   "errorText": "must keep the same references",
   "expectedDiagnostics": [
     {
@@ -23,7 +23,7 @@
       "severity": "error",
       "source": "osl-verify",
       "code": "low",
-      "message": "fr translation of \"content\" must keep the same references as the source text of present \"note\": expected ${age.value}; found none",
+      "message": "fr translation of \"content\" must keep the same references as the source text of display \"note\": expected ${age.value}; found none",
       "start": 419,
       "end": 438
     }

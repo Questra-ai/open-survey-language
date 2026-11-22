@@ -1,6 +1,6 @@
 page "intro" { tags = ["wide"] }
 
-oneOf "preference" {
+radio "preference" {
   page = intro.id
   prompt = "Which option do you prefer?"
   choices = [

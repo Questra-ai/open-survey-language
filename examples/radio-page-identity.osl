@@ -1,0 +1,101 @@
+page "intro" {}
+page "preferences" {}
+
+outcome "screenOut" {
+  label = "Does not want to continue"
+}
+
+var "eligible" {
+  type = "boolean"
+  expression = true
+}
+
+var "useKnownAnswer" {
+  type = "boolean"
+  expression = false
+}
+
+radio "preference" {
+  page = preferences.id
+  when = eligible.value
+  prompt = "Which option do you prefer?"
+  instructions = "Select one option. For Other, add a description."
+  optional = true
+  default = "first"
+  disabled = preferences.telemetry.elapsedSeconds != null && preferences.telemetry.elapsedSeconds < 3
+  tags = ["radio", "layout:compact"]
+
+  choices = [
+    {
+      value = "first"
+      label = "First option"
+      group = "standard"
+      groupLabel = "Standard options"
+      showIf = eligible.value
+    },
+    {
+      value = "second"
+      label = "Second option"
+      group = "standard"
+      groupLabel = "Standard options"
+    },
+    {
+      value = "other"
+      label = "Other, please specify"
+      lockPosition = true
+      group = "additional"
+      groupLabel = "Additional options"
+      otherSpecify = {
+        prompt = "Describe your preference."
+        required = true
+        entryTrace = { intervalSeconds = 0.5 }
+      }
+    },
+    {
+      value = "stop"
+      label = "I do not want to continue"
+      lockPosition = true
+      group = "additional"
+      groupLabel = "Additional options"
+      terminate = {
+        code = "screenOut"
+        message = "Thank you for your time."
+      }
+    }
+  ]
+
+  input = {
+    randomize = {
+      strategy = "shuffle"
+      items = "shuffle"
+      groups = "pin"
+    }
+  }
+
+  validation = [
+    {
+      expression = preference.value != "other" || preference.otherText != null
+      message = "Please describe your other preference."
+    }
+  ]
+
+  autoSet = {
+    when = useKnownAnswer.value
+    value = "first"
+  }
+
+  noAnswer = {
+    code = "preferNot"
+    label = "Prefer not to answer"
+  }
+}
+
+var "recordedLabel" {
+  type = "string"
+  expression = preference.selected == null ? "No selected option" : preference.selected.label
+}
+
+var "pageTurnaround" {
+  type = "number"
+  expression = preferences.telemetry.elapsedSeconds
+}

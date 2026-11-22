@@ -8,7 +8,7 @@ import {
 import { resourceReferenceGraph } from "./references.ts";
 
 const question = (ref: string) =>
-  `oneOf "Q" {\n page = ${ref}\n prompt = "Choose"\n choices = [{value = 1, label = "Intro"}]\n}`;
+  `radio "Q" {\n page = ${ref}\n prompt = "Choose"\n choices = [{value = 1, label = "Intro"}]\n}`;
 async function program(source: string) {
   const result = await compileHcl(source);
   expect(result.error).toBeUndefined();
@@ -73,8 +73,8 @@ describe("declared pages", () => {
   it.each([
     [question("Missing.id"), "not declared"],
     [
-      `${question("Intro.id")}\ncompute "Intro" {\n type = "integer"\n expression = 1\n}`,
-      "requires page, found compute",
+      `${question("Intro.id")}\nvar "Intro" {\n type = "integer"\n expression = 1\n}`,
+      "requires page, found var",
     ],
     [`${question("Intro.id")}\npage "Intro" {}\npage "Intro" {}`, "ambiguous"],
     ['page "Intro" {}\npage "Intro" {}', "duplicate page"],
@@ -122,7 +122,7 @@ describe("page order is document order", () => {
       [
         text("first"), // 0: a page of its own
         'page "Details" {}', // 1: the page's position
-        'compute "Flag" {\n type = "boolean"\n expression = true\n}', // 2: shows nothing
+        'var "Flag" {\n type = "boolean"\n expression = true\n}', // 2: shows nothing
         text("second"), // 3: a page of its own
         text("b", "Details"), // 4: on Details, wherever it is written
         'group "G" {\n' + text("inner") + "\n}", // 5: a position of its own
@@ -168,7 +168,7 @@ describe("page order is document order", () => {
         .triage.filter((t) => t.reasons.some((r) => r.includes("unreachable")))
         .map((t) => [t.path, t.reasons.join(" ")] as const);
     const stop =
-      'terminationReason "Done" { label = "Done" }\nterminate "Stop" { code = "Done" }';
+      'outcome "Done" { label = "Done" }\nterminate "Stop" { code = "Done" }';
     // Declared before the terminate, its element written after it: reachable.
     expect(
       await unreachable(`page "P" {}\n${stop}\n${text("q", "P")}`),
@@ -184,7 +184,7 @@ describe("page order is document order", () => {
       (await unreachable(`${stop}\n${text("q")}`)).map(([path]) => path),
     ).toEqual(["program[2]"]);
   });
-  it("lands a goto on the page of its target, and skips by page position", async () => {
+  it("lands a skip on the page of its target, and skips by page position", async () => {
     const unreachable = async (source: string) =>
       verifyProgram(await program(source))
         .triage.filter((t) => t.reasons.some((r) => r.includes("unreachable")))
@@ -194,7 +194,7 @@ describe("page order is document order", () => {
     expect(
       await unreachable(
         [
-          'goto "jump" { target = "b" }',
+          'skip "jump" { target = "b" }',
           text("x"),
           'page "P" {}',
           text("a", "P"),
@@ -203,12 +203,12 @@ describe("page order is document order", () => {
         ].join("\n"),
       ),
     ).toEqual(["program[1]"]);
-    // A target whose page is declared before the goto: abstain.
+    // A target whose page is declared before the skip: abstain.
     expect(
       await unreachable(
         [
           'page "P" {}',
-          'goto "jump" { target = "b" }',
+          'skip "jump" { target = "b" }',
           text("x"),
           text("b", "P"),
         ].join("\n"),
@@ -231,11 +231,11 @@ describe("explicit page identity", () => {
       ]).success,
     ).toBe(false);
     const p = await program(
-      'compute "Intro" {\n type = "string"\n expression = "Intro"\n}\n' +
+      'var "Intro" {\n type = "string"\n expression = "Intro"\n}\n' +
         question("Intro.id"),
     );
     expect(resourceReferenceGraph(p).findings[0]?.reason).toContain(
-      "requires page, found compute",
+      "requires page, found var",
     );
   });
 });

@@ -37,7 +37,7 @@ describe("expression equivalence", () => {
     };
     expect(areEquivalent("!(S2.value == 1)", "S2.value != 1", env)).toBe(true);
   });
-  it("rewrites manyOf S5.value != code to !contains with env", () => {
+  it("rewrites checkbox S5.value != code to !contains with env", () => {
     const env: EquivalenceEnv = {
       multiSelectAsks: new Set(["S5"]),
     };
@@ -424,7 +424,7 @@ describe("expression equivalence", () => {
   describe("`count(X)` ↔ `length(X)` aliasing", () => {
     it("treats count(Q) and length(Q) as equivalent", () => {
       // LLM candidates emit `count` and `length` interchangeably for the
-      // "number of items selected" projection on a manyOf binding. Both
+      // "number of items selected" projection on a checkbox binding. Both
       // normalize to `length`.
       expect(areEquivalent("count(Q1)", "length(Q1)")).toBe(true);
       expect(areEquivalent("count(Q1) === 1", "length(Q1) === 1")).toBe(true);
@@ -498,8 +498,8 @@ describe("expression equivalence", () => {
       };
     }
 
-    it("substitutes a compute alias on the golden side to match a candidate writing the source expression", () => {
-      // Golden: `compute CNTMJR { expression = length(Q1_NEW) }`
+    it("substitutes a var alias on the golden side to match a candidate writing the source expression", () => {
+      // Golden: `var CNTMJR { expression = length(Q1_NEW) }`
       // Golden ask: `autoSet { when = CNTMJR.value < 2 }`
       // Candidate ask: `autoSet { when = length(Q1_NEW) < 2 }`
       // The bake-off env carries `CNTMJR := length(Q1_NEW)`, so both
@@ -511,7 +511,7 @@ describe("expression equivalence", () => {
       );
     });
 
-    it("substitutes through chains of alias computes", () => {
+    it("substitutes through chains of alias vars", () => {
       // A := length(B), B := <list expression>. `A.value < 2` resolves
       // to `length(<list>) < 2` after two layers of substitution + .value
       // sugar.
@@ -542,7 +542,7 @@ describe("expression equivalence", () => {
       expect(() => areEquivalent("A", "B", env)).not.toThrow();
     });
 
-    it("substitutes a length-of-list compute and matches the rotated form", () => {
+    it("substitutes a length-of-list var and matches the rotated form", () => {
       // Golden: CNTMJR := length(Q1_NEW), golden expression
       // `CNTMJR.value < 2`. Candidate emits `count(Q1_NEW) <= 1`
       // (alternate function name + closed bound). All normalizations
@@ -572,7 +572,7 @@ describe("expression equivalence", () => {
     }
 
     it("treats length(Q) === 1 and length(Q) <= 1 as equivalent when min(Q) = 1", () => {
-      // The signature survey idiom: a required manyOf with at least one
+      // The signature survey idiom: a required checkbox with at least one
       // selection has length >= 1 by construction, so "exactly one" and
       // "at most one" are interchangeable.
       const env = envWithLowerBounds({ Q1: 1 });
@@ -676,7 +676,7 @@ describe("expression equivalence", () => {
       return { singleSelectAsks: new Set(names) };
     }
 
-    it("treats contains(Q, N) and Q.value === N as equivalent for oneOf bindings", () => {
+    it("treats contains(Q, N) and Q.value === N as equivalent for radio bindings", () => {
       // Canonical case: golden authored as `contains(Q14, 1)`, candidate
       // emits the post-`.value`-sugar form `Q14.value === 1`. Both denote
       // "the single-select Q14 is bound to choice 1".
@@ -719,14 +719,14 @@ describe("expression equivalence", () => {
     });
 
     it("does NOT collapse contains onto === for multi-select bindings", () => {
-      // For manyOf, selecting {1, 2} satisfies `contains(Q, 1)` but not `Q === 1`.
+      // For checkbox, selecting {1, 2} satisfies `contains(Q, 1)` but not `Q === 1`.
       expect(areEquivalent("contains(QM, 1)", "QM === 1")).toBe(false);
       const env = envWithSingleSelect(["Q14"]);
       expect(areEquivalent("contains(QM, 1)", "QM === 1", env)).toBe(false);
     });
 
     it("does not fold without env", () => {
-      // Without single-select info, even semantically equivalent oneOf
+      // Without single-select info, even semantically equivalent radio
       // shapes are kept distinct — better to miss a match than silently
       // unify two predicates that may differ in semantics.
       expect(areEquivalent("contains(Q14, 1)", "Q14.value === 1")).toBe(false);
@@ -782,7 +782,7 @@ describe("expression equivalence", () => {
 
     it("treats `Q >= K` and the OR-chain over [K..max] as equivalent", () => {
       // The annuities Q9.when bound idiom: model writes `Q8.value >= 2`
-      // for a oneOf Q8 with max code 5; golden writes the OR-chain over
+      // for a radio Q8 with max code 5; golden writes the OR-chain over
       // {2, 3, 4, 5}. Both encode "Q8 is in the upper four codes".
       const env = envWithBound("Q8", 5);
       expect(
@@ -933,7 +933,7 @@ describe("expression equivalence", () => {
   describe("combined env: defs + length lower-bound folding", () => {
     it("fully unifies golden CNTMJR.value < 2 and haiku count(Q1_NEW) === 1", () => {
       // The hardest case from the tmo-pr-deact bake-off: golden uses a
-      // compute alias, haiku writes the count-equality form.
+      // var alias, haiku writes the count-equality form.
       // Substitution: CNTMJR := length(Q1_NEW)
       // .value sugar: CNTMJR.value → CNTMJR (substitution → length(Q1_NEW))
       // integer rotation: length(Q1_NEW) < 2 → length(Q1_NEW) <= 1
@@ -1241,10 +1241,10 @@ describe("expression equivalence", () => {
       ).toBe(true);
     });
 
-    it("treats contains(Q, n) like Q === n for oneOf with program env", () => {
+    it("treats contains(Q, n) like Q === n for radio with program env", () => {
       const program = [
         {
-          kind: "oneOf" as const,
+          kind: "radio" as const,
           name: "Q22",
           prompt: "Follow-up",
           choices: {

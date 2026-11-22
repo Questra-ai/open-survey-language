@@ -1,4 +1,4 @@
-import { manyOfMinimumSatisfied } from "../resources/many-of-bounds.ts";
+import { checkboxMinimumSatisfied } from "../resources/checkbox-bounds.ts";
 /** Conservative declaration checks. A host must validate resolved answers at runtime. */
 import type { InputResource } from "../resources/index.ts";
 import type { VerifyContext } from "../resources/registry.ts";
@@ -45,12 +45,12 @@ export function verifyInputDefault(
     return;
   const value = literal.value;
   if (
-    resource.kind === "oneOf" ||
-    resource.kind === "manyOf" ||
-    resource.kind === "orderOf"
+    resource.kind === "radio" ||
+    resource.kind === "checkbox" ||
+    resource.kind === "rank"
   ) {
     const values =
-      resource.kind === "oneOf" ? [value] : Array.isArray(value) ? value : [];
+      resource.kind === "radio" ? [value] : Array.isArray(value) ? value : [];
     if (new Set(values.map((v) => JSON.stringify(v))).size !== values.length)
       emit("default selections must be unique");
     if (resource.choices.kind === "static") {
@@ -71,7 +71,7 @@ export function verifyInputDefault(
           emit(`default value ${JSON.stringify(v)} is statically hidden`);
       }
       if (
-        resource.kind === "manyOf" &&
+        resource.kind === "checkbox" &&
         values.length > 1 &&
         choices.some(
           (c) => "exclusive" in c && c.exclusive && values.includes(c.value),
@@ -81,10 +81,10 @@ export function verifyInputDefault(
           "default cannot combine an exclusive choice with other selections",
         );
     }
-    if (resource.kind !== "oneOf" && Array.isArray(value)) {
+    if (resource.kind !== "radio" && Array.isArray(value)) {
       if (
-        resource.kind === "manyOf"
-          ? !manyOfMinimumSatisfied(value.length, resource)
+        resource.kind === "checkbox"
+          ? !checkboxMinimumSatisfied(value.length, resource)
           : resource.min !== undefined && value.length < resource.min
       )
         emit("default has fewer selections than min");

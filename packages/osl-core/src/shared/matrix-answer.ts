@@ -27,7 +27,7 @@ export const MATRIX_ANSWER_KINDS: readonly MatrixAnswerKindSpec[] = [
   {
     kind: "pickMany",
     description:
-      "For each row, select ANY subset of columns (multi-select grids). Optional per-row `min` / `max`. Never use top-level `manyOf` as answer.kind.",
+      "For each row, select ANY subset of columns (multi-select grids). Optional per-row `min` / `max`. Never use top-level `checkbox` as answer.kind.",
   },
   {
     kind: "rate",

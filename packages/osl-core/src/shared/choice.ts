@@ -13,7 +13,7 @@ import { IdentifierSchema } from "./identifier.ts";
  *   spaces, hyphens, or other non-identifier characters are still legal
  *   choice values but MUST be referenced in expressions as quoted strings:
  *   `contains(S5, "Semi-retired")`. The same applies when a free-form
- *   string is the canonical bucket name on a derived `compute` choice.
+ *   string is the canonical bucket name on a derived `var` choice.
  * - Numbers are referenced as numeric literals: `S2 == 6`.
  * - Booleans are referenced as `true` / `false`.
  *
@@ -25,7 +25,7 @@ export type ChoiceValue = z.infer<typeof ChoiceValueSchema>;
 
 /**
  * Choice-level terminate flag. Optional `code` references a
- * `terminationReason` resource so choice-level terminates share the same
+ * `outcome` resource so choice-level terminates share the same
  * reason taxonomy as resource-level `terminate`. Omit `code` if the
  * disposition is purely cosmetic (e.g. the choice is labeled "Terminate"
  * but the actual routing is handled by an upstream rule).

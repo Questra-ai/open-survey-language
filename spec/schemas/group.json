@@ -448,7 +448,7 @@
         {
           "type": "object",
           "properties": {
-            "kind": { "type": "string", "const": "videoResponse" },
+            "kind": { "type": "string", "const": "recording" },
             "name": {
               "type": "string",
               "minLength": 1,
@@ -735,7 +735,7 @@
         {
           "type": "object",
           "properties": {
-            "kind": { "type": "string", "const": "oneOf" },
+            "kind": { "type": "string", "const": "radio" },
             "name": {
               "type": "string",
               "minLength": 1,
@@ -990,7 +990,7 @@
         {
           "type": "object",
           "properties": {
-            "kind": { "type": "string", "const": "manyOf" },
+            "kind": { "type": "string", "const": "checkbox" },
             "name": {
               "type": "string",
               "minLength": 1,
@@ -1257,7 +1257,7 @@
         {
           "type": "object",
           "properties": {
-            "kind": { "type": "string", "const": "orderOf" },
+            "kind": { "type": "string", "const": "rank" },
             "name": {
               "type": "string",
               "minLength": 1,
@@ -2882,7 +2882,7 @@
         {
           "type": "object",
           "properties": {
-            "kind": { "type": "string", "const": "maxdiffPick" },
+            "kind": { "type": "string", "const": "maxdiff" },
             "name": {
               "type": "string",
               "minLength": 1,
@@ -3198,7 +3198,7 @@
         {
           "type": "object",
           "properties": {
-            "kind": { "type": "string", "const": "conjointPick" },
+            "kind": { "type": "string", "const": "conjoint" },
             "name": {
               "type": "string",
               "minLength": 1,
@@ -3861,7 +3861,7 @@
         {
           "type": "object",
           "properties": {
-            "kind": { "type": "string", "const": "present" },
+            "kind": { "type": "string", "const": "display" },
             "name": {
               "type": "string",
               "minLength": 1,
@@ -3912,7 +3912,7 @@
             {
               "type": "object",
               "properties": {
-                "kind": { "type": "string", "const": "receive" },
+                "kind": { "type": "string", "const": "param" },
                 "name": {
                   "type": "string",
                   "minLength": 1,
@@ -4027,7 +4027,7 @@
             {
               "type": "object",
               "properties": {
-                "kind": { "type": "string", "const": "receive" },
+                "kind": { "type": "string", "const": "param" },
                 "name": {
                   "type": "string",
                   "minLength": 1,
@@ -4262,7 +4262,7 @@
             {
               "type": "object",
               "properties": {
-                "kind": { "type": "string", "const": "receive" },
+                "kind": { "type": "string", "const": "param" },
                 "name": {
                   "type": "string",
                   "minLength": 1,
@@ -4501,7 +4501,7 @@
             {
               "type": "object",
               "properties": {
-                "kind": { "type": "string", "const": "compute" },
+                "kind": { "type": "string", "const": "var" },
                 "name": {
                   "type": "string",
                   "minLength": 1,
@@ -4553,7 +4553,7 @@
             {
               "type": "object",
               "properties": {
-                "kind": { "type": "string", "const": "compute" },
+                "kind": { "type": "string", "const": "var" },
                 "name": {
                   "type": "string",
                   "minLength": 1,
@@ -4606,7 +4606,7 @@
             {
               "type": "object",
               "properties": {
-                "kind": { "type": "string", "const": "compute" },
+                "kind": { "type": "string", "const": "var" },
                 "name": {
                   "type": "string",
                   "minLength": 1,
@@ -4784,7 +4784,7 @@
             {
               "type": "object",
               "properties": {
-                "kind": { "type": "string", "const": "compute" },
+                "kind": { "type": "string", "const": "var" },
                 "name": {
                   "type": "string",
                   "minLength": 1,
@@ -5055,7 +5055,7 @@
         {
           "type": "object",
           "properties": {
-            "kind": { "type": "string", "const": "terminationReason" },
+            "kind": { "type": "string", "const": "outcome" },
             "name": {
               "type": "string",
               "minLength": 1,
@@ -5237,7 +5237,7 @@
         {
           "type": "object",
           "properties": {
-            "kind": { "type": "string", "const": "goto" },
+            "kind": { "type": "string", "const": "skip" },
             "name": {
               "type": "string",
               "minLength": 1,

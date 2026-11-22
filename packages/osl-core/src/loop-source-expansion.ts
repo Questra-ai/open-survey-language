@@ -17,7 +17,7 @@ import {
 import type {
   Choice,
   ChoiceSource,
-  ComputeResource,
+  VarResource,
   SampleResource,
 } from "./types.ts";
 
@@ -25,7 +25,7 @@ export type LoopSlotProvenance =
   | { kind: "matrix-row"; matrixName: string }
   | { kind: "matrix-col"; matrixName: string }
   | { kind: "input-choice"; sourceName: string }
-  /** Inline / array-compute choice literals with no originating resource. */
+  /** Inline / array-var choice literals with no originating resource. */
   | { kind: "array-literal" };
 
 export type LoopSlot = Choice & {
@@ -38,7 +38,7 @@ export type LoopExpansion =
       kind: "finite-slots";
       slots: LoopSlot[];
       iterVar: string;
-      /** True when the source expression (or aliased compute) wraps `shuffle(...)`. */
+      /** True when the source expression (or aliased var) wraps `shuffle(...)`. */
       randomizeOrder?: boolean;
     }
   | {
@@ -53,7 +53,7 @@ export type LoopExpansion =
 
 export interface LoopExpansionRegistry extends ChoiceSourceRegistry {
   samples?: ReadonlyMap<string, SampleResource>;
-  computes?: ReadonlyMap<string, ComputeResource>;
+  varResources?: ReadonlyMap<string, VarResource>;
 }
 
 export function expandLoopSource(
@@ -61,7 +61,11 @@ export function expandLoopSource(
   iterVar: string,
   ctx: LoopExpansionRegistry,
 ): LoopExpansion {
-  const sampleName = resolveSampleAssignment(over, ctx.samples, ctx.computes);
+  const sampleName = resolveSampleAssignment(
+    over,
+    ctx.samples,
+    ctx.varResources,
+  );
   if (sampleName) {
     return { kind: "sample-assignment", sampleName };
   }
@@ -159,7 +163,7 @@ export function expandLoopSource(
 function resolveSampleAssignment(
   expression: string,
   samples: ReadonlyMap<string, SampleResource> | undefined,
-  computes: ReadonlyMap<string, ComputeResource> | undefined,
+  varResources: ReadonlyMap<string, VarResource> | undefined,
   depth = 0,
 ): string | undefined {
   if (!samples || depth > 4) return undefined;
@@ -183,11 +187,11 @@ function resolveSampleAssignment(
   if (identMatch) {
     const name = identMatch[1]!;
     if (samples.has(name)) return name;
-    const compute = computes?.get(name);
-    if (compute && "expression" in compute) {
-      const inner = compute.expression.trim();
+    const varResource = varResources?.get(name);
+    if (varResource && "expression" in varResource) {
+      const inner = varResource.expression.trim();
       if (/^flatten\s*\(/.test(inner)) return undefined;
-      return resolveSampleAssignment(inner, samples, computes, depth + 1);
+      return resolveSampleAssignment(inner, samples, varResources, depth + 1);
     }
   }
   return undefined;
@@ -225,12 +229,12 @@ function inferProvenance(
     if (
       ctx.choiceInputs.has(source.name) ||
       ctx.choiceLists.has(source.name) ||
-      ctx.choiceComputes.has(source.name)
+      ctx.choiceVars.has(source.name)
     ) {
       return { kind: "input-choice", sourceName: source.name };
     }
-    const compute = ctx.computes?.get(source.name);
-    if (compute && compute.type === "array") {
+    const varResource = ctx.varResources?.get(source.name);
+    if (varResource && varResource.type === "array") {
       return { kind: "array-literal" };
     }
   }
@@ -249,11 +253,15 @@ function detectRandomizeOrder(
   const trimmed = over.trim();
   const ident = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)$/);
   if (!ident) return false;
-  const compute = ctx.computes?.get(ident[1]!);
-  if (!compute || compute.type !== "array" || !("expression" in compute)) {
+  const varResource = ctx.varResources?.get(ident[1]!);
+  if (
+    !varResource ||
+    varResource.type !== "array" ||
+    !("expression" in varResource)
+  ) {
     return false;
   }
-  const parsed = parseExpression(compute.expression);
+  const parsed = parseExpression(varResource.expression);
   return parsed.ok ? expressionIsShuffle(parsed.node) : false;
 }
 

@@ -42,13 +42,13 @@ it("distinguishes lexical iterators from loop resources and restores scope after
       ],
     },
     {
-      kind: "compute",
+      kind: "var",
       name: "Leaked",
       type: "number",
       expression: "item.value",
     },
     {
-      kind: "compute",
+      kind: "var",
       name: "BadLoop",
       type: "number",
       expression: "Outer.value",

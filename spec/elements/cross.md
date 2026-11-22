@@ -12,7 +12,7 @@ Like every element, it accepts opaque [`annotations`](../language.md#annotations
 
 ## Outputs and dependencies
 
-`assigned` has shape `[tasksPerVersion][conceptsPerTask]`. A forEach consumes tasks and a conjointPick consumes each task’s profiles. Design construction and respondent version assignment require a separate execution implementation.
+`assigned` has shape `[tasksPerVersion][conceptsPerTask]`. A forEach consumes tasks and a conjoint consumes each task’s profiles. Design construction and respondent version assignment require a separate execution implementation.
 
 ## Contract details
 
@@ -41,7 +41,7 @@ this language tool validates the name and the declared contract, not the file's
 format or statistical quality.
 
 `cross.assigned` has shape `[tasksPerVersion][conceptsPerTask]`. A `forEach` consumes
-tasks and a `conjointPick` consumes each task's profiles. The language and verifier
+tasks and a `conjoint` consumes each task's profiles. The language and verifier
 cover design declaration and consumption; constructing statistical designs and
 assigning versions across respondents require a separate execution implementation.
 

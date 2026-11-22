@@ -21,7 +21,7 @@
  *   - `sample`: `T[][]` of shape `[rounds][pickN]`
  *   - `cross`: `Tuple[][]` of shape `[tasksPerVersion][conceptsPerTask]`
  * The `assigned` member accessor exposes that array to downstream
- * consumers (`compute`, `quota`, `forEach`, `maxdiffPick`, `conjointPick`).
+ * consumers (`var`, `quota`, `forEach`, `maxdiff`, `conjoint`).
  */
 import { z } from "zod";
 import { ExpressionSchema } from "./expression.ts";

@@ -11,7 +11,7 @@ const source = `scalar "age" {
 
   }
 }
-present "note" {
+display "note" {
   content = "Thank you."
   when = age.answered
 
@@ -26,7 +26,7 @@ describe("annotations authoring", () => {
       .find((c) => c.label === "annotations");
     expect(field?.insertText).toBe("annotations = ");
     expect(field?.detail).toContain("Opaque key-value annotations");
-    for (const kind of ["metadata", "page", "group", "forEach", "oneOf"])
+    for (const kind of ["metadata", "page", "group", "forEach", "radio"])
       expect(
         service
           .completions(`${kind} "x" {\n\n}`, `${kind} "x" {\n`.length)

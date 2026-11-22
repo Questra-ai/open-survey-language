@@ -12,7 +12,7 @@ metadata {
   locales = ["fr", "de"]    # target locales
 }
 
-oneOf "frequency" {
+radio "frequency" {
   prompt = "How often do you take part in local activities?"
   choices = [
     { value = "weekly", label = "Every week" },
@@ -66,23 +66,23 @@ the concrete fields of a program. Fields with empty source text are not
 translatable. Identifiers, choice values, codes, expressions and annotations
 are never translated.
 
-| Element types                                                    | Human-readable fields                                                                                                                                                                  |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `metadata`                                                       | `name`                                                                                                                                                                                 |
-| Every respondent input                                           | `prompt`, `instructions`, `validation.<n>.message`, `noAnswer.label`                                                                                                                   |
-| `oneOf`, `manyOf`, `orderOf`, `receive`, `compute`, `choiceList` | per choice: `choices.<value>.label`, `.groupLabel`, `.otherSpecify.prompt`, `.terminate.message`                                                                                       |
-| `matrix`                                                         | per row and column: `rows.<value>.label`, `cols.<value>.label` (and the other choice fields), `endLabels.row.left/right`, `endLabels.col.top/bottom`, `answer.prefix`, `answer.suffix` |
-| `cardSort`                                                       | `cards.<value>.label`, `categories.<value>.label` (and the other choice fields), `unassignedLabel`                                                                                     |
-| `maxdiffPick`                                                    | `leftLabel`, `rightLabel`, `anchor.label`                                                                                                                                              |
-| `conjointPick`                                                   | `noneLabel`, `dualChoice.question`                                                                                                                                                     |
-| `textHighlight`                                                  | `tokens.text`, `tokens.<value>.label`, `markers.<value>.label`                                                                                                                         |
-| `present`                                                        | `content`                                                                                                                                                                              |
-| `terminate`                                                      | `message`                                                                                                                                                                              |
-| `terminationReason`                                              | `label`                                                                                                                                                                                |
-| `sample`                                                         | `items.<value>.label`                                                                                                                                                                  |
-| `cross`                                                          | `attributes.<name>.label`, `attributes.<name>.levels.<value>.label`                                                                                                                    |
+| Element types                                             | Human-readable fields                                                                                                                                                                  |
+| --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `metadata`                                                | `name`                                                                                                                                                                                 |
+| Every respondent input                                    | `prompt`, `instructions`, `validation.<n>.message`, `noAnswer.label`                                                                                                                   |
+| `radio`, `checkbox`, `rank`, `param`, `var`, `choiceList` | per choice: `choices.<value>.label`, `.groupLabel`, `.otherSpecify.prompt`, `.terminate.message`                                                                                       |
+| `matrix`                                                  | per row and column: `rows.<value>.label`, `cols.<value>.label` (and the other choice fields), `endLabels.row.left/right`, `endLabels.col.top/bottom`, `answer.prefix`, `answer.suffix` |
+| `cardSort`                                                | `cards.<value>.label`, `categories.<value>.label` (and the other choice fields), `unassignedLabel`                                                                                     |
+| `maxdiff`                                                 | `leftLabel`, `rightLabel`, `anchor.label`                                                                                                                                              |
+| `conjoint`                                                | `noneLabel`, `dualChoice.question`                                                                                                                                                     |
+| `textHighlight`                                           | `tokens.text`, `tokens.<value>.label`, `markers.<value>.label`                                                                                                                         |
+| `display`                                                 | `content`                                                                                                                                                                              |
+| `terminate`                                               | `message`                                                                                                                                                                              |
+| `outcome`                                                 | `label`                                                                                                                                                                                |
+| `sample`                                                  | `items.<value>.label`                                                                                                                                                                  |
+| `cross`                                                   | `attributes.<name>.label`, `attributes.<name>.levels.<value>.label`                                                                                                                    |
 
-`page`, `group`, `forEach`, `goto`, `quota`, `table` and `function` have no
+`page`, `group`, `forEach`, `skip`, `quota`, `table` and `function` have no
 human-readable fields today.
 
 ### Field keys
@@ -109,7 +109,7 @@ Every element accepts an optional `translations` attribute: an object keyed by
 target locale, whose value maps field keys to translated text.
 
 ```hcl
-manyOf "activities" {
+checkbox "activities" {
   prompt  = "You said ${frequency.selected.label}. Which activities have you tried?"
   choices = [
     { value = "walking", label = "Walking" },
@@ -134,7 +134,7 @@ code-unit order:
 
 ```json
 {
-  "kind": "manyOf",
+  "kind": "checkbox",
   "name": "activities",
   "translations": {
     "fr": {
@@ -240,7 +240,7 @@ A slot that is exactly a [`file("name")`](../spec/language.md#files) call is not
 compared, so a locale can show its own file:
 
 ```hcl
-present "welcome" {
+display "welcome" {
   content = "![Our logo](${file("logo.png")}) Welcome, ${firstName.value}."
   translations = {
     fr = { content = "![Notre logo](${file("logo-fr.png")}) Bienvenue, ${firstName.value}." }

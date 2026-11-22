@@ -9,7 +9,7 @@ choiceList "options" {
 table "lookup" {
   rows=[{code="a",score=1},{code="b",score=2}]
 }
-receive "region" {
+param "region" {
   type="text"
  from={kind="queryString",key="region"}
  default="unknown"
@@ -25,19 +25,19 @@ scalar "age" {
   scalar="integer"
  prompt="Your age?"
 }
-oneOf "pick" {
+radio "pick" {
   prompt="Pick one"
  annotations={ "ui/component"="cards", "ui/options"={columns=2} }
  choices={kind="fromList",listName="options"}
  input={randomize="rotate"}
 }
-manyOf "picks" {
+checkbox "picks" {
   prompt="Pick several"
  choices={kind="fromList",listName="options"}
  min=1
  max=2
 }
-orderOf "rank" {
+rank "rank" {
   prompt="Rank the options"
  choices={kind="fromSelections",sourceName="picks",order="sourceOrder"}
 }
@@ -53,7 +53,7 @@ cardSort "sort" {
  categories=[{value="yes",label="Yes"},{value="no",label="No"}]
  answer={kind="assignOne"}
 }
-videoResponse "recording" {
+recording "recording" {
   prompt="Record your thoughts"
  recording={maxSeconds=30}
  optional=true
@@ -63,10 +63,10 @@ textHighlight "highlight" {
  tokens={kind="text",text="Simple clear useful",unit="word"}
  markers=[{value="useful",label="Useful",color="#228833"}]
 }
-present "media" {
+display "media" {
   content="![Synthetic logo](${file("logo.png")}) ![Clip](${file("clip.mp4")}) <u>Listen</u> to [the sound](${file("sound.mp3")})."
 }
-compute "score" {
+var "score" {
   type="number"
  expression=double(age.value)
 }
@@ -86,7 +86,7 @@ forEach "sampleTasks" {
   over=sampleDesign.assigned
  as="task"
  annotations={ "ui/progress"="tasks" }
- maxdiffPick "bestWorst" {
+ maxdiff "bestWorst" {
   prompt="Most and least?"
  items=task
  leftLabel="Most"
@@ -108,22 +108,22 @@ cross "importedDesign" {
 forEach "crossTasks" {
   over=importedDesign.assigned
  as="profiles"
- conjointPick "product" {
+ conjoint "product" {
   prompt="Choose"
  profiles=profiles
  }
 }
 group "closing" {
  annotations={ "ui/card"=true }
- present "thanks" {
+ display "thanks" {
   content="**Thank you.**"
 }
 }
-goto "jump" {
+skip "jump" {
   target="thanks"
  when=age.value < 0
 }
-terminationReason "done" {
+outcome "done" {
   disposition="complete"
 }
 terminate "finish" {

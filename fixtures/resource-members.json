@@ -33,7 +33,7 @@
     "tokens": [false, null],
     "markers": [false, null]
   },
-  "videoResponse": {
+  "recording": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
@@ -50,7 +50,7 @@
     "tokens": [false, null],
     "markers": [false, null]
   },
-  "oneOf": {
+  "radio": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
@@ -67,7 +67,7 @@
     "tokens": [false, null],
     "markers": [false, null]
   },
-  "manyOf": {
+  "checkbox": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
@@ -84,7 +84,7 @@
     "tokens": [false, null],
     "markers": [false, null]
   },
-  "orderOf": {
+  "rank": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
@@ -135,7 +135,7 @@
     "tokens": [false, null],
     "markers": [false, null]
   },
-  "maxdiffPick": {
+  "maxdiff": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
@@ -152,7 +152,7 @@
     "tokens": [false, null],
     "markers": [false, null]
   },
-  "conjointPick": {
+  "conjoint": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
@@ -186,7 +186,7 @@
     "tokens": [true, null],
     "markers": [true, true]
   },
-  "present": {
+  "display": {
     "value": [false, null],
     "presented": [true, null],
     "answered": [false, null],
@@ -203,7 +203,7 @@
     "tokens": [false, null],
     "markers": [false, null]
   },
-  "receive": {
+  "param": {
     "value": [true, null],
     "presented": [true, null],
     "answered": [true, null],
@@ -220,7 +220,7 @@
     "tokens": [false, null],
     "markers": [false, null]
   },
-  "compute": {
+  "var": {
     "value": [true, null],
     "presented": [false, null],
     "answered": [false, null],
@@ -271,7 +271,7 @@
     "tokens": [false, null],
     "markers": [false, null]
   },
-  "terminationReason": {
+  "outcome": {
     "value": [false, null],
     "presented": [false, null],
     "answered": [false, null],
@@ -322,7 +322,7 @@
     "tokens": [false, null],
     "markers": [false, null]
   },
-  "goto": {
+  "skip": {
     "value": [false, null],
     "presented": [true, null],
     "answered": [false, null],

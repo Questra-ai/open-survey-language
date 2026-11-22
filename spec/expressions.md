@@ -34,13 +34,13 @@ Sum of the supplied numbers (array or rest args).
 
 `length(items: any[]) -> number`
 
-Number of items in an array. On a manyOf / orderOf binding `length(q)` is the count of selected choices.
+Number of items in an array. On a checkbox / rank binding `length(q)` is the count of selected choices.
 
 ### contains
 
 `contains(items: T[], value: T) -> boolean`
 
-Whether `items` contains `value`. On manyOf / orderOf bindings this is the canonical "did the respondent pick this choice" predicate; on oneOf the normalizer collapses it to `<binding> == <value>`. For multi-value membership write an OR chain (`contains(q, 1) || contains(q, 2) || …`) — there is no `anyContains` sugar.
+Whether `items` contains `value`. On checkbox / rank bindings this is the canonical "did the respondent pick this choice" predicate; on radio the normalizer collapses it to `<binding> == <value>`. For multi-value membership write an OR chain (`contains(q, 1) || contains(q, 2) || …`) — there is no `anyContains` sugar.
 
 ### except
 
@@ -52,7 +52,7 @@ Set difference. Returns `items` with every value in `exclude` removed. `exclude`
 
 `top(items: T[], n: number) -> T[]`
 
-First `n` items of an already-ranked list (no re-sorting). On `orderOf` bindings, `top(q, n)` is the first `n` ranked selections. On any array, returns a slice of the first `n` elements.
+First `n` items of an already-ranked list (no re-sorting). On `rank` bindings, `top(q, n)` is the first `n` ranked selections. On any array, returns a slice of the first `n` elements.
 
 ### recode
 
@@ -70,7 +70,7 @@ Randomized permutation of `items` (per-respondent).
 
 `flatten(items: T[][]) -> T[]`
 
-Collapse a length-N array of length-M arrays into a single length-(N*M) array, preserving order. Canonical use is to flatten a single-round `sample` / `cross` assignment (where `<name>.assigned` is `T[][]` of shape `[1][pickN]`) into a flat `T[]` for storage in a `compute` — e.g. `compute "q0A" { type = "array", expression = flatten(productCells.assigned) }`. For multi-round selections, prefer wrapping the per-screen ask in a `forEach` over `<name>.assigned` so the per-iteration `T[]` is the loop binding directly.
+Collapse a length-N array of length-M arrays into a single length-(N*M) array, preserving order. Canonical use is to flatten a single-round `sample` / `cross` assignment (where `<name>.assigned` is `T[][]` of shape `[1][pickN]`) into a flat `T[]` for storage in a `var` — e.g. `var "q0A" { type = "array", expression = flatten(productCells.assigned) }`. For multi-round selections, prefer wrapping the per-screen ask in a `forEach` over `<name>.assigned` so the per-iteration `T[]` is the loop binding directly.
 
 ### concat
 
@@ -184,15 +184,15 @@ Entire `table` as an array of row objects `{ column: value, … }` in sheet orde
 
 ### value
 
-Shared contract (resource-specific contracts below take precedence): The bound value of the resource. On `scalar` / `oneOf` inputs, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `videoResponse`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `oneOf` / `manyOf` / `orderOf` / `matrix` / `cardSort` / `maxdiffPick` / `conjointPick` / `videoResponse` / `textHighlight`), `compute`, and `receive`.
+Shared contract (resource-specific contracts below take precedence): The bound value of the resource. On `scalar` / `radio` inputs, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `radio` / `checkbox` / `rank` / `matrix` / `cardSort` / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.
 
 Kind: property. Example: `s2.value === 1`.
 
-Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, receive, compute.
+Resource kinds not ruled out by the registry: scalar, recording, radio, checkbox, rank, matrix, cardSort, maxdiff, conjoint, textHighlight, param, var.
 
-**oneOf**: Submitted typed value or null. Example: `pick.value`.
+**radio**: Submitted typed value or null. Example: `pick.value`.
 
-**manyOf**: Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection on an optional question. Example: `pick.value`.
+**checkbox**: Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection on an optional question. Example: `pick.value`.
 
 ### presented
 
@@ -200,23 +200,23 @@ Shared contract (resource-specific contracts below take precedence): True when e
 
 Kind: property. Example: `q3.presented`.
 
-Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, terminate, goto, forEach, group.
+Resource kinds not ruled out by the registry: scalar, recording, radio, checkbox, rank, matrix, cardSort, maxdiff, conjoint, textHighlight, display, param, terminate, skip, forEach, group.
 
-**oneOf**: Execution presented this resource. Example: `pick.presented`.
+**radio**: Execution presented this resource. Example: `pick.presented`.
 
-**manyOf**: Execution presented this resource; false also permits an auto-set answer. Example: `pick.presented`.
+**checkbox**: Execution presented this resource; false also permits an auto-set answer. Example: `pick.presented`.
 
 ### answered
 
-Shared contract (resource-specific contracts below take precedence): True when the respondent submitted or supplied a value for this binding (distinct from `.presented`, which is only that the resource ran). Available on input bindings and `receive`.
+Shared contract (resource-specific contracts below take precedence): True when the respondent submitted or supplied a value for this binding (distinct from `.presented`, which is only that the resource ran). Available on input bindings and `param`.
 
 Kind: property. Example: `q1.answered`.
 
-Resource kinds not ruled out by the registry: scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, receive.
+Resource kinds not ruled out by the registry: scalar, recording, radio, checkbox, rank, matrix, cardSort, maxdiff, conjoint, textHighlight, param.
 
-**oneOf**: A choice or explicit opt-out was submitted. Example: `pick.answered`.
+**radio**: A choice or explicit opt-out was submitted. Example: `pick.answered`.
 
-**manyOf**: An array (including empty) or explicit opt-out was submitted. Example: `pick.answered`.
+**checkbox**: An array (including empty) or explicit opt-out was submitted. Example: `pick.answered`.
 
 ### entryTrace
 
@@ -224,45 +224,45 @@ Shared contract (resource-specific contracts below take precedence): On a suppor
 
 Kind: property. Example: `max(qc1.entryTrace)`.
 
-Resource kinds not ruled out by the registry: metadata, videoResponse, oneOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, recording, radio, rank, matrix, cardSort, maxdiff, conjoint, textHighlight, display, param, var, function, terminate, outcome, table, skip, quota, sample, cross, forEach, group.
 
-**oneOf**: Character-length samples; null when disabled, empty before sampling. Example: `pick.entryTrace`.
+**radio**: Character-length samples; null when disabled, empty before sampling. Example: `pick.entryTrace`.
 
 ### selected
 
-Shared contract (resource-specific contracts below take precedence): The selected Choice for `oneOf`/`scalar` (a single Choice — `q.selected.label` accesses its label), or `Choice[]` for `manyOf`/`orderOf` (the array of selected Choices in selection / rank order). Bare member access on the array form (`q.selected.label` for a `manyOf`) is forbidden — use `[for c in q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `compute` whose `choice {}` blocks use `when = contains([...], q.value)` predicates.
+Shared contract (resource-specific contracts below take precedence): The selected Choice for `radio`/`scalar` (a single Choice — `q.selected.label` accesses its label), or `Choice[]` for `checkbox`/`rank` (the array of selected Choices in selection / rank order). Bare member access on the array form (`q.selected.label` for a `checkbox`) is forbidden — use `[for c in q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `var` whose `choice {}` blocks use `when = contains([...], q.value)` predicates.
 
-Kind: property. Example: `q1.selected.label  // oneOf — single Choice; for manyOf use [for c in q1.selected : c.label]`.
+Kind: property. Example: `q1.selected.label  // radio — single Choice; for checkbox use [for c in q1.selected : c.label]`.
 
-Resource kinds not ruled out by the registry: metadata, scalar, videoResponse, oneOf, manyOf, orderOf, matrix, cardSort, maxdiffPick, conjointPick, textHighlight, present, receive, compute, function, terminate, terminationReason, table, goto, quota, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, scalar, recording, radio, checkbox, rank, matrix, cardSort, maxdiff, conjoint, textHighlight, display, param, var, function, terminate, outcome, table, skip, quota, sample, cross, forEach, group.
 
-**oneOf**: Nullable submitted value/resolved-label snapshot; configuration is separate. Example: `pick.selected.label`.
+**radio**: Nullable submitted value/resolved-label snapshot; configuration is separate. Example: `pick.selected.label`.
 
-**manyOf**: Clean submitted value/resolved-label records in value order, with per-choice nullable otherText and entryTrace; [] when unanswered or opted out. No choice configuration. Example: `pick.selected[0].otherText`.
+**checkbox**: Clean submitted value/resolved-label records in value order, with per-choice nullable otherText and entryTrace; [] when unanswered or opted out. No choice configuration. Example: `pick.selected[0].otherText`.
 
 ### assigned
 
-The per-respondent assignment produced by a `sample` or `cross` resource. For sample the shape is `T[rounds][pickN]`; for cross it is `Tuple[tasksPerVersion][conceptsPerTask]`. The canonical iterator for `forEach` — wrap your per-screen ask (`maxdiffPick`, `conjointPick`, or any `oneOf` / etc.) in `forEach { over = <name>.assigned, as = "..." }` so the loop runs once per round and the inner ask sees the per-iteration `T[]`.
+The per-respondent assignment produced by a `sample` or `cross` resource. For sample the shape is `T[rounds][pickN]`; for cross it is `Tuple[tasksPerVersion][conceptsPerTask]`. The canonical iterator for `forEach` — wrap your per-screen ask (`maxdiff`, `conjoint`, or any `radio` / etc.) in `forEach { over = <name>.assigned, as = "..." }` so the loop runs once per round and the inner ask sees the per-iteration `T[]`.
 
-Kind: property. Example: `forEach "claimsLoop" { over = claimSets.assigned, as = "claim"; maxdiffPick "q1" { items = claim, ... } }`.
+Kind: property. Example: `forEach "claimsLoop" { over = claimSets.assigned, as = "claim"; maxdiff "q1" { items = claim, ... } }`.
 
 Resource kinds not ruled out by the registry: sample, cross.
 
 ### most
 
-On a `maxdiffPick` ask, the item the respondent picked as "most" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items` (typically the per-iteration `as` binding of an enclosing `forEach` over `<sample>.assigned`). When the sample's `items` are Choice-like records (`{ value, label, ... }`), `q1.most` is one such record and `q1.most.label` is the picked label. Read inside the body of the enclosing `forEach`. To get the array of picks across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.most]` — returns the per-screen picks as a `T[]` of length `rounds`.
+On a `maxdiff` ask, the item the respondent picked as "most" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items` (typically the per-iteration `as` binding of an enclosing `forEach` over `<sample>.assigned`). When the sample's `items` are Choice-like records (`{ value, label, ... }`), `q1.most` is one such record and `q1.most.label` is the picked label. Read inside the body of the enclosing `forEach`. To get the array of picks across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.most]` — returns the per-screen picks as a `T[]` of length `rounds`.
 
 Kind: property. Example: `q1.most.label  // inside the enclosing forEach body`.
 
-Resource kinds not ruled out by the registry: maxdiffPick.
+Resource kinds not ruled out by the registry: maxdiff.
 
 ### least
 
-On a `maxdiffPick` ask, the item the respondent picked as "least" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items`. When the sample's `items` are Choice-like records, `q1.least.label` is the picked label. To get the array across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.least]`.
+On a `maxdiff` ask, the item the respondent picked as "least" on this screen — a SINGLE entry of the same shape as the entries in the upstream `items`. When the sample's `items` are Choice-like records, `q1.least.label` is the picked label. To get the array across all screens from outside the loop, use `[for it in <loopName>.<askName> : it.least]`.
 
 Kind: property. Example: `q1.least.label  // inside the enclosing forEach body`.
 
-Resource kinds not ruled out by the registry: maxdiffPick.
+Resource kinds not ruled out by the registry: maxdiff.
 
 ### rows
 
@@ -346,9 +346,9 @@ Shared contract (resource-specific contracts below take precedence): Submitted o
 
 Kind: property. Example: `pick.otherText`.
 
-Resource kinds not ruled out by the registry: oneOf.
+Resource kinds not ruled out by the registry: radio.
 
-**oneOf**: Submitted other-specify text, or null. Example: `pick.otherText`.
+**radio**: Submitted other-specify text, or null. Example: `pick.otherText`.
 
 ### noAnswer
 
@@ -356,11 +356,11 @@ Shared contract (resource-specific contracts below take precedence): Submitted o
 
 Kind: property. Example: `pick.noAnswer`.
 
-Resource kinds not ruled out by the registry: oneOf, manyOf.
+Resource kinds not ruled out by the registry: radio, checkbox.
 
-**oneOf**: Submitted opt-out code, or null. Example: `pick.noAnswer`.
+**radio**: Submitted opt-out code, or null. Example: `pick.noAnswer`.
 
-**manyOf**: Submitted opt-out code, or null. An explicit opt-out satisfies requiredness and bypasses value predicates and count bounds. Example: `pick.noAnswer`.
+**checkbox**: Submitted opt-out code, or null. An explicit opt-out satisfies requiredness and bypasses value predicates and count bounds. Example: `pick.noAnswer`.
 
 ### choices
 

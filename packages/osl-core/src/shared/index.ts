@@ -13,7 +13,7 @@ export * from "./file-name.ts";
 export * from "./auto-set.ts";
 export * from "./choice.ts";
 export * from "./choice-source.ts";
-export * from "./compute-type.ts";
+export * from "./var-type.ts";
 export * from "./function-value-type.ts";
 export * from "./matrix-answer.ts";
 export * from "./data-type.ts";

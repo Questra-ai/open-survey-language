@@ -44,7 +44,7 @@ describe("page authoring", () => {
   it("does not navigate quoted, wrong-kind, or ambiguous targets", () => {
     for (const text of [
       source.replace("page = Intro.id", 'page = "Intro"'),
-      source.replace('page "Intro"', 'compute "Intro"'),
+      source.replace('page "Intro"', 'var "Intro"'),
       source + 'page "Intro" {}',
     ]) {
       expect(
@@ -74,11 +74,10 @@ describe("page authoring", () => {
     ]);
   });
   it("offers page membership and page outputs", () => {
-    const text = 'oneOf "Q" {\n  ';
+    const text = 'radio "Q" {\n  ';
     const fields = service.completions(text, text.length).map((c) => c.label);
     expect(fields).toContain("page");
-    const expression =
-      'page "Intro" {}\ncompute "C" {\n expression = Intro.\n}';
+    const expression = 'page "Intro" {}\nvar "C" {\n expression = Intro.\n}';
     expect(
       service
         .completions(expression, expression.length - 2)
@@ -104,8 +103,7 @@ it("completes, hovers and navigates the identity member at both relationship and
     service.references(source, identity + 1).map((r) => r.range.start.line),
   ).toEqual([5, 1]);
   const expression =
-    source +
-    'compute "Identity" {\n type = "string"\n expression = Intro.id\n}\n';
+    source + 'var "Identity" {\n type = "string"\n expression = Intro.id\n}\n';
   expect((await service.diagnostics(expression)).diagnostics).toEqual([]);
   const offset = expression.lastIndexOf("Intro.id") + 6;
   expect(service.hover(expression, offset + 1)?.markdown).toContain("string");

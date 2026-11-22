@@ -27,14 +27,14 @@ const ctx: ChoiceSourceRegistry = {
     [
       "Used",
       {
-        kind: "manyOf",
+        kind: "checkbox",
         name: "Used",
         prompt: "Which tools have you used?",
         choices: { kind: "fromList", listName: "Tools" },
       },
     ],
   ]),
-  choiceComputes: new Map(),
+  choiceVars: new Map(),
   matrices: new Map(),
 };
 

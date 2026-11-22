@@ -8,7 +8,7 @@ sample "featureDesign" {
 forEach "featureTasks" {
   over = featureDesign.assigned
   as = "task"
-  maxdiffPick "priorities" {
+  maxdiff "priorities" {
     prompt = "Which matters most and least?"
     items = task
     leftLabel = "Most"

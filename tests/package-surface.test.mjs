@@ -112,7 +112,7 @@ test("root browser parser export parses with the shipped WebAssembly", async () 
     await parser("survey.osl", source),
     await core.parseHcl("survey.osl", source),
   );
-  await assert.rejects(parser("survey.osl", 'oneOf "q" {'));
+  await assert.rejects(parser("survey.osl", 'radio "q" {'));
   const { diagnostics } = await (
     await import("@questra-ai/osl/language-service")
   )

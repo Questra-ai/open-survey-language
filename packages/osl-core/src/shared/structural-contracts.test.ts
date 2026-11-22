@@ -148,7 +148,7 @@ describe("ordinary structural result schemas", () => {
     const program = (expression: string) =>
       ProgramSchema.parse([
         {
-          kind: "oneOf",
+          kind: "radio",
           name: "Q",
           prompt: "Pick",
           choices: { kind: "expression", expression },

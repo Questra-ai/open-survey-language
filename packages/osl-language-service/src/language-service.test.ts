@@ -65,7 +65,7 @@ scalar "S4a" {
   scalar = "text"
 }
 
-compute "Region" {
+var "Region" {
   type = "string"
   expression = regionFromState(S4a)
 }
@@ -98,7 +98,7 @@ ask "Q1" {
     expect(unknownKind?.severity).toBe("error");
 
     const textWithBadAttr = `
-oneOf "Q1" {
+radio "Q1" {
   question = "Pick one"
   choices = {
     kind = "static"
@@ -120,7 +120,7 @@ metadata {
   name = "Bad"
 }
 
-compute "Broken" {
+var "Broken" {
   type = "integer"
   expression = Choices.filter(c => c.enabled).map(c => c.value)
 }
@@ -141,18 +141,18 @@ describe("completeOsl", () => {
     const doc = await parseOslDocument("\n");
     const completions = completeOsl(doc, { line: 0, character: 0 });
     const labels = completions.map((item) => item.label);
-    expect(labels).toContain("oneOf");
-    expect(labels).toContain("manyOf");
+    expect(labels).toContain("radio");
+    expect(labels).toContain("checkbox");
     expect(labels).toContain("scalar");
     expect(labels).toContain("matrix");
-    expect(labels).toContain("maxdiffPick");
-    expect(labels).toContain("conjointPick");
+    expect(labels).toContain("maxdiff");
+    expect(labels).toContain("conjoint");
     expect(labels).toContain("sample");
     expect(labels).toContain("cross");
   });
 
-  it("suggests missing attributes inside a oneOf block", async () => {
-    const text = `oneOf "Q1" {\n  \n}`;
+  it("suggests missing attributes inside a radio block", async () => {
+    const text = `radio "Q1" {\n  \n}`;
     const doc = await parseOslDocument(text);
     const completions = completeOsl(doc, { line: 1, character: 2 });
     expect(completions.map((item) => item.label)).toEqual(

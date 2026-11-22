@@ -1,18 +1,18 @@
 /**
- * DataType — internal answer-shape union retained for `receive.type` and
- * `compute.type` (which describe a typed external/derived binding).
+ * DataType — internal answer-shape union retained for `param.type` and
+ * `var.type` (which describe a typed external/derived binding).
  *
- * Authored input bindings (`scalar`, `oneOf`, `manyOf`, `orderOf`,
- * `matrix`, `maxdiffPick`, `conjointPick`) are TOP-LEVEL resource kinds;
+ * Authored input bindings (`scalar`, `radio`, `checkbox`, `rank`,
+ * `matrix`, `maxdiff`, `conjoint`) are TOP-LEVEL resource kinds;
  * their answer shape is encoded directly on the resource, not as a
  * nested `answer = { kind = "..." }` field. `DataType` is not
  * exposed at the authoring surface.
  *
  * Discriminated by `kind`:
  *   - `scalar`: text / paragraph / number / integer / boolean / date.
- *   - `oneOf`: single-select from a ChoiceSource.
- *   - `manyOf`: multi-select with optional min/max.
- *   - `orderOf`: ranked selection with optional min/max.
+ *   - `radio`: single-select from a ChoiceSource.
+ *   - `checkbox`: multi-select with optional min/max.
+ *   - `rank`: ranked selection with optional min/max.
  *   - `matrix`: rows × cols with a MatrixAnswer (pickOne/pickMany/rate/allocate).
  */
 import { z } from "zod";
@@ -32,15 +32,15 @@ export type ScalarKind = z.infer<typeof ScalarKindSchema>;
 
 export type DataType =
   | { kind: "scalar"; scalar: z.infer<typeof ScalarKindSchema> }
-  | { kind: "oneOf"; choices: ChoiceSource }
+  | { kind: "radio"; choices: ChoiceSource }
   | {
-      kind: "manyOf";
+      kind: "checkbox";
       choices: ChoiceSource;
       min?: number;
       max?: number;
     }
   | {
-      kind: "orderOf";
+      kind: "rank";
       choices: ChoiceSource;
       min?: number;
       max?: number;
@@ -63,11 +63,11 @@ export const DataTypeSchema: z.ZodType<DataType> = z.lazy(() =>
       scalar: ScalarKindSchema,
     }),
     z.object({
-      kind: z.literal("oneOf"),
+      kind: z.literal("radio"),
       choices: ChoiceSourceSchema,
     }),
     z.object({
-      kind: z.literal("manyOf"),
+      kind: z.literal("checkbox"),
       choices: ChoiceSourceSchema,
       /** Minimum number of selections. Defaults to 0. */
       min: z.number().int().min(0).optional(),
@@ -75,7 +75,7 @@ export const DataTypeSchema: z.ZodType<DataType> = z.lazy(() =>
       max: z.number().int().min(1).optional(),
     }),
     z.object({
-      kind: z.literal("orderOf"),
+      kind: z.literal("rank"),
       choices: ChoiceSourceSchema,
       min: z.number().int().min(0).optional(),
       max: z.number().int().min(1).optional(),

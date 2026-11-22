@@ -3,7 +3,7 @@ metadata {
   locale = "en-US"
 }
 
-oneOf "q1" {
+radio "q1" {
   prompt = "Where would you spend a free afternoon?"
   choices = [
     { value = 1, label = "At a park" },
@@ -12,7 +12,7 @@ oneOf "q1" {
   ]
 }
 
-manyOf "q2" {
+checkbox "q2" {
   prompt = "Which activities would you enjoy?"
   instructions = "Choose one or two."
   min = 1
@@ -25,7 +25,7 @@ manyOf "q2" {
   ]
 }
 
-oneOf "q3" {
+radio "q3" {
   prompt = "Would you like to do this again?"
   choices = { kind = "static", choices = [
     { value = true, label = "Yes" },

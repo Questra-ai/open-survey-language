@@ -4,7 +4,7 @@ choiceList "dictionary" {
     { value = "beta", label = "Beta" }
   ]
 }
-oneOf "pick" {
+radio "pick" {
   prompt = "Pick a letter."
   choices = { kind = "expression", expression = [for option in dictionary.choices : option if option.value != "beta"] }
 }

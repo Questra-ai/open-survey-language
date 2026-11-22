@@ -45,7 +45,7 @@ Choice sources support literal choices, named lists, prior selections, filtering
 alignment and runtime expressions. Carry-forward checks resolve compatible bindings;
 choice values must satisfy their source and answer schemas. Ordering and randomization
 must retain pinned/excluded/grouped choice semantics in the shared expansion utilities.
-`compute` binds typed derived values; `receive` declares externally supplied values.
+`var` binds typed derived values; `param` declares externally supplied values.
 Tables declare typed tabular data. A survey refers to a stored file by name with
 [`file("name")`](#files); there is no asset element. Content is Markdown with
 `${...}` piping; pipe references and [content markup](#content-markup) are checked.
@@ -82,7 +82,7 @@ names a file with the global function `file(name)`, and the host that runs the
 survey maps the name to the bytes it stores for that survey.
 
 ```hcl
-present "welcome" {
+display "welcome" {
   content = "![Our logo](${file("logo.png")}) Welcome. Read the [terms](${file("terms.pdf")})."
 }
 table "segments" {
@@ -121,7 +121,7 @@ choiceList "brands" {
 forEach "eachBrand" {
   over = brands
   as   = "brand"
-  present "pack" {
+  display "pack" {
     # pack-acme.png and pack-zenith.png
     content = "![${brand.label}](${file("pack-${brand.value}.png")})"
   }
@@ -144,7 +144,7 @@ finding: the language does not know which files exist.
 
 ## Content markup
 
-A content field (a prompt, instructions, a label, a message, `present.content`
+A content field (a prompt, instructions, a label, a message, `display.content`
 and every other field the [dynamic-field inventory](dynamic-fields.json) lists
 with kind `content`, including its translations) holds
 [CommonMark](https://spec.commonmark.org/) with `${...}` slots. Content carries
@@ -199,12 +199,12 @@ content as CommonMark does, with these points fixed by this section:
 
 `group` groups nested resources and ordering behavior. `forEach` iterates its declared
 source with a lexical iterator and a resource body. Static source/choice/loop expansion
-utilities are provided by the core. `goto` targets must resolve to allowed destinations;
+utilities are provided by the core. `skip` targets must resolve to allowed destinations;
 forward target existence is distinct from a forward value reference. `when` conditions
 control resource participation. Quota buckets define named predicates and absolute or
 percentage targets; percentages require a study respondent goal. Termination references
 use the `terminate.code` identifier string. HCL mapping defaults an omitted code to
-`screenOut`. If the program declares any `terminationReason` resources, the verifier
+`screenOut`. If the program declares any `outcome` resources, the verifier
 requires the code to match one; it preserves the current permissive behavior when
 no reason registry is declared. The normalized IR does not yet contain a native
 reference node for this link. Reachability and termination checks report
@@ -225,7 +225,7 @@ does not hide it, clear its value, mark it answered or bypass validation.
 `autoSet` retains its separate conditional skip-and-bind behavior.
 
 The full [input behavior contract](../docs/input-behavior.md) specifies validation,
-initialization across retry/resume and host responsibilities. A `receive` default
+initialization across retry/resume and host responsibilities. A `param` default
 has its own external-binding meaning. These fields are not interchangeable.
 
 Opaque `tags` express presentation preferences on elements that support them.
@@ -277,7 +277,7 @@ Every element accepts an optional `translations` attribute mapping a target
 locale to field keys and translated text:
 
 ```hcl
-oneOf "frequency" {
+radio "frequency" {
   prompt  = "How often?"
   choices = [{ value = "weekly", label = "Every week" }]
   translations = {
@@ -312,13 +312,13 @@ format, fallback, diagnostics and the localization API.
 
 A survey's order is the document's order of page positions. A declared
 [page](elements/page.md) sits where its `page` block is written; a presented
-element (a question, `present` or `group`) that names no page is a page of its
+element (a question, `display` or `group`) that names no page is a page of its
 own, where it is written, and a `forEach` sits where it is written. Elements join a declared page with
 `page = intro.id` and are ordered on it by where they are written, wherever that
 is relative to other pages' content. There is no ordering attribute: `after` on
 a page is an error. Routing and quotas take effect where they are written. Page
 membership is not inherited from groups or loops; the
-[order contract](../docs/pages.md#order) defines how groups, loops, `goto` and
+[order contract](../docs/pages.md#order) defines how groups, loops, `skip` and
 randomization page their elements. Page telemetry is an
 output, not an authored timing constraint; expressions using it do not create an
 automatic timer or reevaluation schedule.

@@ -171,13 +171,13 @@ function mapChoiceGroup(raw: unknown): string | undefined {
   return stripped;
 }
 
-/** Map a `compute` `choice {}` block (bucket predicate is `when` in HCL and IR). */
-export function mapComputeChoice(raw: unknown): Choice {
+/** Map a `var` `choice {}` block (bucket predicate is `when` in HCL and IR). */
+export function mapVarChoice(raw: unknown): Choice {
   if (!isObject(raw)) throw new Error("Choice must be an object");
   const when = raw["when"];
   if (when === undefined) {
     throw new Error(
-      "Compute `choice {}` block must declare `when` for the bucket predicate.",
+      "A `var` `choice {}` block must declare `when` for the bucket predicate.",
     );
   }
   const { when: _when, ...rest } = raw;

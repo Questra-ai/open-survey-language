@@ -62,14 +62,14 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: "number",
     signature: "length(items: any[]) -> number",
     description:
-      "Number of items in an array. On a manyOf / orderOf binding `length(q)` is the count of selected choices.",
+      "Number of items in an array. On a checkbox / rank binding `length(q)` is the count of selected choices.",
   },
   {
     name: "contains",
     resultType: "boolean",
     signature: "contains(items: T[], value: T) -> boolean",
     description:
-      'Whether `items` contains `value`. On manyOf / orderOf bindings this is the canonical "did the respondent pick this choice" predicate; on oneOf the normalizer collapses it to `<binding> == <value>`. For multi-value membership write an OR chain (`contains(q, 1) || contains(q, 2) || …`) — there is no `anyContains` sugar.',
+      'Whether `items` contains `value`. On checkbox / rank bindings this is the canonical "did the respondent pick this choice" predicate; on radio the normalizer collapses it to `<binding> == <value>`. For multi-value membership write an OR chain (`contains(q, 1) || contains(q, 2) || …`) — there is no `anyContains` sugar.',
   },
   {
     name: "except",
@@ -83,7 +83,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: (args) => args[0] ?? "any",
     signature: "top(items: T[], n: number) -> T[]",
     description:
-      "First `n` items of an already-ranked list (no re-sorting). On `orderOf` bindings, `top(q, n)` is the first `n` ranked selections. On any array, returns a slice of the first `n` elements.",
+      "First `n` items of an already-ranked list (no re-sorting). On `rank` bindings, `top(q, n)` is the first `n` ranked selections. On any array, returns a slice of the first `n` elements.",
   },
   {
     name: "recode",
@@ -103,7 +103,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: (args) => elementType(args[0] ?? "any"),
     signature: "flatten(items: T[][]) -> T[]",
     description:
-      'Collapse a length-N array of length-M arrays into a single length-(N*M) array, preserving order. Canonical use is to flatten a single-round `sample` / `cross` assignment (where `<name>.assigned` is `T[][]` of shape `[1][pickN]`) into a flat `T[]` for storage in a `compute` — e.g. `compute "q0A" { type = "array", expression = flatten(productCells.assigned) }`. For multi-round selections, prefer wrapping the per-screen ask in a `forEach` over `<name>.assigned` so the per-iteration `T[]` is the loop binding directly.',
+      'Collapse a length-N array of length-M arrays into a single length-(N*M) array, preserving order. Canonical use is to flatten a single-round `sample` / `cross` assignment (where `<name>.assigned` is `T[][]` of shape `[1][pickN]`) into a flat `T[]` for storage in a `var` — e.g. `var "q0A" { type = "array", expression = flatten(productCells.assigned) }`. For multi-round selections, prefer wrapping the per-screen ask in a `forEach` over `<name>.assigned` so the per-iteration `T[]` is the loop binding directly.',
   },
   {
     name: "concat",

@@ -7,8 +7,8 @@ function registryFromProgram(program: Program) {
   const samples = new Map(
     program.filter((r) => r.kind === "sample").map((r) => [r.name, r]),
   );
-  const computes = new Map(
-    program.filter((r) => r.kind === "compute").map((r) => [r.name, r]),
+  const varResources = new Map(
+    program.filter((r) => r.kind === "var").map((r) => [r.name, r]),
   );
   const choiceLists = new Map(
     program.filter((r) => r.kind === "choiceList").map((r) => [r.name, r]),
@@ -16,16 +16,14 @@ function registryFromProgram(program: Program) {
   const choiceInputs = new Map(
     program
       .filter(
-        (r) =>
-          r.kind === "oneOf" || r.kind === "manyOf" || r.kind === "orderOf",
+        (r) => r.kind === "radio" || r.kind === "checkbox" || r.kind === "rank",
       )
       .map((r) => [r.name, r]),
   );
-  const choiceComputes = new Map(
+  const choiceVars = new Map(
     program
       .filter(
-        (r) =>
-          r.kind === "compute" && (r.type === "single" || r.type === "multi"),
+        (r) => r.kind === "var" && (r.type === "single" || r.type === "multi"),
       )
       .map((r) => [r.name, r]),
   );
@@ -34,10 +32,10 @@ function registryFromProgram(program: Program) {
   );
   return {
     samples,
-    computes,
+    varResources,
     choiceLists,
     choiceInputs,
-    choiceComputes,
+    choiceVars,
     matrices,
   };
 }
@@ -123,7 +121,7 @@ describe("expandLoopSource", () => {
     const program: Program = [
       { kind: "metadata", name: "T", locale: "en-US" },
       {
-        kind: "oneOf",
+        kind: "radio",
         name: "Q14",
         prompt: "Gate?",
         choices: {
@@ -132,7 +130,7 @@ describe("expandLoopSource", () => {
         },
       } as never,
       {
-        kind: "manyOf",
+        kind: "checkbox",
         name: "Q26",
         prompt: "Channels?",
         choices: {
@@ -180,11 +178,11 @@ describe("expandLoopSource", () => {
     expect(result.slots.map((s) => s.value)).toEqual([1, 2]);
   });
 
-  it("expands shuffle-array compute alias used as forEach.over", () => {
+  it("expands shuffle-array var alias used as forEach.over", () => {
     const program: Program = [
       { kind: "metadata", name: "T", locale: "en-US" },
       {
-        kind: "compute",
+        kind: "var",
         name: "TourismBlockOrder",
         type: "array",
         expression: `shuffle([
@@ -206,11 +204,11 @@ describe("expandLoopSource", () => {
     expect(result.slots[0]?.provenance).toEqual({ kind: "array-literal" });
   });
 
-  it("expands plain array compute without shuffle as ordered finite slots", () => {
+  it("expands plain array var without shuffle as ordered finite slots", () => {
     const program: Program = [
       { kind: "metadata", name: "T", locale: "en-US" },
       {
-        kind: "compute",
+        kind: "var",
         name: "BlockOrder",
         type: "array",
         expression: `[

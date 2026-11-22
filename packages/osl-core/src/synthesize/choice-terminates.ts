@@ -1,15 +1,15 @@
 import type { Identifier } from "../shared/identifier.ts";
 import type { Choice, ChoiceValue } from "../shared/choice.ts";
 import type { Content } from "../shared/content.ts";
-import type { ManyOfResource } from "../resources/many-of.ts";
-import type { OneOfResource } from "../resources/one-of.ts";
+import type { CheckboxResource } from "../resources/checkbox.ts";
+import type { RadioResource } from "../resources/radio.ts";
 import type { TerminateResource } from "../resources/terminate.ts";
 
-type ChoiceInputResource = OneOfResource | ManyOfResource;
+type ChoiceInputResource = RadioResource | CheckboxResource;
 
 /**
  * One bucket of choice-level terminates: the choices on a single
- * `oneOf` / `manyOf` resource that all terminate with the same code.
+ * `radio` / `checkbox` resource that all terminate with the same code.
  */
 export interface ChoiceTerminateGroup {
   /** The owning input resource. */
@@ -110,7 +110,7 @@ function buildChoiceTerminateWhen(
   resource: ChoiceInputResource,
   values: ChoiceValue[],
 ): string {
-  const isMulti = resource.kind === "manyOf";
+  const isMulti = resource.kind === "checkbox";
   const lits = values.map(literalForExpression);
   if (isMulti) {
     return lits.map((l) => `contains(${resource.name}, ${l})`).join(" || ");
@@ -126,10 +126,10 @@ function literalForExpression(value: ChoiceValue): string {
 
 /**
  * Return true if `resource` is a kind that may carry choice-level
- * terminate flags (i.e. `oneOf` or `manyOf`).
+ * terminate flags (i.e. `radio` or `checkbox`).
  */
 export function isChoiceInputResource(resource: {
   kind: string;
 }): resource is ChoiceInputResource {
-  return resource.kind === "oneOf" || resource.kind === "manyOf";
+  return resource.kind === "radio" || resource.kind === "checkbox";
 }

@@ -1,8 +1,8 @@
 /**
  * Resource registry barrel.
  *
- * To find a resource kind: open the per-kind file (e.g. `one-of.ts`,
- * `compute.ts`). Each file owns the schema, TS type, HCL mapping, and
+ * To find a resource kind: open the per-kind file (e.g. `radio.ts`,
+ * `var.ts`). Each file owns the schema, TS type, HCL mapping, and
  * verifier rule for its kind.
  *
  * To add a new kind: create `<my-kind>.ts` exporting `<myKind>Kind: ResourceKindSpec<...>`,
@@ -19,17 +19,17 @@ import {
 import { registerForEachBodyResolver } from "./for-each.ts";
 import { registerGroupBodyResolver } from "./group.ts";
 import { RESOURCE_MANIFEST } from "./manifest.ts";
-export { GOTO_TARGET_KINDS, isValidGotoTargetKind } from "./goto-targets.ts";
+export { SKIP_TARGET_KINDS, isValidSkipTargetKind } from "./skip-targets.ts";
 import type { ResourceKindSpec } from "./registry.ts";
 
-// Re-export per-kind types so consumers can `import type { OneOfResource } from '@questra-ai/osl-core/portable/types'`.
+// Re-export per-kind types so consumers can `import type { RadioResource } from '@questra-ai/osl-core/portable/types'`.
 export type {
   CardSortAnswer,
   CardSortPerCategory,
   CardSortResource,
 } from "./card-sort.ts";
-export type { ComputeResource } from "./compute.ts";
-export type { ConjointPickResource } from "./conjoint-pick.ts";
+export type { VarResource } from "./var.ts";
+export type { ConjointResource } from "./conjoint.ts";
 export type {
   CrossAttribute,
   CrossLevel,
@@ -44,29 +44,26 @@ export type {
   FunctionParam,
 } from "./function-statements.ts";
 export type { GroupResource } from "./group.ts";
-export type { GotoResource } from "./goto.ts";
-export type { ManyOfResource } from "./many-of.ts";
+export type { SkipResource } from "./skip.ts";
+export type { CheckboxResource } from "./checkbox.ts";
 export type { MatrixResource } from "./matrix.ts";
-export type { MaxdiffAnchor, MaxdiffPickResource } from "./maxdiff-pick.ts";
+export type { MaxdiffAnchor, MaxdiffResource } from "./maxdiff.ts";
 export type { MetadataResource } from "./metadata.ts";
-export type { OrderOfResource } from "./order-of.ts";
-export type { PresentResource } from "./present.ts";
+export type { RankResource } from "./rank.ts";
+export type { DisplayResource } from "./display.ts";
 export type { QuotaBucket, QuotaResource } from "./quota.ts";
-export type { ReceiveResource } from "./receive.ts";
+export type { ParamResource } from "./param.ts";
 export type { SampleItem, SampleResource } from "./sample.ts";
 export type { ScalarResource } from "./scalar.ts";
 export type { TableResource } from "./table.ts";
-export type {
-  VideoRecordingSpec,
-  VideoResponseResource,
-} from "./video-response.ts";
+export type { RecordingSpec, RecordingResource } from "./recording.ts";
 export type {
   TextHighlightMarker,
   TextHighlightResource,
   TextHighlightTokens,
 } from "./text-highlight.ts";
 export type { TerminateResource } from "./terminate.ts";
-export type { TerminationReasonResource } from "./termination-reason.ts";
+export type { OutcomeResource } from "./outcome.ts";
 
 // Re-export per-kind schemas for direct zod consumption (e.g. testing).
 export {
@@ -74,36 +71,36 @@ export {
   CardSortPerCategorySchema,
   CardSortResourceSchema,
 } from "./card-sort.ts";
-export { ComputeResourceSchema } from "./compute.ts";
-export { ConjointPickResourceSchema } from "./conjoint-pick.ts";
+export { VarResourceSchema } from "./var.ts";
+export { ConjointResourceSchema } from "./conjoint.ts";
 export { CrossResourceSchema } from "./cross.ts";
 export { ForEachResourceSchema } from "./for-each.ts";
 export { GroupResourceSchema } from "./group.ts";
-export { GotoResourceSchema } from "./goto.ts";
-export { ManyOfResourceSchema } from "./many-of.ts";
+export { SkipResourceSchema } from "./skip.ts";
+export { CheckboxResourceSchema } from "./checkbox.ts";
 export { MatrixResourceSchema } from "./matrix.ts";
-export { MaxdiffPickResourceSchema } from "./maxdiff-pick.ts";
+export { MaxdiffResourceSchema } from "./maxdiff.ts";
 export { MetadataResourceSchema } from "./metadata.ts";
-export { OrderOfResourceSchema } from "./order-of.ts";
-export { PresentResourceSchema } from "./present.ts";
+export { RankResourceSchema } from "./rank.ts";
+export { DisplayResourceSchema } from "./display.ts";
 export { QuotaResourceSchema } from "./quota.ts";
-export { ReceiveResourceSchema } from "./receive.ts";
+export { ParamResourceSchema } from "./param.ts";
 export { SampleResourceSchema } from "./sample.ts";
 export { ScalarResourceSchema } from "./scalar.ts";
 export { TableResourceSchema } from "./table.ts";
 export {
-  VideoRecordingSpecSchema,
-  VideoResponseResourceSchema,
-  resolvedVideoRecordingBounds,
-  DEFAULT_VIDEO_RESPONSE_MAX_SECONDS,
-} from "./video-response.ts";
+  RecordingSpecSchema,
+  RecordingResourceSchema,
+  resolvedRecordingBounds,
+  DEFAULT_RECORDING_MAX_SECONDS,
+} from "./recording.ts";
 export {
   TextHighlightMarkerSchema,
   TextHighlightResourceSchema,
   TextHighlightTokensSchema,
 } from "./text-highlight.ts";
 export { TerminateResourceSchema } from "./terminate.ts";
-export { TerminationReasonResourceSchema } from "./termination-reason.ts";
+export { OutcomeResourceSchema } from "./outcome.ts";
 
 // Re-export the registry primitives.
 export type {

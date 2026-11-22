@@ -17,12 +17,12 @@ Like every element, it accepts opaque [`annotations`](../language.md#annotations
 A survey's order is the document's order of page positions:
 
 1. A declared page sits where its `page` block is written.
-2. A presented element (a question, `present` or `group`) that names no page is a page of its own, where the element is written. A question alone on its page needs no `page` block. A `forEach` sits where it is written and is never on a page.
+2. A presented element (a question, `display` or `group`) that names no page is a page of its own, where the element is written. A question alone on its page needs no `page` block. A `forEach` sits where it is written and is never on a page.
 3. The elements of a declared page are ordered among themselves by where they are written. Where they are written relative to other pages' content does not matter; writing them right after the declaration is the convention.
 
 ```hcl
 # Page 1: alone on its page, so no page block.
-present "welcome" {
+display "welcome" {
   content = "Thank you for taking part."
 }
 
@@ -48,7 +48,7 @@ scalar "comments" {
 }
 ```
 
-Routing (`goto`, `terminate`) and `quota` take effect where they are written, between the positions before and after them; naming a page does not move them. A `goto` to an element on a declared page goes to that page. Data elements and declarations are not pages. A declared page with no element on it shows nothing. The [order contract](../../docs/pages.md#order) covers groups, loops and randomization.
+Routing (`skip`, `terminate`) and `quota` take effect where they are written, between the positions before and after them; naming a page does not move them. A `skip` to an element on a declared page goes to that page. Data elements and declarations are not pages. A declared page with no element on it shows nothing. The [order contract](../../docs/pages.md#order) covers groups, loops and randomization.
 
 ## Outputs and dependencies
 

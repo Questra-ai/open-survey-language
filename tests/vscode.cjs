@@ -219,7 +219,7 @@ exports.run = async () => {
       "function",
       "group",
       "table",
-      "videoResponse",
+      "recording",
       "textHighlight",
       "cardSort",
     ])

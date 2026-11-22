@@ -1,0 +1,14 @@
+var "options" {
+  type = "array"
+  expression = [{ value = true, label = "Yes" }, { value = false, label = "No" }]
+}
+radio "consent" {
+  prompt = "May we continue?"
+  choices = [for option in options.value : option]
+  validation = [{ expression = consent.value != null, message = "Choose an answer." }]
+  noAnswer = { code = "preferNot", label = "Prefer not to answer" }
+}
+var "snapshot" {
+  type = "string"
+  expression = consent.selected.label
+}

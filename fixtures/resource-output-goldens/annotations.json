@@ -1,12 +1,12 @@
 {
-  "source": "scalar \"age\" {\n  scalar = \"integer\"\n  prompt = \"How old are you?\"\n  tags = [\"numeric\"]\n  annotations = {\n    \"ui/component\" = \"stepper\"\n    \"ui/options\" = { step = 1, units = [\"years\"], when = \"always\" }\n  }\n}\npresent \"note\" {\n  content = \"Thank you.\"\n  when = age.answered\n\n}\n",
+  "source": "scalar \"age\" {\n  scalar = \"integer\"\n  prompt = \"How old are you?\"\n  tags = [\"numeric\"]\n  annotations = {\n    \"ui/component\" = \"stepper\"\n    \"ui/options\" = { step = 1, units = [\"years\"], when = \"always\" }\n  }\n}\ndisplay \"note\" {\n  content = \"Thank you.\"\n  when = age.answered\n\n}\n",
   "member": "annotations",
   "memberOffset": 274,
   "hoverOffset": 92,
   "referenceOffset": 262,
   "expectedType": "Opaque key-value annotations",
   "forbidden": ["age", "session", "content"],
-  "invalid": "scalar \"age\" {\n  scalar = \"integer\"\n  prompt = \"How old are you?\"\n  tags = [\"numeric\"]\n  annotations = {\n    \"ui/component\" = \"step ${age.value}\"\n    \"ui/options\" = { step = 1, units = [\"years\"], when = \"always\" }\n  }\n}\npresent \"note\" {\n  content = \"Thank you.\"\n  when = age.answered\n\n}\n",
+  "invalid": "scalar \"age\" {\n  scalar = \"integer\"\n  prompt = \"How old are you?\"\n  tags = [\"numeric\"]\n  annotations = {\n    \"ui/component\" = \"step ${age.value}\"\n    \"ui/options\" = { step = 1, units = [\"years\"], when = \"always\" }\n  }\n}\ndisplay \"note\" {\n  content = \"Thank you.\"\n  when = age.answered\n\n}\n",
   "errorText": "must be a literal",
   "expectedDiagnostics": [
     {

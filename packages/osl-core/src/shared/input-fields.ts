@@ -1,6 +1,6 @@
 /**
  * Shared input-resource mixin — fields common to every "input binding"
- * top-level resource (`scalar`, `oneOf`, `manyOf`, `orderOf`, `matrix`,
+ * top-level resource (`scalar`, `radio`, `checkbox`, `rank`, `matrix`,
  * `experiment`).
  *
  * This is the structural counterpart of `RESOURCE_TAG_FIELDS` (in

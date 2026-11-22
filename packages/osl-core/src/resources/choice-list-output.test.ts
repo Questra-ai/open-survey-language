@@ -87,9 +87,9 @@ describe("choiceList expression output", () => {
     const p = ProgramSchema.parse(
       (
         await compileHcl(
-          source.slice(source.indexOf("oneOf")) +
+          source.slice(source.indexOf("radio")) +
             "\n" +
-            source.slice(0, source.indexOf("oneOf")),
+            source.slice(0, source.indexOf("radio")),
         )
       ).program,
     );
@@ -103,7 +103,7 @@ describe("choiceList expression output", () => {
         body: [{ kind: "choiceList", name: "Local", choices: [] }],
       },
       {
-        kind: "compute",
+        kind: "var",
         name: "C",
         type: "array",
         expression: "Local.choices",

@@ -76,14 +76,14 @@ test("registry schemas and input metadata cover every fixture resource, includin
   );
   const inputKinds = new Set([
     "scalar",
-    "oneOf",
-    "manyOf",
-    "orderOf",
+    "radio",
+    "checkbox",
+    "rank",
     "matrix",
     "cardSort",
-    "maxdiffPick",
-    "conjointPick",
-    "videoResponse",
+    "maxdiff",
+    "conjoint",
+    "recording",
     "textHighlight",
   ]);
   const program = ProgramSchema.parse(
@@ -136,7 +136,7 @@ test("all kinds retain member completion and hover except explicit contract migr
       ...baseline[r.kind],
       ...overrides[r.kind],
     };
-    const source = `${r.kind} "Subject" {}\ncompute "Probe" {\n expression = Subject.`;
+    const source = `${r.kind} "Subject" {}\nvar "Probe" {\n expression = Subject.`;
     assert.deepEqual(
       service
         .completions(source + "value\n}", source.length)
@@ -160,7 +160,7 @@ test("all kinds retain member completion and hover except explicit contract migr
 test("termination syntax acceptance remains distinct from typed reference resolution", async () => {
   for (const code of ['"screenOut"', "screenOut"]) {
     const result = await compileHcl(
-      `terminationReason "screenOut" {}\nterminate "Exit" { code = ${code} }`,
+      `outcome "screenOut" {}\nterminate "Exit" { code = ${code} }`,
     );
     const program = ProgramSchema.parse(result.program);
     assert.equal(program[1].code, "screenOut");
@@ -171,17 +171,14 @@ test("termination syntax acceptance remains distinct from typed reference resolu
     (await compileHcl('terminate "Exit" { code = "unknown" }')).program,
   );
   assert.equal(verifyProgram(noRegistry).lowCount, 0); // Known compatibility behavior, not desired strict semantics.
-  const withRegistry = [
-    { kind: "terminationReason", name: "screenOut" },
-    ...noRegistry,
-  ];
+  const withRegistry = [{ kind: "outcome", name: "screenOut" }, ...noRegistry];
   assert(
     verifyProgram(withRegistry).triage.some(
       (f) => f.path === "program[1].code",
     ),
   );
   const namespaced = await compileHcl(
-    'terminationReason "screenOut" {}\nterminate "Exit" { code = terminationReason.screenOut }',
+    'outcome "screenOut" {}\nterminate "Exit" { code = outcome.screenOut }',
   );
   assert.equal(ProgramSchema.safeParse(namespaced.program).success, false);
   const omitted = ProgramSchema.parse(

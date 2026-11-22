@@ -9,7 +9,7 @@ import {
 const scalar = (fields: string) =>
   `scalar "Q" {\n scalar = "integer"\n prompt = "Amount"\n ${fields}\n}`;
 const single = (fields: string) =>
-  `oneOf "Q" {\n prompt = "Choose"\n choices = [{value = 0, label = "Zero"}, {value = 1, label = "One"}]\n ${fields}\n}`;
+  `radio "Q" {\n prompt = "Choose"\n choices = [{value = 0, label = "Zero"}, {value = 1, label = "One"}]\n ${fields}\n}`;
 async function program(source: string) {
   const result = await compileHcl(source);
   expect(result.error).toBeUndefined();
@@ -91,7 +91,7 @@ describe("input defaults, disabled and annotations", () => {
     ]) {
       expect(
         verifyProgram(
-          await program(single(fields).replace('oneOf "Q"', 'manyOf "Q"')),
+          await program(single(fields).replace('radio "Q"', 'checkbox "Q"')),
         ).lowCount,
       ).toBeGreaterThan(0);
     }
@@ -109,7 +109,7 @@ describe("input defaults, disabled and annotations", () => {
       reasons(
         await program(
           single("default = [0, 1]")
-            .replace('oneOf "Q"', 'manyOf "Q"')
+            .replace('radio "Q"', 'checkbox "Q"')
             .replace('label = "One"', 'label = "One", exclusive = true'),
         ),
       ),
@@ -121,9 +121,9 @@ describe("input defaults, disabled and annotations", () => {
     const p = await program(single('tags = ["future:custom"]'));
     expect(verifyProgram(p).lowCount).toBe(0);
   });
-  it("preserves tags on pages, presentation, groups, loops and compute without altering meaning", async () => {
+  it("preserves tags on pages, presentation, groups, loops and var without altering meaning", async () => {
     const p = await program(
-      'page "P" {tags = ["wide"]}\npresent "Text" {\n content = "Read"\n tags = ["custom"]\n}\ngroup "G" {\n tags = ["compact"]\n scalar "Q" {\n scalar = "text"\n prompt = "Text"\n}\n}\nforEach "Loop" {\n tags = ["cards"]\n over = [1]\n as = "item"\n}\ncompute "C" {\n tags = ["ignored"]\n type = "integer"\n expression = 1\n}',
+      'page "P" {tags = ["wide"]}\ndisplay "Text" {\n content = "Read"\n tags = ["custom"]\n}\ngroup "G" {\n tags = ["compact"]\n scalar "Q" {\n scalar = "text"\n prompt = "Text"\n}\n}\nforEach "Loop" {\n tags = ["cards"]\n over = [1]\n as = "item"\n}\nvar "C" {\n tags = ["ignored"]\n type = "integer"\n expression = 1\n}',
     );
     expect(p.map((r) => ("tags" in r ? r.tags : undefined))).toEqual([
       ["wide"],

@@ -5,17 +5,17 @@
  *
  * Four pieces of context are extracted:
  *
- *   - **Definitional aliases (`defs`).** For every `compute` resource whose
+ *   - **Definitional aliases (`defs`).** For every `var` resource whose
  *     expression parses cleanly, we record `name → parsed body`. The
  *     comparator substitutes these on either side, so a golden expression
  *     `CNTMJR.value < 2` (where `CNTMJR := Q1_NEW.length`) and a candidate
  *     expression `Q1_NEW.length < 2` resolve to the same canonical form.
- *     We deliberately skip computes whose expression fails to parse rather
+ *     We deliberately skip vars whose expression fails to parse rather
  *     than treating them as opaque strings — substituting an unknown body
  *     would mask real differences.
  *
- *   - **Length lower bounds (`lengthLowerBounds`).** For every `manyOf` /
- *     `orderOf` input we record an integer minimum that `<name>.length` is
+ *   - **Length lower bounds (`lengthLowerBounds`).** For every `checkbox` /
+ *     `rank` input we record an integer minimum that `<name>.length` is
  *     guaranteed to satisfy at any point logic referencing the binding can
  *     run. We use `answer.min` if declared, otherwise default to **1** —
  *     the survey-runtime invariant that a respondent answered the question
@@ -25,24 +25,24 @@
  *     `Q1_NEW.length` only execute when Q1_NEW has at least one selection.
  *     Explicit `min: 0` (a truly optional question) gets respected.
  *
- *   - **Single-select bindings (`singleSelectAsks`).** For every `oneOf`
- *     input, `single` compute, and `oneOf` receive we record the binding's
+ *   - **Single-select bindings (`singleSelectAsks`).** For every `radio`
+ *     input, `single` var, and `radio` param we record the binding's
  *     name. The comparator uses this set to fold `Q.contains(N)` onto the
  *     equivalent `Q === N` (the post-`.value`-sugar form of `Q.value === N`),
  *     so the two idioms compare equal. We deliberately do NOT include
- *     `manyOf` / `orderOf` — for multi-select bindings the equivalence is
+ *     `checkbox` / `rank` — for multi-select bindings the equivalence is
  *     unsound (selecting {1, 2} satisfies `Q.contains(1)` but not
  *     `Q === 1`).
  *
  *   - **Single-select upper bounds (`singleSelectUpperBounds`).** For every
- *     `oneOf` input whose choices are all integer-valued, we record
+ *     `radio` input whose choices are all integer-valued, we record
  *     `name → max(value)`. The comparator uses this to expand `Q >= K`
  *     onto `contains([K..max], Q)` so the bound idiom (`Q.value >= 2`)
  *     and the OR-chain idiom (`Q === 2 || Q === 3 || Q === 4 || Q === 5`)
  *     both land in the same canonical contains shape. We deliberately
- *     skip `oneOf` inputs whose choices have non-integer values — we
+ *     skip `radio` inputs whose choices have non-integer values — we
  *     can't form a "K..max" integer range there, and any equivalence
- *     would be unsound. We also skip computes / `receive` bindings —
+ *     would be unsound. We also skip vars / `param` bindings —
  *     their value space isn't a closed integer range.
  *
  *   - **Anchor-chain whens (`anchorWhens`).** For every named resource
@@ -57,7 +57,7 @@
  *     substitution time prevents pathological mutual chains.
  *
  * Anything outside these four categories — for example, expressions inside
- * `forEach` bodies that reference loop-local bindings, or computes whose
+ * `forEach` bodies that reference loop-local bindings, or vars whose
  * expressions involve runtime helpers we don't model — is left out of the
  * env. The comparator falls back to its purely-syntactic rules in those
  * cases, which is exactly what we want: better to miss a match than to
@@ -66,20 +66,20 @@
 import { type EquivalenceEnv, parseExpressionForDef } from "../expressions.js";
 import type { Program, Resource } from "../index.js";
 
-const MANY_OF_DEFAULT_MIN = 1;
+const CHECKBOX_DEFAULT_MIN = 1;
 
 /**
  * Merge two equivalence environments, preferring the first argument on
  * conflict. Used by a comparator to combine the reference program's env with the
  * candidate's: most cross-side equivalences only need the golden's env
  * (defs declared on the golden side fold candidate references), but
- * candidates routinely invent intermediate compute aliases of their own
+ * candidates routinely invent intermediate var aliases of their own
  * (e.g., `PH1_NUM := PH1.count`) that the golden never declared. Including
  * the candidate's defs lets us recognize those.
  *
  * Conflicts (same name, different body) resolve to the FIRST argument —
  * we pass the golden first so the golden's definition wins. A conflicting
- * candidate definition is independently diffed against its golden compute,
+ * candidate definition is independently diffed against its golden var,
  * so semantic divergence isn't silently absorbed; the merge just means
  * downstream expression-equivalence checks substitute with the golden's
  * (canonical) body for both sides.
@@ -131,8 +131,8 @@ export function mergeEnvs(
 
 /**
  * Build an `EquivalenceEnv` from a `Program`. Walks every top-level
- * resource (and recurses into `forEach` bodies) collecting compute defs
- * and manyOf/orderOf lower bounds.
+ * resource (and recurses into `forEach` bodies) collecting var defs
+ * and checkbox/rank lower bounds.
  */
 export function buildEnvFromProgram(program: Program): EquivalenceEnv {
   const defs = new Map<string, ReturnType<typeof parseExpressionForDef>>();
@@ -154,7 +154,7 @@ export function buildEnvFromProgram(program: Program): EquivalenceEnv {
       }
     }
     switch (resource.kind) {
-      case "compute": {
+      case "var": {
         if (
           resource.type !== "single" &&
           resource.type !== "multi" &&
@@ -168,14 +168,14 @@ export function buildEnvFromProgram(program: Program): EquivalenceEnv {
         }
         break;
       }
-      case "manyOf":
-      case "orderOf": {
+      case "checkbox":
+      case "rank": {
         multiSelectAsks.add(resource.name);
         const min = inferLengthLowerBound(resource);
         if (min !== undefined) lengthLowerBounds.set(resource.name, min);
         break;
       }
-      case "oneOf": {
+      case "radio": {
         singleSelectAsks.add(resource.name);
         const max = inferIntegerUpperBound(resource.choices);
         if (max !== undefined) singleSelectUpperBounds.set(resource.name, max);
@@ -190,7 +190,7 @@ export function buildEnvFromProgram(program: Program): EquivalenceEnv {
         }
         break;
       }
-      case "receive": {
+      case "param": {
         if (resource.type === "single") {
           singleSelectAsks.add(resource.name);
         }
@@ -246,7 +246,7 @@ function inferSingleMatrixColumnCode(source: {
 }
 
 /**
- * Extract the max integer choice value from a `oneOf`'s `ChoiceSource`,
+ * Extract the max integer choice value from a `radio`'s `ChoiceSource`,
  * provided the source is a static list whose every choice has an integer
  * value. Returns `undefined` when the source is non-static (`fromSelections`,
  * `fromList`, `expression`) or when any choice value is non-integer
@@ -273,10 +273,10 @@ function inferIntegerUpperBound(source: { kind: string }): number | undefined {
 }
 
 /**
- * Extract the integer lower bound for `<name>.length` from a manyOf /
- * orderOf answer attribute object.
+ * Extract the integer lower bound for `<name>.length` from a checkbox /
+ * rank answer attribute object.
  *
- * Returns `MANY_OF_DEFAULT_MIN` (1) when `min` is not explicitly set —
+ * Returns `CHECKBOX_DEFAULT_MIN` (1) when `min` is not explicitly set —
  * matching the survey-runtime invariant that downstream logic only fires
  * after the question is answered. An explicit `min: 0` is respected and
  * skipped (we don't claim a lower bound at all in that case).
@@ -285,7 +285,7 @@ function inferLengthLowerBound(attrs: { min?: number }): number | undefined {
   if (typeof attrs.min === "number") {
     return attrs.min > 0 ? attrs.min : undefined;
   }
-  return MANY_OF_DEFAULT_MIN;
+  return CHECKBOX_DEFAULT_MIN;
 }
 
 function filterDefs(

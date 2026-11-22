@@ -34,7 +34,7 @@ inputs and exposed outputs; adding only a Zod schema is insufficient.
    with `@public` and run `resources:generate`.
    The runtime schema union now derives from the registry, including recursive
    group/forEach bodies. There is no separate runtime schema list to update.
-   Review semantic families that are intentionally separate: goto target kinds,
+   Review semantic families that are intentionally separate: skip target kinds,
    file references, reachability, hidden ordering, choice expansion, synthesis
    and loop lifting. Do not add a resource to those families by similarity alone.
 6. Add a synthetic valid instance to `examples/all-resources.osl`; add focused
@@ -64,4 +64,4 @@ Declare dynamic expectations with expressionField(resultSchema) and templated
 strings with ContentSchema; shared traversal validates those leaves. Each
 value-producing resource owns its outputType callback, using generic structural
 objects/arrays/unions and optional survey helpers. See [dynamic contracts](dynamic-contracts.md)
-and the `oneOf` resource in `resources/one-of.ts`, which follows that pattern.
+and the `radio` resource in `resources/radio.ts`, which follows that pattern.

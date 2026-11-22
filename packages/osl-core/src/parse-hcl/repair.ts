@@ -7,7 +7,7 @@
  */
 import { scanProgramSource } from "./scanner.ts";
 
-const COMPUTE_ROOT_WHEN_ERROR =
+const VAR_ROOT_WHEN_ERROR =
   "cannot declare root `when`; computed properties are derived bindings, not presented resources";
 
 const CONTENT_ATTRS = new Set([
@@ -19,10 +19,8 @@ const CONTENT_ATTRS = new Set([
   "description",
 ]);
 
-export function isComputeRootWhenCompileError(
-  error: string | undefined,
-): boolean {
-  return error?.includes(COMPUTE_ROOT_WHEN_ERROR) ?? false;
+export function isVarRootWhenCompileError(error: string | undefined): boolean {
+  return error?.includes(VAR_ROOT_WHEN_ERROR) ?? false;
 }
 
 export function isUnescapedContentQuoteError(
@@ -122,12 +120,12 @@ function repairContentAttributeLine(line: string): string {
 }
 
 /**
- * Remove invalid root-level `when = …` attributes from every `compute`
+ * Remove invalid root-level `when = …` attributes from every `var`
  * block in `hcl`. Choice-level `when` inside nested `choice {}` blocks is
- * preserved — only direct body attributes on `compute` are stripped.
+ * preserved — only direct body attributes on `var` are stripped.
  */
-export function stripComputeRootWhen(hcl: string): string {
-  const removals = collectComputeRootWhenRemovals(hcl, 0, hcl.length);
+export function stripVarRootWhen(hcl: string): string {
+  const removals = collectVarRootWhenRemovals(hcl, 0, hcl.length);
   if (removals.length === 0) return hcl;
 
   const sorted = [...removals].sort((a, b) => b.start - a.start);
@@ -138,7 +136,7 @@ export function stripComputeRootWhen(hcl: string): string {
   return out;
 }
 
-function collectComputeRootWhenRemovals(
+function collectVarRootWhenRemovals(
   src: string,
   rangeStart: number,
   rangeEnd: number,
@@ -148,7 +146,7 @@ function collectComputeRootWhenRemovals(
   const removals: Array<{ start: number; end: number }> = [];
 
   for (const block of blocks) {
-    if (block.kind === "compute") {
+    if (block.kind === "var") {
       for (const attr of block.attributes) {
         if (attr.key === "when") {
           removals.push(
@@ -167,7 +165,7 @@ function collectComputeRootWhenRemovals(
       block.closeBraceOffset > block.openBraceOffset
     ) {
       removals.push(
-        ...collectComputeRootWhenRemovals(
+        ...collectVarRootWhenRemovals(
           src,
           rangeStart + block.openBraceOffset + 1,
           rangeStart + block.closeBraceOffset,

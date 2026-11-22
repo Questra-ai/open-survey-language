@@ -10,15 +10,15 @@ function registryFromProgram(program: Program) {
   const samples = new Map(
     program.filter((r) => r.kind === "sample").map((r) => [r.name, r]),
   );
-  const computes = new Map(
-    program.filter((r) => r.kind === "compute").map((r) => [r.name, r]),
+  const varResources = new Map(
+    program.filter((r) => r.kind === "var").map((r) => [r.name, r]),
   );
   return {
     samples,
-    computes,
+    varResources,
     choiceLists: new Map(),
     choiceInputs: new Map(),
-    choiceComputes: new Map(),
+    choiceVars: new Map(),
     matrices: new Map(),
   };
 }
@@ -38,7 +38,7 @@ describe("resolveSampleFlattenBinding", () => {
       rounds: 1,
     } as never,
     {
-      kind: "compute",
+      kind: "var",
       name: "assignedIdeas",
       type: "array",
       expression: "flatten(ideaAllocation.assigned)",
@@ -57,7 +57,7 @@ describe("resolveSampleFlattenBinding", () => {
     });
   });
 
-  it("resolves compute alias to flatten(sample.assigned)", () => {
+  it("resolves var alias to flatten(sample.assigned)", () => {
     expect(
       resolveSampleFlattenBinding(
         "assignedIdeas",
@@ -86,7 +86,7 @@ describe("expandChoiceSource sample flatten", () => {
         rounds: 1,
       } as never,
       {
-        kind: "compute",
+        kind: "var",
         name: "assignedIdeas",
         type: "array",
         expression: "flatten(ideaAllocation.assigned)",
@@ -119,7 +119,7 @@ describe("expandChoiceSource sample flatten", () => {
         rounds: 1,
       } as never,
       {
-        kind: "compute",
+        kind: "var",
         name: "assignedIdeas",
         type: "array",
         expression: "flatten(ideaAllocation.assigned)",

@@ -64,7 +64,7 @@ export type Scope = {
    */
   declared: Map<string, ResourceUnion["kind"]>;
   /**
-   * Termination reason codes declared via `terminationReason` resources.
+   * Termination reason codes declared via `outcome` resources.
    * Every `terminate.code` is checked against this set; dangling refs are
    * surfaced as low-confidence findings.
    */
@@ -76,7 +76,7 @@ export type Scope = {
   choiceLists: Set<string>;
   /**
    * Set of every named resource in the program, regardless of declaration
-   * order. Used by the `goto.target` check to distinguish a forward jump
+   * order. Used by the `skip.target` check to distinguish a forward jump
    * to a target that EXISTS later in the program (legitimate, no finding)
    * from a jump to a target that exists nowhere (real bug).
    */
@@ -161,7 +161,7 @@ export type VerifyContext = {
     extraBuiltins?: ReadonlySet<string>,
     /**
      * When set, a top-level call to a user `function` must return a type
-     * assignable to this host type (e.g. `compute` binding type).
+     * assignable to this host type (e.g. `var` binding type).
      */
     expectedFunctionReturn?: FunctionValueType,
   ): void;
@@ -189,7 +189,7 @@ export type VerifyContext = {
   checkPipeReferences(content: string, path: string): void;
   /** Check content holds Markdown and only the HTML the language allows. */
   checkContentMarkup(content: string, path: string): void;
-  /** Recurse into a DataType (oneOf/manyOf/orderOf/matrix/experiment) checking its choices. */
+  /** Recurse into a DataType (radio/checkbox/rank/matrix/experiment) checking its choices. */
   visitDataType(
     type: DataType,
     path: string,
@@ -230,7 +230,7 @@ export type HclMapContext = {
 
   mapChoiceSource(raw: unknown): ChoiceSource;
   mapChoice(raw: unknown): Choice;
-  mapComputeChoice(raw: unknown): Choice;
+  mapVarChoice(raw: unknown): Choice;
   mapExternalSource(raw: unknown): ExternalSource;
   mapMatrixAnswer(raw: unknown): MatrixAnswer;
 
@@ -246,7 +246,7 @@ export type HclMapContext = {
 export type ResourceKindSpec<
   TResource extends { kind: string } = ResourceUnion,
 > = {
-  /** The discriminator value (e.g. `"oneOf"`, `"compute"`). */
+  /** The discriminator value (e.g. `"radio"`, `"var"`). */
   kind: TResource["kind"];
   /** The zod schema for this resource. */
   schema: z.ZodType<TResource>;
@@ -304,7 +304,7 @@ export type ResourceKindSpec<
    *   2. Update `ctx.scope` to reflect this resource's declarations
    *      (e.g. adding the name to `scope.declared`).
    *
-   * Trivial kinds (e.g. `terminationReason`) may omit this — the
+   * Trivial kinds (e.g. `outcome`) may omit this — the
    * orchestrator falls back to a no-op + auto-declaration.
    */
   verify?: (resource: TResource, ctx: VerifyContext) => void;

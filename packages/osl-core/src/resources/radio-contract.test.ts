@@ -1,0 +1,218 @@
+import { readFileSync } from "node:fs";
+import { describe, it, expect } from "vitest";
+import { compileHcl } from "../index.ts";
+import { ProgramSchema } from "./index.ts";
+import { verifyProgram } from "../verifier/index.ts";
+import { serializeProgramToHcl } from "../serialize-hcl.ts";
+import { RadioResourceSchema } from "./radio.ts";
+import { RadioAnswerSchema } from "./radio-answer.ts";
+const source = readFileSync("examples/radio-natural.osl", "utf8");
+const base = {
+  kind: "radio",
+  name: "Q",
+  prompt: "Choose",
+  choices: { kind: "static", choices: [{ value: false, label: "No" }] },
+};
+const empty = {
+  value: null,
+  selected: null,
+  answered: false,
+  presented: true,
+  otherText: null,
+  noAnswer: null,
+  entryTrace: null,
+};
+describe("radio natural contract", () => {
+  it("lowers direct comprehensions and predicate shorthand, preserving round-trip IR", async () => {
+    const p = ProgramSchema.parse((await compileHcl(source)).program);
+    expect(verifyProgram(p).triage).toEqual([]);
+    expect(p[1]).toMatchObject({
+      choices: { kind: "expression" },
+      validation: [{ kind: "expression" }],
+    });
+    const serialized = serializeProgramToHcl(p);
+    expect(serialized).toContain("choices = [for option in options.value");
+    expect(ProgramSchema.parse((await compileHcl(serialized)).program)).toEqual(
+      p,
+    );
+  });
+  it("retains static choices and tagged expression choices", async () => {
+    const p = ProgramSchema.parse(
+      (
+        await compileHcl(
+          `radio "Q" {\n prompt = "Choose"\n choices = [{value=false,label="No"}]\n}`,
+        )
+      ).program,
+    );
+    expect(p[0]).toMatchObject({
+      choices: { choices: [{ value: false, label: "No" }] },
+    });
+    expect(
+      ProgramSchema.parse((await compileHcl(serializeProgramToHcl(p))).program),
+    ).toEqual(p);
+    const wrapped = source.replace(
+      "choices = [for option in options.value : option]",
+      'choices = {kind="expression",expression=options.value}',
+    );
+    expect(
+      verifyProgram(ProgramSchema.parse((await compileHcl(wrapped)).program))
+        .triage,
+    ).toEqual([]);
+  });
+  it.each([
+    { prompt: "<p> </p>" },
+    { input: { widget: "slider" } },
+    { input: { mask: "X" } },
+    { input: { randomize: true, alphabetize: true } },
+    { validation: [{ kind: "min", value: 1 }] },
+    { noAnswer: { code: "skip", label: "Skip", optional: false } },
+    {
+      choices: {
+        kind: "static",
+        choices: [
+          { value: 1, label: "A" },
+          { value: 1, label: "B" },
+        ],
+      },
+    },
+    {
+      choices: {
+        kind: "static",
+        choices: [{ value: 1, label: "A", exclusive: true }],
+      },
+    },
+  ])("rejects incompatible configuration %j", (patch) => {
+    expect(RadioResourceSchema.safeParse({ ...base, ...patch }).success).toBe(
+      false,
+    );
+  });
+  it.each(["validation = 42", 'validation = [{kind="min",value=1}]'])(
+    "rejects authored configuration instead of dropping it: %s",
+    async (extra) => {
+      expect(
+        (
+          await compileHcl(
+            `radio "Q" {\n prompt="Choose"\n choices=[{value=1,label="One"}]\n ${extra}\n}`,
+          )
+        ).error,
+      ).toContain("radio");
+    },
+  );
+  it("reports known wrong dynamic shape and unavailable members", async () => {
+    const invalidSources = [
+      source.replace(
+        'expression = [{ value = true, label = "Yes" }, { value = false, label = "No" }]',
+        'expression = [{ label = "Missing value" }]',
+      ),
+      source.replace("consent.selected", "consent.missing"),
+    ];
+    for (const text of invalidSources) {
+      const result = await compileHcl(text);
+      expect(result.error).toBeUndefined();
+      expect(
+        verifyProgram(ProgramSchema.parse(result.program)).triage.length,
+      ).toBeGreaterThan(0);
+    }
+  });
+  it("checks selection source kind and preserves forward scope", () => {
+    const p = ProgramSchema.parse([
+      { ...base, choices: { kind: "fromSelections", sourceName: "C" } },
+      { kind: "var", name: "C", type: "array", expression: "[1]" },
+    ]);
+    expect(
+      verifyProgram(p).triage.some((f) =>
+        f.reasons.some((r) => r.includes("selection-producing")),
+      ),
+    ).toBe(true);
+  });
+  it("validates complete false/zero/empty-string, opt-out, pending, skipped and auto-set snapshots", () => {
+    expect(RadioAnswerSchema.parse(empty)).toEqual(empty);
+    expect(
+      RadioAnswerSchema.safeParse({ ...empty, presented: false }).success,
+    ).toBe(true);
+    expect(
+      RadioAnswerSchema.safeParse({ ...empty, entryTrace: [] }).success,
+    ).toBe(true);
+    expect(
+      RadioAnswerSchema.safeParse({
+        ...empty,
+        answered: true,
+        noAnswer: "preferNot",
+      }).success,
+    ).toBe(true);
+    for (const value of [false, 0, ""])
+      for (const presented of [true, false])
+        expect(
+          RadioAnswerSchema.safeParse({
+            ...empty,
+            value,
+            selected: { value, label: "Resolved" },
+            answered: true,
+            presented,
+          }).success,
+        ).toBe(true);
+    expect(
+      RadioAnswerSchema.safeParse({
+        ...empty,
+        value: "other",
+        selected: { value: "other", label: "Other" },
+        answered: true,
+        otherText: "Something else",
+        entryTrace: [0, 4, 9],
+      }).success,
+    ).toBe(true);
+  });
+  it.each([
+    { answered: true },
+    { otherText: "orphan" },
+    { entryTrace: [-1] },
+    { entryTrace: [1.5] },
+    { value: 1, selected: { value: "1", label: "Wrong type" }, answered: true },
+    {
+      value: 1,
+      selected: { value: 1, label: "One" },
+      answered: true,
+      noAnswer: "skip",
+    },
+    {
+      value: 1,
+      selected: {
+        value: 1,
+        label: "One",
+        source: { startLine: 1, endLine: 1 },
+      },
+      answered: true,
+    },
+  ])("rejects inconsistent answer snapshot %j", (patch) => {
+    expect(RadioAnswerSchema.safeParse({ ...empty, ...patch }).success).toBe(
+      false,
+    );
+  });
+});
+
+// Independent regression: declaration summaries must agree with closed output lookup.
+import { resourceMembers } from "../expressions/members.ts";
+import { createLanguageService } from "../../../osl-language-service/src/index.ts";
+it("uses the output snapshot contract in declaration hovers", () => {
+  const source =
+    'radio "Pick" {\n prompt = "Pick"\n choices = [{value = 1, label = "One"}]\n}';
+  const hover = createLanguageService().hover(
+    source,
+    source.indexOf("Pick") + 1,
+  );
+  expect(hover?.markdown).toContain("Pick.selected");
+  expect(
+    resourceMembers("radio").find((m) => m.name === "selected")?.description,
+  ).toContain("resolved-label");
+  expect(
+    RadioAnswerSchema.safeParse({
+      value: null,
+      selected: null,
+      answered: false,
+      presented: false,
+      otherText: null,
+      noAnswer: null,
+      entryTrace: [-1],
+    }).success,
+  ).toBe(false);
+});

@@ -367,7 +367,7 @@ function checkUserFunctionCalls(
     }
   };
   // Host return-type assignability only applies when the expression is
-  // itself a call (compute "x" { expression = Foo(...) }). Nested calls
+  // itself a call (var "x" { expression = Foo(...) }). Nested calls
   // still get arity checks via `visit`.
   if (node.t === "call") {
     checkCall(node, true);
@@ -571,7 +571,7 @@ function collectReferences(
  *
  * Only fires when:
  *   - `X` is a statically-choice-backed resource (its choice set is
- *     known at verify time — `oneOf` / `manyOf` / `orderOf` / `compute`
+ *     known at verify time — `radio` / `checkbox` / `rank` / `var`
  *     with `static` choices, or `choiceList` / `sample` with inline items).
  *   - `V` is a literal (number / string / boolean), not a computed
  *     expression — runtime values can't be checked.
@@ -682,7 +682,7 @@ export function checkChoiceValueReferences(
 
 /**
  * Kind-aware comparison-shape check — flags scalar `==` / `!=` against
- * a binding whose value is an ARRAY (`manyOf`, `orderOf`). The canonical
+ * a binding whose value is an ARRAY (`checkbox`, `rank`). The canonical
  * idiom for array-valued bindings is `contains(Q, v)` / `!contains(Q, v)`,
  * not `Q == v` / `Q != v` / `Q.value == v` / `Q.value != v` (which
  * compares the entire array to a scalar literal instead of testing membership).
@@ -820,7 +820,7 @@ function checkArrayBindingPair(
   level: Finding["level"],
 ): void {
   const kind = scopeLookupKind(scope, binding);
-  if (kind !== "manyOf" && kind !== "orderOf") return;
+  if (kind !== "checkbox" && kind !== "rank") return;
 
   const dedupeKey = `${binding}\u0000${op}\u0000${formatValue(value)}`;
   if (seen.has(dedupeKey)) return;
@@ -836,7 +836,7 @@ function checkArrayBindingPair(
   const rewrite = negated
     ? `!contains(${binding}, ${litRepr})`
     : `contains(${binding}, ${litRepr})`;
-  const kindLabel = kind === "manyOf" ? "multi-select" : "ranked";
+  const kindLabel = kind === "checkbox" ? "multi-select" : "ranked";
 
   findings.push({
     path,

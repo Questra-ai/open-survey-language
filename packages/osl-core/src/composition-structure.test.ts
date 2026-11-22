@@ -6,7 +6,7 @@ import {
   verifyProgram,
 } from "./index.ts";
 
-const nested = `oneOf "Audience" {
+const nested = `radio "Audience" {
   prompt = "Which route?"
   choices = [{ value = "member", label = "Member" }]
 }
@@ -16,7 +16,7 @@ group "MemberRoute" {
     randomize = "rotate"
     separator = "segment"
     group "FirstConcept" {
-      present "IntroA" { content = "Concept A" }
+      display "IntroA" { content = "Concept A" }
       group "RatingsA" {
         randomize = "flip"
         separator = "segment"
@@ -25,12 +25,12 @@ group "MemberRoute" {
       }
     }
     group "SecondConcept" {
-      present "IntroB" { content = "Concept B" }
+      display "IntroB" { content = "Concept B" }
       scalar "AppealB" { scalar = "integer" }
     }
   }
 }
-compute "Summary" {
+var "Summary" {
   type = "number"
   expression = AppealA.value + RelevanceA.value
 }`;
@@ -88,7 +88,7 @@ describe("composition structure", () => {
         { value = 50, label = "Other", group = "other" }
       ]
     }
-    manyOf "Used" {
+    checkbox "Used" {
       prompt = "Which services?"
       choices = { kind = "fromList", listName = "Services" }
     }`);
@@ -114,7 +114,7 @@ describe("composition structure", () => {
     '{ value = 1, label = "A", group = "g", groupLabel = "Heading A" }, { value = 2, label = "B", group = "g", groupLabel = "Heading B" }',
   ])("rejects missing group IDs or inconsistent headings", async (choices) => {
     const program = await parse(
-      `manyOf "Q" {\n prompt = "Choose"\n choices = [${choices}]\n }`,
+      `checkbox "Q" {\n prompt = "Choose"\n choices = [${choices}]\n }`,
     );
     expect(verifyProgram(program).lowCount).toBeGreaterThan(0);
   });

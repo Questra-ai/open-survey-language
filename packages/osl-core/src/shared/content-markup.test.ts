@@ -147,7 +147,7 @@ describe("content markup", () => {
   locales = ["fr"]
   translations = { fr = { name = "Étude" } }
 }
-oneOf "pick" {
+radio "pick" {
   prompt = "<p>Pick one</p>"
   instructions = "Choose <u>one</u>."
   choices = [

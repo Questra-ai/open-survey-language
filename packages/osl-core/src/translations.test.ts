@@ -51,7 +51,7 @@ describe("translatable fields", () => {
 choiceList "brands" {
   choices = [{ value = 1, label = "One" }, { value = "two", label = "Two" }]
 }
-oneOf "pick" {
+radio "pick" {
   prompt = "Pick ![Company logo](\${file("logo.png")})"
   instructions = "Choose one."
   choices = [
@@ -61,7 +61,7 @@ oneOf "pick" {
   noAnswer = { code = "dk", label = "Don't know" }
   validation = [{ expression = pick.value != null, message = "Required" }]
 }
-oneOf "fromList" {
+radio "fromList" {
   prompt = "Which brand?"
   choices = { kind = "fromList", listName = "brands" }
 }
@@ -72,11 +72,11 @@ matrix "grid" {
   answer = { kind = "pickOne" }
 }
 group "g" {
-  present "note" {
+  display "note" {
     content = "**Thanks**"
   }
 }
-terminationReason "out" {
+outcome "out" {
   label = "Screened out"
 }
 `);
@@ -101,7 +101,7 @@ terminationReason "out" {
       "out:label",
     ]);
     expect(fields.find((f) => f.element === "note")).toMatchObject({
-      kind: "present",
+      kind: "display",
       text: "**Thanks**",
       templated: true,
       resourcePath: "program[5].body[0]",
@@ -134,7 +134,7 @@ describe("two-locale example", () => {
       translations: { fr: { name: "Activités locales" } },
     });
     const activities = p.find(
-      (r) => r.kind === "manyOf" && r.name === "activities",
+      (r) => r.kind === "checkbox" && r.name === "activities",
     )!;
     expect(activities.translations).toEqual({
       fr: {
@@ -184,7 +184,7 @@ describe("two-locale example", () => {
     ]);
     expect(alone.locales.de!.missing[5]).toEqual({
       element: "frequency",
-      kind: "oneOf",
+      kind: "radio",
       field: "prompt",
       text: "How often do you take part in local activities?",
       path: "program[2].prompt",
@@ -197,7 +197,7 @@ describe("two-locale example", () => {
       path: "program[2].translations",
       level: "medium",
       reasons: [
-        'missing de translation for 4 of 4 human-readable fields of oneOf "frequency": choices.weekly.label, choices.monthly.label, choices.rarely.label, prompt',
+        'missing de translation for 4 of 4 human-readable fields of radio "frequency": choices.weekly.label, choices.monthly.label, choices.rarely.label, prompt',
       ],
     });
     expect(verifyProgram(p).lowCount).toBe(0);
@@ -269,7 +269,7 @@ describe("two-locale example", () => {
     expect(ProgramSchema.parse(de)).toEqual(de);
     expect(de[0]).toMatchObject({ name: "Aktivitäten vor Ort", locale: "en" });
     const frequency = de.find(
-      (r) => r.kind === "oneOf" && r.name === "frequency",
+      (r) => r.kind === "radio" && r.name === "frequency",
     )!;
     expect(frequency).toMatchObject({
       prompt: "Wie oft nehmen Sie an Aktivitäten vor Ort teil?",

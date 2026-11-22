@@ -4,12 +4,12 @@ import { readFile } from "node:fs/promises";
 import { parse } from "@cdktf/hcl2json";
 import { createLanguageService } from "@questra-ai/osl-language-service";
 
-test("the runnable oneOf recipe and both editors share one typed golden", async () => {
+test("the runnable radio recipe and both editors share one typed golden", async () => {
   const golden = JSON.parse(
     await readFile("fixtures/dynamic-golden.json", "utf8"),
   );
   assert.equal(
-    await readFile("examples/oneof-contract.osl", "utf8"),
+    await readFile("examples/radio-contract.osl", "utf8"),
     golden.source,
   );
   const service = createLanguageService(parse);

@@ -8,37 +8,37 @@
  *     (or a constant-`true` `when`) ends the survey for every respondent,
  *     so any question/screen that follows it in document order is dead
  *     content (the "comes after a `<finish/>`" case).
- *   - **Inside an unconditional goto's skipped span** — a `goto` with no
+ *   - **Inside an unconditional skip's skipped span** — a `skip` with no
  *     `when` always jumps to its target, so every step strictly between
- *     the goto and its target is skipped for every respondent.
+ *     the skip and its target is skipped for every respondent.
  *   - **A constant-`false` gate** — a respondent-facing step whose own
  *     `when` is the literal `false` can never display (skipped under all
  *     conditions).
  *
  * Conservative by construction. We only ever reason about the decidable
  * fragment — "no condition" (`when` absent) and literal boolean constants:
- *   - A step that is the target of ANY `goto` is never flagged: a jump can
+ *   - A step that is the target of ANY `skip` is never flagged: a jump can
  *     route a respondent to it even when linear fall-through is dead.
- *   - An unconditional `goto` only starts a dead span when its target sits
+ *   - An unconditional `skip` only starts a dead span when its target sits
  *     later in the SAME sequence (a forward jump we can bound locally).
- *   - A conditional terminate/goto (`when` present and not a literal
+ *   - A conditional terminate/skip (`when` present and not a literal
  *     constant) never marks anything dead — we do not guess at runtime
  *     predicate truth, so false positives stay off.
  *
  * Flow order is the document's order of positions. At the top level a
- * presented element (a question, `present` or `group`) that names
+ * presented element (a question, `display` or `group`) that names
  * a declared page sits at that page's position, where its `page` block is,
- * not where the element is written; it is judged there, and a `goto` to it
+ * not where the element is written; it is judged there, and a `skip` to it
  * lands there. Everything else sits where it is written. Pages are declared
  * only at the top level, so inside a body document order is the only order.
  */
-import { GOTO_TARGET_KINDS } from "../resources/goto-targets.ts";
+import { SKIP_TARGET_KINDS } from "../resources/skip-targets.ts";
 import type { Finding, Program, Resource } from "../resources/index.ts";
 import { parseExpression } from "../expressions/index.ts";
 
 type DeadReason =
   | { kind: "terminate"; name: string; path: string }
-  | { kind: "goto"; name: string; target: string; path: string };
+  | { kind: "skip"; name: string; target: string; path: string };
 
 /**
  * Walk the program's flow order and append a `low` finding for every
@@ -50,12 +50,12 @@ export function checkReachability(
   findings: Finding[],
   visited: Set<string>,
 ): void {
-  const allGotoTargets = collectGotoTargets(program);
+  const allSkipTargets = collectSkipTargets(program);
   const declared = new Map<string, number>();
   program.forEach((r, i) => {
     if (r.kind === "page" && !declared.has(r.name)) declared.set(r.name, i);
   });
-  walkSequence(program, "program", allGotoTargets, findings, visited, (r) => {
+  walkSequence(program, "program", allSkipTargets, findings, visited, (r) => {
     const page = isPresented(r.kind) ? pageName(r) : undefined;
     const at = page === undefined ? undefined : declared.get(page);
     return at === undefined ? undefined : { page: page!, at };
@@ -66,15 +66,15 @@ export function checkReachability(
 type PagePosition = { page: string; at: number };
 
 /**
- * Every `goto.target` in the program (recursing into forEach bodies).
- * Used as the revival set: any named step that some goto can jump to is
+ * Every `skip.target` in the program (recursing into forEach bodies).
+ * Used as the revival set: any named step that some skip can jump to is
  * considered reachable and is never flagged.
  */
-function collectGotoTargets(resources: ReadonlyArray<Resource>): Set<string> {
+function collectSkipTargets(resources: ReadonlyArray<Resource>): Set<string> {
   const targets = new Set<string>();
   const visit = (rs: ReadonlyArray<Resource>): void => {
     for (const r of rs) {
-      if (r.kind === "goto") targets.add(r.target);
+      if (r.kind === "skip") targets.add(r.target);
       if (r.kind === "forEach" || r.kind === "group") visit(r.body);
     }
   };
@@ -91,7 +91,7 @@ function collectGotoTargets(resources: ReadonlyArray<Resource>): Set<string> {
 function walkSequence(
   resources: ReadonlyArray<Resource>,
   basePath: string,
-  allGotoTargets: ReadonlySet<string>,
+  allSkipTargets: ReadonlySet<string>,
   findings: Finding[],
   visited: Set<string>,
   onPage: (r: Resource) => PagePosition | undefined = () => undefined,
@@ -102,10 +102,10 @@ function walkSequence(
   });
   const placed = resources.map((r) => onPage(r));
   const position = (i: number): number => placed[i]?.at ?? i;
-  // Positions a goto can land on: the target itself, or the declared page
+  // Positions a skip can land on: the target itself, or the declared page
   // it sits on.
   const landings = new Set<number>();
-  for (const target of allGotoTargets) {
+  for (const target of allSkipTargets) {
     const i = indexByName.get(target);
     if (i !== undefined) landings.add(position(i));
   }
@@ -117,9 +117,9 @@ function walkSequence(
   resources.forEach((r, i) => {
     const path = `${basePath}[${i}]`;
     const name = "name" in r && typeof r.name === "string" ? r.name : undefined;
-    // A jump destination revives linear flow: a goto can route a
+    // A jump destination revives linear flow: a skip can route a
     // respondent here even when fall-through is dead.
-    if (landings.has(i) || (name !== undefined && allGotoTargets.has(name))) {
+    if (landings.has(i) || (name !== undefined && allSkipTargets.has(name))) {
       live = true;
       deadReason = null;
     }
@@ -127,7 +127,7 @@ function walkSequence(
     if (r.kind === "terminate" && isUnconditional(getWhen(r))) {
       live = false;
       deadReason = { kind: "terminate", name: name ?? "terminate", path };
-    } else if (r.kind === "goto" && isUnconditional(getWhen(r))) {
+    } else if (r.kind === "skip" && isUnconditional(getWhen(r))) {
       const targetIdx = indexByName.get(r.target);
       // Only a forward jump within this sequence yields a bounded dead
       // span (positions between here and the target's). A backward jump,
@@ -137,8 +137,8 @@ function walkSequence(
       if (targetIdx !== undefined && position(targetIdx) > i) {
         live = false;
         deadReason = {
-          kind: "goto",
-          name: name ?? "goto",
+          kind: "skip",
+          name: name ?? "skip",
           target: r.target,
           path,
         };
@@ -150,7 +150,7 @@ function walkSequence(
   resources.forEach((r, i) => {
     const path = `${basePath}[${i}]`;
     const name = "name" in r && typeof r.name === "string" ? r.name : undefined;
-    const isJumpTarget = name !== undefined && allGotoTargets.has(name);
+    const isJumpTarget = name !== undefined && allSkipTargets.has(name);
     const page = placed[i];
 
     // Constant-`false` gate: the step can never display regardless of flow.
@@ -165,7 +165,7 @@ function walkSequence(
     }
 
     // Unreachable via flow: its position is inside a dead region opened by
-    // an unconditional terminate or goto, and not revived by a jump target.
+    // an unconditional terminate or skip, and not revived by a jump target.
     const dead = deadAt[position(i)] ?? null;
     if (dead !== null && !isJumpTarget) {
       if (isRespondentFacing(r.kind)) {
@@ -191,7 +191,7 @@ function walkSequence(
       }
     } else if (r.kind === "forEach" || r.kind === "group") {
       // The container is reachable — analyze its body as its own sequence.
-      walkSequence(r.body, `${path}.body`, allGotoTargets, findings, visited);
+      walkSequence(r.body, `${path}.body`, allSkipTargets, findings, visited);
     }
   });
 }
@@ -200,12 +200,12 @@ function reachReason(name: string, dead: DeadReason, page?: string): string {
   if (page !== undefined) {
     return dead.kind === "terminate"
       ? `\`${name}\` is unreachable: it is on page \`${page}\`, which is declared after the unconditional terminate \`${dead.name}\` that ends the survey for every respondent. A page sits where its \`page\` block is: gate that terminate with a \`when\`, move the page declaration before it, or remove this step.`
-      : `\`${name}\` is unreachable: it is on page \`${page}\`, which is declared between the unconditional goto \`${dead.name}\` and its target \`${dead.target}\`, so every respondent skips it. A page sits where its \`page\` block is: add a \`when\` to the goto, re-point it, or move the page declaration out of the skipped range.`;
+      : `\`${name}\` is unreachable: it is on page \`${page}\`, which is declared between the unconditional skip \`${dead.name}\` and its target \`${dead.target}\`, so every respondent skips it. A page sits where its \`page\` block is: add a \`when\` to the skip, re-point it, or move the page declaration out of the skipped range.`;
   }
   if (dead.kind === "terminate") {
     return `\`${name}\` is unreachable: it appears after the unconditional terminate \`${dead.name}\`, which ends the survey for every respondent. Gate that terminate with a \`when\`, move this step before it, or remove it.`;
   }
-  return `\`${name}\` is unreachable: the unconditional goto \`${dead.name}\` always jumps to \`${dead.target}\`, skipping every step in between for all respondents. Add a \`when\` to the goto, re-point it, or move this step out of the skipped range.`;
+  return `\`${name}\` is unreachable: the unconditional skip \`${dead.name}\` always jumps to \`${dead.target}\`, skipping every step in between for all respondents. Add a \`when\` to the skip, re-point it, or move this step out of the skipped range.`;
 }
 
 function getWhen(r: Resource): string | undefined {
@@ -213,7 +213,7 @@ function getWhen(r: Resource): string | undefined {
 }
 
 function isRespondentFacing(kind: Resource["kind"]): boolean {
-  return GOTO_TARGET_KINDS.has(kind);
+  return SKIP_TARGET_KINDS.has(kind);
 }
 
 /** Shown on a page: at its page's position when it names one. A loop never is. */

@@ -2,7 +2,7 @@ import { collectExpressionDependencies } from "./expressions.ts";
 import { hasName, type Program, type Resource } from "./types.ts";
 
 const MOVABLE_HIDDEN_KINDS = new Set<Resource["kind"]>([
-  "compute",
+  "var",
   "quota",
   "sample",
   "cross",
@@ -22,7 +22,7 @@ const EXPRESSION_FIELD_NAMES = new Set([
  * Move hidden dependency-bearing resources to the earliest safe position.
  *
  * Respondent-visible resources keep their relative order. Only support
- * resources such as computes, quotas, samples, and crosses may move. Each
+ * resources such as vars, quotas, samples, and crosses may move. Each
  * movable resource is placed after the resources it references and before the
  * first fixed resource that references it when that interval is possible.
  */

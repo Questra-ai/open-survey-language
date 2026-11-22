@@ -9,11 +9,11 @@ import {
   parseOslDocument,
 } from "./language-service.ts";
 const source = `
-oneOf "NumberChoice" {
+radio "NumberChoice" {
  prompt = "Choose"
  choices = [{value=1,label="One"},{value=2,label="Two"}]
 }
-compute "Numbers" {
+var "Numbers" {
  type="array"
  items="number"
  expression=[1,2]
@@ -28,12 +28,12 @@ forEach "Loop" {
  validation=[{kind="min",value=Inner.value}]
  }
  }
- compute "Local" {
+ var "Local" {
  type="number"
  expression=item
  }
 }
-compute "Result" {
+var "Result" {
  type="number"
  expression=NumberChoice.value
 }

@@ -496,7 +496,7 @@ function expressionKey(key: string, parentKey?: string): string {
   if (parentKey === "set") return "expression";
   if (parentKey === "local" && key === "value") return "expression";
   if (parentKey === "call" && key === "args") return "expression";
-  if (parentKey === "maxdiffPick" && key === "items") return "expression";
+  if (parentKey === "maxdiff" && key === "items") return "expression";
   if (parentKey === "answer" && key === "target") return "expression";
   return key;
 }

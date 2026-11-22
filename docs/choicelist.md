@@ -135,7 +135,7 @@ represent this output. For configuredDictionary the proposed output is:
 
 These examples contain no questionnaire source mapping, respondent selections, other text, opt-out data or runtime telemetry.
 
-## Native references without the oneOf syntax change
+## Native references without the radio syntax change
 
 The fromList form is also accepted:
 
@@ -143,20 +143,20 @@ The fromList form is also accepted:
 choiceList "dictionary" {
   choices = [{ value = "alpha", label = "Alpha" }, { value = "beta", label = "Beta" }]
 }
-oneOf "currentConsumer" {
+radio "currentConsumer" {
   prompt = "Choose a word."
   choices = { kind = "fromList", listName = "dictionary" }
 }
 ```
 
-With **only this choiceList proposal implemented**, an unchanged oneOf expression
+With **only this choiceList proposal implemented**, an unchanged radio expression
 source wrapper could consume the new output:
 
 ```hcl
 choiceList "dictionary" {
   choices = [{ value = "alpha", label = "Alpha" }, { value = "beta", label = "Beta" }]
 }
-oneOf "expressionConsumer" {
+radio "expressionConsumer" {
   prompt = "Choose a word."
   choices = {
     kind = "expression"
@@ -168,13 +168,13 @@ oneOf "expressionConsumer" {
 The proposed traversal resolves dictionary as a choiceList symbol and choices as
 its declared member; it does not look up a string or reinterpret a bare resource
 as an array. The result here is `[{value:"alpha",label:"Alpha"}]`. This example
-requires the new choiceList output, but **not** direct-expression oneOf syntax or
-any proposed oneOf answer changes. It is not claimed to execute on today's main.
+requires the new choiceList output, but **not** direct-expression radio syntax or
+any proposed radio answer changes. It is not claimed to execute on today's main.
 
-Conversely, direct-expression oneOf syntax can be implemented using existing
-compute.value arrays without this proposal. Only the combined shorthand
-`choices = dictionary.choices` depends on both PRs. Its oneOf receiving syntax is
-owned by the oneOf contract; its producer output is owned here.
+Conversely, direct-expression radio syntax can be implemented using existing
+var.value arrays without this proposal. Only the combined shorthand
+`choices = dictionary.choices` depends on both PRs. Its radio receiving syntax is
+owned by the radio contract; its producer output is owned here.
 
 ## Evaluation, scope and consumer boundary
 

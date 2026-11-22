@@ -25,7 +25,7 @@ cross "productDesign" {
 forEach "productTasks" {
   over = productDesign.assigned
   as = "task"
-  conjointPick "preferredProduct" {
+  conjoint "preferredProduct" {
     prompt = "Which product would you choose?"
     profiles = task
     includeNoneOption = true
@@ -34,7 +34,7 @@ forEach "productTasks" {
     dualChoice = {question="Would you buy this product?"}
   }
 }
-compute "chosenProducts" {
+var "chosenProducts" {
   type = "number"
   expression = length([for answer in productTasks.preferredProduct : answer.value])
 }

@@ -8,7 +8,7 @@ import type { ValueType } from "../expressions/value-types.ts";
  * HCL statement body. For logic that declarative resources cannot express;
  * excluded from generated language summaries (`agentVisible: false`).
  *
- * Value outcomes still belong on `compute`; use `function` for reusable
+ * Value outcomes still belong on `var`; use `function` for reusable
  * multi-step logic callable from expressions.
  */
 import { z } from "zod";
@@ -292,7 +292,7 @@ function verifyBody(
             ctx.emit({
               path: `${itemPath}.${a.name}`,
               level: "medium",
-              reason: `set cannot assign survey resource "${a.name}" — use compute for stored values`,
+              reason: `set cannot assign survey resource "${a.name}" — use var for stored values`,
             });
           }
           ctx.checkExpressionScope(a.value, `${itemPath}.${a.name}`, extras);

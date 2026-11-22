@@ -104,7 +104,7 @@ scalar "A1" {
 
   it("does not report nested object keys as block attributes", () => {
     const src = `
-manyOf "A1" {
+checkbox "A1" {
   prompt  = "?"
   choices = { kind = "static", choices = [{ value = 1, label = "A" }] }
 }
@@ -216,16 +216,16 @@ scalar "Q19" {
     expect(q19?.repeat).toEqual({ min: 1, max: 3 });
   });
 
-  it("reads `videoResponse.recording` bounds", async () => {
+  it("reads `recording.recording` bounds", async () => {
     const hcl = `
-videoResponse "Q43" {
+recording "Q43" {
   prompt = "Record a short recap."
   recording = { minSeconds = 30, maxSeconds = 60, allowUpload = false }
 }
 `;
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
-    const q43 = r.program!.find((p) => p.kind === "videoResponse") as
+    const q43 = r.program!.find((p) => p.kind === "recording") as
       | {
           recording?: {
             minSeconds?: number;
@@ -269,7 +269,7 @@ scalar "Q19" {
 
   it("accepts function-call expressions on `when`", async () => {
     const hcl = `
-manyOf "S1" {
+checkbox "S1" {
   prompt  = "?"
   choices = { kind = "static", choices = [
     { value = 1, label = "A" },
@@ -292,10 +292,10 @@ scalar "S2" {
   });
 
   it("accepts quoted-literal expressions and reads them as string literal source", async () => {
-    // `default = "fallback"` → the Receive's default becomes the
+    // `default = "fallback"` → the param's default becomes the
     // string-literal expression `"fallback"`.
     const hcl = `
-receive "PID" {
+param "PID" {
   type    = "text"
   from    = { kind = "queryString", key = "pid" }
   default = "fallback"
@@ -303,7 +303,7 @@ receive "PID" {
 `;
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
-    const recv = r.program!.find((p) => p.kind === "receive") as
+    const recv = r.program!.find((p) => p.kind === "param") as
       { default?: string } | undefined;
     expect(recv?.default).toBe('"fallback"');
   });
@@ -365,7 +365,7 @@ group "TourismBlock" {
   randomize = "flip"
   separator = "segment"
 
-  manyOf "Q18" {
+  checkbox "Q18" {
     prompt = "Benefits?"
     max    = 3
     choices = {
@@ -377,7 +377,7 @@ group "TourismBlock" {
     }
   }
 
-  manyOf "Q19" {
+  checkbox "Q19" {
     prompt = "Issues?"
     max    = 3
     choices = {
@@ -456,7 +456,7 @@ forEach "loop" {
   });
 
   it("preserves cross-kind document order inside forEach.body", async () => {
-    // `present` before `oneOf` before `scalar` — proves the recursive
+    // `display` before `radio` before `scalar` — proves the recursive
     // scanner recovers ordering across heterogeneous kinds inside a loop,
     // the same way the top-level scanner does across the program.
     const hcl = `
@@ -464,11 +464,11 @@ forEach "loop" {
   over = items
   as   = "item"
 
-  present "intro" {
+  display "intro" {
     content = "Round \${loopIndex}"
   }
 
-  oneOf "rating" {
+  radio "rating" {
     prompt  = "Rate?"
     choices = { kind = "static", choices = [
       { value = 1, label = "Poor" },
@@ -490,8 +490,8 @@ forEach "loop" {
       body: Array<{ kind: string; name: string }>;
     };
     expect(loop.body.map((b) => `${b.kind}:${b.name}`)).toEqual([
-      "present:intro",
-      "oneOf:rating",
+      "display:intro",
+      "radio:rating",
       "scalar:reason",
     ]);
   });
@@ -507,12 +507,12 @@ forEach "A2_loop" {
   over = A2_maxdiff.assigned
   as   = "claim"
 
-  present "A2_intro" {
+  display "A2_intro" {
     when    = loopIndex == 0
     content = "Next, we'd like you to compare benefits."
   }
 
-  maxdiffPick "A2" {
+  maxdiff "A2" {
     prompt     = "Least or most important?"
     items      = claim
     leftLabel  = "Least important"
@@ -531,8 +531,8 @@ forEach "A2_loop" {
       body: Array<{ kind: string; name: string }>;
     };
     expect(loop.body.map((b) => `${b.kind}:${b.name}`)).toEqual([
-      "present:A2_intro",
-      "maxdiffPick:A2",
+      "display:A2_intro",
+      "maxdiff:A2",
     ]);
   });
 
@@ -542,7 +542,7 @@ forEach "outer" {
   over = products
   as   = "product"
 
-  present "header" {
+  display "header" {
     content = "\${product.label}"
   }
 
@@ -570,18 +570,18 @@ forEach "outer" {
     };
     expect(outer.kind).toBe("forEach");
     expect(outer.name).toBe("outer");
-    expect(outer.body.map((b) => b.kind)).toEqual(["present", "forEach"]);
+    expect(outer.body.map((b) => b.kind)).toEqual(["display", "forEach"]);
     const inner = outer.body[1]!;
     expect(inner.name).toBe("inner");
     expect(inner.body?.map((b) => b.name)).toEqual(["rating"]);
   });
 
   it("keeps top-level and forEach-body label cursors independent", async () => {
-    // A `oneOf "Q1"` at the top level and a `oneOf "Q1"` inside a forEach
+    // A `radio "Q1"` at the top level and a `radio "Q1"` inside a forEach
     // body must be drawn from independent hcl2json subtrees. Per-frame
     // cursors guarantee neither cursor advances the other.
     const hcl = `
-oneOf "Q1" {
+radio "Q1" {
   prompt  = "Top-level Q1"
   choices = { kind = "static", choices = [
     { value = 1, label = "Yes" }
@@ -592,7 +592,7 @@ forEach "loop" {
   over = items
   as   = "item"
 
-  oneOf "Q1" {
+  radio "Q1" {
     prompt  = "Loop-body Q1: \${item.label}"
     choices = { kind = "static", choices = [
       { value = 10, label = "Loop-A" }
@@ -603,7 +603,7 @@ forEach "loop" {
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
     const top = r.program![0] as { kind: string; name: string; prompt: string };
-    expect(top.kind).toBe("oneOf");
+    expect(top.kind).toBe("radio");
     expect(top.prompt).toBe("Top-level Q1");
     const loop = r.program![1] as {
       kind: "forEach";
@@ -619,7 +619,7 @@ scalar "CNTMJR" {
   scalar = "integer"
 }
 
-oneOf "Q1H" {
+radio "Q1H" {
   prompt  = "Which one was the primary reason?"
   choices = { kind = "static", choices = [
     { value = 1, label = "Coverage" },
@@ -631,7 +631,7 @@ oneOf "Q1H" {
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
     const q1h = r.program!.find(
-      (p) => p.kind === "oneOf" && (p as { name: string }).name === "Q1H",
+      (p) => p.kind === "radio" && (p as { name: string }).name === "Q1H",
     ) as { autoSet?: { when: string; value: string } } | undefined;
     expect(q1h?.autoSet).toEqual({
       when: "CNTMJR.value < 2",
@@ -846,7 +846,7 @@ scalar "Q1" {
 
   it("accepts bare null expression literals", async () => {
     const hcl = `
-compute "Empty" {
+var "Empty" {
   type       = "null"
   expression = null
 }
@@ -854,19 +854,19 @@ compute "Empty" {
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
     const empty = r.program!.find(
-      (p) => p.kind === "compute" && (p as { name: string }).name === "Empty",
+      (p) => p.kind === "var" && (p as { name: string }).name === "Empty",
     ) as { expression?: string } | undefined;
     expect(empty?.expression).toBe("null");
   });
 
   it("accepts HCL literal arrays and objects in expression attributes", async () => {
     const hcl = `
-compute "AssignedCells" {
+var "AssignedCells" {
   type       = "array"
   expression = [1, 2, 3]
 }
 
-oneOf "Q1" {
+radio "Q1" {
   prompt = "Pick one"
   input = { orderFrom = [3, 1, 2] }
   choices = { kind = "static", choices = [
@@ -880,20 +880,19 @@ oneOf "Q1" {
     expect(r.error).toBeUndefined();
     const assigned = r.program!.find(
       (p) =>
-        p.kind === "compute" &&
-        (p as { name: string }).name === "AssignedCells",
+        p.kind === "var" && (p as { name: string }).name === "AssignedCells",
     ) as { expression?: string } | undefined;
     const q1 = r.program!.find(
-      (p) => p.kind === "oneOf" && (p as { name: string }).name === "Q1",
+      (p) => p.kind === "radio" && (p as { name: string }).name === "Q1",
     ) as { input?: { orderFrom?: string } } | undefined;
 
     expect(assigned?.expression).toBe("[1, 2, 3]");
     expect(q1?.input?.orderFrom).toBe("[3, 1, 2]");
   });
 
-  it("accepts flat compute coded values with descriptions", async () => {
+  it("accepts flat var coded values with descriptions", async () => {
     const hcl = `
-oneOf "Q1" {
+radio "Q1" {
   prompt  = "Pick one"
   choices = { kind = "static", choices = [
     { value = 1, label = "A" },
@@ -901,7 +900,7 @@ oneOf "Q1" {
   ]}
 }
 
-compute "Derived" {
+var "Derived" {
   type = "multi"
   choices = [
     { value = 10, description = "A-derived", when = Q1.value == 1 },
@@ -912,7 +911,7 @@ compute "Derived" {
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
     const derived = r.program!.find(
-      (p) => p.kind === "compute" && (p as { name: string }).name === "Derived",
+      (p) => p.kind === "var" && (p as { name: string }).name === "Derived",
     ) as
       | {
           type?: "multi";
@@ -933,9 +932,9 @@ compute "Derived" {
     ]);
   });
 
-  it("accepts nested compute choice blocks with when predicates", async () => {
+  it("accepts nested var choice blocks with when predicates", async () => {
     const hcl = `
-oneOf "Q1" {
+radio "Q1" {
   prompt  = "Pick one"
   choices = { kind = "static", choices = [
     { value = 1, label = "A" },
@@ -943,7 +942,7 @@ oneOf "Q1" {
   ]}
 }
 
-compute "Derived" {
+var "Derived" {
   type = "multi"
 
   choice {
@@ -961,7 +960,7 @@ compute "Derived" {
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
     const derived = r.program!.find(
-      (p) => p.kind === "compute" && (p as { name: string }).name === "Derived",
+      (p) => p.kind === "var" && (p as { name: string }).name === "Derived",
     ) as
       | {
           type?: "multi";
@@ -982,9 +981,9 @@ compute "Derived" {
     ]);
   });
 
-  it("accepts page references on compute resources", async () => {
+  it("accepts page references on var resources", async () => {
     const hcl = `
-compute "Derived" {
+var "Derived" {
   type = "integer"
   expression = 1
   page = Hidden.id
@@ -993,21 +992,21 @@ compute "Derived" {
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
     const derived = r.program!.find(
-      (p) => p.kind === "compute" && (p as { name: string }).name === "Derived",
-    ) as ({ page?: { name: string } } & { kind: "compute" }) | undefined;
+      (p) => p.kind === "var" && (p as { name: string }).name === "Derived",
+    ) as ({ page?: { name: string } } & { kind: "var" }) | undefined;
     expect(derived?.page?.name).toBe("Hidden");
   });
 
-  it("rejects root when tags on compute resources", async () => {
+  it("rejects root when tags on var resources", async () => {
     const hcl = `
-oneOf "Q1" {
+radio "Q1" {
   prompt  = "Pick one"
   choices = { kind = "static", choices = [
     { value = 1, label = "A" }
   ]}
 }
 
-compute "Derived" {
+var "Derived" {
   type = "integer"
   expression = 1
   when = Q1.presented
@@ -1017,10 +1016,10 @@ compute "Derived" {
     expect(r.error).toBeUndefined();
     expect(r.program).toHaveLength(2);
     const derived = r.program?.find(
-      (resource) => resource.kind === "compute" && resource.name === "Derived",
+      (resource) => resource.kind === "var" && resource.name === "Derived",
     );
     expect(derived).toMatchObject({
-      kind: "compute",
+      kind: "var",
       name: "Derived",
       type: "integer",
       expression: "1",
@@ -1028,16 +1027,16 @@ compute "Derived" {
     expect(derived).not.toHaveProperty("when");
   });
 
-  it("auto-repairs root when on compute while preserving choice-level when", async () => {
+  it("auto-repairs root when on var while preserving choice-level when", async () => {
     const hcl = `
-oneOf "Q1" {
+radio "Q1" {
   prompt  = "Pick one"
   choices = { kind = "static", choices = [
     { value = 1, label = "A" }
   ]}
 }
 
-compute "PRI_TEXT" {
+var "PRI_TEXT" {
   when = Q1.presented
   type = "single"
 
@@ -1050,19 +1049,19 @@ compute "PRI_TEXT" {
 `;
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
-    const compute = r.program?.find(
-      (resource) => resource.kind === "compute" && resource.name === "PRI_TEXT",
+    const varResource = r.program?.find(
+      (resource) => resource.kind === "var" && resource.name === "PRI_TEXT",
     );
-    expect(compute).toMatchObject({
-      kind: "compute",
+    expect(varResource).toMatchObject({
+      kind: "var",
       name: "PRI_TEXT",
       type: "single",
     });
-    expect(compute).not.toHaveProperty("when");
-    if (compute?.kind === "compute" && compute.type === "single") {
-      expect(compute.choices.kind).toBe("static");
-      if (compute.choices.kind === "static") {
-        expect(compute.choices.choices[0]?.when).toBe("contains(Q1, 1)");
+    expect(varResource).not.toHaveProperty("when");
+    if (varResource?.kind === "var" && varResource.type === "single") {
+      expect(varResource.choices.kind).toBe("static");
+      if (varResource.choices.kind === "static") {
+        expect(varResource.choices.choices[0]?.when).toBe("contains(Q1, 1)");
       }
     }
   });
@@ -1120,7 +1119,7 @@ table "t" {
 
   it("preserves otherSpecify.entryTrace outside the scalar retirement", async () => {
     const hcl = `
-oneOf "QV1" {
+radio "QV1" {
   prompt = "Pick"
   choices = [
     {
@@ -1137,10 +1136,10 @@ oneOf "QV1" {
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
     const qv1 = r.program?.find(
-      (resource) => resource.kind === "oneOf" && resource.name === "QV1",
+      (resource) => resource.kind === "radio" && resource.name === "QV1",
     );
-    expect(qv1?.kind).toBe("oneOf");
-    if (qv1?.kind === "oneOf" && qv1.choices.kind === "static") {
+    expect(qv1?.kind).toBe("radio");
+    if (qv1?.kind === "radio" && qv1.choices.kind === "static") {
       expect(qv1.choices.choices[0]?.otherSpecify).toEqual({
         prompt: "Please specify:",
         entryTrace: { intervalSeconds: 0.5 },
@@ -1150,38 +1149,38 @@ oneOf "QV1" {
 
   // Content must not hold these tags (the verifier reports them), but the
   // source is still repaired so the author sees that error, not a parse error.
-  it("auto-repairs unescaped HTML attribute quotes in present video blocks", async () => {
+  it("auto-repairs unescaped HTML attribute quotes in display video blocks", async () => {
     const hcl = `
-present "VIDEOA" {
+display "VIDEOA" {
   content = "<video controls><source src="\${file("clip.mp4")}" type="video/mp4"></video>"
 }
 `;
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
-    const present = r.program?.find(
-      (resource) => resource.kind === "present" && resource.name === "VIDEOA",
+    const display = r.program?.find(
+      (resource) => resource.kind === "display" && resource.name === "VIDEOA",
     );
-    expect(present).toMatchObject({ kind: "present", name: "VIDEOA" });
-    if (present?.kind === "present") {
-      expect(present.content).toBe(
+    expect(display).toMatchObject({ kind: "display", name: "VIDEOA" });
+    if (display?.kind === "display") {
+      expect(display.content).toBe(
         '<video controls><source src="${file("clip.mp4")}" type="video/mp4"></video>',
       );
     }
   });
 
-  it("auto-repairs unescaped HTML attribute quotes in long present img blocks", async () => {
+  it("auto-repairs unescaped HTML attribute quotes in long display img blocks", async () => {
     const hcl = `
-present "QC3" {
+display "QC3" {
   content = "Please review the concept below. <img src="\${file("concept-mockup.png")}" alt="Concept mockup">"
 }
 `;
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
-    const present = r.program?.find(
-      (resource) => resource.kind === "present" && resource.name === "QC3",
+    const display = r.program?.find(
+      (resource) => resource.kind === "display" && resource.name === "QC3",
     );
-    if (present?.kind === "present") {
-      expect(present.content).toContain(
+    if (display?.kind === "display") {
+      expect(display.content).toContain(
         '<img src="${file("concept-mockup.png")}" alt="Concept mockup">',
       );
     }
@@ -1211,7 +1210,7 @@ forEach "emailLoop" {
   over = emailOrder.assigned
   as   = "email"
 
-  present "emailStimulus" {
+  display "emailStimulus" {
     content = "\${email.label} <img src="\${email.value == 1 ? file("email-1.png") : file("email-2.png")}" alt="\${email.label}">"
   }
 }
@@ -1224,14 +1223,14 @@ forEach "emailLoop" {
     );
     expect(forEach?.kind).toBe("forEach");
     if (forEach?.kind === "forEach") {
-      const present = forEach.body.find(
+      const display = forEach.body.find(
         (resource) =>
-          resource.kind === "present" && resource.name === "emailStimulus",
+          resource.kind === "display" && resource.name === "emailStimulus",
       );
-      if (present?.kind === "present") {
-        expect(present.content).toContain("${email.label}");
-        expect(present.content).toContain("${email.label}");
-        expect(present.content).toMatch(
+      if (display?.kind === "display") {
+        expect(display.content).toContain("${email.label}");
+        expect(display.content).toContain("${email.label}");
+        expect(display.content).toMatch(
           /<img src="[^"]*file\("email-1\.png"\)/,
         );
       }
@@ -1859,8 +1858,8 @@ cross "pricingDesign" {
     });
   });
 
-  describe("maxdiffPick resource", () => {
-    it("parses a maxdiffPick wrapped in a forEach over <sample>.assigned", async () => {
+  describe("maxdiff resource", () => {
+    it("parses a maxdiff wrapped in a forEach over <sample>.assigned", async () => {
       const hcl = `
 sample "claimSets" {
   pickN  = 4
@@ -1879,7 +1878,7 @@ forEach "claimsLoop" {
   over = claimSets.assigned
   as   = "claim"
 
-  maxdiffPick "Q1" {
+  maxdiff "Q1" {
     prompt     = "Which message is most/least motivating?"
     items      = claim
     leftLabel  = "Most Motivating"
@@ -1901,15 +1900,15 @@ forEach "claimsLoop" {
             prompt: string;
           }
         | undefined;
-      expect(ask?.kind).toBe("maxdiffPick");
+      expect(ask?.kind).toBe("maxdiff");
       expect(ask?.items).toBe("claim");
       expect(ask?.leftLabel).toBe("Most Motivating");
       expect(ask?.rightLabel).toBe("Least Motivating");
     });
 
-    it("rejects a maxdiffPick missing leftLabel or rightLabel", async () => {
+    it("rejects a maxdiff missing leftLabel or rightLabel", async () => {
       const hcl = `
-maxdiffPick "Q1" {
+maxdiff "Q1" {
   prompt = "?"
   items  = something
 }
@@ -1919,8 +1918,8 @@ maxdiffPick "Q1" {
     });
   });
 
-  describe("conjointPick resource", () => {
-    it("parses a conjointPick wrapped in a forEach over <cross>.assigned", async () => {
+  describe("conjoint resource", () => {
+    it("parses a conjoint wrapped in a forEach over <cross>.assigned", async () => {
       const hcl = `
 cross "vacationDesign" {
   conceptsPerTask = 3
@@ -1953,7 +1952,7 @@ forEach "tasksLoop" {
   over = vacationDesign.assigned
   as   = "task"
 
-  conjointPick "Q5" {
+  conjoint "Q5" {
     prompt            = "Which package would you choose?"
     profiles          = task
     includeNoneOption = true
@@ -1976,7 +1975,7 @@ forEach "tasksLoop" {
             display?: string;
           }
         | undefined;
-      expect(ask?.kind).toBe("conjointPick");
+      expect(ask?.kind).toBe("conjoint");
       expect(ask?.profiles).toBe("task");
       expect(ask?.includeNoneOption).toBe(true);
       expect(ask?.noneLabel).toBe("None of these");
@@ -1985,7 +1984,7 @@ forEach "tasksLoop" {
 
     it("rejects an invalid display value", async () => {
       const hcl = `
-conjointPick "Q5" {
+conjoint "Q5" {
   prompt   = "?"
   profiles = x
   display  = "carousel"
@@ -2137,7 +2136,7 @@ textHighlight "Q4" {
 it.each([true, false])(
   "round-trips explicit otherSpecify.required=%s",
   async (required) => {
-    const source = `oneOf "Q" {
+    const source = `radio "Q" {
  prompt="Pick"
  choices={kind="static",choices=[{value="other",label="Other",otherSpecify={prompt="Details",required=${required}}}]}
 }`;

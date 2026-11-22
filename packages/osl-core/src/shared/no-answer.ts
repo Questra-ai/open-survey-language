@@ -10,7 +10,7 @@
  * Stored alongside the main answer in the dataset as a separate column
  * keyed by `code`. Selecting it bypasses validation by default (override
  * via `optional: false` if the noAnswer choice should still satisfy
- * required-field semantics like "≥1 selection on a manyOf").
+ * required-field semantics like "≥1 selection on a checkbox").
  */
 import { z } from "zod";
 import { ContentSchema, type Content } from "./content.ts";

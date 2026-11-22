@@ -30,7 +30,7 @@ function sourceBlockInRange(
 
 /**
  * Map an internal verifier path (`program[1].when`, …) to a OSL source path
- * (`oneOf["A1"].when`, …) and an optional 1-based source line.
+ * (`radio["A1"].when`, …) and an optional 1-based source line.
  */
 export function formatSourcePath(
   hcl: string,

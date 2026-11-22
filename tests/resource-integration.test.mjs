@@ -5,23 +5,23 @@ import {
   ProgramSchema,
   serializeProgramToHcl,
   choiceListOutputs,
-  OneOfAnswerSchema,
+  RadioAnswerSchema,
 } from "@questra-ai/osl-core/portable";
 import { createLanguageService } from "@questra-ai/osl-language-service";
 import { parse } from "@cdktf/hcl2json";
 const source = `choiceList "Dictionary" {
  choices = [{ value = true, label = "Yes" }, {value = false, label = "No"}]
 }
-oneOf "Pick" {
+radio "Pick" {
  prompt = "Choose"
  choices = [for item in Dictionary.choices : item]
 }
-compute "Copy" {
+var "Copy" {
  type = "boolean"
  expression = Pick.value
 }
 `;
-test("combined dictionary output feeds direct oneOf comprehension and retains typed roundtrip", async () => {
+test("combined dictionary output feeds direct radio comprehension and retains typed roundtrip", async () => {
   const service = createLanguageService(parse);
   assert.deepEqual((await service.diagnostics(source)).diagnostics, []);
   const first = ProgramSchema.parse((await compileHcl(source, parse)).program);
@@ -39,7 +39,7 @@ test("combined dictionary output feeds direct oneOf comprehension and retains ty
     [true, false],
   );
   assert(
-    OneOfAnswerSchema.safeParse({
+    RadioAnswerSchema.safeParse({
       value: true,
       selected: { value: true, label: "Yes" },
       answered: true,

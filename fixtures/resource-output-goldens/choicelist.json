@@ -1,12 +1,12 @@
 {
-  "source": "choiceList \"Dictionary\" {\n  choices = [\n    { value = \"alpha\", label = \"Alpha\" },\n    { value = \"beta\", label = \"Beta\" }\n  ]\n}\noneOf \"Pick\" {\n  prompt = \"Pick a letter.\"\n  choices = { kind = \"expression\", expression = [for option in Dictionary.choices : option if option.value != \"beta\"] }\n}\n",
+  "source": "choiceList \"Dictionary\" {\n  choices = [\n    { value = \"alpha\", label = \"Alpha\" },\n    { value = \"beta\", label = \"Beta\" }\n  ]\n}\nradio \"Pick\" {\n  prompt = \"Pick a letter.\"\n  choices = { kind = \"expression\", expression = [for option in Dictionary.choices : option if option.value != \"beta\"] }\n}\n",
   "member": "choices",
   "memberOffset": 244,
   "hoverOffset": 246,
   "referenceOffset": 235,
   "expectedType": "Array<",
   "forbidden": ["value", "answered", "selected", "entryTrace"],
-  "invalid": "choiceList \"Dictionary\" {\n  choices = [\n    { value = \"alpha\", label = \"Alpha\" },\n    { value = \"beta\", label = \"Beta\" }\n  ]\n}\noneOf \"Pick\" {\n  prompt = \"Pick a letter.\"\n  choices = { kind = \"expression\", expression = [for option in Dictionary.missing : option if option.value != \"beta\"] }\n}\n",
+  "invalid": "choiceList \"Dictionary\" {\n  choices = [\n    { value = \"alpha\", label = \"Alpha\" },\n    { value = \"beta\", label = \"Beta\" }\n  ]\n}\nradio \"Pick\" {\n  prompt = \"Pick a letter.\"\n  choices = { kind = \"expression\", expression = [for option in Dictionary.missing : option if option.value != \"beta\"] }\n}\n",
   "errorText": "does not expose",
   "expectedDiagnostics": [
     {

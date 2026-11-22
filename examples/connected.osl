@@ -5,12 +5,12 @@ metadata {
   locale = "en-GB"
 }
 
-terminationReason "ineligible" {
+outcome "ineligible" {
   disposition = "screenOut"
   label = "Outside this example's eligibility"
 }
 
-oneOf "eligible" {
+radio "eligible" {
   prompt = "Have you tried a local leisure activity?"
   choices = [
     { value = true, label = "Yes" },
@@ -24,7 +24,7 @@ terminate "eligibilityExit" {
   message = "Thank you for your time."
 }
 
-manyOf "activities" {
+checkbox "activities" {
   prompt = "Which activities have you tried?"
   min = 1
   max = 3
@@ -35,7 +35,7 @@ manyOf "activities" {
   ]
 }
 
-oneOf "favourite" {
+radio "favourite" {
   prompt = "Which of your selected activities is your favourite?"
   when = activities.answered
   choices = {

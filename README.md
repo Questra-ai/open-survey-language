@@ -27,11 +27,11 @@ Every survey platform describes a questionnaire its own way: XML with embedded s
 ## What it looks like
 
 ```hcl
-terminationReason "inactive" {
+outcome "inactive" {
   disposition = "screenOut"
 }
 
-oneOf "frequency" {
+radio "frequency" {
   prompt = "How often do you take part in local activities?"
   choices = [
     { value = "weekly", label = "Every week" },
@@ -40,7 +40,7 @@ oneOf "frequency" {
   ]
 }
 
-manyOf "activities" {
+checkbox "activities" {
   prompt = "You said ${frequency.selected.label}. Which activities have you tried?"
   choices = [
     { value = "walking", label = "Walking" },
@@ -55,10 +55,10 @@ terminate "noActivities" {
 }
 ```
 
-Each block is an element with a type (`oneOf`) and a stable name (`frequency`). Its outputs are typed: `frequency.selected.label` is the chosen option's label. Mistype it as `${frequency.label}` and the verifier stops you, without anyone taking the survey:
+Each block is an element with a type (`radio`) and a stable name (`frequency`). Its outputs are typed: `frequency.selected.label` is the chosen option's label. Mistype it as `${frequency.label}` and the verifier stops you, without anyone taking the survey:
 
 ```text
-survey.osl:15:12: low: expression references "frequency.label" but oneOf does not expose ".label"
+survey.osl:15:12: low: expression references "frequency.label" but radio does not expose ".label"
 ```
 
 The VS Code and Monaco integrations run the same verification through the shared language service, so the mistake is flagged as you type.

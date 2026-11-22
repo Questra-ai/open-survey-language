@@ -43,7 +43,7 @@ scalar "C4b" {
     const program: Program = [
       { kind: "metadata", name: "Loop Example", locale: "en-US" },
       {
-        kind: "oneOf",
+        kind: "radio",
         name: "Q1",
         prompt: "Pick one",
         choices: {
@@ -85,7 +85,7 @@ scalar "C4b" {
         validation: [{ kind: "min", value: "Q1.value" }],
       },
       {
-        kind: "maxdiffPick",
+        kind: "maxdiff",
         name: "Q3",
         prompt: "Choose best and worst",
         items: "choiceSet",
@@ -116,7 +116,7 @@ scalar "C4b" {
         separator: "segment",
         body: [
           {
-            kind: "manyOf",
+            kind: "checkbox",
             name: "Q18",
             prompt: "Benefits?",
             max: 3,
@@ -129,7 +129,7 @@ scalar "C4b" {
             },
           },
           {
-            kind: "manyOf",
+            kind: "checkbox",
             name: "Q19",
             prompt: "Issues?",
             max: 3,
@@ -150,8 +150,8 @@ scalar "C4b" {
 
     expect(hcl).toContain('group "TourismBlock"');
     expect(hcl).toContain('randomize = "flip"');
-    expect(hcl).toContain('manyOf "Q18"');
-    expect(hcl).toContain('manyOf "Q19"');
+    expect(hcl).toContain('checkbox "Q18"');
+    expect(hcl).toContain('checkbox "Q19"');
     expect(parsed.error).toBeUndefined();
     expect(parsed.program).toEqual(program);
   });
@@ -160,7 +160,7 @@ scalar "C4b" {
     const program: Program = [
       { kind: "metadata", name: "Template Quotes", locale: "en-US" },
       {
-        kind: "oneOf",
+        kind: "radio",
         name: "NP3B",
         prompt: "Which phone type?",
         choices: {
@@ -256,7 +256,7 @@ scalar "C4b" {
         cardColumns: 2,
       },
       {
-        kind: "compute",
+        kind: "var",
         name: "healthyCards",
         type: "array",
         expression:

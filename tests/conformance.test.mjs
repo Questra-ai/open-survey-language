@@ -94,12 +94,12 @@ test("schema-derived editor fields support complete cross and all new inputs", (
     assert(hclAttributesForKind("cross").has(field), field);
   assert(!hclAttributesForKind("cross").has("pickN"));
   for (const [kind, field] of [
-    ["conjointPick", "profiles"],
+    ["conjoint", "profiles"],
     ["cardSort", "answer"],
     ["textHighlight", "markers"],
     ["group", "randomize"],
     ["table", "rows"],
-    ["compute", "expression"],
+    ["var", "expression"],
   ])
     assert(hclAttributesForKind(kind).has(field));
 });

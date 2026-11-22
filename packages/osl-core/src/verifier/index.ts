@@ -4,7 +4,7 @@ import { resourceReferenceGraph } from "../resources/references.ts";
  * Deterministic verifier — orchestrates per-kind rules from `RESOURCE_KINDS`.
  *
  * Flow:
- *   1. Pre-scan the program for `terminationReason` / `choiceList`
+ *   1. Pre-scan the program for `outcome` / `choiceList`
  *      dictionaries and every named resource — and pre-seed
  *      `scope.declared` with EVERY named resource so forward references
  *      resolve. The runtime resolves identifiers globally (a `quota.bucket.when`
@@ -137,7 +137,7 @@ export function verifyProgram(
 
   // Intrinsic flow-reachability checks — flags respondent-facing steps that
   // no respondent path can reach (after an unconditional terminate, inside
-  // an unconditional goto's skipped span, or behind a constant-`false`
+  // an unconditional skip's skipped span, or behind a constant-`false`
   // gate). Operates purely on the IR's flow order.
   checkReachability(program, findings, visited);
 
@@ -264,7 +264,7 @@ function collectDuplicateNameFindings(
 }
 
 /**
- * Pre-scan the program for program-level dictionaries (`terminationReason`,
+ * Pre-scan the program for program-level dictionaries (`outcome`,
  * `choiceList`), the global identifier set (`allNames`), the
  * pre-seeded scope (`declared`, top-level only — see below), and the
  * loop-body name index (`loopBodies`, indexed by enclosing forEach name).
@@ -277,7 +277,7 @@ function collectDuplicateNameFindings(
  * `<loopName>.<bodyName>`. Bare references to a loop-body resource from
  * the outer scope are rejected as undeclared.
  *
- * `allNames` IS still populated from body items so that `goto.target`
+ * `allNames` IS still populated from body items so that `skip.target`
  * existence checks work — the runtime can jump to any named resource;
  * it just can't reference it bare in an expression from outside.
  *
@@ -300,7 +300,7 @@ function collectNames(
   enclosingLoop: string | null,
 ): void {
   for (const r of rs) {
-    if (r.kind === "terminationReason") terminationCodes.add(r.name);
+    if (r.kind === "outcome") terminationCodes.add(r.name);
     else if (r.kind === "choiceList") choiceLists.add(r.name);
     else if (r.kind === "function") {
       const params = r.body.flatMap((item) =>
@@ -371,9 +371,9 @@ function collectNames(
  * are statically declared but happen to be empty".
  *
  * Covered kinds:
- *   - `oneOf` / `manyOf` / `orderOf` (Asks with a `choices` ChoiceSource).
- *   - `compute` with `type === 'single' | 'multi'` (the choice-backed
- *     compute shapes carrying per-choice `when` predicates).
+ *   - `radio` / `checkbox` / `rank` (Asks with a `choices` ChoiceSource).
+ *   - `var` with `type === 'single' | 'multi'` (the choice-backed
+ *     var shapes carrying per-choice `when` predicates).
  *   - `choiceList` (a top-level reusable list — its `.choices` is a
  *     plain `Choice[]`).
  *   - `sample` (the flat-pool selection — its `.items` is a plain
@@ -382,7 +382,7 @@ function collectNames(
  *
  * Skipped kinds: `scalar` (primitive input, no choices), `matrix`
  * (rows/cols use a different reference syntax), `cross` (per-attribute
- * leveling, not choice values), `receive` (input widget without a
+ * leveling, not choice values), `param` (input widget without a
  * verifier-known choice list), `forEach` / presentation resources (no
  * value semantics).
  */
@@ -395,13 +395,13 @@ function collectChoiceValues(
   if (r.kind === "sample") {
     return new Set<ChoiceValue>(r.items.map((c) => c.value));
   }
-  if (r.kind === "oneOf" || r.kind === "manyOf" || r.kind === "orderOf") {
+  if (r.kind === "radio" || r.kind === "checkbox" || r.kind === "rank") {
     if (r.choices.kind === "static") {
       return new Set<ChoiceValue>(r.choices.choices.map((c) => c.value));
     }
     return undefined;
   }
-  if (r.kind === "compute") {
+  if (r.kind === "var") {
     if (r.type === "single" || r.type === "multi") {
       if (r.choices.kind === "static") {
         return new Set<ChoiceValue>(r.choices.choices.map((c) => c.value));

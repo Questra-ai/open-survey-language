@@ -10,7 +10,7 @@ import {
 } from "./value-types.ts";
 import { verifyProgram } from "../verifier/index.ts";
 const question = (name: string, values: (string | number | boolean)[]) => ({
-  kind: "oneOf",
+  kind: "radio",
   name,
   prompt: "Pick",
   choices: {
@@ -34,7 +34,7 @@ const mismatches = (program: unknown) =>
   );
 
 describe("resource-produced and field-expected types", () => {
-  it("infers oneOf values, selected records, boolean outputs and the unanswered state", () => {
+  it("infers radio values, selected records, boolean outputs and the unanswered state", () => {
     const program = ProgramSchema.parse([
       question("Numbers", [1, 2]),
       question("Flags", [true, false]),
@@ -55,10 +55,10 @@ describe("resource-produced and field-expected types", () => {
       "integer | string | null",
     );
   });
-  it("infers dynamic choices through typed compute output and fromList chains", () => {
+  it("infers dynamic choices through typed var output and fromList chains", () => {
     const program = ProgramSchema.parse([
       {
-        kind: "compute",
+        kind: "var",
         name: "Choices",
         type: "array",
         expression:
@@ -129,17 +129,17 @@ describe("resource-produced and field-expected types", () => {
       [{ ...scalar("N"), autoSet: { when: "true", value: '"wrong"' } }],
     ],
     [
-      "compute",
+      "var",
       [
         question("Q", [true, false]),
-        { kind: "compute", name: "N", type: "number", expression: "Q.value" },
+        { kind: "var", name: "N", type: "number", expression: "Q.value" },
       ],
     ],
     [
-      "receive",
+      "param",
       [
         {
-          kind: "receive",
+          kind: "param",
           name: "N",
           type: "number",
           from: { kind: "queryString", key: "n" },
@@ -181,7 +181,7 @@ describe("resource-produced and field-expected types", () => {
       mismatches([
         scalar("N"),
         {
-          kind: "compute",
+          kind: "var",
           name: "Result",
           type: "number",
           expression: "N.value",
@@ -192,7 +192,7 @@ describe("resource-produced and field-expected types", () => {
   it("keeps loop-body resources lexical, types iterators and lifted outputs, and shares group scope", () => {
     const program = ProgramSchema.parse([
       {
-        kind: "compute",
+        kind: "var",
         name: "Items",
         type: "array",
         items: "number",
@@ -206,7 +206,7 @@ describe("resource-produced and field-expected types", () => {
         body: [
           { kind: "group", name: "G", body: [scalar("Inside")] },
           {
-            kind: "compute",
+            kind: "var",
             name: "Local",
             type: "number",
             expression: "item",
@@ -214,7 +214,7 @@ describe("resource-produced and field-expected types", () => {
         ],
       },
       {
-        kind: "compute",
+        kind: "var",
         name: "Outside",
         type: "array",
         expression: "[for answer in L.Inside : answer.value]",
@@ -272,7 +272,7 @@ describe("resource-produced and field-expected types", () => {
       ProgramSchema.parse([
         fn,
         {
-          kind: "compute",
+          kind: "var",
           name: "BadCall",
           type: "number",
           expression: "Numeric(true)",

@@ -86,7 +86,7 @@
       }
     ]
   },
-  "videoResponse": {
+  "recording": {
     "producedValue": "resource-owned",
     "fields": [
       { "path": "prompt", "kind": "content", "scope": "resource" },
@@ -160,7 +160,7 @@
       }
     ]
   },
-  "oneOf": {
+  "radio": {
     "producedValue": "resource-owned",
     "fields": [
       {
@@ -392,7 +392,7 @@
       }
     ]
   },
-  "manyOf": {
+  "checkbox": {
     "producedValue": "resource-owned",
     "fields": [
       {
@@ -627,7 +627,7 @@
       }
     ]
   },
-  "orderOf": {
+  "rank": {
     "producedValue": "resource-owned",
     "fields": [
       {
@@ -1697,7 +1697,7 @@
       }
     ]
   },
-  "maxdiffPick": {
+  "maxdiff": {
     "producedValue": "resource-owned",
     "fields": [
       {
@@ -1780,7 +1780,7 @@
       }
     ]
   },
-  "conjointPick": {
+  "conjoint": {
     "producedValue": "resource-owned",
     "fields": [
       {
@@ -1979,7 +1979,7 @@
       }
     ]
   },
-  "present": {
+  "display": {
     "producedValue": "not exposed or unresolved",
     "fields": [
       { "path": "content", "kind": "content", "scope": "resource" },
@@ -1998,7 +1998,7 @@
       }
     ]
   },
-  "receive": {
+  "param": {
     "producedValue": "resource-owned",
     "fields": [
       {
@@ -2187,7 +2187,7 @@
       }
     ]
   },
-  "compute": {
+  "var": {
     "producedValue": "resource-owned",
     "fields": [
       {
@@ -2400,7 +2400,7 @@
       }
     ]
   },
-  "terminationReason": {
+  "outcome": {
     "producedValue": "not exposed or unresolved",
     "fields": [
       { "path": "label", "kind": "content", "scope": "resource" },
@@ -2447,7 +2447,7 @@
       { "path": "translations[*][*]", "kind": "content", "scope": "resource" }
     ]
   },
-  "goto": {
+  "skip": {
     "producedValue": "not exposed or unresolved",
     "fields": [
       { "path": "translations[*][*]", "kind": "content", "scope": "resource" },

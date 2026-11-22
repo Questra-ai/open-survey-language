@@ -3,44 +3,40 @@ export const RESOURCE_SOURCE_PATHS: Readonly<Record<string, string>> = {
   page: "page.ts",
   cardSort: "card-sort.ts",
   choiceList: "choice-list.ts",
-  compute: "compute.ts",
-  conjointPick: "conjoint-pick.ts",
+  var: "var.ts",
+  conjoint: "conjoint.ts",
   cross: "cross.ts",
   forEach: "for-each.ts",
   function: "function.ts",
   group: "group.ts",
-  goto: "goto.ts",
-  manyOf: "many-of.ts",
+  skip: "skip.ts",
+  checkbox: "checkbox.ts",
   matrix: "matrix.ts",
-  maxdiffPick: "maxdiff-pick.ts",
+  maxdiff: "maxdiff.ts",
   metadata: "metadata.ts",
-  oneOf: "one-of.ts",
-  orderOf: "order-of.ts",
-  present: "present.ts",
+  radio: "radio.ts",
+  rank: "rank.ts",
+  display: "display.ts",
   quota: "quota.ts",
-  receive: "receive.ts",
+  param: "param.ts",
   sample: "sample.ts",
   scalar: "scalar.ts",
   table: "table.ts",
-  videoResponse: "video-response.ts",
+  recording: "recording.ts",
   textHighlight: "text-highlight.ts",
   terminate: "terminate.ts",
-  terminationReason: "termination-reason.ts",
+  outcome: "outcome.ts",
 };
+export { CheckboxAnswerSchema } from "./checkbox-answer.ts";
+export type { CheckboxAnswer } from "./checkbox-answer.ts";
+export { checkboxAnswerSchemaFor } from "./checkbox-answer.ts";
+export { CheckboxResourceSchema } from "./checkbox.ts";
+export type { CheckboxResource } from "./checkbox.ts";
 export { ChoiceListResourceSchema } from "./choice-list.ts";
 export type { ChoiceListResource } from "./choice-list.ts";
 export { ChoiceListOutputsSchema } from "./choice-list.ts";
 export type { ChoiceListOutputs } from "./choice-list.ts";
 export { choiceListOutputs } from "./choice-list.ts";
-export { ManyOfAnswerSchema } from "./many-of-answer.ts";
-export type { ManyOfAnswer } from "./many-of-answer.ts";
-export { manyOfAnswerSchemaFor } from "./many-of-answer.ts";
-export { ManyOfResourceSchema } from "./many-of.ts";
-export type { ManyOfResource } from "./many-of.ts";
-export { OneOfAnswerSchema } from "./one-of-answer.ts";
-export type { OneOfAnswer } from "./one-of-answer.ts";
-export { OneOfResourceSchema } from "./one-of.ts";
-export type { OneOfResource } from "./one-of.ts";
 export { PageOutputSchema } from "./page-timing.ts";
 export type { PageOutput } from "./page-timing.ts";
 export type { PageVisitTiming } from "./page-timing.ts";
@@ -49,3 +45,7 @@ export { finalizePageVisit } from "./page-timing.ts";
 export { pageTimingOutput } from "./page-timing.ts";
 export { PageResourceSchema } from "./page.ts";
 export type { PageResource } from "./page.ts";
+export { RadioAnswerSchema } from "./radio-answer.ts";
+export type { RadioAnswer } from "./radio-answer.ts";
+export { RadioResourceSchema } from "./radio.ts";
+export type { RadioResource } from "./radio.ts";

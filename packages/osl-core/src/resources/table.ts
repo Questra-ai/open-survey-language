@@ -6,7 +6,7 @@ import {
  * `table` — rectangular lookup data read from a file the host stores for the
  * survey (or inline rows).
  *
- * Used for spreadsheet-driven computes. The table itself does
+ * Used for spreadsheet-driven vars. The table itself does
  * not declare a match column — callers pick columns in `lookup` /
  * `lookupRow` / `column` / `rows` expression builtins.
  *

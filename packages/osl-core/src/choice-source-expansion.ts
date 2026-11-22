@@ -15,34 +15,34 @@ import type {
   Choice,
   ChoiceListResource,
   ChoiceSource,
-  ComputeResource,
+  VarResource,
   Identifier,
-  ManyOfResource,
+  CheckboxResource,
   MatrixResource,
-  OneOfResource,
-  OrderOfResource,
+  RadioResource,
+  RankResource,
   SampleItem,
   SampleResource,
 } from "./types.ts";
 
 export type ChoiceInputResource =
-  OneOfResource | ManyOfResource | OrderOfResource;
+  RadioResource | CheckboxResource | RankResource;
 
-export type ChoiceComputeResource = Extract<
-  ComputeResource,
+export type ChoiceVarResource = Extract<
+  VarResource,
   { type: "single" | "multi" }
 >;
 
 export interface ChoiceSourceRegistry {
   choiceLists: ReadonlyMap<string, ChoiceListResource>;
   choiceInputs: ReadonlyMap<string, ChoiceInputResource>;
-  choiceComputes: ReadonlyMap<string, ChoiceComputeResource>;
+  choiceVars: ReadonlyMap<string, ChoiceVarResource>;
   matrices: ReadonlyMap<string, MatrixResource>;
   samples?: ReadonlyMap<string, SampleResource>;
-  computes?: ReadonlyMap<string, ComputeResource>;
+  varResources?: ReadonlyMap<string, VarResource>;
 }
 
-/** Resolved binding for `flatten(<sample>.assigned)` or a compute alias. */
+/** Resolved binding for `flatten(<sample>.assigned)` or a var alias. */
 export type SampleFlattenBinding = {
   sampleName: string;
   /** IR identifier whose runtime value is the flat assigned array. */
@@ -96,11 +96,11 @@ function expandFromSelectionsChoiceSource(
   ctx: ChoiceSourceRegistry,
 ): ExpandChoiceSourceResult {
   const input = ctx.choiceInputs.get(source.sourceName);
-  const compute = ctx.choiceComputes.get(source.sourceName);
-  if (!input && !compute) {
+  const varResource = ctx.choiceVars.get(source.sourceName);
+  if (!input && !varResource) {
     return {
       kind: "unsupported",
-      reason: `fromSelections source "${source.sourceName}" is not a known choice input or choice-backed compute`,
+      reason: `fromSelections source "${source.sourceName}" is not a known choice input or choice-backed var`,
     };
   }
 
@@ -131,7 +131,7 @@ function expandFromSelectionsChoiceSource(
 
 export function resolveSampleFlattenBinding(
   expression: string,
-  ctx: Pick<ChoiceSourceRegistry, "samples" | "computes">,
+  ctx: Pick<ChoiceSourceRegistry, "samples" | "varResources">,
   depth = 0,
 ): SampleFlattenBinding | undefined {
   if (!ctx.samples || depth > 4) return undefined;
@@ -148,10 +148,14 @@ export function resolveSampleFlattenBinding(
   if (!identMatch) return undefined;
 
   const name = identMatch[1]!;
-  const compute = ctx.computes?.get(name);
-  if (!compute || !("expression" in compute)) return undefined;
+  const varResource = ctx.varResources?.get(name);
+  if (!varResource || !("expression" in varResource)) return undefined;
 
-  const inner = resolveSampleFlattenBinding(compute.expression, ctx, depth + 1);
+  const inner = resolveSampleFlattenBinding(
+    varResource.expression,
+    ctx,
+    depth + 1,
+  );
   if (!inner) return undefined;
   return { sampleName: inner.sampleName, valuesRef: name };
 }
@@ -888,20 +892,24 @@ function literalListSource(
     : null;
 }
 
-/** Resolve a Choice-array compute alias without recursing through cycles. */
-function choicesFromArrayCompute(
+/** Resolve a Choice-array var alias without recursing through cycles. */
+function choicesFromArrayVar(
   name: string,
   ctx: ChoiceSourceRegistry,
 ): FiniteChoiceSource | null {
-  const compute = ctx.computes?.get(name);
-  if (!compute || compute.type !== "array" || !("expression" in compute)) {
+  const varResource = ctx.varResources?.get(name);
+  if (
+    !varResource ||
+    varResource.type !== "array" ||
+    !("expression" in varResource)
+  ) {
     return null;
   }
-  const remainingComputes = new Map(ctx.computes);
-  remainingComputes.delete(name);
-  const expanded = expandExpressionChoiceSource(compute.expression, {
+  const remainingVars = new Map(ctx.varResources);
+  remainingVars.delete(name);
+  const expanded = expandExpressionChoiceSource(varResource.expression, {
     ...ctx,
-    computes: remainingComputes,
+    varResources: remainingVars,
   });
   return expanded.kind === "static" ? { choices: expanded.choices } : null;
 }
@@ -914,16 +922,16 @@ function finiteChoicesFromSource(
     const list = ctx.choiceLists.get(node.name);
     if (list) return { choices: list.choices };
 
-    const compute = ctx.choiceComputes.get(node.name);
-    if (compute) {
-      const finite = choicesFromChoiceSource(compute.choices, ctx);
+    const varResource = ctx.choiceVars.get(node.name);
+    if (varResource) {
+      const finite = choicesFromChoiceSource(varResource.choices, ctx);
       if (!finite) return null;
       return {
         choices: finite.choices.map((choice) => ({
           ...choice,
           showIf: mergeShowIf(
             choice.showIf,
-            computeSelectedShowIf(compute, choice),
+            varSelectedShowIf(varResource, choice),
           ),
         })),
       };
@@ -932,9 +940,9 @@ function finiteChoicesFromSource(
     const input = ctx.choiceInputs.get(node.name);
     if (input) return choicesFromChoiceSource(input.choices, ctx);
 
-    // Primitive/array computes (e.g. shuffle([{ value, label }, …]) aliases
+    // Primitive/array vars (e.g. shuffle([{ value, label }, …]) aliases
     // used as forEach.over) — re-expand the stored expression.
-    return choicesFromArrayCompute(node.name, ctx);
+    return choicesFromArrayVar(node.name, ctx);
   }
 
   if (node.t !== "member") return null;
@@ -956,21 +964,25 @@ function finiteChoicesFromSource(
     case "choices": {
       const list = ctx.choiceLists.get(owner);
       if (list) return { choices: list.choices };
-      const compute = ctx.choiceComputes.get(owner);
-      if (compute) return choicesFromChoiceSource(compute.choices, ctx);
+      const varResource = ctx.choiceVars.get(owner);
+      if (varResource) return choicesFromChoiceSource(varResource.choices, ctx);
       const input = ctx.choiceInputs.get(owner);
       return input ? choicesFromChoiceSource(input.choices, ctx) : null;
     }
     case "selected":
       return selectedChoicesFromNamedSource(owner, ctx);
     case "value": {
-      // Array computes over literal values are finite even when their filter
+      // Array vars over literal values are finite even when their filter
       // depends on respondent answers. Keep the actual membership as a row
       // visibility condition while expanding every possible value.
-      const compute = ctx.computes?.get(owner);
-      if (!compute || compute.type !== "array" || !("expression" in compute))
+      const varResource = ctx.varResources?.get(owner);
+      if (
+        !varResource ||
+        varResource.type !== "array" ||
+        !("expression" in varResource)
+      )
         return null;
-      const parsed = parseExpression(compute.expression);
+      const parsed = parseExpression(varResource.expression);
       if (!parsed.ok) return null;
       const list = parsed.node;
       if (
@@ -982,7 +994,7 @@ function finiteChoicesFromSource(
       ) {
         // `.value` can also contain Choice objects, including mapped selected
         // answers and other finite Choice-array aliases (not just scalar codes).
-        return choicesFromArrayCompute(owner, ctx);
+        return choicesFromArrayVar(owner, ctx);
       }
       const values = literalScalarValues(list.source.items);
       if (!values) return null;
@@ -1291,16 +1303,16 @@ function selectedChoicesFromNamedSource(
     };
   }
 
-  const compute = ctx.choiceComputes.get(sourceName);
-  if (!compute) return null;
-  const finite = choicesFromChoiceSource(compute.choices, ctx);
+  const varResource = ctx.choiceVars.get(sourceName);
+  if (!varResource) return null;
+  const finite = choicesFromChoiceSource(varResource.choices, ctx);
   if (!finite) return null;
   return {
     choices: finite.choices.map((choice) => ({
       ...choice,
       showIf: mergeShowIf(
         choice.showIf,
-        computeSelectedShowIf(compute, choice),
+        varSelectedShowIf(varResource, choice),
       ),
     })),
   };
@@ -1310,21 +1322,21 @@ function selectedPredicate(
   input: ChoiceInputResource,
   value: Choice["value"],
 ): string {
-  return input.kind === "oneOf"
+  return input.kind === "radio"
     ? `${input.name}.value == ${JSON.stringify(value)}`
     : `contains(${input.name}, ${JSON.stringify(value)})`;
 }
 
-function computeSelectedShowIf(
-  compute: ChoiceComputeResource,
+function varSelectedShowIf(
+  varResource: ChoiceVarResource,
   choice: Choice,
 ): string {
-  // `.selected` on a choice-backed compute means "this bucket was punched
-  // at runtime" — reference the compute binding itself, not the upstream
+  // `.selected` on a choice-backed var means "this bucket was punched
+  // at runtime" — reference the var binding itself, not the upstream
   // `when` predicates that drove the punch.
-  return compute.type === "single"
-    ? `${compute.name}.value == ${JSON.stringify(choice.value)}`
-    : `contains(${compute.name}, ${JSON.stringify(choice.value)})`;
+  return varResource.type === "single"
+    ? `${varResource.name}.value == ${JSON.stringify(choice.value)}`
+    : `contains(${varResource.name}, ${JSON.stringify(choice.value)})`;
 }
 
 function mergeShowIf(existing: string | undefined, added: string): string {

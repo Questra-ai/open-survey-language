@@ -7,13 +7,13 @@ are rejected. An element that names no page is a page of its own, so a question
 alone on its page needs no declaration.
 
 ```hcl
-present "welcome" {
+display "welcome" {
   content = "Thank you for taking part."
 }
 
 page "preferences" {}
 
-oneOf "preference" {
+radio "preference" {
   page = preferences.id
   prompt = "Which option do you prefer?"
   choices = [
@@ -37,7 +37,7 @@ exactly one target of kind `page`. Missing, duplicate, ambiguous and wrong-kind
 relationships produce errors. Declarations may follow their references. Pages
 cannot be declared inside groups or loops; nested resources may reference
 top-level pages. Page declarations expose `id` and `telemetry.elapsedSeconds`
-and are not goto destinations.
+and are not skip destinations.
 
 ## Order
 
@@ -47,9 +47,9 @@ ordering attribute.
 1. **A declared page sits where its `page` block is written.** Moving the block
    moves the page.
 2. **A presented element that names no page is a page of its own**, where the
-   element is written. Presented elements are the questions (`scalar`, `oneOf`,
-   `manyOf`, `orderOf`, `matrix`, `cardSort`, `maxdiffPick`, `conjointPick`,
-   `videoResponse`, `textHighlight`), `present` and `group`. A `forEach` is a
+   element is written. Presented elements are the questions (`scalar`, `radio`,
+   `checkbox`, `rank`, `matrix`, `cardSort`, `maxdiff`, `conjoint`,
+   `recording`, `textHighlight`), `display` and `group`. A `forEach` is a
    position too, where it is written; its iterations are paged as described
    under [groups and loops](#groups-and-loops).
 3. **The elements of a declared page are ordered among themselves by where they
@@ -61,19 +61,19 @@ A declared page with no element on it shows nothing.
 
 ### Routing, data and declarations
 
-`goto`, `terminate` and `quota` take effect where they are written: after the
+`skip`, `terminate` and `quota` take effect where they are written: after the
 page positions before them and before the positions after them. Their `page`
-attribute, when present, does not move them. A `goto` to an element on a
+attribute, when present, does not move them. A `skip` to an element on a
 declared page goes to that page, at the page's position; the target is still the
-element, never the page. Data elements (`receive`, `compute`, `sample`,
-`cross`) and declarations (`function`, `terminationReason`,
+element, never the page. Data elements (`param`, `var`, `sample`,
+`cross`) and declarations (`function`, `outcome`,
 `choiceList`, `table`, `metadata`) are not pages, and their place in the
 document does not change the order.
 
 The verifier judges reachability at positions. An element on a declared page is
 unreachable when its page is declared after an unconditional `terminate` or
-inside the span an unconditional `goto` skips, wherever the element is written;
-a `goto` whose target is on a page declared before the `goto` is not judged.
+inside the span an unconditional `skip` skips, wherever the element is written;
+a `skip` whose target is on a page declared before the `skip` is not judged.
 
 ### Groups and loops
 
@@ -173,7 +173,7 @@ scalar "reflection" {
 }
 ```
 
-Existing `when`, `terminate` and `goto` expression sites can use this output.
+Existing `when`, `terminate` and `skip` expression sites can use this output.
 This adds no automatic reevaluation schedule, gating field or enforcement policy.
 The host decides when to reevaluate expressions and send updated render packets.
 

@@ -93,29 +93,29 @@ function registryOf(program: Program): LoopExpansionRegistry {
   const registry = {
     choiceLists: new Map(),
     choiceInputs: new Map(),
-    choiceComputes: new Map(),
+    choiceVars: new Map(),
     matrices: new Map(),
     samples: new Map(),
-    computes: new Map(),
+    varResources: new Map(),
   } satisfies LoopExpansionRegistry;
   const visit = (resources: ReadonlyArray<Resource>): void => {
     for (const resource of resources) {
       if (resource.kind === "choiceList")
         registry.choiceLists.set(resource.name, resource);
       else if (
-        resource.kind === "oneOf" ||
-        resource.kind === "manyOf" ||
-        resource.kind === "orderOf"
+        resource.kind === "radio" ||
+        resource.kind === "checkbox" ||
+        resource.kind === "rank"
       )
         registry.choiceInputs.set(resource.name, resource);
       else if (resource.kind === "matrix")
         registry.matrices.set(resource.name, resource);
       else if (resource.kind === "sample")
         registry.samples.set(resource.name, resource);
-      else if (resource.kind === "compute") {
-        registry.computes.set(resource.name, resource);
+      else if (resource.kind === "var") {
+        registry.varResources.set(resource.name, resource);
         if (resource.type === "single" || resource.type === "multi")
-          registry.choiceComputes.set(resource.name, resource);
+          registry.choiceVars.set(resource.name, resource);
       } else if (resource.kind === "forEach" || resource.kind === "group")
         visit(resource.body);
     }

@@ -116,7 +116,7 @@ export function normalize(node: Node): Node {
     };
   }
 
-  // `.value` member-access sugar: a scalar/oneOf binding's `.value` is the
+  // `.value` member-access sugar: a scalar/radio binding's `.value` is the
   // binding itself when used in an expression context. The runtime collapses
   // `Q.value === 1` and `Q === 1` to the same comparison, so the normalizer
   // does too. We only collapse non-computed `.value` access on an Identifier
@@ -181,7 +181,7 @@ export function normalize(node: Node): Node {
     }
   }
 
-  // manyOf selection count: `Q.value.length` → `Q.length`.
+  // checkbox selection count: `Q.value.length` → `Q.length`.
   if (
     inner.t === "member" &&
     !inner.computed &&
@@ -199,7 +199,7 @@ export function normalize(node: Node): Node {
     };
   }
 
-  // manyOf selection count: `.size` aliases `.length` on a binding ident.
+  // checkbox selection count: `.size` aliases `.length` on a binding ident.
   if (
     inner.t === "member" &&
     !inner.computed &&
@@ -215,7 +215,7 @@ export function normalize(node: Node): Node {
   }
 
   // `count(X)` function-call alias for `length(X)`. Both names denote the
-  // "number of items" projection on manyOf/orderOf selections; LLM
+  // "number of items" projection on checkbox/rank selections; LLM
   // candidates emit them interchangeably (`count(Q1) == 1` vs
   // `length(Q1) == 1`). We canonicalize on `length` since that is the
   // HCL standard library spelling and what the golden fixtures use most

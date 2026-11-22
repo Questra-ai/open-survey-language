@@ -19,9 +19,9 @@ import type { Program } from "../resources/index.ts";
 import { assembleProgram } from "./assemble.ts";
 import {
   escapeHtmlAttributeQuotes,
-  isComputeRootWhenCompileError,
+  isVarRootWhenCompileError,
   isUnescapedContentQuoteError,
-  stripComputeRootWhen,
+  stripVarRootWhen,
 } from "./repair.ts";
 import { scanTopLevelBlocks, type ScannedBlock } from "./scanner.ts";
 
@@ -53,8 +53,8 @@ export async function compileHcl(
   const primary = await compileHclSource(clean, parser);
   if (primary.program) return primary;
 
-  if (isComputeRootWhenCompileError(primary.error)) {
-    const repaired = stripComputeRootWhen(clean);
+  if (isVarRootWhenCompileError(primary.error)) {
+    const repaired = stripVarRootWhen(clean);
     if (repaired !== clean) {
       const retry = await compileHclSource(repaired, parser);
       if (retry.program) return retry;

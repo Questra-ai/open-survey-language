@@ -12,7 +12,7 @@ Like every element, it accepts opaque [`annotations`](../language.md#annotations
 
 ## Outputs and dependencies
 
-`assigned` has shape `T[rounds][pickN]`. A forEach over this output receives one set per iteration, ready for a maxdiffPick or another input.
+`assigned` has shape `T[rounds][pickN]`. A forEach over this output receives one set per iteration, ready for a maxdiff or another input.
 
 ## Contract details
 

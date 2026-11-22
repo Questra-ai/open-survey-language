@@ -1,0 +1,362 @@
+# radio authoring and answer contract
+
+Implemented: direct expression/comprehension choices, predicate shorthand, resource-specific input validation, minimal selected output, auxiliary answer members, and exported `RadioAnswerSchema`. The tagged expression, fromList and fromSelections forms are also accepted. Run `examples/radio-natural.osl`.
+
+This is a language/package implementation, not a respondent engine or OSP integration. The answer schema checks complete snapshot consistency; it cannot evaluate visibility, autoSet, content, membership, required other text or predicates. Consumers must perform those checks before publishing a snapshot. The lifecycle recommendations below remain consumer decisions, not tested runtime behavior.
+
+## Implementation status
+
+- Direct `choices = options.value` and comprehensions lower to the existing tagged expression IR. Canonical radio HCL emits the direct form; the tagged forms are also read.
+- `validation = [{ expression = ..., message = ... }]` lowers to tagged predicate IR. Other constraint kinds, unrelated input fields, conflicting ordering controls, duplicate typed values and empty prompts fail.
+- `input.orderFrom` remains supported as an expression returning an array of choice values, matching the existing ordering helper. It has ordinary lexical scope, without implicit per-choice aliases.
+- `default` initializes an unanswered input once and dynamic `disabled` controls input editability; see [input behavior](input-behavior.md). Choice `locked` remains accepted with its existing choice-level meaning; input-level disabled is not a drop-in replacement for it.
+- Top-level radio outputs are closed: value, selected, answered, presented, otherText, noAnswer and entryTrace. Selected now describes only value and resolved label. Nested unknown properties and external untyped results remain conservatively inferred and are not exhaustive runtime proof.
+- `RadioAnswerSchema` checks value/selected agreement, answered state, exclusive opt-out, other-text attachment and trace sample shape. It is not a configuration-aware answer validator. Complete worked states below are schema-tested examples, not OSP captures.
+- A fromSelections source must be a selection-producing resource when its kind is known.
+- Both editors derive types and diagnostics from the shared language service. Forward global references and lexical loop scope remain unchanged.
+
+The remainder records the design rationale and outstanding consumer decisions. “Proposed” describes that discussion; the implemented subset and limitations above take precedence. No runtime lifecycle recommendation is silently implemented by the parser.
+
+## 1. Make choices ordinary typed data
+
+The smallest useful authoring form already works and should remain canonical:
+
+```hcl
+radio "consent" {
+  prompt = "May we continue?"
+  choices = [
+    { value = true, label = "Yes" },
+    { value = false, label = "No" }
+  ]
+}
+```
+
+Use the same array-of-objects contract for literal and dynamic choices. A choice
+requires `value: string | number | boolean` and `label: Content`. Optional choice
+configuration is separate from those two answer identity/display fields. Require
+unique values (including type: `1` differs from `"1"`); reject null values so null
+can unambiguously represent no selected value. Do not add a framework-level
+ChoiceList type or invent a universal resource schema. Existing Zod object/array
+schemas can express the structure; resource definitions compose them with generic
+expression expected/produced types, union types and constraints.
+
+### Independent dynamic-input example
+
+This proposal changes the receiving radio syntax, not the producer resource.
+`options` below is an existing var resource with an existing value output.
+It therefore demonstrates the radio change without requiring a new choiceList
+member or accepting a separate resource proposal.
+
+Current main, complete declaration and wrapper-based consumer:
+
+```hcl
+var "options" {
+  type = "array"
+  expression = [{ value = true, label = "Available" }, { value = false, label = "Unavailable" }]
+}
+radio "dynamic" {
+  prompt = "Choose an option."
+  choices = { kind = "expression", expression = options.value }
+}
+```
+
+Proposed radio syntax (not accepted by the current radio mapper):
+
+```hcl
+var "options" {
+  type = "array"
+  expression = [{ value = true, label = "Available" }, { value = false, label = "Unavailable" }]
+}
+radio "dynamic" {
+  prompt = "Choose an option."
+  choices = options.value
+}
+```
+
+The existing producer supplies an ordinary array of records. The proposed radio
+receiving contract validates that shape, including dynamic results. Filtering can
+use a normal comprehension, for example
+`choices = [for option in options.value : option if option.value == true]`.
+There are no magical choice/c/item aliases on the receiving field.
+
+| radio contract            | Current main                                                                                            | This proposal                                               |
+| ------------------------- | ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Literal choices array     | Already accepted                                                                                        | Retain                                                      |
+| Array expression          | Requires kind/expression wrapper                                                                        | Accept direct expression of the same structural type        |
+| fromList wrapper          | Existing named dictionary lookup                                                                        | Retain; no new choiceList output is approved here           |
+| Input field applicability | Broad shared input schema                                                                               | Narrow to radio semantics in section 2                      |
+| Answer output contract    | value/answered/presented capabilities; broad selected Choice documentation; auxiliary states incomplete | Explicit member set and complete worked states in section 3 |
+
+For carry-forward from a single prior radio, make cardinality and absence explicit:
+
+```hcl
+radio "previous" {
+  prompt = "Choose a word."
+  choices = [{ value = "alpha", label = "Alpha" }, { value = "beta", label = "Beta" }]
+}
+radio "confirm" {
+  prompt = "Confirm your choice."
+  choices = previous.selected == null ? [] : [previous.selected]
+  when = previous.selected != null
+}
+```
+
+An array-producing source can be used directly when its declared output already
+has the required shape. Merely having a declared name is insufficient: scalars,
+termination reasons and unrelated objects are not selection arrays. No implicit
+single-object-to-array conversion. The compiler should reject known wrong shapes
+and unknown members; unresolved external values need runtime schema validation,
+not invented static certainty.
+
+**Ordering caveat:** `selected` does not preserve every current fromSelections
+ordering/configuration behavior automatically. The proposed selected record below
+is a snapshot of value and resolved label, not a copy of validation/termination/
+other-specify rules. Carrying those rules forward must be deliberate. Source order
+needs a defined source ordering output or an explicit ordering expression.
+
+## 2. Keep shared fields only where their meaning is shared
+
+Proposed radio surface:
+
+| Area                    | Recommendation                                                   | Compatibility/decision                                                                                                                  |
+| ----------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Identity                | Named block; no authored kind/name fields                        | Retain                                                                                                                                  |
+| Content                 | Required nonempty prompt, optional instructions                  | Stop silently replacing omitted prompt with empty text; define rich-content emptiness validation                                        |
+| Choices                 | Literal or expression returning the same object array            | Validate dynamic arrays at runtime                                                                                                      |
+| Optionality             | Retain `optional = true`; absence means required                 | Normalize false to absence                                                                                                              |
+| Presentation            | `tags`: opaque frontend annotations; omit for consumer default   | Reject matrix row/column ordering and text masks on radio; unknown tags are allowed                                                     |
+| Choice order            | Retain randomize and alphabetize as separate alternatives        | Reject conflicting controls instead of silent precedence; orderFrom deferred until typed ordering contract is agreed                    |
+| Choice controls         | Retain lockPosition, showIf, group/groupLabel, otherSpecify      | Reject presented-choice when; exclude exclusive from radio                                                                              |
+| Locked choice           | Do not silently retain or remove locked                          | Decide whether radio should allow a forced selection; prefer autoSet for skip-and-bind and a separate read-only presentation need       |
+| Validation              | Prefer an array of `{ expression, message? }` boolean predicates | radio should not advertise string-length/regex or numeric min/max constraint variants that implicitly operate on different answer types |
+| Lifecycle               | Retain when and autoSet with explicit ordering/state below       | Define behavior before changing runtime                                                                                                 |
+| No answer               | Retain `{ code, label }` as separate opt-out configuration       | Propose removing nested optional flag; explicit opt-out satisfies requiredness and bypasses value predicates; needs approval            |
+| Shared annotations      | Explicit page identity reference; optional frontend tags         | See pages.md                                                                                                                            |
+| Termination annotations | Out of scope; retain current contract                            | Out of scope                                                                                                                            |
+
+Proposed validation example (no `kind = "expression"` discriminator needed when
+radio accepts only predicate constraints):
+
+```hcl
+radio "rating" {
+  prompt = "Choose a rating."
+  choices = [{ value = 1, label = "Low" }, { value = 2, label = "High" }]
+  validation = [{ expression = rating.value >= 1, message = "Choose a valid rating." }]
+}
+```
+
+`rating.value` refers to the proposed candidate answer while validating that input,
+not an earlier committed answer. `showIf` may depend on other available bindings,
+but not rating's own answer. A typed expression alone does not prove a choice is
+available: membership, uniqueness, visibility and other-text constraints also need
+runtime checks. Empty available choices on an active required input should produce
+an explicit configuration failure, not silently skip or manufacture an answer.
+
+## 3. Define the expression-visible answer precisely
+
+Recommended answer contract, with names subject to review:
+
+```text
+value: T | null                       // T = union of declared choice value types
+selected: { value: T, label: string } | null
+answered: boolean
+presented: boolean
+otherText: string | null
+noAnswer: string | null                // configured opt-out code
+entryTrace: number[] | null            // null when disabled; [] before sampling
+```
+
+These are expression members, not a required JSON transport envelope. Bare resource
+access may retain its existing value alias. `selected.label` is the resolved label
+snapshot for the selected answer, not unevaluated Content source. Deliberately omit
+source, showIf, terminate, grouping and input configuration from selected; these are
+not respondent answers. That changes current broad Choice-shaped documentation
+and requires a compatibility audit of consumers and member references.
+
+Proposed invariants:
+
+- A selected answer has non-null value and selected, matching by value; answered is
+  true even when the value is false, zero or an empty string.
+- A submitted opt-out has noAnswer set and value/selected/otherText null; answered
+  is true because a response was supplied. Its code must match configuration.
+- Unanswered or skipped means value/selected/otherText/noAnswer null and answered
+  false. Null cannot be a choice value.
+- Other text is non-null only for a selected choice that enables otherSpecify.
+  Required text is checked when that choice is selected. Decide trimming/empty-text
+  normalization explicitly; recommendation: trim for requiredness, preserve authored
+  respondent text in storage. This is not a claim about existing behavior.
+- Trace samples are nonnegative integer character lengths, not the respondent text
+  or timestamps. Retention, timing and character-count convention need consumer
+  agreement; this proposal does not equate length with JavaScript code units.
+
+All following complete member sets are **proposed worked states**, not captures.
+Each includes every proposed output member. No OSP field names are implied.
+
+Answered No (tracing disabled):
+
+```json
+{
+  "value": false,
+  "selected": { "value": false, "label": "No" },
+  "answered": true,
+  "presented": true,
+  "otherText": null,
+  "noAnswer": null,
+  "entryTrace": null
+}
+```
+
+Presented but not answered (tracing enabled, no samples yet):
+
+```json
+{
+  "value": null,
+  "selected": null,
+  "answered": false,
+  "presented": true,
+  "otherText": null,
+  "noAnswer": null,
+  "entryTrace": []
+}
+```
+
+Other selected with submitted text (choice enables tracing):
+
+```json
+{
+  "value": "other",
+  "selected": { "value": "other", "label": "Other" },
+  "answered": true,
+  "presented": true,
+  "otherText": "Something else",
+  "noAnswer": null,
+  "entryTrace": [0, 4, 9, 14]
+}
+```
+
+Submitted opt-out (tracing disabled):
+
+```json
+{
+  "value": null,
+  "selected": null,
+  "answered": true,
+  "presented": true,
+  "otherText": null,
+  "noAnswer": "preferNot",
+  "entryTrace": null
+}
+```
+
+Skipped by when (tracing disabled):
+
+```json
+{
+  "value": null,
+  "selected": null,
+  "answered": false,
+  "presented": false,
+  "otherText": null,
+  "noAnswer": null,
+  "entryTrace": null
+}
+```
+
+Auto-set valid value (tracing disabled):
+
+```json
+{
+  "value": 2,
+  "selected": { "value": 2, "label": "High" },
+  "answered": true,
+  "presented": false,
+  "otherText": null,
+  "noAnswer": null,
+  "entryTrace": null
+}
+```
+
+Dynamic choices have exactly the same outputs. For an evaluated source
+`[{value:true,label:"Available"},{value:false,label:"Unavailable"}]`, selecting
+Available yields:
+
+```json
+{
+  "value": true,
+  "selected": { "value": true, "label": "Available" },
+  "answered": true,
+  "presented": true,
+  "otherText": null,
+  "noAnswer": null,
+  "entryTrace": null
+}
+```
+
+## 4. Make conditional and auto-set lifecycle predictable
+
+Recommendation for each current visit/attempt:
+
+1. Evaluate when; false means skipped. Do not execute autoSet or validate a skipped
+   answer. Clear the effective answer for this attempt; retain audit history only
+   in consumer storage, not in the current expression binding.
+2. Resolve and validate choices and visibility in the enclosing lexical scope.
+3. Evaluate autoSet.when. If true, validate autoSet.value against the available
+   choice values and value predicates, bind the answer and mark answered true,
+   presented false. An invalid assignment is an error, not a forced hidden answer.
+4. Otherwise present the input; mark presented true. On submission validate the
+   choice or permitted no-answer branch and publish one complete consistent state.
+
+`presented` here means presented on the current attempt, not ever-presented across
+history. That interpretation needs explicit acceptance because current language
+comments are insufficient to settle re-entry. Revisits, back navigation, dependency
+changes while editing, and invalidated saved answers need a consumer lifecycle
+specification before implementation. Do not infer automatic reactive clearing from
+this draft's attempt-based model.
+
+Initially restrict autoSet to ordinary choice values: it cannot manufacture a
+no-answer response or required other text. Alternative: replace value with a typed
+answer object that can represent those branches. That is more general but larger;
+choose only if a concrete use case requires it.
+
+## 5. Representation boundaries
+
+Keep four distinct objects/concepts:
+
+- Authored HCL: ergonomic syntax and typed references.
+- Normalized resource definition: configuration plus typed expression/reference
+  representation; not respondent data. Keeping existing tagged IR internally is
+  an implementation option even if authoring wrappers disappear.
+- Expression-visible answer: the member contract above, with explicit null states.
+- OSP/render and stored answers: consumer-specific transport and persistence.
+  This repository cannot certify their shape. Implementing the proposal requires
+  OSP/runtime owners to map configuration, atomic answer updates, opt-out state,
+  other text, telemetry and label snapshots without losing existing export data.
+
+## 7. Separate choiceList proposal and optional integration
+
+The [choiceList contract](choicelist.md)
+owns whether a named dictionary exposes a typed choices output, its complete
+configuration shape and evaluation semantics. This PR does not decide
+those questions. Current choiceList declarations exist, but dictionary.choices is
+not currently a declared expression output. Accepting this radio proposal alone
+must not make that traversal legal or invent its type.
+
+The following **optional integration example requires both proposals**. It is
+included only to identify the dependency, not as the primary radio example:
+
+```hcl
+choiceList "dictionary" {
+  choices = [{ value = "alpha", label = "Alpha" }, { value = "beta", label = "Beta" }]
+}
+radio "fromDictionary" {
+  prompt = "Choose a word."
+  choices = [for option in dictionary.choices : option if option.value != "beta"]
+}
+```
+
+The choiceList declaration is current syntax. The .choices output belongs to the
+separate choiceList decision; direct/comprehension choices input belongs to this
+radio decision. If only this PR's design is accepted, use the existing fromList
+wrapper for dictionaries or direct arrays/var.value for dynamic inputs. If
+only the choiceList design is accepted, the current expression wrapper can consume
+its output. The resource PRs are siblings over shared prerequisite #4; neither depends on the other. Both now include their own package implementation.

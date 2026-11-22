@@ -18,7 +18,7 @@ matrix "ideas" {
   answer = { kind = "pickOne" }
 }
 
-oneOf "updates" {
+radio "updates" {
   prompt = "Would you like to hear about the next step?"
   choices = [{ value = true, label = "Yes" }, { value = false, label = "No" }]
 }

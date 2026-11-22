@@ -69,7 +69,7 @@ substitute for lifecycle or compatibility decisions.
    The composition and function codecs are separate.
 5. Add an all-resources example, focused semantic tests, a shared editor golden,
    deliberate frozen inventory/member expectations and normative prose. Review
-   goto/file-reference/scope/loop participation only when applicable. New grammar needs
+   skip/file-reference/scope/loop participation only when applicable. New grammar needs
    parser/source-range/structural-diagnostic coverage; a schema is not a grammar.
 6. Run resources:generate, build, spec:generate, check, lint, test, spec:check,
    test:browser, test:vscode, package:vsix and test:vsix. Require exact-head CI.

@@ -36,7 +36,7 @@ const exampleFields = {
 Use it when the receiving field genuinely permits arbitrary values, such as
 least-fill covariates. Prefer a concrete expected type whenever the field has one.
 `expressionField("resourceValue")` derives the expected type from the containing
-resource; compute expressions, receive defaults and autoSet values use it.
+resource; var expressions, param defaults and autoSet values use it.
 
 `INPUT_FIELDS`, ChoiceSourceSchema, ConstraintSchema and other shared schema
 fragments carry these declarations. Adding a dynamic leaf through those helpers
@@ -71,7 +71,7 @@ separate facts: an accepted member with unresolved type is not a proof that its
 runtime shape is known.
 
 The small `ValueType` model supports primitives, arrays, records, objects and
-unions. OneOf derives its answer's primitive types from choice values; selected
+unions. Radio derives its answer's primitive types from choice values; selected
 choices retain their record fields. Multiple selection returns arrays. Matrix and
 card-sort answers use records; sample/cross assignments retain their round/task
 and item/profile array dimensions. Literal/comprehension expressions and typed
@@ -87,7 +87,7 @@ compatible: `number | string` cannot silently satisfy a numeric field. Unknown
 values stay permissive and still receive reference/scope checks.
 
 Known conflicts now produce low-confidence verifier findings (errors in the
-editor), for example a boolean answer assigned to a numeric compute, a numeric
+editor), for example a boolean answer assigned to a numeric var, a numeric
 choice list where Choice records are required, or a number used as a predicate.
 Function arguments, declared/inferred locals, assignments and returns use the same
 type operations. This is deliberately conservative analysis, not a complete

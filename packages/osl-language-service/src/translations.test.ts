@@ -11,13 +11,13 @@ const source = `metadata {
     fr = { name = "Étude" }
   }
 }
-terminationReason "out" {
+outcome "out" {
   label = "Screened out"
   translations = {
     fr = { label = "Exclu" }
   }
 }
-present "note" {
+display "note" {
   content = "![Logo](\${file("logo.png")}) Hello \${session.device_type}"
   translations = {
     fr = {
@@ -69,7 +69,7 @@ describe("translations authoring", () => {
         "warning",
         "medium",
         "{\n    \n  }",
-        'missing fr translation for 1 of 1 human-readable field of terminationReason "out"',
+        'missing fr translation for 1 of 1 human-readable field of outcome "out"',
       ],
     ]);
     expect(
@@ -79,7 +79,7 @@ describe("translations authoring", () => {
         "warning",
         "medium",
         '{ title = "Exclu" }',
-        'missing fr translation for 1 of 1 human-readable field of terminationReason "out"',
+        'missing fr translation for 1 of 1 human-readable field of outcome "out"',
       ],
       ["warning", "medium", '"Exclu"', "orphaned fr translation"],
     ]);
@@ -90,7 +90,7 @@ describe("translations authoring", () => {
         "error",
         "low",
         '"![Logo](${file("logo-fr.png")}) Bonjour ${session.os} ${session.device_type}"',
-        'fr translation of "content" must keep the same references as the source text of present "note"',
+        'fr translation of "content" must keep the same references as the source text of display "note"',
       ],
     ]);
     expect(await at(source.replace('["fr"]', '["fr", "fr"]'))).toEqual([

@@ -58,9 +58,9 @@ Output members with unresolved applicability: [selected](expressions.md#selected
 
 [Complete normalized schema](schemas/scalar.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/scalar.ts)
 
-## videoResponse
+## recording
 
-[videoResponse element guide](elements/videoResponse.md)
+[recording element guide](elements/recording.md)
 
 In-browser video or audio response capture, with optional minimum and maximum recording length, audio-only recording and upload of an existing recording.
 
@@ -72,11 +72,11 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/videoResponse.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/video-response.ts)
+[Complete normalized schema](schemas/recording.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/recording.ts)
 
-## oneOf
+## radio
 
-[oneOf element guide](elements/oneOf.md)
+[radio element guide](elements/radio.md)
 
 Single-select input. Respondent picks one choice from a ChoiceSource.
 
@@ -88,9 +88,9 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/oneOf.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/one-of.ts)
+[Complete normalized schema](schemas/radio.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/radio.ts)
 
-Output schema: [oneOf](outputs/oneOf.json). Cross-field refinements remain normative in the resource module.
+Output schema: [radio](outputs/radio.json). Cross-field refinements remain normative in the resource module.
 
 - **value**: Submitted typed value or null. Example: `pick.value`.
 
@@ -106,9 +106,9 @@ Output schema: [oneOf](outputs/oneOf.json). Cross-field refinements remain norma
 
 - **entryTrace**: Character-length samples; null when disabled, empty before sampling. Example: `pick.entryTrace`.
 
-## manyOf
+## checkbox
 
-[manyOf element guide](elements/manyOf.md)
+[checkbox element guide](elements/checkbox.md)
 
 Multi-select input. Requires at least one selection by default; optional permits empty selections. Nonempty answers obey min/max.
 
@@ -120,9 +120,9 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/manyOf.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/many-of.ts)
+[Complete normalized schema](schemas/checkbox.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/checkbox.ts)
 
-Output schema: [manyOf](outputs/manyOf.json). Cross-field refinements remain normative in the resource module.
+Output schema: [checkbox](outputs/checkbox.json). Cross-field refinements remain normative in the resource module.
 
 - **value**: Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection on an optional question. Example: `pick.value`.
 
@@ -134,9 +134,9 @@ Output schema: [manyOf](outputs/manyOf.json). Cross-field refinements remain nor
 
 - **noAnswer**: Submitted opt-out code, or null. An explicit opt-out satisfies requiredness and bypasses value predicates and count bounds. Example: `pick.noAnswer`.
 
-## orderOf
+## rank
 
-[orderOf element guide](elements/orderOf.md)
+[rank element guide](elements/rank.md)
 
 Ranked input. Respondent ranks choices from a ChoiceSource (optionally min/max bounded).
 
@@ -148,7 +148,7 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/orderOf.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/order-of.ts)
+[Complete normalized schema](schemas/rank.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/rank.ts)
 
 ## matrix
 
@@ -182,9 +182,9 @@ Output members with unresolved applicability: [entryTrace](expressions.md#entryt
 
 [Complete normalized schema](schemas/cardSort.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/card-sort.ts)
 
-## maxdiffPick
+## maxdiff
 
-[maxdiffPick element guide](elements/maxdiffPick.md)
+[maxdiff element guide](elements/maxdiff.md)
 
 MaxDiff most/least input ask. Reads sets from an upstream `sample` resource and collects per-set best/worst picks.
 
@@ -196,11 +196,11 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/maxdiffPick.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/maxdiff-pick.ts)
+[Complete normalized schema](schemas/maxdiff.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/maxdiff.ts)
 
-## conjointPick
+## conjoint
 
-[conjointPick element guide](elements/conjointPick.md)
+[conjoint element guide](elements/conjoint.md)
 
 CBC input ask. Reads tasks from an upstream `cross` resource and collects one chosen profile per task.
 
@@ -212,7 +212,7 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/conjointPick.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/conjoint-pick.ts)
+[Complete normalized schema](schemas/conjoint.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/conjoint.ts)
 
 ## textHighlight
 
@@ -230,9 +230,9 @@ Output members with unresolved applicability: [entryTrace](expressions.md#entryt
 
 [Complete normalized schema](schemas/textHighlight.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text-highlight.ts)
 
-## present
+## display
 
-[present element guide](elements/present.md)
+[display element guide](elements/display.md)
 
 Display-only block. Renders Markdown content; binds no value but is referenceable as `<name>.presented`.
 
@@ -244,11 +244,11 @@ Output members accepted by kind checks: [presented](expressions.md#presented).
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/present.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/present.ts)
+[Complete normalized schema](schemas/display.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/display.ts)
 
-## receive
+## param
 
-[receive element guide](elements/receive.md)
+[param element guide](elements/param.md)
 
 External binding. Pulls a value from a URL param, sample-source field, or constant.
 
@@ -260,11 +260,11 @@ Output members accepted by kind checks: [value](expressions.md#value), [presente
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/receive.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/receive.ts)
+[Complete normalized schema](schemas/param.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/param.ts)
 
-## compute
+## var
 
-[compute element guide](elements/compute.md)
+[var element guide](elements/var.md)
 
 Derived binding. `expression` evaluates against scope; the result is bound to `<name>`.
 
@@ -276,7 +276,7 @@ Output members accepted by kind checks: [value](expressions.md#value).
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/compute.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/compute.ts)
+[Complete normalized schema](schemas/var.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/var.ts)
 
 ## function
 
@@ -298,7 +298,7 @@ Output members with unresolved applicability: [entryTrace](expressions.md#entryt
 
 [terminate element guide](elements/terminate.md)
 
-End-survey directive. References a `terminationReason` by `code`; optional `message` shows respondent-facing copy.
+End-survey directive. References a `outcome` by `code`; optional `message` shows respondent-facing copy.
 
 HCL form: one quoted identifier label.
 
@@ -310,9 +310,9 @@ Output members with unresolved applicability: [entryTrace](expressions.md#entryt
 
 [Complete normalized schema](schemas/terminate.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/terminate.ts)
 
-## terminationReason
+## outcome
 
-[terminationReason element guide](elements/terminationReason.md)
+[outcome element guide](elements/outcome.md)
 
 Termination registry entry. Provides a code referenced by `terminate.code` plus reporting metadata.
 
@@ -324,7 +324,7 @@ Output members accepted by kind checks: none.
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/terminationReason.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/termination-reason.ts)
+[Complete normalized schema](schemas/outcome.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/outcome.ts)
 
 ## choiceList
 
@@ -362,11 +362,11 @@ Output members with unresolved applicability: [entryTrace](expressions.md#entryt
 
 [Complete normalized schema](schemas/table.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/table.ts)
 
-## goto
+## skip
 
-[goto element guide](elements/goto.md)
+[skip element guide](elements/skip.md)
 
-Explicit jump to a named downstream question or present screen. Target must be an input or present resource — not terminate, goto, sample, or other logic.
+Explicit jump to a named downstream question or display screen. Target must be an input or display resource — not terminate, skip, sample, or other logic.
 
 HCL form: one quoted identifier label.
 
@@ -376,7 +376,7 @@ Output members accepted by kind checks: [presented](expressions.md#presented).
 
 Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
-[Complete normalized schema](schemas/goto.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/goto.ts)
+[Complete normalized schema](schemas/skip.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/skip.ts)
 
 ## quota
 

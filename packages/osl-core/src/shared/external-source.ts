@@ -1,5 +1,5 @@
 /**
- * External sources for `receive` resources — where an externally-bound
+ * External sources for `param` resources — where an externally-bound
  * value comes from at runtime.
  *
  *   - `queryString`: a URL query parameter.

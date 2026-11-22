@@ -13,7 +13,7 @@ definition is quicker to review and cheaper to generate.
 A survey's order is the document's order of page positions (see
 [order](elements/page.md#order)). Three rules follow:
 
-1. **No `page` block for an element alone on its page.** A question, `present`
+1. **No `page` block for an element alone on its page.** A question, `display`
    or `group` that names no page is a page of its own, where it is written.
    Write the element and nothing else.
 2. **A `page` block only to put several elements on one page.** Write the
@@ -45,10 +45,10 @@ itself, such as its `telemetry`.
 ## Logic
 
 - **Skip with `when`.** Put `when` on each element that is shown only in some
-  cases rather than writing a `goto` past it. The condition then sits on the
-  element it governs and stays correct when elements are moved. Keep `goto` for
+  cases rather than writing a `skip` past it. The condition then sits on the
+  element it governs and stays correct when elements are moved. Keep `skip` for
   jumps that a condition on the skipped elements cannot express simply.
-- **Declare each outcome once.** Write one `terminationReason` per outcome and
+- **Declare each outcome once.** Write one `outcome` per outcome and
   refer to it by name from every `terminate` that ends with it; a duplicate
   name is reported. Give it a `label` or `disposition` only when the outcome needs
   one.
@@ -62,7 +62,7 @@ itself, such as its `telemetry`.
   declare them once in a `choiceList` and write `choices = list.choices` in
   each question. Choices used by one question stay inline.
 - **Omit defaults.** Leave out an attribute that equals its default: a question
-  is required unless it says `optional = true`, a `manyOf` has `min = 1`, a
+  is required unless it says `optional = true`, a `checkbox` has `min = 1`, a
   `group` has `separator = "merge"`. Write `optional = true` only on a question
   that may be left unanswered.
 
@@ -90,7 +90,7 @@ metadata {
   locale = "en-GB"
 }
 
-terminationReason "notWorking" {
+outcome "notWorking" {
   disposition = "screenOut"
 }
 
@@ -103,7 +103,7 @@ choiceList "modes" {
   ]
 }
 
-oneOf "S1" {
+radio "S1" {
   prompt = "Are you currently in paid work?"
   choices = [
     { value = true, label = "Yes" },
@@ -118,13 +118,13 @@ terminate "S1End" {
 
 page "commute" {}
 
-oneOf "Q1" {
+radio "Q1" {
   page    = commute.id
   prompt  = "How do you usually travel to work?"
   choices = modes.choices
 }
 
-manyOf "Q2" {
+checkbox "Q2" {
   page     = commute.id
   prompt   = "Which other ways have you travelled to work this year?"
   choices  = modes.choices
@@ -145,5 +145,5 @@ scalar "Q4" {
 ```
 
 The survey has four pages: `S1`, `commute` with `Q1` and `Q2`, `Q3` (skipped
-for those who walk) and `Q4`. The `terminationReason` and `choiceList` are
+for those who walk) and `Q4`. The `outcome` and `choiceList` are
 declarations, not pages, so where they are written does not change the order.

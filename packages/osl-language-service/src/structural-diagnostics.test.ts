@@ -5,7 +5,7 @@ import { structuralDiagnostics } from "./structural-diagnostics.ts";
 const SYNTHETIC_STUDY = `forEach "Tasks" {
  over = Design.assigned
  as = "item"
- maxdiffPick "Preference" {
+ maxdiff "Preference" {
  prompt = "Pick most and least"
  items = item
  leftLabel = "Most"
@@ -14,7 +14,7 @@ const SYNTHETIC_STUDY = `forEach "Tasks" {
 }`;
 
 describe("structuralDiagnostics", () => {
-  it("allows items on maxdiffPick inside forEach", () => {
+  it("allows items on maxdiff inside forEach", () => {
     const diagnostics = structuralDiagnostics(SYNTHETIC_STUDY);
     expect(
       diagnostics.filter((item) => item.code === "unknown-attribute"),
@@ -27,7 +27,7 @@ forEach "loop" {
   over = items
   as   = "item"
 
-  maxdiffPick "Q1" {
+  maxdiff "Q1" {
     prompt = "Pick most and least"
     items  = item
     bogus  = true

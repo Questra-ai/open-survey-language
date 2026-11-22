@@ -11,7 +11,7 @@ export const TerminateResourceSchema = z.object({
   kind: z.literal("terminate"),
   name: IdentifierSchema,
   /**
-   * Researcher-defined reason code referencing a `terminationReason`
+   * Researcher-defined reason code referencing a `outcome`
    * resource on the program.
    */
   code: IdentifierSchema,
@@ -29,7 +29,7 @@ export const terminateKind: ResourceKindSpec<TerminateResource> = {
   kind: "terminate",
   schema: TerminateResourceSchema,
   description:
-    "End-survey directive. References a `terminationReason` by `code`; optional `message` shows respondent-facing copy.",
+    "End-survey directive. References a `outcome` by `code`; optional `message` shows respondent-facing copy.",
   authoring: "named",
   exposes: { presented: true, value: false, answered: false },
   fromHcl(label, body, ctx) {
@@ -45,7 +45,7 @@ export const terminateKind: ResourceKindSpec<TerminateResource> = {
     };
   },
   verify(resource, ctx) {
-    // Validate `code` against the program's `terminationReason` registry.
+    // Validate `code` against the program's `outcome` registry.
     // Skipped when the program declares no codes (which is fine for
     // smaller fixtures that haven't yet declared a registry).
     if (
@@ -55,7 +55,7 @@ export const terminateKind: ResourceKindSpec<TerminateResource> = {
       ctx.emit({
         path: `${ctx.path}.code`,
         level: "low",
-        reason: `terminate code "${resource.code}" does not resolve to a terminationReason resource`,
+        reason: `terminate code "${resource.code}" does not resolve to a outcome resource`,
       });
     }
     if (resource.when !== undefined) {

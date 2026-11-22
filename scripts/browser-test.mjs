@@ -91,7 +91,7 @@ try {
   const tokens = await page.evaluate(() => {
     const { monaco } = window.oslDemo;
     const source = [
-      'oneOf "color" { # trailing',
+      'radio "color" { # trailing',
       '  prompt = "Pick ${intro.value} \\"now\\""',
       "  required = true",
       "  min = 2 /* block",
@@ -111,7 +111,7 @@ try {
   });
   const typeOf = (line, text) =>
     tokens[line].find((token) => token.text === text)?.type;
-  assert.equal(typeOf(0, "oneOf"), "keyword");
+  assert.equal(typeOf(0, "radio"), "keyword");
   assert.equal(typeOf(0, "# trailing"), "comment");
   assert.equal(typeOf(0, "{"), "delimiter.curly");
   assert.equal(typeOf(1, "prompt"), "attribute.name");

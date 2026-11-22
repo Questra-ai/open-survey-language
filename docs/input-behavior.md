@@ -9,7 +9,7 @@ They are resource fields, not a `selection` wrapper or an `input.widget` setting
 
 ```hcl
 page "intro" {}
-oneOf "preference" {
+radio "preference" {
   page = intro.id
   prompt = "Which option do you prefer?"
   choices = [
@@ -29,7 +29,7 @@ initialized. Omission or a null result leaves it unanswered. Zero and false are
 values, not missing data. A default is an initial value, not a submitted response:
 initialization alone does not set `answered`, finalize a page, or skip presentation.
 The initial value is draft state. Existing submitted-output contracts remain intact:
-for example, oneOf.value/selected stay null before acceptance; accepting the draft
+for example, radio.value/selected stay null before acceptance; accepting the draft
 populates the consistent submitted snapshot. A default is not a fabricated response.
 The host must validate it against the input's type, available choices, bounds,
 exclusivity and validation predicates before accepting it as an initial value.
@@ -45,7 +45,7 @@ already validated data; it does not execute expressions or integrate a server.
 
 `autoSet` retains its separate conditional **skip-and-bind** semantics. If its
 condition is true, use the existing autoSet behavior and do not present/initialize
-a default on that path. A default is used on the normal input path only. `receive`
+a default on that path. A default is used on the normal input path only. `param`
 retains its existing external-binding default contract; it is not respondent
 editability and receives no new `disabled` field.
 
@@ -107,4 +107,4 @@ cover schema, typing, static diagnostics, roundtrips and initialization; they do
 not demonstrate production packet handling, persistence, edit rejection or rendering.
 OSP and external applications are unchanged.
 
-For the aligned multi-select authoring and complete answer contract, see [manyOf](manyof.md).
+For the aligned multi-select authoring and complete answer contract, see [checkbox](checkbox.md).

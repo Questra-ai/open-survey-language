@@ -7,10 +7,10 @@ so this entry describes the language as it is, not how it got here.
 
 - **Language.** A survey is a `.osl` file of HCL blocks, one per element. 26
   element kinds: `metadata`, `page`, `group` and `forEach` for structure;
-  `scalar`, `oneOf`, `manyOf`, `orderOf`, `matrix`, `cardSort`, `maxdiffPick`,
-  `conjointPick`, `videoResponse` and `textHighlight` for answers; `present`,
-  `choiceList`, `table`, `receive`, `compute` and `function` for content and
-  data; `goto`, `quota`, `terminate` and `terminationReason` for routing and
+  `scalar`, `radio`, `checkbox`, `rank`, `matrix`, `cardSort`, `maxdiff`,
+  `conjoint`, `recording` and `textHighlight` for answers; `display`,
+  `choiceList`, `table`, `param`, `var` and `function` for content and
+  data; `skip`, `quota`, `terminate` and `outcome` for routing and
   outcomes; `sample` and `cross` for research designs. See the
   [specification](spec/README.md).
 - **Expressions.** HCL expressions with a fixed function library, typed element

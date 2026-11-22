@@ -1,12 +1,12 @@
 {
-  "source": "page \"Intro\" {}\ncompute \"Elapsed\" {\n  type = \"number\"\n  expression = Intro.telemetry.elapsedSeconds\n}\n",
+  "source": "page \"Intro\" {}\nvar \"Elapsed\" {\n  type = \"number\"\n  expression = Intro.telemetry.elapsedSeconds\n}\n",
   "member": "elapsedSeconds",
-  "memberOffset": 85,
-  "hoverOffset": 87,
-  "referenceOffset": 71,
+  "memberOffset": 81,
+  "hoverOffset": 83,
+  "referenceOffset": 67,
   "expectedType": "number | null",
   "forbidden": ["focus", "value", "answered"],
-  "invalid": "page \"Intro\" {}\ncompute \"Elapsed\" {\n  type = \"number\"\n  expression = Intro.telemetry.missing\n}\n",
+  "invalid": "page \"Intro\" {}\nvar \"Elapsed\" {\n  type = \"number\"\n  expression = Intro.telemetry.missing\n}\n",
   "errorText": "does not expose",
   "expectedDiagnostics": [
     {
@@ -24,8 +24,8 @@
       "source": "osl-verify",
       "code": "low",
       "message": "page output \"Intro.telemetry.missing\" does not expose member \"missing\"",
-      "start": 69,
-      "end": 92
+      "start": 65,
+      "end": 88
     }
   ]
 }

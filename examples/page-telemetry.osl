@@ -7,7 +7,7 @@ scalar "reflection" {
   when = intro.telemetry.elapsedSeconds != null && intro.telemetry.elapsedSeconds >= 5
 }
 
-compute "turnaround" {
+var "turnaround" {
   type = "number"
   expression = intro.telemetry.elapsedSeconds
 }

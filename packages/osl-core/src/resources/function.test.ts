@@ -310,12 +310,12 @@ function "Percentage" {
   return = (n / b) * 100
 }
 
-compute "badArity" {
+var "badArity" {
   type       = "number"
   expression = Percentage(1)
 }
 
-compute "badHost" {
+var "badHost" {
   type       = "string"
   expression = Percentage(1, 2)
 }

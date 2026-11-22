@@ -6,7 +6,7 @@ of fit questions as a mannequin. OSL stores annotations and passes them through
 untouched. It never interprets them.
 
 ```hcl
-oneOf "chest" {
+radio "chest" {
   prompt  = "How does the jacket fit across the chest?"
   choices = [
     { value = "tight", label = "Too tight" },
@@ -96,7 +96,7 @@ JSON values, exactly as authored after escape decoding:
 
 ```json
 {
-  "kind": "oneOf",
+  "kind": "radio",
   "name": "chest",
   "annotations": {
     "ui/component": "mannequin",

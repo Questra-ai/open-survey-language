@@ -1,7 +1,7 @@
 # The survey's order is the document's order of page positions.
 
 # Alone on its page: no page declaration is needed.
-present "welcome" {
+display "welcome" {
   content = "Thank you for taking part."
 }
 
@@ -9,7 +9,7 @@ present "welcome" {
 # page; they are ordered among themselves by where they are written.
 page "preferences" {}
 
-oneOf "preference" {
+radio "preference" {
   page = preferences.id
   prompt = "Which option do you prefer?"
   choices = [

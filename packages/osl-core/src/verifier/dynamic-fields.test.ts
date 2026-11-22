@@ -21,7 +21,7 @@ describe("automatic dynamic field validation", () => {
     "cross",
     "recording",
     "weekend",
-    "oneof-contract",
+    "radio-contract",
   ])("checks every instantiated dynamic leaf in %s", async (example) => {
     const compiled = await compileHcl(
       readFileSync(`examples/${example}.osl`, "utf8"),
@@ -102,7 +102,7 @@ describe("automatic dynamic field validation", () => {
   it("checks optional choice text, allocation targets, constraints and filter scope", () => {
     const program = ProgramSchema.parse([
       {
-        kind: "oneOf",
+        kind: "radio",
         name: "Q",
         prompt: "Pick",
         choices: {
@@ -118,7 +118,7 @@ describe("automatic dynamic field validation", () => {
         },
       },
       {
-        kind: "oneOf",
+        kind: "radio",
         name: "Next",
         prompt: "Next",
         choices: {

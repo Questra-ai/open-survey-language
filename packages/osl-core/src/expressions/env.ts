@@ -4,25 +4,25 @@
  * Optional `EquivalenceEnv` adds equivalences when callers can supply
  * context from the surrounding program:
  *
- *   - Definitional substitution    Substitute compute aliases with their
+ *   - Definitional substitution    Substitute var aliases with their
  *     source expressions during normalization. So when the golden defines
- *     `compute CNTMJR { expression: "Q1_NEW.length" }`, the comparator
+ *     `var CNTMJR { expression: "Q1_NEW.length" }`, the comparator
  *     treats `CNTMJR.value < 2` (golden) and `Q1_NEW.length < 2` (candidate)
  *     as the same expression. Cycle-safe: each name can only be expanded
  *     once on any single substitution path.
  *   - Length lower-bound folding   When env says a `length(X)` call has a
  *     known minimum N, the comparator collapses `length(X) === N` onto
  *     `length(X) <= N`. This handles the survey-domain idiom where a
- *     required manyOf binding is guaranteed to have at least one
+ *     required checkbox binding is guaranteed to have at least one
  *     selection, so `length(Q) === 1` and `length(Q) <= 1` are
  *     interchangeable.
- *   - Single-select `contains` collapse  For `oneOf` asks, `contains(Q, N)`
+ *   - Single-select `contains` collapse  For `radio` asks, `contains(Q, N)`
  *     and `Q === N` are the same predicate; the env lets us collapse them.
- *   - Multi-select `.value` expansion  For `manyOf` / `orderOf`, some
+ *   - Multi-select `.value` expansion  For `checkbox` / `rank`, some
  *     sources write `Q.value == N` / `Q.value != N`; OSL uses
  *     `contains(Q, N)` / `!contains(Q, N)`. The env rewrites the former
  *     onto the latter so both idioms compare equal.
- *   - Single-select range expansion For `oneOf` asks with a known maximum
+ *   - Single-select range expansion For `radio` asks with a known maximum
  *     choice value, `Q >= K` rewrites to `contains([K..max], Q)` so the
  *     bound form (model-side `Q.value >= 2`) and the OR-chain
  *     (golden-side `Q === 2 || Q === 3 || Q === 4 || Q === 5`) both
@@ -38,22 +38,22 @@ import { extractMatrixCellAccess, normalize } from "./normalize.ts";
  * by the caller from the surrounding program; any may be omitted.
  *
  *   - `defs`: identifier → parsed-and-normalized substitution body. Used
- *     to fold compute aliases. So if the golden defines a compute
+ *     to fold var aliases. So if the golden defines a var
  *     `CNTMJR := Q1_NEW.length`, the env carries `{"CNTMJR": <node for
  *     Q1_NEW.length>}` and any reference to `CNTMJR` (or `CNTMJR.value`,
  *     after the value-sugar collapse) is replaced with that body during
  *     normalization. Substitution is recursive but cycle-safe — each
  *     identifier may be expanded at most once on any path.
  *   - `lengthLowerBounds`: identifier → minimum `length(X)` for that
- *     binding. So a required `manyOf` input `Q1` populates `{"Q1": 1}`,
+ *     binding. So a required `checkbox` input `Q1` populates `{"Q1": 1}`,
  *     and the comparator collapses `length(Q1) === 1` onto
  *     `length(Q1) <= 1` because both denote "exactly 1 selection" once
  *     we know `length(Q1) >= 1` is invariant.
- *   - `singleSelectAsks`: names of bindings whose answer kind is `oneOf`
+ *   - `singleSelectAsks`: names of bindings whose answer kind is `radio`
  *     — i.e. exactly one selection is bound. For these, the
  *     `contains(Q, N)` function call and the `Q.value === N` (or bare
  *     `=== N`) equality check are semantically equivalent. Multi-select
- *     bindings are deliberately NOT in this set — for `manyOf` the
+ *     bindings are deliberately NOT in this set — for `checkbox` the
  *     equivalence does not hold.
  *   - `singleSelectUpperBounds`: identifier → maximum integer choice
  *     value declared on the binding's choices. Lets the comparator
@@ -83,7 +83,7 @@ export type EquivalenceEnv = {
   lengthLowerBounds?: ReadonlyMap<string, number>;
   singleSelectAsks?: ReadonlySet<string>;
   singleSelectUpperBounds?: ReadonlyMap<string, number>;
-  /** `manyOf` / `orderOf` bindings where `.value == N` means `contains(Q, N)`. */
+  /** `checkbox` / `rank` bindings where `.value == N` means `contains(Q, N)`. */
   multiSelectAsks?: ReadonlySet<string>;
   anchorWhens?: ReadonlyMap<string, Node>;
   matrixPickOneMemberCode?: ReadonlyMap<string, number>;
@@ -245,7 +245,7 @@ function substituteDefs(
 /**
  * Walk a normalized AST and rewrite `length(X) === N` → `length(X) <= N`
  * whenever the env declares a known minimum on `length(X)` that is at
- * least `N`. So a manyOf binding `Q1` with `min: 1` makes `length(Q1)
+ * least `N`. So a checkbox binding `Q1` with `min: 1` makes `length(Q1)
  * === 1` and `length(Q1) <= 1` interchangeable — both denote "exactly
  * one selection", the only distinction being whether the empty-array
  * case is reachable, which the env tells us it isn't.
@@ -397,14 +397,14 @@ function applyAnchorChainSubstitution(
  * single-select. This collapses the two idioms `contains(Q14, 1)`
  * (golden-side, the prompts' canonical form) and `Q14.value === 1`
  * (post-`.value`-sugar: `Q14 === 1`) onto a single canonical equality —
- * the same predicate when `Q14` is a `oneOf` input.
+ * the same predicate when `Q14` is a `radio` input.
  *
  * The rule is conservative on shape: it only fires when the call is
  * exactly `contains(<ident>, <expr>)` with two positional arguments. Any
  * other shape is left intact.
  */
 /**
- * For `manyOf` / `orderOf`, rewrite scalar member comparisons onto
+ * For `checkbox` / `rank`, rewrite scalar member comparisons onto
  * `contains` / `!contains`. Converted logic often writes
  * `Q.value == N` even though the binding is multi-select; OSL
  * programs use `contains(Q, N)`.

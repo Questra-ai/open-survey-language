@@ -7,10 +7,10 @@ import {
   type Finding,
 } from "./index.ts";
 import { visitDynamicFields } from "../shared/dynamic-fields.ts";
-import { GOTO_TARGET_KINDS } from "./goto-targets.ts";
+import { SKIP_TARGET_KINDS } from "./skip-targets.ts";
 /** Kinds shown on a page: questions, content and groups. */
 const PRESENTED_KINDS: ReadonlySet<string> = new Set<string>([
-  ...GOTO_TARGET_KINDS,
+  ...SKIP_TARGET_KINDS,
   "group",
 ]);
 export type ResourceRelationship = {

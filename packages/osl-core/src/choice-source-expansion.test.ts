@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   expandChoiceSource,
-  type ChoiceComputeResource,
+  type ChoiceVarResource,
   type ChoiceSourceRegistry,
 } from "./choice-source-expansion.ts";
 import type { ChoiceListResource, MatrixResource } from "./types.ts";
@@ -15,12 +15,12 @@ import {
 
 function registry(
   inputs: ChoiceSourceRegistry["choiceInputs"] = new Map(),
-  computes: ChoiceSourceRegistry["choiceComputes"] = new Map(),
+  varResources: ChoiceSourceRegistry["choiceVars"] = new Map(),
 ): ChoiceSourceRegistry {
   return {
     choiceInputs: inputs,
     choiceLists: new Map(),
-    choiceComputes: computes,
+    choiceVars: varResources,
     matrices: new Map(),
   };
 }
@@ -59,7 +59,7 @@ describe("expandChoiceSource fromSelections order routing", () => {
       [
         "Q1",
         {
-          kind: "manyOf",
+          kind: "checkbox",
           name: "Q1",
           prompt: "Pick",
           choices: {
@@ -115,9 +115,9 @@ describe("expandChoiceSource fromSelections order routing", () => {
   });
 });
 
-describe("expandChoiceSource expression over choice-backed compute", () => {
-  const q92Item: ChoiceComputeResource = {
-    kind: "compute",
+describe("expandChoiceSource expression over choice-backed var", () => {
+  const q92Item: ChoiceVarResource = {
+    kind: "var",
     name: "Q92_ITEM",
     type: "multi",
     choices: {
@@ -131,7 +131,7 @@ describe("expandChoiceSource expression over choice-backed compute", () => {
 
   const ctx = registry(new Map(), new Map([["Q92_ITEM", q92Item]]));
 
-  it("expands identity list comprehensions over a compute ident", () => {
+  it("expands identity list comprehensions over a var ident", () => {
     const result = expandChoiceSource(
       {
         kind: "expression",
@@ -146,7 +146,7 @@ describe("expandChoiceSource expression over choice-backed compute", () => {
     expect(result.choices[1]?.showIf).toBe("contains(Q92_ITEM, 8)");
   });
 
-  it("expands fromSelections over a choice-backed compute", () => {
+  it("expands fromSelections over a choice-backed var", () => {
     const result = expandChoiceSource(
       {
         kind: "fromSelections",
@@ -221,7 +221,7 @@ describe("expandChoiceSource conditional (ternary) expression", () => {
         ["regionsA", regionsA],
         ["regionsB", regionsB],
       ]),
-      choiceComputes: new Map(),
+      choiceVars: new Map(),
       matrices: new Map(),
     };
   }
@@ -284,7 +284,7 @@ describe("expandChoiceSource flatten of piped selections + static choices", () =
       [
         "Q1",
         {
-          kind: "manyOf",
+          kind: "checkbox",
           name: "Q1",
           prompt: "Brands heard of",
           choices: {
@@ -383,7 +383,7 @@ describe("mapped finite selections", () => {
         [
           "S8",
           {
-            kind: "manyOf",
+            kind: "checkbox",
             name: "S8",
             prompt: "Cards",
             choices: {
@@ -398,7 +398,7 @@ describe("mapped finite selections", () => {
         [
           "S9",
           {
-            kind: "manyOf",
+            kind: "checkbox",
             name: "S9",
             prompt: "AAA Cards",
             choices: {
@@ -438,14 +438,14 @@ describe("mapped finite selections", () => {
   });
 });
 
-describe("Choice-array compute aliases", () => {
+describe("Choice-array var aliases", () => {
   const ctx: ChoiceSourceRegistry = {
     ...registry(),
-    computes: new Map([
+    varResources: new Map([
       [
         "Choices",
         {
-          kind: "compute",
+          kind: "var",
           name: "Choices",
           type: "array",
           expression:
@@ -455,7 +455,7 @@ describe("Choice-array compute aliases", () => {
       [
         "Alias",
         {
-          kind: "compute",
+          kind: "var",
           name: "Alias",
           type: "array",
           expression: "Choices.value",
@@ -464,7 +464,7 @@ describe("Choice-array compute aliases", () => {
       [
         "Wrapped",
         {
-          kind: "compute",
+          kind: "var",
           name: "Wrapped",
           type: "array",
           expression:
@@ -516,15 +516,12 @@ describe("Choice-array compute aliases", () => {
   ])("rejects unresolved or cyclic aliases: %s", (expression) => {
     const broken: ChoiceSourceRegistry = {
       ...registry(),
-      computes: new Map([
-        [
-          "Broken",
-          { kind: "compute", name: "Broken", type: "array", expression },
-        ],
+      varResources: new Map([
+        ["Broken", { kind: "var", name: "Broken", type: "array", expression }],
         [
           "Indirect",
           {
-            kind: "compute",
+            kind: "var",
             name: "Indirect",
             type: "array",
             expression: "Broken.value",
@@ -577,14 +574,14 @@ describe("list comprehensions over a literal list", () => {
     });
   });
 
-  it("expands negative literals from array computes with membership guards", () => {
+  it("expands negative literals from array vars with membership guards", () => {
     const ctx: ChoiceSourceRegistry = {
       ...registry(),
-      computes: new Map([
+      varResources: new Map([
         [
           "Codes",
           {
-            kind: "compute",
+            kind: "var",
             name: "Codes",
             type: "array",
             expression: "[for y in [-1, 0, 1] : y if y <= Q1.value]",
@@ -666,7 +663,7 @@ describe("expandChoiceSource except()", () => {
       [
         "Q1",
         {
-          kind: "manyOf",
+          kind: "checkbox",
           name: "Q1",
           prompt: "Pick",
           choices: {
@@ -782,7 +779,7 @@ describe("expandChoiceSource ternary with listComp / literal branches", () => {
       [
         "Q1",
         {
-          kind: "manyOf",
+          kind: "checkbox",
           name: "Q1",
           prompt: "Pick",
           choices: {
