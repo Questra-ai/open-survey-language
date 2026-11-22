@@ -10,7 +10,7 @@ import {
 import { CheckboxResourceSchema } from "./checkbox.ts";
 import { createLanguageService } from "../../../osl-language-service/src/index.ts";
 import { parse } from "@cdktf/hcl2json";
-const source = readFileSync("examples/checkbox-answer.osl", "utf8");
+const source = readFileSync("fixtures/checkbox-contract.osl", "utf8");
 const empty = {
   value: null,
   selected: [],

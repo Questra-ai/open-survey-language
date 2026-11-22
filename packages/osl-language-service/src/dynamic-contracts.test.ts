@@ -125,7 +125,7 @@ describe("shared editor dynamic contracts", () => {
 });
 
 it("uses generic nested non-choice outputs in the editor and rejects incompatible consumers", async () => {
-  const text = readFileSync("examples/points-contract.osl", "utf8");
+  const text = readFileSync("fixtures/structured-var.osl", "utf8");
   const doc = await parseOslDocument(text, {}, parse);
   expect(doc.diagnostics).toEqual([]);
   expect(

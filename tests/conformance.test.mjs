@@ -63,8 +63,7 @@ test("every registered resource kind appears in fixture, completion and hover", 
   function visit(rs) {
     for (const r of rs) {
       kinds.add(r.kind);
-      if (["group", "forEach"].includes(r.kind) && Array.isArray(r.body))
-        visit(r.body);
+      if (Array.isArray(r.body)) visit(r.body);
     }
   }
   visit(r.program);

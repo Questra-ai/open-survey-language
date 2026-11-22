@@ -15,12 +15,12 @@ const boundaries = new Set(RESOURCE_KINDS.map((kind) => kind.schema));
 describe("automatic dynamic field validation", () => {
   it.each([
     "all-resources",
-    "connected",
+    "screening",
     "research",
     "grids",
     "recording",
     "weekend",
-    "radio-contract",
+    "shared-choices",
   ])("checks every instantiated dynamic leaf in %s", async (example) => {
     const compiled = await compileHcl(
       readFileSync(`examples/${example}.osl`, "utf8"),

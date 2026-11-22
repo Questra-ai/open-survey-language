@@ -112,29 +112,13 @@ test("registry schemas and input metadata cover every fixture resource, includin
           false,
           r.kind,
         );
-        // A typed value has nothing to order and its opt-outs are `optOut`;
-        // a best-worst or conjoint screen is always answered, and the
-        // research questions take no autoSet. A choice question orders with
-        // `order`, and "Don't know" on it is a choice.
-        const noInputOrNoAnswer = ["input", "noAnswer"];
+        // A best-worst or conjoint screen is always answered, and the
+        // research questions take no autoSet.
         const omitted = {
-          text: noInputOrNoAnswer,
-          number: noInputOrNoAnswer,
-          date: noInputOrNoAnswer,
-          time: noInputOrNoAnswer,
-          textList: noInputOrNoAnswer,
-          numberList: noInputOrNoAnswer,
-          maxdiff: [...noInputOrNoAnswer, "optional", "autoSet"],
-          conjoint: [...noInputOrNoAnswer, "optional", "autoSet"],
-          textHighlight: [...noInputOrNoAnswer, "autoSet"],
-          recording: [...noInputOrNoAnswer, "autoSet"],
-          radio: noInputOrNoAnswer,
-          checkbox: noInputOrNoAnswer,
-          rank: noInputOrNoAnswer,
-          radioGrid: noInputOrNoAnswer,
-          checkboxGrid: noInputOrNoAnswer,
-          numberGrid: noInputOrNoAnswer,
-          textGrid: noInputOrNoAnswer,
+          maxdiff: ["optional", "autoSet"],
+          conjoint: ["optional", "autoSet"],
+          textHighlight: ["autoSet"],
+          recording: ["autoSet"],
         };
         if (!omitted[r.kind]?.includes("optional"))
           assert.equal(
@@ -142,21 +126,14 @@ test("registry schemas and input metadata cover every fixture resource, includin
             false,
             r.kind,
           );
-        for (const f of [
-          "prompt",
-          "input",
-          "validation",
-          "autoSet",
-          "noAnswer",
-          "optional",
-        ])
+        for (const f of ["prompt", "validation", "autoSet", "optional"])
           assert.equal(
             hclAttributesForKind(r.kind).has(f),
             !omitted[r.kind]?.includes(f),
             `${r.kind}.${f}`,
           );
       }
-      if (r.kind === "group" || r.kind === "forEach") visit(r.body);
+      if (Array.isArray(r.body)) visit(r.body);
     }
   }
   visit(program);

@@ -9,7 +9,7 @@ test("the runnable radio recipe and both editors share one typed golden", async 
     await readFile("fixtures/dynamic-golden.json", "utf8"),
   );
   assert.equal(
-    await readFile("examples/radio-contract.osl", "utf8"),
+    await readFile("fixtures/radio-dynamic.osl", "utf8"),
     golden.source,
   );
   const service = createLanguageService(parse);

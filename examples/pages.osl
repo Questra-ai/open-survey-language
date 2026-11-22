@@ -1,0 +1,47 @@
+# A survey's order is the order its elements are written in. A page nests the
+# elements it shows together; an element written outside any page is a page
+# of its own. Nesting does not change names: later elements read
+# `preference.value`.
+metadata {
+  name   = "Snack preferences"
+  locale = "en-US"
+}
+
+# Page 1: alone on its page, so no page block is needed.
+display "welcome" {
+  content = "Thank you for taking part. This survey takes about two minutes."
+}
+
+# Page 2: three questions on one page, shown in the order they are written.
+page "preferences" {
+  minSeconds = 5
+
+  radio "returning" {
+    prompt = "Have you taken this survey before?"
+    choices = [
+      { value = true, label = "Yes" },
+      { value = false, label = "No" }
+    ]
+  }
+
+  # Starts at "sweet"; a returning respondent cannot change it.
+  radio "preference" {
+    prompt = "Which kind of snack do you prefer?"
+    choices = [
+      { value = "sweet", label = "Sweet" },
+      { value = "savoury", label = "Savoury" }
+    ]
+    default  = "sweet"
+    disabled = returning.value == true
+  }
+
+  text "reason" {
+    prompt = "Why do you prefer ${preference.selected.label} snacks?"
+  }
+}
+
+# Page 3: alone on its page again.
+text "comments" {
+  prompt   = "Anything else to add?"
+  optional = true
+}

@@ -1,0 +1,74 @@
+# A checkbox question with every setting it has, on a page of its own.
+metadata {
+  name   = "Streaming services"
+  locale = "en-US"
+}
+
+outcome "noStreaming" {
+  disposition = "screenOut"
+  label       = "Does not stream"
+  message     = "Thank you. This survey is about streaming services."
+}
+
+radio "household" {
+  prompt = "Do you share your streaming accounts with others in your home?"
+  choices = [
+    { value = true, label = "Yes" },
+    { value = false, label = "No" }
+  ]
+}
+
+var "accountManagedElsewhere" {
+  type       = "boolean"
+  expression = false
+}
+
+page "services" {
+  checkbox "subscriptions" {
+    prompt       = "Which streaming services do you pay for?"
+    instructions = "Choose up to three. \"None of these\" must be chosen alone."
+    optional     = true
+    min          = 1
+    max          = 3
+    default      = ["films"]
+    disabled     = accountManagedElsewhere.value
+
+    choices = [
+      {
+        key     = "video"
+        label   = "Video"
+        order   = "shuffle"
+        choices = [
+          { value = "films", label = "A film service" },
+          { value = "sport", label = "A sports service", when = household.answered }
+        ]
+      },
+      {
+        key   = "audio"
+        label = "Audio"
+        choices = [
+          { value = "music", label = "A music service" },
+          {
+            value        = "other"
+            label        = "Something else"
+            otherSpecify = { prompt = "Which service?", required = true }
+          }
+        ]
+      },
+      { value = "none", label = "None of these", exclusive = true, locked = true, terminate = { outcome = noStreaming } }
+    ]
+
+    validation = [
+      { expression = length(subscriptions.value) <= 3, message = "Choose at most three." }
+    ]
+    messages = { required = "Please choose at least one.", range = "Please choose up to three." }
+
+    autoSet = { when = accountManagedElsewhere.value, value = ["films", "music"] }
+  }
+}
+
+radio "mainService" {
+  prompt  = "Which of them do you use most?"
+  when    = length(subscriptions.value) > 1
+  choices = [for c in subscriptions.selected : { value = c.value, label = c.label }]
+}

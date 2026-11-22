@@ -1,0 +1,43 @@
+# Screen out people who have not tried a local activity, then follow up only
+# on the activities each respondent picked, in the order they were shown.
+metadata {
+  name   = "Local leisure"
+  locale = "en-GB"
+}
+
+outcome "ineligible" {
+  disposition = "screenOut"
+  label       = "Has not tried a local activity"
+}
+
+radio "eligible" {
+  prompt = "Have you tried a local leisure activity this year?"
+  choices = [
+    { value = true, label = "Yes" },
+    { value = false, label = "No" }
+  ]
+}
+
+terminate "eligibilityExit" {
+  outcome = ineligible
+  when    = eligible.value == false
+  message = "Thank you for your time."
+}
+
+checkbox "activities" {
+  prompt = "Which activities have you tried?"
+  min    = 1
+  max    = 3
+  order  = "shuffle"
+  choices = [
+    { value = "walking", label = "Walking groups" },
+    { value = "cycling", label = "Cycling clubs" },
+    { value = "reading", label = "Reading circles" }
+  ]
+}
+
+radio "favourite" {
+  prompt  = "Which of your activities is your favourite?"
+  when    = activities.answered
+  choices = [for c in activities.shown : c if contains(activities.value, c.value)]
+}

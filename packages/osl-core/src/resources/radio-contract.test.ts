@@ -6,7 +6,7 @@ import { verifyProgram } from "../verifier/index.ts";
 import { serializeProgramToHcl } from "../serialize-hcl.ts";
 import { RadioResourceSchema } from "./radio.ts";
 import { RadioAnswerSchema } from "./radio-answer.ts";
-const source = readFileSync("examples/radio-natural.osl", "utf8");
+const source = readFileSync("fixtures/radio-expression-choices.osl", "utf8");
 const base = {
   kind: "radio",
   name: "Q",

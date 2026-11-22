@@ -1,254 +1,265 @@
-# metadata
+# A coffee shop's visitor survey that uses each OSL element exactly once.
+# Elements are in the order the survey runs; declarations come first.
+
 metadata {
- name = "Synthetic language conformance"
- annotations = { "study/purpose" = "conformance" }
+  name   = "Coffee shop visit"
+  locale = "en-GB"
+  annotations = {
+    "acme/theme" = "warm"
+  }
 }
 
-# choiceList
-choiceList "options" {
-  choices=[{value="a",label="A"},{key="more",label="More",order="shuffle",choices=[{value="b",label="B"},{value="c",label="C",locked=true}]}]
+# Supplied on the survey link.
+param "store" {
+  type    = "text"
+  default = "central"
+  choices = [
+    { value = "central", label = "Central Street" },
+    { value = "harbour", label = "Harbour Road" }
+  ]
 }
 
-# table
-table "lookup" {
-  rows=[{code="a",score=1},{code="b",score=2}]
- columns={code="text",score="number"}
+choiceList "drinks" {
+  choices = [
+    { value = "espresso", label = "Espresso" },
+    { value = "latte", label = "Latte" },
+    {
+      key     = "cold"
+      label   = "Cold drinks"
+      order   = "shuffle"
+      choices = [
+        { value = "iced", label = "Iced coffee" },
+        { value = "tea", label = "Iced tea" }
+      ]
+    }
+  ]
 }
 
-# param
-param "region" {
-  type="text"
- default="unknown"
- choices=[{value="unknown",label="Unknown"},{value="north",label="North"}]
-}
-
-# text
-text "email" {
-  prompt="Your email address?"
- placeholder="name@example.com"
- format="email"
- maxLength=120
- messages={format="Please enter a valid email address."}
-}
-
-# number
-number "age" {
-  prompt="Your age?"
- integer=true
- min=18
- max=99
- optOut=[{value="refused",label="Prefer not to say"}]
- messages={range="Please enter an age between 18 and 99."}
-}
-
-# date
-date "visited" {
-  prompt="When did you last visit?"
- precision="month"
- min="2020-01"
- max="2024-12"
-}
-
-# time
-time "woke" {
-  prompt="What time did you wake up today?"
- min="04:00"
-}
-
-# textList
-textList "needs" {
-  prompt="What would you use it for?"
- minEntries=1
- maxEntries=3
- pattern="[A-Za-z ,.'-]+"
- validation=[{expression=length(needs.value) <= 3, message="List up to three."}]
-}
-
-# numberList
-numberList "childAges" {
-  prompt="How old is each of your children?"
- maxEntries=6
- integer=true
- min=0
- max=25
- optional=true
-}
-
-# radio
-radio "pick" {
-  prompt="Pick one"
- annotations={ "ui/component"="cards", "ui/options"={columns=2} }
- choices=options.choices
- order="rotate"
-}
-
-# checkbox
-checkbox "picks" {
-  prompt="Pick several"
- choices=concat(options.choices,[{value="none",label="None of these",exclusive=true,locked=true}])
- min=1
- max=2
- messages={range="Please pick one or two."}
-}
-
-# rank
-rank "rank" {
-  prompt="Rank the options"
- choices=[for c in picks.shown : c if contains(picks.value, c.value)]
-}
-
-# radioGrid
-radioGrid "ratings" {
-  prompt="Rate each item"
- rows=[{value="r1",label="One",leftLabel="Cheap",rightLabel="Dear"},{key="more",label="More",choices=[{value="r2",label="Two"}]}]
- columns=[{value=1,label="Low"},{value=2,label="High"}]
- rowOrder="shuffle"
- columnMax=2
- messages={required="Please rate every item."}
-}
-
-# checkboxGrid
-checkboxGrid "seen" {
-  prompt="Where did you see each brand?"
- annotations={ "osl/widget"="cardSort" }
- rows=options.choices
- columns=[{value="tv",label="TV"},{value="web",label="Online"},{value="none",label="Nowhere",exclusive=true,locked=true}]
- columnOrder="flip"
- min=1
- max=2
-}
-
-# numberGrid
-numberGrid "spend" {
-  prompt="How many points would you give each idea?"
- rows=[{value="a",label="Idea A"},{value="b",label="Idea B"}]
- integer=true
- min=0
- max=100
- columnSum=100
- suffix="points"
- optOut=[{value="dk",label="Don't know"}]
-}
-
-# textGrid
-textGrid "contacts" {
-  prompt="Who do you call first?"
- rows=[{value="first",label="First"},{value="second",label="Second"}]
- columns=[{value="name",label="Name"},{value="email",label="Email"}]
- maxLength=80
- optional=true
- messages={length="Please keep each answer under 80 characters."}
-}
-
-# recording
-recording "recording" {
-  prompt="Record your thoughts"
- audioOnly=true
- maxSeconds=30
- optional=true
-}
-
-# textHighlight
-textHighlight "highlight" {
-  prompt="Mark what is useful"
- text="[Simple](#simple), [clear](#clear) and [useful](#useful)."
- markers=[{value="useful",label="Useful",color="#228833"}]
- max=2
-}
-
-# display
-display "media" {
-  content="![Synthetic logo](${file("logo.png").url}) ![Clip](${file("clip.mp4").url}) <u>Listen</u> to [the sound](${file("sound.mp3").url})."
-}
-
-# var
-var "score" {
-  type="number"
- expression=age.value * 2
-}
-
-# custom
-custom "shelf" {
-  prompt="Click the products that catch your eye."
- component="acme/heatmap-click"
- when=age.value >= 18
- props={ image=file("shelf.png").url, maxClicks=3 }
- outputs={
-  count={ type="integer", minimum=0, maximum=3 }
-  regions={ type="array", items={ type="string" } }
- }
- validation=[{ expression=length(shelf.regions) <= shelf.count }]
-}
-
-# quota
-quota "targets" {
- cell "adults" {
- when=age.value >= 18
- limit=50
- }
-}
-
-# assign, with the table that holds its design
+# The research design and the drink prices, in one table: one row per drink
+# shown in each task of each version.
 table "design" {
- from=file("design.csv")
-}
-assign "designSets" {
- design=design
- when=age.value >= 18
-}
-
-# forEach, with a nested maxdiff
-forEach "designTasks" {
-  over=designSets.tasks
- annotations={ "ui/progress"="tasks" }
- maxdiff "bestWorst" {
-  prompt="Most and least?"
- set=designTasks.item
- items=[{value="a",label="A"},{value="b",label="B"},{value="c",label="C"}]
- mostLabel="Most"
- leastLabel="Least"
- }
+  columns = { version = "number", task = "number", item = "text", size = "text", price = "number" }
+  rows = [
+    { version = 1, task = 1, item = "espresso", size = "small", price = 2 },
+    { version = 1, task = 1, item = "latte", size = "large", price = 3 },
+    { version = 1, task = 1, item = "iced", size = "large", price = 3 },
+    { version = 1, task = 2, item = "latte", size = "small", price = 2 },
+    { version = 1, task = 2, item = "iced", size = "small", price = 3 },
+    { version = 1, task = 2, item = "espresso", size = "large", price = 3 }
+  ]
 }
 
-# forEach, with a nested conjoint
-forEach "profileTasks" {
-  over=designSets.tasks
- conjoint "product" {
-  prompt="Choose"
- profiles=profileTasks.item
- attributes=[{name="format",label="Format",levels=[{value="a",label="A"},{value="b",label="B"}]},{name="price",label="Price",levels=[{value=1,label="$1"},{value=2,label="$2"}]}]
- noneLabel="None of these"
- }
+outcome "underage" {
+  disposition = "screenOut"
+  label       = "Under 18"
+  message     = "Thank you for your interest. This survey is for adults."
 }
 
-# skip
-skip "jump" {
-  to=thanks
- when=age.value < 0
+number "age" {
+  prompt   = "How old are you?"
+  integer  = true
+  min      = 16
+  max      = 99
+  optOut   = [{ value = "refused", label = "Prefer not to say" }]
+  messages = { range = "Please enter an age between 16 and 99." }
 }
 
-# group, with a nested display
-group "closing" {
- annotations={ "ui/card"=true }
- display "thanks" {
-  content="**Thank you.**"
-}
+terminate "tooYoung" {
+  when    = age.value < 18
+  outcome = underage
 }
 
-# page
-page "overview" {
- annotations={ "ui/layout"="wide" }
+quota "ageGroups" {
+  cell "under35" {
+    when  = age.value < 35
+    limit = 200
+  }
+  cell "over35" {
+    when  = age.value >= 35
+    limit = 200
+  }
 }
 
-# outcome
-outcome "done" {
-  disposition="complete"
- label="Completed"
- message="Thank you."
+# The visit questions, in a random order for each respondent.
+group "visitQuestions" {
+  randomize = true
+
+  page "visit" {
+    minSeconds = 3
+
+    date "visited" {
+      prompt    = "When did you last visit us?"
+      precision = "day"
+      max       = today()
+    }
+
+    time "arrived" {
+      prompt = "Roughly what time did you arrive?"
+    }
+
+    radio "drink" {
+      prompt      = "What did you order?"
+      choices     = drinks.choices
+      order       = "rotate"
+      annotations = { "osl/widget" = "dropdown" }
+    }
+  }
+
+  checkbox "extras" {
+    prompt = "Did you add anything to your drink?"
+    max    = 2
+    choices = concat(
+      [{ value = "milk", label = "Extra milk" }, { value = "syrup", label = "A syrup" }],
+      [{ value = "none", label = "Nothing", exclusive = true, locked = true }]
+    )
+  }
 }
 
-# terminate
-terminate "finish" {
-  outcome=done
+var "drinkPrice" {
+  expression = lookup(design, "item", drink.value, "price")
 }
 
+rank "favourites" {
+  prompt  = "Rank your favourite drinks, favourite first."
+  choices = drinks.choices
+  max     = 3
+}
+
+radioGrid "ratings" {
+  prompt = "How would you rate us on each of these?"
+  rows = [
+    { value = "taste", label = "Taste" },
+    { value = "speed", label = "Service", leftLabel = "Slow", rightLabel = "Quick" }
+  ]
+  columns = [
+    { value = 1, label = "Poor" },
+    { value = 2, label = "Fair" },
+    { value = 3, label = "Good" },
+    { value = 9, label = "Don't know", locked = true }
+  ]
+  rowOrder = "shuffle"
+  messages = { required = "Please rate each one." }
+}
+
+checkboxGrid "occasions" {
+  prompt      = "When do you drink each of these?"
+  annotations = { "osl/widget" = "cardSort" }
+  rows = [
+    { value = "espresso", label = "Espresso" },
+    { value = "latte", label = "Latte" }
+  ]
+  columns = [
+    { value = "morning", label = "In the morning" },
+    { value = "afternoon", label = "In the afternoon" },
+    { value = "never", label = "Never", exclusive = true, locked = true }
+  ]
+}
+
+numberGrid "spend" {
+  prompt  = "Roughly how much do you spend with us in a typical week?"
+  rows    = [{ value = "drinks", label = "On drinks" }, { value = "food", label = "On food" }]
+  min     = 0
+  max     = 200
+  prefix  = "£"
+  optOut  = [{ value = "unsure", label = "I can't say" }]
+}
+
+textGrid "suggestions" {
+  prompt    = "What would you change?"
+  rows      = [{ value = "menu", label = "The menu" }, { value = "seating", label = "The seating" }]
+  maxLength = 200
+  optional  = true
+}
+
+textList "wishes" {
+  prompt     = "Name up to three drinks you would like us to add."
+  maxEntries = 3
+  maxLength  = 40
+  optional   = true
+}
+
+numberList "cups" {
+  prompt     = "How many cups did you buy on each of your last few visits?"
+  maxEntries = 5
+  integer    = true
+  min        = 0
+  max        = 20
+  optional   = true
+}
+
+text "email" {
+  prompt      = "If you would like a reply, what is your email address?"
+  placeholder = "name@example.com"
+  format      = "email"
+  maxLength   = 120
+  optional    = true
+}
+
+assign "tastings" {
+  design = design
+  when   = age.value >= 18
+}
+
+forEach "tasting" {
+  over        = tastings.tasks
+  annotations = { "acme/progress" = "steps" }
+
+  maxdiff "drinkPriority" {
+    prompt     = "Of these drinks, which would you most and least like to order?"
+    set        = tasting.item
+    items      = [{ value = "espresso", label = "Espresso" }, { value = "latte", label = "Latte" }, { value = "iced", label = "Iced coffee" }]
+    mostLabel  = "Most likely"
+    leastLabel = "Least likely"
+  }
+
+  conjoint "offer" {
+    prompt   = "Which of these offers would you choose?"
+    profiles = tasting.item
+    attributes = [
+      { name = "size", label = "Size", levels = [{ value = "small", label = "Small" }, { value = "large", label = "Large" }] },
+      { name = "price", label = "Price", levels = [{ value = 2, label = "£2" }, { value = 3, label = "£3" }] }
+    ]
+    noneLabel = "Neither"
+  }
+}
+
+skip "harbourSkip" {
+  when = store.value == "harbour"
+  to   = thanks
+}
+
+textHighlight "slogan" {
+  prompt = "Highlight what you like in green and what you dislike in red."
+  text   = "[Freshly roasted](#roasted) beans, [served fast](#fast) by [friendly baristas](#friendly)."
+  markers = [
+    { value = "like", label = "Like", color = "#2E8B57" },
+    { value = "dislike", label = "Dislike", color = "#C0392B" }
+  ]
+  max = 3
+}
+
+recording "story" {
+  prompt     = "Tell us about your best visit to us."
+  audioOnly  = true
+  maxSeconds = 60
+  optional   = true
+}
+
+custom "pastries" {
+  prompt    = "Click the pastries that catch your eye."
+  component = "acme/heatmap-click"
+  props = {
+    image     = file("pastry-shelf.png").url
+    maxClicks = 3
+  }
+  outputs = {
+    count = { type = "integer", minimum = 0, maximum = 3 }
+    items = { type = "array", items = { type = "string" } }
+  }
+  validation = [{ expression = length(pastries.items) <= pastries.count }]
+  optional   = true
+}
+
+display "thanks" {
+  content = "![Our logo](${file("logo.png").url})\n\n**Thank you** for visiting ${store.selected.label}."
+}

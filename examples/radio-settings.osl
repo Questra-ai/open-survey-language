@@ -1,74 +1,92 @@
-outcome "declined" {
+# A radio question with every setting it has, on a page of its own.
+metadata {
+  name   = "Commuting"
+  locale = "en-GB"
+}
+
+outcome "notCommuting" {
   disposition = "screenOut"
-  label       = "Does not want to continue"
-  message     = "Thank you for your time."
+  label       = "Does not commute"
+  message     = "Thank you. This survey is about travelling to work."
 }
 
-var "eligible" {
-  type = "boolean"
-  expression = true
+param "employer" {
+  type = "text"
 }
 
-var "useKnownAnswer" {
-  type = "boolean"
-  expression = false
+radio "worksFromHome" {
+  prompt = "Do you work from home every day?"
+  choices = [
+    { value = true, label = "Yes" },
+    { value = false, label = "No" }
+  ]
 }
 
-page "preferences" {
-  radio "preference" {
-    when = eligible.value
-    prompt = "Which option do you prefer?"
-    instructions = "Select one option. For Other, add a description."
-    optional = true
-    default = "first"
-    disabled = useKnownAnswer.value
+var "knownRemote" {
+  type       = "boolean"
+  expression = employer.value == "remote-co"
+}
+
+page "travel" {
+  radio "mode" {
+    when         = worksFromHome.value == false
+    prompt       = "How do you usually travel to work?"
+    instructions = "Pick the one you use most days. For another way, tell us how."
+    optional     = true
+    order        = "rotate"
+    default      = "bus"
+    disabled     = knownRemote.value
 
     choices = [
       {
-        key = "standard"
-        label = "Standard options"
-        order = "shuffle"
+        key     = "public"
+        label   = "Public transport"
+        order   = "shuffle"
         choices = [
-          { value = "first", label = "First option", when = eligible.value },
-          { value = "second", label = "Second option" }
+          { value = "bus", label = "Bus" },
+          { value = "train", label = "Train", when = employer.supplied }
         ]
       },
       {
-        key = "additional"
-        label = "Additional options"
+        key   = "own"
+        label = "On my own"
         choices = [
-          {
-            value = "other"
-            label = "Other, please specify"
-            otherSpecify = {
-              prompt = "Describe your preference."
-              required = true
-            }
-          },
-          {
-            value = "stop"
-            label = "I do not want to continue"
-            terminate = { outcome = declined }
-          }
+          { value = "car", label = "Car" },
+          { value = "bike", label = "Bicycle" }
         ]
+      },
+      {
+        value        = "other"
+        label        = "Another way"
+        locked       = true
+        otherSpecify = { prompt = "How do you travel?", required = true }
+      },
+      {
+        value     = "none"
+        label     = "I do not travel to work"
+        locked    = true
+        terminate = { outcome = notCommuting }
       }
     ]
 
     validation = [
       {
-        expression = preference.value != "other" || preference.selected.otherText != null
-        message = "Please describe your other preference."
+        expression = mode.value != "other" || mode.selected.otherText != null
+        message    = "Please tell us how you travel."
       }
     ]
 
+    messages    = { required = "Please pick one." }
+    annotations = { "osl/widget" = "dropdown" }
+
     autoSet = {
-      when = useKnownAnswer.value
-      value = "first"
+      when  = knownRemote.value
+      value = "none"
     }
   }
 }
 
-var "recordedLabel" {
-  type = "text"
-  expression = preference.selected == null ? "No selected option" : preference.selected.label
+var "modeLabel" {
+  type       = "text"
+  expression = mode.selected == null ? "Not answered" : mode.selected.label
 }

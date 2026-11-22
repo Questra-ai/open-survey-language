@@ -8,7 +8,7 @@ import { serializeProgramToHcl } from "../serialize-hcl.ts";
 import { buildResourceScopes } from "./scopes.ts";
 import { resourceTypeEnvironment } from "../expressions/type-environment.ts";
 import { formatValueType } from "../expressions/value-types.ts";
-const source = readFileSync("examples/choicelist-output.osl", "utf8");
+const source = readFileSync("fixtures/choice-list.osl", "utf8");
 describe("choiceList expression output", () => {
   it("rejects malformed entries instead of silently dropping dictionary data", async () => {
     const result = await compileHcl(

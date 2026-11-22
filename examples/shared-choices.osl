@@ -1,0 +1,51 @@
+# One list of choices, declared once and used by several questions: in full,
+# filtered to earlier picks, extended with a choice of its own, and worked out
+# by a var.
+metadata {
+  name   = "Supermarket brands"
+  locale = "en-US"
+}
+
+choiceList "brands" {
+  choices = [
+    { value = 1, label = "Acme" },
+    { value = 2, label = "Bolt" },
+    { value = 3, label = "Cask" },
+    { value = 4, label = "Dune" }
+  ]
+}
+
+checkbox "aware" {
+  prompt  = "Which of these brands have you heard of?"
+  order   = "shuffle"
+  choices = concat(brands.choices, [{ value = 99, label = "None of these", exclusive = true, locked = true }])
+}
+
+# Only the brands picked, in the order this respondent saw them.
+checkbox "bought" {
+  prompt  = "Which of them have you bought in the last month?"
+  when    = !contains(aware.value, 99)
+  choices = [for c in aware.shown : c if contains(aware.value, c.value)]
+}
+
+radio "favourite" {
+  prompt  = "Which of the brands you bought is your favourite?"
+  when    = length(bought.value) > 1
+  choices = bought.selected
+}
+
+# A list worked out by an expression is a var; a question reads its value.
+var "otherBrands" {
+  expression = [for c in brands.choices : c if !contains(aware.value, c.value)]
+}
+
+radio "tryNext" {
+  prompt  = "Which brand you have not heard of would you try first?"
+  when    = length(otherBrands.value) > 0
+  choices = otherBrands.value
+}
+
+var "favouriteLabel" {
+  type       = "text"
+  expression = favourite.selected == null ? "None" : favourite.selected.label
+}
