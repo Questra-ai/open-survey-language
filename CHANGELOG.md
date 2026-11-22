@@ -48,7 +48,8 @@ so this entry describes the language as it is, not how it got here.
   `session.device.type`, `session.device.os`, `session.device.browser`,
   `session.locale` and `session.elapsedSeconds`. A survey names a file with
   `file("name")` and reads it through `.url`, `.text` or `.json`; a bare
-  `file("name")` is written only as `table.from`. See the [expression reference](spec/expressions.md).
+  `file("name")` is written only as `table.from`. See the
+  [expression reference](spec/expressions.md).
 - **Typed inputs and validation.** `text`, `number`, `date` and `time` collect
   one value, `textList` and `numberList` several, from `minEntries` to
   `maxEntries`. Simple limits are plain fields on the elements they apply to
