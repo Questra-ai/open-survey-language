@@ -17,6 +17,15 @@ so this entry describes the language as it is, not how it got here.
   outputs (`value`, `selected`, `answered`, `presented` and element-specific
   members), `for` comprehensions and `${…}` piping in content. A survey names a
   file with `file("name")`. See the [expression reference](spec/expressions.md).
+- **Choices.** On `radio`, `checkbox` and `rank`, `choices` is a literal list or
+  any expression that produces one (`brands.choices`, `Q1.selected`,
+  `concat(Q7.shown, [ … ])`). A list holds choices and groups
+  (`{ key, label, order, choices }`); a choice may be `locked`, conditional
+  (`when`), carry an `otherSpecify` write-in or end the survey under an
+  `outcome` (`terminate = { outcome = x }`). `order` is `shuffle`,
+  `alphabetical`, `rotate` or `flip`, and a group has its own. Each element
+  outputs `value`, `selected` (`{ value, label, otherText }`), `choices`, `shown`,
+  `answered` and `presented`.
 - **Content** is CommonMark Markdown with a small allowed set of inline HTML.
 - **Annotations**: opaque, namespaced presentation data on every element.
 - **Translations**: one source locale; translation files in the

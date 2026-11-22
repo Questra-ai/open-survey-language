@@ -41,10 +41,12 @@ Input configuration, validation constraints, exclusive/other-specify choices,
 selection order, randomization and annotations are defined in the nested schemas.
 These authoring contracts do not require this repository to implement respondent UI.
 
-Choice sources support literal choices, named lists, prior selections, filtering,
-alignment and runtime expressions. Carry-forward checks resolve compatible bindings;
-choice values must satisfy their source and answer schemas. Ordering and randomization
-must retain pinned/excluded/grouped choice semantics in the shared expansion utilities.
+A question's `choices` is a literal list or an expression that produces a list of
+choices, such as `brands.choices`, `Q1.selected` or
+`concat(Q7.shown, [{ value = 97, label = "None of them" }])`; the
+[choices](elements/radio.md#choices) rules are shared by `radio`, `checkbox` and
+`rank`. Choice values must satisfy their source and answer schemas. Ordering keeps
+locked entries in place and orders each group by its own `order`.
 `var` binds typed derived values; `param` declares externally supplied values.
 Tables declare typed tabular data. A survey refers to a stored file by name with
 [`file("name")`](#files); there is no asset element. Content is Markdown with
@@ -285,7 +287,10 @@ translation; they are not declared in the definition.
 
 A field key addresses one human-readable field of the element: a field the
 schema marks as content or plain display text. List items are addressed by
-identity (`choices.<value>.label`), not position. Nested objects are equivalent
+identity (`choices.<value>.label`), not position. A choice in a group is still
+addressed by its value; the group's heading is addressed by its key
+(`choices.<key>.label`). A choice written literally inside a `choices` expression
+is addressed by its value too. Nested objects are equivalent
 to dotted keys. A later file takes precedence over an earlier one. Text for a
 locale falls back to its parent locales (`fr-CA` → `fr`) and then to the source
 text.

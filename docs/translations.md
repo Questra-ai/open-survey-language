@@ -74,7 +74,7 @@ are never translated.
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `metadata`                                                | `name`                                                                                                                                                                                 |
 | Every respondent input                                    | `prompt`, `instructions`, `validation.<n>.message`, `noAnswer.label`                                                                                                                   |
-| `radio`, `checkbox`, `rank`, `param`, `var`, `choiceList` | per choice: `choices.<value>.label`, `.groupLabel`, `.otherSpecify.prompt`, `.terminate.message`                                                                                       |
+| `radio`, `checkbox`, `rank`, `param`, `var`, `choiceList` | per choice: `choices.<value>.label`, `.otherSpecify.prompt`; per choice group: `choices.<key>.label`                                                                                   |
 | `matrix`                                                  | per row and column: `rows.<value>.label`, `cols.<value>.label` (and the other choice fields), `endLabels.row.left/right`, `endLabels.col.top/bottom`, `answer.prefix`, `answer.suffix` |
 | `maxdiff`                                                 | `leftLabel`, `rightLabel`                                                                                                                                                              |
 | `conjoint`                                                | `noneLabel`                                                                                                                                                                            |
@@ -95,13 +95,19 @@ field's path inside the element, with list items addressed by identity instead
 of position:
 
 - a choice, row, column, card, category, marker, item or level by its `value`:
-  `choices.weekly.label`, `cols.1.label`, `choices.true.label`;
+  `choices.weekly.label`, `cols.1.label`, `choices.true.label`. A choice in a
+  group is still addressed by its value alone;
+- a choice group by its `key`: `choices.domestic.label` is the group's heading;
 - a cross attribute by its `name`: `attributes.price.levels.10.label`;
 - any other list item by its zero-based index: `validation.0.message`.
 
 The key of a literal choice list is written as the author wrote the list
 (`choices.<value>.label`). Choices that come from a `choiceList` are translated
-on the `choiceList`, not on each question that uses it. A value is written as
+on the `choiceList`, not on each question that uses it. A choice or group written
+literally inside a `choices` expression, such as the "None of them" in
+`concat(Q7.shown, [{ value = 97, label = "None of them" }])`, is addressed by its
+value or key the same way (`choices.97.label`); only a label written as a plain
+string is translatable there. A value is written as
 its string form, so `1` and `"1"` produce the same key; if two fields of one
 element would share a key, the verifier reports the element (`low`) and the
 fields are not translatable until the values differ.

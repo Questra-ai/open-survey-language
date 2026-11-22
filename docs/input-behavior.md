@@ -76,6 +76,5 @@ skips it). Dynamic choices, predicates and autoSet conditions can remain unresol
 consumers must perform those checks at runtime and report an actionable error.
 Static acceptance is not proof of a valid runtime answer.
 
-Choice `locked` means preselected and non-changeable. It differs from input-level
-`disabled`, which locks every choice. `lockPosition` is unrelated ordering
-metadata.
+Choice `locked` keeps a choice in its written position when the list is
+reordered. It is unrelated to input-level `disabled`, which locks the whole input.
