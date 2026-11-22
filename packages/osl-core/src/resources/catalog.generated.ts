@@ -18,7 +18,12 @@ export const RESOURCE_SOURCE_PATHS: Readonly<Record<string, string>> = {
   quota: "quota.ts",
   param: "param.ts",
   sample: "sample.ts",
-  scalar: "scalar.ts",
+  text: "text.ts",
+  number: "number.ts",
+  date: "date.ts",
+  time: "time.ts",
+  textList: "text-list.ts",
+  numberList: "number-list.ts",
   table: "table.ts",
   recording: "recording.ts",
   textHighlight: "text-highlight.ts",
@@ -35,6 +40,12 @@ export type { ChoiceListResource } from "./choice-list.ts";
 export { ChoiceListOutputsSchema } from "./choice-list.ts";
 export type { ChoiceListOutputs } from "./choice-list.ts";
 export { choiceListOutputs } from "./choice-list.ts";
+export { DateResourceSchema } from "./date.ts";
+export type { DateResource } from "./date.ts";
+export { NumberListResourceSchema } from "./number-list.ts";
+export type { NumberListResource } from "./number-list.ts";
+export { NumberResourceSchema } from "./number.ts";
+export type { NumberResource } from "./number.ts";
 export { PageOutputSchema } from "./page.ts";
 export type { PageOutput } from "./page.ts";
 export { PageResourceSchema } from "./page.ts";
@@ -43,3 +54,9 @@ export { RadioAnswerSchema } from "./radio-answer.ts";
 export type { RadioAnswer } from "./radio-answer.ts";
 export { RadioResourceSchema } from "./radio.ts";
 export type { RadioResource } from "./radio.ts";
+export { TextListResourceSchema } from "./text-list.ts";
+export type { TextListResource } from "./text-list.ts";
+export { TextResourceSchema } from "./text.ts";
+export type { TextResource } from "./text.ts";
+export { TimeResourceSchema } from "./time.ts";
+export type { TimeResource } from "./time.ts";

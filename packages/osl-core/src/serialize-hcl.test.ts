@@ -6,27 +6,25 @@ import { verifyProgram } from "./verifier.ts";
 
 describe("serializeProgramToHcl", () => {
   it("round-trips the dedicated `optional` flag on inputs", async () => {
-    const hcl = `scalar "C4a" {
+    const hcl = `text "C4a" {
   prompt   = "Who are the main NHL players that you follow?"
-  scalar   = "text"
   optional = true
 }
 
-scalar "C4b" {
+text "C4b" {
   prompt = "Required by default"
-  scalar = "text"
 }`;
     const parsed = await compileHcl(hcl);
     expect(parsed.error).toBeUndefined();
     if (!parsed.program) throw new Error("did not compile");
 
     const c4a = parsed.program.find(
-      (r): r is Extract<Program[number], { kind: "scalar" }> =>
-        r.kind === "scalar" && r.name === "C4a",
+      (r): r is Extract<Program[number], { kind: "text" }> =>
+        r.kind === "text" && r.name === "C4a",
     );
     const c4b = parsed.program.find(
-      (r): r is Extract<Program[number], { kind: "scalar" }> =>
-        r.kind === "scalar" && r.name === "C4b",
+      (r): r is Extract<Program[number], { kind: "text" }> =>
+        r.kind === "text" && r.name === "C4b",
     );
     expect(c4a?.optional).toBe(true);
     // Required is the default — `optional` is absent, not `false`.
@@ -69,19 +67,17 @@ scalar "C4b" {
         as: "choice",
         body: [
           {
-            kind: "scalar",
+            kind: "text",
             name: "Q1_reason",
             prompt: "Why ${choice.label}?",
-            scalar: "text",
           },
         ],
       },
       {
-        kind: "scalar",
+        kind: "number",
         name: "Q2",
         prompt: "How many?",
-        scalar: "number",
-        validation: [{ kind: "min", value: "Q1.value" }],
+        validation: [{ expression: "Q2.value >= Q1.value" }],
       },
       {
         kind: "maxdiff",
@@ -98,7 +94,7 @@ scalar "C4b" {
 
     expect(hcl).toContain('bucket "alpha"');
     expect(hcl).toContain('forEach "loopedFollowups"');
-    expect(hcl).toContain('scalar "Q1_reason"');
+    expect(hcl).toContain('text "Q1_reason"');
     expect(hcl).toContain("items = choiceSet");
     expect(parsed.error).toBeUndefined();
     expect(parsed.program).toEqual(program);
@@ -169,10 +165,9 @@ scalar "C4b" {
         },
       },
       {
-        kind: "scalar",
+        kind: "text",
         name: "NP3",
         prompt: 'Does this match ${NP3B.value == "iPhone"}?',
-        scalar: "text",
       },
     ];
 
@@ -190,11 +185,10 @@ scalar "C4b" {
     const program: Program = [
       { kind: "metadata", name: "Template Attributes", locale: "en-US" },
       {
-        kind: "scalar",
+        kind: "text",
         name: "Q1",
         prompt:
           '<span style="color: #c00">Look</span> ![Logo](${file("logo.png")}) Describe it.',
-        scalar: "paragraph",
       },
     ];
 
@@ -212,10 +206,9 @@ scalar "C4b" {
     const program: Program = [
       { kind: "metadata", name: "Multiline Content", locale: "en-US" },
       {
-        kind: "scalar",
+        kind: "text",
         name: "Q1",
         prompt: "First line\nSecond line",
-        scalar: "paragraph",
       },
     ];
 

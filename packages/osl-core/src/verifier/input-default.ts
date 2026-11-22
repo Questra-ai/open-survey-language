@@ -92,41 +92,9 @@ export function verifyInputDefault(
         emit("default has more selections than max");
     }
   }
-  for (const constraint of resource.validation ?? []) {
-    if (
-      (constraint.kind === "min" || constraint.kind === "max") &&
-      typeof value === "number"
-    ) {
-      const bound =
-        typeof constraint.value === "number"
-          ? { known: true as const, value: constraint.value }
-          : literalExpressionValue(constraint.value);
-      if (
-        bound.known &&
-        typeof bound.value === "number" &&
-        (constraint.kind === "min" ? value < bound.value : value > bound.value)
-      )
-        emit(`default violates ${constraint.kind} constraint`);
-    }
-    if (
-      constraint.kind === "length" &&
-      (typeof value === "string" || Array.isArray(value)) &&
-      ((constraint.min !== undefined && value.length < constraint.min) ||
-        (constraint.max !== undefined && value.length > constraint.max))
-    )
-      emit("default violates length constraint");
-    if (constraint.kind === "regex" && typeof value === "string") {
-      try {
-        if (!new RegExp(constraint.pattern).test(value))
-          emit("default violates regex constraint");
-      } catch {
-        /* Invalid patterns are not executable validation evidence. */
-      }
-    }
-    if (constraint.kind === "expression") {
-      const result = literalExpressionValue(constraint.expression);
-      if (result.known && result.value === false)
-        emit("default cannot satisfy a constant-false validation predicate");
-    }
+  for (const rule of resource.validation ?? []) {
+    const result = literalExpressionValue(rule.expression);
+    if (result.known && result.value === false)
+      emit("default cannot satisfy a constant-false validation predicate");
   }
 }

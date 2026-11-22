@@ -25,7 +25,12 @@ import { displayKind, type DisplayResource } from "./display.ts";
 import { quotaKind, type QuotaResource } from "./quota.ts";
 import { paramKind, type ParamResource } from "./param.ts";
 import { sampleKind, type SampleResource } from "./sample.ts";
-import { scalarKind, type ScalarResource } from "./scalar.ts";
+import { textKind, type TextResource } from "./text.ts";
+import { numberKind, type NumberResource } from "./number.ts";
+import { dateKind, type DateResource } from "./date.ts";
+import { timeKind, type TimeResource } from "./time.ts";
+import { textListKind, type TextListResource } from "./text-list.ts";
+import { numberListKind, type NumberListResource } from "./number-list.ts";
 import { tableKind, type TableResource } from "./table.ts";
 import { recordingKind, type RecordingResource } from "./recording.ts";
 import {
@@ -38,7 +43,12 @@ import { outcomeKind, type OutcomeResource } from "./outcome.ts";
 export const RESOURCE_MANIFEST = [
   pageKind,
   metadataKind,
-  scalarKind,
+  textKind,
+  numberKind,
+  dateKind,
+  timeKind,
+  textListKind,
+  numberListKind,
   recordingKind,
   radioKind,
   checkboxKind,

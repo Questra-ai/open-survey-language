@@ -3,7 +3,7 @@ import { parse } from "@cdktf/hcl2json";
 import { createLanguageService } from "./index.ts";
 const service = createLanguageService(parse);
 const source =
-  'scalar "Q" {\n  page = Intro.id\n  scalar = "text"\n  prompt = "Intro"\n}\npage "Intro" {}\npage "Outro" {}\n';
+  'text "Q" {\n  page = Intro.id\n  \n  prompt = "Intro"\n}\npage "Intro" {}\npage "Outro" {}\n';
 describe("page authoring", () => {
   it("offers only page targets and navigates typed references, excluding equal content strings", async () => {
     expect((await service.diagnostics(source)).diagnostics).toEqual([]);
@@ -34,7 +34,7 @@ describe("page authoring", () => {
     expect(
       service.references(source, source.indexOf('page "Intro"') + 7).length,
     ).toBe(2);
-    const incomplete = 'page "Intro" {}\nscalar "Q" {\n page = \n}';
+    const incomplete = 'page "Intro" {}\ntext "Q" {\n page = \n}';
     expect(
       service
         .completions(incomplete, incomplete.length - 2)
@@ -68,8 +68,8 @@ describe("page authoring", () => {
         source: "osl-verify",
         code: "low",
         message: 'reference target "Missing" is not declared',
-        start: 22,
-        end: 32,
+        start: 20,
+        end: 30,
       },
     ]);
   });

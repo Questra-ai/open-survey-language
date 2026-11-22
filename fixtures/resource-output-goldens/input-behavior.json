@@ -1,11 +1,11 @@
 {
-  "source": "var \"Seed\" {\n type = \"integer\"\n expression = 0\n}\nscalar \"Amount\" {\n scalar = \"integer\"\n prompt = \"Amount\"\n default = Seed.value\n disabled = Seed.value == 0\n}\n",
+  "source": "var \"Seed\" {\n type = \"integer\"\n expression = 0\n}\nnumber \"Amount\" {\n integer = true\n prompt = \"Amount\"\n default = Seed.value\n disabled = Seed.value == 0\n}\n",
   "member": "value",
-  "memberOffset": 122,
-  "hoverOffset": 124,
-  "referenceOffset": 119,
+  "memberOffset": 118,
+  "hoverOffset": 120,
+  "referenceOffset": 115,
   "expectedType": "integer",
-  "invalid": "var \"Seed\" {\n type = \"integer\"\n expression = 0\n}\nscalar \"Amount\" {\n scalar = \"integer\"\n prompt = \"Amount\"\n default = Seed.value\n disabled = Seed.value\n}\n",
+  "invalid": "var \"Seed\" {\n type = \"integer\"\n expression = 0\n}\nnumber \"Amount\" {\n integer = true\n prompt = \"Amount\"\n default = Seed.value\n disabled = Seed.value\n}\n",
   "errorText": "expects boolean",
   "expectedDiagnostics": [
     {
@@ -23,8 +23,8 @@
       "source": "osl-verify",
       "code": "low",
       "message": "expression produces integer but this field expects boolean",
-      "start": 140,
-      "end": 150
+      "start": 136,
+      "end": 146
     }
   ]
 }

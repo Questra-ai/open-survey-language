@@ -392,59 +392,21 @@ export function asInputSpec(raw: unknown): InputSpec | undefined {
   return out as unknown as InputSpec;
 }
 
+/**
+ * `validation = [{ expression, message? }, …]`. Any other key is carried
+ * through unchanged so the schema reports it as unknown.
+ */
 export function asValidation(raw: unknown): Constraint[] | undefined {
   if (!Array.isArray(raw)) return undefined;
-  return (raw as unknown[]).flatMap((entry) => {
-    if (!isObject(entry)) return [];
-    const kind = stripInterp(entry["kind"]) as string;
-    switch (kind) {
-      case "min":
-      case "max": {
-        const value = entry["value"];
-        const out: Constraint = {
-          kind,
-          value:
-            typeof value === "number"
-              ? value
-              : requireRuntimeExpression(value, `${kind}.value`),
-        };
-        return [out];
-      }
-      case "length": {
-        const min = toNumber(entry["min"]);
-        const max = toNumber(entry["max"]);
-        const out: Constraint = { kind: "length" };
-        if (min !== undefined) (out as { min?: number }).min = min;
-        if (max !== undefined) (out as { max?: number }).max = max;
-        return [out];
-      }
-      case "regex": {
-        const out: Constraint = {
-          kind: "regex",
-          pattern: stripInterp(entry["pattern"]) as string,
-        };
-        const message = readContent(entry["message"]);
-        if (message !== undefined) {
-          (out as { message?: string }).message = message;
-        }
-        return [out];
-      }
-      case "expression": {
-        const out: Constraint = {
-          kind: "expression",
-          expression: requireRuntimeExpression(
-            entry["expression"],
-            "expression",
-          ),
-        };
-        const message = readContent(entry["message"]);
-        if (message !== undefined) {
-          (out as { message?: string }).message = message;
-        }
-        return [out];
-      }
-      default:
-        return [];
+  return (raw as unknown[]).map((entry) => {
+    if (!isObject(entry)) return mapValue(entry) as Constraint;
+    const out: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(entry)) {
+      if (key === "expression")
+        out.expression = requireRuntimeExpression(value, "expression");
+      else if (key === "message") out.message = readContent(value);
+      else out[key] = mapValue(value);
     }
+    return out as Constraint;
   });
 }

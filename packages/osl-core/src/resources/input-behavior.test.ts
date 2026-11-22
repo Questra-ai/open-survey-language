@@ -6,8 +6,8 @@ import {
   verifyProgram,
   initializeInputDefault,
 } from "../index.ts";
-const scalar = (fields: string) =>
-  `scalar "Q" {\n scalar = "integer"\n prompt = "Amount"\n ${fields}\n}`;
+const amount = (fields: string) =>
+  `number "Q" {\n integer = true\n prompt = "Amount"\n ${fields}\n}`;
 const single = (fields: string) =>
   `radio "Q" {\n prompt = "Choose"\n choices = [{value = 0, label = "Zero"}, {value = 1, label = "One"}]\n ${fields}\n}`;
 async function program(source: string) {
@@ -22,7 +22,7 @@ function reasons(p: Parameters<typeof verifyProgram>[0]) {
 }
 describe("input defaults, disabled and annotations", () => {
   it("retains literal/expression defaults and zero through roundtrip", async () => {
-    const p = await program(scalar("default = 0\n disabled = Q.value == 0"));
+    const p = await program(amount("default = 0\n disabled = Q.value == 0"));
     expect(p[0]).toMatchObject({
       default: "0",
       disabled: "Q.value == 0",
@@ -31,19 +31,14 @@ describe("input defaults, disabled and annotations", () => {
     expect(verifyProgram(p).lowCount).toBe(0);
   });
   it.each([
-    [scalar('default = "wrong"'), "expects integer | null"],
-    [scalar("disabled = 1"), "expects boolean"],
-    [scalar("default = Missing.value"), "undeclared"],
-    [scalar("disabled = Missing.value"), "undeclared"],
-    [scalar("disabled = true"), "required disabled input"],
+    [amount('default = "wrong"'), "expects integer | null"],
+    [amount("disabled = 1"), "expects boolean"],
+    [amount("default = Missing.value"), "undeclared"],
+    [amount("disabled = Missing.value"), "undeclared"],
+    [amount("disabled = true"), "required disabled input"],
     [single("default = null\n disabled = true"), "required disabled input"],
     [single("default = 7\n disabled = true"), "not a declared choice"],
-    [
-      scalar(
-        'default = 1\n disabled = true\n validation = [{kind = "min", value = 2}]',
-      ),
-      "violates min",
-    ],
+    [amount("default = 1\n disabled = true\n min = 2"), "outside min and max"],
     [
       single("default = 1\n validation = [{expression = false}]"),
       "constant-false",
@@ -58,10 +53,10 @@ describe("input defaults, disabled and annotations", () => {
       "default = 1\n disabled = true",
       "disabled = Q.answered",
     ]) {
-      expect(verifyProgram(await program(scalar(fields))).lowCount).toBe(0);
+      expect(verifyProgram(await program(amount(fields))).lowCount).toBe(0);
     }
     const p = await program(
-      scalar("default = 1\n autoSet = {when = false, value = 2}"),
+      amount("default = 1\n autoSet = {when = false, value = 2}"),
     );
     expect(p[0]).toMatchObject({
       default: "1",

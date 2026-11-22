@@ -18,10 +18,9 @@ const question = (name: string, values: (string | number | boolean)[]) => ({
     choices: values.map((value) => ({ value, label: String(value) })),
   },
 });
-const scalar = (name: string, flavor = "number") => ({
-  kind: "scalar",
+const number = (name: string) => ({
+  kind: "number",
   name,
-  scalar: flavor,
   prompt: "Value",
 });
 const env = (program: Program, path = "program[0]") => {
@@ -84,10 +83,10 @@ describe("resource-produced and field-expected types", () => {
     expect(mismatches(program)).toEqual([]);
   });
   it.each([
-    ["predicate", [{ ...scalar("N"), when: "12" }]],
+    ["predicate", [{ ...number("N"), when: "12" }]],
     [
       "constraint",
-      [{ ...scalar("N"), validation: [{ kind: "min", value: '"wrong"' }] }],
+      [{ ...number("N"), validation: [{ expression: '"wrong"' }] }],
     ],
     [
       "choice visibility",
@@ -126,7 +125,7 @@ describe("resource-produced and field-expected types", () => {
     ],
     [
       "autoSet",
-      [{ ...scalar("N"), autoSet: { when: "true", value: '"wrong"' } }],
+      [{ ...number("N"), autoSet: { when: "true", value: '"wrong"' } }],
     ],
     [
       "var",
@@ -155,11 +154,11 @@ describe("resource-produced and field-expected types", () => {
           name: "L",
           as: "item",
           over: "7",
-          body: [scalar("N")],
+          body: [number("N")],
         },
       ],
     ],
-    ["group", [{ kind: "group", name: "G", when: "7", body: [scalar("N")] }]],
+    ["group", [{ kind: "group", name: "G", when: "7", body: [number("N")] }]],
   ])("rejects known %s mismatches", (_name, program) =>
     expect(mismatches(program).length).toBeGreaterThan(0),
   );
@@ -179,7 +178,7 @@ describe("resource-produced and field-expected types", () => {
     expect(valueTypeAssignable("any", "number")).toBe(true);
     expect(
       mismatches([
-        scalar("N"),
+        number("N"),
         {
           kind: "var",
           name: "Result",
@@ -204,7 +203,7 @@ describe("resource-produced and field-expected types", () => {
         as: "item",
         over: "Items.value",
         body: [
-          { kind: "group", name: "G", body: [scalar("Inside")] },
+          { kind: "group", name: "G", body: [number("Inside")] },
           {
             kind: "var",
             name: "Local",
@@ -245,11 +244,11 @@ describe("resource-produced and field-expected types", () => {
         rowSum: { target: "Total.value" },
       },
     };
-    expect(mismatches([scalar("Total"), matrix])).toEqual([]);
+    expect(mismatches([number("Total"), matrix])).toEqual([]);
     const bad = structuredClone(matrix);
     bad.answer.rowSum.target = '"not numeric"';
     expect(
-      mismatches([scalar("Total"), bad]).some(
+      mismatches([number("Total"), bad]).some(
         (f) => f.path === "program[1].answer.rowSum.target",
       ),
     ).toBe(true);

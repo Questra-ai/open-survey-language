@@ -1,6 +1,6 @@
 /**
  * Shared input-resource mixin — fields common to every "input binding"
- * top-level resource (`scalar`, `radio`, `checkbox`, `rank`, `matrix`,
+ * top-level resource (`radio`, `checkbox`, `rank`, `matrix`, the typed inputs,
  * `experiment`).
  *
  * This is the structural counterpart of `RESOURCE_TAG_FIELDS` (in
@@ -123,8 +123,8 @@ export function readInputFields(
       ? { instructions }
       : {}),
     ...(inputRaw !== undefined ? { input: ctx.asInputSpec(inputRaw) } : {}),
-    ...(Array.isArray(validation)
-      ? { validation: ctx.asValidation(validation) }
+    ...(validation !== undefined
+      ? { validation: readValidation(kind, name, validation, ctx) }
       : {}),
     ...(autoSet !== undefined ? { autoSet } : {}),
     ...(body.default !== undefined
@@ -137,6 +137,19 @@ export function readInputFields(
     // Required is the default — only carry the flag when explicitly optional.
     ...(optional ? { optional: true } : {}),
   };
+}
+
+function readValidation(
+  kind: string,
+  name: string,
+  raw: unknown,
+  ctx: HclMapContext,
+): Constraint[] {
+  if (!Array.isArray(raw))
+    throw new Error(
+      `${kind} "${name}" validation must be a list of \`{ expression, message }\` rules`,
+    );
+  return ctx.asValidation(raw) ?? [];
 }
 
 /**

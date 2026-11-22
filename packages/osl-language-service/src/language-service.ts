@@ -62,6 +62,8 @@ export type OslDocument = {
  * expression, content or reference sites.
  */
 const FIELD_NOTES: Readonly<Record<string, string>> = {
+  pattern:
+    'A regular expression the whole answer must match, in the subset every engine reads the same way: literals (escape `\\ ^ $ . | ? * + ( ) [ ] { }`), `.` and bracket classes such as `[0-9]`, the anchors `^` and `$`, groups `( … )` and `(?: … )`, alternation `|`, and the quantifiers `*`, `+`, `?` and `{n,m}`. Shorthand classes such as `\\d`, lookaround, backreferences, named groups and lazy quantifiers are errors. In HCL a backslash is written twice: `pattern = "[0-9]+\\\\.[0-9]{2}"`.',
   annotations:
     'Opaque key-value annotations, for example `annotations = { "ui/component" = "mannequin" }`. Keys are namespaced by convention (`namespace/name`); values are JSON-compatible literals (string, number, boolean, null, list, object). Annotations are not expressions and are not interpolated; they never change values, validation, logic or the data contract. Unknown annotations are valid and preserved in compiled output.',
 };

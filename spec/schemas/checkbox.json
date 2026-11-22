@@ -171,11 +171,10 @@
       "items": {
         "type": "object",
         "properties": {
-          "kind": { "type": "string", "const": "expression" },
           "expression": { "type": "string", "minLength": 1 },
           "message": { "type": "string" }
         },
-        "required": ["kind", "expression"],
+        "required": ["expression"],
         "additionalProperties": false
       }
     },

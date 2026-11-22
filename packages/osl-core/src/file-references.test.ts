@@ -56,8 +56,7 @@ var "clip" {
 forEach "eachBrand" {
   over = brands
   as = "brand"
-  scalar "opinion" {
-    scalar = "text"
+  text "opinion" {
     prompt = "![\${brand.label}](\${file("pack-\${brand.value}.png")}) What do you think of \${brand.label}?"
   }
 }
@@ -226,8 +225,7 @@ forEach "rows" {
   type = "text"
   from = { kind = "queryString", key = "region" }
 }
-scalar "age" {
-  scalar = "number"
+number "age" {
   prompt = "Age \${file()} \${file("a.png", "b.png")} \${file(region.value)} \${file("map-\${region.value}.png")} \${file("img//a.png")} \${file("ok.png")}"
 }
 var "list" {
@@ -313,8 +311,7 @@ var "clip" {
   name = "Study"
   locale = "en"
 }
-scalar "age" {
-  scalar = "number"
+number "age" {
   prompt = "![Chart](\${file("chart.png")}) Age? \${session.device_type}"
 }
 `;
@@ -356,7 +353,7 @@ scalar "age" {
       {
         path: 'translations["de"]["age"]["prompt"]',
         reasons: [
-          'de translation of "prompt" in translation file de.translations.json must keep the same references as the source text of scalar "age": expected ${session.device_type}; found none',
+          'de translation of "prompt" in translation file de.translations.json must keep the same references as the source text of number "age": expected ${session.device_type}; found none',
         ],
       },
     ]);

@@ -352,7 +352,7 @@ function collectNames(
  *     value-bearing list; sample bindings expose `.value` and `.assigned`
  *     and are referenced by code in expressions).
  *
- * Skipped kinds: `scalar` (primitive input, no choices), `matrix`
+ * Skipped kinds: the typed inputs (no choices), `matrix`
  * (rows/cols use a different reference syntax), `cross` (per-attribute
  * leveling, not choice values), `param` (input widget without a
  * verifier-known choice list), `forEach` / presentation resources (no

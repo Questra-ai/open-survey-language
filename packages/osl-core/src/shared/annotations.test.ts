@@ -16,18 +16,18 @@ async function program(source: string): Promise<Program> {
   expect(result.error).toBeUndefined();
   return ProgramSchema.parse(result.program);
 }
-const scalar = (annotations: string) =>
-  `scalar "age" {\n  scalar = "integer"\n  prompt = "Age?"\n  annotations = ${annotations}\n}\n`;
+const age = (annotations: string) =>
+  `number "age" {\n  integer = true\n  prompt = "Age?"\n  annotations = ${annotations}\n}\n`;
 
 describe("freeform annotations", () => {
   it("preserves unknown annotations of every JSON value type in compiled output", async () => {
     const p = await program(
-      scalar(
+      age(
         '{\n    "ui/component" = "mannequin"\n    "vendor.example/unknown" = { depth = [1, 2.5, -3], on = true, off = false, none = null, text = "x" }\n    "a/list" = ["a", ["b"], {}]\n    "a/empty" = []\n  }',
       ),
     );
     expect(p[0]).toMatchObject({
-      kind: "scalar",
+      kind: "number",
       annotations: {
         "ui/component": "mannequin",
         "vendor.example/unknown": {
@@ -77,8 +77,7 @@ var "score" {
 forEach "loop" {
   over = ["a", "b"]
   as = "item"
-  scalar "why" {
-    scalar = "text"
+  text "why" {
     prompt = "Why \${item}?"
   }
 }
@@ -147,7 +146,7 @@ terminate "finish" {
 
   it("treats strings as literals: escapes round-trip and templates are rejected with a location", async () => {
     const p = await program(
-      scalar('{ "a/b" = "cost $${amount} at 100%%{rate} and $5 {x}" }'),
+      age('{ "a/b" = "cost $${amount} at 100%%{rate} and $5 {x}" }'),
     );
     expect(p[0]!.annotations).toEqual({
       "a/b": "cost ${amount} at 100%{rate} and $5 {x}",
@@ -166,7 +165,7 @@ terminate "finish" {
       ['"mannequin"', "survey.osl:4,3-14: "],
       ['["ui/component"]', "survey.osl:4,3-14: "],
     ] as const) {
-      const result = await compileHcl(scalar(value));
+      const result = await compileHcl(age(value));
       expect(result.program, value).toBeUndefined();
       expect(result.error, value).toContain(
         `HCL compile error: ${location}annotations`,
@@ -199,7 +198,7 @@ terminate "finish" {
     expect(AnnotationsSchema.safeParse({ "": 1 }).success).toBe(false);
     expect(AnnotationsSchema.safeParse({ any: undefined }).success).toBe(false);
 
-    const source = scalar('{ component = "a", "my key" = 1, "ui/ok" = 2 }');
+    const source = age('{ component = "a", "my key" = 1, "ui/ok" = 2 }');
     const p = await program(source);
     const verified = verifyProgram(p);
     expect(verified.lowCount).toBe(0);

@@ -27,7 +27,7 @@ describe("radio natural contract", () => {
     expect(verifyProgram(p).triage).toEqual([]);
     expect(p[1]).toMatchObject({
       choices: { kind: "expression" },
-      validation: [{ kind: "expression" }],
+      validation: [{ expression: expect.any(String) }],
     });
     const serialized = serializeProgramToHcl(p);
     expect(serialized).toContain("choices = [for option in options.value");
@@ -61,9 +61,7 @@ describe("radio natural contract", () => {
   it.each([
     { prompt: "<p> </p>" },
     { input: { widget: "slider" } },
-    { input: { mask: "X" } },
     { input: { randomize: true, alphabetize: true } },
-    { validation: [{ kind: "min", value: 1 }] },
     { noAnswer: { code: "skip", label: "Skip", optional: false } },
     {
       choices: {
@@ -85,7 +83,7 @@ describe("radio natural contract", () => {
       false,
     );
   });
-  it.each(["validation = 42", 'validation = [{kind="min",value=1}]'])(
+  it.each(["validation = 42"])(
     "rejects authored configuration instead of dropping it: %s",
     async (extra) => {
       expect(

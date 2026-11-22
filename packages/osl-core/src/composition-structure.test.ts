@@ -18,13 +18,22 @@ group "MemberRoute" {
       display "IntroA" { content = "Concept A" }
       group "RatingsA" {
         randomize = "flip"
-        scalar "AppealA" { scalar = "integer" }
-        scalar "RelevanceA" { scalar = "integer" }
+        number "AppealA" {
+          prompt  = "AppealA"
+          integer = true
+        }
+        number "RelevanceA" {
+          prompt  = "RelevanceA"
+          integer = true
+        }
       }
     }
     group "SecondConcept" {
       display "IntroB" { content = "Concept B" }
-      scalar "AppealB" { scalar = "integer" }
+      number "AppealB" {
+        prompt  = "AppealB"
+        integer = true
+      }
     }
   }
 }
@@ -66,8 +75,8 @@ describe("composition structure", () => {
   it("still verifies expressions within deeply nested groups", async () => {
     const program = await parse(
       nested.replace(
-        'scalar "AppealA" { scalar = "integer" }',
-        'scalar "AppealA" {\nscalar = "integer"\nwhen = Missing.value == 1\n}',
+        'prompt  = "AppealA"\n',
+        'prompt  = "AppealA"\n          when    = Missing.value == 1\n',
       ),
     );
     expect(

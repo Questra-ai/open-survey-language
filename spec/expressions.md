@@ -160,11 +160,23 @@ Entire `table` as an array of row objects `{ column: value, … }` in sheet orde
 
 ### value
 
-Shared contract (resource-specific contracts below take precedence): The bound value of the resource. On `scalar` / `radio` inputs, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `radio` / `checkbox` / `rank` / `matrix` / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.
+Shared contract (resource-specific contracts below take precedence): The bound value of the resource. On typed inputs and `radio`, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`text` / `number` / `date` / `time` / `textList` / `numberList` / `radio` / `checkbox` / `rank` / `matrix` / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.
 
 Kind: property. Example: `s2.value === 1`.
 
-Resource kinds not ruled out by the registry: scalar, recording, radio, checkbox, rank, matrix, conjoint, textHighlight, param, var.
+Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, matrix, conjoint, textHighlight, param, var.
+
+**text**: The submitted text, or null. Example: `city.value`.
+
+**number**: The submitted number, or null. An integer when integer = true. Example: `age.value`.
+
+**date**: The submitted date as ISO 8601 text at the element's precision, without a time zone, or null. Example: `visited.value`.
+
+**time**: The submitted time of day as ISO 8601 text at the element's precision, without a time zone, or null. Example: `woke.value`.
+
+**textList**: The answers given, in order, with blanks left out; null before submission or on opt-out. Example: `needs.value`.
+
+**numberList**: The answers given, in order, with blanks left out; null before submission or on opt-out. Integers when integer = true. Example: `ages.value`.
 
 **radio**: Submitted typed value or null. Example: `pick.value`.
 
@@ -176,7 +188,19 @@ Shared contract (resource-specific contracts below take precedence): True when e
 
 Kind: property. Example: `q3.presented`.
 
-Resource kinds not ruled out by the registry: scalar, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, display, param, terminate, skip, group.
+Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, display, param, terminate, skip, group.
+
+**text**: Execution presented this element; false also for an answer recorded by autoSet. Example: `city.presented`.
+
+**number**: Execution presented this element; false also for an answer recorded by autoSet. Example: `age.presented`.
+
+**date**: Execution presented this element; false also for an answer recorded by autoSet. Example: `visited.presented`.
+
+**time**: Execution presented this element; false also for an answer recorded by autoSet. Example: `woke.presented`.
+
+**textList**: Execution presented this element; false also for an answer recorded by autoSet. Example: `needs.presented`.
+
+**numberList**: Execution presented this element; false also for an answer recorded by autoSet. Example: `ages.presented`.
 
 **radio**: Execution presented this resource. Example: `pick.presented`.
 
@@ -188,7 +212,19 @@ Shared contract (resource-specific contracts below take precedence): True when t
 
 Kind: property. Example: `q1.answered`.
 
-Resource kinds not ruled out by the registry: scalar, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, param.
+Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, param.
+
+**text**: An answer or an opt-out was submitted. Example: `city.answered`.
+
+**number**: An answer or an opt-out was submitted. Example: `age.answered`.
+
+**date**: An answer or an opt-out was submitted. Example: `visited.answered`.
+
+**time**: An answer or an opt-out was submitted. Example: `woke.answered`.
+
+**textList**: An answer or an opt-out was submitted. Example: `needs.answered`.
+
+**numberList**: An answer or an opt-out was submitted. Example: `ages.answered`.
 
 **radio**: A choice or explicit opt-out was submitted. Example: `pick.answered`.
 
@@ -196,11 +232,11 @@ Resource kinds not ruled out by the registry: scalar, recording, radio, checkbox
 
 ### selected
 
-Shared contract (resource-specific contracts below take precedence): The selected Choice for `radio`/`scalar` (a single Choice — `q.selected.label` accesses its label), or `Choice[]` for `checkbox`/`rank` (the array of selected Choices in selection / rank order). Bare member access on the array form (`q.selected.label` for a `checkbox`) is forbidden — use `[for c in q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `var` whose `choice {}` blocks use `when = contains([...], q.value)` predicates.
+Shared contract (resource-specific contracts below take precedence): The selected Choice for `radio` (a single Choice — `q.selected.label` accesses its label), or `Choice[]` for `checkbox`/`rank` (the array of selected Choices in selection / rank order). Bare member access on the array form (`q.selected.label` for a `checkbox`) is forbidden — use `[for c in q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `var` whose `choice {}` blocks use `when = contains([...], q.value)` predicates.
 
 Kind: property. Example: `q1.selected.label  // radio — single Choice; for checkbox use [for c in q1.selected : c.label]`.
 
-Resource kinds not ruled out by the registry: metadata, scalar, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, display, param, var, terminate, outcome, table, skip, quota, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, display, param, var, terminate, outcome, table, skip, quota, sample, cross, forEach, group.
 
 **radio**: Nullable submitted value/resolved-label snapshot; configuration is separate. Example: `pick.selected.label`.
 
@@ -279,6 +315,26 @@ Kind: property. Example: `intro.id`.
 Resource kinds not ruled out by the registry: page.
 
 **page**: Stable declared page identity, equal to its name. Use pageName.id in page membership (page = pageName.id). Example: `intro.id`.
+
+### optOut
+
+Shared contract (resource-specific contracts below take precedence): Value of the opt-out the respondent ticked, or null. When it is set, `value` is null.
+
+Kind: property. Example: `ages.optOut`.
+
+Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList.
+
+**text**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `city.optOut`.
+
+**number**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `age.optOut`.
+
+**date**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `visited.optOut`.
+
+**time**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `woke.optOut`.
+
+**textList**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `needs.optOut`.
+
+**numberList**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `ages.optOut`.
 
 ### otherText
 

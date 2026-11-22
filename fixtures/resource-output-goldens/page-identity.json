@@ -1,12 +1,12 @@
 {
-  "source": "scalar \"Q\" {\n  page = Intro.id\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" {}\n",
+  "source": "text \"Q\" {\n  page = Intro.id\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" {}\n",
   "member": "id",
-  "memberOffset": 28,
-  "hoverOffset": 29,
-  "referenceOffset": 29,
+  "memberOffset": 26,
+  "hoverOffset": 27,
+  "referenceOffset": 27,
   "expectedType": "page reference",
   "forbidden": ["value", "Intro"],
-  "invalid": "scalar \"Q\" {\n  page = Intro\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" {}\n",
+  "invalid": "text \"Q\" {\n  page = Intro\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" {}\n",
   "errorText": "must use .id",
   "expectedDiagnostics": [
     {
@@ -24,8 +24,8 @@
       "source": "osl-hcl",
       "code": "parse",
       "message": "HCL compile error: survey.osl:2,10-15: page requires a native page identity reference (Intro.id), without quotes; bare page references must use .id",
-      "start": 22,
-      "end": 27
+      "start": 20,
+      "end": 25
     }
   ]
 }

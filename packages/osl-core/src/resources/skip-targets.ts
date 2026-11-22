@@ -6,7 +6,12 @@ import type { Resource } from "./index.ts";
  * flow-control or infrastructure resources.
  */
 export const SKIP_TARGET_KINDS: ReadonlySet<Resource["kind"]> = new Set([
-  "scalar",
+  "text",
+  "number",
+  "date",
+  "time",
+  "textList",
+  "numberList",
   "radio",
   "checkbox",
   "rank",

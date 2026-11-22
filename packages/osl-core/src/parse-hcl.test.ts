@@ -10,35 +10,32 @@ metadata {
   name = "Test"
 }
 
-scalar "A1" {
+text "A1" {
   section = "screener"
   prompt  = "?"
-  scalar  = "text"
 }
 
-scalar "A2" {
+text "A2" {
   section = "main"
   prompt  = "?"
-  scalar  = "text"
 }
 `;
     const blocks = scanTopLevelBlocks(src);
     expect(
       blocks.map((b) => `${b.kind}${b.label ? `:${b.label}` : ""}`),
-    ).toEqual(["metadata", "scalar:A1", "scalar:A2"]);
+    ).toEqual(["metadata", "text:A1", "text:A2"]);
   });
 
   it("skips block keywords inside strings and comments", () => {
     const src = `
-# scalar "Fake" {}
-scalar "Q1" {
-  prompt = "scalar \\"Q9\\" { fake } in string"
-  scalar = "text"
+# text "Fake" {}
+text "Q1" {
+  prompt = "text \\"Q9\\" { fake } in string"
 }
 `;
     const blocks = scanTopLevelBlocks(src);
     expect(blocks).toHaveLength(1);
-    expect(blocks[0]!.kind).toBe("scalar");
+    expect(blocks[0]!.kind).toBe("text");
     expect(blocks[0]!.label).toBe("Q1");
   });
 
@@ -58,15 +55,14 @@ metadata {
     // They're plain string attributes on any resource — no block-form kind exists.
     const src = `
 metadata { name = "X" }
-scalar "A1" {
+text "A1" {
   section = "screener"
   page    = "intro"
   prompt  = "?"
-  scalar  = "text"
 }
 `;
     const blocks = scanTopLevelBlocks(src);
-    expect(blocks.map((b) => b.kind)).toEqual(["metadata", "scalar"]);
+    expect(blocks.map((b) => b.kind)).toEqual(["metadata", "text"]);
   });
 });
 
@@ -77,26 +73,21 @@ metadata {
   name = "Test"
 }
 
-scalar "A1" {
+text "A1" {
   section = "screener"
   prompt  = "?"
-  scalar  = "text"
 }
 `;
     const blocks = scanProgramSource(src);
-    expect(blocks.map((b) => b.kind)).toEqual(["metadata", "scalar"]);
+    expect(blocks.map((b) => b.kind)).toEqual(["metadata", "text"]);
 
     const ask = blocks[1]!;
     expect(ask.label).toBe("A1");
     expect(ask.range.start.line).toBe(5);
-    expect(ask.range.end.line).toBe(9);
+    expect(ask.range.end.line).toBe(8);
     expect(ask.kindRange.start.character).toBe(0);
-    expect(ask.labelRange?.start.character).toBe(8);
-    expect(ask.attributes.map((a) => a.key)).toEqual([
-      "section",
-      "prompt",
-      "scalar",
-    ]);
+    expect(ask.labelRange?.start.character).toBe(6);
+    expect(ask.attributes.map((a) => a.key)).toEqual(["section", "prompt"]);
     expect(
       ask.attributes.find((a) => a.key === "prompt")?.range.start.line,
     ).toBe(7);
@@ -115,10 +106,9 @@ checkbox "A1" {
 
   it("skips comments and strings while finding the matching block brace", () => {
     const src = `
-scalar "A1" {
+text "A1" {
   # }
   prompt = "literal } brace"
-  scalar = "text"
 }
 
 terminate "End" {
@@ -127,10 +117,10 @@ terminate "End" {
 `;
     const blocks = scanProgramSource(src);
     expect(blocks.map((b) => `${b.kind}:${b.label}`)).toEqual([
-      "scalar:A1",
+      "text:A1",
       "terminate:End",
     ]);
-    expect(blocks[0]?.range.end.line).toBe(5);
+    expect(blocks[0]?.range.end.line).toBe(4);
   });
 });
 
@@ -138,40 +128,37 @@ describe("compileHcl", () => {
   it("preserves interleaved order across kinds", async () => {
     const hcl = `
 metadata { name = "X" }
-scalar "A1" {
+text "A1" {
   page = Screener.id
   prompt  = "?"
-  scalar  = "text"
 }
-scalar "A2" {
+text "A2" {
   page = Main.id
   prompt  = "?"
-  scalar  = "text"
 }
 `;
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
     const kinds = r.program!.map((p) => p.kind);
-    expect(kinds).toEqual(["metadata", "scalar", "scalar"]);
-    const scalars = r.program!.filter((p) => p.kind === "scalar") as Array<{
-      kind: "scalar";
+    expect(kinds).toEqual(["metadata", "text", "text"]);
+    const texts = r.program!.filter((p) => p.kind === "text") as Array<{
+      kind: "text";
       name: string;
       page?: { name: string };
     }>;
-    expect(scalars.map((a) => a.page?.name)).toEqual(["Screener", "Main"]);
+    expect(texts.map((a) => a.page?.name)).toEqual(["Screener", "Main"]);
   });
 
   it("reads native page references as typed relationships", async () => {
     const hcl = `
-scalar "Q1" {
+text "Q1" {
   page = Intro.id
   prompt  = "?"
-  scalar  = "text"
 }
 `;
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
-    const ask = r.program!.find((p) => p.kind === "scalar") as
+    const ask = r.program!.find((p) => p.kind === "text") as
       { page?: { name: string } } | undefined;
     expect(ask?.page).toEqual({
       kind: "resourceReference",
@@ -182,21 +169,19 @@ scalar "Q1" {
 
   it("accepts bare-HCL runtime refs on `when`", async () => {
     const hcl = `
-scalar "Q3" {
+text "Q3" {
   prompt = "?"
-  scalar = "text"
 }
 
-scalar "Q4" {
+text "Q4" {
   when   = Q3.presented
   prompt = "?"
-  scalar = "text"
 }
 `;
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
     const q4 = r.program!.find(
-      (p) => p.kind === "scalar" && (p as { name: string }).name === "Q4",
+      (p) => p.kind === "text" && (p as { name: string }).name === "Q4",
     ) as { when?: string } | undefined;
     expect(q4?.when).toBe("Q3.presented");
   });
@@ -236,16 +221,15 @@ checkbox "S1" {
   ]}
 }
 
-scalar "S2" {
+text "S2" {
   when   = contains(S1, 1) && length(S1) > 0
   prompt = "?"
-  scalar = "text"
 }
 `;
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
     const s2 = r.program!.find(
-      (p) => p.kind === "scalar" && (p as { name: string }).name === "S2",
+      (p) => p.kind === "text" && (p as { name: string }).name === "S2",
     ) as { when?: string } | undefined;
     expect(s2?.when).toBe("contains(S1, 1) && length(S1) > 0");
   });
@@ -271,20 +255,19 @@ param "PID" {
     // `${...}` inside a quoted Content string is preserved as-is for
     // runtime substitution; we don't strip or escape it.
     const hcl = `
-scalar "S1" {
+number "S1" {
   prompt = "What is your age?"
-  scalar = "integer"
+  integer = true
 }
 
-scalar "S2" {
+text "S2" {
   prompt = "You said ${"$"}{S1.value}, continue?"
-  scalar = "text"
 }
 `;
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
     const s2 = r.program!.find(
-      (p) => p.kind === "scalar" && (p as { name: string }).name === "S2",
+      (p) => p.kind === "text" && (p as { name: string }).name === "S2",
     ) as { prompt?: string } | undefined;
     expect(s2?.prompt).toBe("You said ${S1.value}, continue?");
   });
@@ -295,15 +278,14 @@ forEach "loop" {
   over = Q1.selected
   as   = "brand"
 
-  scalar "rating" {
+  number "rating" {
     prompt = "Rate ?"
-    scalar = "integer"
+    integer = true
   }
 
-  scalar "reason" {
+  text "reason" {
     when   = rating.value <= 2
     prompt = "Why ?"
-    scalar = "text"
   }
 }
 `;
@@ -368,9 +350,9 @@ forEach "loop" {
   over = Q0.value == 1 ? Q1.selected : null
   as   = "brand"
 
-  scalar "rating" {
+  number "rating" {
     prompt = "Rate?"
-    scalar = "integer"
+    integer = true
   }
 }
 `;
@@ -393,9 +375,9 @@ forEach "loop" {
   over = [for c in Q1.selected : c if c.value != 99]
   as   = "brand"
 
-  scalar "rating" {
+  number "rating" {
     prompt = "Rate?"
-    scalar = "integer"
+    integer = true
   }
 }
 `;
@@ -412,7 +394,7 @@ forEach "loop" {
   });
 
   it("preserves cross-kind document order inside forEach.body", async () => {
-    // `display` before `radio` before `scalar` — proves the recursive
+    // `display` before `radio` before `text` — proves the recursive
     // scanner recovers ordering across heterogeneous kinds inside a loop,
     // the same way the top-level scanner does across the program.
     const hcl = `
@@ -432,10 +414,9 @@ forEach "loop" {
     ]}
   }
 
-  scalar "reason" {
+  text "reason" {
     when   = rating.value <= 1
     prompt = "Why?"
-    scalar = "text"
   }
 }
 `;
@@ -448,14 +429,14 @@ forEach "loop" {
     expect(loop.body.map((b) => `${b.kind}:${b.name}`)).toEqual([
       "display:intro",
       "radio:rating",
-      "scalar:reason",
+      "text:reason",
     ]);
   });
 
   it("keeps template-expression string literals from corrupting forEach body scanning", async () => {
     const hcl = `
-scalar "S7" {
-  scalar = "integer"
+number "S7" {
+  integer = true
   prompt = "\${S2.value == 5 ? "For about how many years have you been in your current position?" : "How many years have you been in practice? If less than a year, please enter \\"0\\"."}"
 }
 
@@ -479,7 +460,7 @@ forEach "A2_loop" {
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
     expect(r.program?.map((resource) => resource.kind)).toEqual([
-      "scalar",
+      "number",
       "forEach",
     ]);
     const loop = r.program![1] as {
@@ -506,9 +487,9 @@ forEach "outer" {
     over = product.claims
     as   = "claim"
 
-    scalar "rating" {
+    number "rating" {
       prompt = "Rate \${claim.label}"
-      scalar = "integer"
+      integer = true
     }
   }
 }
@@ -570,9 +551,9 @@ forEach "loop" {
 
   it("parses `autoSet = { when = ..., value = ... }` on input resources using bare expressions", async () => {
     const hcl = `
-scalar "CNTMJR" {
+number "CNTMJR" {
   prompt = "?"
-  scalar = "integer"
+  integer = true
 }
 
 radio "Q1H" {

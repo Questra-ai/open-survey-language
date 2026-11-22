@@ -18,15 +18,13 @@ radio "preference" {
   ]
 }
 
-scalar "reason" {
+text "reason" {
   page = preferences.id
-  scalar = "text"
   prompt = "Why do you prefer it?"
 }
 
 # Alone on its page again, after the preferences page.
-scalar "comments" {
-  scalar = "text"
+text "comments" {
   prompt = "Anything else to add?"
   optional = true
 }

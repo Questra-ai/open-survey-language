@@ -14,15 +14,13 @@ metadata {
   name = "Smoke"
 }
 
-scalar "Q1" {
+number "Q1" {
   prompt = "How old are you?"
-  scalar = "number"
 }
 
-scalar "Q2" {
+text "Q2" {
   when   = Q1.presented
   prompt = "Thanks"
-  scalar = "text"
 }
 `;
 
@@ -31,8 +29,8 @@ describe("parseOslDocument", () => {
     const doc = await parseOslDocument(VALID_HCL);
     expect(doc.program?.map((resource) => resource.kind)).toEqual([
       "metadata",
-      "scalar",
-      "scalar",
+      "number",
+      "text",
     ]);
     expect(doc.scan.map((block) => block.label ?? block.kind)).toEqual([
       "metadata",
@@ -44,10 +42,9 @@ describe("parseOslDocument", () => {
 
   it("maps verifier findings onto the offending attribute range", async () => {
     const text = `
-scalar "Q1" {
+text "Q1" {
   when   = MissingQuestion.presented
   prompt = "?"
-  scalar = "text"
 }
 `;
     const doc = await parseOslDocument(text);
@@ -60,9 +57,8 @@ scalar "Q1" {
 
   it("reports verifier diagnostics for undeclared identifiers", async () => {
     const text = `
-scalar "S4a" {
+text "S4a" {
   prompt = "State?"
-  scalar = "text"
 }
 
 var "Region" {
@@ -143,7 +139,7 @@ describe("completeOsl", () => {
     const labels = completions.map((item) => item.label);
     expect(labels).toContain("radio");
     expect(labels).toContain("checkbox");
-    expect(labels).toContain("scalar");
+    expect(labels).toContain("text");
     expect(labels).toContain("matrix");
     expect(labels).toContain("maxdiff");
     expect(labels).toContain("conjoint");
@@ -175,8 +171,8 @@ describe("completeOsl", () => {
 describe("hoverOsl", () => {
   it("shows resource-kind documentation", async () => {
     const doc = await parseOslDocument(VALID_HCL);
-    const hover = hoverOsl(doc, positionOf(VALID_HCL, 'scalar "Q1"'));
-    expect(hover?.contents.value).toContain("Primitive-typed input");
+    const hover = hoverOsl(doc, positionOf(VALID_HCL, 'number "Q1"'));
+    expect(hover?.contents.value).toContain("Number input");
   });
 });
 

@@ -79,7 +79,12 @@ test("registry schemas and input metadata cover every fixture resource, includin
     RESOURCE_KINDS.length,
   );
   const inputKinds = new Set([
-    "scalar",
+    "text",
+    "number",
+    "date",
+    "time",
+    "textList",
+    "numberList",
     "radio",
     "checkbox",
     "rank",
@@ -108,9 +113,18 @@ test("registry schemas and input metadata cover every fixture resource, includin
           false,
           r.kind,
         );
-        // A single typed value has nothing to order; a best-worst screen is
-        // always answered.
-        const omitted = { scalar: ["input"], maxdiff: ["optional"] };
+        // A typed value has nothing to order and its opt-outs are `optOut`;
+        // a best-worst screen is always answered.
+        const typed = ["input", "noAnswer"];
+        const omitted = {
+          text: typed,
+          number: typed,
+          date: typed,
+          time: typed,
+          textList: typed,
+          numberList: typed,
+          maxdiff: ["optional"],
+        };
         if (!omitted[r.kind]?.includes("optional"))
           assert.equal(
             spec.schema.safeParse({ ...r, optional: "yes" }).success,
@@ -200,7 +214,7 @@ test("termination syntax acceptance remains distinct from typed reference resolu
 
 test("schema-linked validation checks constraint expression references", async () => {
   const result = await compileHcl(
-    'scalar "Q" {\n scalar = "text"\n prompt = "Q"\n validation = [{kind = "expression", expression = Missing.value > 0}]\n}',
+    'text "Q" {\n prompt = "Q"\n validation = [{expression = Missing.value > 0}]\n}',
   );
   const program = ProgramSchema.parse(result.program);
   assert.equal(program[0].validation[0].expression, "Missing.value > 0");
