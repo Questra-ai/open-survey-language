@@ -2788,11 +2788,115 @@
         },
         "scope": "resource"
       },
-      { "path": "attributes[*].label", "kind": "content", "scope": "resource" },
       {
-        "path": "attributes[*].levels[*].label",
+        "path": "attributes.choices[*].label",
         "kind": "content",
         "scope": "resource"
+      },
+      {
+        "path": "attributes.choices[*].levels.choices[*].label",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "attributes.choices[*].levels.expression",
+        "kind": "expression",
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "value": {
+                "type": "union",
+                "options": ["string", "number", "boolean"]
+              },
+              "label": "string"
+            },
+            "optional": []
+          }
+        },
+        "scope": "resource",
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "anyOf": [
+                  { "type": "string" },
+                  { "type": "number" },
+                  { "type": "boolean" }
+                ]
+              },
+              "label": { "type": "string" }
+            },
+            "required": ["value", "label"],
+            "additionalProperties": false
+          }
+        }
+      },
+      {
+        "path": "attributes.expression",
+        "kind": "expression",
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "name": "string",
+              "label": "string",
+              "levels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "fields": {
+                    "value": {
+                      "type": "union",
+                      "options": ["string", "number", "boolean"]
+                    },
+                    "label": "string"
+                  },
+                  "optional": []
+                }
+              }
+            },
+            "optional": []
+          }
+        },
+        "scope": "resource",
+        "resultSchema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "label": { "type": "string" },
+              "levels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "value": {
+                      "anyOf": [
+                        { "type": "string" },
+                        { "type": "number" },
+                        { "type": "boolean" }
+                      ]
+                    },
+                    "label": { "type": "string" }
+                  },
+                  "required": ["value", "label"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["name", "label", "levels"],
+            "additionalProperties": false
+          }
+        }
       },
       { "path": "noneLabel", "kind": "content", "scope": "resource" }
     ]

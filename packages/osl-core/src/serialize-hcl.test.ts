@@ -265,17 +265,35 @@ text "C4b" {
             name: "Q2",
             prompt: "Which would you choose?",
             profiles: "task",
-            attributes: [
-              {
-                name: "brand",
-                label: "Brand",
-                levels: [
-                  { value: "A", label: "Brand A" },
-                  { value: "B", label: "Brand B" },
-                ],
-              },
-            ],
+            attributes: {
+              kind: "static",
+              choices: [
+                {
+                  name: "brand",
+                  label: "Brand",
+                  levels: {
+                    kind: "static",
+                    choices: [
+                      { value: "A", label: "Brand A" },
+                      { value: "B", label: "Brand B" },
+                    ],
+                  },
+                },
+                {
+                  name: "price",
+                  label: "Price",
+                  levels: { kind: "expression", expression: "prices.choices" },
+                },
+              ],
+            },
             noneLabel: "None",
+          },
+          {
+            kind: "conjoint",
+            name: "Q3",
+            prompt: "And now?",
+            profiles: "task",
+            attributes: { kind: "expression", expression: "shared.value" },
           },
         ],
       },
@@ -283,6 +301,8 @@ text "C4b" {
 
     const hcl = serializeProgramToHcl(program);
     expect(hcl).toContain("design = prices");
+    expect(hcl).toContain("levels = prices.choices");
+    expect(hcl).toContain("attributes = shared.value");
     expect(hcl).toContain('from = file("Price \\"list\\".csv")');
     const parsed = await compileHcl(hcl);
     expect(parsed.error).toBeUndefined();

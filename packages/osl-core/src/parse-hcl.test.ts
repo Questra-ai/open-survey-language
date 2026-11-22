@@ -1217,25 +1217,84 @@ conjoint "preferred" {
           name: "preferred",
           prompt: "Which would you choose?",
           profiles: "task",
-          attributes: [
-            {
-              name: "brand",
-              label: "Brand",
-              levels: [
-                { value: "acme", label: "Acme" },
-                { value: "bolt", label: "Bolt" },
-              ],
-            },
-            {
-              name: "price",
-              label: "Price",
-              levels: [{ value: 399, label: "$399" }],
-            },
-          ],
+          attributes: {
+            kind: "static",
+            choices: [
+              {
+                name: "brand",
+                label: "Brand",
+                levels: {
+                  kind: "static",
+                  choices: [
+                    { value: "acme", label: "Acme" },
+                    { value: "bolt", label: "Bolt" },
+                  ],
+                },
+              },
+              {
+                name: "price",
+                label: "Price",
+                levels: {
+                  kind: "static",
+                  choices: [{ value: 399, label: "$399" }],
+                },
+              },
+            ],
+          },
           noneLabel: "None of these",
           annotations: { "osl/widget": "card" },
         },
       ]);
+    });
+
+    it("reads attributes and levels that reference a shared list", async () => {
+      const r = await compileHcl(`
+choiceList "brands" {
+  choices = [{ value = "acme", label = "Acme" }, { value = "bolt", label = "Bolt" }]
+}
+
+conjoint "byLevels" {
+  prompt     = "Which would you choose?"
+  profiles   = task
+  attributes = [{ name = "brand", label = "Brand", levels = brands.choices }]
+}
+
+conjoint "byAttributes" {
+  prompt     = "Which would you choose?"
+  profiles   = task
+  attributes = phoneAttributes.value
+}
+`);
+      expect(r.error).toBeUndefined();
+      const [, byLevels, byAttributes] = ProgramSchema.parse(r.program);
+      expect(byLevels).toMatchObject({
+        attributes: {
+          kind: "static",
+          choices: [
+            {
+              name: "brand",
+              label: "Brand",
+              levels: { kind: "expression", expression: "brands.choices" },
+            },
+          ],
+        },
+      });
+      expect(byAttributes).toMatchObject({
+        attributes: {
+          kind: "expression",
+          expression: "phoneAttributes.value",
+        },
+      });
+    });
+
+    it("rejects attributes that are neither a list nor an expression", async () => {
+      expect(
+        (
+          await compileHcl(
+            'conjoint "c" {\n  prompt = "P"\n  profiles = task\n  attributes = "brand"\n}\n',
+          )
+        ).error,
+      ).toContain('conjoint "c" attributes must be a list such as');
     });
 
     it("rejects an unknown field on an attribute or a level", async () => {

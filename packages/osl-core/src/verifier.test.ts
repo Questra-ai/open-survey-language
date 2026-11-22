@@ -1439,21 +1439,28 @@ describe("verifyProgram", () => {
         name: "Q5",
         prompt: "Which?",
         profiles: "task",
-        attributes: [
-          {
-            name: "brand",
-            label: "Brand",
-            levels: [
-              { value: "acme", label: "Acme" },
-              { value: "bolt", label: "Bolt" },
-            ],
-          },
-        ],
+        attributes: {
+          kind: "static",
+          choices: [
+            {
+              name: "brand",
+              label: "Brand",
+              levels: {
+                kind: "static",
+                choices: [
+                  { value: "acme", label: "Acme" },
+                  { value: "bolt", label: "Bolt" },
+                ],
+              },
+            },
+          ],
+        },
         ...overrides,
       }) as Resource;
-    const inLoop = (ask: Resource, expression: string) =>
+    const inLoop = (ask: Resource, expression: string, ...shared: Resource[]) =>
       verifyProgram(
         program(
+          ...shared,
           {
             kind: "table",
             name: "phoneDesign",
@@ -1501,6 +1508,85 @@ describe("verifyProgram", () => {
           "program[2].body[1].expression",
           [
             'expression references "Q5.none" but conjoint "Q5" does not expose ".none": a conjoint has `.none` only where it offers a none option with `noneLabel`',
+          ],
+        ],
+      ]);
+    });
+
+    it("reads levels from a shared list and types them from it", () => {
+      const brands = {
+        kind: "choiceList",
+        name: "brands",
+        choices: [
+          { value: 1, label: "Acme" },
+          { value: 2, label: "Bolt" },
+        ],
+      } as Resource;
+      const fromList = (expression: string) =>
+        conjoint({
+          attributes: {
+            kind: "static",
+            choices: [
+              {
+                name: "brand",
+                label: "Brand",
+                levels: { kind: "expression", expression },
+              },
+            ],
+          },
+        });
+      expect(
+        inLoop(
+          fromList("brands.choices"),
+          "Q5.selected.brand.value + 1",
+          brands,
+        ),
+      ).toEqual([]);
+      expect(
+        inLoop(fromList("brands.choices"), "Q5.selected.price", brands),
+      ).toEqual([
+        [
+          "program[3].body[1].expression",
+          ['expression object does not expose member "price"'],
+        ],
+      ]);
+      expect(
+        inLoop(fromList("missing.choices"), "Q5.answered").map(
+          ([path]) => path,
+        ),
+      ).toEqual(["program[2].body[0].attributes.choices[0].levels.expression"]);
+      expect(inLoop(fromList('"acme"'), "Q5.answered")).toEqual([
+        [
+          "program[2].body[0].attributes.choices[0].levels.expression",
+          [
+            "expression produces string but this field expects Array<{ value: string | number | boolean, label: string }>",
+            "literal expression result violates schema: Invalid input: expected array, received string",
+          ],
+        ],
+      ]);
+    });
+
+    it("reads the attributes from a shared list", () => {
+      const shared = {
+        kind: "var",
+        name: "phoneAttributes",
+        expression:
+          '[{ name = "brand", label = "Brand", levels = [{ value = 1, label = "Acme" }] }]',
+      } as Resource;
+      const fromList = (expression: string) =>
+        conjoint({ attributes: { kind: "expression", expression } });
+      expect(
+        inLoop(fromList("phoneAttributes"), "Q5.selected.brand.label", shared),
+      ).toEqual([]);
+      expect(
+        inLoop(fromList("missing"), "Q5.answered").map(([path]) => path),
+      ).toEqual(["program[2].body[0].attributes.expression"]);
+      expect(inLoop(fromList("1"), "Q5.answered")).toEqual([
+        [
+          "program[2].body[0].attributes.expression",
+          [
+            "expression produces integer but this field expects Array<{ name: string, label: string, levels: Array<{ value: string | number | boolean, label: string }> }>",
+            "literal expression result violates schema: Invalid input: expected array, received number",
           ],
         ],
       ]);

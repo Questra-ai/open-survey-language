@@ -2727,41 +2727,92 @@
             "when": { "type": "string", "minLength": 1 },
             "profiles": { "type": "string", "minLength": 1 },
             "attributes": {
-              "minItems": 1,
-              "type": "array",
-              "items": {
-                "type": "object",
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64,
-                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                  },
-                  "label": { "type": "string" },
-                  "levels": {
-                    "minItems": 1,
-                    "type": "array",
-                    "items": {
-                      "type": "object",
-                      "properties": {
-                        "value": {
-                          "anyOf": [
-                            { "type": "string" },
-                            { "type": "number" },
-                            { "type": "boolean" }
-                          ]
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "static" },
+                    "choices": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                          },
+                          "label": { "type": "string" },
+                          "levels": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "static"
+                                  },
+                                  "choices": {
+                                    "minItems": 1,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "value": {
+                                          "anyOf": [
+                                            { "type": "string" },
+                                            { "type": "number" },
+                                            { "type": "boolean" }
+                                          ]
+                                        },
+                                        "label": { "type": "string" }
+                                      },
+                                      "required": ["value", "label"],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": ["kind", "choices"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "expression"
+                                  },
+                                  "expression": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": ["kind", "expression"],
+                                "additionalProperties": false
+                              }
+                            ]
+                          }
                         },
-                        "label": { "type": "string" }
-                      },
-                      "required": ["value", "label"],
-                      "additionalProperties": false
+                        "required": ["name", "label", "levels"],
+                        "additionalProperties": false
+                      }
                     }
-                  }
+                  },
+                  "required": ["kind", "choices"],
+                  "additionalProperties": false
                 },
-                "required": ["name", "label", "levels"],
-                "additionalProperties": false
-              }
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": { "type": "string", "const": "expression" },
+                    "expression": { "type": "string", "minLength": 1 }
+                  },
+                  "required": ["kind", "expression"],
+                  "additionalProperties": false
+                }
+              ]
             },
             "noneLabel": { "type": "string" }
           },
