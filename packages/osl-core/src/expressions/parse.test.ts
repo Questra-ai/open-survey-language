@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { parseExpression, type Node } from "./parse.ts";
+
+function parse(expr: string): Node {
+  const parsed = parseExpression(expr);
+  if (!parsed.ok) throw new Error(parsed.error);
+  return parsed.node;
+}
+
+describe("for-expressions", () => {
+  it("parses a list comprehension with an `if` filter", () => {
+    expect(parse("[for r in Q.rows : r if Q.value[r.value] == 1]").t).toBe(
+      "listFor",
+    );
+  });
+  it("parses a two-symbol iteration `[for k, v in obj : ...]`", () => {
+    const node = parse("[for k, v in obj : v]");
+    if (node.t !== "listFor") throw new Error("expected listFor");
+    expect(node.keyVar).toBe("k");
+    expect(node.valueVar).toBe("v");
+  });
+  it("parses an object comprehension", () => {
+    const node = parse("{for c in Q.selected : c.value => c.label}");
+    if (node.t !== "objectFor") throw new Error("expected objectFor");
+    expect(node.grouping).toBe(false);
+  });
+  it("parses an object comprehension with grouping `...`", () => {
+    const node = parse("{for c in items : c.region => c.value...}");
+    if (node.t !== "objectFor") throw new Error("expected objectFor");
+    expect(node.grouping).toBe(true);
+  });
+  it("supports nested for-expressions in body and source position", () => {
+    expect(
+      parse("[for r in grid.rows : [for c in grid.columns : c.label]]").t,
+    ).toBe("listFor");
+    expect(parse("[for x in [for y in arr : y.foo] : x]").t).toBe("listFor");
+  });
+  it("handles ternaries inside the body without confusing the for-separator", () => {
+    const node = parse('[for x in arr : x.foo > 0 ? "yes" : "no"]');
+    if (node.t !== "listFor") throw new Error("expected listFor");
+    expect(node.body.t).toBe("cond");
+  });
+});
+
+describe("splat expressions", () => {
+  it("parses `arr[*].foo` and bare `arr[*]` as list comprehensions", () => {
+    expect(parse("arr[*].foo").t).toBe("listFor");
+    expect(parse("arr[*]").t).toBe("listFor");
+    expect(parse("arr[ * ].foo").t).toBe("listFor");
+  });
+  it("lifts a splat inside a call argument", () => {
+    const node = parse("length(Q.selected[*].label)");
+    if (node.t !== "call") throw new Error("expected call");
+    expect(node.args[0]!.t).toBe("listFor");
+  });
+});
+
+describe("HCL object-literal syntax (`{ key = value }`)", () => {
+  it("parses a bare HCL object literal with `=` separators", () => {
+    const node = parse("{ a = 1, b = 2 }");
+    if (node.t !== "obj") throw new Error("expected obj");
+    expect(node.entries.map(([k]) => k)).toEqual(["a", "b"]);
+  });
+  it("parses an object literal as the body of a `for`-expression", () => {
+    const node = parse("[for r in arr : { label = r.label, code = r.value }]");
+    if (node.t !== "listFor") throw new Error("expected listFor");
+    if (node.body.t !== "obj") throw new Error("expected obj body");
+    expect(node.body.entries.map(([k]) => k)).toEqual(["label", "code"]);
+  });
+  it("does not rewrite comparison operators inside an object literal", () => {
+    const node = parse(
+      "{ flag = Q.value == 1, count = length(Q.value) >= 5, mismatch = a != b }",
+    );
+    if (node.t !== "obj") throw new Error("expected obj");
+    expect(node.entries.length).toBe(3);
+  });
+  it("preserves `=` inside string values", () => {
+    const node = parse('{ a = "x = y", b = c }');
+    if (node.t !== "obj") throw new Error("expected obj");
+    const value = node.entries.find(([k]) => k === "a")?.[1];
+    if (value?.t !== "lit") throw new Error("expected lit");
+    expect(value.v).toBe("x = y");
+  });
+  it("handles nested object literals", () => {
+    const node = parse("{ outer = { inner = { deep = 1 } } }");
+    if (node.t !== "obj") throw new Error("expected obj");
+    const outer = node.entries[0]![1];
+    if (outer.t !== "obj") throw new Error("expected nested obj");
+    expect(outer.entries[0]![1].t).toBe("obj");
+  });
+  it("does not rewrite `=` outside braces", () => {
+    expect(parse("Q.value == 1").t).toBe("bin");
+  });
+});

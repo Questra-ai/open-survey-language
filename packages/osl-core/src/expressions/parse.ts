@@ -2,8 +2,7 @@
  * Acorn-based parser for the JS-subset expression language.
  *
  * Expression strings (`when`, `expression`, `over`, a choice's `when`, etc.)
- * are parsed into a small internal AST. Equivalence checking lives in
- * `./normalize.ts`; the AST type is shared.
+ * are parsed into a small internal AST.
  */
 import { parseExpressionAt } from "acorn";
 import type { Expression } from "../shared/expression.ts";
@@ -135,19 +134,8 @@ function stripComputedKeys(node: Node): Node {
   return mapped;
 }
 
-/**
- * Parse an expression for use as a substitution body in `EquivalenceEnv.defs`.
- * Returns `undefined` if the expression doesn't parse — callers should skip
- * unparseable vars rather than treating them as opaque strings, since
- * substituting an unknown body would produce false matches.
- */
-export function parseExpressionForDef(expr: Expression): Node | undefined {
-  const parsed = parseExpression(expr);
-  return parsed.ok ? parsed.node : undefined;
-}
-
 // ---------------------------------------------------------------------------
-// AST utilities — shared by normalize / env / serialize.
+// AST utilities.
 // ---------------------------------------------------------------------------
 
 /**
@@ -207,46 +195,6 @@ export function mapChildren(node: Node, fn: (n: Node) => Node): Node {
     default:
       return node;
   }
-}
-
-/**
- * Rename every bare-identifier reference of `from` to `to`, leaving
- * everything else untouched. Used by the arrow-function unwrapping rule
- * in `normalize` to canonicalize a filter param onto the conventional
- * `choice` name so `(c) => c.value !== 10` and `choice.value !== 10`
- * collapse to the same shape. Renaming is by-name (no scope analysis) —
- * filter expressions never shadow inner scopes in practice and the only
- * call site invokes this once per arrow body before the wrapper is
- * stripped, so name capture isn't reachable.
- */
-export function renameIdent(node: Node, from: string, to: string): Node {
-  if (node.t === "ident" && node.name === from) {
-    return { t: "ident", name: to };
-  }
-  // For-expression iter vars shadow the outer scope: if `from` is bound by the
-  // for, do not rename inside its sub-expressions (source still gets renamed —
-  // it's evaluated in the outer scope).
-  if (node.t === "listFor" || node.t === "objectFor") {
-    const shadowed = node.valueVar === from || node.keyVar === from;
-    const renameUnderShadow = (n: Node): Node =>
-      shadowed ? n : renameIdent(n, from, to);
-    if (node.t === "listFor") {
-      return {
-        ...node,
-        source: renameIdent(node.source, from, to),
-        body: renameUnderShadow(node.body),
-        filter: node.filter ? renameUnderShadow(node.filter) : undefined,
-      };
-    }
-    return {
-      ...node,
-      source: renameIdent(node.source, from, to),
-      keyExpr: renameUnderShadow(node.keyExpr),
-      valueExpr: renameUnderShadow(node.valueExpr),
-      filter: node.filter ? renameUnderShadow(node.filter) : undefined,
-    };
-  }
-  return mapChildren(node, (n) => renameIdent(n, from, to));
 }
 
 // ---------------------------------------------------------------------------

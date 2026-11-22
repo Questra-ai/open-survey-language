@@ -1,7 +1,4 @@
-/**
- * Stringify the internal AST. Used as a normal-form key for equivalence
- * comparison and as a stable hash for OR-chain dedup.
- */
+/** Stringify the internal AST. */
 import type { Node } from "./parse.ts";
 
 export function serialize(node: Node): string {
