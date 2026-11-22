@@ -151,9 +151,9 @@ table "segments" {
   reference data or settings. A host sets a size limit for reading contents and
   may refuse a content read as a platform diagnostic.
 
-- A bare `file("name")` is written only where an element takes a file:
-  [`table.from`](elements/table.md), with a fixed name. There the host reads
-  the file's bytes; the normalized resource stores the name. The host, not the language, validates the file's
+- A bare `file("name")` is written only as [`table.from`](elements/table.md),
+  with a fixed name. There the host reads the file's bytes; the normalized
+  resource stores the name. The host, not the language, validates the file's
   type and contents. A bare `file(…)` in content or in any other expression is a
   `low` finding that says to add a member.
 - A name is 1 to 255 characters and contains no `\` and no control character.

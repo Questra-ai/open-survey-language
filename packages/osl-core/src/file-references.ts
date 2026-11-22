@@ -3,14 +3,14 @@
  *
  * A survey names a file with `file("name")`; the host stores the bytes. In
  * content and expressions the file is read through a member (`.url`, `.text`
- * or `.json`); a bare call is written only where an element takes a file
- * (`table.from`), and anywhere else is a finding. So that a host can check, before the survey runs, that every file exists, each
- * name must be known statically. The argument of `file()` is therefore a
- * string literal. It may hold `${…}` slots, but only ones the compiler can
- * enumerate: `<iterator>.value` or `<iterator>.label`, where the iterator
- * belongs to an enclosing `forEach` whose `over` expands to a finite static
- * list (see `./loop-source-expansion.ts`). Anything else — an answer, a
- * received value, a computation — is an error.
+ * or `.json`); a bare call is written only as `table.from`, and anywhere
+ * else is a finding. So that a host can check, before the survey runs, that
+ * every file exists, each name must be known statically. The argument of
+ * `file()` is therefore a string literal. It may hold `${…}` slots, but only
+ * ones the compiler can enumerate: `<iterator>.value` or `<iterator>.label`,
+ * where the iterator belongs to an enclosing `forEach` whose `over` expands to
+ * a finite static list (see `./loop-source-expansion.ts`). Anything else — an
+ * answer, a received value, a computation — is an error.
  *
  * Pure and portable: no file access and no expression evaluation.
  */
@@ -72,7 +72,7 @@ function bareFileReason(call: Extract<Node, { t: "call" }>): string {
     typeof argument.v === "string"
       ? fileCallSource(argument.v)
       : `${FILE_FUNCTION}(…)`;
-  return `${shown} is a file; read it through a member: ${shown}.url for a URL, .text for its contents as text or .json for its contents as values. A bare ${FILE_FUNCTION}(…) is written only where an element takes a file, such as table.from`;
+  return `${shown} is a file; read it through a member: ${shown}.url for a URL, .text for its contents as text or .json for its contents as values. A bare ${FILE_FUNCTION}(…) is written only as table.from`;
 }
 
 /** Most file names one `file()` call may enumerate to. */

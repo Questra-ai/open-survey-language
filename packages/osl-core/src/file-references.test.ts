@@ -87,7 +87,7 @@ var "wrong" {
 }
 `);
     const bare = (name: string) =>
-      `file("${name}") is a file; read it through a member: file("${name}").url for a URL, .text for its contents as text or .json for its contents as values. A bare file(…) is written only where an element takes a file, such as table.from`;
+      `file("${name}") is a file; read it through a member: file("${name}").url for a URL, .text for its contents as text or .json for its contents as values. A bare file(…) is written only as table.from`;
     expect(referencedFiles(p).findings).toEqual([
       { path: "program[1].content", level: "low", reason: bare("logo.png") },
       {
