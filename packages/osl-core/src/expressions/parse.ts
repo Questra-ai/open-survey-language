@@ -1,5 +1,6 @@
 /**
- * Acorn-based parser for the JS-subset expression language.
+ * Parser for OSL expressions. An HCL expression is rewritten into the form
+ * Acorn reads (for example `{ a = 1 }` becomes `{ a: 1 }`) and parsed with it.
  *
  * Expression strings (`when`, `expression`, `over`, a choice's `when`, etc.)
  * are parsed into a small internal AST.
