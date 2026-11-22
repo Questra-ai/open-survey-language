@@ -163,8 +163,8 @@ noAnswer: string | null                // configured opt-out code
 entryTrace: number[] | null            // null when disabled; [] before sampling
 ```
 
-These are expression members, not a required JSON transport envelope. Bare resource
-access may retain its existing value alias. `selected.label` is the resolved label
+These are expression members, not a required JSON transport envelope. An element's
+name on its own is not its answer: the answer is read as `.value`. `selected.label` is the resolved label
 snapshot for the selected answer, not unevaluated Content source. Deliberately omit
 source, showIf, terminate, grouping and input configuration from selected; these are
 not respondent answers. That changes current broad Choice-shaped documentation

@@ -40,7 +40,11 @@ export type { RecordingResource } from "./recording.ts";
 export type { TextHighlightResource } from "./text-highlight.ts";
 export type { TerminateResource } from "./terminate.ts";
 export type { OutcomeResource } from "./outcome.ts";
-export { checkOutcomeReference } from "./outcome.ts";
+export {
+  BUILT_IN_OUTCOMES,
+  checkOutcomeReference,
+  DEFAULT_TERMINATE_OUTCOME,
+} from "./outcome.ts";
 
 // Re-export per-kind schemas for direct zod consumption (e.g. testing).
 export { VarResourceSchema } from "./var.ts";
