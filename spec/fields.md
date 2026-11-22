@@ -678,7 +678,7 @@ Output schema: [custom](outputs/custom.json). Cross-field refinements remain nor
 
 [skip element guide](elements/skip.md)
 
-Jumps forward to a later question or display (`to`, a reference) when `when` holds; the elements it passes over are shown only when `when` is false.
+Jumps forward to a later question, display or page (`to`, a reference) when `when` holds; the elements it passes over are shown only when `when` is false.
 
 HCL form: one quoted identifier label.
 

@@ -159,7 +159,7 @@ registered type.
 |                      | [param](elements/param.md)                 | A typed value supplied from outside            |
 |                      | [var](elements/var.md)                     | Typed derived values                           |
 |                      | [custom](elements/custom.md)               | Something no other element describes           |
-| Routing and outcomes | [skip](elements/skip.md)                   | Jump to a downstream question or screen        |
+| Routing and outcomes | [skip](elements/skip.md)                   | Jump to a downstream question, screen or page  |
 |                      | [quota](elements/quota.md)                 | Named cells with limits on completes           |
 |                      | [terminate](elements/terminate.md)         | End a survey path                              |
 |                      | [outcome](elements/outcome.md)             | A way the survey can end, and its disposition  |

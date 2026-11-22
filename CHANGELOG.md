@@ -30,8 +30,8 @@ so this entry describes the language as it is, not how it got here.
   `label` and the translated closing `message`; a `terminate` may name one as a
   reference (`outcome = underage`). An outcome is never required: a `terminate`
   with none ends with the built-in outcome `screenOut`, and finishing without a
-  terminate ends with the built-in outcome `complete`. A `skip` jumps forward to a later question or
-  `display` named by reference (`to = Q9`). A `quota` holds `cell` blocks with a
+  terminate ends with the built-in outcome `complete`. A `skip` jumps forward to a later question,
+  `display` or `page` named by reference (`to = Q9`). A `quota` holds `cell` blocks with a
   `when` and a required `limit`, an optional `overQuota` outcome, and outputs
   `<quota>.<cell>.full` and `<quota>.cells`. A `param` has a `type`, optional
   `choices` and `default`, and outputs `value`, `supplied` and `selected`. A `var`

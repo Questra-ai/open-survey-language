@@ -59,9 +59,9 @@ A page with no element in it shows nothing.
 ### Routing, data and declarations
 
 `skip`, `terminate` and `quota` take effect where they are written: after the
-positions before them and before the positions after them. A `skip` to an element
-nested in a page goes to that page; the target is still the element, never the
-page. Data elements (`param`, `var`, `assign`) and declarations (`outcome`,
+positions before them and before the positions after them. A `skip` may name a
+page and lands on it; a `skip` to an element nested in a page goes to that page
+too, its target still being the element. Data elements (`param`, `var`, `assign`) and declarations (`outcome`,
 `choiceList`, `table`, `metadata`) are not pages, and their place in the
 document does not change the order.
 

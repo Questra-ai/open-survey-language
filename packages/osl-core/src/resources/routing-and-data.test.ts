@@ -124,7 +124,7 @@ var "v" { expression = finish.presented || done.label }`),
 });
 
 describe("skip", () => {
-  it("jumps forward to a later question or display", async () => {
+  it("jumps forward to a later question, display or page", async () => {
     expect(
       await findings(`${S1}
 skip "afterS1" {
@@ -136,7 +136,7 @@ ${later("Q9")}`),
     ).toEqual([]);
   });
 
-  it("reports a destination that is missing, not a question or display, or earlier", async () => {
+  it("reports a destination that is missing, not a question, display or page, or earlier", async () => {
     const reasons = async (source: string) =>
       (await findings(source)).filter(([path]) => path === "program[2].to");
     expect(
@@ -153,7 +153,7 @@ ${later("Q9")}`),
         "program[2].to",
         "low",
         [
-          'skip destination "o" is not a question or display: it names a `outcome`',
+          'skip destination "o" is not a question, display or page: it names a `outcome`',
         ],
       ],
     ]);
@@ -185,6 +185,73 @@ group "block" {
         "low",
         [
           'a skip cannot jump into, out of or within group "block", whose order is randomized: "further on" has no fixed meaning there',
+        ],
+      ],
+    ]);
+  });
+
+  it("lands on a page it names, judged at the page's position", async () => {
+    const page = (name: string, body: string) => `page "${name}" {\n${body}\n}`;
+    expect(
+      await findings(`${S1}
+skip "toEnd" {
+  when = S1.value == 1
+  to   = closing
+}
+${page("middle", later("Q2"))}
+${page("closing", later("Q9"))}`),
+    ).toEqual([]);
+    expect(
+      await findings(`${S1}
+${page("opening", later("Q2"))}
+skip "back" { to = opening }`),
+    ).toEqual([
+      [
+        "program[2].to",
+        "low",
+        [
+          'skip destination "opening" comes before the skip; a skip only jumps forward',
+        ],
+      ],
+    ]);
+    expect(
+      await findings(`${S1}
+skip "s" {
+  when = S1.value == 1
+  to   = second
+}
+group "block" {
+  randomize = "shuffle"
+  ${page("first", later("Q2"))}
+  ${page("second", later("Q3"))}
+}`),
+    ).toEqual([
+      [
+        "program[1].to",
+        "low",
+        [
+          'a skip cannot jump into, out of or within group "block", whose order is randomized: "further on" has no fixed meaning there',
+        ],
+      ],
+    ]);
+  });
+
+  it("makes the pages an unconditional skip passes over unreachable, not the page it lands on", async () => {
+    expect(
+      await findings(`${S1}
+skip "always" { to = closing }
+page "middle" {
+${later("Q2")}
+}
+page "closing" {
+${later("Q9")}
+}`),
+    ).toEqual([
+      [
+        "program[2]",
+        "low",
+        [
+          "`middle` is unreachable: the unconditional skip `always` always jumps to `closing`, skipping every step in between for all respondents. Add a `when` to the skip, re-point it, or move this step out of the skipped range.",
         ],
       ],
     ]);

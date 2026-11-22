@@ -663,7 +663,7 @@ skip "afterQ5" { to = Q9 }
     const quotedTo = await compileHcl('skip "afterQ5" { to = "Q9" }');
     expect(quotedTo.error).toBe(
       "HCL compile error: " +
-        "survey.osl:1,23-27: to must name a later question or display without quotes, for example `to = Q9`",
+        "survey.osl:1,23-27: to must name a later question, display or page without quotes, for example `to = Q9`",
     );
     const member = await compileHcl(
       'quota "q" {\n  outcome = x.id\n  cell "a" {\n    when = true\n    limit = 1\n  }\n}',

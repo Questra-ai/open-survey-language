@@ -1,13 +1,14 @@
 /**
- * `skip` — a conditional jump forward to a later question or screen.
+ * `skip` — a conditional jump forward to a later question, screen or page.
  *
  *     skip "afterQ5" {
  *       when = Q5.value == 2
  *       to   = Q9
  *     }
  *
- * `to` names the destination (a reference, not a quoted string). The
- * elements a skip passes over are shown only when its `when` is false;
+ * `to` names the destination (a reference, not a quoted string): a
+ * question, a `display` or a `page`, which the skip lands on. The elements a
+ * skip passes over are shown only when its `when` is false;
  * without `when` they are never shown.
  */
 import { z } from "zod";
@@ -24,7 +25,7 @@ export const SkipResourceSchema = z.object({
   kind: z.literal("skip"),
   name: IdentifierSchema,
   when: expressionField("boolean").optional(),
-  /** The later question or display the skip goes to, by name. */
+  /** The later question, display or page the skip goes to, by name. */
   to: IdentifierSchema,
   ...ANNOTATION_FIELDS,
 });
@@ -34,7 +35,7 @@ export const skipKind = defineResource<SkipResource>({
   kind: "skip",
   schema: SkipResourceSchema,
   description:
-    "Jumps forward to a later question or display (`to`, a reference) when `when` holds; the elements it passes over are shown only when `when` is false.",
+    "Jumps forward to a later question, display or page (`to`, a reference) when `when` holds; the elements it passes over are shown only when `when` is false.",
   authoring: "named",
   members: {},
   toHcl(resource, ctx) {
@@ -62,7 +63,7 @@ export const skipKind = defineResource<SkipResource>({
             to: readNameReference(
               body["to"],
               "to",
-              "a later question or display",
+              "a later question, display or page",
               "Q9",
             ),
           }
@@ -85,7 +86,7 @@ export const skipKind = defineResource<SkipResource>({
       ctx.emit({
         path,
         level: "low",
-        reason: `skip destination "${resource.to}" is not a question or display: it names a \`${target.kind}\``,
+        reason: `skip destination "${resource.to}" is not a question, display or page: it names a \`${target.kind}\``,
       });
     } else {
       const from = flowPosition(ctx.path);

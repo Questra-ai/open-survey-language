@@ -2,8 +2,9 @@ import type { Resource } from "./index.ts";
 
 /**
  * Resource kinds that may appear as `skip.to`. A skip is respondent
- * navigation to the next question or instruction screen — not a jump into
- * flow-control or infrastructure resources.
+ * navigation to a later question, instruction screen or page — not a jump
+ * into flow-control or infrastructure resources. A skip to a page lands on
+ * that page.
  */
 export const SKIP_TARGET_KINDS: ReadonlySet<Resource["kind"]> = new Set([
   "text",
@@ -25,6 +26,7 @@ export const SKIP_TARGET_KINDS: ReadonlySet<Resource["kind"]> = new Set([
   "textHighlight",
   "custom",
   "display",
+  "page",
 ]);
 
 export function isValidSkipTargetKind(kind: Resource["kind"]): boolean {

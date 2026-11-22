@@ -47,7 +47,7 @@ text "comments" {
 }
 ```
 
-Routing (`skip`, `terminate`) and `quota` take effect where they are written, between the positions before and after them. A `skip` to an element in a page goes to that page. Data elements and declarations are not pages. A page with no element in it shows nothing. The [order contract](../../docs/pages.md#order) covers groups, loops and randomization.
+Routing (`skip`, `terminate`) and `quota` take effect where they are written, between the positions before and after them. A `skip` may name a page as its destination and lands on it; a `skip` to an element in a page goes to that page too. Data elements and declarations are not pages. A page with no element in it shows nothing. The [order contract](../../docs/pages.md#order) covers groups, loops and randomization.
 
 ## Outputs and dependencies
 

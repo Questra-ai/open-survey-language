@@ -278,8 +278,8 @@ utilities are provided by the core. `when` conditions control resource participa
 
 A field that names another element is written as its name, never as a quoted
 string: `terminate.outcome`, `quota.outcome`, `skip.to` and `assign.design`. Every such name must
-resolve; an unknown name is an error. A `skip` jumps forward to a later question or
-`display`. The elements it passes over are shown only when its `when` is false
+resolve; an unknown name is an error. A `skip` jumps forward to a later question,
+`display` or `page`, and a skip to a page lands on that page. The elements it passes over are shown only when its `when` is false
 (never, when it has no `when`), so every tool derives their visibility the same
 way. A skip into, out of or within a `group` whose order is randomized is an error,
 because "further on" has no fixed meaning there.
