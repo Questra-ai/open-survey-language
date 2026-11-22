@@ -1,0 +1,49 @@
+{
+  "source": "custom \"Q5\" {\n  prompt    = \"Click the products that catch your eye.\"\n  component = \"acme/heatmap-click\"\n  outputs = {\n    count   = { type = \"integer\", minimum = 0, maximum = 3 }\n    regions = { type = \"array\", items = { type = \"string\" } }\n  }\n}\nvar \"sawOurBrand\" {\n  expression = contains(Q5.regions, \"acme\")\n}\n",
+  "member": "regions",
+  "memberOffset": 295,
+  "hoverOffset": 296,
+  "referenceOffset": 293,
+  "expectedType": "Array<string>",
+  "forbidden": ["value", "selected", "optOut"],
+  "invalid": "custom \"Q5\" {\n  prompt    = \"Click the products that catch your eye.\"\n  component = \"acme/heatmap-click\"\n  outputs = {\n    count   = { type = \"integer\", minimum = 0, maximum = 3, pattern = \"[0-3]\" }\n    regions = { type = \"array\", items = { type = \"string\" } }\n  }\n}\nvar \"sawOurBrand\" {\n  expression = contains(Q5.heat, \"acme\")\n}\n",
+  "errorText": "declares no output",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 4,
+          "character": 60
+        },
+        "end": {
+          "line": 4,
+          "character": 67
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "\"pattern\" is not a keyword an output schema may use; use type, properties, required, items, enum, minimum, maximum, minItems, maxItems, minLength or maxLength",
+      "start": 179,
+      "end": 186
+    },
+    {
+      "range": {
+        "start": {
+          "line": 9,
+          "character": 15
+        },
+        "end": {
+          "line": 9,
+          "character": 40
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "expression references \"Q5.heat\" but custom \"Q5\" declares no output \"heat\"",
+      "start": 302,
+      "end": 327
+    }
+  ]
+}
