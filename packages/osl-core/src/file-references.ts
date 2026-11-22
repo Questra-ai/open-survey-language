@@ -37,9 +37,9 @@ export type ReferencedFile = {
   /** The file name, as written (or enumerated) inside `file("…")`. */
   name: string;
   /**
-   * Where the reference is. A program path such as `program[3].prompt`,
-   * `program[5].from` or `program[2].translations["fr"]["prompt"]`; for a
-   * translation file entry, `translations["<locale>"]["<element>"]["<field>"]`.
+   * Where the reference is. A program path such as `program[3].prompt` or
+   * `program[5].from`; for a translation file entry,
+   * `translations["<locale>"]["<element>"]["<field>"]`.
    */
   path: string;
   /** Name of the translation file the reference comes from, when it has one. */
@@ -151,7 +151,7 @@ function loopOf(
 
 /**
  * Every file name a program references — in content fields, in expressions,
- * in inline `translations`, in the given translation files, and on
+ * in the given translation files, and on
  * `table.from` and `cross.designFile` — each with the path it came from, plus
  * a finding for every `file()` argument that cannot be enumerated.
  *
@@ -389,17 +389,6 @@ export function referencedFiles(
       scan(slot, path, loops, translationFile);
   };
 
-  /** Expressions of a `function` body: its statements are not dynamic fields. */
-  const scanStatements = (value: unknown, path: string): void => {
-    if (typeof value === "string") scan(value, path, []);
-    else if (Array.isArray(value))
-      value.forEach((item, i) => scanStatements(item, `${path}[${i}]`));
-    else if (value !== null && typeof value === "object")
-      for (const [key, item] of Object.entries(value))
-        if (!["kind", "name", "type", "as", "index", "returns"].includes(key))
-          scanStatements(item, `${path}.${key}`);
-  };
-
   const visit = (
     resources: ReadonlyArray<Resource>,
     base: string,
@@ -412,8 +401,6 @@ export function referencedFiles(
         addNamed(resource.from, `${path}.from`);
       if (resource.kind === "cross" && resource.designFile !== undefined)
         addNamed(resource.designFile, `${path}.designFile`);
-      if (resource.kind === "function")
-        scanStatements(resource.body, `${path}.body`);
       const spec = RESOURCE_KINDS.find((kind) => kind.kind === resource.kind);
       if (spec)
         visitDynamicFields(
@@ -421,8 +408,6 @@ export function referencedFiles(
           resource,
           (site, value) => {
             if (typeof value !== "string") return;
-            // Translations are read below, against the field they translate.
-            if (/^translations\b/.test(site.path)) return;
             const at = site.path ? `${path}.${site.path}` : path;
             if (site.contract.kind === "content") scanContent(value, at, loops);
             else if (site.contract.kind === "expression")
@@ -455,7 +440,7 @@ export function referencedFiles(
       entry.text,
       entry.path,
       loopsByResource.get(entry.translates.resourcePath) ?? [],
-      entry.origin === "file" ? entry.file : undefined,
+      entry.file,
     );
   }
   return { files, findings };

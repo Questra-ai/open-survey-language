@@ -32,7 +32,6 @@ const answer = (values: string[] | null) => ({
       value,
       label: value,
       otherText: null,
-      entryTrace: null,
     })) ?? [],
   answered: values !== null,
   presented: true,

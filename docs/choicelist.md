@@ -133,7 +133,7 @@ represent this output. For configuredDictionary the proposed output is:
 }
 ```
 
-These examples contain no questionnaire source mapping, respondent selections, other text, opt-out data or runtime telemetry.
+These examples contain no respondent selections, other text or opt-out data.
 
 ## Native references without the radio syntax change
 

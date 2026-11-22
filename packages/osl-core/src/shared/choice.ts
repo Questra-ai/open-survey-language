@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { ContentSchema } from "./content.ts";
-import { EntryTraceSpecSchema } from "./entry-trace.ts";
 import { expressionField } from "./expression.ts";
 import { IdentifierSchema } from "./identifier.ts";
 
@@ -38,14 +37,12 @@ export type ChoiceTerminate = z.infer<typeof ChoiceTerminateSchema>;
 
 /**
  * Choice-level otherSpecify flag. Optional `prompt` is the sub-prompt
- * shown above the free-text input. Optional `entryTrace` enables
- * character-length sampling on that follow-up open end.
+ * shown above the free-text input.
  */
 export const ChoiceOtherSpecifySchema = z.object({
   prompt: ContentSchema.optional(),
   /** Require nonempty text only when this choice is selected. Omission preserves target defaults. */
   required: z.boolean().optional(),
-  entryTrace: EntryTraceSpecSchema.optional(),
 });
 export type ChoiceOtherSpecify = z.infer<typeof ChoiceOtherSpecifySchema>;
 

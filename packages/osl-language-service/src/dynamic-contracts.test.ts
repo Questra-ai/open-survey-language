@@ -38,7 +38,7 @@ var "Result" {
  expression=NumberChoice.value
 }
 scalar "Future" {
- scalar="boolean"
+ scalar="text"
  prompt="Later"
 }
 `;

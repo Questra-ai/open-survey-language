@@ -8,7 +8,7 @@ Ends participation with a reason code and optional respondent-facing message.
 
 `when` controls participation and `code` names a termination reason. Omitted code maps to `screenOut`. If any outcome declarations exist, the code must match one; otherwise the current verifier remains permissive.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 
 ## Outputs and dependencies
 

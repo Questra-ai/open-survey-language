@@ -47,7 +47,6 @@ describe("declared pages", () => {
     '"${Intro.id}"',
     'Intro["id"]',
     "Intro.id.extra",
-    "Intro.telemetry",
     "true ? Intro.id : Intro.id",
     '"${Intro}"',
     '"$${Intro}"',

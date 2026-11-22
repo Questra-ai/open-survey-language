@@ -2,8 +2,7 @@ import { elementType, unanswered } from "../expressions/value-types.ts";
 /**
  * `conjoint` — Choice-Based Conjoint (CBC) input ask for ONE task.
  *
- * Replaces the conjoint arm of the deprecated `experiment` resource. A
- * `conjoint` block represents a SINGLE task — the respondent
+ * A `conjoint` block represents a SINGLE task — the respondent
  * compares the supplied `profiles` and picks one (or "none", if
  * enabled). To collect picks across the full multi-task design, wrap
  * the ask in a `forEach` over the upstream `cross`'s `assigned` field;
@@ -29,9 +28,6 @@ import { elementType, unanswered } from "../expressions/value-types.ts";
  *       includeNoneOption = true
  *       noneLabel         = "None of these"
  *       display           = "card"
- *
- *       # Optional dual-choice follow-up per task:
- *       dualChoice = { question = "Would you actually buy this?" }
  *     }
  *   }
  *
@@ -62,11 +58,6 @@ import {
 import { verifyInputResourceCommon } from "../verifier/input-resource.ts";
 import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
 
-const ConjointDualChoiceSchema = z.object({
-  question: ContentSchema,
-});
-export type ConjointDualChoice = { question: Content };
-
 export const ConjointResourceSchema = z.object({
   kind: z.literal("conjoint"),
   name: IdentifierSchema,
@@ -83,7 +74,6 @@ export const ConjointResourceSchema = z.object({
   noneLabel: ContentSchema.optional(),
   /** Visual layout. `"card"` = one panel per profile; `"table"` = side-by-side rows. */
   display: z.enum(["card", "table"]).optional(),
-  dualChoice: ConjointDualChoiceSchema.optional(),
   ...INPUT_FIELDS,
   ...RESOURCE_TAG_FIELDS,
 });
@@ -95,7 +85,6 @@ export type ConjointResource = {
   includeNoneOption?: boolean;
   noneLabel?: Content;
   display?: "card" | "table";
-  dualChoice?: ConjointDualChoice;
 } & InputFields &
   ResourceTags;
 
@@ -131,7 +120,6 @@ export const conjointKind: ResourceKindSpec<ConjointResource> & {
         `conjoint "${name}" display = "${displayRaw}" is invalid (use "card" or "table")`,
       );
     }
-    const dualChoice = readDualChoice(name, body["dualChoice"], ctx);
     return {
       kind: "conjoint",
       name,
@@ -142,7 +130,6 @@ export const conjointKind: ResourceKindSpec<ConjointResource> & {
       ...(displayRaw !== undefined
         ? { display: displayRaw as "card" | "table" }
         : {}),
-      ...(dualChoice !== undefined ? { dualChoice } : {}),
       ...ctx.readResourceTags(body),
     };
   },
@@ -153,33 +140,5 @@ export const conjointKind: ResourceKindSpec<ConjointResource> & {
       ctx.checkPipeReferences(resource.noneLabel, `${ctx.path}.noneLabel`);
       ctx.checkContentMarkup(resource.noneLabel, `${ctx.path}.noneLabel`);
     }
-    if (resource.dualChoice !== undefined) {
-      ctx.checkPipeReferences(
-        resource.dualChoice.question,
-        `${ctx.path}.dualChoice.question`,
-      );
-      ctx.checkContentMarkup(
-        resource.dualChoice.question,
-        `${ctx.path}.dualChoice.question`,
-      );
-    }
   },
 };
-
-function readDualChoice(
-  name: string,
-  raw: unknown,
-  ctx: HclMapContext,
-): ConjointDualChoice | undefined {
-  if (raw === undefined) return undefined;
-  if (!ctx.isObject(raw)) {
-    throw new Error(
-      `conjoint "${name}" dualChoice must be an object \`{ question = "..." }\``,
-    );
-  }
-  const question = ctx.readContent(raw["question"]);
-  if (question === undefined) {
-    throw new Error(`conjoint "${name}" dualChoice.question is required`);
-  }
-  return { question };
-}

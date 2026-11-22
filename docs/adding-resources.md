@@ -8,7 +8,7 @@ inputs and exposed outputs; adding only a Zod schema is insufficient.
 
 1. Define the normalized schema and exported TypeScript type. Reuse `INPUT_FIELDS`
    and `RESOURCE_TAG_FIELDS` where their semantics apply. Keep specialized answer
-   schemas (matrix, card sort, research designs) separate. State required fields,
+   schemas (matrix, research designs) separate. State required fields,
    defaults, null/sentinel behavior and output shape in the resource/member docs.
 2. Define a `ResourceKindSpec`: schema, description, authoring shape, `fromHcl`,
    optional `verify`, and common `exposes` capabilities. For respondent input
@@ -47,7 +47,7 @@ inputs and exposed outputs; adding only a Zod schema is insufficient.
    every named kind's member editor behavior. Its `resource-members.json`
    baseline freezes the member contract (`null` = unknown). Extend deliberately
    for a new kind/member; do not regenerate blindly to make failures disappear.
-   Update the explicit 26-kind inventory assertions and docs when adding a kind.
+   Update the explicit 24-kind inventory assertions and docs when adding a kind.
 8. Run `npm run spec:generate`, review generated schema and input/output catalogs,
    then `npm run check`, `npm run lint`, `npm run spec:check`, `npm run test:browser`,
    `npm run test:vscode`, `npm run package:vsix`, and `npm run test:vsix`. `npm test`

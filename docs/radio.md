@@ -124,14 +124,14 @@ Proposed radio surface:
 | Content                 | Required nonempty prompt, optional instructions                  | Stop silently replacing omitted prompt with empty text; define rich-content emptiness validation                                        |
 | Choices                 | Literal or expression returning the same object array            | Validate dynamic arrays at runtime                                                                                                      |
 | Optionality             | Retain `optional = true`; absence means required                 | Normalize false to absence                                                                                                              |
-| Presentation            | `tags`: opaque frontend annotations; omit for consumer default   | Reject matrix row/column ordering and text masks on radio; unknown tags are allowed                                                     |
+| Presentation            | `annotations`: opaque frontend data; omit for consumer default   | Reject matrix row/column ordering and text masks on radio                                                                               |
 | Choice order            | Retain randomize and alphabetize as separate alternatives        | Reject conflicting controls instead of silent precedence; orderFrom deferred until typed ordering contract is agreed                    |
 | Choice controls         | Retain lockPosition, showIf, group/groupLabel, otherSpecify      | Reject presented-choice when; exclude exclusive from radio                                                                              |
 | Locked choice           | Do not silently retain or remove locked                          | Decide whether radio should allow a forced selection; prefer autoSet for skip-and-bind and a separate read-only presentation need       |
 | Validation              | Prefer an array of `{ expression, message? }` boolean predicates | radio should not advertise string-length/regex or numeric min/max constraint variants that implicitly operate on different answer types |
 | Lifecycle               | Retain when and autoSet with explicit ordering/state below       | Define behavior before changing runtime                                                                                                 |
 | No answer               | Retain `{ code, label }` as separate opt-out configuration       | Propose removing nested optional flag; explicit opt-out satisfies requiredness and bypasses value predicates; needs approval            |
-| Shared annotations      | Explicit page identity reference; optional frontend tags         | See pages.md                                                                                                                            |
+| Shared annotations      | Explicit page identity reference                                 | See pages.md                                                                                                                            |
 | Termination annotations | Out of scope; retain current contract                            | Out of scope                                                                                                                            |
 
 Proposed validation example (no `kind = "expression"` discriminator needed when
@@ -330,7 +330,7 @@ Keep four distinct objects/concepts:
 - OSP/render and stored answers: consumer-specific transport and persistence.
   This repository cannot certify their shape. Implementing the proposal requires
   OSP/runtime owners to map configuration, atomic answer updates, opt-out state,
-  other text, telemetry and label snapshots without losing existing export data.
+  other text and label snapshots without losing existing export data.
 
 ## 7. Separate choiceList proposal and optional integration
 

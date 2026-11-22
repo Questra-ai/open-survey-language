@@ -40,7 +40,7 @@ scalar "children" {
 ```
 
 Keep a single-element page block only when something refers to the page
-itself, such as its `telemetry`.
+itself.
 
 ## Logic
 
@@ -62,8 +62,8 @@ itself, such as its `telemetry`.
   declare them once in a `choiceList` and write `choices = list.choices` in
   each question. Choices used by one question stay inline.
 - **Omit defaults.** Leave out an attribute that equals its default: a question
-  is required unless it says `optional = true`, a `checkbox` has `min = 1`, a
-  `group` has `separator = "merge"`. Write `optional = true` only on a question
+  is required unless it says `optional = true`, a `checkbox` has `min = 1`.
+  Write `optional = true` only on a question
   that may be left unanswered.
 
 ## Names and comments

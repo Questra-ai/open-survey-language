@@ -58,18 +58,7 @@
                     "type": "object",
                     "properties": {
                       "prompt": { "type": "string" },
-                      "required": { "type": "boolean" },
-                      "entryTrace": {
-                        "type": "object",
-                        "properties": {
-                          "intervalSeconds": {
-                            "type": "number",
-                            "exclusiveMinimum": 0
-                          }
-                        },
-                        "required": ["intervalSeconds"],
-                        "additionalProperties": false
-                      }
+                      "required": { "type": "boolean" }
                     },
                     "additionalProperties": false
                   },
@@ -309,23 +298,10 @@
       "additionalProperties": false
     },
     "optional": { "type": "boolean" },
-    "tags": { "type": "array", "items": { "type": "string" } },
     "annotations": {
       "type": "object",
       "propertyNames": { "type": "string", "minLength": 1 },
       "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
-    },
-    "translations": {
-      "type": "object",
-      "propertyNames": {
-        "type": "string",
-        "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
-      },
-      "additionalProperties": {
-        "type": "object",
-        "propertyNames": { "type": "string", "minLength": 1 },
-        "additionalProperties": { "type": "string" }
-      }
     },
     "page": {
       "type": "object",

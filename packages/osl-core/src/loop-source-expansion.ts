@@ -169,15 +169,6 @@ function resolveSampleAssignment(
   if (!samples || depth > 4) return undefined;
   const trimmed = expression.trim();
 
-  const flattenMatch = trimmed.match(
-    /^flatten\(\s*([A-Za-z_][A-Za-z0-9_]*)\.(assigned|items)\s*\)$/,
-  );
-  if (flattenMatch && samples.has(flattenMatch[1]!)) {
-    // Flattened assignment arrays are expanded as guarded finite slots, not
-    // round-based `<sample>.assigned` loops.
-    return undefined;
-  }
-
   const memberMatch = trimmed.match(
     /^([A-Za-z_][A-Za-z0-9_]*)\.(assigned|items)$/,
   );
@@ -190,7 +181,6 @@ function resolveSampleAssignment(
     const varResource = varResources?.get(name);
     if (varResource && "expression" in varResource) {
       const inner = varResource.expression.trim();
-      if (/^flatten\s*\(/.test(inner)) return undefined;
       return resolveSampleAssignment(inner, samples, varResources, depth + 1);
     }
   }

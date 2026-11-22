@@ -6,11 +6,11 @@ Names a page so elements can refer to its identity and shared timing.
 
 ## Inputs
 
-A page declaration puts several elements on one page. An element joins it with `page = name.id`; the declaration has no ordering attribute. `tags` carries presentation preferences. Pages must be top-level declarations. Membership is explicit on each element, including nested ones, and is not inherited from groups or loops.
+A page declaration puts several elements on one page. An element joins it with `page = name.id`; the declaration has no ordering attribute. Pages must be top-level declarations. Membership is explicit on each element, including nested ones, and is not inherited from groups or loops.
 
 `after` is not a page attribute. Writing one is an error: "`after` is not a page attribute; pages are ordered by where they are declared — remove `after` and move this page declaration to where the page belongs in the survey".
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 
 ## Order
 
@@ -52,11 +52,11 @@ Routing (`skip`, `terminate`) and `quota` take effect where they are written, be
 
 ## Outputs and dependencies
 
-`id` is the stable declared name. `telemetry.elapsedSeconds` is `number | null`: null before a visit, then server-inferred turnaround time until an accepted advancing response. It includes network delay and time away, and is not proof of attention.
+`id` is the stable declared name.
 
 ## Contract details
 
-See the full [page identity, membership, order and timing contract](../../docs/pages.md), including visit lifecycle and normalized references.
+See the full [page identity, membership and order contract](../../docs/pages.md), including normalized references.
 
 ## Reference and example
 

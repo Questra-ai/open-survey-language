@@ -8,7 +8,7 @@ Defines a reusable dictionary of choices.
 
 `choices` is a literal array of choice records with typed unique values and content labels. Optional choice configuration remains attached to those records. This element has no respondent prompt or input state.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 
 ## Outputs and dependencies
 

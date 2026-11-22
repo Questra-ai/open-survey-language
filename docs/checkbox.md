@@ -1,7 +1,7 @@
 # checkbox authoring and answer contract
 
 `checkbox` is the multi-select counterpart of `radio`. See the complete runnable
-[example](../examples/checkbox-answer.osl). This pre-release alignment changes OSL
+[example](../examples/checkbox-answer.osl). This contract covers OSL
 language/tooling and pure validation libraries, not a respondent server or OSP.
 
 ## Authoring
@@ -20,9 +20,7 @@ Shared behavior matches radio: resource `when` controls visibility, `default`
 initializes an unanswered draft once, `disabled` controls editing without clearing
 or hiding, and `autoSet` conditionally skips presentation and binds an array value.
 Defaults preserve edits/clears on retry or resume; they are not submitted answers.
-Opaque `tags` describe frontend presentation. `page = preferences.id` references a
-page namespace whose telemetry is shared by the question. There is no question
-clock, minimum-dwell field or automatic reevaluation schedule.
+`page = preferences.id` puts the question on a declared page.
 
 `min` must be a positive integer and defaults to 1; `max` is a positive integer
 and defaults to unlimited. `min = 0` is invalid even on an optional question,

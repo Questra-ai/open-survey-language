@@ -30,22 +30,9 @@
             ]
           },
           "label": { "type": "string" },
-          "otherText": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-          "entryTrace": {
-            "anyOf": [
-              {
-                "type": "array",
-                "items": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                }
-              },
-              { "type": "null" }
-            ]
-          }
+          "otherText": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
         },
-        "required": ["value", "label", "otherText", "entryTrace"],
+        "required": ["value", "label", "otherText"],
         "additionalProperties": false
       }
     },

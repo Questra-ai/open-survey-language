@@ -20,7 +20,6 @@ const selectedChoice = z
     value: ChoiceValueSchema,
     label: z.string(),
     otherText: z.string().nullable(),
-    entryTrace: z.array(z.number().int().nonnegative()).nullable(),
   })
   .strict();
 const valueType = (resource: CheckboxResource, ctx: OutputContext) =>
@@ -38,7 +37,7 @@ export const checkboxOutputs = {
   selected: {
     schema: z.array(selectedChoice),
     description:
-      "Clean submitted value/resolved-label records in value order, with per-choice nullable otherText and entryTrace; [] when unanswered or opted out. No choice configuration.",
+      "Clean submitted value/resolved-label records in value order, with per-choice nullable otherText; [] when unanswered or opted out. No choice configuration.",
     example: "pick.selected[0].otherText",
     type: (resource: CheckboxResource, ctx: OutputContext) =>
       arrayType({
@@ -47,7 +46,6 @@ export const checkboxOutputs = {
           value: valueType(resource, ctx),
           label: "string",
           otherText: unionType("string", "null"),
-          entryTrace: schemaValueType(selectedChoice.shape.entryTrace),
         },
       }),
   },
@@ -169,11 +167,6 @@ export function checkboxAnswerSchemaFor(
         issue(
           ["selected", i, "otherText"],
           "selected choice requires nonempty other text",
-        );
-      if (!choice.otherSpecify?.entryTrace && selected.entryTrace !== null)
-        issue(
-          ["selected", i, "entryTrace"],
-          "trace samples require an enabled trace on the selected choice",
         );
     }
   });

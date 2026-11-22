@@ -12,39 +12,6 @@
     "items": { "type": "string", "minLength": 1 },
     "leftLabel": { "type": "string" },
     "rightLabel": { "type": "string" },
-    "anchor": {
-      "oneOf": [
-        {
-          "type": "object",
-          "properties": {
-            "kind": { "type": "string", "const": "scale" },
-            "min": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
-            },
-            "max": {
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
-            },
-            "label": { "type": "string" }
-          },
-          "required": ["kind", "min", "max"],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "kind": { "type": "string", "const": "monetary" },
-            "currency": { "default": "USD", "type": "string", "minLength": 1 },
-            "label": { "type": "string" }
-          },
-          "required": ["kind", "currency"],
-          "additionalProperties": false
-        }
-      ]
-    },
     "prompt": { "type": "string" },
     "instructions": { "type": "string" },
     "input": {
@@ -229,24 +196,10 @@
       "required": ["code", "label"],
       "additionalProperties": false
     },
-    "optional": { "type": "boolean" },
-    "tags": { "type": "array", "items": { "type": "string" } },
     "annotations": {
       "type": "object",
       "propertyNames": { "type": "string", "minLength": 1 },
       "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
-    },
-    "translations": {
-      "type": "object",
-      "propertyNames": {
-        "type": "string",
-        "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
-      },
-      "additionalProperties": {
-        "type": "object",
-        "propertyNames": { "type": "string", "minLength": 1 },
-        "additionalProperties": { "type": "string" }
-      }
     },
     "page": {
       "type": "object",

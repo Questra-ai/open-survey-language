@@ -28,7 +28,7 @@ export function verifyInputDefault(
   if (
     disabled.known &&
     disabled.value === true &&
-    !resource.optional &&
+    !("optional" in resource && resource.optional) &&
     literal.known &&
     literal.value === null &&
     autoSet.known &&
@@ -91,13 +91,6 @@ export function verifyInputDefault(
       if (resource.max !== undefined && value.length > resource.max)
         emit("default has more selections than max");
     }
-  }
-  if (resource.kind === "scalar" && resource.repeat && Array.isArray(value)) {
-    if (
-      value.length < resource.repeat.min ||
-      value.length > resource.repeat.max
-    )
-      emit("default length is outside repeat bounds");
   }
   for (const constraint of resource.validation ?? []) {
     if (

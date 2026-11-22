@@ -108,15 +108,13 @@ order is the order the pages and elements are written in. Conditional participat
 
 Respondent inputs distinguish visibility, initial values, editability and submitted
 answers. `default` initializes a draft once, `disabled` controls editing, and
-`autoSet` has separate skip-and-bind semantics. Presentation `tags` are opaque
-preferences and cannot alter those rules. Freeform `annotations`, an opaque
+`autoSet` has separate skip-and-bind semantics. Freeform `annotations`, an opaque
 key-value bag on any element, are likewise stored and passed through without
 changing values, validation or logic.
 
-A definition is authored in a source locale (`metadata.locale`). `translations`
-on any element, or separate translation files, supply its human-readable text in
-the target locales listed in `metadata.locales`; the verifier reports what is
-missing or orphaned per locale.
+A definition is authored in a source locale (`metadata.locale`). Translation
+files, one per target locale, supply its human-readable text in other locales;
+the verifier reports what is missing or orphaned per locale.
 
 Read [Shared language machinery](language.md) for HCL mapping, identity and scope,
 types, choice sources, piping, expression rules, composition and conformance.
@@ -130,36 +128,34 @@ correct definition, by hand or by tool.
 Each page explains the element's purpose, configuration inputs, outputs and
 dependencies, with links to complete schemas and synthetic examples. The
 [generated field catalog](fields.md) remains the exhaustive field index for all
-26 registered types.
+24 registered types.
 
-| Area                 | Element                                    | Purpose                                           |
-| -------------------- | ------------------------------------------ | ------------------------------------------------- |
-| Study and structure  | [metadata](elements/metadata.md)           | Study name, locales and respondent goal           |
-|                      | [page](elements/page.md)                   | Page identity, membership, ordering and telemetry |
-|                      | [group](elements/group.md)                 | Compose related elements and their ordering       |
-|                      | [forEach](elements/forEach.md)             | Repeat elements over a collection                 |
-| Respondent inputs    | [scalar](elements/scalar.md)               | Text, numeric, boolean and date values            |
-|                      | [radio](elements/radio.md)                 | One selected choice                               |
-|                      | [checkbox](elements/checkbox.md)           | Multiple selected choices                         |
-|                      | [rank](elements/rank.md)                   | Ranked choices                                    |
-|                      | [matrix](elements/matrix.md)               | Answers across row and column dimensions          |
-|                      | [cardSort](elements/cardSort.md)           | Card-to-category assignments                      |
-|                      | [maxdiff](elements/maxdiff.md)             | Most/least choices within a task                  |
-|                      | [conjoint](elements/conjoint.md)           | A profile choice within a conjoint task           |
-|                      | [recording](elements/recording.md)         | Respondent video or audio recordings              |
-|                      | [textHighlight](elements/textHighlight.md) | Passage annotations with markers                  |
-| Content and data     | [display](elements/display.md)             | Display content without collecting an answer      |
-|                      | [choiceList](elements/choiceList.md)       | Reusable choice configuration                     |
-|                      | [table](elements/table.md)                 | Tabular lookup data                               |
-|                      | [param](elements/param.md)                 | Typed external bindings                           |
-|                      | [var](elements/var.md)                     | Typed derived values                              |
-|                      | [function](elements/function.md)           | Typed custom callables                            |
-| Routing and outcomes | [skip](elements/skip.md)                   | Jump to a downstream question or screen           |
-|                      | [quota](elements/quota.md)                 | Recruitment buckets and constraints               |
-|                      | [terminate](elements/terminate.md)         | End a survey path                                 |
-|                      | [outcome](elements/outcome.md)             | Named outcome codes and dispositions              |
-| Research designs     | [sample](elements/sample.md)               | Assign sets of items from a pool                  |
-|                      | [cross](elements/cross.md)                 | Declare generated or imported conjoint designs    |
+| Area                 | Element                                    | Purpose                                        |
+| -------------------- | ------------------------------------------ | ---------------------------------------------- |
+| Study and structure  | [metadata](elements/metadata.md)           | Study name and source locale                   |
+|                      | [page](elements/page.md)                   | Page identity, membership and ordering         |
+|                      | [group](elements/group.md)                 | Compose related elements and their ordering    |
+|                      | [forEach](elements/forEach.md)             | Repeat elements over a collection              |
+| Respondent inputs    | [scalar](elements/scalar.md)               | Text, numeric and date values                  |
+|                      | [radio](elements/radio.md)                 | One selected choice                            |
+|                      | [checkbox](elements/checkbox.md)           | Multiple selected choices                      |
+|                      | [rank](elements/rank.md)                   | Ranked choices                                 |
+|                      | [matrix](elements/matrix.md)               | Answers across row and column dimensions       |
+|                      | [maxdiff](elements/maxdiff.md)             | Most/least choices within a task               |
+|                      | [conjoint](elements/conjoint.md)           | A profile choice within a conjoint task        |
+|                      | [recording](elements/recording.md)         | Respondent video or audio recordings           |
+|                      | [textHighlight](elements/textHighlight.md) | Passage annotations with markers               |
+| Content and data     | [display](elements/display.md)             | Display content without collecting an answer   |
+|                      | [choiceList](elements/choiceList.md)       | Reusable choice configuration                  |
+|                      | [table](elements/table.md)                 | Tabular lookup data                            |
+|                      | [param](elements/param.md)                 | Typed external bindings                        |
+|                      | [var](elements/var.md)                     | Typed derived values                           |
+| Routing and outcomes | [skip](elements/skip.md)                   | Jump to a downstream question or screen        |
+|                      | [quota](elements/quota.md)                 | Recruitment buckets and constraints            |
+|                      | [terminate](elements/terminate.md)         | End a survey path                              |
+|                      | [outcome](elements/outcome.md)             | Named outcome codes and dispositions           |
+| Research designs     | [sample](elements/sample.md)               | Assign sets of items from a pool               |
+|                      | [cross](elements/cross.md)                 | Declare generated or imported conjoint designs |
 
 ## Survey examples
 
@@ -176,7 +172,7 @@ conformance examples.
 | Reuse and filter a choice dictionary              | choiceList, radio, expressions                 | [Reusable and dynamic choices](examples.md#reusable-and-dynamic-choices) |
 | Organize questions and initialize editable drafts | page, scalar, radio, checkbox                  | [Pages and input behavior](examples.md#pages-and-input-behavior)         |
 | Give a front end opaque rendering hints           | Annotations on page, group, forEach, inputs    | [Annotations](examples.md#annotations)                                   |
-| Offer one survey in several languages             | metadata locales, inline and file translations | [Translations](examples.md#translations)                                 |
+| Offer one survey in several languages             | translation files                              | [Translations](examples.md#translations)                                 |
 | Prioritize features with best/worst tasks         | sample, forEach, maxdiff                       | [MaxDiff](examples.md#maxdiff)                                           |
 | Evaluate attribute trade-offs                     | cross, forEach, conjoint, var                  | [Choice-based conjoint](examples.md#choice-based-conjoint)               |
 | Explore the complete element vocabulary           | All registered types                           | [Language coverage](examples.md#language-coverage)                       |

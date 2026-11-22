@@ -15,15 +15,6 @@ export function isNestedBodyKind(kind: string): kind is NestedBodyKind {
   return (NESTED_BODY_KINDS as readonly string[]).includes(kind);
 }
 
-/** Top-level kinds whose brace bodies nest non-resource statement blocks. */
-export const STATEMENT_BODY_KINDS = ["function"] as const;
-
-export type StatementBodyKind = (typeof STATEMENT_BODY_KINDS)[number];
-
-export function isStatementBodyKind(kind: string): kind is StatementBodyKind {
-  return (STATEMENT_BODY_KINDS as readonly string[]).includes(kind);
-}
-
 export type ResourceWithBody = Extract<Resource, { body: Resource[] }>;
 
 export function hasNestedBody(

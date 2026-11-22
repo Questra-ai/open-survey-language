@@ -55,11 +55,10 @@ for the distinction between unanswered, empty and opted-out states.
 
 [Declared pages](../examples/declared-pages.osl) demonstrates explicit page
 identities and membership. [Page identity](../examples/radio-page-identity.osl)
-and [page telemetry](../examples/page-telemetry.osl) show identity references and
-expressions consuming server-inferred timing.
+shows identity references.
 
 [Input initialization](../examples/input-initialization.osl) combines typed
-defaults, conditional editability and presentation tags. A default initializes a
+defaults and conditional editability. A default initializes a
 draft; it is not a submitted response. Timing expressions require host
 reevaluation and are not automatic advancement barriers.
 
@@ -69,20 +68,19 @@ reevaluation and are not automatic advancement barriers.
 `annotations` to `metadata`, a `page`, a `group`, a `forEach` loop and the inputs
 inside them, so a front end can render two ordinary `radio` questions as one
 mannequin. It shows namespaced keys, structured values, an escaped literal
-`${`, an unknown vendor annotation, and a `tags` list coexisting with
-annotations. Removing every annotation leaves the survey's values, validation
+`${` and an unknown vendor annotation. Removing every annotation leaves the survey's values, validation
 and logic unchanged; see the [annotations contract](../docs/annotations.md).
 
 ## Translations
 
 [Two-locale activities survey](../examples/translations.osl) is authored in
-English and offered in French and German. French is translated inline with
-`translations` on each element, using both dotted field keys and nested objects;
-German comes from the separate
-[translation file](../examples/translations.de.translations.json). A piped prompt
-keeps the same `${frequency.selected.label}` reference in every locale. Verified
-alone, the definition reports the German translations as missing; with the file,
-both locales are complete. See the [translations contract](../docs/translations.md).
+English and offered in French and German, each in its own translation file
+([fr](../examples/translations.fr.translations.json),
+[de](../examples/translations.de.translations.json)), using both dotted field
+keys and nested objects. A piped prompt keeps the same
+`${frequency.selected.label}` reference in every locale. A file that leaves
+fields out has them reported as missing; with both files, both locales are
+complete. See the [translations contract](../docs/translations.md).
 
 ## MaxDiff
 
@@ -110,9 +108,9 @@ design uses a named `file` and the separate import-mode constraints described in
 
 ## Language coverage
 
-[All resources](../examples/all-resources.osl) contains all 26 registered types,
-including stored files, lookup data, external bindings, a typed function, ranking,
-card sorting, recording, highlighting, quotas, groups and routing. It is a
+[All resources](../examples/all-resources.osl) contains all 24 registered types,
+including stored files, lookup data, external bindings, ranking,
+recording, highlighting, quotas, groups and routing. It is a
 vocabulary/conformance tour rather than a recommended single survey strategy.
 Use the focused examples above when learning how to combine elements for a
 particular research objective.

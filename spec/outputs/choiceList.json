@@ -35,15 +35,7 @@
             "type": "object",
             "properties": {
               "prompt": { "type": "string" },
-              "required": { "type": "boolean" },
-              "entryTrace": {
-                "type": "object",
-                "properties": {
-                  "intervalSeconds": { "type": "number", "exclusiveMinimum": 0 }
-                },
-                "required": ["intervalSeconds"],
-                "additionalProperties": false
-              }
+              "required": { "type": "boolean" }
             },
             "additionalProperties": false
           },

@@ -2,7 +2,7 @@
 
 [Specification overview](README.md) · [Shared language rules](language.md) · [Element reference](README.md#supported-element-types)
 
-Generated from the canonical resource registry. All 26 current resource kinds are included. Each linked JSON Schema describes the normalized IR, including nested types, required fields, bounds and defaults. HCL uses the listed attributes plus kind-specific blocks described in the specification. JSON Schema cannot express every semantic refinement; resource validators and verifier rules remain part of the normative contract.
+Generated from the canonical resource registry. All 24 current resource kinds are included. Each linked JSON Schema describes the normalized IR, including nested types, required fields, bounds and defaults. HCL uses the listed attributes plus kind-specific blocks described in the specification. JSON Schema cannot express every semantic refinement; resource validators and verifier rules remain part of the normative contract.
 
 ## page
 
@@ -12,9 +12,9 @@ Declared page. Elements join it with page = name.id. The page sits in the survey
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `tags`, `translations`.
+Fields: `annotations`.
 
-Output members accepted by kind checks: [id](expressions.md#id), [telemetry](expressions.md#telemetry).
+Output members accepted by kind checks: [id](expressions.md#id).
 
 Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
@@ -22,23 +22,21 @@ Output members with unresolved applicability: none. Acceptance is not a complete
 
 Output schema: [page](outputs/page.json). Cross-field refinements remain normative in the resource module.
 
-- **id**: Stable declared page identity, equal to its name. Available before any visit; use pageName.id in page membership (page = pageName.id). This is not a visit ID. Example: `intro.id`.
-
-- **telemetry**: Server-inferred page turnaround time. elapsedSeconds is number | null: null before a visit, grows from render-packet send until an accepted advancing response, then freezes. Includes network delay and time away; not reading or visibility evidence. Example: `intro.telemetry.elapsedSeconds`.
+- **id**: Stable declared page identity, equal to its name. Use pageName.id in page membership (page = pageName.id). Example: `intro.id`.
 
 ## metadata
 
 [metadata element guide](elements/metadata.md)
 
-Survey envelope: name, source locale, optional target locales, and optional study-wide sample-size goal.
+Survey envelope: name and source locale.
 
 HCL form: anonymous block.
 
-Fields: `annotations`, `locale`, `locales`, `name`, `totalRespondents`, `translations`.
+Fields: `annotations`, `locale`, `name`.
 
 Output members accepted by kind checks: none.
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/metadata.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/metadata.ts)
 
@@ -46,11 +44,11 @@ Output members with unresolved applicability: [entryTrace](expressions.md#entryt
 
 [scalar element guide](elements/scalar.md)
 
-Primitive-typed input. Binds the response to a scalar (text/paragraph/number/integer/boolean/date), or — with `repeat = { min, max }` — a list of N such scalars sharing one prompt.
+Primitive-typed input. Binds the response to a scalar (text/paragraph/number/integer/date).
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `repeat`, `scalar`, `tags`, `translations`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `scalar`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
 
@@ -66,11 +64,11 @@ In-browser video or audio response capture, with optional minimum and maximum re
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `recording`, `tags`, `translations`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `recording`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/recording.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/recording.ts)
 
@@ -82,9 +80,9 @@ Single-select input. Respondent picks one choice from a ChoiceSource.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `tags`, `translations`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected), [otherText](expressions.md#othertext), [noAnswer](expressions.md#noanswer).
+Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [otherText](expressions.md#othertext), [noAnswer](expressions.md#noanswer).
 
 Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
@@ -104,8 +102,6 @@ Output schema: [radio](outputs/radio.json). Cross-field refinements remain norma
 
 - **noAnswer**: Submitted opt-out code, or null. Example: `pick.noAnswer`.
 
-- **entryTrace**: Character-length samples; null when disabled, empty before sampling. Example: `pick.entryTrace`.
-
 ## checkbox
 
 [checkbox element guide](elements/checkbox.md)
@@ -114,7 +110,7 @@ Multi-select input. Requires at least one selection by default; optional permits
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `max`, `min`, `noAnswer`, `optional`, `page`, `prompt`, `tags`, `translations`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `max`, `min`, `noAnswer`, `optional`, `page`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [noAnswer](expressions.md#noanswer).
 
@@ -126,7 +122,7 @@ Output schema: [checkbox](outputs/checkbox.json). Cross-field refinements remain
 
 - **value**: Submitted typed choice values in selection order; null before submission or on opt-out, [] for a submitted empty selection on an optional question. Example: `pick.value`.
 
-- **selected**: Clean submitted value/resolved-label records in value order, with per-choice nullable otherText and entryTrace; [] when unanswered or opted out. No choice configuration. Example: `pick.selected[0].otherText`.
+- **selected**: Clean submitted value/resolved-label records in value order, with per-choice nullable otherText; [] when unanswered or opted out. No choice configuration. Example: `pick.selected[0].otherText`.
 
 - **answered**: An array (including empty) or explicit opt-out was submitted. Example: `pick.answered`.
 
@@ -142,11 +138,11 @@ Ranked input. Respondent ranks choices from a ChoiceSource (optionally min/max b
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `max`, `min`, `noAnswer`, `optional`, `page`, `prompt`, `tags`, `translations`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `input`, `instructions`, `max`, `min`, `noAnswer`, `optional`, `page`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/rank.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/rank.ts)
 
@@ -158,29 +154,13 @@ Grid input. Rows × cols with per-cell semantics encoded in `answer` (pickOne/pi
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `answer`, `autoSet`, `cols`, `default`, `disabled`, `endLabels`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `rows`, `tags`, `translations`, `validation`, `when`.
+Fields: `annotations`, `answer`, `autoSet`, `cols`, `default`, `disabled`, `endLabels`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `prompt`, `rows`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [rows](expressions.md#rows), [cols](expressions.md#cols), [answerCount](expressions.md#answercount).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/matrix.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/matrix.ts)
-
-## cardSort
-
-[cardSort element guide](elements/cardSort.md)
-
-Card-to-category assignment input. Cards are assigned to one category (`assignOne`) or multiple categories (`assignMany`).
-
-HCL form: one quoted identifier label.
-
-Fields: `annotations`, `answer`, `autoSet`, `cardColumns`, `cards`, `categories`, `default`, `disabled`, `input`, `instructions`, `noAnswer`, `optional`, `page`, `perCategory`, `prompt`, `tags`, `translations`, `unassignedLabel`, `validation`, `when`.
-
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [cards](expressions.md#cards), [categories](expressions.md#categories).
-
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
-
-[Complete normalized schema](schemas/cardSort.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/card-sort.ts)
 
 ## maxdiff
 
@@ -190,11 +170,11 @@ MaxDiff most/least input ask. Reads sets from an upstream `sample` resource and 
 
 HCL form: one quoted identifier label.
 
-Fields: `anchor`, `annotations`, `autoSet`, `default`, `disabled`, `input`, `instructions`, `items`, `leftLabel`, `noAnswer`, `optional`, `page`, `prompt`, `rightLabel`, `tags`, `translations`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `input`, `instructions`, `items`, `leftLabel`, `noAnswer`, `page`, `prompt`, `rightLabel`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [most](expressions.md#most), [least](expressions.md#least).
+Output members accepted by kind checks: [presented](expressions.md#presented), [answered](expressions.md#answered), [most](expressions.md#most), [least](expressions.md#least).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/maxdiff.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/maxdiff.ts)
 
@@ -206,11 +186,11 @@ CBC input ask. Reads tasks from an upstream `cross` resource and collects one ch
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `display`, `dualChoice`, `includeNoneOption`, `input`, `instructions`, `noAnswer`, `noneLabel`, `optional`, `page`, `profiles`, `prompt`, `tags`, `translations`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `display`, `includeNoneOption`, `input`, `instructions`, `noAnswer`, `noneLabel`, `optional`, `page`, `profiles`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/conjoint.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/conjoint.ts)
 
@@ -222,11 +202,11 @@ Text highlighter input. Respondents paint passage units with colored markers. Pr
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `input`, `instructions`, `markers`, `maxHighlights`, `minHighlights`, `noAnswer`, `optional`, `page`, `prompt`, `tags`, `tokens`, `translations`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `input`, `instructions`, `markers`, `maxHighlights`, `minHighlights`, `noAnswer`, `optional`, `page`, `prompt`, `tokens`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [tokens](expressions.md#tokens), [markers](expressions.md#markers).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/textHighlight.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text-highlight.ts)
 
@@ -238,11 +218,11 @@ Display-only block. Renders Markdown content; binds no value but is referenceabl
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `content`, `page`, `tags`, `translations`, `when`.
+Fields: `annotations`, `content`, `page`, `when`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/display.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/display.ts)
 
@@ -254,11 +234,11 @@ External binding. Pulls a value from a URL param, sample-source field, or consta
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `choices`, `default`, `from`, `page`, `tags`, `translations`, `type`, `when`.
+Fields: `annotations`, `choices`, `default`, `from`, `page`, `type`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/param.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/param.ts)
 
@@ -270,29 +250,13 @@ Derived binding. `expression` evaluates against scope; the result is bound to `<
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `choices`, `expression`, `items`, `page`, `tags`, `translations`, `type`.
+Fields: `annotations`, `choices`, `expression`, `items`, `page`, `type`.
 
 Output members accepted by kind checks: [value](expressions.md#value).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/var.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/var.ts)
-
-## function
-
-[function element guide](elements/function.md)
-
-Named callable with typed params/returns and an imperative statement body. Use only for logic that declarative resources and expressions cannot express.
-
-HCL form: one quoted identifier label.
-
-Fields: `annotations`, `return`, `returns`, `translations`.
-
-Output members accepted by kind checks: none.
-
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
-
-[Complete normalized schema](schemas/function.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/function.ts)
 
 ## terminate
 
@@ -302,11 +266,11 @@ End-survey directive. References a `outcome` by `code`; optional `message` shows
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `code`, `message`, `page`, `tags`, `translations`, `when`.
+Fields: `annotations`, `code`, `message`, `page`, `when`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/terminate.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/terminate.ts)
 
@@ -318,11 +282,11 @@ Termination registry entry. Provides a code referenced by `terminate.code` plus 
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `disposition`, `label`, `translations`.
+Fields: `annotations`, `disposition`, `label`.
 
 Output members accepted by kind checks: none.
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/outcome.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/outcome.ts)
 
@@ -334,7 +298,7 @@ Reusable list of choices. Spliced into any Ask via `ChoiceSource = { kind: "from
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `choices`, `translations`.
+Fields: `annotations`, `choices`.
 
 Output members accepted by kind checks: [choices](expressions.md#choices).
 
@@ -354,11 +318,11 @@ Rectangular lookup table read from a stored file (`from = file("brands.csv")`) o
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `from`, `rows`, `sheet`, `translations`.
+Fields: `annotations`, `from`, `rows`, `sheet`.
 
 Output members accepted by kind checks: none.
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/table.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/table.ts)
 
@@ -370,11 +334,11 @@ Explicit jump to a named downstream question or display screen. Target must be a
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `page`, `tags`, `target`, `translations`, `when`.
+Fields: `annotations`, `page`, `target`, `when`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/skip.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/skip.ts)
 
@@ -382,15 +346,15 @@ Output members with unresolved applicability: [entryTrace](expressions.md#entryt
 
 [quota element guide](elements/quota.md)
 
-Sample-management quota group. Buckets respondents into named cells; constraints (target / max / min / *Percent) are optional — bare buckets are tally counters.
+Sample-management quota group. Buckets respondents into named cells; constraints (target / max / min) are optional — bare buckets are tally counters.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `page`, `tags`, `translations`, `when`.
+Fields: `annotations`, `page`, `when`.
 
 Output members accepted by kind checks: none.
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/quota.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/quota.ts)
 
@@ -402,11 +366,11 @@ Flat-pool selection. Per-respondent assignment of `pickN` items × `rounds` from
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `items`, `page`, `pickN`, `rounds`, `strategy`, `tags`, `translations`, `when`.
+Fields: `annotations`, `items`, `page`, `pickN`, `rounds`, `strategy`, `when`.
 
 Output members accepted by kind checks: [assigned](expressions.md#assigned).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/sample.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/sample.ts)
 
@@ -418,11 +382,11 @@ Choice-based conjoint (CBC) design. Generate a matrix (`strategy` + dimensions) 
 
 HCL form: one quoted identifier label.
 
-Fields: `alternativeSpecific`, `annotations`, `attributes`, `conceptsPerTask`, `designFile`, `page`, `partialProfile`, `prohibits`, `strategy`, `tags`, `tasksPerVersion`, `translations`, `versionAssignment`, `versions`, `when`.
+Fields: `alternativeSpecific`, `annotations`, `attributes`, `conceptsPerTask`, `designFile`, `page`, `partialProfile`, `prohibits`, `strategy`, `tasksPerVersion`, `versionAssignment`, `versions`, `when`.
 
 Output members accepted by kind checks: [assigned](expressions.md#assigned).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/cross.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/cross.ts)
 
@@ -434,11 +398,11 @@ Iterating block. Binds `<as>` to each item in `over` and renders `body` per iter
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `as`, `over`, `page`, `separator`, `tags`, `translations`.
+Fields: `annotations`, `as`, `over`.
 
-Output members accepted by kind checks: [presented](expressions.md#presented).
+Output members accepted by kind checks: none.
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/forEach.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/for-each.ts)
 
@@ -450,10 +414,10 @@ Presentation group. Renders `body` once; optional `randomize` reorders child dis
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `page`, `randomize`, `separator`, `tags`, `translations`, `when`.
+Fields: `annotations`, `page`, `randomize`, `when`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented).
 
-Output members with unresolved applicability: [entryTrace](expressions.md#entrytrace), [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/group.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/group.ts)

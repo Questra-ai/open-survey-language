@@ -3,7 +3,7 @@
 Resource modules own their input schemas, HCL mapping, output capabilities and
 produced types. Shared code visits dynamic fields, resolves references and checks
 known type conflicts. None of this evaluates a respondent's answers, creates a
-design, fetches external files or executes user functions.
+design or fetches external files.
 
 ## Declare a field once
 
@@ -72,9 +72,9 @@ runtime shape is known.
 
 The small `ValueType` model supports primitives, arrays, records, objects and
 unions. Radio derives its answer's primitive types from choice values; selected
-choices retain their record fields. Multiple selection returns arrays. Matrix and
-card-sort answers use records; sample/cross assignments retain their round/task
-and item/profile array dimensions. Literal/comprehension expressions and typed
+choices retain their record fields. Multiple selection returns arrays. Matrix
+answers use records; sample/cross assignments retain their round/task
+and item/profile array dimensions. Literal/comprehension expressions and built-in
 function results propagate their types. Cycles and genuinely unresolved runtime
 values return `any`, displayed as `unknown` by editors.
 
@@ -89,8 +89,7 @@ values stay permissive and still receive reference/scope checks.
 Known conflicts now produce low-confidence verifier findings (errors in the
 editor), for example a boolean answer assigned to a numeric var, a numeric
 choice list where Choice records are required, or a number used as a predicate.
-Function arguments, declared/inferred locals, assignments and returns use the same
-type operations. This is deliberately conservative analysis, not a complete
+This is deliberately conservative analysis, not a complete
 proof of every operator, method or respondent-dependent domain invariant.
 
 ## Scope and specialized rules
@@ -105,11 +104,7 @@ against depending on the parent answer. General Q-code case recovery remains;
 termination syntax and lookup policy remain unchanged in this prerequisite.
 
 The visitor stops at nested resource boundaries: composition rules enter each
-child with its own scope. FunctionResourceSchema explicitly declares the
-`resource.verify` specialized hook because ordered statement bindings, branches,
-loops and returns require flow-aware verification. The hook is tested and its
-existence is checked by the registry inventory. Other resource hooks retain
-actual domain rules (choice visibility, group restrictions, design constraints),
+child with its own scope. Resource hooks retain actual domain rules (choice visibility, group restrictions, design constraints),
 not duplicate common input-field visitation.
 
 Both editors use the same core analysis for diagnostics and the same scope/output
@@ -117,19 +112,18 @@ contracts for completion and hover. Synchronous provider APIs reuse a bounded
 cache of exact-source analyzed documents. While analysis is pending or parsing is
 incomplete, source scanning supplies scope suggestions without inventing result
 types. Nested object/iterator properties and loop body members use inferred types.
-Function-local symbol completion and fully semantic find-all-references are not
-provided: general references still locate lexical word occurrences, filtered by
-resource scope. Function diagnostics use the specialized core hook. This is a
+Fully semantic find-all-references is not provided: general references still
+locate lexical word occurrences, filtered by resource scope. This is a
 single-document service, not a multi-file compiler.
 
 ## Evidence and explicit unknowns
 
 `shared/dynamic-fields.test.ts` covers wrapper/union traversal, absent optional
-objects, metadata serialization and all 29 registry entries. The dynamic verifier
+objects, metadata serialization and all 24 registry entries. The dynamic verifier
 tests mutate every instantiated dynamic leaf across all eight synthetic examples
 to an unknown reference, then replace typed expressions with incompatible values.
 Focused cases cover optional choice text, constraints, implicit filter parameters,
-nullable/mixed answers, dynamic choices, function statements and composed scopes.
+nullable/mixed answers, dynamic choices and composed scopes.
 The shared editor tests and native/browser golden verify output typing and precise
 diagnostics.
 

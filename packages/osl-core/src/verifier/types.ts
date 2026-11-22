@@ -32,8 +32,8 @@ export type VerifyOptions = {
   /** Questionnaire conversion uses `low` to retry array/scalar comparisons. */
   arrayBindingScalarComparisonLevel?: Exclude<ConfidenceLevel, "high">;
   /**
-   * Translation files to combine with the program's inline translations
-   * when checking for missing, orphaned and mismatched translations.
+   * Translation files to check for missing, orphaned and mismatched
+   * translations.
    */
   translations?: ReadonlyArray<import("../translations.ts").TranslationFile>;
 };

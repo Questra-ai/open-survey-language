@@ -1,6 +1,6 @@
 /**
- * Translations: which fields are human-readable, how inline translations and
- * translation files combine, and what is missing or orphaned per locale.
+ * Translations: which fields are human-readable, how translation files
+ * combine, and what is missing or orphaned per locale.
  *
  * Pure and portable: no file access and no expression evaluation. A host
  * resolves text at render time with `createTranslationIndex(...).resolve(...)`
@@ -21,7 +21,6 @@ import { visitDynamicFields } from "./shared/dynamic-fields.ts";
 import {
   LocaleTagSchema,
   flattenTranslationEntries,
-  type Translations,
 } from "./shared/translations.ts";
 
 /** Element key of the anonymous `metadata` block in translation files. */
@@ -264,7 +263,7 @@ export function translatableFields(program: Program): TranslatableField[] {
 }
 
 /** Where a resolved string came from. */
-export type TranslationOrigin = "inline" | "file" | "source";
+export type TranslationOrigin = "file" | "source";
 
 export type LocalizedText = {
   /** The text to show. */
@@ -281,7 +280,7 @@ export type LocalizedText = {
 };
 
 export type TranslationIssueOrigin = {
-  origin: "inline" | "file";
+  origin: "file";
   file?: string;
 };
 
@@ -312,8 +311,6 @@ export type MismatchedTranslation = TranslationIssueOrigin & {
 
 export type LocaleTranslationReport = {
   locale: string;
-  /** Listed in `metadata.locales`. */
-  declared: boolean;
   /** Human-readable fields in the program. */
   total: number;
   /** Fields with a translation in this locale or one of its parents. */
@@ -329,14 +326,13 @@ export type LocaleTranslationReport = {
 
 export type TranslationReport = {
   sourceLocale: string;
+  /** Every locale, other than the source locale, that has any translation. */
   targetLocales: string[];
   /** Number of human-readable fields in the program. */
   fields: number;
-  /** One entry per declared target locale and per locale with entries. */
+  /** One entry per target locale. */
   locales: Record<string, LocaleTranslationReport>;
-  /** Locales with translations that `metadata.locales` does not account for. */
-  undeclaredLocales: string[];
-  /** Every declared target locale is complete. */
+  /** Every target locale is complete. */
   complete: boolean;
 };
 
@@ -356,8 +352,6 @@ export type TranslationIndex = {
   report(): TranslationReport;
   /** A copy of the program with every field in `locale` (or its fallback). */
   localize(locale: string): Program;
-  /** A copy of the program carrying all applicable translations inline. */
-  merge(): Program;
   /** Verifier findings for the program and the given files. */
   findings(): Finding[];
 };
@@ -407,16 +401,13 @@ function sourceReferences(field: TranslatableField): string[] {
   return field.templated ? comparableReferences(field.text) : [];
 }
 
-/** A translated text, inline or from a translation file. */
+/** A translated text from a translation file. */
 export type TranslatedText = TranslationIssueOrigin & {
   locale: string;
   element: string;
   field: string;
   text: string;
-  /**
-   * Where the text is: a program path for inline text, and
-   * `translations["<locale>"]["<element>"]["<field>"]` for a file entry.
-   */
+  /** Where the text is: `translations["<locale>"]["<element>"]["<field>"]`. */
   path: string;
   /** The field this text translates, when the entry addresses one. */
   translates?: TranslatableField;
@@ -437,22 +428,6 @@ export function translatedTexts(
     const found = known.get(`${element}\u0000${field}`);
     return found ? { translates: found } : {};
   };
-  visitResources(program, (resource, path) => {
-    const element = elementKey(resource);
-    for (const [locale, translated] of Object.entries(
-      (resource.translations ?? {}) as Translations,
-    ))
-      for (const [field, text] of Object.entries(translated))
-        out.push({
-          locale,
-          element,
-          field,
-          text,
-          origin: "inline",
-          path: `${path}.translations[${JSON.stringify(locale)}][${JSON.stringify(field)}]`,
-          ...translates(element, field),
-        });
-  });
   for (const file of files)
     for (const [element, translated] of Object.entries(file.translations))
       for (const [field, text] of Object.entries(translated))
@@ -483,14 +458,13 @@ function setAtPath(root: unknown, path: string, value: string): void {
   current[segments.at(-1)!] = value;
 }
 
-/** Combine a program's inline translations with translation files. */
+/** Combine a program with its translation files. */
 export function createTranslationIndex(
   program: Program,
   files: ReadonlyArray<TranslationFile> = [],
 ): TranslationIndex {
   const metadata = program.find((resource) => resource.kind === "metadata");
   const sourceLocale = metadata?.locale ?? "en-US";
-  const targetLocales = [...(metadata?.locales ?? [])];
   const fields = translatableFields(program);
 
   const byElement = new Map<string, Map<string, TranslatableField>>();
@@ -507,9 +481,8 @@ export function createTranslationIndex(
     else known.set(field.field, field);
   }
 
-  // locale → element → field → entry. Files are applied after inline entries
-  // and in the order given, so a file overrides inline text and a later file
-  // overrides an earlier one.
+  // locale → element → field → entry. Files are applied in the order given,
+  // so a later file overrides an earlier one.
   const entries = new Map<string, Map<string, Map<string, Entry>>>();
   const put = (
     locale: string,
@@ -524,13 +497,6 @@ export function createTranslationIndex(
     if (!known) elements.set(element, (known = new Map()));
     known.set(field, entry);
   };
-  visitResources(program, (resource) => {
-    for (const [locale, translated] of Object.entries(
-      (resource.translations ?? {}) as Translations,
-    ))
-      for (const [field, text] of Object.entries(translated))
-        put(locale, elementKey(resource), field, { text, origin: "inline" });
-  });
   for (const file of files)
     for (const [element, translated] of Object.entries(file.translations))
       for (const [field, text] of Object.entries(translated))
@@ -539,6 +505,10 @@ export function createTranslationIndex(
           origin: "file",
           ...(file.name !== undefined ? { file: file.name } : {}),
         });
+  // Target locales are the locales that have any translation.
+  const targetLocales = [...entries.keys()]
+    .filter((locale) => locale !== sourceLocale)
+    .sort();
 
   const lookup = (element: string, field: string, locale: string) => {
     for (const candidate of localeFallbackChain(locale)) {
@@ -572,18 +542,8 @@ export function createTranslationIndex(
   };
 
   const report: TranslationIndex["report"] = () => {
-    const parents = new Set(
-      targetLocales.flatMap((locale) => localeFallbackChain(locale).slice(1)),
-    );
-    const reported = [
-      ...new Set([
-        ...targetLocales,
-        ...[...entries.keys()].filter((locale) => locale !== sourceLocale),
-      ]),
-    ];
     const locales: TranslationReport["locales"] = {};
-    for (const locale of reported) {
-      const declared = targetLocales.includes(locale);
+    for (const locale of targetLocales) {
       const missing: MissingTranslation[] = [];
       let translated = 0;
       let inherited = 0;
@@ -593,7 +553,7 @@ export function createTranslationIndex(
         if (found) {
           translated += 1;
           if (found.locale !== locale) inherited += 1;
-        } else if (declared)
+        } else
           missing.push({
             element: field.element,
             kind: field.kind,
@@ -635,7 +595,6 @@ export function createTranslationIndex(
         }
       locales[locale] = {
         locale,
-        declared,
         total: fields.length,
         translated,
         inherited,
@@ -650,9 +609,6 @@ export function createTranslationIndex(
       targetLocales,
       fields: fields.length,
       locales,
-      undeclaredLocales: reported.filter(
-        (locale) => !targetLocales.includes(locale) && !parents.has(locale),
-      ),
       complete: targetLocales.every((locale) => locales[locale]!.complete),
     };
   };
@@ -668,28 +624,6 @@ export function createTranslationIndex(
     return copy;
   };
 
-  const merge: TranslationIndex["merge"] = () => {
-    const copy = structuredClone(program);
-    visitResources(copy, (resource) => {
-      const element = elementKey(resource);
-      const merged: Translations = {};
-      for (const locale of [...entries.keys()].sort()) {
-        const known = entries.get(locale)!.get(element);
-        if (!known) continue;
-        const kept = [...known]
-          .filter(([key]) => byElement.get(element)?.has(key))
-          .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-        if (kept.length)
-          merged[locale] = Object.fromEntries(
-            kept.map(([key, entry]) => [key, entry.text]),
-          );
-      }
-      if (Object.keys(merged).length) resource.translations = merged;
-      else delete resource.translations;
-    });
-    return copy;
-  };
-
   const findings: TranslationIndex["findings"] = () => {
     const out: Finding[] = [];
     const described = (element: string) => {
@@ -700,23 +634,12 @@ export function createTranslationIndex(
           ? "metadata"
           : `${found.kind} "${found.name}"`;
     };
-    // Inline entries are located in the definition; file entries are not part
-    // of it, so they are reported against the translation file by name.
-    const located = (
-      issue: TranslationIssueOrigin,
-      locale: string,
-      element: string,
-      field?: string,
-    ) => {
-      const resource = resources.get(element);
-      if (issue.origin === "inline" && resource)
-        return `${resource.path}.translations[${JSON.stringify(locale)}]${field === undefined ? "" : `[${JSON.stringify(field)}]`}`;
-      return `translations[${JSON.stringify(locale)}][${JSON.stringify(element)}]${field === undefined ? "" : `[${JSON.stringify(field)}]`}`;
-    };
+    // File entries are not part of the definition, so they are reported
+    // against the translation file by name.
+    const located = (locale: string, element: string, field?: string) =>
+      `translations[${JSON.stringify(locale)}][${JSON.stringify(element)}]${field === undefined ? "" : `[${JSON.stringify(field)}]`}`;
     const from = (issue: TranslationIssueOrigin) =>
-      issue.origin === "file"
-        ? ` in translation file${issue.file ? ` ${issue.file}` : ""}`
-        : "";
+      ` in translation file${issue.file ? ` ${issue.file}` : ""}`;
 
     const summary = report();
     const active =
@@ -738,23 +661,17 @@ export function createTranslationIndex(
       }
       for (const [element, missing] of missingByElement) {
         const resource = resources.get(element)!;
-        const inline = (resource.resource.translations ?? {}) as Translations;
         const total = byElement.get(element)!.size;
         const names = missing.map((entry) => entry.field);
         out.push({
-          path:
-            inline[locale] !== undefined
-              ? `${resource.path}.translations[${JSON.stringify(locale)}]`
-              : resource.resource.translations !== undefined
-                ? `${resource.path}.translations`
-                : resource.path,
+          path: resource.path,
           level: "medium",
           reason: `missing ${locale} translation for ${names.length} of ${total} human-readable field${total === 1 ? "" : "s"} of ${described(element)}: ${names.slice(0, 6).join(", ")}${names.length > 6 ? ", …" : ""}`,
         });
       }
       for (const orphan of result.orphaned)
         out.push({
-          path: located(orphan, locale, orphan.element, orphan.field),
+          path: located(locale, orphan.element, orphan.field),
           level: "medium",
           reason:
             orphan.reason === "unknownElement"
@@ -767,32 +684,14 @@ export function createTranslationIndex(
             ? references.map((reference) => `\${${reference}}`).join(", ")
             : "none";
         out.push({
-          path: located(mismatch, locale, mismatch.element, mismatch.field),
+          path: located(locale, mismatch.element, mismatch.field),
           level: "low",
           reason: `${locale} translation of "${mismatch.field}"${from(mismatch)} must keep the same references as the source text of ${described(mismatch.element)}: expected ${list(mismatch.expected)}; found ${list(mismatch.actual)}`,
         });
       }
     }
 
-    // Locale-level findings: one per resource (inline) or per file.
-    const undeclared = new Set(summary.undeclaredLocales);
-    visitResources(program, (resource, path) => {
-      for (const locale of Object.keys(resource.translations ?? {})) {
-        const at = `${path}.translations[${JSON.stringify(locale)}]`;
-        if (locale === sourceLocale)
-          out.push({
-            path: at,
-            level: "medium",
-            reason: `"${locale}" is the source locale (metadata.locale); edit the field itself instead of translating it`,
-          });
-        else if (undeclared.has(locale))
-          out.push({
-            path: at,
-            level: "medium",
-            reason: `translations are given for locale "${locale}" but metadata.locales does not list it`,
-          });
-      }
-    });
+    // File-level findings.
     files.forEach((file) => {
       const label = file.name ? ` ${file.name}` : "";
       const at = `translations[${JSON.stringify(file.locale)}]`;
@@ -801,12 +700,6 @@ export function createTranslationIndex(
           path: at,
           level: "medium",
           reason: `translation file${label} targets "${file.locale}", which is the source locale (metadata.locale)`,
-        });
-      else if (undeclared.has(file.locale))
-        out.push({
-          path: at,
-          level: "medium",
-          reason: `translation file${label} targets locale "${file.locale}" but metadata.locales does not list it`,
         });
       if (file.source !== undefined && file.source !== sourceLocale)
         out.push({
@@ -825,7 +718,6 @@ export function createTranslationIndex(
     resolve,
     report,
     localize,
-    merge,
     findings,
   };
 }
@@ -858,15 +750,7 @@ export function localizeProgram(
   return createTranslationIndex(program, files).localize(locale);
 }
 
-/** A copy of the program carrying the files' translations inline. */
-export function mergeTranslations(
-  program: Program,
-  files: ReadonlyArray<TranslationFile>,
-): Program {
-  return createTranslationIndex(program, files).merge();
-}
-
-/** Build a translation file for one locale from the program's translations. */
+/** Build a translation file for one locale from the given translation files. */
 export function extractTranslationFile(
   program: Program,
   locale: string,

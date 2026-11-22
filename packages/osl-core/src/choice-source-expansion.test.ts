@@ -278,7 +278,7 @@ describe("expandChoiceSource conditional (ternary) expression", () => {
   });
 });
 
-describe("expandChoiceSource flatten of piped selections + static choices", () => {
+describe("expandChoiceSource concat of piped selections + static choices", () => {
   const ctx = registry(
     new Map([
       [
@@ -304,10 +304,10 @@ describe("expandChoiceSource flatten of piped selections + static choices", () =
     const result = expandChoiceSource(
       {
         kind: "expression",
-        expression: `flatten([
+        expression: `concat(
           [for c in Q1.selected : c if c.value != 11],
           [{ value = 11, label = "Store Brand/Private Label" }]
-        ])`,
+        )`,
       },
       ctx,
     );
@@ -328,10 +328,10 @@ describe("expandChoiceSource flatten of piped selections + static choices", () =
     const result = expandChoiceSource(
       {
         kind: "expression",
-        expression: `flatten([
+        expression: `concat(
           [{ value = 0, label = "All of the above", exclusive = true }],
           [for c in Q1.selected : c]
-        ])`,
+        )`,
       },
       ctx,
     );
@@ -417,7 +417,7 @@ describe("mapped finite selections", () => {
       {
         kind: "expression",
         expression:
-          "flatten([S8.selected, [for c in S9.selected : { value = c.value == 1 ? 13 : 14, label = c.label } if contains([1, 2], c.value) && !contains(S8.value, c.value == 1 ? 13 : 14)]])",
+          "concat(S8.selected, [for c in S9.selected : { value = c.value == 1 ? 13 : 14, label = c.label } if contains([1, 2], c.value) && !contains(S8.value, c.value == 1 ? 13 : 14)])",
       },
       ctx,
     );
@@ -468,7 +468,7 @@ describe("Choice-array var aliases", () => {
           name: "Wrapped",
           type: "array",
           expression:
-            'flatten([Alias.value, [{ value = 99, label = "None", exclusive = true }]])',
+            'concat(Alias.value, [{ value = 99, label = "None", exclusive = true }])',
         },
       ],
     ]),
@@ -547,7 +547,7 @@ describe("list comprehensions over a literal list", () => {
 
   it('maps literal values to choices and resolves "${y}" labels', () => {
     const result = expand(
-      'flatten([[for y in [2010, 2009, 1935] : { value = y, label = "${y}" }], [{ value = 1934, label = "Before 1935" }]])',
+      'concat([for y in [2010, 2009, 1935] : { value = y, label = "${y}" }], [{ value = 1934, label = "Before 1935" }])',
     );
     expect(result).toEqual({
       kind: "static",
@@ -700,14 +700,14 @@ describe("expandChoiceSource except()", () => {
     expect(result.choices.map((c) => c.value)).toEqual([2]);
   });
 
-  it("works inside flatten with appended static choices", () => {
+  it("works inside concat with appended static choices", () => {
     const result = expandChoiceSource(
       {
         kind: "expression",
-        expression: `flatten([
+        expression: `concat(
           except(Q1.selected, 99),
           [{ value = 100, label = "Something else", otherSpecify = true }]
-        ])`,
+        )`,
       },
       ctx,
     );
@@ -840,41 +840,5 @@ describe("orderFrom helpers", () => {
         (c) => c.value,
       ),
     ).toEqual([2, 1]);
-  });
-});
-
-describe("nested sampled choice arrays", () => {
-  it("expands sampled candidates at nested expression depths and conditional array elements", () => {
-    const ctx = registry();
-    ctx.samples = new Map([
-      [
-        "Options",
-        {
-          kind: "sample",
-          name: "Options",
-          items: [
-            { value: "a", label: "A" },
-            { value: "b", label: "B" },
-          ],
-          pickN: 1,
-          rounds: 1,
-          strategy: { algorithm: "random" },
-        },
-      ],
-    ]);
-    const result = expandChoiceSource(
-      {
-        kind: "expression",
-        expression:
-          'flatten([flatten(Options.assigned), [flag ? { value = "c", label = "C" } : { value = "d", label = "D" }]])',
-      },
-      ctx,
-    );
-    expect(result.kind).toBe("static");
-    if (result.kind !== "static") throw new Error("Expected finite source");
-    expect(result.choices.map((c) => c.value)).toEqual(["a", "b", "c", "d"]);
-    expect(result.choices[0]?.showIf).toContain("flatten(Options.assigned)");
-    expect(result.choices[2]?.showIf).toContain("(flag)");
-    expect(result.choices[3]?.showIf).toContain("!(flag)");
   });
 });

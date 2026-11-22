@@ -6,11 +6,11 @@ Collects a choice among the profiles in one conjoint task.
 
 ## Inputs
 
-`profiles` supplies the current task, commonly from `cross.assigned` through a `forEach` iterator. Configure display, an optional none option, and an optional `dualChoice` follow-up through this kind’s schema.
+`profiles` supplies the current task, commonly from `cross.assigned` through a `forEach` iterator. Configure display and an optional none option through this kind’s schema. A follow-up such as "Would you actually buy this?" is an ordinary question after the `conjoint` inside the loop.
 
-[Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled`, `autoSet` and presentation tags. Consult this kind’s schema for accepted configuration; input fields are not universal.
+[Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 
 ## Outputs and dependencies
 

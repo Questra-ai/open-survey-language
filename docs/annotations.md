@@ -27,7 +27,7 @@ Every resource kind accepts the optional `annotations` attribute: all
 respondent inputs and content elements, `page`, `group`, `forEach` (loops),
 data and routing elements, and the anonymous `metadata` block for study-level
 annotations. Nested syntax that is not a resource (choices, quota buckets, cross
-attributes, function statements) does not carry annotations in this draft;
+attributes) does not carry annotations in this draft;
 per-choice data can be expressed on the owning element, keyed by choice value.
 
 Annotations are not inherited. An annotation on a group, loop or page says
@@ -113,23 +113,6 @@ is distinct from an omitted attribute only in representation, not in meaning.
 The serializer writes canonical HCL with every key quoted and `${` / `%{`
 escaped, so HCL → IR → HCL → IR is stable for any annotation value, including
 keys that share a name with an expression field (`when`, `default`).
-
-## Relationship to `tags`
-
-Decision: **annotations sit alongside the existing presentation `tags`**; they
-do not replace them in 0.x.
-
-`tags` (an array of opaque strings, see
-[input behavior](input-behavior.md#presentation-tags)) remains valid and
-unchanged on every element that accepted it. The two fields are independent:
-neither is derived from the other, and an element may carry both. Both are
-opaque to the language and cannot change values, validation or logic.
-
-Use `annotations` for new presentation data. It has namespaced keys, so
-independent consumers do not collide, and structured values, so a preference no
-longer has to be encoded into a string. `tags` is a candidate for deprecation in
-a later draft; nothing is deprecated or removed by this change, and no diagnostic
-is reported for using `tags`.
 
 ## Tooling
 

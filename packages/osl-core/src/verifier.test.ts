@@ -165,47 +165,6 @@ describe("verifyProgram", () => {
       expect(finding).toBeUndefined();
     });
 
-    it("flags `*Percent` quota buckets when `metadata.totalRespondents` is missing", () => {
-      // `maxPercent` / `minPercent` anchor against the study-wide
-      // `metadata.totalRespondents` — without it the percentage has no
-      // denominator. Surface a low-confidence finding pointing at the
-      // offending bucket field.
-      const metadata = { kind: "metadata", name: "X" } as unknown as Resource;
-      const Q1 = baseCheckbox({ name: "Q1" } as Partial<Resource>);
-      const quota = {
-        kind: "quota",
-        name: "percentBucket",
-        buckets: [
-          { name: "uncapped", when: "contains(Q1, 1)", maxPercent: 20 },
-        ],
-      } as unknown as Resource;
-      const r = verifyProgram(program(metadata, quota, Q1));
-      const finding = r.triage.find((t) => t.path.endsWith(".maxPercent"));
-      expect(finding?.level).toBe("low");
-      expect(
-        finding?.reasons.some((reason) => reason.includes("totalRespondents")),
-      ).toBe(true);
-    });
-
-    it("accepts `*Percent` quota buckets when `metadata.totalRespondents` is declared", () => {
-      const metadata = {
-        kind: "metadata",
-        name: "X",
-        totalRespondents: 800,
-      } as unknown as Resource;
-      const Q1 = baseCheckbox({ name: "Q1" } as Partial<Resource>);
-      const quota = {
-        kind: "quota",
-        name: "percentBucket",
-        buckets: [
-          { name: "uncapped", when: "contains(Q1, 1)", maxPercent: 20 },
-        ],
-      } as unknown as Resource;
-      const r = verifyProgram(program(metadata, quota, Q1));
-      const finding = r.triage.find((t) => t.path.endsWith(".maxPercent"));
-      expect(finding).toBeUndefined();
-    });
-
     it("accepts forward references — quota at the top of the program referencing an input declared later", () => {
       // Models commonly declare `quota` blocks at the top of the program
       // (mirroring research convention: sample plan / quotas before
@@ -1589,7 +1548,7 @@ describe("verifyProgram", () => {
           kind: "var",
           name: "Q0A",
           type: "array",
-          expression: "flatten(productCells.assigned)",
+          expression: "productCells.assigned",
         } as Resource),
       );
       // The var's expression should not flag productCells (declared as

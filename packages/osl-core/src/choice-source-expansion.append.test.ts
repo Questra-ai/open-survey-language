@@ -44,7 +44,7 @@ describe("finite appended choices", () => {
       {
         kind: "expression",
         expression:
-          'append(Tools.choices, { value = "none", label = "None", exclusive = true, lockPosition = true, group = "other", groupLabel = "Other responses" })',
+          'concat(Tools.choices, { value = "none", label = "None", exclusive = true, lockPosition = true, group = "other", groupLabel = "Other responses" })',
       },
       ctx,
     );
@@ -69,7 +69,7 @@ describe("finite appended choices", () => {
       {
         kind: "expression",
         expression:
-          'append(Used.selected, { value = "other", label = "Something else" })',
+          'concat(Used.selected, { value = "other", label = "Something else" })',
       },
       ctx,
     );
@@ -82,10 +82,22 @@ describe("finite appended choices", () => {
     ]);
   });
 
+  it("appends a literal array of choices like a single choice", () => {
+    const result = expandChoiceSource(
+      {
+        kind: "expression",
+        expression: 'concat(Tools.choices, [{ value = 7, label = "Other" }])',
+      },
+      ctx,
+    );
+    expect(result.kind).toBe("static");
+    if (result.kind !== "static") throw new Error("Expected finite choices");
+    expect(result.choices.map((c) => c.value)).toEqual(["drill", "saw", 7]);
+  });
+
   it.each([
-    'append(Unknown.choices, { value = 7, label = "Other" })',
-    "append(Tools.choices, Unknown.choice)",
-    'append(Tools.choices, [{ value = 7, label = "Other" }])',
+    'concat(Unknown.choices, { value = 7, label = "Other" })',
+    "concat(Tools.choices, Unknown.choice)",
   ])(
     "does not silently materialize an unsupported expression: %s",
     (expression) => {

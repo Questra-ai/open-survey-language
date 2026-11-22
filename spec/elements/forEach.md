@@ -8,13 +8,13 @@ Instantiates a resource body for each item in a source expression.
 
 `over` supplies the collection and `as` names a lexical iterator. Nested resource blocks supply the body. Assignment arrays from sample/cross naturally produce one iteration per task.
 
-A loop sits in the survey's [order](page.md#order) where it is written. Each iteration shows its body in order, each child a page of its own; children that name the same declared page share one page, at the first of them. Iterations cannot share one page, so a loop is never on a page: its `page`, if it has one, does not move it.
+A loop sits in the survey's [order](page.md#order) where it is written. Each iteration shows its body in order, each child a page of its own; children that name the same declared page share one page, at the first of them. Iterations cannot share one page, so a loop is never on a page.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 
 ## Outputs and dependencies
 
-The loop supports `presented`. Outside its body, nested bindings are accessed through the loop name as per-iteration arrays. Bare body names do not escape; nested loops require explicit array traversal.
+Outside its body, nested bindings are accessed through the loop name as per-iteration arrays. Bare body names do not escape; nested loops require explicit array traversal.
 
 ## Reference and example
 

@@ -201,21 +201,6 @@ scalar "Q4" {
     expect(q4?.when).toBe("Q3.presented");
   });
 
-  it("reads `scalar.repeat` as the list-of-N idiom", async () => {
-    const hcl = `
-scalar "Q19" {
-  prompt = "List up to three reasons."
-  scalar = "paragraph"
-  repeat = { min = 1, max = 3 }
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeUndefined();
-    const q19 = r.program!.find((p) => p.kind === "scalar") as
-      { repeat?: { min: number; max: number; slots?: number } } | undefined;
-    expect(q19?.repeat).toEqual({ min: 1, max: 3 });
-  });
-
   it("reads `recording.recording` bounds", async () => {
     const hcl = `
 recording "Q43" {
@@ -239,32 +224,6 @@ recording "Q43" {
       maxSeconds: 60,
       allowUpload: false,
     });
-  });
-
-  it("rejects `scalar.repeat` on boolean / date scalars", async () => {
-    const hcl = `
-scalar "Q19" {
-  prompt = "?"
-  scalar = "boolean"
-  repeat = { min = 1, max = 3 }
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeDefined();
-    expect(String(r.error)).toMatch(/repeat is only valid for/);
-  });
-
-  it("rejects `scalar.repeat` with max < min", async () => {
-    const hcl = `
-scalar "Q19" {
-  prompt = "?"
-  scalar = "text"
-  repeat = { min = 3, max = 1 }
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeDefined();
-    expect(String(r.error)).toMatch(/repeat\.max .* must be >= repeat\.min/);
   });
 
   it("accepts function-call expressions on `when`", async () => {
@@ -363,7 +322,6 @@ forEach "loop" {
     const hcl = `
 group "TourismBlock" {
   randomize = "flip"
-  separator = "segment"
 
   checkbox "Q18" {
     prompt = "Benefits?"
@@ -396,13 +354,11 @@ group "TourismBlock" {
       kind: "group";
       name: string;
       randomize?: unknown;
-      separator?: string;
       body: Array<{ kind: string; name: string }>;
     };
     expect(g.kind).toBe("group");
     expect(g.name).toBe("TourismBlock");
     expect(g.randomize).toBe("flip");
-    expect(g.separator).toBe("segment");
     expect(g.body.map((b) => b.name)).toEqual(["Q18", "Q19"]);
   });
 
@@ -639,29 +595,10 @@ radio "Q1H" {
     });
   });
 
-  it("flattens metadata totalRespondents to a top-level field", async () => {
-    const hcl = `
-metadata {
-  name             = "Quota Study"
-  locale           = "en-US"
-  totalRespondents = 800
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeUndefined();
-    expect(r.program![0]).toMatchObject({
-      kind: "metadata",
-      name: "Quota Study",
-      locale: "en-US",
-      totalRespondents: 800,
-    });
-  });
-
   it("parses top-level quota resources with mixed constraint families", async () => {
     const hcl = `
 metadata {
-  name             = "Quota Study"
-  totalRespondents = 800
+  name = "Quota Study"
 }
 
 quota "productCell" {
@@ -688,11 +625,6 @@ quota "costSensitivity" {
     when = S10c == 2
     min  = 100
     max  = 300
-  }
-  bucket "boutique" {
-    when       = S10c == 5
-    minPercent = 5
-    maxPercent = 20
   }
 }
 
@@ -733,8 +665,6 @@ quota "ageDistribution" {
         target?: number;
         max?: number;
         min?: number;
-        minPercent?: number;
-        maxPercent?: number;
       }>;
     };
     expect(costSensitivity).not.toHaveProperty("total");
@@ -743,12 +673,6 @@ quota "ageDistribution" {
         { name: "lowestPrice", when: "S10c == 1", max: 160 },
         { name: "premiumOrNoFactor", when: "S10c == 3 || S10c == 4", min: 400 },
         { name: "balanced", when: "S10c == 2", min: 100, max: 300 },
-        {
-          name: "boutique",
-          when: "S10c == 5",
-          minPercent: 5,
-          maxPercent: 20,
-        },
       ]),
     );
 
@@ -820,28 +744,6 @@ quota "bad" {
         ),
       ).toBe(true);
     }
-  });
-
-  it("accepts `*Percent` buckets at the schema level — the verifier flags missing `metadata.totalRespondents`", async () => {
-    const hcl = `
-metadata { name = "X" }
-
-quota "bad" {
-  bucket "uncapped" {
-    when       = Q1 == 1
-    maxPercent = 20
-  }
-}
-
-scalar "Q1" {
-  prompt = "?"
-  scalar = "integer"
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeUndefined();
-    const validated = ProgramSchema.safeParse(r.program);
-    expect(validated.success).toBe(true);
   });
 
   it("accepts bare null expression literals", async () => {
@@ -1115,36 +1017,6 @@ table "t" {
 }
 `);
     expect(r.error).toContain("exactly one of `from` or `rows`");
-  });
-
-  it("preserves otherSpecify.entryTrace outside the scalar retirement", async () => {
-    const hcl = `
-radio "QV1" {
-  prompt = "Pick"
-  choices = [
-    {
-      value = 99
-      label = "Other"
-      otherSpecify = {
-        prompt     = "Please specify:"
-        entryTrace = true
-      }
-    }
-  ]
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeUndefined();
-    const qv1 = r.program?.find(
-      (resource) => resource.kind === "radio" && resource.name === "QV1",
-    );
-    expect(qv1?.kind).toBe("radio");
-    if (qv1?.kind === "radio" && qv1.choices.kind === "static") {
-      expect(qv1.choices.choices[0]?.otherSpecify).toEqual({
-        prompt: "Please specify:",
-        entryTrace: { intervalSeconds: 0.5 },
-      });
-    }
   });
 
   // Content must not hold these tags (the verifier reports them), but the

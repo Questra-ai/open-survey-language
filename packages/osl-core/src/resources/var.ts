@@ -27,7 +27,6 @@ import {
 } from "../shared/var-type.ts";
 import type { DataType } from "../shared/data-type.ts";
 import { expressionField, type Expression } from "../shared/expression.ts";
-import type { FunctionValueType } from "../shared/function-value-type.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import {
   RESOURCE_TAG_FIELDS,
@@ -37,9 +36,7 @@ import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
 
 const VAR_RESOURCE_TAG_FIELDS = {
   page: RESOURCE_TAG_FIELDS.page,
-  tags: RESOURCE_TAG_FIELDS.tags,
   annotations: RESOURCE_TAG_FIELDS.annotations,
-  translations: RESOURCE_TAG_FIELDS.translations,
 };
 type VarResourceTags = Omit<ResourceTags, "when">;
 
@@ -194,12 +191,7 @@ export const varKind: ResourceKindSpec<VarResource> = {
   verify(resource, ctx) {
     if (resource.type !== "single" && resource.type !== "multi") {
       if (resource.expression !== undefined) {
-        ctx.checkExpressionScope(
-          resource.expression,
-          `${ctx.path}.expression`,
-          undefined,
-          varHostFunctionType(resource),
-        );
+        ctx.checkExpressionScope(resource.expression, `${ctx.path}.expression`);
       }
     } else {
       ctx.visitDataType(
@@ -220,7 +212,6 @@ function readVarResourceTags(
   const tags = ctx.readResourceTags(body);
   return {
     ...(tags.page !== undefined ? { page: tags.page } : {}),
-    ...(tags.tags !== undefined ? { tags: tags.tags } : {}),
   };
 }
 
@@ -343,17 +334,4 @@ function varToDataType(
     return { kind: "radio", choices: resource.choices };
   }
   return { kind: "checkbox", choices: resource.choices };
-}
-
-/** Map a primitive/array var host type for user-function return checks. */
-function varHostFunctionType(
-  resource: Exclude<VarResource, { type: "single" | "multi" }>,
-): FunctionValueType {
-  if (resource.type === "array") {
-    return {
-      type: "array",
-      items: resource.items ?? "any",
-    };
-  }
-  return resource.type;
 }

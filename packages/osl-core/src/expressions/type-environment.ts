@@ -76,8 +76,6 @@ export function resourceTypeEnvironment(
       return resource ? output(resource, member ?? "value") : "any";
     },
     call(name, args) {
-      const resource = index.resources.get(name);
-      if (resource?.kind === "function") return resource.returns;
       const fn = STANDARD_FUNCTIONS.find((fn) => fn.name === name);
       return typeof fn?.resultType === "function"
         ? fn.resultType(args)

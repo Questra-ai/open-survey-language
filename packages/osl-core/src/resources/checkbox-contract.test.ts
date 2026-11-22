@@ -22,7 +22,6 @@ const record = (value: string | number | boolean) => ({
   value,
   label: "Resolved",
   otherText: null,
-  entryTrace: null,
 });
 const base = {
   kind: "checkbox",
@@ -152,14 +151,14 @@ describe("checkbox aligned contract", () => {
       ).toBe(true);
     }
   });
-  it("keeps multiple other texts and typed traces attached to their own typed values", () => {
+  it("keeps multiple other texts attached to their own typed values", () => {
     const answer = {
       ...empty,
       value: [1, "1"],
       answered: true,
       selected: [
-        { ...record(1), otherText: "Numeric identity", entryTrace: [0, 3, 16] },
-        { ...record("1"), otherText: "String identity", entryTrace: [] },
+        { ...record(1), otherText: "Numeric identity" },
+        { ...record("1"), otherText: "String identity" },
       ],
     };
     expect(CheckboxAnswerSchema.parse(answer)).toEqual(answer);
@@ -178,18 +177,7 @@ describe("checkbox aligned contract", () => {
       selected: [{ ...record(1), exclusive: true }],
       answered: true,
     },
-    {
-      value: [1],
-      selected: [{ ...record(1), entryTrace: [-1] }],
-      answered: true,
-    },
-    {
-      value: [1],
-      selected: [{ ...record(1), entryTrace: [1.2] }],
-      answered: true,
-    },
     { otherText: "orphan" },
-    { entryTrace: [] },
   ])("rejects inconsistent or leaking snapshot %j", (patch) => {
     expect(CheckboxAnswerSchema.safeParse({ ...empty, ...patch }).success).toBe(
       false,
@@ -209,7 +197,6 @@ describe("checkbox aligned contract", () => {
     for (const member of [
       "selected[0].showIf",
       "selected[0].missing",
-      "entryTrace",
       "otherText",
       "selected.label",
     ]) {
@@ -228,7 +215,7 @@ it("checks resolved membership, count bounds, exclusivity, opt-out and per-choic
     {
       value: "1",
       label: "Other",
-      otherSpecify: { required: true, entryTrace: { intervalSeconds: 0.5 } },
+      otherSpecify: { required: true },
     },
     { value: false, label: "None", exclusive: true as const },
   ];
@@ -260,12 +247,6 @@ it("checks resolved membership, count bounds, exclusivity, opt-out and per-choic
   ).toBe(false);
   expect(
     schema.safeParse({
-      ...answer([1]),
-      selected: [{ ...record(1), entryTrace: [] }],
-    }).success,
-  ).toBe(false);
-  expect(
-    schema.safeParse({
       ...answer(["1"]),
       selected: [{ ...record("1"), otherText: "  " }],
     }).success,
@@ -277,7 +258,6 @@ it("checks resolved membership, count bounds, exclusivity, opt-out and per-choic
       {
         ...record("1"),
         otherText: "  preserved text  ",
-        entryTrace: [0, 4, 3],
       },
     ],
   };

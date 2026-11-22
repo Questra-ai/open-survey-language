@@ -33,7 +33,6 @@ import type {
   InputSpec,
   MatrixAnswer,
 } from "../shared/index.ts";
-import type { FunctionValueType } from "../shared/function-value-type.ts";
 import type { Identifier } from "../shared/identifier.ts";
 
 // Forward reference to the resource union; resolved by `./index.ts`.
@@ -112,30 +111,6 @@ export type Scope = {
    * `expression` choice sources are computed at runtime.
    */
   choiceValues: Map<string, ReadonlySet<string | number | boolean>>;
-  /**
-   * The study-wide sample-size goal declared at `metadata.totalRespondents`,
-   * if any. Quota buckets that use `maxPercent` / `minPercent` anchor their
-   * percentages against this number; the verifier flags `*Percent` on a
-   * bucket when this is undefined.
-   */
-  totalRespondents?: number;
-  /**
-   * User-declared `function` callables, keyed by name. Used by expression
-   * call-site arity / return-type checks. Populated when a `function`
-   * resource is verified (and pre-seeded for forward refs).
-   */
-  functions: Map<
-    string,
-    {
-      name: Identifier;
-      returns: FunctionValueType;
-      params: ReadonlyArray<{
-        name: Identifier;
-        type: FunctionValueType;
-        variadic?: boolean;
-      }>;
-    }
-  >;
 };
 
 /**
@@ -159,11 +134,6 @@ export type VerifyContext = {
     expr: Expression,
     path: string,
     extraBuiltins?: ReadonlySet<string>,
-    /**
-     * When set, a top-level call to a user `function` must return a type
-     * assignable to this host type (e.g. `var` binding type).
-     */
-    expectedFunctionReturn?: FunctionValueType,
   ): void;
   /** Infer static possibilities in the current lexical scope; no runtime execution. */
   expressionType(

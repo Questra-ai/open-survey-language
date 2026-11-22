@@ -140,12 +140,10 @@ describe("content markup", () => {
     bad('<span style="color: red"/>', "<span> must wrap text");
   });
 
-  it("is a verifier error on every content field, inline translation and translation file", async () => {
+  it("is a verifier error on every content field and translation file", async () => {
     const compiled = await compileHcl(`metadata {
   name = "<b>Plain text is not content</b>"
   locale = "en"
-  locales = ["fr"]
-  translations = { fr = { name = "Étude" } }
 }
 radio "pick" {
   prompt = "<p>Pick one</p>"
@@ -154,15 +152,6 @@ radio "pick" {
     { value = 1, label = "<em>One</em>", groupLabel = "<strong>Group</strong>", group = "g" },
     { value = 2, label = "Two", group = "g" }
   ]
-  translations = {
-    fr = {
-      prompt = "<div>Choisissez</div>"
-      instructions = "Choisissez-en <u>un</u>."
-      "choices.1.label" = "Un"
-      "choices.1.groupLabel" = "Groupe"
-      "choices.2.label" = "Deux"
-    }
-  }
 }
 `);
     expect(compiled.error).toBeUndefined();
@@ -172,7 +161,11 @@ radio "pick" {
         format: "osl-translations/0",
         locale: "fr",
         translations: {
-          pick: { instructions: "<i>Un</i> seul.", "choices.2.label": "Deux" },
+          pick: {
+            prompt: "<div>Choisissez</div>",
+            instructions: "<i>Un</i> seul.",
+            "choices.2.label": "Deux",
+          },
         },
       },
       "fr.translations.json",
@@ -191,13 +184,15 @@ radio "pick" {
       ],
       ["program[1].prompt", ["HTML tag <p> is not allowed in content"]],
       [
-        'program[1].translations["fr"]["prompt"]',
-        ["HTML tag <div> is not allowed in content"],
-      ],
-      [
         'translations["fr"]["pick"]["instructions"]',
         [
           'fr translation of "instructions" in translation file fr.translations.json: HTML tag <i> is not allowed in content',
+        ],
+      ],
+      [
+        'translations["fr"]["pick"]["prompt"]',
+        [
+          'fr translation of "prompt" in translation file fr.translations.json: HTML tag <div> is not allowed in content',
         ],
       ],
     ]);

@@ -6,11 +6,11 @@ Declares study-wide context in an anonymous `metadata { ... }` block.
 
 ## Inputs
 
-`name`, `locale` and optional `totalRespondents` describe the study. The respondent goal is required when quota constraints use percentages. The authored study name is distinct from a resource identifier.
+`name` and `locale` describe the study. The authored study name is distinct from a resource identifier.
 
-`locale` is the source locale: the language the element fields are authored in. Optional `locales` lists the target locales the survey is translated into (`locales = ["fr", "de"]`); it must not contain the source locale or repeat a tag. See [translations](../../docs/translations.md).
+`locale` is the source locale: the language the element fields are authored in. Target locales are the locales that have any translation. See [translations](../../docs/translations.md).
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 
 ## Outputs and dependencies
 

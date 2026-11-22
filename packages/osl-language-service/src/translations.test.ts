@@ -1,47 +1,46 @@
 import { describe, expect, it } from "vitest";
 import { parse } from "@cdktf/hcl2json";
-import { parseTranslationFile } from "@questra-ai/osl-core/portable";
+import {
+  parseTranslationFile,
+  type TranslationFile,
+} from "@questra-ai/osl-core/portable";
 import { createLanguageService } from "./index.ts";
 const service = createLanguageService(parse);
 const source = `metadata {
   name = "Study"
   locale = "en"
-  locales = ["fr"]
-  translations = {
-    fr = { name = "Étude" }
-  }
 }
 outcome "out" {
   label = "Screened out"
-  translations = {
-    fr = { label = "Exclu" }
-  }
 }
 display "note" {
   content = "![Logo](\${file("logo.png")}) Hello \${session.device_type}"
-  translations = {
-    fr = {
-      content = "![Logo](\${file("logo-fr.png")}) Bonjour \${session.device_type}"
-    }
-  }
 }
 `;
+const french = (
+  translations: Record<string, Record<string, string>>,
+): TranslationFile => {
+  const { file, errors } = parseTranslationFile(
+    { format: "osl-translations/0", locale: "fr", translations },
+    "fr.translations.json",
+  );
+  expect(errors).toEqual([]);
+  return file!;
+};
+const complete = {
+  "@metadata": { name: "Étude" },
+  out: { label: "Exclu" },
+  note: {
+    content: '![Logo](${file("logo-fr.png")}) Bonjour ${session.device_type}',
+  },
+};
 describe("translations authoring", () => {
-  it("accepts a fully translated definition and documents the attributes", async () => {
+  it("accepts a fully translated definition and documents display text", async () => {
     expect((await service.diagnostics(source)).diagnostics).toEqual([]);
-    const metadata = service.completions("metadata {\n\n}", 11);
-    expect(metadata.map((c) => c.label)).toEqual(
-      expect.arrayContaining(["locale", "locales", "translations"]),
-    );
-    expect(metadata.find((c) => c.label === "locales")?.detail).toContain(
-      "Target locales",
-    );
     expect(
-      service.hover(source, source.indexOf("translations") + 3)?.markdown,
-    ).toContain("**metadata.translations**");
-    expect(
-      service.hover(source, source.indexOf("locales") + 3)?.markdown,
-    ).toContain("**metadata.locales**");
+      (await service.diagnostics(source, { translations: [french(complete)] }))
+        .diagnostics,
+    ).toEqual([]);
     // Plain display text is documented as translatable and is not an expression site.
     expect(
       service.hover(source, source.indexOf("name =") + 1)?.markdown,
@@ -49,83 +48,42 @@ describe("translations authoring", () => {
     expect(
       service.completions(source, source.indexOf('"Study"') + 2),
     ).not.toContainEqual(expect.objectContaining({ label: "session" }));
-    // Translated text is content: references inside it complete like a prompt.
-    const slot = source.lastIndexOf("session.device") + "session.".length;
-    expect(service.completions(source, slot).map((c) => c.label)).toContain(
-      "device_type",
-    );
   });
 
-  it("locates missing, orphaned and mismatched translations exactly", async () => {
-    const at = async (text: string) =>
-      (await service.diagnostics(text)).diagnostics.map((d) => [
+  it("locates a missing translation at its element and names the file for file problems", async () => {
+    const at = async (file: TranslationFile) =>
+      (
+        await service.diagnostics(source, { translations: [file] })
+      ).diagnostics.map((d) => [
         d.severity,
         d.code,
-        text.slice(d.start, d.end),
+        source.slice(d.start, d.end),
         d.message.split(":")[0],
       ]);
-    expect(await at(source.replace('fr = { label = "Exclu" }', ""))).toEqual([
+    const { out: _out, ...withoutOutcome } = complete;
+    expect(await at(french(withoutOutcome))).toEqual([
       [
         "warning",
         "medium",
-        "{\n    \n  }",
+        "out",
         'missing fr translation for 1 of 1 human-readable field of outcome "out"',
       ],
     ]);
-    expect(
-      await at(source.replace('label = "Exclu"', 'title = "Exclu"')),
-    ).toEqual([
-      [
-        "warning",
-        "medium",
-        '{ title = "Exclu" }',
-        'missing fr translation for 1 of 1 human-readable field of outcome "out"',
-      ],
-      ["warning", "medium", '"Exclu"', "orphaned fr translation"],
-    ]);
-    expect(
-      await at(source.replace("Bonjour", "Bonjour ${session.os}")),
-    ).toEqual([
-      [
-        "error",
-        "low",
-        '"![Logo](${file("logo-fr.png")}) Bonjour ${session.os} ${session.device_type}"',
-        'fr translation of "content" must keep the same references as the source text of display "note"',
-      ],
-    ]);
-    expect(await at(source.replace('["fr"]', '["fr", "fr"]'))).toEqual([
-      [
-        "error",
-        "schema",
-        'locales = ["fr", "fr"]',
-        'target locale "fr" is listed more than once',
-      ],
-    ]);
-  });
-
-  it("checks translation files passed to diagnostics", async () => {
-    const bare = source.replace(/  translations = \{[\s\S]*?\n  \}\n/g, "");
-    expect(
-      (await service.diagnostics(bare)).diagnostics.map((d) => d.code),
-    ).toEqual(["medium", "medium", "medium"]);
-    const { file } = parseTranslationFile(
-      {
-        format: "osl-translations/0",
-        locale: "fr",
-        translations: {
-          "@metadata": { name: "Étude" },
-          out: { label: "Exclu" },
-          note: {
-            content:
-              '![Logo](${file("logo-fr.png")}) Bonjour ${session.device_type}',
-          },
+    const mismatched = await at(
+      french({
+        ...complete,
+        note: {
+          content:
+            '![Logo](${file("logo-fr.png")}) Bonjour ${session.os} ${session.device_type}',
         },
-      },
-      "fr.translations.json",
+      }),
     );
-    expect(
-      (await service.diagnostics(bare, { translations: [file!] })).diagnostics,
-    ).toEqual([]);
+    expect(mismatched.map(([severity, code]) => [severity, code])).toEqual([
+      ["error", "low"],
+    ]);
+    expect(mismatched[0]![3]).toBe(
+      'fr translation of "content" in translation file fr.translations.json must keep the same references as the source text of display "note"',
+    );
   });
 
   it("reports HTML and unenumerable file() arguments in content at the field", async () => {

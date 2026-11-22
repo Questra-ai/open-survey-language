@@ -9,13 +9,13 @@ import {
  * an expression?"
  *
  * One flat list. Numeric / collection helpers (`min`, `length`, …) sit
- * alongside collection-shape helpers (`shuffle`, `flatten`); both kinds
+ * alongside collection-shape helpers (`shuffle`, `concat`); both kinds
  * are first-class builtins for the verifier, and the language service.
  * (Cross-respondent balanced sampling is not a
  * function — it lives on the `sample` resource via
  * `strategy = { algorithm = "leastFill", ... }`.)
  *
- * Survey session context (`session.device_type`, `session.user_agent`, …) lives
+ * Survey session context (`session.device_type`, `session.os`, …) lives
  * on the `session` binding; see `./globals.ts`.
  *
  * To add a function: append a new entry. The verifier's builtin set is
@@ -35,15 +35,13 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     name: "min",
     resultType: "number",
     signature: "min(items: number[] | ...number) -> number",
-    description:
-      "Smallest of the supplied numbers (array or rest args). Use `min(q.entryTrace)` for the lowest length sample on an open-end entry trace.",
+    description: "Smallest of the supplied numbers (array or rest args).",
   },
   {
     name: "max",
     resultType: "number",
     signature: "max(items: number[] | ...number) -> number",
-    description:
-      "Largest of the supplied numbers (array or rest args). Use `max(q.entryTrace)` for the peak character length on an open-end entry trace.",
+    description: "Largest of the supplied numbers (array or rest args).",
   },
   {
     name: "abs",
@@ -98,34 +96,15 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     signature: "shuffle(items: T[]) -> T[]",
     description: "Randomized permutation of `items` (per-respondent).",
   },
-  {
-    name: "flatten",
-    resultType: (args) => elementType(args[0] ?? "any"),
-    signature: "flatten(items: T[][]) -> T[]",
-    description:
-      'Collapse a length-N array of length-M arrays into a single length-(N*M) array, preserving order. Canonical use is to flatten a single-round `sample` / `cross` assignment (where `<name>.assigned` is `T[][]` of shape `[1][pickN]`) into a flat `T[]` for storage in a `var` — e.g. `var "q0A" { type = "array", expression = flatten(productCells.assigned) }`. For multi-round selections, prefer wrapping the per-screen ask in a `forEach` over `<name>.assigned` so the per-iteration `T[]` is the loop binding directly.',
-  },
+
   {
     name: "concat",
     resultType: arrayType("any"),
     signature: "concat(a: T[], b: T[] | T) -> T[]",
     description:
-      "Concatenate arrays (or append a single value). Prefer `append` / `extend` in `function` bodies for clearer intent.",
+      'Concatenate arrays, or append a single value. Extra choices are added this way: `concat(brands.choices, [{ value = 99, label = "None of these" }])`.',
   },
-  {
-    name: "append",
-    resultType: arrayType("any"),
-    signature: "append(arr: T[], item: T) -> T[]",
-    description:
-      "Return a new array with `item` appended. Preferred accumulate form in `function` bodies: `set { codes = append(codes, x) }`.",
-  },
-  {
-    name: "extend",
-    resultType: arrayType("any"),
-    signature: "extend(arr: T[], items: T[]) -> T[]",
-    description:
-      "Return a new array with all elements of `items` appended. Prefer over `concat` when both arguments are arrays.",
-  },
+
   {
     name: "lower",
     resultType: "string",
@@ -162,33 +141,27 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     description:
       "Replace all matches of regex `pattern` in `string` with `replacement` (JS `$1`-style group refs allowed). Host alternative to `re.sub`.",
   },
-  {
-    name: "now",
-    resultType: "number",
-    signature: "now() -> number",
-    description:
-      "Current Unix epoch seconds at expression evaluation time. Use with `session.survey_started_at` for elapsed-time checks, e.g. `now() - session.survey_started_at < 180`.",
-  },
+
   {
     name: "year",
     resultType: "number",
     signature: "year(at?: number) -> number",
     description:
-      "Calendar year (four digits). With no argument, the year at evaluation time. With an optional `at` Unix-epoch-seconds timestamp (from `now()`), the year of that instant — e.g. birth-year QC: `abs(year() - e11.value - s2a.value) > 1`.",
+      "Calendar year (four digits). With no argument, the year at evaluation time. With an optional `at` Unix-epoch-seconds timestamp, the year of that instant — e.g. birth-year QC: `abs(year() - e11.value - s2a.value) > 1`.",
   },
   {
     name: "month",
     resultType: "number",
     signature: "month(at?: number) -> number",
     description:
-      "Calendar month (1–12). With no argument, the month at evaluation time. With an optional `at` Unix-epoch-seconds timestamp (from `now()`), the month of that instant.",
+      "Calendar month (1–12). With no argument, the month at evaluation time. With an optional `at` Unix-epoch-seconds timestamp, the month of that instant.",
   },
   {
     name: "day",
     resultType: "number",
     signature: "day(at?: number) -> number",
     description:
-      "Day of month (1–31). With no argument, the day at evaluation time. With an optional `at` Unix-epoch-seconds timestamp (from `now()`), the day of that instant.",
+      "Day of month (1–31). With no argument, the day at evaluation time. With an optional `at` Unix-epoch-seconds timestamp, the day of that instant.",
   },
   {
     name: "file",

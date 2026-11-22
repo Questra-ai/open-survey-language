@@ -56,7 +56,7 @@ test("every example verifies and round-trips through full HCL parser", async () 
     assert.deepEqual(ProgramSchema.parse(again.program), r.program, file);
   }
 });
-test("all 26 current resource kinds appear in fixture, completion and hover", async () => {
+test("all 24 current resource kinds appear in fixture, completion and hover", async () => {
   const text = await readFile("examples/all-resources.osl", "utf8");
   const r = await service.diagnostics(text);
   const kinds = new Set();
@@ -68,7 +68,7 @@ test("all 26 current resource kinds appear in fixture, completion and hover", as
     }
   }
   visit(r.program);
-  assert.equal(RESOURCE_KINDS.length, 26);
+  assert.equal(RESOURCE_KINDS.length, 24);
   assert.deepEqual([...kinds].sort(), RESOURCE_KINDS.map((r) => r.kind).sort());
   assert.deepEqual(
     service
@@ -92,10 +92,8 @@ test("schema-derived editor fields support complete cross and all new inputs", (
     "alternativeSpecific",
   ])
     assert(hclAttributesForKind("cross").has(field), field);
-  assert(!hclAttributesForKind("cross").has("pickN"));
   for (const [kind, field] of [
     ["conjoint", "profiles"],
-    ["cardSort", "answer"],
     ["textHighlight", "markers"],
     ["group", "randomize"],
     ["table", "rows"],
@@ -188,7 +186,6 @@ test("unknown annotations are valid and preserved in compiled output", async () 
     "ui/component": "mannequin",
     "ui/options": { mirrored: false, zones: ["chest", "waist"] },
   });
-  assert.deepEqual(byName.get("chest").tags, ["radio"]);
   assert.deepEqual(byName.get("chest").annotations, { "ui/zone": "chest" });
   assert.deepEqual(byName.get("followUps").annotations, {
     "ui/carousel": true,

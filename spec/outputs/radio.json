@@ -37,20 +37,7 @@
     "answered": { "type": "boolean" },
     "presented": { "type": "boolean" },
     "otherText": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-    "noAnswer": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-    "entryTrace": {
-      "anyOf": [
-        {
-          "type": "array",
-          "items": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
-          }
-        },
-        { "type": "null" }
-      ]
-    }
+    "noAnswer": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
   },
   "required": [
     "value",
@@ -58,8 +45,7 @@
     "answered",
     "presented",
     "otherText",
-    "noAnswer",
-    "entryTrace"
+    "noAnswer"
   ],
   "additionalProperties": false
 }

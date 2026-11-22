@@ -15,8 +15,7 @@ import {
  *
  * Output shape: `T[][]` of length `rounds`, each inner array of length
  * `pickN`. Downstream consumers reference the assignment as
- * `<name>.assigned`. Single-round consumers usually wrap with
- * `flatten(<name>.assigned)` to collapse to a flat `T[]`.
+ * `<name>.assigned`.
  *
  * Authored as labeled blocks at the top level. Items accept either an
  * inline-array shorthand or repeated `item {}` blocks:
@@ -49,10 +48,6 @@ import {
  *       label = "Claim 2"
  *     }
  *   }
- *
- * Replaces the deprecated `balancedSample(items, n)` builtin: the sampling
- * strategy moves from a hidden helper-function call into a declared
- * resource the verifier and adapters can reason about.
  */
 import { z } from "zod";
 import { ChoiceValueSchema, type ChoiceValue } from "../shared/choice.ts";

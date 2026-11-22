@@ -5,7 +5,7 @@
   "hoverOffset": 29,
   "referenceOffset": 29,
   "expectedType": "page reference",
-  "forbidden": ["telemetry", "value", "Intro"],
+  "forbidden": ["value", "Intro"],
   "invalid": "scalar \"Q\" {\n  page = Intro\n  scalar = \"text\"\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" {}\n",
   "errorText": "must use .id",
   "expectedDiagnostics": [

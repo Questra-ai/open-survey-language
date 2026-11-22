@@ -1,6 +1,5 @@
 import { pageKind } from "./page.ts";
 /** Explicit ordered registration. Derived unions preserve each schema type. */
-import { cardSortKind, type CardSortResource } from "./card-sort.ts";
 import { choiceListKind, type ChoiceListResource } from "./choice-list.ts";
 import { varKind, type VarResource } from "./var.ts";
 import { conjointKind, type ConjointResource } from "./conjoint.ts";
@@ -10,7 +9,6 @@ import {
   registerForEachBodyResolver,
   type ForEachResource,
 } from "./for-each.ts";
-import { functionKind, type FunctionResource } from "./function.ts";
 import {
   groupKind,
   registerGroupBodyResolver,
@@ -46,14 +44,12 @@ export const RESOURCE_MANIFEST = [
   checkboxKind,
   rankKind,
   matrixKind,
-  cardSortKind,
   maxdiffKind,
   conjointKind,
   textHighlightKind,
   displayKind,
   paramKind,
   varKind,
-  functionKind,
   terminateKind,
   outcomeKind,
   choiceListKind,

@@ -8,7 +8,7 @@ Defines a typed result from other elements and expressions.
 
 `type` and `expression` declare the derived binding. `items` and choice configuration apply where specified by the schema. Expression dependencies participate in scope and type checking.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 
 ## Outputs and dependencies
 

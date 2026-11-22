@@ -29,7 +29,7 @@ const baseline = JSON.parse(
   await readFile("fixtures/resource-members.json", "utf8"),
 );
 
-test("every kind preserves the pre-review output applicability and cardinality contract", () => {
+test("every kind keeps its output applicability and cardinality contract", () => {
   assert.deepEqual(
     RESOURCE_KINDS.map((r) => r.kind),
     ["page", ...Object.keys(baseline)],
@@ -80,7 +80,6 @@ test("registry schemas and input metadata cover every fixture resource, includin
     "checkbox",
     "rank",
     "matrix",
-    "cardSort",
     "maxdiff",
     "conjoint",
     "recording",
@@ -105,11 +104,15 @@ test("registry schemas and input metadata cover every fixture resource, includin
           false,
           r.kind,
         );
-        assert.equal(
-          spec.schema.safeParse({ ...r, optional: "yes" }).success,
-          false,
-          r.kind,
-        );
+        // A single typed value has nothing to order; a best-worst screen is
+        // always answered.
+        const omitted = { scalar: ["input"], maxdiff: ["optional"] };
+        if (!omitted[r.kind]?.includes("optional"))
+          assert.equal(
+            spec.schema.safeParse({ ...r, optional: "yes" }).success,
+            false,
+            r.kind,
+          );
         for (const f of [
           "prompt",
           "input",
@@ -118,7 +121,11 @@ test("registry schemas and input metadata cover every fixture resource, includin
           "noAnswer",
           "optional",
         ])
-          assert(hclAttributesForKind(r.kind).has(f), `${r.kind}.${f}`);
+          assert.equal(
+            hclAttributesForKind(r.kind).has(f),
+            !omitted[r.kind]?.includes(f),
+            `${r.kind}.${f}`,
+          );
       }
       if (r.kind === "group" || r.kind === "forEach") visit(r.body);
     }
@@ -127,7 +134,7 @@ test("registry schemas and input metadata cover every fixture resource, includin
   assert.deepEqual([...seen].sort(), RESOURCE_KINDS.map((r) => r.kind).sort());
 });
 
-test("all kinds retain member completion and hover except explicit contract migrations", () => {
+test("every kind offers exactly its members in completion and hover", () => {
   for (const r of RESOURCE_KINDS.filter((r) => r.authoring === "named")) {
     const expected = {
       ...Object.fromEntries(

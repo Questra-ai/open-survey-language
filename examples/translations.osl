@@ -1,21 +1,14 @@
-# A survey in two target locales. English is the source locale: every element
-# is authored in it. French is translated inline, next to each element; German
-# is supplied by the separate translation file translations.de.translations.json.
+# A survey translated into French and German. English is the source locale:
+# every element is authored in it. Each target locale is a separate translation
+# file: translations.fr.translations.json and translations.de.translations.json.
 metadata {
-  name    = "Local activities"
-  locale  = "en"
-  locales = ["fr", "de"]
-  translations = {
-    fr = { name = "Activités locales" }
-  }
+  name   = "Local activities"
+  locale = "en"
 }
 
 outcome "inactive" {
   label       = "No activities"
   disposition = "screenOut"
-  translations = {
-    fr = { label = "Aucune activité" }
-  }
 }
 
 radio "frequency" {
@@ -25,15 +18,6 @@ radio "frequency" {
     { value = "monthly", label = "Every month" },
     { value = "rarely", label = "Rarely" }
   ]
-  translations = {
-    fr = {
-      prompt = "À quelle fréquence participez-vous à des activités locales ?"
-      # A choice label is addressed by the choice's value.
-      "choices.weekly.label"  = "Chaque semaine"
-      "choices.monthly.label" = "Chaque mois"
-      "choices.rarely.label"  = "Rarement"
-    }
-  }
 }
 
 checkbox "activities" {
@@ -45,25 +29,10 @@ checkbox "activities" {
     { value = "cycling", label = "Cycling" },
     { value = "none", label = "None of these", exclusive = true }
   ]
-  translations = {
-    fr = {
-      prompt       = "Vous avez répondu ${frequency.selected.label}. Quelles activités avez-vous essayées ?"
-      instructions = "Sélectionnez toutes les réponses qui conviennent."
-      # Nested objects are equivalent to dotted field keys.
-      choices = {
-        walking = { label = "Marche" }
-        cycling = { label = "Vélo" }
-        none    = { label = "Aucune de ces activités" }
-      }
-    }
-  }
 }
 
 terminate "noActivities" {
   when    = contains(activities.value, "none")
   code    = "inactive"
   message = "Thank you. This survey is about activities you have tried."
-  translations = {
-    fr = { message = "Merci. Cette enquête porte sur les activités que vous avez essayées." }
-  }
 }

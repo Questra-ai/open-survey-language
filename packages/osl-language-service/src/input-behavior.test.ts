@@ -5,7 +5,7 @@ const service = createLanguageService(parse);
 describe("input initialization authoring", () => {
   it("offers shared fields and explains their dynamic types", async () => {
     const text =
-      'scalar "Q" {\n scalar = "integer"\n prompt = "Value"\n default = 0\n disabled = Q.value == 0\n tags = ["unknown"]\n}';
+      'scalar "Q" {\n scalar = "integer"\n prompt = "Value"\n default = 0\n disabled = Q.value == 0\n}';
     expect((await service.diagnostics(text)).diagnostics).toEqual([]);
     expect(
       service.hover(text, text.indexOf("default") + 2)?.markdown,
@@ -17,8 +17,7 @@ describe("input initialization authoring", () => {
     const labels = service
       .completions(partial, partial.length - 2)
       .map((c) => c.label);
-    for (const key of ["default", "disabled", "tags"])
-      expect(labels).toContain(key);
+    for (const key of ["default", "disabled"]) expect(labels).toContain(key);
   });
   it("localizes invalid defaults and disabled expressions", async () => {
     const text =

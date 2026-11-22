@@ -82,7 +82,7 @@ describe("page authoring", () => {
       service
         .completions(expression, expression.length - 2)
         .map((c) => c.label),
-    ).toEqual(["id", "telemetry"]);
+    ).toEqual(["id"]);
   });
 });
 

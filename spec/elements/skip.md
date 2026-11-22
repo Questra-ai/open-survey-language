@@ -10,7 +10,7 @@ Declares a conditional jump to a downstream input or presentation screen.
 
 A `skip` takes effect where it is written in the survey's [order](page.md#order). When its target is on a declared page, it goes to that page, which sits where its `page` block is written.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 
 ## Outputs and dependencies
 

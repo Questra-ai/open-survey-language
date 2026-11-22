@@ -52,7 +52,7 @@ export const skipKind: ResourceKindSpec<SkipResource> = {
       ctx.emit({
         path: `${ctx.path}.target`,
         level: "medium",
-        reason: `skip target "${resource.target}" is a ${targetKind} resource — \`skip.target\` must name a downstream question or instruction screen (scalar, radio, checkbox, rank, matrix, cardSort, maxdiff, conjoint, or display). Use choice \`terminate\` or a \`terminate { when }\` block for screen-outs; do not route through \`skip\` to terminate, skip, sample, var, quota, or other logic.`,
+        reason: `skip target "${resource.target}" is a ${targetKind} resource — \`skip.target\` must name a downstream question or instruction screen (scalar, radio, checkbox, rank, matrix, maxdiff, conjoint, recording, textHighlight, or display). Use choice \`terminate\` or a \`terminate { when }\` block for screen-outs; do not route through \`skip\` to terminate, skip, sample, var, quota, or other logic.`,
       });
     } else if (!ctx.scope.allNames.has(resource.target)) {
       ctx.emit({

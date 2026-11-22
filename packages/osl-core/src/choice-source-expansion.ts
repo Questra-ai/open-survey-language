@@ -42,13 +42,6 @@ export interface ChoiceSourceRegistry {
   varResources?: ReadonlyMap<string, VarResource>;
 }
 
-/** Resolved binding for `flatten(<sample>.assigned)` or a var alias. */
-export type SampleFlattenBinding = {
-  sampleName: string;
-  /** IR identifier whose runtime value is the flat assigned array. */
-  valuesRef: string;
-};
-
 export type FromSelectionsCarryForwardOrder =
   "sourceOrder" | "random" | "docOrder";
 
@@ -129,61 +122,6 @@ function expandFromSelectionsChoiceSource(
   );
 }
 
-export function resolveSampleFlattenBinding(
-  expression: string,
-  ctx: Pick<ChoiceSourceRegistry, "samples" | "varResources">,
-  depth = 0,
-): SampleFlattenBinding | undefined {
-  if (!ctx.samples || depth > 4) return undefined;
-  const trimmed = expression.trim();
-
-  const flattenMatch = trimmed.match(
-    /^flatten\(\s*([A-Za-z_][A-Za-z0-9_]*)\.(assigned|items)\s*\)$/,
-  );
-  if (flattenMatch && ctx.samples.has(flattenMatch[1]!)) {
-    return { sampleName: flattenMatch[1]!, valuesRef: trimmed };
-  }
-
-  const identMatch = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)$/);
-  if (!identMatch) return undefined;
-
-  const name = identMatch[1]!;
-  const varResource = ctx.varResources?.get(name);
-  if (!varResource || !("expression" in varResource)) return undefined;
-
-  const inner = resolveSampleFlattenBinding(
-    varResource.expression,
-    ctx,
-    depth + 1,
-  );
-  if (!inner) return undefined;
-  return { sampleName: inner.sampleName, valuesRef: name };
-}
-
-function expandSampleFlattenChoices(
-  binding: SampleFlattenBinding,
-  ctx: ChoiceSourceRegistry,
-): ExpandChoiceSourceResult {
-  const sample = ctx.samples?.get(binding.sampleName);
-  if (!sample) {
-    return {
-      kind: "unsupported",
-      reason: `sample "${binding.sampleName}" not found`,
-    };
-  }
-
-  return {
-    kind: "static",
-    choices: choicesFromSampleItems(sample.items).map((choice) => ({
-      ...choice,
-      showIf: mergeShowIf(
-        undefined,
-        `contains(${binding.valuesRef}, ${renderExpression(literalNode(choice.value))})`,
-      ),
-    })),
-  };
-}
-
 function choicesFromSampleItems(items: SampleItem[]): Choice[] {
   return items.map((item) => ({
     value: item.value,
@@ -197,11 +135,6 @@ function expandExpressionChoiceSource(
   expression: string,
   ctx: ChoiceSourceRegistry,
 ): ExpandChoiceSourceResult {
-  const sampleFlatten = resolveSampleFlattenBinding(expression, ctx);
-  if (sampleFlatten) {
-    return expandSampleFlattenChoices(sampleFlatten, ctx);
-  }
-
   const parsed = parseExpression(expression);
   if (!parsed.ok) {
     return {
@@ -222,8 +155,8 @@ function expandExpressionChoiceSource(
  *   - list comps mapping a literal list of values to Choice objects
  *     (`[for y in [2010, 2009] : { value = y, label = "${y}" }]`)
  *   - ternaries over finite branches
- *   - `flatten([…])` of finite choice arrays (piped selections + appended
- *     static options, etc.)
+ *   - `concat(…)` of finite choice arrays and literal choices (piped
+ *     selections plus appended static options, etc.)
  *   - `except(source, value | values)` stripping sentinel codes by `.value`
  *   - inline arrays of Choice object literals
  *   - bare known sources (`Q.selected`, `Q.choices`, list idents, …)
@@ -232,11 +165,6 @@ function expandExpressionNode(
   node: OslExpressionNode,
   ctx: ChoiceSourceRegistry,
 ): ExpandChoiceSourceResult {
-  // Resolve assignments at every depth, including nested flatten/concat branches.
-  if (node.t === "call" || node.t === "ident") {
-    const binding = resolveSampleFlattenBinding(renderExpression(node), ctx);
-    if (binding) return expandSampleFlattenChoices(binding, ctx);
-  }
   if (node.t === "listFor") {
     if (node.keyVar !== null) {
       return {
@@ -275,12 +203,10 @@ function expandExpressionNode(
   }
 
   if (node.t === "call") {
-    const appended = expandAppendChoice(node, ctx);
-    if (appended) return appended;
+    const concatenated = expandConcatChoices(node, ctx);
+    if (concatenated) return concatenated;
     const shuffled = expandShuffleOfChoices(node, ctx);
     if (shuffled) return shuffled;
-    const flattened = expandFlattenOfChoiceArrays(node, ctx);
-    if (flattened) return flattened;
     const excepted = expandExceptChoices(node, ctx);
     if (excepted) return excepted;
   }
@@ -368,23 +294,35 @@ function foldLiteralConditions(node: OslExpressionNode): OslExpressionNode {
   return node;
 }
 
-/** Append one authored choice to a finite list without losing its visibility predicates. */
-function expandAppendChoice(
+/**
+ * `concat(a, b, …)` — concatenate finite choice arrays into one exhaustive
+ * export list. An argument may also be one literal choice object, which is
+ * appended without losing its visibility predicates.
+ */
+function expandConcatChoices(
   node: Extract<OslExpressionNode, { t: "call" }>,
   ctx: ChoiceSourceRegistry,
 ): ExpandChoiceSourceResult | null {
-  if (node.callee.t !== "ident" || node.callee.name !== "append") return null;
-  if (node.args.length !== 2) return null;
-  const source = expandExpressionNode(node.args[0]!, ctx);
-  const choice = choiceFromObjectLiteral(node.args[1]!);
-  if (source.kind !== "static" || !choice) {
-    return {
-      kind: "unsupported",
-      reason:
-        "append() requires a finite choice source and one literal choice object",
-    };
+  if (node.callee.t !== "ident" || node.callee.name !== "concat") return null;
+  if (node.args.length === 0) return null;
+  const out: Choice[] = [];
+  for (const arg of node.args) {
+    const choice = arg.t === "obj" ? choiceFromObjectLiteral(arg) : null;
+    if (choice) {
+      out.push(choice);
+      continue;
+    }
+    const expanded = expandExpressionNode(arg, ctx);
+    if (expanded.kind !== "static") {
+      return {
+        kind: "unsupported",
+        reason:
+          "concat() arguments do not all resolve to finite known choice sources or literal choices",
+      };
+    }
+    out.push(...expanded.choices);
   }
-  return { kind: "static", choices: [...source.choices, choice] };
+  return { kind: "static", choices: out };
 }
 
 /**
@@ -398,35 +336,6 @@ function expandShuffleOfChoices(
   if (node.callee.t !== "ident" || node.callee.name !== "shuffle") return null;
   if (node.args.length !== 1) return null;
   return expandExpressionNode(node.args[0]!, ctx);
-}
-
-/**
- * `flatten([[for c in Q.selected : c if …], [{ value, label }, …]])` — concatenate
- * finite choice arrays into one exhaustive export list.
- *
- * Only the single-argument array form is handled here. `flatten(sample.assigned)`
- * is resolved earlier via {@link resolveSampleFlattenBinding}.
- */
-function expandFlattenOfChoiceArrays(
-  node: Extract<OslExpressionNode, { t: "call" }>,
-  ctx: ChoiceSourceRegistry,
-): ExpandChoiceSourceResult | null {
-  if (node.callee.t !== "ident" || node.callee.name !== "flatten") return null;
-  if (node.args.length !== 1 || node.args[0]!.t !== "arr") return null;
-
-  const out: Choice[] = [];
-  for (const item of node.args[0]!.items) {
-    const expanded = expandExpressionNode(item, ctx);
-    if (expanded.kind !== "static") {
-      return {
-        kind: "unsupported",
-        reason:
-          "flatten() argument items do not all resolve to finite known choice sources",
-      };
-    }
-    out.push(...expanded.choices);
-  }
-  return { kind: "static", choices: out };
 }
 
 /**

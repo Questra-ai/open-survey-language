@@ -8,9 +8,9 @@ Collects one typed choice from a literal or dynamic choice source.
 
 `choices` accepts literal choices, direct expressions/comprehensions and supported source wrappers. Values are typed and unique; `1` and `"1"` differ. Configure nonempty `prompt`, boolean validation predicates, choice ordering and shared input behavior. `noAnswer = { code, label }` declares an explicit opt-out.
 
-[Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled`, `autoSet` and presentation tags. Consult this kind’s schema for accepted configuration; input fields are not universal.
+[Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 
 ## Outputs and dependencies
 

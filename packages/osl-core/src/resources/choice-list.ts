@@ -1,4 +1,3 @@
-import { TRANSLATION_FIELDS } from "../shared/translations.ts";
 /**
  * `choiceList` — reusable choice list. Referenced from any `ChoiceSource`
  * of kind `fromList` by `name`: define a list once and insert it wherever
@@ -25,7 +24,6 @@ export const ChoiceListResourceSchema = z
     name: IdentifierSchema,
     choices: z.array(ChoiceSchema),
     ...ANNOTATION_FIELDS,
-    ...TRANSLATION_FIELDS,
   })
   .superRefine((resource, ctx) => {
     const seen = new Set<string>();

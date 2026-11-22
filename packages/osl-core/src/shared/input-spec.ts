@@ -18,7 +18,7 @@ import { expressionField } from "./expression.ts";
  * Respondent-seeded ordering strategy applied to unlocked choices (and
  * optionally to groups). See `normalizeRandomizeSpec` / `applyRandomizeOrder`.
  *
- *   - `shuffle` — full random permutation (default; historical `true`)
+ *   - `shuffle` — full random permutation (default; what `true` means)
  *   - `flip` — document order or exact reverse (≈50/50)
  *   - `rflip` — same binary choice, opposite phase vs `flip`
  *   - `rotate` — cyclic rotate left by respondent ordinal

@@ -22,8 +22,8 @@ has a `kind` discriminator; named resources also have `name`. The serializer emi
 canonical HCL rather than preserving comments or original formatting.
 
 Each resource's `fromHcl` mapping specifies its surface syntax. Notably, `choice`,
-`attribute`, `holdout`, `bucket`, `param` and function statement blocks are nested
-syntax, not extra top-level resource kinds. `group` and `forEach` contain resource
+`attribute`, `holdout` and `bucket` blocks are nested syntax, not extra top-level
+resource kinds. `group` and `forEach` contain resource
 bodies. Normalized `kind`, `name` and `body` fields are supplied by block structure,
 not authored as ordinary attributes (metadata has its own authored `name`).
 See [all-resources.osl](../examples/all-resources.osl) for every resource kind and
@@ -31,14 +31,14 @@ See [all-resources.osl](../examples/all-resources.osl) for every resource kind a
 
 ## Resources, types and answers
 
-Scalar data types include text, paragraph, number, integer, boolean and date. Selection resources
+Scalar data types include text, paragraph, number, integer and date. Selection resources
 retain typed choice values and labels. Multi-selection and ranking produce arrays;
-matrices use their declared answer modes. Card sorting, conjoint and MaxDiff use
+matrices use their declared answer modes. Conjoint and MaxDiff use
 their own schema-defined shapes, rather than being aliases of single selection.
 Text highlights map token keys to markers; video responses bind consumer-specific
 recording handles.
 Input configuration, validation constraints, exclusive/other-specify choices,
-selection order, randomization, resource tags and annotations are defined in the nested schemas.
+selection order, randomization and annotations are defined in the nested schemas.
 These authoring contracts do not require this repository to implement respondent UI.
 
 Choice sources support literal choices, named lists, prior selections, filtering,
@@ -73,7 +73,6 @@ Ordinary references follow resource scope and execution order. Hidden/data resou
 have the dependency ordering and allowed forward references implemented in
 `order-hidden-resources.ts` and verifier scope rules. Dependencies, unavailable values, incompatible access,
 undefined references and type/arity mismatches are checked where statically decidable.
-Custom callables and their statement/type rules are specified in [function](elements/function.md).
 
 ## Files
 
@@ -137,8 +136,8 @@ breaks the name rule. A lookup into an inline `table` is not enumerated.
 
 A conforming compiler exposes the list: the core's `referencedFiles(program,
 translationFiles)` returns every referenced name with the path of the field it
-came from — content fields, expressions, inline `translations`, translation
-files, `table.from` and `cross.designFile` — together with the findings above.
+came from — content fields, expressions, translation files, `table.from` and
+`cross.designFile` — together with the findings above.
 A file that is referenced but absent is a host condition, not a language
 finding: the language does not know which files exist.
 
@@ -201,8 +200,8 @@ content as CommonMark does, with these points fixed by this section:
 source with a lexical iterator and a resource body. Static source/choice/loop expansion
 utilities are provided by the core. `skip` targets must resolve to allowed destinations;
 forward target existence is distinct from a forward value reference. `when` conditions
-control resource participation. Quota buckets define named predicates and absolute or
-percentage targets; percentages require a study respondent goal. Termination references
+control resource participation. Quota buckets define named predicates and absolute
+targets. Termination references
 use the `terminate.code` identifier string. HCL mapping defaults an omitted code to
 `screenOut`. If the program declares any `outcome` resources, the verifier
 requires the code to match one; it preserves the current permissive behavior when
@@ -228,8 +227,6 @@ The full [input behavior contract](../docs/input-behavior.md) specifies validati
 initialization across retry/resume and host responsibilities. A `param` default
 has its own external-binding meaning. These fields are not interchangeable.
 
-Opaque `tags` express presentation preferences on elements that support them.
-Unknown tags are valid and cannot change normative values, validation or logic.
 There is no universal widget registry. Configuration fields vary by element type;
 a field accepted on one input is not automatically accepted on another.
 
@@ -263,27 +260,24 @@ annotation in the normalized resource exactly as authored, emitting object keys
 in code-unit order, and the serializer round-trips them. Annotations are not
 inherited by nested elements.
 
-Annotations sit alongside `tags`. `tags` remains valid in 0.x and is a candidate
-for deprecation; the [annotations contract](../docs/annotations.md) defines the
-full rules and the documented mapping from a tag to an annotation.
+The [annotations contract](../docs/annotations.md) defines the full rules.
 
 ## Translations
 
 `metadata.locale` is the source locale: the language of the text authored in the
-element fields. Optional `metadata.locales` lists the target locales; it MUST NOT
-contain the source locale or repeat a tag.
+element fields. Translations are supplied only in translation files: JSON
+documents named `*.translations.json`, one per target locale, keyed by element
+name and field key. The target locales are the locales that have any
+translation; they are not declared in the definition.
 
-Every element accepts an optional `translations` attribute mapping a target
-locale to field keys and translated text:
-
-```hcl
-radio "frequency" {
-  prompt  = "How often?"
-  choices = [{ value = "weekly", label = "Every week" }]
-  translations = {
-    fr = {
-      prompt                 = "À quelle fréquence ?"
-      "choices.weekly.label" = "Chaque semaine"
+```json
+{
+  "format": "osl-translations/0",
+  "locale": "fr",
+  "translations": {
+    "frequency": {
+      "prompt": "À quelle fréquence ?",
+      "choices.weekly.label": "Chaque semaine"
     }
   }
 }
@@ -292,13 +286,9 @@ radio "frequency" {
 A field key addresses one human-readable field of the element: a field the
 schema marks as content or plain display text. List items are addressed by
 identity (`choices.<value>.label`), not position. Nested objects are equivalent
-to dotted keys; the normalized resource stores flat keys in code-unit order.
-
-The same entries may be supplied in translation files: JSON documents named
-`*.translations.json`, one per target locale, keyed by element name and field
-key. Translation files take precedence over inline translations, and a later
-file over an earlier one. Text for a locale falls back to its parent locales
-(`fr-CA` → `fr`) and then to the source text.
+to dotted keys. A later file takes precedence over an earlier one. Text for a
+locale falls back to its parent locales (`fr-CA` → `fr`) and then to the source
+text.
 
 Translated text MUST keep the same set of `${...}` references as its source; a
 difference is a `low` finding. A slot that is exactly a [`file("name")`](#files)
@@ -319,9 +309,7 @@ is relative to other pages' content. There is no ordering attribute: `after` on
 a page is an error. Routing and quotas take effect where they are written. Page
 membership is not inherited from groups or loops; the
 [order contract](../docs/pages.md#order) defines how groups, loops, `skip` and
-randomization page their elements. Page telemetry is an
-output, not an authored timing constraint; expressions using it do not create an
-automatic timer or reevaluation schedule.
+randomization page their elements.
 
 ## Conformance and implementation boundaries
 

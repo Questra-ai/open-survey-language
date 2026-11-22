@@ -216,12 +216,10 @@ exports.run = async () => {
     for (const kind of [
       "cross",
       "sample",
-      "function",
       "group",
       "table",
       "recording",
       "textHighlight",
-      "cardSort",
     ])
       assert(suggestions.items.some((c) => c.label === kind));
     mark("Complete resource vocabulary exposed in native completion");

@@ -5,7 +5,6 @@ import { parse } from "@cdktf/hcl2json";
 import { createLanguageService } from "@questra-ai/osl-language-service";
 import {
   createTextIndex,
-  mergeTranslations,
   parseTranslationFile,
   translationReport,
   TRANSLATION_FILE_EXTENSION,
@@ -76,31 +75,27 @@ if (usage) {
           file,
           valid,
           diagnostics: result.diagnostics,
-          // Present only when the definition involves translations.
-          ...(report &&
-          (report.targetLocales.length || Object.keys(report.locales).length)
+          // Present only when the definition has translations.
+          ...(report && report.targetLocales.length
             ? { translations: report }
             : {}),
         });
         if (!valid) process.exitCode = 1;
         if (print) {
-          // Print the definition with the given translation files merged
-          // inline, as the normalized program or as canonical HCL. Diagnostics
-          // go to stderr so stdout stays machine-readable.
+          // Print the definition as the normalized program or as canonical
+          // HCL. Diagnostics go to stderr so stdout stays machine-readable.
           for (const d of result.diagnostics) {
             const p = createTextIndex(source).positionAt(d.start);
             console.error(
               `${file}:${p.line + 1}:${p.character + 1}: ${d.code}: ${d.message}`,
             );
           }
-          if (result.program) {
-            const merged = mergeTranslations(result.program, translations);
+          if (result.program)
             process.stdout.write(
               print === "hcl"
-                ? serializeProgramToHcl(merged)
-                : `${JSON.stringify(merged, null, 2)}\n`,
+                ? serializeProgramToHcl(result.program)
+                : `${JSON.stringify(result.program, null, 2)}\n`,
             );
-          }
         } else if (!json) {
           for (const d of result.diagnostics) {
             const p = createTextIndex(source).positionAt(d.start);

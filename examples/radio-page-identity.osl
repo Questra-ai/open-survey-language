@@ -22,8 +22,7 @@ radio "preference" {
   instructions = "Select one option. For Other, add a description."
   optional = true
   default = "first"
-  disabled = preferences.telemetry.elapsedSeconds != null && preferences.telemetry.elapsedSeconds < 3
-  tags = ["radio", "layout:compact"]
+  disabled = useKnownAnswer.value
 
   choices = [
     {
@@ -48,7 +47,6 @@ radio "preference" {
       otherSpecify = {
         prompt = "Describe your preference."
         required = true
-        entryTrace = { intervalSeconds = 0.5 }
       }
     },
     {
@@ -93,9 +91,4 @@ radio "preference" {
 var "recordedLabel" {
   type = "string"
   expression = preference.selected == null ? "No selected option" : preference.selected.label
-}
-
-var "pageTurnaround" {
-  type = "number"
-  expression = preferences.telemetry.elapsedSeconds
 }

@@ -14,7 +14,6 @@ export * from "./auto-set.ts";
 export * from "./choice.ts";
 export * from "./choice-source.ts";
 export * from "./var-type.ts";
-export * from "./function-value-type.ts";
 export * from "./matrix-answer.ts";
 export * from "./data-type.ts";
 export * from "./input-spec.ts";
@@ -24,7 +23,6 @@ export * from "./external-source.ts";
 export * from "./no-answer.ts";
 export * from "./resource-tags.ts";
 export * from "./selection-strategy.ts";
-export * from "./entry-trace.ts";
 
 export * from "./resource-reference.ts";
 

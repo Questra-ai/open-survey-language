@@ -14,12 +14,10 @@ group "MemberRoute" {
   when = Audience.value == "member"
   group "Concepts" {
     randomize = "rotate"
-    separator = "segment"
     group "FirstConcept" {
       display "IntroA" { content = "Concept A" }
       group "RatingsA" {
         randomize = "flip"
-        separator = "segment"
         scalar "AppealA" { scalar = "integer" }
         scalar "RelevanceA" { scalar = "integer" }
       }
@@ -62,10 +60,7 @@ describe("composition structure", () => {
     const first = concepts.body[0];
     if (first?.kind !== "group") throw new Error("Missing concept");
     expect(first.body.map((r) => r.name)).toEqual(["IntroA", "RatingsA"]);
-    expect(first.body[1]).toMatchObject({
-      randomize: "flip",
-      separator: "segment",
-    });
+    expect(first.body[1]).toMatchObject({ randomize: "flip" });
   });
 
   it("still verifies expressions within deeply nested groups", async () => {

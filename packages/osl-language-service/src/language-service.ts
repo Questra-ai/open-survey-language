@@ -64,11 +64,6 @@ export type OslDocument = {
 const FIELD_NOTES: Readonly<Record<string, string>> = {
   annotations:
     'Opaque key-value annotations, for example `annotations = { "ui/component" = "mannequin" }`. Keys are namespaced by convention (`namespace/name`); values are JSON-compatible literals (string, number, boolean, null, list, object). Annotations are not expressions and are not interpolated; they never change values, validation, logic or the data contract. Unknown annotations are valid and preserved in compiled output.',
-  translations:
-    'Inline translations: target locale, then field key, then translated text, for example `translations = { fr = { prompt = "Bonjour", "choices.yes.label" = "Oui" } }`. A field key addresses one human-readable field of this element; list items are addressed by value (`choices.<value>.label`). Nested objects are equivalent to dotted keys. Translated text must keep the same `${...}` references as its source. Translation files take precedence over inline translations.',
-  locales:
-    'Target locales the survey is translated into, besides the source locale `locale`, for example `locales = ["fr", "de"]`. The verifier reports missing translations per target locale.',
-  tags: 'Opaque presentation tags (a list of strings), for example `tags = ["radio"]`. Unknown tags are valid and cannot change values, validation or logic. Prefer `annotations` for new key-value presentation data.',
 };
 
 /** Source spans of every `annotations` value: opaque data, not code. */
@@ -97,7 +92,7 @@ export async function parseOslDocument(
   metadata: { uri?: string } = {},
   parser: import("@questra-ai/osl-core/portable").HclParser,
   options: {
-    /** Translation files checked together with inline translations. */
+    /** Translation files checked together with the definition. */
     translations?: ReadonlyArray<
       import("@questra-ai/osl-core/portable").TranslationFile
     >;
@@ -430,7 +425,7 @@ export function hoverOsl(
       contents: {
         kind: "markdown",
         value:
-          "**session** — runtime context fixed at session init. Access fields like `session.device_type` and `session.survey_started_at`.",
+          "**session** — runtime context fixed at session init. Access fields like `session.device_type` and `session.os`.",
       },
     };
   }

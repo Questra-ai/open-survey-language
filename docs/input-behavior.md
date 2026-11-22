@@ -1,4 +1,4 @@
-# Input initialization, editability and frontend tags
+# Input initialization and editability
 
 Every input binding accepts optional `default` and `disabled` expressions. They
 use the ordinary lexical/resource scope, reference checks and inferred output
@@ -8,17 +8,18 @@ a boolean. In HCL these are expressions, including literal values (`default = 0`
 They are resource fields, not a `selection` wrapper or an `input.widget` setting.
 
 ```hcl
-page "intro" {}
+radio "returning" {
+  prompt = "Have you taken this survey before?"
+  choices = [{ value = true, label = "Yes" }, { value = false, label = "No" }]
+}
 radio "preference" {
-  page = intro.id
   prompt = "Which option do you prefer?"
   choices = [
     { value = "a", label = "First option" },
     { value = "b", label = "Second option" }
   ]
   default = "a"
-  disabled = intro.telemetry.elapsedSeconds != null && intro.telemetry.elapsedSeconds < 5
-  tags = ["radio", "layout:compact"]
+  disabled = returning.value == true
 }
 ```
 
@@ -69,7 +70,7 @@ response can advance. A required disabled input with a missing/invalid default i
 an authoring/configuration error on the initial unanswered path, not a reason to
 bypass validation or force a selection. Static checks reject known wrong types,
 unknown references, static choice membership/visibility, duplicate/exclusive
-selections, selection/repeat bounds, literal constraints and a required input that
+selections, selection bounds, literal constraints and a required input that
 is unconditionally disabled with no initial answer (unless a known autoSet path
 skips it). Dynamic choices, predicates and autoSet conditions can remain unresolved;
 consumers must perform those checks at runtime and report an actionable error.
@@ -78,33 +79,3 @@ Static acceptance is not proof of a valid runtime answer.
 Choice `locked` means preselected and non-changeable. It differs from input-level
 `disabled`, which locks every choice. `lockPosition` is unrelated ordering
 metadata.
-
-## Presentation tags
-
-`tags` is an optional array of opaque strings on resources that accept shared
-annotations, and on pages/groups/loops.
-Unknown tags, duplicates and empty arrays are valid; values are preserved in the
-normalized resource and serialization. There is no global widget/tag registry,
-expression interpretation, inheritance, or normative meaning attached to a tag.
-
-Frontends may recognize tags they support and should ignore unknown tags, falling
-back to their normal renderer for the resource kind. Tags cannot change validation,
-requiredness, choices, defaults, editability, ordering, values, timing or logic.
-For example `tags = ["disabled"]` has no editability effect; only the actual
-`disabled` expression controls that. A recognized visual preference still must
-respect all normative input semantics.
-
-Structured, namespaced presentation data belongs in the separate opaque
-`annotations` attribute; see [annotations](annotations.md) for its contract, its
-relationship to `tags` and the documented tag-to-annotation mapping. `tags`
-remains valid and unchanged.
-
-Input semantics such as `input.mask`, recording constraints, repeat bounds,
-validation and ordering live in their own fields, not in tags.
-
-This repository defines language/tooling contracts and small pure helpers. Tests
-cover schema, typing, static diagnostics, roundtrips and initialization; they do
-not demonstrate production packet handling, persistence, edit rejection or rendering.
-OSP and external applications are unchanged.
-
-For the aligned multi-select authoring and complete answer contract, see [checkbox](checkbox.md).

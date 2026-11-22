@@ -90,7 +90,7 @@ const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     name: "value",
     kind: "property",
     description:
-      'The bound value of the resource. On `scalar` / `radio` inputs, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `radio` / `checkbox` / `rank` / `matrix` / `cardSort` / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.',
+      'The bound value of the resource. On `scalar` / `radio` inputs, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `radio` / `checkbox` / `rank` / `matrix` / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.',
     appliesToKind: exposesValueByKind,
     example: "s2.value === 1",
   },
@@ -110,15 +110,7 @@ const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     appliesToKind: exposesAnsweredByKind,
     example: "q1.answered",
   },
-  {
-    name: "entryTrace",
-    kind: "property",
-    description:
-      "On a supported choice `otherSpecify` follow-up with `entryTrace` enabled (scalar tracing is retired): ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.",
-    appliesToKind: outputAvailable("entryTrace", false),
-    returnsArrayOnKind: outputArray("entryTrace"),
-    example: "max(qc1.entryTrace)",
-  },
+
   {
     name: "selected",
     kind: "property",
@@ -183,25 +175,7 @@ const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
     appliesToKind: outputAvailable("answerCount"),
     example: 'q1.answerCount("1") < 1',
   },
-  {
-    name: "cards",
-    kind: "property",
-    description:
-      "On a `cardSort`, the static array of card Choices — `{ value, label, ... }` records sourced from the card sort's `cards` ChoiceSource. Carries NO respondent data; read assignments through `<cardSort>.value[card.value]`.",
-    appliesToKind: outputAvailable("cards"),
-    returnsArrayOnKind: outputArray("cards"),
-    example:
-      '[for card in snackSort.cards : card if snackSort.value[card.value] == "healthy"]',
-  },
-  {
-    name: "categories",
-    kind: "property",
-    description:
-      "On a `cardSort`, the static array of category Choices — `{ value, label, ... }` records sourced from the card sort's `categories` ChoiceSource. Carries NO respondent data; use it for iteration or labels, not respondent answers.",
-    appliesToKind: outputAvailable("categories"),
-    returnsArrayOnKind: outputArray("categories"),
-    example: "[for category in snackSort.categories : category.label]",
-  },
+
   {
     name: "tokens",
     kind: "property",

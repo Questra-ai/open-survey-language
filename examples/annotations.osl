@@ -30,8 +30,6 @@ group "sizing" {
       { value = "right", label = "About right" },
       { value = "loose", label = "Too loose" }
     ]
-    # An existing presentation tag and an annotation can coexist.
-    tags = ["radio"]
     annotations = {
       "ui/zone" = "chest"
     }

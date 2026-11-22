@@ -31,7 +31,6 @@ forEach "productTasks" {
     includeNoneOption = true
     noneLabel = "None"
     display = "table"
-    dualChoice = {question="Would you buy this product?"}
   }
 }
 var "chosenProducts" {

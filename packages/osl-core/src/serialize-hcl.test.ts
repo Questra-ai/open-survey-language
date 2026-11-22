@@ -81,7 +81,6 @@ scalar "C4b" {
         name: "Q2",
         prompt: "How many?",
         scalar: "number",
-        input: { orderFrom: "Q1.selected" },
         validation: [{ kind: "min", value: "Q1.value" }],
       },
       {
@@ -100,7 +99,6 @@ scalar "C4b" {
     expect(hcl).toContain('bucket "alpha"');
     expect(hcl).toContain('forEach "loopedFollowups"');
     expect(hcl).toContain('scalar "Q1_reason"');
-    expect(hcl).toContain("orderFrom = Q1.selected");
     expect(hcl).toContain("items = choiceSet");
     expect(parsed.error).toBeUndefined();
     expect(parsed.program).toEqual(program);
@@ -113,7 +111,6 @@ scalar "C4b" {
         kind: "group",
         name: "TourismBlock",
         randomize: "flip",
-        separator: "segment",
         body: [
           {
             kind: "checkbox",
@@ -228,53 +225,6 @@ scalar "C4b" {
     expect(hcl).toContain('prompt = "First line\\nSecond line"');
     expect(parsed.error).toBeUndefined();
     expect(parsed.program).toEqual(program);
-  });
-
-  it("round-trips cardSort resources and verifies cards/categories access", async () => {
-    const program: Program = [
-      {
-        kind: "cardSort",
-        name: "snackSort",
-        prompt: "Sort these snacks",
-        cards: {
-          kind: "static",
-          choices: [
-            { value: "apple", label: "Apple" },
-            { value: "chips", label: "Potato Chips" },
-          ],
-        },
-        categories: {
-          kind: "static",
-          choices: [
-            { value: "healthy", label: "Healthy" },
-            { value: "indulgent", label: "Indulgent" },
-          ],
-        },
-        answer: { kind: "assignOne" },
-        perCategory: { min: 1, max: 1 },
-        unassignedLabel: "Drag the items below",
-        cardColumns: 2,
-      },
-      {
-        kind: "var",
-        name: "healthyCards",
-        type: "array",
-        expression:
-          '[for card in snackSort.cards : card if snackSort.value[card.value] == "healthy"]',
-      },
-    ];
-
-    const hcl = serializeProgramToHcl(program);
-    const parsed = await compileHcl(hcl);
-    const verified = verifyProgram(program);
-
-    expect(hcl).toContain('cardSort "snackSort"');
-    expect(hcl).toContain("perCategory");
-    expect(hcl).toContain("answer = {");
-    expect(hcl).toContain('kind = "assignOne"');
-    expect(parsed.error).toBeUndefined();
-    expect(parsed.program).toEqual(program);
-    expect(verified.triage).toEqual([]);
   });
 
   it("round-trips allocate matrix metadata (valueRange, prefix, suffix)", async () => {

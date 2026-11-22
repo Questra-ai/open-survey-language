@@ -20,9 +20,9 @@ Annotation diagnostics: a bare expression or HCL template sequence inside
 a `medium` finding located at that key. Unknown annotations produce no
 diagnostic.
 
-Translation diagnostics: for each target locale in `metadata.locales`, missing
-translations are a `medium` finding per element, located at its `translations`
-attribute or at the element; an orphaned entry (no such element or
+Translation diagnostics: for each target locale (each locale that has any
+translation), missing translations are a `medium` finding per element, located
+at the element; an orphaned entry (no such element or
 human-readable field) is `medium`; translated text whose `${...}` references
 differ from its source is `low`. Findings about a translation file name the file
 and have no source range. See [translations](../docs/translations.md#verifier-diagnostics).

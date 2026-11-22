@@ -55,7 +55,7 @@ describe("schema-linked dynamic contracts", () => {
   });
   it("enumerates all resource schemas without crossing resource scope boundaries", () => {
     const boundaries = new Set(RESOURCE_KINDS.map((kind) => kind.schema));
-    expect(RESOURCE_KINDS).toHaveLength(26);
+    expect(RESOURCE_KINDS).toHaveLength(24);
     for (const kind of RESOURCE_KINDS) {
       const inventory = dynamicFieldInventory(kind.schema, boundaries);
       for (const site of inventory) {
@@ -81,11 +81,7 @@ describe("schema-linked dynamic contracts", () => {
       dynamicFieldInventory(getResourceKind("forEach")!.schema, boundaries).map(
         (site) => site.path,
       ),
-    ).toEqual(["over", "page", "translations[*][*]"]);
-    expect(
-      dynamicFieldInventory(getResourceKind("function")!.schema, boundaries)[0]
-        ?.contract.kind,
-    ).toBe("specialized");
+    ).toEqual(["over"]);
   });
   it("preserves contracts across refinements and descriptive clones", () => {
     const schema = z.object({

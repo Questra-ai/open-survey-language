@@ -9,9 +9,7 @@ import {
   localeFallbackChain,
   localizeProgram,
   localizedText,
-  mergeTranslations,
   parseTranslationFile,
-  serializeProgramToHcl,
   serializeTranslationFile,
   templateReferences,
   translatableFields,
@@ -31,8 +29,17 @@ const germanJson = readFileSync(
   "examples/translations.de.translations.json",
   "utf8",
 );
+const frenchJson = readFileSync(
+  "examples/translations.fr.translations.json",
+  "utf8",
+);
 function german(): TranslationFile {
   const parsed = parseTranslationFile(germanJson, "de.translations.json");
+  expect(parsed.errors).toEqual([]);
+  return parsed.file!;
+}
+function french(): TranslationFile {
+  const parsed = parseTranslationFile(frenchJson, "fr.translations.json");
   expect(parsed.errors).toEqual([]);
   return parsed.file!;
 }
@@ -113,7 +120,7 @@ outcome "out" {
     expect(fields.find((f) => f.field === "choices.true.label")?.path).toBe(
       "program[2].choices.choices[0].label",
     );
-    // No locales declared and no translations: nothing to report.
+    // No translations: nothing to report.
     expect(translationReport(p)).toMatchObject({
       sourceLocale: "en-US",
       targetLocales: [],
@@ -125,102 +132,92 @@ outcome "out" {
 });
 
 describe("two-locale example", () => {
-  it("compiles inline translations, flattening nested objects, and round-trips", async () => {
+  it("reports what a partial file is missing and nothing once every file is supplied", async () => {
     const p = await program(example);
-    expect(p[0]).toMatchObject({
-      kind: "metadata",
-      locale: "en",
-      locales: ["fr", "de"],
-      translations: { fr: { name: "Activités locales" } },
-    });
-    const activities = p.find(
-      (r) => r.kind === "checkbox" && r.name === "activities",
-    )!;
-    expect(activities.translations).toEqual({
-      fr: {
-        "choices.cycling.label": "Vélo",
-        "choices.none.label": "Aucune de ces activités",
-        "choices.walking.label": "Marche",
-        instructions: "Sélectionnez toutes les réponses qui conviennent.",
-        prompt:
-          "Vous avez répondu ${frequency.selected.label}. Quelles activités avez-vous essayées ?",
-      },
-    });
-    expect(await program(serializeProgramToHcl(p))).toEqual(p);
-  });
-
-  it("reports missing translations per locale and resolves them once the file is supplied", async () => {
-    const p = await program(example);
-    const alone = translationReport(p);
-    expect(alone.sourceLocale).toBe("en");
-    expect(alone.targetLocales).toEqual(["fr", "de"]);
-    expect(alone.fields).toBe(12);
-    expect(alone.locales.fr).toMatchObject({
-      declared: true,
-      total: 12,
-      translated: 12,
-      missing: [],
-      orphaned: [],
-      mismatched: [],
+    // No translations at all: there is no target locale and nothing to report.
+    expect(translationReport(p)).toMatchObject({
+      sourceLocale: "en",
+      targetLocales: [],
+      fields: 12,
+      locales: {},
       complete: true,
     });
-    expect(alone.locales.de!.translated).toBe(0);
-    expect(alone.locales.de!.complete).toBe(false);
-    expect(
-      alone.locales.de!.missing.map((m) => `${m.element}:${m.field}`),
-    ).toEqual([
-      "@metadata:name",
-      "inactive:label",
-      "frequency:choices.weekly.label",
-      "frequency:choices.monthly.label",
-      "frequency:choices.rarely.label",
-      "frequency:prompt",
-      "activities:choices.walking.label",
-      "activities:choices.cycling.label",
-      "activities:choices.none.label",
-      "activities:prompt",
-      "activities:instructions",
-      "noActivities:message",
-    ]);
-    expect(alone.locales.de!.missing[5]).toEqual({
-      element: "frequency",
-      kind: "radio",
-      field: "prompt",
-      text: "How often do you take part in local activities?",
-      path: "program[2].prompt",
-    });
-    expect(alone.complete).toBe(false);
-    // The verifier reports the same thing: one warning per element and locale.
-    const warned = findings(p);
-    expect(warned.map((f) => f.level)).toEqual(Array(5).fill("medium"));
-    expect(warned[2]).toEqual({
-      path: "program[2].translations",
-      level: "medium",
-      reasons: [
-        'missing de translation for 4 of 4 human-readable fields of radio "frequency": choices.weekly.label, choices.monthly.label, choices.rarely.label, prompt',
-      ],
-    });
-    expect(verifyProgram(p).lowCount).toBe(0);
+    expect(findings(p)).toEqual([]);
 
-    const complete = translationReport(p, [german()]);
-    expect(complete.complete).toBe(true);
-    expect(complete.locales.de).toMatchObject({
-      translated: 12,
-      missing: [],
+    // A locale with any translation is a target locale; what it lacks is missing.
+    const { frequency: _frequency, ...rest } = german().translations;
+    const partial: TranslationFile = {
+      ...german(),
+      translations: rest,
+    };
+    const report = translationReport(p, [partial]);
+    expect(report.targetLocales).toEqual(["de"]);
+    expect(report.complete).toBe(false);
+    expect(report.locales.de).toMatchObject({
+      total: 12,
+      translated: 8,
       orphaned: [],
       mismatched: [],
+      complete: false,
     });
-    expect(findings(p, [german()])).toEqual([]);
+    expect(report.locales.de!.missing).toEqual([
+      {
+        element: "frequency",
+        kind: "radio",
+        field: "choices.weekly.label",
+        text: "Every week",
+        path: "program[2].choices.choices[0].label",
+      },
+      {
+        element: "frequency",
+        kind: "radio",
+        field: "choices.monthly.label",
+        text: "Every month",
+        path: "program[2].choices.choices[1].label",
+      },
+      {
+        element: "frequency",
+        kind: "radio",
+        field: "choices.rarely.label",
+        text: "Rarely",
+        path: "program[2].choices.choices[2].label",
+      },
+      {
+        element: "frequency",
+        kind: "radio",
+        field: "prompt",
+        text: "How often do you take part in local activities?",
+        path: "program[2].prompt",
+      },
+    ]);
+    // The verifier reports the same thing: one warning per element and locale.
+    expect(findings(p, [partial])).toEqual([
+      {
+        path: "program[2]",
+        level: "medium",
+        reasons: [
+          'missing de translation for 4 of 4 human-readable fields of radio "frequency": choices.weekly.label, choices.monthly.label, choices.rarely.label, prompt',
+        ],
+      },
+    ]);
+
+    const both = translationReport(p, [french(), german()]);
+    expect(both.targetLocales).toEqual(["de", "fr"]);
+    expect(both.complete).toBe(true);
+    expect(both.locales.fr).toMatchObject({ translated: 12, missing: [] });
+    expect(both.locales.de).toMatchObject({ translated: 12, missing: [] });
+    expect(findings(p, [french(), german()])).toEqual([]);
   });
 
   it("resolves localized text with fallback information", async () => {
     const p = await program(example);
-    const index = createTranslationIndex(p, [german()]);
+    const index = createTranslationIndex(p, [french(), german()]);
     expect(index.resolve("frequency", "prompt", "fr")).toEqual({
       text: "À quelle fréquence participez-vous à des activités locales ?",
       requested: "fr",
       locale: "fr",
-      origin: "inline",
+      origin: "file",
+      file: "fr.translations.json",
       fallback: false,
     });
     expect(index.resolve("frequency", "choices.weekly.label", "de")).toEqual({
@@ -236,7 +233,8 @@ describe("two-locale example", () => {
       text: "Activités locales",
       requested: "fr-CA",
       locale: "fr",
-      origin: "inline",
+      origin: "file",
+      file: "fr.translations.json",
       fallback: true,
     });
     expect(index.resolve("frequency", "prompt", "es")).toEqual({
@@ -291,27 +289,23 @@ describe("two-locale example", () => {
     expect(localizeProgram(p, "es")).toEqual(p);
   });
 
-  it("merges files inline (files win) and extracts a file back out", async () => {
+  it("lets a later file override an earlier one, and extracts a file back out", async () => {
     const p = await program(example);
     const override: TranslationFile = {
       name: "late.translations.json",
       locale: "fr",
       translations: { frequency: { prompt: "Fréquence ?" } },
     };
-    const merged = mergeTranslations(p, [german(), override]);
-    expect(await program(serializeProgramToHcl(merged))).toEqual(merged);
-    expect(translationReport(merged).complete).toBe(true);
-    expect(verifyProgram(merged).triage).toEqual([]);
-    const index = createTranslationIndex(p, [german(), override]);
+    const index = createTranslationIndex(p, [french(), german(), override]);
     expect(index.resolve("frequency", "prompt", "fr")).toMatchObject({
       text: "Fréquence ?",
       origin: "file",
       file: "late.translations.json",
     });
     expect(
-      createTranslationIndex(merged).resolve("frequency", "prompt", "fr"),
-    ).toMatchObject({ text: "Fréquence ?", origin: "inline" });
-    const extracted = extractTranslationFile(merged, "de");
+      index.resolve("frequency", "choices.weekly.label", "fr"),
+    ).toMatchObject({ text: "Chaque semaine", file: "fr.translations.json" });
+    const extracted = extractTranslationFile(p, "de", [french(), german()]);
     expect(extracted.translations).toEqual(german().translations);
     const reparsed = parseTranslationFile(serializeTranslationFile(extracted));
     expect(reparsed.file).toEqual(extracted);
@@ -319,53 +313,62 @@ describe("two-locale example", () => {
 });
 
 describe("translation diagnostics", () => {
-  const base = (translations: string, locales = '["fr"]') => `metadata {
+  const p = () =>
+    program(`metadata {
   name = "S"
   locale = "en"
-  locales = ${locales}
-  translations = { fr = { name = "S" } }
 }
 scalar "age" {
   scalar = "integer"
   prompt = "How old are you, \${session.device_type}?"
-  translations = ${translations}
 }
-`;
-  it("flags orphaned keys, mismatched references, undeclared and source locales", async () => {
-    const orphan = await program(
-      base(
-        '{ fr = { prompt = "Âge, ${session.device_type} ?", promt = "x" } }',
-      ),
-    );
-    expect(findings(orphan)).toEqual([
+`);
+  const file = (
+    locale: string,
+    prompt: Record<string, string>,
+    name = `${locale}.translations.json`,
+  ): TranslationFile => ({
+    name,
+    locale,
+    translations: { "@metadata": { name: "S" }, age: prompt },
+  });
+  it("flags orphaned keys, mismatched references and the source locale", async () => {
+    const orphan = file("fr", {
+      prompt: "Âge, ${session.device_type} ?",
+      promt: "x",
+    });
+    expect(findings(await p(), [orphan])).toEqual([
       {
-        path: 'program[1].translations["fr"]["promt"]',
+        path: 'translations["fr"]["age"]["promt"]',
         level: "medium",
         reasons: [
-          'orphaned fr translation: "promt" is not a human-readable field of scalar "age". Translatable fields: prompt',
+          'orphaned fr translation in translation file fr.translations.json: "promt" is not a human-readable field of scalar "age". Translatable fields: prompt',
         ],
       },
     ]);
-    expect(translationReport(orphan).locales.fr!.orphaned).toEqual([
-      {
-        element: "age",
-        field: "promt",
-        reason: "unknownField",
-        origin: "inline",
-      },
-    ]);
+    expect(translationReport(await p(), [orphan]).locales.fr!.orphaned).toEqual(
+      [
+        {
+          element: "age",
+          field: "promt",
+          reason: "unknownField",
+          origin: "file",
+          file: "fr.translations.json",
+        },
+      ],
+    );
 
-    const mismatch = await program(base('{ fr = { prompt = "Quel âge ?" } }'));
-    expect(findings(mismatch)).toEqual([
+    const mismatch = file("fr", { prompt: "Quel âge ?" });
+    expect(findings(await p(), [mismatch])).toEqual([
       {
-        path: 'program[1].translations["fr"]["prompt"]',
+        path: 'translations["fr"]["age"]["prompt"]',
         level: "low",
         reasons: [
-          'fr translation of "prompt" must keep the same references as the source text of scalar "age": expected ${session.device_type}; found none',
+          'fr translation of "prompt" in translation file fr.translations.json must keep the same references as the source text of scalar "age": expected ${session.device_type}; found none',
         ],
       },
     ]);
-    expect(translationReport(mismatch).locales.fr).toMatchObject({
+    expect(translationReport(await p(), [mismatch]).locales.fr).toMatchObject({
       complete: false,
       mismatched: [
         {
@@ -373,7 +376,8 @@ scalar "age" {
           field: "prompt",
           expected: ["session.device_type"],
           actual: [],
-          origin: "inline",
+          origin: "file",
+          file: "fr.translations.json",
         },
       ],
     });
@@ -382,70 +386,46 @@ scalar "age" {
       "a.b",
       "c",
     ]);
-    const reordered = await program(
-      base(
-        '{ fr = { prompt = "${ session.device_type } : âge ? (${session.device_type})" } }',
-      ),
-    );
-    expect(findings(reordered)).toEqual([]);
-
-    const other = await program(
-      base(
-        '{ fr = { prompt = "${session.device_type}" }, es = { prompt = "${session.device_type}" }, en = { prompt = "${session.device_type}" } }',
-      ),
-    );
-    expect(findings(other).map((f) => [f.path, f.level, f.reasons[0]])).toEqual(
-      [
-        [
-          'program[1].translations["en"]',
-          "medium",
-          '"en" is the source locale (metadata.locale); edit the field itself instead of translating it',
-        ],
-        [
-          'program[1].translations["es"]',
-          "medium",
-          'translations are given for locale "es" but metadata.locales does not list it',
-        ],
-      ],
-    );
-    expect(translationReport(other).undeclaredLocales).toEqual(["es"]);
-
-    // A parent of a declared regional locale is a legitimate base, not undeclared.
-    const regional = await program(
-      base('{ fr = { prompt = "${session.device_type}" } }', '["fr-CA"]'),
-    );
-    const report = translationReport(regional);
-    expect(report.undeclaredLocales).toEqual([]);
-    expect(report.locales["fr-CA"]).toMatchObject({
-      translated: 2,
-      inherited: 2,
-      complete: true,
+    const reordered = file("fr", {
+      prompt: "${ session.device_type } : âge ? (${session.device_type})",
     });
-    expect(findings(regional)).toEqual([]);
-  });
+    expect(findings(await p(), [reordered])).toEqual([]);
 
-  it("checks references inside translated text like any content", async () => {
-    const p = await program(
-      base('{ fr = { prompt = "${session.device_type} ${missing.value}" } }'),
-    );
-    const reasons = findings(p).flatMap((f) =>
-      f.reasons.map((r) => [f.path, r]),
-    );
+    const source = file("en", { prompt: "${session.device_type}" });
     expect(
-      reasons.some(
-        ([path, reason]) =>
-          path === 'program[1].translations["fr"]["prompt"]' &&
-          reason!.includes("missing"),
-      ),
-    ).toBe(true);
-    expect(verifyProgram(p).lowCount).toBeGreaterThan(0);
+      findings(await p(), [source]).map((f) => [f.path, f.level, f.reasons[0]]),
+    ).toEqual([
+      [
+        'translations["en"]',
+        "medium",
+        'translation file en.translations.json targets "en", which is the source locale (metadata.locale)',
+      ],
+    ]);
+
+    // A regional locale inherits what its parent locale translates.
+    const regional = {
+      name: "fr-CA.translations.json",
+      locale: "fr-CA",
+      translations: {},
+    };
+    const report = translationReport(await p(), [
+      file("fr", { prompt: "${session.device_type}" }),
+      regional,
+    ]);
+    expect(report.targetLocales).toEqual(["fr"]);
+    expect(
+      translationReport(await p(), [
+        file("fr", { prompt: "${session.device_type}" }),
+        {
+          ...regional,
+          translations: { "@metadata": { name: "S (Canada)" } },
+        },
+      ]).locales["fr-CA"],
+    ).toMatchObject({ translated: 2, inherited: 1, complete: true });
   });
 
   it("reports file problems against the file", async () => {
-    const p = await program(
-      base('{ fr = { prompt = "${session.device_type}" } }'),
-    );
-    const file: TranslationFile = {
+    const it: TranslationFile = {
       name: "it.translations.json",
       locale: "it",
       source: "de",
@@ -455,7 +435,7 @@ scalar "age" {
       },
     };
     expect(
-      findings(p, [file]).map((f) => [f.path, f.level, ...f.reasons]),
+      findings(await p(), [it]).map((f) => [f.path, f.level, ...f.reasons]),
     ).toEqual([
       [
         'translations["it"]["age"]["prompt"]',
@@ -463,9 +443,13 @@ scalar "age" {
         'it translation of "prompt" in translation file it.translations.json must keep the same references as the source text of scalar "age": expected ${session.device_type}; found none',
       ],
       [
+        "program[0]",
+        "medium",
+        "missing it translation for 1 of 1 human-readable field of metadata: name",
+      ],
+      [
         'translations["it"]',
         "medium",
-        'translation file it.translations.json targets locale "it" but metadata.locales does not list it',
         'translation file it.translations.json was translated from "de" but the source locale (metadata.locale) is "en"',
       ],
       [
@@ -481,32 +465,7 @@ scalar "age" {
     ]);
   });
 
-  it("validates metadata.locales, inline shape and translation files", async () => {
-    for (const [locales, message] of [
-      ['["en"]', "is the source locale"],
-      ['["fr", "fr"]', "listed more than once"],
-      ['["not a locale"]', "BCP 47"],
-    ] as const) {
-      const compiled = await compileHcl(base("{}", locales));
-      const parsed = ProgramSchema.safeParse(compiled.program);
-      expect(parsed.success, locales).toBe(false);
-      expect(JSON.stringify(parsed.error?.issues), locales).toContain(message);
-    }
-    for (const [translations, message] of [
-      ['["fr"]', "survey.osl:10,3-15: translations must be an object"],
-      [
-        '{ "not a locale" = { prompt = "x" } }',
-        "survey.osl:10,3-15: translations locale",
-      ],
-      [
-        "{ fr = { prompt = 1 } }",
-        'survey.osl:10,3-15: translations fr: "prompt" must be a quoted string',
-      ],
-      ['{ fr = "x" }', "survey.osl:10,3-15: translations fr must be an object"],
-    ] as const) {
-      const compiled = await compileHcl(base(translations));
-      expect(compiled.error, translations).toContain(message);
-    }
+  it("validates translation files", () => {
     expect(parseTranslationFile("{").errors[0]).toContain("not valid JSON");
     expect(
       parseTranslationFile({ locale: "fr", translations: {} }, "a.json").errors,

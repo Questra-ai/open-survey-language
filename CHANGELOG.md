@@ -5,11 +5,11 @@
 The first working draft of the Open Survey Language. Nothing has been released,
 so this entry describes the language as it is, not how it got here.
 
-- **Language.** A survey is a `.osl` file of HCL blocks, one per element. 26
+- **Language.** A survey is a `.osl` file of HCL blocks, one per element. 24
   element kinds: `metadata`, `page`, `group` and `forEach` for structure;
-  `scalar`, `radio`, `checkbox`, `rank`, `matrix`, `cardSort`, `maxdiff`,
+  `scalar`, `radio`, `checkbox`, `rank`, `matrix`, `maxdiff`,
   `conjoint`, `recording` and `textHighlight` for answers; `display`,
-  `choiceList`, `table`, `param`, `var` and `function` for content and
+  `choiceList`, `table`, `param` and `var` for content and
   data; `skip`, `quota`, `terminate` and `outcome` for routing and
   outcomes; `sample` and `cross` for research designs. See the
   [specification](spec/README.md).
@@ -19,9 +19,9 @@ so this entry describes the language as it is, not how it got here.
   file with `file("name")`. See the [expression reference](spec/expressions.md).
 - **Content** is CommonMark Markdown with a small allowed set of inline HTML.
 - **Annotations**: opaque, namespaced presentation data on every element.
-- **Translations**: one source locale, target locales declared in `metadata`,
-  inline `translations` on any element, and translation files in the
-  `osl-translations/0` format, one target locale each.
+- **Translations**: one source locale; translation files in the
+  `osl-translations/0` format, one per target locale. The target locales are
+  the locales that have any translation.
 - **Verification.** A parser, a schema for every element, and a verifier that
   checks references, scope, types, reachability and design constraints, shared by
   the `osl-verify` CLI and both editors. A name the language does not have is

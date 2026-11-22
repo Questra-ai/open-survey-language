@@ -1,20 +1,27 @@
-import { TRANSLATION_FIELDS } from "../shared/translations.ts";
-import {
-  ANNOTATION_FIELDS,
-  AnnotationTagsSchema,
-} from "../shared/annotations.ts";
+import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
 import { z } from "zod";
 import { IdentifierSchema } from "../shared/identifier.ts";
-import { defineResource } from "./definition.ts";
-import { pageOutputs } from "./page-timing.ts";
+import { RESOURCE_ID_MEMBER } from "../shared/resource-reference.ts";
+import { defineResource, outputSchema } from "./definition.ts";
+
+const pageOutputs = {
+  [RESOURCE_ID_MEMBER]: {
+    schema: IdentifierSchema,
+    description:
+      "Stable declared page identity, equal to its name. Use pageName.id in page membership (page = pageName.id).",
+    example: "intro.id",
+  },
+};
+/** @public */
+export const PageOutputSchema = outputSchema(pageOutputs);
+/** @public */
+export type PageOutput = z.infer<typeof PageOutputSchema>;
 /** @public */
 export const PageResourceSchema = z
   .object({
     kind: z.literal("page"),
     name: IdentifierSchema,
-    tags: AnnotationTagsSchema.optional(),
     ...ANNOTATION_FIELDS,
-    ...TRANSLATION_FIELDS,
   })
   .strict();
 /** @public */

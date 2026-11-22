@@ -56,14 +56,14 @@ test("root core export carries annotations and the translation APIs", async () =
     "de",
   );
   assert.deepEqual(errors, []);
-  assert.equal(core.translationReport(program).locales.de.missing.length, 12);
+  assert.deepEqual(core.translationReport(program).targetLocales, []);
   const index = core.createTranslationIndex(program, [file]);
   assert.equal(index.report().complete, true);
   assert.equal(
     index.resolve("frequency", "choices.weekly.label", "de").text,
     "Jede Woche",
   );
-  assert.equal(index.localize("fr")[0].name, "Activités locales");
+  assert.equal(index.localize("de")[0].name, "Aktivitäten vor Ort");
   assert.equal(
     core.verifyProgram(program, { translations: [file] }).triage.length,
     0,

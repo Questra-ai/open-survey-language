@@ -1,4 +1,3 @@
-import { AnnotationTagsSchema } from "../shared/annotations.ts";
 import { readResourceReference } from "../shared/resource-reference.ts";
 /**
  * Shared HCL → IR mappers for nested values that show up in multiple
@@ -11,13 +10,11 @@ import { readResourceReference } from "../shared/resource-reference.ts";
 import { CHOICE_SOURCE_KIND_NAMES } from "../shared/choice-source.ts";
 import { MATRIX_ANSWER_KIND_NAMES } from "../shared/matrix-answer.ts";
 import {
-  normalizeEntryTrace,
   type Choice,
   type ChoiceSource,
   type ChoiceOtherSpecify,
   type ChoiceTerminate,
   type Constraint,
-  type EntryTraceSpec,
   type Expression,
   type ExternalSource,
   type InputSpec,
@@ -236,7 +233,7 @@ function mapChoiceTerminate(raw: unknown): ChoiceTerminate | undefined {
 /**
  * `otherSpecify` accepts:
  *   - `true` → `{}` (no sub-prompt)
- *   - an object `{ prompt?, required?, entryTrace? }`
+ *   - an object `{ prompt?, required? }`
  */
 function mapChoiceOtherSpecify(raw: unknown): ChoiceOtherSpecify | undefined {
   if (raw === undefined) return undefined;
@@ -245,40 +242,22 @@ function mapChoiceOtherSpecify(raw: unknown): ChoiceOtherSpecify | undefined {
   if (stripped === true) return {};
   if (isObject(raw)) {
     const node = raw;
+    for (const key of Object.keys(node))
+      if (key !== "prompt" && key !== "required")
+        throw new Error(
+          `Unknown attribute "${key}" on a choice's otherSpecify.`,
+        );
     const prompt = readContent(node["prompt"]);
-    const entryTrace = mapEntryTrace(node["entryTrace"]);
     const required = stripInterp(node["required"]);
     if (required !== undefined && typeof required !== "boolean")
       throw new Error("Choice.otherSpecify.required must be a boolean");
     return {
       ...(prompt !== undefined ? { prompt } : {}),
       ...(required !== undefined ? { required } : {}),
-      ...(entryTrace !== undefined ? { entryTrace } : {}),
     };
   }
   throw new Error(
-    `Choice.otherSpecify must be \`true\` or an object \`{ prompt?, required?, entryTrace? }\`. Got: ${JSON.stringify(raw)}`,
-  );
-}
-
-/** `entryTrace` accepts `true` (0.5s default) or `{ intervalSeconds = N }`. */
-function mapEntryTrace(raw: unknown): EntryTraceSpec | undefined {
-  if (raw === undefined) return undefined;
-  const stripped = stripInterp(raw);
-  if (stripped === true) return normalizeEntryTrace(true);
-  if (isObject(raw)) {
-    const intervalSeconds = toNumber(raw["intervalSeconds"]);
-    if (
-      intervalSeconds === undefined ||
-      !(intervalSeconds > 0) ||
-      !Number.isFinite(intervalSeconds)
-    ) {
-      throw new Error("entryTrace.intervalSeconds must be a positive number");
-    }
-    return { intervalSeconds };
-  }
-  throw new Error(
-    `entryTrace must be \`true\` or \`{ intervalSeconds = N }\`. Got: ${JSON.stringify(raw)}`,
+    `Choice.otherSpecify must be \`true\` or an object \`{ prompt?, required? }\`. Got: ${JSON.stringify(raw)}`,
   );
 }
 
@@ -391,7 +370,6 @@ export function readResourceTags(
   body: Record<string, unknown>,
 ): import("../shared/resource-tags.ts").ResourceTags {
   const out: ReturnType<typeof readResourceTags> = {};
-  if (body.tags !== undefined) out.tags = AnnotationTagsSchema.parse(body.tags);
   if (body.page !== undefined)
     out.page = readResourceReference(body.page, "page");
   const when = unwrapRuntimeExpression(body.when, "when");

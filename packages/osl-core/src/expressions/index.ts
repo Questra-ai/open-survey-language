@@ -49,9 +49,7 @@ export {
   SESSION_MEMBER_SPECS,
   sessionExposesMember,
   SURVEY_GLOBALS,
-  SURVEY_GLOBAL_SPECS,
   type SessionMemberSpec,
-  type SurveyGlobalSpec,
 } from "./globals.ts";
 
 const EMPTY_ENV: EquivalenceEnv = {};

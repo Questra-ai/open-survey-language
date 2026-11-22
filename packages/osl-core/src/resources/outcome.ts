@@ -1,4 +1,3 @@
-import { TRANSLATION_FIELDS } from "../shared/translations.ts";
 /**
  * `outcome` — declares one entry in the program's termination
  * registry. Every `terminate.code` resolves to one of these by `name`.
@@ -16,7 +15,6 @@ export const OutcomeResourceSchema = z.object({
   label: ContentSchema.optional(),
   disposition: z.enum(["complete", "screenOut", "overQuota"]).optional(),
   ...ANNOTATION_FIELDS,
-  ...TRANSLATION_FIELDS,
 });
 export type OutcomeResource = z.infer<typeof OutcomeResourceSchema>;
 

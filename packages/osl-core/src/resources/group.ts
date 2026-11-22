@@ -1,12 +1,4 @@
-import {
-  TRANSLATION_FIELDS,
-  type Translations,
-} from "../shared/translations.ts";
-import {
-  ANNOTATION_FIELDS,
-  AnnotationTagsSchema,
-  type Annotations,
-} from "../shared/annotations.ts";
+import { ANNOTATION_FIELDS, type Annotations } from "../shared/annotations.ts";
 import {
   PageReferenceSchema,
   type PageReference,
@@ -49,7 +41,6 @@ export const GROUP_BODY_KINDS = new Set([
   "checkbox",
   "rank",
   "matrix",
-  "cardSort",
   "maxdiff",
   "conjoint",
   "recording",
@@ -68,14 +59,10 @@ export type GroupResource = {
    * Omit / false → keep declared order.
    */
   randomize?: RandomizeSpec;
-  /** `merge` = same page; `segment` = page break between children. */
-  separator?: "merge" | "segment";
   when?: Expression;
 
   page?: PageReference;
-  tags?: string[];
   annotations?: Annotations;
-  translations?: Translations;
 };
 
 let resolveResourceSchema: () => z.ZodType<Resource> = () => {
@@ -95,12 +82,9 @@ export const GroupResourceSchema = z.object({
   name: IdentifierSchema,
   body: z.array(lazyResource),
   randomize: RandomizeSpecSchema.optional(),
-  separator: z.enum(["merge", "segment"]).optional(),
   when: expressionField("boolean").optional(),
   page: PageReferenceSchema.optional(),
-  tags: AnnotationTagsSchema.optional(),
   ...ANNOTATION_FIELDS,
-  ...TRANSLATION_FIELDS,
 }) as z.ZodType<GroupResource>;
 
 function readRandomizeSpec(
@@ -139,12 +123,6 @@ export const groupKind: ResourceKindSpec<GroupResource> = {
       name: label!,
       body: bodyResources,
       ...(randomize !== undefined ? { randomize } : {}),
-      ...(body["separator"] !== undefined
-        ? {
-            separator: ctx.stripInterp(body["separator"]) as
-              "merge" | "segment",
-          }
-        : {}),
       ...tags,
     };
   },

@@ -5,34 +5,10 @@
     "kind": { "type": "string", "const": "metadata" },
     "name": { "type": "string", "minLength": 1 },
     "locale": { "default": "en-US", "type": "string" },
-    "locales": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
-      }
-    },
-    "totalRespondents": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991
-    },
     "annotations": {
       "type": "object",
       "propertyNames": { "type": "string", "minLength": 1 },
       "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
-    },
-    "translations": {
-      "type": "object",
-      "propertyNames": {
-        "type": "string",
-        "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
-      },
-      "additionalProperties": {
-        "type": "object",
-        "propertyNames": { "type": "string", "minLength": 1 },
-        "additionalProperties": { "type": "string" }
-      }
     }
   },
   "required": ["kind", "name", "locale"],

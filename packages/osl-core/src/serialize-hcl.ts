@@ -3,8 +3,6 @@ import { dynamicFieldInventory } from "./shared/dynamic-fields.ts";
 import { fileCallSource } from "./shared/file-name.ts";
 import { RESOURCE_KINDS, getResourceKind } from "./resources/index.ts";
 import type { Program, Resource } from "./types.ts";
-import type { FunctionBodyItem } from "./resources/function-statements.ts";
-import type { FunctionValueType } from "./shared/function-value-type.ts";
 
 const EXPRESSION_KEYS = new Set([
   "default",
@@ -15,7 +13,6 @@ const EXPRESSION_KEYS = new Set([
   "profiles",
   "showIf",
   "when",
-  "return",
 ]);
 
 const IDENTIFIER_KEY_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -48,197 +45,12 @@ function serializeResource(resource: Resource, depth: number): string {
       return serializeNestedBody(resource, depth);
     case "group":
       return serializeNestedBody(resource, depth);
-    case "function":
-      return serializeFunction(resource, depth);
     default:
       return serializeBlock(resource.kind, resource.name, resource, depth, [
         "kind",
         "name",
       ]);
   }
-}
-
-function serializeFunction(
-  resource: Extract<Resource, { kind: "function" }>,
-  depth: number,
-): string {
-  const params = resource.body.filter((item) => item.kind === "param");
-  const rest = resource.body.filter((item) => item.kind !== "param");
-  const parts = [
-    ...(["annotations", "translations"] as const).flatMap((key) =>
-      resource[key] !== undefined
-        ? [
-            serializeResourceAttribute(
-              "function",
-              key,
-              resource[key],
-              depth + 1,
-            ),
-          ]
-        : [],
-    ),
-    ...params.map((item) => serializeFunctionBodyItem(item, depth + 1)),
-    `${indent(depth + 1)}returns = ${serializeFunctionValueType(resource.returns, depth + 1)}`,
-    ...rest.map((item) => serializeFunctionBodyItem(item, depth + 1)),
-  ];
-  return serializeBlockParts("function", resource.name, depth, parts);
-}
-
-function serializeFunctionValueType(
-  type: FunctionValueType,
-  depth: number,
-): string {
-  if (typeof type === "string") return quote(type);
-  return serializeObject(
-    { type: "array", items: type.items },
-    depth,
-    "functionValueType",
-  );
-}
-
-function serializeFunctionBodyItem(
-  item: FunctionBodyItem,
-  depth: number,
-): string {
-  switch (item.kind) {
-    case "param": {
-      const body: Record<string, unknown> = { type: item.type };
-      if (item.variadic) body.variadic = true;
-      return serializeFunctionValueBlock("param", item.name, body, depth);
-    }
-    case "local": {
-      const body: Record<string, unknown> = {};
-      if (item.type !== undefined) body.type = item.type;
-      if (item.value !== undefined) body.value = item.value;
-      return serializeFunctionValueBlock("local", item.name, body, depth);
-    }
-    case "set": {
-      const body: Record<string, unknown> = {};
-      for (const a of item.assignments) body[a.name] = a.value;
-      return serializeBlockParts("set", undefined, depth, [
-        serializeAttributes(body, depth + 1, [], "set"),
-      ]);
-    }
-    case "return":
-      if (item.value === undefined) {
-        return `${indent(depth)}return = null`;
-      }
-      return `${indent(depth)}return = ${serializeValue(item.value, depth, "return")}`;
-    case "break":
-      return serializeBlockParts("break", undefined, depth, []);
-    case "continue":
-      return serializeBlockParts("continue", undefined, depth, []);
-    case "call": {
-      const body: Record<string, unknown> = { args: item.args };
-      return serializeBlockParts("call", item.name, depth, [
-        serializeAttributes(body, depth + 1, [], "call"),
-      ]);
-    }
-    case "if":
-    case "elseif": {
-      const whenLine = `${indent(depth + 1)}when = ${serializeValue(item.when, depth + 1, "when")}`;
-      const nested = item.body.map((child) =>
-        serializeFunctionBodyItem(child, depth + 1),
-      );
-      return serializeBlockParts(item.kind, undefined, depth, [
-        whenLine,
-        ...nested,
-      ]);
-    }
-    case "else": {
-      const nested = item.body.map((child) =>
-        serializeFunctionBodyItem(child, depth + 1),
-      );
-      return serializeBlockParts("else", undefined, depth, nested);
-    }
-    case "for": {
-      const header = [
-        `${indent(depth + 1)}over = ${serializeValue(item.over, depth + 1, "over")}`,
-        `${indent(depth + 1)}as   = ${quote(item.as)}`,
-      ];
-      if (item.index !== undefined) {
-        header.push(`${indent(depth + 1)}index = ${quote(item.index)}`);
-      }
-      const nested = item.body.map((child) =>
-        serializeFunctionBodyItem(child, depth + 1),
-      );
-      return serializeBlockParts("for", undefined, depth, [
-        ...header,
-        ...nested,
-      ]);
-    }
-    case "while": {
-      const whenLine = `${indent(depth + 1)}when = ${serializeValue(item.when, depth + 1, "when")}`;
-      const nested = item.body.map((child) =>
-        serializeFunctionBodyItem(child, depth + 1),
-      );
-      return serializeBlockParts("while", undefined, depth, [
-        whenLine,
-        ...nested,
-      ]);
-    }
-    case "try": {
-      const tryBody = item.body.map((child) =>
-        serializeFunctionBodyItem(child, depth + 1),
-      );
-      const tryBlock = serializeBlockParts("try", undefined, depth, tryBody);
-      const catchParts: string[] = [];
-      if (item.catch.as !== undefined) {
-        catchParts.push(`${indent(depth + 1)}as = ${quote(item.catch.as)}`);
-      }
-      catchParts.push(
-        ...item.catch.body.map((child) =>
-          serializeFunctionBodyItem(child, depth + 1),
-        ),
-      );
-      const catchBlock = serializeBlockParts(
-        "catch",
-        undefined,
-        depth,
-        catchParts,
-      );
-      return `${tryBlock}\n${catchBlock}`;
-    }
-    case "raise": {
-      return serializeBlockParts("raise", undefined, depth, [
-        `${indent(depth + 1)}message = ${serializeValue(item.message, depth + 1, "return")}`,
-      ]);
-    }
-    case "function": {
-      const params = item.body.filter((s) => s.kind === "param");
-      const rest = item.body.filter((s) => s.kind !== "param");
-      const parts = [
-        ...params.map((s) => serializeFunctionBodyItem(s, depth + 1)),
-        `${indent(depth + 1)}returns = ${serializeFunctionValueType(item.returns, depth + 1)}`,
-        ...rest.map((s) => serializeFunctionBodyItem(s, depth + 1)),
-      ];
-      return serializeBlockParts("function", item.name, depth, parts);
-    }
-    default: {
-      const _e: never = item;
-      return String(_e);
-    }
-  }
-}
-
-function serializeFunctionValueBlock(
-  kind: string,
-  label: string,
-  body: Record<string, unknown>,
-  depth: number,
-): string {
-  const lines: string[] = [];
-  for (const [key, attr] of Object.entries(body)) {
-    if (attr === undefined) continue;
-    if (key === "type") {
-      lines.push(
-        `${indent(depth + 1)}type = ${serializeFunctionValueType(attr as FunctionValueType, depth + 1)}`,
-      );
-      continue;
-    }
-    lines.push(serializeAttribute(key, attr, depth + 1, kind));
-  }
-  return serializeBlockParts(kind, label, depth, lines);
 }
 
 function serializeQuota(
@@ -331,8 +143,6 @@ function serializeResourceAttribute(
 ): string {
   if (key === "annotations")
     return `${indent(depth)}annotations = ${serializeOpaque(value, depth)}`;
-  if (key === "translations")
-    return `${indent(depth)}translations = ${serializeTranslations(value, depth)}`;
   // A file is named through the `file("…")` call; the IR keeps the bare name.
   if (
     typeof value === "string" &&
@@ -448,28 +258,6 @@ function serializeOpaque(value: unknown, depth: number): string {
       ([key, item]) =>
         `${indent(depth + 1)}${quoteOpaque(key)} = ${serializeOpaque(item, depth + 1)}`,
     )
-    .join("\n")}\n${indent(depth)}}`;
-}
-
-/** Locale → field key → templated text. Keys are quoted; text is content. */
-function serializeTranslations(value: unknown, depth: number): string {
-  const locales = Object.entries(
-    value as Record<string, Record<string, string>>,
-  );
-  if (locales.length === 0) return "{}";
-  return `{\n${locales
-    .map(([locale, fields]) => {
-      const entries = Object.entries(fields);
-      const body = entries.length
-        ? `{\n${entries
-            .map(
-              ([field, text]) =>
-                `${indent(depth + 2)}${quoteLiteral(field)} = ${quote(text)}`,
-            )
-            .join("\n")}\n${indent(depth + 1)}}`
-        : "{}";
-      return `${indent(depth + 1)}${quoteLiteral(locale)} = ${body}`;
-    })
     .join("\n")}\n${indent(depth)}}`;
 }
 

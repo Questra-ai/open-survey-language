@@ -65,13 +65,6 @@ choiceList "options" {
 table "lookup" {
   rows = [{ code = "a", score = 1 }]
 }
-function "double" {
-  returns = "number"
-  param "n" {
-    type = "number"
-  }
-  return = n * 2
-}
 radio "size" {
   page = intro.id
   prompt = "Which size fits? ![Size chart](\${file("sizes.png")})"
@@ -79,7 +72,7 @@ radio "size" {
 }
 var "score" {
   type = "number"
-  expression = double(1)
+  expression = 1
 }
 forEach "loop" {
   over = ["a", "b"]
@@ -110,7 +103,7 @@ terminate "finish" {
     const plain = await program(source);
     const annotated = await program(
       source.replace(
-        /^(\s*)((?:[A-Za-z]+ "[A-Za-z]+"|metadata) \{)(\}?)$/gm,
+        /^(\s*)((?:(?!bucket )[A-Za-z]+ "[A-Za-z]+"|metadata) \{)(\}?)$/gm,
         (_all, pad: string, open: string, close: string) =>
           `${pad}${open}\n${pad}  annotations = { "test/mark" = "${open.split(" ")[0]}", when = "x > 1", default = "\$\${literal}" }\n${close}`,
       ),

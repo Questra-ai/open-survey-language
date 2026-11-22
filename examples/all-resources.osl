@@ -1,6 +1,5 @@
 metadata {
  name = "Synthetic language conformance"
- totalRespondents = 100
  annotations = { "study/purpose" = "conformance" }
 }
 choiceList "options" {
@@ -13,13 +12,6 @@ param "region" {
   type="text"
  from={kind="queryString",key="region"}
  default="unknown"
-}
-function "double" {
- returns="number"
- param "n" {
-  type="number"
-}
- return=n * 2
 }
 scalar "age" {
   scalar="integer"
@@ -47,12 +39,6 @@ matrix "ratings" {
  cols=[{value=1,label="Low"},{value=2,label="High"}]
  answer={kind="pickOne"}
 }
-cardSort "sort" {
-  prompt="Assign a category"
- cards=[{value="c",label="Card"},{value="d",label="Other"}]
- categories=[{value="yes",label="Yes"},{value="no",label="No"}]
- answer={kind="assignOne"}
-}
 recording "recording" {
   prompt="Record your thoughts"
  recording={maxSeconds=30}
@@ -68,7 +54,7 @@ display "media" {
 }
 var "score" {
   type="number"
- expression=double(age.value)
+ expression=age.value * 2
 }
 quota "targets" {
  bucket "adults" {

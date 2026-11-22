@@ -1,9 +1,13 @@
 /** Static possibilities, not runtime evaluation. `any` means unresolved. */
 import { parseExpression, type Node } from "./parse.ts";
-import type { FunctionValueType } from "../shared/function-value-type.ts";
 
 export type ValueType =
-  | FunctionValueType
+  | "string"
+  | "number"
+  | "integer"
+  | "boolean"
+  | "null"
+  | "any"
   | { type: "array"; items: ValueType }
   | { type: "record"; values: ValueType }
   | {

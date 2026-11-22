@@ -20,7 +20,6 @@ const empty = {
   presented: true,
   otherText: null,
   noAnswer: null,
-  entryTrace: null,
 };
 describe("radio natural contract", () => {
   it("lowers direct comprehensions and predicate shorthand, preserving round-trip IR", async () => {
@@ -131,9 +130,6 @@ describe("radio natural contract", () => {
       RadioAnswerSchema.safeParse({ ...empty, presented: false }).success,
     ).toBe(true);
     expect(
-      RadioAnswerSchema.safeParse({ ...empty, entryTrace: [] }).success,
-    ).toBe(true);
-    expect(
       RadioAnswerSchema.safeParse({
         ...empty,
         answered: true,
@@ -158,15 +154,12 @@ describe("radio natural contract", () => {
         selected: { value: "other", label: "Other" },
         answered: true,
         otherText: "Something else",
-        entryTrace: [0, 4, 9],
       }).success,
     ).toBe(true);
   });
   it.each([
     { answered: true },
     { otherText: "orphan" },
-    { entryTrace: [-1] },
-    { entryTrace: [1.5] },
     { value: 1, selected: { value: "1", label: "Wrong type" }, answered: true },
     {
       value: 1,
@@ -204,15 +197,4 @@ it("uses the output snapshot contract in declaration hovers", () => {
   expect(
     resourceMembers("radio").find((m) => m.name === "selected")?.description,
   ).toContain("resolved-label");
-  expect(
-    RadioAnswerSchema.safeParse({
-      value: null,
-      selected: null,
-      answered: false,
-      presented: false,
-      otherText: null,
-      noAnswer: null,
-      entryTrace: [-1],
-    }).success,
-  ).toBe(false);
 });

@@ -66,7 +66,7 @@ substitute for lifecycle or compatibility decisions.
 4. Ordinary HCL attributes use shared serialization. For special surface forms,
    provide `toHcl(resource, context)` beside `fromHcl`; use context.attribute,
    context.expression and context.block instead of implementing quoting/indentation.
-   The composition and function codecs are separate.
+   The composition codecs (`group`, `forEach`, `quota`) are separate.
 5. Add an all-resources example, focused semantic tests, a shared editor golden,
    deliberate frozen inventory/member expectations and normative prose. Review
    skip/file-reference/scope/loop participation only when applicable. New grammar needs

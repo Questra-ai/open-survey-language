@@ -10,13 +10,13 @@ Generated from the same registries used by verification and editor tooling. Appl
 
 `min(items: number[] | ...number) -> number`
 
-Smallest of the supplied numbers (array or rest args). Use `min(q.entryTrace)` for the lowest length sample on an open-end entry trace.
+Smallest of the supplied numbers (array or rest args).
 
 ### max
 
 `max(items: number[] | ...number) -> number`
 
-Largest of the supplied numbers (array or rest args). Use `max(q.entryTrace)` for the peak character length on an open-end entry trace.
+Largest of the supplied numbers (array or rest args).
 
 ### abs
 
@@ -66,29 +66,11 @@ Map each item through a lookup table, returning a new array of the same length. 
 
 Randomized permutation of `items` (per-respondent).
 
-### flatten
-
-`flatten(items: T[][]) -> T[]`
-
-Collapse a length-N array of length-M arrays into a single length-(N*M) array, preserving order. Canonical use is to flatten a single-round `sample` / `cross` assignment (where `<name>.assigned` is `T[][]` of shape `[1][pickN]`) into a flat `T[]` for storage in a `var` — e.g. `var "q0A" { type = "array", expression = flatten(productCells.assigned) }`. For multi-round selections, prefer wrapping the per-screen ask in a `forEach` over `<name>.assigned` so the per-iteration `T[]` is the loop binding directly.
-
 ### concat
 
 `concat(a: T[], b: T[] | T) -> T[]`
 
-Concatenate arrays (or append a single value). Prefer `append` / `extend` in `function` bodies for clearer intent.
-
-### append
-
-`append(arr: T[], item: T) -> T[]`
-
-Return a new array with `item` appended. Preferred accumulate form in `function` bodies: `set { codes = append(codes, x) }`.
-
-### extend
-
-`extend(arr: T[], items: T[]) -> T[]`
-
-Return a new array with all elements of `items` appended. Prefer over `concat` when both arguments are arrays.
+Concatenate arrays, or append a single value. Extra choices are added this way: `concat(brands.choices, [{ value = 99, label = "None of these" }])`.
 
 ### lower
 
@@ -120,29 +102,23 @@ All non-overlapping full-match substrings of `pattern` in `string` (empty array 
 
 Replace all matches of regex `pattern` in `string` with `replacement` (JS `$1`-style group refs allowed). Host alternative to `re.sub`.
 
-### now
-
-`now() -> number`
-
-Current Unix epoch seconds at expression evaluation time. Use with `session.survey_started_at` for elapsed-time checks, e.g. `now() - session.survey_started_at < 180`.
-
 ### year
 
 `year(at?: number) -> number`
 
-Calendar year (four digits). With no argument, the year at evaluation time. With an optional `at` Unix-epoch-seconds timestamp (from `now()`), the year of that instant — e.g. birth-year QC: `abs(year() - e11.value - s2a.value) > 1`.
+Calendar year (four digits). With no argument, the year at evaluation time. With an optional `at` Unix-epoch-seconds timestamp, the year of that instant — e.g. birth-year QC: `abs(year() - e11.value - s2a.value) > 1`.
 
 ### month
 
 `month(at?: number) -> number`
 
-Calendar month (1–12). With no argument, the month at evaluation time. With an optional `at` Unix-epoch-seconds timestamp (from `now()`), the month of that instant.
+Calendar month (1–12). With no argument, the month at evaluation time. With an optional `at` Unix-epoch-seconds timestamp, the month of that instant.
 
 ### day
 
 `day(at?: number) -> number`
 
-Day of month (1–31). With no argument, the day at evaluation time. With an optional `at` Unix-epoch-seconds timestamp (from `now()`), the day of that instant.
+Day of month (1–31). With no argument, the day at evaluation time. With an optional `at` Unix-epoch-seconds timestamp, the day of that instant.
 
 ### file
 
@@ -184,11 +160,11 @@ Entire `table` as an array of row objects `{ column: value, … }` in sheet orde
 
 ### value
 
-Shared contract (resource-specific contracts below take precedence): The bound value of the resource. On `scalar` / `radio` inputs, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `radio` / `checkbox` / `rank` / `matrix` / `cardSort` / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.
+Shared contract (resource-specific contracts below take precedence): The bound value of the resource. On `scalar` / `radio` inputs, `<x>.value` and bare `<x>` are interchangeable; the normalizer collapses them. On `recording`, `.value` is the platform recording identifier (string). On `textHighlight`, `.value` is `{ [unitKey]: markerValue }` for highlighted units (1-based word index when `tokens.kind = "text"`, else choice values). Available on input bindings (`scalar` / `radio` / `checkbox` / `rank` / `matrix` / `maxdiff` / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.
 
 Kind: property. Example: `s2.value === 1`.
 
-Resource kinds not ruled out by the registry: scalar, recording, radio, checkbox, rank, matrix, cardSort, maxdiff, conjoint, textHighlight, param, var.
+Resource kinds not ruled out by the registry: scalar, recording, radio, checkbox, rank, matrix, conjoint, textHighlight, param, var.
 
 **radio**: Submitted typed value or null. Example: `pick.value`.
 
@@ -200,7 +176,7 @@ Shared contract (resource-specific contracts below take precedence): True when e
 
 Kind: property. Example: `q3.presented`.
 
-Resource kinds not ruled out by the registry: scalar, recording, radio, checkbox, rank, matrix, cardSort, maxdiff, conjoint, textHighlight, display, param, terminate, skip, forEach, group.
+Resource kinds not ruled out by the registry: scalar, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, display, param, terminate, skip, group.
 
 **radio**: Execution presented this resource. Example: `pick.presented`.
 
@@ -212,21 +188,11 @@ Shared contract (resource-specific contracts below take precedence): True when t
 
 Kind: property. Example: `q1.answered`.
 
-Resource kinds not ruled out by the registry: scalar, recording, radio, checkbox, rank, matrix, cardSort, maxdiff, conjoint, textHighlight, param.
+Resource kinds not ruled out by the registry: scalar, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, param.
 
 **radio**: A choice or explicit opt-out was submitted. Example: `pick.answered`.
 
 **checkbox**: An array (including empty) or explicit opt-out was submitted. Example: `pick.answered`.
-
-### entryTrace
-
-Shared contract (resource-specific contracts below take precedence): On a supported choice `otherSpecify` follow-up with `entryTrace` enabled (scalar tracing is retired): ordered samples of character length taken while the respondent typed (`number[]`). Peak / max is derived with `max(<name>.entryTrace)` when a separate peak field is required — there is no first-class peak member.
-
-Kind: property. Example: `max(qc1.entryTrace)`.
-
-Resource kinds not ruled out by the registry: metadata, recording, radio, rank, matrix, cardSort, maxdiff, conjoint, textHighlight, display, param, var, function, terminate, outcome, table, skip, quota, sample, cross, forEach, group.
-
-**radio**: Character-length samples; null when disabled, empty before sampling. Example: `pick.entryTrace`.
 
 ### selected
 
@@ -234,11 +200,11 @@ Shared contract (resource-specific contracts below take precedence): The selecte
 
 Kind: property. Example: `q1.selected.label  // radio — single Choice; for checkbox use [for c in q1.selected : c.label]`.
 
-Resource kinds not ruled out by the registry: metadata, scalar, recording, radio, checkbox, rank, matrix, cardSort, maxdiff, conjoint, textHighlight, display, param, var, function, terminate, outcome, table, skip, quota, sample, cross, forEach, group.
+Resource kinds not ruled out by the registry: metadata, scalar, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, display, param, var, terminate, outcome, table, skip, quota, sample, cross, forEach, group.
 
 **radio**: Nullable submitted value/resolved-label snapshot; configuration is separate. Example: `pick.selected.label`.
 
-**checkbox**: Clean submitted value/resolved-label records in value order, with per-choice nullable otherText and entryTrace; [] when unanswered or opted out. No choice configuration. Example: `pick.selected[0].otherText`.
+**checkbox**: Clean submitted value/resolved-label records in value order, with per-choice nullable otherText; [] when unanswered or opted out. No choice configuration. Example: `pick.selected[0].otherText`.
 
 ### assigned
 
@@ -288,22 +254,6 @@ Kind: method. Example: `q1.answerCount("1") < 1`.
 
 Resource kinds not ruled out by the registry: matrix.
 
-### cards
-
-On a `cardSort`, the static array of card Choices — `{ value, label, ... }` records sourced from the card sort's `cards` ChoiceSource. Carries NO respondent data; read assignments through `<cardSort>.value[card.value]`.
-
-Kind: property. Example: `[for card in snackSort.cards : card if snackSort.value[card.value] == "healthy"]`.
-
-Resource kinds not ruled out by the registry: cardSort.
-
-### categories
-
-On a `cardSort`, the static array of category Choices — `{ value, label, ... }` records sourced from the card sort's `categories` ChoiceSource. Carries NO respondent data; use it for iteration or labels, not respondent answers.
-
-Kind: property. Example: `[for category in snackSort.categories : category.label]`.
-
-Resource kinds not ruled out by the registry: cardSort.
-
 ### tokens
 
 On a `textHighlight`, the tokens axis. When `tokens.kind = "text"`, this is the authored passage object (`{ kind, text, unit? }`) — platforms expand `text` into word units at runtime. When `tokens.kind = "static"`, this is the explicit choice list. Carries NO respondent highlight data; read paints through `<textHighlight>.value[unitKey]`.
@@ -322,23 +272,13 @@ Resource kinds not ruled out by the registry: textHighlight.
 
 ### id
 
-Shared contract (resource-specific contracts below take precedence): Stable declared page identity, equal to its name. Available before any visit; use pageName.id in page membership (page = pageName.id). This is not a visit ID.
+Shared contract (resource-specific contracts below take precedence): Stable declared page identity, equal to its name. Use pageName.id in page membership (page = pageName.id).
 
 Kind: property. Example: `intro.id`.
 
 Resource kinds not ruled out by the registry: page.
 
-**page**: Stable declared page identity, equal to its name. Available before any visit; use pageName.id in page membership (page = pageName.id). This is not a visit ID. Example: `intro.id`.
-
-### telemetry
-
-Shared contract (resource-specific contracts below take precedence): Server-inferred page turnaround time. elapsedSeconds is number | null: null before a visit, grows from render-packet send until an accepted advancing response, then freezes. Includes network delay and time away; not reading or visibility evidence.
-
-Kind: property. Example: `intro.telemetry.elapsedSeconds`.
-
-Resource kinds not ruled out by the registry: page.
-
-**page**: Server-inferred page turnaround time. elapsedSeconds is number | null: null before a visit, grows from render-packet send until an accepted advancing response, then freezes. Includes network delay and time away; not reading or visibility evidence. Example: `intro.telemetry.elapsedSeconds`.
+**page**: Stable declared page identity, equal to its name. Use pageName.id in page membership (page = pageName.id). Example: `intro.id`.
 
 ### otherText
 
@@ -378,13 +318,7 @@ Resource kinds not ruled out by the registry: choiceList.
 
 `session.device_type -> string`
 
-Device class: 'desktop' / 'tablet' / 'mobile'. Derived from the user agent at session init.
-
-### user_agent
-
-`session.user_agent -> string`
-
-Raw User-Agent header at session init, untruncated.
+Device class: 'desktop' / 'tablet' / 'mobile', at session init.
 
 ### browser
 
@@ -392,26 +326,8 @@ Raw User-Agent header at session init, untruncated.
 
 Browser family at session init — e.g. 'Chrome', 'Safari', 'Firefox'.
 
-### browser_version
-
-`session.browser_version -> string`
-
-Browser version string (semver-shaped) at session init.
-
 ### os
 
 `session.os -> string`
 
 Operating system family at session init — e.g. 'iOS', 'macOS', 'Windows'.
-
-### architecture
-
-`session.architecture -> string`
-
-CPU architecture at session init — 'x86_64', 'arm64', etc.
-
-### survey_started_at
-
-`session.survey_started_at -> number`
-
-Unix epoch seconds when the interview started. Pair with `now()` for elapsed-time checks, e.g. `now() - session.survey_started_at < 180`.

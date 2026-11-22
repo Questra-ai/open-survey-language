@@ -2,8 +2,7 @@ import { elementType, unanswered } from "../expressions/value-types.ts";
 /**
  * `maxdiff` — MaxDiff-style most/least selection ask for ONE screen.
  *
- * Replaces the MaxDiff arm of the deprecated `experiment` resource. A
- * `maxdiff` block represents a SINGLE screen — the respondent picks
+ * A `maxdiff` block represents a SINGLE screen — the respondent picks
  * one most + one least from the supplied `items`. To collect picks
  * across the full multi-round design, wrap the ask in a `forEach` over
  * the upstream `sample`'s `assigned` field; the loop iterates one set
@@ -25,14 +24,6 @@ import { elementType, unanswered } from "../expressions/value-types.ts";
  *       items      = claim      # the per-iteration set
  *       leftLabel  = "Most Motivating"
  *       rightLabel = "Least Motivating"
- *
- *       # Optional anchored MaxDiff:
- *       anchor = {
- *         kind  = "scale"
- *         min   = 1
- *         max   = 7
- *         label = "How likely to purchase?"
- *       }
  *     }
  *   }
  *
@@ -64,24 +55,10 @@ import {
   type ResourceTags,
 } from "../shared/resource-tags.ts";
 import { verifyInputResourceCommon } from "../verifier/input-resource.ts";
-import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
+import type { ResourceKindSpec } from "./registry.ts";
 
-const MaxdiffAnchorSchema = z.discriminatedUnion("kind", [
-  z.object({
-    kind: z.literal("scale"),
-    min: z.number().int(),
-    max: z.number().int(),
-    label: ContentSchema.optional(),
-  }),
-  z.object({
-    kind: z.literal("monetary"),
-    currency: z.string().min(1).default("USD"),
-    label: ContentSchema.optional(),
-  }),
-]);
-export type MaxdiffAnchor =
-  | { kind: "scale"; min: number; max: number; label?: Content }
-  | { kind: "monetary"; currency: string; label?: Content };
+/** A best-worst screen is always answered by the respondent. */
+const { optional: _optional, ...MAXDIFF_INPUT_FIELDS } = INPUT_FIELDS;
 
 export const MaxdiffResourceSchema = z.object({
   kind: z.literal("maxdiff"),
@@ -94,8 +71,7 @@ export const MaxdiffResourceSchema = z.object({
   items: expressionField({ type: "array", items: "any" }),
   leftLabel: ContentSchema,
   rightLabel: ContentSchema,
-  anchor: MaxdiffAnchorSchema.optional(),
-  ...INPUT_FIELDS,
+  ...MAXDIFF_INPUT_FIELDS,
   ...RESOURCE_TAG_FIELDS,
 });
 
@@ -105,8 +81,7 @@ export type MaxdiffResource = {
   items: Expression;
   leftLabel: Content;
   rightLabel: Content;
-  anchor?: MaxdiffAnchor;
-} & InputFields &
+} & Omit<InputFields, "optional"> &
   ResourceTags;
 
 export const maxdiffKind: ResourceKindSpec<MaxdiffResource> & {
@@ -117,7 +92,7 @@ export const maxdiffKind: ResourceKindSpec<MaxdiffResource> & {
   description:
     "MaxDiff most/least input ask. Reads sets from an upstream `sample` resource and collects per-set best/worst picks.",
   authoring: "named",
-  exposes: { presented: true, value: true, answered: true },
+  exposes: { presented: true, value: false, answered: true },
   inputBinding: true,
   outputs: {
     most: { available: true, array: false },
@@ -126,12 +101,6 @@ export const maxdiffKind: ResourceKindSpec<MaxdiffResource> & {
   outputType(resource, member, ctx) {
     const item = unanswered(elementType(ctx.expression(resource.items)));
     if (member === "most" || member === "least") return item;
-    if (member === "value")
-      return unanswered({
-        type: "object",
-        fields: { most: item, least: item },
-        open: true,
-      });
   },
   fromHcl(label, body, ctx) {
     const name = label!;
@@ -144,15 +113,19 @@ export const maxdiffKind: ResourceKindSpec<MaxdiffResource> & {
     if (rightLabel === undefined) {
       throw new Error(`maxdiff "${name}" must declare \`rightLabel\``);
     }
-    const anchor = readMaxdiffAnchor(name, body["anchor"], ctx);
+    const { optional: _authoredOptional, ...fields } = readInputFields(
+      "maxdiff",
+      name,
+      body,
+      ctx,
+    );
     return {
       kind: "maxdiff",
       name,
-      ...readInputFields("maxdiff", name, body, ctx),
+      ...fields,
       items,
       leftLabel,
       rightLabel,
-      ...(anchor !== undefined ? { anchor } : {}),
       ...ctx.readResourceTags(body),
     };
   },
@@ -165,44 +138,3 @@ export const maxdiffKind: ResourceKindSpec<MaxdiffResource> & {
     ctx.checkContentMarkup(resource.rightLabel, `${ctx.path}.rightLabel`);
   },
 };
-
-function readMaxdiffAnchor(
-  name: string,
-  raw: unknown,
-  ctx: HclMapContext,
-): MaxdiffAnchor | undefined {
-  if (raw === undefined) return undefined;
-  if (!ctx.isObject(raw)) {
-    throw new Error(
-      `maxdiff "${name}" anchor must be an object \`{ kind = "scale" | "monetary", ... }\``,
-    );
-  }
-  const kind = ctx.stripInterp(raw["kind"]) as string;
-  const label = ctx.readContent(raw["label"]);
-  if (kind === "scale") {
-    const min = ctx.toNumber(raw["min"]);
-    const max = ctx.toNumber(raw["max"]);
-    if (min === undefined || max === undefined) {
-      throw new Error(
-        `maxdiff "${name}" anchor.kind = "scale" requires numeric \`min\` and \`max\``,
-      );
-    }
-    return {
-      kind: "scale",
-      min,
-      max,
-      ...(label !== undefined ? { label } : {}),
-    };
-  }
-  if (kind === "monetary") {
-    const currency = (ctx.stripInterp(raw["currency"]) as string) ?? "USD";
-    return {
-      kind: "monetary",
-      currency,
-      ...(label !== undefined ? { label } : {}),
-    };
-  }
-  throw new Error(
-    `maxdiff "${name}" anchor.kind = "${kind}" is unknown (expected "scale" or "monetary")`,
-  );
-}

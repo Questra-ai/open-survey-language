@@ -1,7 +1,3 @@
-import {
-  TRANSLATION_FIELDS,
-  type Translations,
-} from "../shared/translations.ts";
 /**
  * `table` — rectangular lookup data read from a file the host stores for the
  * survey (or inline rows).
@@ -56,7 +52,6 @@ export const TableResourceSchema = z
      */
     rows: z.array(z.record(z.string(), TableCellSchema)).optional(),
     ...ANNOTATION_FIELDS,
-    ...TRANSLATION_FIELDS,
   })
   .superRefine((resource, ctx) => {
     const hasFrom = resource.from !== undefined;
@@ -84,7 +79,6 @@ export type TableResource = {
   sheet?: string;
   rows?: Array<Record<string, string | number | boolean | null>>;
   annotations?: Annotations;
-  translations?: Translations;
 };
 
 export const tableKind: ResourceKindSpec<TableResource> = {

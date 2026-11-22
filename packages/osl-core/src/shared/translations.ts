@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { ContentSchema } from "./content.ts";
 import { dynamicField } from "./dynamic-fields.ts";
 
 /**
@@ -21,25 +20,6 @@ export type LocaleTag = z.infer<typeof LocaleTagSchema>;
  * without `${...}` piping. Content fields use `ContentSchema` instead.
  */
 export const DisplayTextSchema = dynamicField(z.string(), { kind: "text" });
-
-/**
- * Inline translations of one resource: target locale, then field key, then
- * translated text. A field key addresses one human-readable field of the
- * resource (`prompt`, `choices.weekly.label`); see `translatableFields`.
- * Translated text is content: it keeps the `${...}` references of its source.
- * @public
- */
-export const TranslationsSchema = z.record(
-  LocaleTagSchema,
-  z.record(z.string().min(1), ContentSchema),
-);
-/** @public */
-export type Translations = z.infer<typeof TranslationsSchema>;
-
-/** Schema field shared by every resource kind. */
-export const TRANSLATION_FIELDS = {
-  translations: TranslationsSchema.optional(),
-};
 
 /**
  * Flatten authored translation entries to field keys. Nested objects join
@@ -75,32 +55,4 @@ export function flattenTranslationEntries(
   return Object.fromEntries(
     Object.entries(out).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
   );
-}
-
-/** HCL → IR mapping for the `translations` attribute of any resource. */
-export function readTranslations(
-  raw: unknown,
-  readContent: (value: unknown) => string | undefined,
-): Translations {
-  if (raw === null || typeof raw !== "object" || Array.isArray(raw))
-    throw new Error(
-      'translations must be an object of locales to translated fields, for example translations = { fr = { prompt = "Bonjour" } }',
-    );
-  const out: Translations = {};
-  for (const locale of Object.keys(raw).sort()) {
-    if (!LocaleTagSchema.safeParse(locale).success)
-      throw new Error(
-        `translations locale ${JSON.stringify(locale)} is not a locale tag such as fr or fr-CA`,
-      );
-    out[locale] = flattenTranslationEntries(
-      (raw as Record<string, unknown>)[locale],
-      `translations ${locale}`,
-      (value, where) => {
-        if (typeof value !== "string")
-          throw new Error(`${where} must be a quoted string`);
-        return readContent(value) ?? "";
-      },
-    );
-  }
-  return out;
 }

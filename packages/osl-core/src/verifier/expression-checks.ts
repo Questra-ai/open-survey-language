@@ -21,13 +21,8 @@ import {
   SURVEY_GLOBALS,
   type Node,
 } from "../expressions/index.ts";
-import {
-  formatFunctionValueType,
-  functionValueTypeAssignable,
-  type FunctionValueType,
-} from "../shared/function-value-type.ts";
 import type { Finding, Scope } from "../resources/registry.ts";
-import { PageOutputSchema } from "../resources/page-timing.ts";
+import { PageOutputSchema } from "../resources/page.ts";
 import { schemaValueType } from "../shared/schema-value-type.ts";
 import { memberType, type ValueType } from "../expressions/value-types.ts";
 import { scopeHasName, scopeLookupKind } from "./scope.ts";
@@ -55,8 +50,6 @@ const BUILTIN_IDENTIFIERS: ReadonlySet<string> = new Set<string>([
 type ExpressionScopeOptions = {
   undeclaredIdentifierLevel?: Finding["level"];
   arrayBindingScalarComparisonLevel?: Finding["level"];
-  /** Host type for a top-level call to a user-declared `function`. */
-  expectedFunctionReturn?: FunctionValueType;
 };
 
 export function isBuiltin(id: string): boolean {
@@ -113,13 +106,6 @@ export function checkExpressionScope(
     opts.arrayBindingScalarComparisonLevel,
     extraBuiltins,
   );
-  checkUserFunctionCalls(
-    parsed.node,
-    path,
-    scope,
-    findings,
-    opts.expectedFunctionReturn,
-  );
   // Two-axis check: (a) every root identifier is in scope; (b) every
   // member access on a name uses a field that the resource's kind
   // exposes (`.presented` / `.value` / `.answered`).
@@ -152,8 +138,8 @@ export function checkExpressionScope(
     if (ref.member !== null) {
       const kind = scopeLookupKind(scope, ref.root);
       if (kind === undefined) continue;
-      // Page telemetry is a closed structural output; derive every nested key
-      // from its owning schema, without tightening unrelated member contracts.
+      // Page outputs are a closed structure; derive every nested key from
+      // their owning schema, without tightening unrelated member contracts.
       if (kind === "page" && ref.members && ref.members.length > 1) {
         let type: ValueType = schemaValueType(PageOutputSchema);
         if (resourceKindExposesMember(kind, ref.members[0]!) === true) {
@@ -171,16 +157,6 @@ export function checkExpressionScope(
           }
         }
       }
-      // User functions are callables, not value bindings — `.value` etc. are invalid.
-      if (kind === "function") {
-        findings.push({
-          path,
-          level: "medium",
-          reason: `expression references "${ref.root}.${ref.member}" but function resources are callables — use ${ref.root}(…)`,
-        });
-        continue;
-      }
-
       // Cross-boundary forEach access: `<loopName>.<bodyResourceName>`
       // lifts a per-iteration body binding to a `T[]` of length
       // `iterations` — the canonical way to read a loop-body resource
@@ -260,121 +236,6 @@ export function checkExpressionScope(
         }
       }
     }
-  }
-}
-
-/**
- * Arity (+ optional host return-type) checks for calls to user-declared
- * `function` resources.
- */
-function checkUserFunctionCalls(
-  node: Node,
-  path: string,
-  scope: Scope,
-  findings: Finding[],
-  expectedFunctionReturn?: FunctionValueType,
-): void {
-  const checkCall = (
-    n: Extract<Node, { t: "call" }>,
-    isRoot: boolean,
-  ): void => {
-    if (n.callee.t === "ident") {
-      const fn = scope.functions.get(n.callee.name);
-      if (fn !== undefined) {
-        const params = fn.params;
-        const variadic = params.some((p) => p.variadic);
-        const minArgs = variadic
-          ? Math.max(0, params.length - 1)
-          : params.length;
-        const maxArgs = variadic ? Infinity : params.length;
-        const argc = n.args.length;
-        if (argc < minArgs || argc > maxArgs) {
-          const expect = variadic
-            ? `at least ${minArgs}`
-            : String(params.length);
-          findings.push({
-            path,
-            level: "medium",
-            reason: `function "${fn.name}" called with ${argc} argument(s); expected ${expect}`,
-          });
-        }
-        if (
-          isRoot &&
-          expectedFunctionReturn !== undefined &&
-          !functionValueTypeAssignable(fn.returns, expectedFunctionReturn)
-        ) {
-          findings.push({
-            path,
-            level: "medium",
-            reason: `function "${fn.name}" returns ${formatFunctionValueType(fn.returns)} but host expects ${formatFunctionValueType(expectedFunctionReturn)}`,
-          });
-        }
-      }
-    }
-  };
-
-  const visit = (n: Node): void => {
-    switch (n.t) {
-      case "call": {
-        checkCall(n, false);
-        visit(n.callee);
-        for (const a of n.args) visit(a);
-        return;
-      }
-      case "member":
-        visit(n.obj);
-        return;
-      case "unary":
-        visit(n.arg);
-        return;
-      case "bin":
-        visit(n.left);
-        visit(n.right);
-        return;
-      case "log":
-        for (const c of n.children) visit(c);
-        return;
-      case "cond":
-        visit(n.test);
-        visit(n.cons);
-        visit(n.alt);
-        return;
-      case "arr":
-        for (const i of n.items) visit(i);
-        return;
-      case "obj":
-        for (const [, v] of n.entries) visit(v);
-        return;
-      case "arrow":
-        visit(n.body);
-        return;
-      case "listFor":
-        visit(n.source);
-        visit(n.body);
-        if (n.filter) visit(n.filter);
-        return;
-      case "objectFor":
-        visit(n.source);
-        visit(n.keyExpr);
-        visit(n.valueExpr);
-        if (n.filter) visit(n.filter);
-        return;
-      case "tpl":
-        for (const e of n.exprs) visit(e);
-        return;
-      default:
-        return;
-    }
-  };
-  // Host return-type assignability only applies when the expression is
-  // itself a call (var "x" { expression = Foo(...) }). Nested calls
-  // still get arity checks via `visit`.
-  if (node.t === "call") {
-    checkCall(node, true);
-    visit(node.callee);
-    for (const a of node.args) visit(a);
-  } else {
-    visit(node);
   }
 }
 

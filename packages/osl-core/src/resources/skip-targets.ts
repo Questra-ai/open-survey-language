@@ -11,7 +11,6 @@ export const SKIP_TARGET_KINDS: ReadonlySet<Resource["kind"]> = new Set([
   "checkbox",
   "rank",
   "matrix",
-  "cardSort",
   "maxdiff",
   "conjoint",
   "recording",

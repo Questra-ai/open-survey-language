@@ -60,12 +60,6 @@ export const radioOutputs = {
     description: "Submitted opt-out code, or null.",
     example: "pick.noAnswer",
   },
-  entryTrace: {
-    schema: z.array(z.number().int().nonnegative()).nullable(),
-    description:
-      "Character-length samples; null when disabled, empty before sampling.",
-    example: "pick.entryTrace",
-  },
 };
 
 /** @public */

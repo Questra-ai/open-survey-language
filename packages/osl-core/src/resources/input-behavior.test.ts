@@ -21,27 +21,14 @@ function reasons(p: Parameters<typeof verifyProgram>[0]) {
     .join("\n");
 }
 describe("input defaults, disabled and annotations", () => {
-  it("retains literal/expression defaults, false and zero, tags and mask through roundtrip", async () => {
-    const p = await program(
-      scalar(
-        'default = 0\n disabled = Q.value == 0\n tags = ["numeric", "vendor:unknown", "numeric"]\n input = {mask = {kind = "currency"}}',
-      ),
-    );
+  it("retains literal/expression defaults and zero through roundtrip", async () => {
+    const p = await program(scalar("default = 0\n disabled = Q.value == 0"));
     expect(p[0]).toMatchObject({
       default: "0",
       disabled: "Q.value == 0",
-      tags: ["numeric", "vendor:unknown", "numeric"],
-      input: { mask: { kind: "currency" } },
     });
     expect(await program(serializeProgramToHcl(p))).toEqual(p);
     expect(verifyProgram(p).lowCount).toBe(0);
-    const bool = await program(
-      scalar("default = false\n disabled = true").replace(
-        'scalar = "integer"',
-        'scalar = "boolean"',
-      ),
-    );
-    expect(verifyProgram(bool).lowCount).toBe(0);
   });
   it.each([
     [scalar('default = "wrong"'), "expects integer | null"],
@@ -61,7 +48,6 @@ describe("input defaults, disabled and annotations", () => {
       single("default = 1\n validation = [{expression = false}]"),
       "constant-false",
     ],
-    [scalar("default = [1]\n repeat = {min = 2, max = 3}"), "repeat bounds"],
   ])("checks statically invalid inputs %#", async (text, message) => {
     expect(reasons(await program(text))).toContain(message);
   });
@@ -114,30 +100,6 @@ describe("input defaults, disabled and annotations", () => {
         ),
       ),
     ).toContain("exclusive");
-  });
-  it("rejects malformed tags without adding a tag registry", async () => {
-    for (const tags of ['"radio"', "[1]", "[true]"])
-      expect((await compileHcl(single(`tags = ${tags}`))).error).toBeDefined();
-    const p = await program(single('tags = ["future:custom"]'));
-    expect(verifyProgram(p).lowCount).toBe(0);
-  });
-  it("preserves tags on pages, presentation, groups, loops and var without altering meaning", async () => {
-    const p = await program(
-      'page "P" {tags = ["wide"]}\ndisplay "Text" {\n content = "Read"\n tags = ["custom"]\n}\ngroup "G" {\n tags = ["compact"]\n scalar "Q" {\n scalar = "text"\n prompt = "Text"\n}\n}\nforEach "Loop" {\n tags = ["cards"]\n over = [1]\n as = "item"\n}\nvar "C" {\n tags = ["ignored"]\n type = "integer"\n expression = 1\n}',
-    );
-    expect(p.map((r) => ("tags" in r ? r.tags : undefined))).toEqual([
-      ["wide"],
-      ["custom"],
-      ["compact"],
-      ["cards"],
-      ["ignored"],
-    ]);
-    expect(await program(serializeProgramToHcl(p))).toEqual(p);
-    const untagged = p.map(({ ...r }) => {
-      if ("tags" in r) delete r.tags;
-      return r;
-    });
-    expect(verifyProgram(p).triage).toEqual(verifyProgram(untagged).triage);
   });
   it("initializes once and preserves edited, cleared, resumed, zero and false answers", () => {
     const first = initializeInputDefault<number>(

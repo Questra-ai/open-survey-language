@@ -1,7 +1,6 @@
 {
   "radio": {
     "selected": [true, false],
-    "entryTrace": [true, true],
     "otherText": [true, false],
     "noAnswer": [true, false],
     "value": [true, false],
@@ -10,11 +9,9 @@
   },
   "choiceList": {
     "choices": [true, true],
-    "selected": [false, null],
-    "entryTrace": [false, null]
+    "selected": [false, null]
   },
   "page": {
-    "telemetry": [true, false],
     "id": [true, false]
   },
   "checkbox": {
@@ -22,10 +19,7 @@
     "value": [true, true],
     "answered": [true, false],
     "presented": [true, false],
-    "noAnswer": [true, false],
-    "entryTrace": [false, null]
+    "noAnswer": [true, false]
   },
-  "scalar": {
-    "entryTrace": [false, null]
-  }
+  "scalar": {}
 }

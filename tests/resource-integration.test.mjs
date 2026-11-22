@@ -46,7 +46,6 @@ test("combined dictionary output feeds direct radio comprehension and retains ty
       presented: true,
       otherText: null,
       noAnswer: null,
-      entryTrace: null,
     }).success,
   );
   assert(

@@ -14,14 +14,7 @@
  */
 import { createTextIndex, type Range } from "../source.ts";
 import { RESOURCE_KINDS } from "../resources/index.ts";
-import {
-  isNestedBodyKind,
-  isStatementBodyKind,
-} from "../resources/nested-body.ts";
-import {
-  FUNCTION_STMT_KINDS,
-  type ScannedFunctionStmt,
-} from "../resources/function-statements.ts";
+import { isNestedBodyKind } from "../resources/nested-body.ts";
 import { unescapeHclString } from "./interp.ts";
 
 export type ScannedBlock = {
@@ -34,13 +27,6 @@ export type ScannedBlock = {
    * the parent's brace range.
    */
   children?: ScannedBlock[];
-  /**
-   * Statement children of `function` (and nested if/for/while). Not
-   * resource blocks — see `ScannedFunctionStmt`.
-   */
-  statements?: ScannedFunctionStmt[];
-  /** Offsets of root-level `return =` inside a `function` body. */
-  returnOffsets?: number[];
 };
 
 export type ScannedAttribute = {
@@ -70,20 +56,8 @@ export type ScannedSourceBlock = {
 const ALL_KINDS: ReadonlySet<string> = new Set(
   RESOURCE_KINDS.map((k) => k.kind),
 );
-const STMT_KINDS: ReadonlySet<string> = new Set(FUNCTION_STMT_KINDS);
 const BLOCK_RE =
   /^([A-Za-z][A-Za-z0-9_]*)([ \t]+"((?:\\.|[^"\\])*)")?[ \t\r\n]*\{/;
-
-const STMT_NESTED_KINDS: ReadonlySet<string> = new Set([
-  "if",
-  "elseif",
-  "else",
-  "for",
-  "while",
-  "try",
-  "catch",
-  "function",
-]);
 
 export function scanTopLevelBlocks(src: string): ScannedBlock[] {
   return scanBlocksInRange(src, 0, src.length);
@@ -97,7 +71,7 @@ export function scanTopLevelBlocks(src: string): ScannedBlock[] {
  * For nested-body blocks (`forEach`, `group`) the scanner descends into
  * the body and stores the children on `block.children`, then jumps `i`
  * past the closing brace so the outer scan continues cleanly. For every
- * other kind we keep the historical behaviour: open the block (depth++),
+ * other kind we open the block (depth++),
  * let trivia/string skipping plus depth tracking carry us past nested
  * attribute object literals (`{ ... }`) until the matching `}` decrements
  * depth back.
@@ -169,33 +143,8 @@ function scanBlocksInRange(
               continue;
             }
             // Unterminated nested body (still-streaming source). Fall
-            // through to the historical behaviour so the partial scan
+            // through to the plain block handling so the partial scan
             // stays best-effort.
-          }
-
-          if (isStatementBodyKind(kind)) {
-            const closeBraceOffset = findMatchingBrace(src, openBraceOffset);
-            if (closeBraceOffset !== -1) {
-              const statements = scanFunctionStatementsInRange(
-                src,
-                openBraceOffset + 1,
-                closeBraceOffset,
-              );
-              const returnOffsets = scanReturnOffsets(
-                src,
-                openBraceOffset + 1,
-                closeBraceOffset,
-              );
-              out.push({
-                kind,
-                ...(label !== undefined ? { label } : {}),
-                offset: i,
-                statements,
-                ...(returnOffsets.length > 0 ? { returnOffsets } : {}),
-              });
-              i = closeBraceOffset + 1;
-              continue;
-            }
           }
 
           out.push({
@@ -418,106 +367,6 @@ export function scanAttributeValueEnd(
     i += 1;
   }
   return endOffset;
-}
-
-/**
- * Scan `function` (and nested if/for/while) statement blocks in document
- * order. Also records offsets of attribute-form `return =` so assemble
- * can interleave them with statements.
- */
-export function scanFunctionStatementsInRange(
-  src: string,
-  start: number,
-  end: number,
-): ScannedFunctionStmt[] {
-  const out: ScannedFunctionStmt[] = [];
-  let i = start;
-  let depth = 0;
-
-  while (i < end) {
-    const skipped = skipTriviaLike(src, i);
-    if (skipped !== i) {
-      i = Math.min(skipped, end);
-      continue;
-    }
-
-    const c = src[i]!;
-    if (c === "{") {
-      depth += 1;
-      i += 1;
-      continue;
-    }
-    if (c === "}") {
-      depth -= 1;
-      i += 1;
-      continue;
-    }
-
-    if (depth === 0 && /[A-Za-z]/.test(c)) {
-      const prev = i === start ? "\n" : src[i - 1]!;
-      if (/\s/.test(prev) || prev === "}") {
-        const tail = src.slice(i, end);
-        const m = tail.match(BLOCK_RE);
-        if (m && STMT_KINDS.has(m[1]!)) {
-          const kind = m[1]! as ScannedFunctionStmt["kind"];
-          const label =
-            m[3] !== undefined ? unescapeHclString(m[3]) : undefined;
-          const openBraceRelative = m[0].lastIndexOf("{");
-          const openBraceOffset = i + openBraceRelative;
-          const closeBraceOffset = findMatchingBrace(src, openBraceOffset);
-          if (closeBraceOffset === -1) {
-            out.push({
-              kind,
-              ...(label !== undefined ? { label } : {}),
-              offset: i,
-            });
-            i += m[0].length;
-            depth += 1;
-            continue;
-          }
-
-          const returnOffsets = scanReturnOffsets(
-            src,
-            openBraceOffset + 1,
-            closeBraceOffset,
-          );
-
-          let children: ScannedFunctionStmt[] | undefined;
-          if (STMT_NESTED_KINDS.has(kind)) {
-            children = scanFunctionStatementsInRange(
-              src,
-              openBraceOffset + 1,
-              closeBraceOffset,
-            );
-          }
-
-          out.push({
-            kind,
-            ...(label !== undefined ? { label } : {}),
-            offset: i,
-            ...(children !== undefined ? { children } : {}),
-            ...(returnOffsets.length > 0 ? { returnOffsets } : {}),
-          });
-          i = closeBraceOffset + 1;
-          continue;
-        }
-      }
-    }
-    i += 1;
-  }
-  return out;
-}
-
-/** Offsets of top-level `return =` attributes inside `[start, end)`. */
-export function scanReturnOffsets(
-  src: string,
-  start: number,
-  end: number,
-): number[] {
-  const index = createTextIndex(src);
-  return scanBlockAttributes(src, start, end, index)
-    .filter((a) => a.key === "return")
-    .map((a) => a.offset);
 }
 
 /**

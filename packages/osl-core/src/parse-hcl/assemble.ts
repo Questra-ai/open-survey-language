@@ -10,7 +10,6 @@ import {
 } from "../shared/annotations.ts";
 import { RESOURCE_KINDS } from "../resources/index.ts";
 import { scanProgramBlocksFlat } from "./scanner.ts";
-import { readTranslations, type Translations } from "../shared/translations.ts";
 /**
  * Assembly — pair scanned ordering against hcl2json's structured tree
  * and emit a `Resource[]` in document order.
@@ -29,20 +28,12 @@ import { readTranslations, type Translations } from "../shared/translations.ts";
 import { FOREACH_BODY_KEY } from "../resources/for-each.ts";
 import { GROUP_BODY_KEY } from "../resources/group.ts";
 import {
-  FUNCTION_BODY_KEY,
-  mapFunctionBodyItems,
-  type ScannedFunctionStmt,
-} from "../resources/function-statements.ts";
-import {
   getResourceKind,
   type HclMapContext,
   type Program,
   type Resource,
 } from "../resources/index.ts";
-import {
-  isNestedBodyKind,
-  isStatementBodyKind,
-} from "../resources/nested-body.ts";
+import { isNestedBodyKind } from "../resources/nested-body.ts";
 import { isObject, toNumber as toNumberRaw } from "./helpers.ts";
 import {
   readContent,
@@ -191,20 +182,6 @@ function assembleBlock(
     body = rest;
   }
 
-  // Inline translations are likewise one shared attribute on every kind.
-  let translations: Translations | undefined;
-  if (body.translations !== undefined) {
-    try {
-      translations = readTranslations(body.translations, readContent);
-    } catch (e) {
-      throw new Error(
-        `${attributeErrorLocation(source, block, "translations")}${e instanceof Error ? e.message : String(e)}`,
-      );
-    }
-    const { translations: _mapped, ...rest } = body;
-    body = rest;
-  }
-
   if (isNestedBodyKind(block.kind)) {
     const children = block.children ?? [];
     if (children.some((child) => child.kind === "page"))
@@ -218,24 +195,10 @@ function assembleBlock(
     (body as Record<string | symbol, unknown>)[bodyKey] = childResources;
   }
 
-  if (isStatementBodyKind(block.kind)) {
-    const stmtCursors = makeCursors();
-    const scanned = attachStmtBodies(block.statements ?? [], body, stmtCursors);
-    const items = mapFunctionBodyItems(
-      scanned,
-      block.returnOffsets ?? [],
-      body["return"],
-      ctx,
-      `function "${block.label ?? "?"}"`,
-    );
-    (body as Record<string | symbol, unknown>)[FUNCTION_BODY_KEY] = items;
-  }
-
   const resource = spec.fromHcl(block.label, body, ctx) as Resource;
   return {
     ...resource,
     ...(annotations !== undefined ? { annotations } : {}),
-    ...(translations !== undefined ? { translations } : {}),
   };
 }
 
@@ -286,80 +249,6 @@ function annotationErrorLocation(
     }
   }
   return `survey.osl:${range.start.line + 1},${range.start.character + 1}-${range.end.character + 1}: `;
-}
-
-/**
- * Walk scanned function statements and attach the matching hcl2json body
- * object onto each (and recurse for nested if/for/while).
- */
-function attachStmtBodies(
-  stmts: ReadonlyArray<ScannedFunctionStmt>,
-  treeNode: Record<string, unknown>,
-  cursors: Cursors,
-): ScannedFunctionStmt[] {
-  return stmts.map((stmt) => {
-    const body = takeStmtBody(stmt, treeNode, cursors);
-    const children =
-      stmt.children !== undefined
-        ? attachStmtBodies(stmt.children, body, makeCursors())
-        : undefined;
-    return {
-      ...stmt,
-      body,
-      ...(children !== undefined ? { children } : {}),
-    };
-  });
-}
-
-function takeStmtBody(
-  stmt: ScannedFunctionStmt,
-  treeNode: Record<string, unknown>,
-  cursors: Cursors,
-): Record<string, unknown> {
-  const namedKinds = new Set(["param", "local", "call", "function"]);
-  if (namedKinds.has(stmt.kind)) {
-    if (!stmt.label) {
-      throw new Error(
-        `\`${stmt.kind}\` requires a label (e.g. ${stmt.kind} "Name" {})`,
-      );
-    }
-    const byLabel = treeNode[stmt.kind];
-    if (!isObject(byLabel)) {
-      throw new Error(
-        `Expected hcl2json tree to contain an object under \`${stmt.kind}\``,
-      );
-    }
-    const candidates = byLabel[stmt.label];
-    if (!Array.isArray(candidates)) {
-      throw new Error(
-        `Could not find \`${stmt.kind} "${stmt.label}"\` in function body`,
-      );
-    }
-    const cursorKey = `${stmt.kind}:${stmt.label}`;
-    const idx = cursors.named.get(cursorKey) ?? 0;
-    const candidate = candidates[idx];
-    if (!isObject(candidate)) {
-      throw new Error(
-        `Could not locate ${stmt.kind} "${stmt.label}"[${idx}] in function body`,
-      );
-    }
-    cursors.named.set(cursorKey, idx + 1);
-    return candidate;
-  }
-
-  const arr = treeNode[stmt.kind];
-  if (!Array.isArray(arr)) {
-    throw new Error(
-      `Expected hcl2json tree to contain an array under \`${stmt.kind}\``,
-    );
-  }
-  const idx = cursors.anon.get(stmt.kind) ?? 0;
-  const candidate = arr[idx];
-  if (!isObject(candidate)) {
-    throw new Error(`Could not locate ${stmt.kind}[${idx}] in function body`);
-  }
-  cursors.anon.set(stmt.kind, idx + 1);
-  return candidate;
 }
 
 function makeHclMapContext(): HclMapContext {

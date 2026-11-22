@@ -23,11 +23,6 @@ export { SKIP_TARGET_KINDS, isValidSkipTargetKind } from "./skip-targets.ts";
 import type { ResourceKindSpec } from "./registry.ts";
 
 // Re-export per-kind types so consumers can `import type { RadioResource } from '@questra-ai/osl-core/portable/types'`.
-export type {
-  CardSortAnswer,
-  CardSortPerCategory,
-  CardSortResource,
-} from "./card-sort.ts";
 export type { VarResource } from "./var.ts";
 export type { ConjointResource } from "./conjoint.ts";
 export type {
@@ -37,17 +32,11 @@ export type {
   CrossResource,
 } from "./cross.ts";
 export type { ForEachResource } from "./for-each.ts";
-export type { FunctionResource } from "./function.ts";
-export type {
-  FunctionBodyItem,
-  FunctionStatement,
-  FunctionParam,
-} from "./function-statements.ts";
 export type { GroupResource } from "./group.ts";
 export type { SkipResource } from "./skip.ts";
 export type { CheckboxResource } from "./checkbox.ts";
 export type { MatrixResource } from "./matrix.ts";
-export type { MaxdiffAnchor, MaxdiffResource } from "./maxdiff.ts";
+export type { MaxdiffResource } from "./maxdiff.ts";
 export type { MetadataResource } from "./metadata.ts";
 export type { RankResource } from "./rank.ts";
 export type { DisplayResource } from "./display.ts";
@@ -66,11 +55,6 @@ export type { TerminateResource } from "./terminate.ts";
 export type { OutcomeResource } from "./outcome.ts";
 
 // Re-export per-kind schemas for direct zod consumption (e.g. testing).
-export {
-  CardSortAnswerSchema,
-  CardSortPerCategorySchema,
-  CardSortResourceSchema,
-} from "./card-sort.ts";
 export { VarResourceSchema } from "./var.ts";
 export { ConjointResourceSchema } from "./conjoint.ts";
 export { CrossResourceSchema } from "./cross.ts";

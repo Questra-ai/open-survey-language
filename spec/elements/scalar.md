@@ -2,19 +2,19 @@
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-Collects text, paragraph, number, integer, boolean or date input.
+Collects text, paragraph, number, integer or date input.
 
 ## Inputs
 
-`scalar` selects the value type. `prompt`, optional instructions, validation and type-specific input settings describe the question. Text/paragraph and number/integer support `repeat` bounds for repeated values.
+`scalar` selects the value type. `prompt`, optional instructions and validation describe the question.
 
-[Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled`, `autoSet` and presentation tags. Consult this kind’s schema for accepted configuration; input fields are not universal.
+[Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 
 ## Outputs and dependencies
 
-`value` follows the declared scalar type, or its repeated array shape. `answered` and `presented` expose the supported state capabilities.
+`value` follows the declared scalar type. `answered` and `presented` expose the supported state capabilities.
 
 ## Reference and example
 

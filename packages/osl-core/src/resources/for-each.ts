@@ -1,16 +1,4 @@
-import {
-  TRANSLATION_FIELDS,
-  type Translations,
-} from "../shared/translations.ts";
-import {
-  ANNOTATION_FIELDS,
-  AnnotationTagsSchema,
-  type Annotations,
-} from "../shared/annotations.ts";
-import {
-  PageReferenceSchema,
-  type PageReference,
-} from "../shared/resource-reference.ts";
+import { ANNOTATION_FIELDS, type Annotations } from "../shared/annotations.ts";
 /**
  * `forEach` — the ONE nested resource. Its `body: Resource[]` is a true
  * scope: items inside reference each other plus the `as` binding.
@@ -97,15 +85,7 @@ export type ForEachResource = {
    * identical syntax to the top-level resource surface.
    */
   body: Resource[];
-  /** Display hint: `merge` = all iterations on one page, `segment` = one page each. */
-  separator?: "merge" | "segment";
-  // Subset of ResourceTags — `when` is intentionally omitted; gate the
-  // loop through `over` instead.
-
-  page?: PageReference;
-  tags?: string[];
   annotations?: Annotations;
-  translations?: Translations;
 };
 
 let resolveResourceSchema: () => z.ZodType<Resource> = () => {
@@ -133,13 +113,7 @@ export const ForEachResourceSchema = z.object({
   over: expressionField({ type: "array", items: "any" }),
   as: IdentifierSchema,
   body: z.array(lazyResource),
-  separator: z.enum(["merge", "segment"]).optional(),
-  // Inline the non-gating subset of RESOURCE_TAG_FIELDS — `when` is
-  // intentionally omitted (see file docstring).
-  page: PageReferenceSchema.optional(),
-  tags: AnnotationTagsSchema.optional(),
   ...ANNOTATION_FIELDS,
-  ...TRANSLATION_FIELDS,
 }) as z.ZodType<ForEachResource>;
 
 export const forEachKind: ResourceKindSpec<ForEachResource> = {
@@ -148,34 +122,20 @@ export const forEachKind: ResourceKindSpec<ForEachResource> = {
   description:
     "Iterating block. Binds `<as>` to each item in `over` and renders `body` per iteration.",
   authoring: "named",
-  exposes: { presented: true, value: false, answered: false },
+  exposes: { presented: false, value: false, answered: false },
   fromHcl(label, body, ctx) {
     const carrier = body as Record<string | symbol, unknown>;
     const childRaw = carrier[FOREACH_BODY_KEY];
     const bodyResources = Array.isArray(childRaw)
       ? (childRaw as Resource[])
       : [];
-    // A loop has no `when`: it is gated through `over`.
-    const tags = ctx.readResourceTags(body) as {
-      page?: PageReference;
-      tags?: string[];
-
-      when?: Expression;
-    };
-    const { when: _droppedWhen, ...nonGatingTags } = tags;
+    // A loop has no `when` (it is gated through `over`) and no page.
     return {
       kind: "forEach",
       name: label!,
       over: ctx.requireRuntimeExpression(body["over"], "over"),
       as: ctx.stripInterp(body["as"]) as string,
       body: bodyResources,
-      ...(body["separator"] !== undefined
-        ? {
-            separator: ctx.stripInterp(body["separator"]) as
-              "merge" | "segment",
-          }
-        : {}),
-      ...nonGatingTags,
     };
   },
   verify(resource, ctx) {

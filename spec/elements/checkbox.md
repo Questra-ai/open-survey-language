@@ -8,9 +8,9 @@ Collects a set of choices while retaining submitted selection order.
 
 `choices` accepts literal and dynamic sources. `min` is a positive integer, defaulting to 1; `max` is a positive bound when present. Only `optional = true` permits an empty ordinary answer. Nonempty answers still obey min/max, and exclusive choices must stand alone. Configure boolean validation predicates and choice ordering separately.
 
-[Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled`, `autoSet` and presentation tags. Consult this kind’s schema for accepted configuration; input fields are not universal.
+[Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. Consult this kind’s schema for accepted configuration; input fields are not universal.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated with inline [`translations`](../language.md#translations) or a translation file.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 
 ## Outputs and dependencies
 

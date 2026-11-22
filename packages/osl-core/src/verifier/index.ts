@@ -85,7 +85,6 @@ export function verifyProgram(
   const allNames = new Set<string>();
   const loopBodies = new Map<string, Map<string, Resource["kind"]>>();
   const choiceValues = new Map<string, ReadonlySet<ChoiceValue>>();
-  const functions: Scope["functions"] = new Map();
   collectNames(
     program,
     terminationCodes,
@@ -94,10 +93,8 @@ export function verifyProgram(
     declared,
     loopBodies,
     choiceValues,
-    functions,
     null,
   );
-  const totalRespondents = findTotalRespondents(program);
 
   const scope: Scope = {
     resourceScopes: buildResourceScopes(program),
@@ -107,8 +104,6 @@ export function verifyProgram(
     allNames,
     loopBodies,
     choiceValues,
-    functions,
-    ...(totalRespondents !== undefined ? { totalRespondents } : {}),
   };
 
   // Flag duplicate top-level resource names. The runtime resolves
@@ -150,10 +145,9 @@ export function verifyProgram(
     findings.push(finding);
     visited.add(finding.path);
   }
-  // Translated content in translation files obeys the content markup rule;
-  // inline translations are content fields and were checked with the resource.
+  // Translated content in translation files obeys the content markup rule.
   for (const entry of translatedTexts(program, opts.translations ?? [])) {
-    if (entry.origin !== "file" || !entry.translates?.templated) continue;
+    if (!entry.translates?.templated) continue;
     const from = entry.file ? ` in translation file ${entry.file}` : "";
     for (const issue of contentMarkupIssues(entry.text)) {
       findings.push({
@@ -209,15 +203,6 @@ function triageOrder(a: NodeConfidence, b: NodeConfidence): number {
   const diff = levelOrder[a.level] - levelOrder[b.level];
   if (diff !== 0) return diff;
   return a.path.localeCompare(b.path);
-}
-
-function findTotalRespondents(rs: ReadonlyArray<Resource>): number | undefined {
-  for (const r of rs) {
-    if (r.kind === "metadata" && r.totalRespondents !== undefined) {
-      return r.totalRespondents;
-    }
-  }
-  return undefined;
 }
 
 /**
@@ -296,22 +281,11 @@ function collectNames(
   declared: Map<string, Resource["kind"]>,
   loopBodies: Map<string, Map<string, Resource["kind"]>>,
   choiceValues: Map<string, ReadonlySet<ChoiceValue>>,
-  functions: Scope["functions"],
   enclosingLoop: string | null,
 ): void {
   for (const r of rs) {
     if (r.kind === "outcome") terminationCodes.add(r.name);
     else if (r.kind === "choiceList") choiceLists.add(r.name);
-    else if (r.kind === "function") {
-      const params = r.body.flatMap((item) =>
-        item.kind === "param" ? [item] : [],
-      );
-      functions.set(r.name, {
-        name: r.name,
-        returns: r.returns,
-        params,
-      });
-    }
     if ("name" in r && typeof r.name === "string") {
       allNames.add(r.name);
       if (enclosingLoop === null) {
@@ -342,7 +316,6 @@ function collectNames(
         declared,
         loopBodies,
         choiceValues,
-        functions,
         r.name,
       );
     } else if (r.kind === "group") {
@@ -356,7 +329,6 @@ function collectNames(
         declared,
         loopBodies,
         choiceValues,
-        functions,
         enclosingLoop,
       );
     }
@@ -463,13 +435,8 @@ function visitResource(
     visit(p) {
       visited.add(p);
     },
-    checkExpressionScope(expr, p, extra, expectedFunctionReturn) {
-      checkExpressionScope(expr, p, scope, findings, extra, {
-        ...opts,
-        ...(expectedFunctionReturn !== undefined
-          ? { expectedFunctionReturn }
-          : {}),
-      });
+    checkExpressionScope(expr, p, extra) {
+      checkExpressionScope(expr, p, scope, findings, extra, opts);
     },
     expressionType(expr, locals, implicitParameterType) {
       if (!scope.resourceScopes || !scope.resourceScope) return "any";
@@ -479,8 +446,6 @@ function visitResource(
       );
       return inferExpressionType(expr, {
         ...env,
-        call: (name, args) =>
-          scope.functions.get(name)?.returns ?? env.call(name, args),
         locals,
         implicitParameterType,
       });
@@ -510,22 +475,6 @@ function visitResource(
         ...env,
         locals,
         implicitParameterType,
-        call: (name, args) => {
-          const fn = scope.functions.get(name);
-          if (!fn) return env.call(name, args);
-          args.forEach((type, i) => {
-            const param =
-              fn.params[i] ??
-              (fn.params.at(-1)?.variadic ? fn.params.at(-1) : undefined);
-            if (param && !valueTypeAssignable(type, param.type))
-              findings.push({
-                path: p,
-                level: "low",
-                reason: `argument ${i + 1} of ${name} produces ${formatValueType(type)} but expects ${formatValueType(param.type)}`,
-              });
-          });
-          return fn.returns;
-        },
       });
       if (!valueTypeAssignable(actual, expected))
         findings.push({

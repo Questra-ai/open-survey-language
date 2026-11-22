@@ -36,8 +36,7 @@ top-level declarations, irrespective of local loop bindings, and must have
 exactly one target of kind `page`. Missing, duplicate, ambiguous and wrong-kind
 relationships produce errors. Declarations may follow their references. Pages
 cannot be declared inside groups or loops; nested resources may reference
-top-level pages. Page declarations expose `id` and `telemetry.elapsedSeconds`
-and are not skip destinations.
+top-level pages. Page declarations expose `id` and are not skip destinations.
 
 ## Order
 
@@ -48,7 +47,7 @@ ordering attribute.
    moves the page.
 2. **A presented element that names no page is a page of its own**, where the
    element is written. Presented elements are the questions (`scalar`, `radio`,
-   `checkbox`, `rank`, `matrix`, `cardSort`, `maxdiff`, `conjoint`,
+   `checkbox`, `rank`, `matrix`, `maxdiff`, `conjoint`,
    `recording`, `textHighlight`), `display` and `group`. A `forEach` is a
    position too, where it is written; its iterations are paged as described
    under [groups and loops](#groups-and-loops).
@@ -66,7 +65,7 @@ page positions before them and before the positions after them. Their `page`
 attribute, when present, does not move them. A `skip` to an element on a
 declared page goes to that page, at the page's position; the target is still the
 element, never the page. Data elements (`param`, `var`, `sample`,
-`cross`) and declarations (`function`, `outcome`,
+`cross`) and declarations (`outcome`,
 `choiceList`, `table`, `metadata`) are not pages, and their place in the
 document does not change the order.
 
@@ -77,33 +76,26 @@ a `skip` whose target is on a page declared before the `skip` is not judged.
 
 ### Groups and loops
 
-A `group` is one element. Its `separator` decides how its children are paged:
-
-- `merge`, the default, shows all its children together on one page. A merged
-  group that names no page is a page of its own where it is written; one that
-  names a page is shown on that page.
-- `segment` gives each child a page of its own, in the group's order. A
-  segmented group that names no page sits where it is written, its children's
-  pages one after another. A group that names a page is one page, so a
-  segmented group that names a page is shown on that page like a merged one.
+A `group` is one element. A group that names no page sits where it is written,
+and each of its children is a page of its own, one after another in the group's
+order. A group that names a page is shown on that page, with all its children.
 
 A `forEach` sits where it is written; each iteration shows its body in order,
 each child a page of its own. Iterations cannot share one page, so a loop is
-never on a page: its `page`, if it has one, does not move it.
+never on a page.
 
 Pages can only be declared at the top level, so a page cannot sit inside a body.
-Inside a segmented group or a loop body, children that name the same declared
-page share one page, which sits where the first of them is written in that body;
-inside a merged group, every child is on the group's page. Page membership is
-still explicit and never inherited: a group or loop's page is not its children's
-membership.
+Inside a group that names no page, or a loop body, children that name the same
+declared page share one page, which sits where the first of them is written in
+that body. Page membership is still explicit and never inherited: a group's page
+is not its children's membership.
 
 ### Randomization
 
-`randomize` on a segmented group shuffles its children, and with them their
-pages. On a merged group it shuffles the children within the group's page. The
-elements of a declared page keep their written order: there is no page-level
-shuffle. To shuffle questions that share a page, put them in a merged group
+`randomize` on a group shuffles its children, and with them their pages. On a
+group that names a page it shuffles the children within that page. The elements
+of a declared page keep their written order: there is no page-level shuffle. To
+shuffle questions that share a page, put them in a group that names the page,
 with `randomize`. Choice randomization is unaffected.
 
 ### Graph
@@ -137,74 +129,3 @@ The normalized reference name stays `preferences`, not `preferences.id`.
 The shared language service supplies target-filtered completion, relationship
 hover, definition and references in both Monaco and VS Code. A choice label or
 prompt equal to a page name is not a page reference.
-
-## Server-inferred page timing
-
-Every declared page implicitly exposes `pageName.telemetry.elapsedSeconds` as
-`number | null`, in seconds (fractional values allowed). The output snapshot is
-`{ id: "intro", telemetry: { elapsedSeconds: null } }` for intro before a visit
-is instantiated; zero
-means a known zero duration. Telemetry is an output, never an authored page field.
-Unknown page names and unavailable members are errors, not null outputs.
-
-A visit starts when the server sends the current page render packet. Its elapsed
-value grows from that send timestamp until the server accepts a response that
-advances the page; that response's server receipt timestamp finalizes the duration.
-Use the receipt timestamp of the accepted response, not the later validation or
-processing completion time. Rejected validation, transport retries, duplicate sends
-and resume within the same visit preserve the original start. An actual revisit
-creates a new visit identity and start; the page output then represents that visit.
-An older finalized visit may be retained in host history, but is not aggregated
-into the current page output. Repeated finalization is idempotent: the first
-accepted advancing response wins, including a zero duration.
-
-This measures page turnaround, including network delay and time away. It is not
-proof of reading, visibility, attention or active engagement. There is no client
-telemetry reporting obligation, client timestamp, typing/focus/media metric or
-separate question clock. Resources on a page reference that page's clock:
-
-```hcl
-page "intro" {}
-scalar "reflection" {
-  page = intro.id
-  scalar = "text"
-  prompt = "What stood out?"
-  when = intro.telemetry.elapsedSeconds != null && intro.telemetry.elapsedSeconds >= 5
-}
-```
-
-Existing `when`, `terminate` and `skip` expression sites can use this output.
-This adds no automatic reevaluation schedule, gating field or enforcement policy.
-The host decides when to reevaluate expressions and send updated render packets.
-
-### Host integration and reference helpers
-
-The exported `PageOutputSchema` and `PageOutput` derive from the page-owned output
-contract used by inference, validation, editor features and generated output schema.
-`startPageVisit`, `pageTimingOutput` and `finalizePageVisit` are pure reference
-helpers taking trusted server timestamps in milliseconds.
-`pageTimingOutput(page, visit, nowMs)` now takes the resolved page declaration as
-its first argument and includes `id: page.name` in the output. Hosts must pass the
-correct declared page and its visit; this helper does not resolve declarations.
-They do not read an
-ambient clock, receive client reports, resolve resources, validate survey answers,
-advance a page or persist state. Retry/error/resume means reusing the same state;
-calling `startPageVisit` with the same identity and prior state also preserves it.
-Only an actual revisit uses a fresh, host-unique identity. Hosts must route responses
-to their original visit and prevent stale responses from finalizing a newer visit.
-Concurrent acceptance requires atomic compare-and-set/persistence by the host;
-separate immutable copies alone cannot provide cross-request idempotency.
-
-Use one trusted, nondecreasing server time domain for send, response receipt and
-active reads. Prefer monotonic elapsed timing within a process. Across restarts,
-resume or distributed servers, persist and reconcile a comparable server timeline;
-process-local monotonic timestamps cannot be compared across processes. Wall-clock
-adjustments must be handled by the host without resetting the start or producing
-negative time. Helpers reject nonfinite times, negative intervals and overflow;
-finalized reads and repeated finalization keep the first stored endpoint regardless
-of later finite time arguments. Hosts should persist timestamp units, visit identity,
-start and final endpoint together. No timestamp is accepted from the respondent.
-
-Deterministic library tests cover these snapshot and lifecycle rules. This language
-repository contains no production respondent-server integration; its tests do not
-claim that a host sends packets, persists visits or enforces dwell requirements.

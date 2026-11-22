@@ -27,20 +27,12 @@ const errors = (p: Program, files: TranslationFile[] = []) =>
 const survey = `metadata {
   name = "Files"
   locale = "en"
-  locales = ["fr"]
-  translations = { fr = { name = "Fichiers" } }
 }
 choiceList "brands" {
   choices = [{ value = "acme", label = "Acme" }, { value = "zenith", label = "Zenith" }]
-  translations = {
-    fr = { "choices.acme.label" = "Acme", "choices.zenith.label" = "Zénith" }
-  }
 }
 display "welcome" {
   content = "![Our logo](\${file("logo.png")}) Welcome. [Terms](\${file("terms.pdf")})"
-  translations = {
-    fr = { content = "![Notre logo](\${file("logo-fr.png")}) Bienvenue. [Conditions](\${file("terms.pdf")})" }
-  }
 }
 table "segments" {
   from = file("segments.csv")
@@ -67,9 +59,6 @@ forEach "eachBrand" {
   scalar "opinion" {
     scalar = "text"
     prompt = "![\${brand.label}](\${file("pack-\${brand.value}.png")}) What do you think of \${brand.label}?"
-    translations = {
-      fr = { prompt = "![\${brand.label}](\${file("pack-\${brand.value}-fr.png")}) Que pensez-vous de \${brand.label} ?" }
-    }
   }
 }
 `;
@@ -143,22 +132,6 @@ describe("file(name)", () => {
         { name: "intro.mp4", path: "program[5].expression" },
         { name: "pack-acme.png", path: "program[6].body[0].prompt" },
         { name: "pack-zenith.png", path: "program[6].body[0].prompt" },
-        {
-          name: "logo-fr.png",
-          path: 'program[2].translations["fr"]["content"]',
-        },
-        {
-          name: "terms.pdf",
-          path: 'program[2].translations["fr"]["content"]',
-        },
-        {
-          name: "pack-acme-fr.png",
-          path: 'program[6].body[0].translations["fr"]["prompt"]',
-        },
-        {
-          name: "pack-zenith-fr.png",
-          path: 'program[6].body[0].translations["fr"]["prompt"]',
-        },
         {
           name: "boite-acme.png",
           path: 'translations["fr"]["opinion"]["prompt"]',
@@ -331,24 +304,38 @@ var "clip" {
     expect(referencedFiles(p).findings).toHaveLength(1);
   });
 
-  it("reads translations of content only, and checks their file names", async () => {
-    const p = await program(`metadata {
+  const german = (translations: Record<string, Record<string, string>>) =>
+    parseTranslationFile(
+      { format: "osl-translations/0", locale: "de", translations },
+      "de.translations.json",
+    ).file!;
+  const study = `metadata {
   name = "Study"
   locale = "en"
-  locales = ["de"]
-  translations = { de = { name = "\${file("not-content.png")}" } }
 }
 scalar "age" {
   scalar = "number"
   prompt = "![Chart](\${file("chart.png")}) Age? \${session.device_type}"
-  translations = { de = { prompt = "![Diagramm](\${file(age.value)}) Alter? \${session.device_type}" } }
 }
-`);
-    expect(referencedFiles(p)).toEqual({
+`;
+
+  it("reads translations of content only, and checks their file names", async () => {
+    const p = await program(study);
+    expect(
+      referencedFiles(p, [
+        german({
+          "@metadata": { name: '${file("not-content.png")}' },
+          age: {
+            prompt:
+              "![Diagramm](${file(age.value)}) Alter? ${session.device_type}",
+          },
+        }),
+      ]),
+    ).toEqual({
       files: [{ name: "chart.png", path: "program[1].prompt" }],
       findings: [
         {
-          path: 'program[1].translations["de"]["prompt"]',
+          path: 'translations["de"]["age"]["prompt"]',
           level: "low",
           reason: expect.stringContaining("must be a string literal"),
         },
@@ -357,23 +344,19 @@ scalar "age" {
   });
 
   it("still requires the other references of a translation to match", async () => {
-    const p = await program(`metadata {
-  name = "Study"
-  locale = "en"
-  locales = ["de"]
-  translations = { de = { name = "Studie" } }
-}
-scalar "age" {
-  scalar = "number"
-  prompt = "![Chart](\${file("chart.png")}) Age? \${session.device_type}"
-  translations = { de = { prompt = "![Diagramm](\${file("chart-de.png")}) Alter?" } }
-}
-`);
-    expect(errors(p)).toEqual([
+    const p = await program(study);
+    expect(
+      errors(p, [
+        german({
+          "@metadata": { name: "Studie" },
+          age: { prompt: '![Diagramm](${file("chart-de.png")}) Alter?' },
+        }),
+      ]),
+    ).toEqual([
       {
-        path: 'program[1].translations["de"]["prompt"]',
+        path: 'translations["de"]["age"]["prompt"]',
         reasons: [
-          'de translation of "prompt" must keep the same references as the source text of scalar "age": expected ${session.device_type}; found none',
+          'de translation of "prompt" in translation file de.translations.json must keep the same references as the source text of scalar "age": expected ${session.device_type}; found none',
         ],
       },
     ]);
