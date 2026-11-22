@@ -290,15 +290,3 @@ export function replaceExpressionLabel(
     expression.slice(entry.end)
   );
 }
-
-/** Replace the label of the literal addressed by `field` with `text`. */
-export function replaceExpressionChoiceLabel(
-  expression: string,
-  field: string,
-  text: string,
-): string {
-  const list = field.slice(0, field.indexOf("."));
-  return replaceExpressionLabel(expression, field, text, (source) =>
-    expressionListLabels(source, list),
-  );
-}

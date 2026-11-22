@@ -15,8 +15,6 @@ import {
   type ChoiceOtherSpecify,
   type ChoiceTerminate,
   type Constraint,
-  type Expression,
-  type InputSpec,
 } from "../shared/index.ts";
 import { ChoiceGroupSchema, ChoiceSchema } from "../shared/choice.ts";
 
@@ -286,21 +284,6 @@ export function readElementFields(
   const when = unwrapRuntimeExpression(body.when, "when");
   if (when !== undefined) out.when = when;
   return out;
-}
-
-export function asInputSpec(raw: unknown): InputSpec | undefined {
-  if (raw === undefined) return undefined;
-  if (!isObject(raw)) return undefined;
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(raw)) {
-    if (k === "orderFrom") {
-      const expr = unwrapRuntimeExpression(v, "orderFrom");
-      if (expr !== undefined) out[k] = expr;
-    } else {
-      out[k] = mapValue(v);
-    }
-  }
-  return out as unknown as InputSpec;
 }
 
 /**

@@ -940,7 +940,7 @@ describe("verifyProgram", () => {
       const g: Resource = {
         kind: "group",
         name: "TourismBlock",
-        randomize: "flip",
+        randomize: true,
         body: [
           {
             kind: "checkbox",

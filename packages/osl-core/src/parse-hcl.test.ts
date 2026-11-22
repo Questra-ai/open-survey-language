@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ProgramSchema, type Resource as ProgramResource } from "./types.ts";
 import { compileHcl, scanProgramSource, scanTopLevelBlocks } from "./index.ts";
-import { escapeHtmlAttributeQuotes } from "./parse-hcl/repair.ts";
 
 describe("scanTopLevelBlocks", () => {
   it("captures top-level blocks in document order", () => {
@@ -295,7 +294,7 @@ forEach "loop" {
   it("parses group with randomize and nested asks", async () => {
     const hcl = `
 group "TourismBlock" {
-  randomize = "flip"
+  randomize = true
 
   checkbox "Q18" {
     prompt = "Benefits?"
@@ -326,8 +325,22 @@ group "TourismBlock" {
     };
     expect(g.kind).toBe("group");
     expect(g.name).toBe("TourismBlock");
-    expect(g.randomize).toBe("flip");
+    expect(g.randomize).toBe(true);
     expect(g.body.map((b) => b.name)).toEqual(["Q18", "Q19"]);
+  });
+
+  it("takes only true or false for a group's randomize", async () => {
+    const group = (value: string) =>
+      `group "block" {\n  randomize = ${value}\n  display "d" {\n    content = "Hi"\n  }\n}`;
+    const off = await compileHcl(group("false"));
+    expect(off.program?.[0]).not.toHaveProperty("randomize");
+    for (const value of ['"rotate"', '"shuffle"', '{ strategy = "flip" }']) {
+      const r = await compileHcl(group(value));
+      expect(r.program, value).toBeUndefined();
+      expect(r.error, value).toContain(
+        "group randomize must be `true` or `false`",
+      );
+    }
   });
 
   it("accepts `over = condition ? source : null` for whole-loop gating", async () => {
@@ -991,90 +1004,20 @@ table "tiny" {
     }
   });
 
-  // Content must not hold these tags (the verifier reports them), but the
-  // source is still repaired so the author sees that error, not a parse error.
-  it("auto-repairs unescaped HTML attribute quotes in display video blocks", async () => {
-    const hcl = `
-display "VIDEOA" {
-  content = "<video controls><source src="\${file("clip.mp4").url}" type="video/mp4"></video>"
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeUndefined();
-    const display = r.program?.find(
-      (resource) => resource.kind === "display" && resource.name === "VIDEOA",
+  it("reports invalid source instead of rewriting it", async () => {
+    // An unescaped quote inside a content string ends the string early.
+    const quote = await compileHcl(
+      'display "clip" {\n  content = "<span style="color: red">Hi</span>"\n}\n',
     );
-    expect(display).toMatchObject({ kind: "display", name: "VIDEOA" });
-    if (display?.kind === "display") {
-      expect(display.content).toBe(
-        '<video controls><source src="${file("clip.mp4").url}" type="video/mp4"></video>',
-      );
-    }
-  });
+    expect(quote.program).toBeUndefined();
+    expect(quote.error).toMatch(/HCL parse error/);
 
-  it("auto-repairs unescaped HTML attribute quotes in long display img blocks", async () => {
-    const hcl = `
-display "QC3" {
-  content = "Please review the concept below. <img src="\${file("concept-mockup.png").url}" alt="Concept mockup">"
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeUndefined();
-    const display = r.program?.find(
-      (resource) => resource.kind === "display" && resource.name === "QC3",
+    // A Markdown code fence is not part of the language.
+    const fenced = await compileHcl(
+      '```hcl\ndisplay "hello" {\n  content = "Hi"\n}\n```',
     );
-    if (display?.kind === "display") {
-      expect(display.content).toContain(
-        '<img src="${file("concept-mockup.png").url}" alt="Concept mockup">',
-      );
-    }
-  });
-
-  it("escapeHtmlAttributeQuotes repairs ternary img content lines", () => {
-    const line =
-      '    content = "${email.label} <img src="${email.value == 1 ? file("email-1.png").url : file("email-2.png").url}" alt="${email.label}">"';
-    const fixed = escapeHtmlAttributeQuotes(line);
-    expect(fixed).toContain('src=\\"${email.value == 1 ? file("email-1.png")');
-    expect(fixed).toContain('alt=\\"${email.label}\\"');
-  });
-
-  it("auto-repairs unescaped HTML attribute quotes inside forEach with ternary src", async () => {
-    const hcl = `
-choiceList "emailOrder" {
-  choices = [
-    { value = 1, label = "Email A" },
-    { value = 2, label = "Email B" }
-  ]
-}
-
-forEach "emailLoop" {
-  over = emailOrder.choices
-
-  display "emailStimulus" {
-    content = "\${emailLoop.item.label} <img src="\${emailLoop.item.value == 1 ? file("email-1.png").url : file("email-2.png").url}" alt="\${emailLoop.item.label}">"
-  }
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeUndefined();
-    const forEach = r.program?.find(
-      (resource) =>
-        resource.kind === "forEach" && resource.name === "emailLoop",
-    );
-    expect(forEach?.kind).toBe("forEach");
-    if (forEach?.kind === "forEach") {
-      const display = forEach.body.find(
-        (resource) =>
-          resource.kind === "display" && resource.name === "emailStimulus",
-      );
-      if (display?.kind === "display") {
-        expect(display.content).toContain("${emailLoop.item.label}");
-        expect(display.content).toContain("${emailLoop.item.label}");
-        expect(display.content).toMatch(
-          /<img src="[^"]*file\("email-1\.png"\)/,
-        );
-      }
-    }
+    expect(fenced.program).toBeUndefined();
+    expect(fenced.error).toMatch(/HCL parse error/);
   });
 
   describe("assign resource", () => {

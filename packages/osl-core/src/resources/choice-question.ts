@@ -90,19 +90,12 @@ export function readChoiceQuestion(
     );
   if (body.prompt === undefined)
     throw new Error(`${kind} "${name}" requires prompt`);
-  // `input` and `noAnswer` are not fields of a choice question; the
-  // structural check reports them as unknown attributes.
-  const { input: _input, noAnswer: _noAnswer, ...shared } = body;
   const order = ctx.stripInterp(body.order);
   if (order !== undefined && typeof order !== "string")
     throw new Error(
       `${kind} "${name}" order must be one of ${ChoiceOrderSchema.options.map((o) => `"${o}"`).join(", ")}`,
     );
-  const {
-    input: _i,
-    noAnswer: _n,
-    ...fields
-  } = readInputFields(kind, name, shared, ctx);
+  const fields = readInputFields(kind, name, body, ctx);
   return {
     ...fields,
     choices: ctx.mapChoiceEntries(body.choices, {

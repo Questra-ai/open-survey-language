@@ -6,11 +6,6 @@ import {
   type ChoiceSourceRegistry,
 } from "./choice-source-expansion.ts";
 import type { ChoiceListResource, RadioGridResource } from "./types.ts";
-import {
-  applyLiteralOrderFrom,
-  parseLiteralOrderFromValues,
-  reorderChoicesByValues,
-} from "./selection-order.ts";
 
 function registry(
   inputs: ChoiceSourceRegistry["choiceInputs"] = new Map(),
@@ -814,35 +809,5 @@ describe("expandChoiceSource ternary with listComp / literal branches", () => {
       "(contains(Q1.value, 1)) && ((D1.value == 1))",
     );
     expect(result.choices[2]?.when).toBe("!(D1.value == 1)");
-  });
-});
-
-describe("orderFrom helpers", () => {
-  it("parses literal arrays", () => {
-    expect(parseLiteralOrderFromValues("[3, 1, 2]")).toEqual([3, 1, 2]);
-    expect(parseLiteralOrderFromValues("Q1.selected")).toBeUndefined();
-  });
-
-  it("reorders choices by value list", () => {
-    const choices = [
-      { value: 1, label: "One" },
-      { value: 2, label: "Two" },
-      { value: 3, label: "Three" },
-    ];
-    expect(reorderChoicesByValues(choices, [3, 1]).map((c) => c.value)).toEqual(
-      [3, 1, 2],
-    );
-  });
-
-  it("applyLiteralOrderFrom applies input.orderFrom", () => {
-    const choices = [
-      { value: 1, label: "One" },
-      { value: 2, label: "Two" },
-    ];
-    expect(
-      applyLiteralOrderFrom(choices, { orderFrom: "[2, 1]" }).map(
-        (c) => c.value,
-      ),
-    ).toEqual([2, 1]);
   });
 });

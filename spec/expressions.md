@@ -1,6 +1,6 @@
 # Expression reference — working draft 0.1.0
 
-Generated from the same registries used by verification and editor tooling. Applicability that depends on a binding’s data type is checked by the verifier, rather than inferred solely from its resource kind.
+Generated from the same registries used by verification and editor tooling. Each element kind has a closed set of members: reading any member its kind does not list is an error.
 
 [Specification overview](README.md) · [Expression and scope rules](language.md#expressions-and-references) · [Element reference](README.md#supported-element-types)
 
@@ -224,11 +224,9 @@ The file's contents parsed into values: lists, records, text, numbers, booleans 
 
 ### value
 
-Shared contract (resource-specific contracts below take precedence): The answer or value of the element. An answer is always read through `.value`: the element's name on its own is the element, not its answer, so `Q1 == 1` and `contains(Q1, 1)` are errors. Available on input bindings (`text` / `number` / `date` / `time` / `textList` / `numberList` / `radio` / `checkbox` / `rank` / the grids / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.
+The element's answer or value. An answer is always read through `.value`: the element's name on its own is the element, not its answer, so `Q1 == 1` and `contains(Q1, 1)` are errors.
 
-Kind: property. Example: `s2.value === 1`.
-
-Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, radioGrid, checkboxGrid, numberGrid, textGrid, conjoint, textHighlight, param, var.
+Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, `recording`, `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `conjoint`, `textHighlight`, `param`, `var`.
 
 **text**: The submitted text, or null. Example: `city.value`.
 
@@ -268,11 +266,9 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 ### presented
 
-Shared contract (resource-specific contracts below take precedence): True when execution reached this resource (the page rendered, the input was shown, or an external value was received). Used to gate downstream resources on whether an upstream one was visible. Available on runtime-presentable kinds.
+Whether the element was shown to the respondent.
 
-Kind: property. Example: `q3.presented`.
-
-Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, radioGrid, checkboxGrid, numberGrid, textGrid, maxdiff, conjoint, textHighlight, display, custom, group.
+Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, `recording`, `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `maxdiff`, `conjoint`, `textHighlight`, `display`, `custom`, `group`.
 
 **text**: Execution presented this element; false also for an answer recorded by autoSet. Example: `city.presented`.
 
@@ -316,11 +312,9 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 ### answered
 
-Shared contract (resource-specific contracts below take precedence): True when the respondent submitted or supplied a value for this binding (distinct from `.presented`, which is only that the resource ran). Available on input bindings and `param`.
+Whether an answer was submitted or a value supplied.
 
-Kind: property. Example: `q1.answered`.
-
-Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, radioGrid, checkboxGrid, numberGrid, textGrid, maxdiff, conjoint, textHighlight, custom.
+Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, `recording`, `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `maxdiff`, `conjoint`, `textHighlight`, `custom`.
 
 **text**: An answer or an opt-out was submitted. Example: `city.answered`.
 
@@ -360,11 +354,9 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 ### selected
 
-Shared contract (resource-specific contracts below take precedence): The selected Choice for `radio` (a single Choice — `q.selected.label` accesses its label), or `Choice[]` for `checkbox`/`rank` (the array of selected Choices in selection / rank order). Bare member access on the array form (`q.selected.label` for a `checkbox`) is forbidden — use `[for c in q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `var` whose `choice {}` blocks use `when = contains([...], q.value)` predicates.
+The picked choice or choices as records with their `value` and `label`. On a list, read a field of every record with a `for`: `[for c in Q1.selected : c.label]`.
 
-Kind: property. Example: `q1.selected.label  // radio — single Choice; for checkbox use [for c in q1.selected : c.label]`.
-
-Resource kinds not ruled out by the registry: radio, checkbox, rank, radioGrid, checkboxGrid, conjoint, param, var.
+Kind: property. On: `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `conjoint`, `param`, `var`.
 
 **radio**: The picked choice as `{ value, label, otherText }`, or null. `otherText` is the write-in of an `otherSpecify` choice, else null. Example: `pick.selected.otherText`.
 
@@ -384,11 +376,9 @@ Resource kinds not ruled out by the registry: radio, checkbox, rank, radioGrid, 
 
 ### optOut
 
-Shared contract (resource-specific contracts below take precedence): Value of the opt-out the respondent ticked, or null. When it is set, `value` is null.
+Value of the opt-out the respondent ticked, or null. When it is set, `value` is null.
 
-Kind: property. Example: `contacts.optOut`.
-
-Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, numberGrid, textGrid.
+Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, `recording`, `numberGrid`, `textGrid`.
 
 **text**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `city.optOut`.
 
@@ -410,21 +400,17 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 ### transcript
 
-Shared contract (resource-specific contracts below take precedence): The text of the recording, where the platform transcribes it; null when there is no transcript, or none yet.
+The text of the recording, where the platform transcribes it; null when there is no transcript, or none yet.
 
-Kind: property. Example: `Q22.transcript`.
-
-Resource kinds not ruled out by the registry: recording.
+Kind: property. On: `recording`.
 
 **recording**: The text of the recording, where the platform transcribes it; null when there is no transcript, or none yet. Example: `Q22.transcript`.
 
 ### choices
 
-Shared contract (resource-specific contracts below take precedence): Detached unevaluated choice configuration. No respondent state or template evaluation.
+Its choices and groups in the order written, with their settings. No respondent state.
 
-Kind: property. Example: `dictionary.choices`.
-
-Resource kinds not ruled out by the registry: radio, checkbox, rank, choiceList.
+Kind: property. On: `radio`, `checkbox`, `rank`, `choiceList`.
 
 **radio**: Its choices and groups in the order written, with their settings. No respondent state. Example: `pick.choices`.
 
@@ -436,11 +422,9 @@ Resource kinds not ruled out by the registry: radio, checkbox, rank, choiceList.
 
 ### shown
 
-Shared contract (resource-specific contracts below take precedence): Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented.
+Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented.
 
-Kind: property. Example: `order.shown`.
-
-Resource kinds not ruled out by the registry: radio, checkbox, rank.
+Kind: property. On: `radio`, `checkbox`, `rank`.
 
 **radio**: Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented. Example: `pick.shown`.
 
@@ -450,11 +434,9 @@ Resource kinds not ruled out by the registry: radio, checkbox, rank.
 
 ### rows
 
-Shared contract (resource-specific contracts below take precedence): Its rows and row groups in the order written, with their settings. No respondent state.
+Its rows and row groups in the order written, with their settings. No respondent state.
 
-Kind: property. Example: `[for r in contacts.rows : r.label]`.
-
-Resource kinds not ruled out by the registry: radioGrid, checkboxGrid, numberGrid, textGrid.
+Kind: property. On: `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`.
 
 **radioGrid**: Its rows and row groups in the order written, with their settings. No respondent state. Example: `[for r in taste.rows : r.label]`.
 
@@ -466,11 +448,9 @@ Resource kinds not ruled out by the registry: radioGrid, checkboxGrid, numberGri
 
 ### columns
 
-Shared contract (resource-specific contracts below take precedence): Its columns and column groups in the order written, with their settings. No respondent state.
+Its columns and column groups in the order written, with their settings. No respondent state.
 
-Kind: property. Example: `[for c in contacts.columns : c.label]`.
-
-Resource kinds not ruled out by the registry: radioGrid, checkboxGrid, numberGrid, textGrid.
+Kind: property. On: `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`.
 
 **radioGrid**: Its columns and column groups in the order written, with their settings. No respondent state. Example: `[for c in taste.columns : c.label]`.
 
@@ -482,91 +462,73 @@ Resource kinds not ruled out by the registry: radioGrid, checkboxGrid, numberGri
 
 ### most
 
-Shared contract (resource-specific contracts below take precedence): The item picked as most on this screen, as `{ value, label }` from `items`; null when the screen was not answered.
+The item picked as most on this screen, as `{ value, label }` from `items`; null when the screen was not answered.
 
-Kind: property. Example: `priorities.most.label`.
-
-Resource kinds not ruled out by the registry: maxdiff.
+Kind: property. On: `maxdiff`.
 
 **maxdiff**: The item picked as most on this screen, as `{ value, label }` from `items`; null when the screen was not answered. Example: `priorities.most.label`.
 
 ### least
 
-Shared contract (resource-specific contracts below take precedence): The item picked as least on this screen, as `{ value, label }` from `items`; null when the screen was not answered.
+The item picked as least on this screen, as `{ value, label }` from `items`; null when the screen was not answered.
 
-Kind: property. Example: `priorities.least.label`.
-
-Resource kinds not ruled out by the registry: maxdiff.
+Kind: property. On: `maxdiff`.
 
 **maxdiff**: The item picked as least on this screen, as `{ value, label }` from `items`; null when the screen was not answered. Example: `priorities.least.label`.
 
 ### none
 
-Shared contract (resource-specific contracts below take precedence): The respondent chose the none option.
+The respondent chose the none option.
 
-Kind: property. Example: `preferred.none`.
-
-Resource kinds not ruled out by the registry: conjoint.
+Kind: property. On: `conjoint`.
 
 **conjoint**: The respondent chose the none option. Example: `preferred.none`.
 
 ### supplied
 
-Shared contract (resource-specific contracts below take precedence): True when a value was supplied from outside; false when the `default` was used or nothing arrived.
+True when a value was supplied from outside; false when the `default` was used or nothing arrived.
 
-Kind: property. Example: `panelId.supplied`.
-
-Resource kinds not ruled out by the registry: param.
+Kind: property. On: `param`.
 
 **param**: True when a value was supplied from outside; false when the `default` was used or nothing arrived. Example: `panelId.supplied`.
 
 ### cells
 
-Shared contract (resource-specific contracts below take precedence): The names of the cells this respondent matched, as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's.
+The names of the cells this respondent matched, as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's.
 
-Kind: property. Example: `contains(gender.cells, "male")`.
-
-Resource kinds not ruled out by the registry: quota.
+Kind: property. On: `quota`.
 
 **quota**: The names of the cells this respondent matched, as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's. Example: `contains(gender.cells, "male")`.
 
 ### version
 
-Shared contract (resource-specific contracts below take precedence): The version this respondent was given, from the design's `version` column; null when the respondent was not assigned.
+The version this respondent was given, from the design's `version` column; null when the respondent was not assigned.
 
-Kind: property. Example: `claimSets.version`.
-
-Resource kinds not ruled out by the registry: assign.
+Kind: property. On: `assign`.
 
 **assign**: The version this respondent was given, from the design's `version` column; null when the respondent was not assigned. Example: `claimSets.version`.
 
 ### tasks
 
-Shared contract (resource-specific contracts below take precedence): The design's rows for this respondent's version, grouped by task in task order: one list per task, each holding that task's rows. [] when the respondent was not assigned.
+The design's rows for this respondent's version, grouped by task in task order: one list per task, each holding that task's rows. [] when the respondent was not assigned.
 
-Kind: property. Example: `claimSets.tasks`.
-
-Resource kinds not ruled out by the registry: assign.
+Kind: property. On: `assign`.
 
 **assign**: The design's rows for this respondent's version, grouped by task in task order: one list per task, each holding that task's rows. [] when the respondent was not assigned. Example: `claimSets.tasks`.
 
 ### item
 
-Shared contract (resource-specific contracts below take precedence): The current pass's item from `over`. Only inside the loop's body; elsewhere read a pass by index, such as `brands[0].item`.
+The current pass's item from `over`. Only inside the loop's body; elsewhere read a pass by index, such as `brands[0].item`.
 
-Kind: property. Example: `brands.item.label`.
-
-Resource kinds not ruled out by the registry: forEach.
+Kind: property. On: `forEach`.
 
 **forEach**: The current pass's item from `over`. Only inside the loop's body; elsewhere read a pass by index, such as `brands[0].item`. Example: `brands.item.label`.
 
 ### index
 
-Shared contract (resource-specific contracts below take precedence): The current pass's position, from 0. Only inside the loop's body.
+The current pass's position, from 0. Only inside the loop's body.
 
-Kind: property. Example: `brands.index > 0`.
-
-Resource kinds not ruled out by the registry: forEach.
+Kind: property. On: `forEach`.
 
 **forEach**: The current pass's position, from 0. Only inside the loop's body. Example: `brands.index > 0`.
 

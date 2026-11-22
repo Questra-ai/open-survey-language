@@ -44,16 +44,20 @@
     "transcript": [true, false]
   },
   "radio": {
-    "value": [true, null],
-    "presented": [true, null],
-    "answered": [true, null],
-    "selected": [null, false]
+    "value": [true, false],
+    "presented": [true, false],
+    "answered": [true, false],
+    "selected": [true, false],
+    "choices": [true, true],
+    "shown": [true, true]
   },
   "checkbox": {
-    "value": [true, null],
-    "presented": [true, null],
-    "answered": [true, null],
-    "selected": [null, true]
+    "value": [true, true],
+    "presented": [true, false],
+    "answered": [true, false],
+    "selected": [true, true],
+    "choices": [true, true],
+    "shown": [true, true]
   },
   "rank": {
     "value": [true, true],
@@ -128,7 +132,7 @@
   "terminate": {},
   "outcome": {},
   "choiceList": {
-    "selected": [null, null]
+    "choices": [true, true]
   },
   "table": {},
   "custom": {

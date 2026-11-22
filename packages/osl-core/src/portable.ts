@@ -5,14 +5,6 @@ export * from "./verifier.ts";
 export * from "./choice-source-expansion.ts";
 export * from "./choice-literals.ts";
 export * from "./loop-source-expansion.ts";
-export {
-  applyLiteralOrderFrom,
-  parseLiteralOrderFromValues,
-  reorderChoicesByValues,
-  resolveOrderFrom,
-} from "./selection-order.ts";
-export * from "./randomize-order.ts";
-export * from "./order-hidden-resources.ts";
 export * from "./serialize-hcl.ts";
 export * from "./synthesize.ts";
 export * from "./source.ts";

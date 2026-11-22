@@ -137,11 +137,7 @@ function randomizedGroupAround(
     parent = /^(.*)\.body\[\d+\]$/.exec(parent)?.[1]
   ) {
     const resource = byPath.get(parent);
-    if (
-      resource?.kind === "group" &&
-      resource.randomize !== undefined &&
-      resource.randomize !== false
-    )
+    if (resource?.kind === "group" && resource.randomize === true)
       return resource.name;
   }
   return undefined;

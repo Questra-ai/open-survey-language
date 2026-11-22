@@ -13,11 +13,11 @@ const nested = `radio "Audience" {
 group "MemberRoute" {
   when = Audience.value == "member"
   group "Concepts" {
-    randomize = "rotate"
+    randomize = true
     group "FirstConcept" {
       display "IntroA" { content = "Concept A" }
       group "RatingsA" {
-        randomize = "flip"
+        randomize = true
         number "AppealA" {
           prompt  = "AppealA"
           integer = true
@@ -61,7 +61,7 @@ describe("composition structure", () => {
     expect(route.when).toBe('Audience.value == "member"');
     const concepts = route.body[0];
     if (concepts?.kind !== "group") throw new Error("Missing concepts");
-    expect(concepts.randomize).toBe("rotate");
+    expect(concepts.randomize).toBe(true);
     expect(concepts.body.map((r) => r.name)).toEqual([
       "FirstConcept",
       "SecondConcept",
@@ -69,7 +69,7 @@ describe("composition structure", () => {
     const first = concepts.body[0];
     if (first?.kind !== "group") throw new Error("Missing concept");
     expect(first.body.map((r) => r.name)).toEqual(["IntroA", "RatingsA"]);
-    expect(first.body[1]).toMatchObject({ randomize: "flip" });
+    expect(first.body[1]).toMatchObject({ randomize: true });
   });
 
   it("still verifies expressions within deeply nested groups", async () => {

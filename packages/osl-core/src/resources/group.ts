@@ -16,10 +16,6 @@ import { ANNOTATION_FIELDS, type Annotations } from "../shared/annotations.ts";
 import { z } from "zod";
 import { expressionField, type Expression } from "../shared/expression.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
-import {
-  RandomizeSpecSchema,
-  type RandomizeSpec,
-} from "../shared/input-spec.ts";
 import type { HclMapContext, Resource, ResourceKindSpec } from "./registry.ts";
 import { lazyResourceSchema, readNestedBody } from "./nested-body.ts";
 import { defineResource } from "./definition.ts";
@@ -55,11 +51,8 @@ export type GroupResource = {
   name: Identifier;
   /** Child resources in declared (document) order. */
   body: Resource[];
-  /**
-   * Presentation-order strategy for unlocked children.
-   * Omit / false → keep declared order.
-   */
-  randomize?: RandomizeSpec;
+  /** True shuffles the children for each respondent; omitted keeps the written order. */
+  randomize?: true;
   when?: Expression;
   annotations?: Annotations;
 };
@@ -68,23 +61,17 @@ export const GroupResourceSchema = z.object({
   kind: z.literal("group"),
   name: IdentifierSchema,
   body: z.array(lazyResourceSchema),
-  randomize: RandomizeSpecSchema.optional(),
+  randomize: z.literal(true).optional(),
   when: expressionField("boolean").optional(),
   ...ANNOTATION_FIELDS,
 }) as z.ZodType<GroupResource>;
 
-function readRandomizeSpec(
-  raw: unknown,
-  ctx: HclMapContext,
-): RandomizeSpec | undefined {
+function readRandomize(raw: unknown, ctx: HclMapContext): true | undefined {
   if (raw === undefined) return undefined;
-  const parsed = RandomizeSpecSchema.safeParse(ctx.mapValue(raw));
-  if (!parsed.success) {
-    throw new Error(
-      `group randomize must be a boolean, strategy string (shuffle/flip/…), or structured { strategy, items, groups } object`,
-    );
-  }
-  return parsed.data;
+  const value = ctx.stripInterp(raw);
+  if (value === true) return true;
+  if (value === false) return undefined;
+  throw new Error("group randomize must be `true` or `false`");
 }
 
 export const groupKind: ResourceKindSpec<GroupResource> =
@@ -105,7 +92,7 @@ export const groupKind: ResourceKindSpec<GroupResource> =
     fromHcl(label, body, ctx) {
       const bodyResources = readNestedBody(body);
       const common = ctx.readElementFields(body);
-      const randomize = readRandomizeSpec(body["randomize"], ctx);
+      const randomize = readRandomize(body["randomize"], ctx);
 
       return {
         kind: "group",

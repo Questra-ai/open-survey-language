@@ -14,13 +14,9 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `minSeconds`, `when`.
 
-Output members accepted by kind checks: none.
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: none. Reading any other member is an error.
 
 [Complete normalized schema](schemas/page.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/page.ts)
-
-Output schema: [page](outputs/page.json). Cross-field refinements remain normative in the resource module.
 
 ## metadata
 
@@ -32,13 +28,9 @@ HCL form: anonymous block.
 
 Fields: `annotations`, `locale`, `name`.
 
-Output members accepted by kind checks: none.
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: none. Reading any other member is an error.
 
 [Complete normalized schema](schemas/metadata.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/metadata.ts)
-
-Output schema: [metadata](outputs/metadata.json). Cross-field refinements remain normative in the resource module.
 
 ## text
 
@@ -50,9 +42,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `default`, `disabled`, `format`, `instructions`, `maxLength`, `messages`, `minLength`, `optOut`, `optional`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/text.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text.ts)
 
@@ -76,9 +66,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `placeholder`, `prefix`, `prompt`, `suffix`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/number.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/number.ts)
 
@@ -102,9 +90,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optOut`, `optional`, `placeholder`, `precision`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/date.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/date.ts)
 
@@ -128,9 +114,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optOut`, `optional`, `placeholder`, `precision`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/time.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/time.ts)
 
@@ -154,9 +138,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `default`, `disabled`, `format`, `instructions`, `maxEntries`, `maxLength`, `messages`, `minEntries`, `minLength`, `optOut`, `optional`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/textList.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text-list.ts)
 
@@ -180,9 +162,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `integer`, `max`, `maxEntries`, `messages`, `min`, `minEntries`, `optOut`, `optional`, `placeholder`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/numberList.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/number-list.ts)
 
@@ -206,9 +186,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `audioOnly`, `instructions`, `maxSeconds`, `messages`, `minSeconds`, `optOut`, `optional`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout), [transcript](expressions.md#transcript).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [transcript](expressions.md#transcript). Reading any other member is an error.
 
 [Complete normalized schema](schemas/recording.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/recording.ts)
 
@@ -234,9 +212,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `messages`, `optional`, `order`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/radio.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/radio.ts)
 
@@ -264,9 +240,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `order`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/checkbox.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/checkbox.ts)
 
@@ -294,9 +268,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `order`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/rank.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/rank.ts)
 
@@ -324,9 +296,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `columnMax`, `columnMin`, `columnOrder`, `columns`, `default`, `disabled`, `instructions`, `messages`, `optional`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/radioGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/radio-grid.ts)
 
@@ -354,9 +324,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `columnMax`, `columnMin`, `columnOrder`, `columns`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/checkboxGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/checkbox-grid.ts)
 
@@ -384,9 +352,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `columnOrder`, `columnSum`, `columns`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `prefix`, `prompt`, `rowOrder`, `rowSum`, `rows`, `suffix`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout), [rows](expressions.md#rows), [columns](expressions.md#columns).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [rows](expressions.md#rows), [columns](expressions.md#columns). Reading any other member is an error.
 
 [Complete normalized schema](schemas/numberGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/number-grid.ts)
 
@@ -414,9 +380,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `columnOrder`, `columns`, `default`, `disabled`, `format`, `instructions`, `maxLength`, `messages`, `minLength`, `optOut`, `optional`, `pattern`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout), [rows](expressions.md#rows), [columns](expressions.md#columns).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [rows](expressions.md#rows), [columns](expressions.md#columns). Reading any other member is an error.
 
 [Complete normalized schema](schemas/textGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text-grid.ts)
 
@@ -444,9 +408,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `instructions`, `items`, `leastLabel`, `messages`, `mostLabel`, `prompt`, `set`, `validation`, `when`.
 
-Output members accepted by kind checks: [presented](expressions.md#presented), [answered](expressions.md#answered), [most](expressions.md#most), [least](expressions.md#least).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [most](expressions.md#most), [least](expressions.md#least), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/maxdiff.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/maxdiff.ts)
 
@@ -470,9 +432,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `attributes`, `instructions`, `messages`, `noneLabel`, `profiles`, `prompt`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [none](expressions.md#none).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [none](expressions.md#none), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/conjoint.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/conjoint.ts)
 
@@ -498,9 +458,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `instructions`, `markers`, `max`, `messages`, `min`, `optional`, `prompt`, `text`, `validation`, `when`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/textHighlight.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text-highlight.ts)
 
@@ -522,9 +480,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `content`, `when`.
 
-Output members accepted by kind checks: [presented](expressions.md#presented).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/display.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/display.ts)
 
@@ -542,9 +498,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `choices`, `default`, `integer`, `type`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [selected](expressions.md#selected), [supplied](expressions.md#supplied).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [supplied](expressions.md#supplied), [selected](expressions.md#selected). Reading any other member is an error.
 
 [Complete normalized schema](schemas/param.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/param.ts)
 
@@ -566,9 +520,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `choices`, `expression`, `type`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [selected](expressions.md#selected).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected). Reading any other member is an error.
 
 [Complete normalized schema](schemas/var.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/var.ts)
 
@@ -588,13 +540,9 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `message`, `outcome`, `when`.
 
-Output members accepted by kind checks: none.
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: none. Reading any other member is an error.
 
 [Complete normalized schema](schemas/terminate.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/terminate.ts)
-
-Output schema: [terminate](outputs/terminate.json). Cross-field refinements remain normative in the resource module.
 
 ## outcome
 
@@ -606,13 +554,9 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `disposition`, `label`, `message`.
 
-Output members accepted by kind checks: none.
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: none. Reading any other member is an error.
 
 [Complete normalized schema](schemas/outcome.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/outcome.ts)
-
-Output schema: [outcome](outputs/outcome.json). Cross-field refinements remain normative in the resource module.
 
 ## choiceList
 
@@ -624,9 +568,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `choices`.
 
-Output members accepted by kind checks: [choices](expressions.md#choices).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [choices](expressions.md#choices). Reading any other member is an error.
 
 [Complete normalized schema](schemas/choiceList.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/choice-list.ts)
 
@@ -644,13 +586,9 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `columns`, `from`, `rows`, `sheet`.
 
-Output members accepted by kind checks: none.
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: none. Reading any other member is an error.
 
 [Complete normalized schema](schemas/table.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/table.ts)
-
-Output schema: [table](outputs/table.json). Cross-field refinements remain normative in the resource module.
 
 ## custom
 
@@ -662,9 +600,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `component`, `instructions`, `messages`, `optional`, `outputs`, `prompt`, `props`, `validation`, `when`.
 
-Output members accepted by kind checks: [presented](expressions.md#presented), [answered](expressions.md#answered).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/custom.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/custom.ts)
 
@@ -684,13 +620,9 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `to`, `when`.
 
-Output members accepted by kind checks: none.
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: none. Reading any other member is an error.
 
 [Complete normalized schema](schemas/skip.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/skip.ts)
-
-Output schema: [skip](outputs/skip.json). Cross-field refinements remain normative in the resource module.
 
 ## quota
 
@@ -702,9 +634,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `outcome`, `when`.
 
-Output members accepted by kind checks: [cells](expressions.md#cells).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [cells](expressions.md#cells). Reading any other member is an error.
 
 [Complete normalized schema](schemas/quota.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/quota.ts)
 
@@ -722,9 +652,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `design`, `when`.
 
-Output members accepted by kind checks: [version](expressions.md#version), [tasks](expressions.md#tasks).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [version](expressions.md#version), [tasks](expressions.md#tasks). Reading any other member is an error.
 
 [Complete normalized schema](schemas/assign.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/assign.ts)
 
@@ -744,9 +672,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `over`.
 
-Output members accepted by kind checks: [item](expressions.md#item), [index](expressions.md#index).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [item](expressions.md#item), [index](expressions.md#index). Reading any other member is an error.
 
 [Complete normalized schema](schemas/forEach.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/for-each.ts)
 
@@ -766,9 +692,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `randomize`, `when`.
 
-Output members accepted by kind checks: [presented](expressions.md#presented).
-
-Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members: [presented](expressions.md#presented). Reading any other member is an error.
 
 [Complete normalized schema](schemas/group.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/group.ts)
 

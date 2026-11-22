@@ -14,7 +14,6 @@ import {
 } from "./expressions/index.ts";
 import {
   flattenChoices,
-  isChoiceGroup,
   mapChoiceEntries,
   type ChoiceGroup,
   type ChoiceEntry,

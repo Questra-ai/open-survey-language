@@ -22,9 +22,6 @@ import {
   hclAttributesForKind,
 } from "@questra-ai/osl-language-service";
 const service = createLanguageService(parse);
-const overrides = JSON.parse(
-  await readFile("fixtures/output-contract-overrides.json", "utf8"),
-);
 const baseline = JSON.parse(
   await readFile("fixtures/resource-members.json", "utf8"),
 );
@@ -44,7 +41,6 @@ test("every kind keeps its output applicability and cardinality contract", () =>
         EXPRESSION_MEMBERS.map((m) => [m.name, [false, null]]),
       ),
       ...baseline[r.kind],
-      ...overrides[r.kind],
     };
     assert.deepEqual(
       Object.fromEntries(
@@ -174,7 +170,6 @@ test("every kind offers exactly its members in completion and hover", () => {
         EXPRESSION_MEMBERS.map((m) => [m.name, [false, null]]),
       ),
       ...baseline[r.kind],
-      ...overrides[r.kind],
     };
     // A loop's `item` and `index` are the current pass, inside its body.
     const [source, close] =

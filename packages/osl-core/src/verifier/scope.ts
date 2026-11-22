@@ -1,16 +1,12 @@
 /**
- * Scope helpers — case-insensitive recovery for Q-code identifiers.
- *
- * The verifier accepts mismatched casing on Q-shaped identifiers
- * (`q11_new` matches a declared `Q11_NEW`) because authors frequently
- * normalize case in expression positions while preserving the declared
- * shape on resource names.
+ * Scope helpers. A reference to a name made of letters followed by digits
+ * (`q11`) also resolves to a declared name that differs only in case (`Q11`);
+ * see `resolveScopedName`.
  */
 import type { Resource, Scope } from "../resources/registry.ts";
 
 export { resolveScopedName } from "../resources/scopes.ts";
 import { resolveScopedName } from "../resources/scopes.ts";
-export const CODE_SHAPE = /^[A-Za-z]+\d+[A-Za-z]?$/;
 export function scopeHasName(scope: Scope, id: string): boolean {
   return resolveScopedName(scope, id) !== undefined;
 }

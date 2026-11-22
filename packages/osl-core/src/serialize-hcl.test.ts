@@ -119,7 +119,7 @@ text "C4b" {
       {
         kind: "group",
         name: "TourismBlock",
-        randomize: "flip",
+        randomize: true,
         body: [
           {
             kind: "checkbox",
@@ -155,7 +155,7 @@ text "C4b" {
     const parsed = await compileHcl(hcl);
 
     expect(hcl).toContain('group "TourismBlock"');
-    expect(hcl).toContain('randomize = "flip"');
+    expect(hcl).toContain("randomize = true");
     expect(hcl).toContain('checkbox "Q18"');
     expect(hcl).toContain('checkbox "Q19"');
     expect(parsed.error).toBeUndefined();

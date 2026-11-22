@@ -24,12 +24,14 @@ export type VerifierResult = {
 
 export type VerifyOptions = {
   /**
-   * Severity used for undeclared expression identifiers. The language server
-   * uses `low` so missing symbols surface as errors; eval triage keeps the
-   * historic `medium` confidence level.
+   * Severity of an undeclared expression identifier. Defaults to `medium`;
+   * the language service, and so the CLI and both editors, use `low`.
    */
   undeclaredIdentifierLevel?: Exclude<ConfidenceLevel, "high">;
-  /** Questionnaire conversion uses `low` to retry array/scalar comparisons. */
+  /**
+   * Severity of comparing a list answer with a single value
+   * (`Q1.value == 3` on a `checkbox`). Defaults to `medium`.
+   */
   arrayBindingScalarComparisonLevel?: Exclude<ConfidenceLevel, "high">;
   /**
    * Translation files to check for missing, orphaned and mismatched

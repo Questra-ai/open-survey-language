@@ -21,8 +21,7 @@ import { verifyInputResourceCommon } from "../verifier/input-resource.ts";
 import type { OutputDefinition } from "./definition.ts";
 import type { HclMapContext, VerifyContext } from "./registry.ts";
 
-/** A typed input has no choices, rows or columns to order, and no `noAnswer`. */
-const { input: _input, noAnswer: _noAnswer, ...SHARED_FIELDS } = INPUT_FIELDS;
+const SHARED_FIELDS = INPUT_FIELDS;
 
 /**
  * Opt-out boxes such as "Don't know": ticking one clears the answer, skips
@@ -185,10 +184,8 @@ export function readTypedInputFields(
 ): Record<string, unknown> {
   if (body.prompt === undefined)
     throw new Error(`${kind} "${name}" requires prompt`);
-  // `input` and `noAnswer` are not fields of a typed input.
-  const { input: _input, noAnswer: _noAnswer, ...shared } = body;
   const out: Record<string, unknown> = {
-    ...readInputFields(kind, name, shared, ctx),
+    ...readInputFields(kind, name, body, ctx),
   };
   const placeholder = ctx.readContent(body.placeholder);
   if (placeholder !== undefined) out.placeholder = placeholder;

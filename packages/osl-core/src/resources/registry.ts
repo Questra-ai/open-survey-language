@@ -30,9 +30,7 @@ import type {
   Constraint,
   DataType,
   Expression,
-  InputSpec,
 } from "../shared/index.ts";
-import type { Identifier } from "../shared/identifier.ts";
 
 // Forward reference to the resource union; resolved by `./index.ts`.
 // Using `import('./index.ts')` keeps this module free of runtime cycles —
@@ -183,7 +181,6 @@ export type HclMapContext = {
   mapChoice(raw: unknown): Choice;
 
   // Convenience pass-throughs for kinds that need raw shapes:
-  asInputSpec(raw: unknown): InputSpec | undefined;
   asValidation(raw: unknown): Constraint[] | undefined;
 };
 
@@ -207,27 +204,20 @@ export type ResourceKindSpec<
    */
   authoring: "anonymous" | "named";
   /**
-   * When `false`, omit this kind from generated language summaries
-   * for authoring tools. Defaults to `true`.
-   */
-  agentVisible?: boolean;
-  /**
    * Which runtime members the resource's name exposes inside expressions.
    *   - `presented`: `<name>.presented` is "execution reached this resource".
-   *   - `value`: `<name>.value` is the bound value (or `<name>` directly).
+   *   - `value`: `<name>.value` is the answer or value.
    *   - `answered`: `<name>.answered` is "respondent submitted a value".
    */
   exposes: { presented: boolean; value: boolean; answered: boolean };
   /** Input binding: participates in shared input validation and tooling. */
   inputBinding?: true;
-  /** Kind-specific expression outputs. Omission means unknown unless the member catalog closes applicability. */
-  outputs?: Readonly<Record<string, { available?: boolean; array?: boolean }>>;
-  /** Produced types owned by this resource; undefined means unresolved. */
-  outputType?: OutputContract<TResource>;
-  /** Opt in to rejecting expression members absent from this resource contract. */
-  closedOutputs?: true;
-  /** Canonical output declarations; `exposes` and `outputs` are derived from them. */
-  members?: ResourceOutputs<TResource>;
+  /** Availability and list shape of each member, derived from `members`. */
+  outputs: Readonly<Record<string, { available: boolean; array?: boolean }>>;
+  /** Produced types owned by this resource, derived from `members`. */
+  outputType: OutputContract<TResource>;
+  /** The closed set of members an expression can read; `exposes` and `outputs` are derived from it. */
+  members: ResourceOutputs<TResource>;
   /** Resource-local special encoding, using the shared HCL renderer. */
   toHcl?: (
     resource: TResource,

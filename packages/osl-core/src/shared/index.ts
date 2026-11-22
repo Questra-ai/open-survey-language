@@ -14,10 +14,8 @@ export * from "./auto-set.ts";
 export * from "./choice.ts";
 export * from "./choice-source.ts";
 export * from "./data-type.ts";
-export * from "./input-spec.ts";
 export * from "./input-fields.ts";
 export * from "./constraint.ts";
-export * from "./no-answer.ts";
 export * from "./element-fields.ts";
 export * from "./highlight-text.ts";
 

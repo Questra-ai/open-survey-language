@@ -35,7 +35,6 @@ import {
   type OslAnnotationKey,
 } from "@questra-ai/osl-core/portable";
 import {
-  EXPRESSION_MEMBERS,
   resourceKindExposesMember,
   resourceMembers,
   FILE_MEMBERS,
@@ -45,7 +44,6 @@ import {
   STANDARD_FUNCTIONS,
   sessionFieldsUnder,
 } from "@questra-ai/osl-core/expressions";
-import { expressionReferenceOffsets } from "./expression-reference-offsets.ts";
 import { authoringContext } from "./authoring-context.ts";
 import { hclAttributesForKind } from "./hcl-attributes.ts";
 import { structuralDiagnostics } from "./structural-diagnostics.ts";

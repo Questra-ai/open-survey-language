@@ -9,7 +9,6 @@ import {
 import {
   STANDARD_FUNCTIONS,
   EXPRESSION_MEMBERS,
-  resourceMembers,
   resourceKindExposesMember,
   SESSION_MEMBER_SPECS,
   FILE_MEMBERS,
@@ -40,12 +39,11 @@ const lines = [
   "",
 ];
 for (const r of RESOURCE_KINDS) {
-  if (r.members)
-    await output(
-      `spec/outputs/${r.kind}.json`,
-      z.toJSONSchema(outputSchema(r.members), { unrepresentable: "any" }),
-      "json",
-    );
+  await output(
+    `spec/outputs/${r.kind}.json`,
+    z.toJSONSchema(outputSchema(r.members), { unrepresentable: "any" }),
+    "json",
+  );
   await output(
     `spec/schemas/${r.kind}.json`,
     z.toJSONSchema(r.schema, { unrepresentable: "any" }),
@@ -67,24 +65,16 @@ for (const r of RESOURCE_KINDS) {
         .join(", ") || "none"
     }.`,
     "",
-    `Output members accepted by kind checks: ${
-      resourceMembers(r.kind)
-        .filter((m) => m.appliesToKind?.(r.kind) === true)
-        .map((m) => `[${m.name}](expressions.md#${m.name.toLowerCase()})`)
+    `Output members: ${
+      Object.keys(r.members)
+        .map((name) => `[${name}](expressions.md#${name.toLowerCase()})`)
         .join(", ") || "none"
-    }.`,
-    "",
-    `Output members with unresolved applicability: ${
-      resourceMembers(r.kind)
-        .filter((m) => m.appliesToKind?.(r.kind) === undefined)
-        .map((m) => `[${m.name}](expressions.md#${m.name.toLowerCase()})`)
-        .join(", ") || "none"
-    }. Acceptance is not a complete runtime answer type; see the linked member contracts.`,
+    }. Reading any other member is an error.`,
     "",
     `[Complete normalized schema](schemas/${r.kind}.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/${RESOURCE_SOURCE_PATHS[r.kind]})`,
     "",
   );
-  if (r.members)
+  if (Object.keys(r.members).length)
     lines.push(
       `Output schema: [${r.kind}](outputs/${r.kind}.json). Cross-field refinements remain normative in the resource module.`,
       "",
@@ -131,7 +121,7 @@ await output(
 const expr = [
   "# Expression reference — working draft 0.1.0",
   "",
-  "Generated from the same registries used by verification and editor tooling. Applicability that depends on a binding’s data type is checked by the verifier, rather than inferred solely from its resource kind.",
+  "Generated from the same registries used by verification and editor tooling. Each element kind has a closed set of members: reading any member its kind does not list is an error.",
   "",
   "[Specification overview](README.md) · [Expression and scope rules](language.md#expressions-and-references) · [Element reference](README.md#supported-element-types)",
   "",
@@ -157,21 +147,15 @@ for (const [name, description] of Object.entries(FILE_MEMBERS))
   expr.push(`### file(…).${name}`, "", description, "");
 expr.push("## Members", "");
 for (const m of EXPRESSION_MEMBERS) {
-  const owners = RESOURCE_KINDS.filter((r) => r.members?.[m.name]);
+  const owners = RESOURCE_KINDS.filter((r) =>
+    resourceKindExposesMember(r.kind, m.name),
+  );
   expr.push(
     `### ${m.name}`,
     "",
-    owners.length
-      ? `Shared contract (resource-specific contracts below take precedence): ${m.description}`
-      : m.description,
+    m.description,
     "",
-    `Kind: ${m.kind}. Example: \`${m.example}\`.`,
-    "",
-    `Resource kinds not ruled out by the registry: ${RESOURCE_KINDS.filter(
-      (r) => resourceKindExposesMember(r.kind, m.name) !== false,
-    )
-      .map((r) => r.kind)
-      .join(", ")}.`,
+    `Kind: ${m.kind}. On: ${owners.map((r) => `\`${r.kind}\``).join(", ")}.`,
     "",
   );
   for (const owner of owners) {

@@ -17,12 +17,6 @@
  */
 import type { Program } from "../resources/index.ts";
 import { assembleProgram } from "./assemble.ts";
-import {
-  escapeHtmlAttributeQuotes,
-  isVarRootWhenCompileError,
-  isUnescapedContentQuoteError,
-  stripVarRootWhen,
-} from "./repair.ts";
 import { scanTopLevelBlocks, type ScannedBlock } from "./scanner.ts";
 
 export {
@@ -46,30 +40,7 @@ export async function compileHcl(
   hcl: string,
   parser: import("../portable.ts").HclParser,
 ): Promise<{ program?: Program; error?: string; parsedTree?: unknown }> {
-  let clean = hcl.trim();
-  const fence = clean.match(/^```[^\r\n]*\r?\n([\s\S]*?)\r?\n```\s*$/);
-  if (fence && fence[1]) clean = fence[1];
-
-  const primary = await compileHclSource(clean, parser);
-  if (primary.program) return primary;
-
-  if (isVarRootWhenCompileError(primary.error)) {
-    const repaired = stripVarRootWhen(clean);
-    if (repaired !== clean) {
-      const retry = await compileHclSource(repaired, parser);
-      if (retry.program) return retry;
-    }
-  }
-
-  if (isUnescapedContentQuoteError(primary.error)) {
-    const repaired = escapeHtmlAttributeQuotes(clean);
-    if (repaired !== clean) {
-      const retry = await compileHclSource(repaired, parser);
-      if (retry.program) return retry;
-    }
-  }
-
-  return primary;
+  return compileHclSource(hcl.trim(), parser);
 }
 
 async function compileHclSource(

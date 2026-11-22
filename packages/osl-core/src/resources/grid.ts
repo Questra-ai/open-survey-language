@@ -212,14 +212,7 @@ export function readPickGridFields(
 ) {
   if (body.prompt === undefined)
     throw new Error(`${kind} "${name}" requires prompt`);
-  // `input` and `noAnswer` are not fields of a grid; the structural check
-  // reports them as unknown attributes.
-  const { input: _input, noAnswer: _noAnswer, ...shared } = body;
-  const {
-    input: _i,
-    noAnswer: _n,
-    ...fields
-  } = readInputFields(kind, name, shared, ctx);
+  const fields = readInputFields(kind, name, body, ctx);
   return {
     ...fields,
     ...(body.messages !== undefined

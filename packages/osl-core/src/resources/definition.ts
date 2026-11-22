@@ -52,25 +52,18 @@ export function outputIsArray(type: ValueType): boolean | undefined {
  * reading any other member is rejected.
  */
 export function defineResource<R extends { kind: string }>(
-  spec: Omit<
-    ResourceKindSpec<R>,
-    "exposes" | "outputs" | "outputType" | "closedOutputs"
-  > & {
+  spec: Omit<ResourceKindSpec<R>, "exposes" | "outputs" | "outputType"> & {
     inputBinding: true;
     members: ResourceOutputs<R>;
   },
 ): ResourceKindSpec<R> & { inputBinding: true };
 export function defineResource<R extends { kind: string }>(
-  spec: Omit<
-    ResourceKindSpec<R>,
-    "exposes" | "outputs" | "outputType" | "closedOutputs"
-  > & { members: ResourceOutputs<R> },
+  spec: Omit<ResourceKindSpec<R>, "exposes" | "outputs" | "outputType"> & {
+    members: ResourceOutputs<R>;
+  },
 ): ResourceKindSpec<R>;
 export function defineResource<R extends { kind: string }>(
-  spec: Omit<
-    ResourceKindSpec<R>,
-    "exposes" | "outputs" | "outputType" | "closedOutputs"
-  > & {
+  spec: Omit<ResourceKindSpec<R>, "exposes" | "outputs" | "outputType"> & {
     members: ResourceOutputs<R>;
   },
 ): ResourceKindSpec<R> {
@@ -83,7 +76,6 @@ export function defineResource<R extends { kind: string }>(
       presented: "presented" in members,
       answered: "answered" in members,
     },
-    closedOutputs: true as const,
     outputs: Object.fromEntries(
       Object.entries(members).map(([name, member]) => [
         name,

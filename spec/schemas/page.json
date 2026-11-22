@@ -3230,27 +3230,7 @@
               "type": "array",
               "items": { "$ref": "#/$defs/__schema0" }
             },
-            "randomize": {
-              "anyOf": [
-                { "type": "boolean" },
-                {
-                  "type": "string",
-                  "enum": ["shuffle", "flip", "rflip", "rotate", "rrotate"]
-                },
-                {
-                  "type": "object",
-                  "properties": {
-                    "strategy": {
-                      "type": "string",
-                      "enum": ["shuffle", "flip", "rflip", "rotate", "rrotate"]
-                    },
-                    "items": { "type": "string", "enum": ["shuffle", "pin"] },
-                    "groups": { "type": "string", "enum": ["shuffle", "pin"] }
-                  },
-                  "additionalProperties": false
-                }
-              ]
-            },
+            "randomize": { "type": "boolean", "const": true },
             "when": { "type": "string", "minLength": 1 },
             "annotations": {
               "type": "object",

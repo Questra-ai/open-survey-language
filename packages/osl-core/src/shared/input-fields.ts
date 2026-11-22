@@ -5,14 +5,9 @@
  *
  * This is the structural counterpart of `ELEMENT_FIELDS` (in
  * `element-fields.ts`). It captures the cross-cutting authoring fields
- * — `prompt`, `instructions`, `input`,
- * `validation`, `autoSet`, `noAnswer` — so the per-kind
- * resource files can spread one zod object instead of restating each
- * field.
- *
- * The implicit-parameter names in scope inside `InputSpec.orderFrom` are
- * re-exported here so verifier / data-type checks don't reach into a kind
- * file.
+ * — `prompt`, `instructions`, `validation`, `autoSet`, `default`,
+ * `disabled`, `optional` — so the per-kind resource files can take the
+ * fields they have from one zod object instead of restating each field.
  */
 import { expressionField } from "./expression.ts";
 import type { Expression } from "./expression.ts";
@@ -20,16 +15,7 @@ import { z } from "zod";
 import { AutoSetSchema, type AutoSet } from "./auto-set.ts";
 import { ConstraintSchema, type Constraint } from "./constraint.ts";
 import { ContentSchema, type Content } from "./content.ts";
-import { InputSpecSchema, type InputSpec } from "./input-spec.ts";
-import { NoAnswerSchema, type NoAnswer } from "./no-answer.ts";
 import type { HclMapContext } from "../resources/registry.ts";
-
-/**
- * Implicit names for the current choice inside an `InputSpec.orderFrom`
- * expression: `choice` (canonical), `c` and `item`. The three are
- * interchangeable; the verifier treats each as in scope there.
- */
-export { FILTER_IMPLICIT_PARAMS } from "./choice-bindings.ts";
 
 /**
  * Zod field set that every input-resource schema spreads. Mirrors the
@@ -39,7 +25,6 @@ export const INPUT_FIELDS = {
   prompt: ContentSchema,
   /** Respondent-facing answering guidance — see Content / instructions docs. */
   instructions: ContentSchema.optional(),
-  input: InputSpecSchema.optional(),
   validation: z.array(ConstraintSchema).optional(),
   /**
    * Conditional skip-and-bind. When `autoSet.when` evaluates true at
@@ -53,19 +38,13 @@ export const INPUT_FIELDS = {
   /** Server-authoritative editability; does not hide or clear this input. */
   disabled: expressionField("boolean").optional(),
   /**
-   * "Don't know" / "Refuse" / "NA" sentinel kept distinct from the answer
-   * space. See `NoAnswerSchema` for the field-by-field semantics.
-   */
-  noAnswer: NoAnswerSchema.optional(),
-  /**
    * Force-response control. Inputs are **required by default** (omit the
    * field). Set `optional = true` to let the respondent leave the input
    * blank / skip it — the platform's force-response check is relaxed.
    *
-   * This is purely a "may be left blank" flag: unlike `noAnswer`, it adds
-   * **no** opt-out widget ("Prefer not to answer") and **no** separate
-   * recorded data column. Hosts map it to their own
-   * force-response setting.
+   * This is purely a "may be left blank" flag: it adds no opt-out and no
+   * separate recorded value. Hosts map it to their own force-response
+   * setting.
    *
    * `optional` is only emitted when `true`; required (the default) is the
    * absence of the field, never `optional = false`.
@@ -76,12 +55,10 @@ export const INPUT_FIELDS = {
 export type InputFields = {
   prompt: Content;
   instructions?: Content;
-  input?: InputSpec;
   validation?: Constraint[];
   autoSet?: AutoSet;
   default?: Expression;
   disabled?: Expression;
-  noAnswer?: NoAnswer;
   optional?: boolean;
 };
 
@@ -97,11 +74,9 @@ export function readInputFields(
   body: Record<string, unknown>,
   ctx: HclMapContext,
 ): InputFields {
-  const inputRaw = body["input"];
   const validation = body["validation"];
   const instructions = ctx.readContent(body["instructions"]);
   const autoSet = readAutoSet(kind, name, body["autoSet"], ctx);
-  const noAnswer = readNoAnswer(kind, name, body["noAnswer"], ctx);
   const optional = readOptional(kind, name, body["optional"], ctx);
 
   return {
@@ -109,7 +84,6 @@ export function readInputFields(
     ...(typeof instructions === "string" && instructions.length > 0
       ? { instructions }
       : {}),
-    ...(inputRaw !== undefined ? { input: ctx.asInputSpec(inputRaw) } : {}),
     ...(validation !== undefined
       ? { validation: readValidation(kind, name, validation, ctx) }
       : {}),
@@ -120,7 +94,6 @@ export function readInputFields(
     ...(body.disabled !== undefined
       ? { disabled: ctx.requireRuntimeExpression(body.disabled, "disabled") }
       : {}),
-    ...(noAnswer !== undefined ? { noAnswer } : {}),
     // Required is the default — only carry the flag when explicitly optional.
     ...(optional ? { optional: true } : {}),
   };
@@ -175,31 +148,4 @@ function readAutoSet(
     when: ctx.requireRuntimeExpression(raw["when"], "autoSet.when"),
     value: ctx.requireRuntimeExpression(raw["value"], "autoSet.value"),
   };
-}
-
-function readNoAnswer(
-  kind: string,
-  name: string,
-  raw: unknown,
-  ctx: HclMapContext,
-): NoAnswer | undefined {
-  if (raw === undefined) return undefined;
-  if (!ctx.isObject(raw)) {
-    throw new Error(
-      `${kind} "${name}" noAnswer must be an object \`{ code = "...", label = "..." }\``,
-    );
-  }
-  const code = ctx.stripInterp(raw["code"]) as string | undefined;
-  if (!code) {
-    throw new Error(`${kind} "${name}" noAnswer.code is required`);
-  }
-  const lbl = ctx.readContent(raw["label"]);
-  if (!lbl) {
-    throw new Error(`${kind} "${name}" noAnswer.label is required`);
-  }
-  const out: NoAnswer = { code, label: lbl };
-  if (typeof raw["optional"] === "boolean") {
-    out.optional = raw["optional"];
-  }
-  return out;
 }

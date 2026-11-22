@@ -1,171 +1,82 @@
 /**
- * Expression member registry — answers "what attributes can I reference
- * on a binding inside an expression?"
+ * Expression member registry: what an expression can read from an element.
  *
- * This is the canonical list. The verifier consults `EXPRESSION_MEMBERS`
- * to validate `<binding>.<prop>` accesses; downstream tooling (LSP
- * hovers, generated docs) reads the same list.
- *
- * To add a member: document it in `EXPRESSION_MEMBERS` and add kind-specific
- * facts to the owning resource specs (`outputs`). Update the
- * verifier's `expression-checks.ts` only if the new member needs special
- * resolution (most don't — the registry alone suffices).
+ * Every element kind declares its own closed `members` map beside its schema
+ * (see `resources/definition.ts`). This module gathers those maps into one
+ * list for the verifier, the language service and the generated reference.
+ * A kind exposes exactly the members it declares; any other member is an
+ * error.
  */
 import type { Resource } from "../resources/registry.ts";
 
 export type ExpressionMemberSpec = {
-  /** Member name, e.g. `'value'`, `'presented'`, `'length'`. */
+  /** Member name, e.g. `'value'`, `'presented'`, `'selected'`. */
   name: string;
   /** `'property'` for `<x>.foo`; `'method'` for `<x>.foo(...)`. */
   kind: "property" | "method";
-  /** Short human-readable description; surfaces in docs and LSP hovers. */
+  /** Short human-readable description; surfaces in docs and editor hovers. */
   description: string;
+  /** Whether bindings of the kind have the member. */
+  appliesToKind: (kind: Resource["kind"]) => boolean | undefined;
   /**
-   * Predicate over a resource kind: returns `true` when the member is
-   * defined on bindings of that kind. Used by the verifier to flag
-   * `<x>.foo` accesses where `<x>`'s kind doesn't expose `.foo`.
-   *
-   * Returning `undefined` means "I don't know" — the verifier defers to
-   * a permissive default (no finding emitted). Use this for members
-   * whose applicability depends on the binding's DataType, not on its
-   * resource kind (e.g. `.contains` only makes sense on checkbox/radio
-   * answers, but the check happens elsewhere).
+   * Whether reading the member on the kind yields a list (`selected` on
+   * `checkbox`), so `<binding>.<member>.<prop>` would broadcast over it.
+   * `undefined` when the shape depends on the element's own fields.
    */
-  appliesToKind?: (kind: Resource["kind"]) => boolean | undefined;
-  /**
-   * Predicate over a resource kind: returns `true` when accessing this
-   * member yields an ARRAY (e.g. `selected` on `checkbox`/`rank`).
-   * The verifier uses this to flag the broadcast pattern
-   * `<binding>.<arrayMember>.<prop>` and steer the author toward a
-   * `[for it in <binding>.<arrayMember> : it.<prop>]` comprehension
-   * instead.
-   *
-   * Returning `undefined` means "I don't know — don't flag". Members
-   * that are always scalar (`value`, `presented`, `answered`) can omit
-   * this field entirely.
-   */
-  returnsArrayOnKind?: (kind: Resource["kind"]) => boolean | undefined;
-  /** Idiomatic example expression — used in generated docs. */
+  returnsArrayOnKind: (kind: Resource["kind"]) => boolean | undefined;
+  /** Idiomatic example expression, used in generated docs. */
   example: string;
 };
 
-// The capability predicates are sourced from the resource registry — we
-// avoid a parallel hardcoded list. The functions are shaped so they
-// accept just the `kind` discriminator.
-import {
-  exposesAnswered,
-  exposesPresented,
-  exposesValue,
-  getResourceKind,
-  RESOURCE_KINDS,
-} from "../resources/index.ts";
+import { getResourceKind, RESOURCE_KINDS } from "../resources/index.ts";
 
-const exposesPresentedByKind = (kind: Resource["kind"]): boolean =>
-  exposesPresented({ kind } as Resource);
-const exposesValueByKind = (kind: Resource["kind"]): boolean =>
-  exposesValue({ kind } as Resource);
-const exposesAnsweredByKind = (kind: Resource["kind"]): boolean =>
-  exposesAnswered({ kind } as Resource);
-
-/** Per-kind output facts live beside schemas and mappers. */
-const outputArray =
-  (name: string) =>
-  (kind: Resource["kind"]): boolean | undefined =>
-    getResourceKind(kind)?.outputs?.[name]?.array;
-
-/**
- * Members described once, for resources that declare no `members` map of
- * their own. Applicability for those resources comes from their `exposes`
- * and `outputs` facts; a resource with its own `members` overrides these.
- */
-const SHARED_EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
-  {
-    name: "value",
-    kind: "property",
-    description:
-      "The answer or value of the element. An answer is always read through `.value`: the element's name on its own is the element, not its answer, so `Q1 == 1` and `contains(Q1, 1)` are errors. Available on input bindings (`text` / `number` / `date` / `time` / `textList` / `numberList` / `radio` / `checkbox` / `rank` / the grids / `conjoint` / `recording` / `textHighlight`), `var`, and `param`.",
-    appliesToKind: exposesValueByKind,
-    example: "s2.value === 1",
-  },
-  {
-    name: "presented",
-    kind: "property",
-    description:
-      "True when execution reached this resource (the page rendered, the input was shown, or an external value was received). Used to gate downstream resources on whether an upstream one was visible. Available on runtime-presentable kinds.",
-    appliesToKind: exposesPresentedByKind,
-    example: "q3.presented",
-  },
-  {
-    name: "answered",
-    kind: "property",
-    description:
-      "True when the respondent submitted or supplied a value for this binding (distinct from `.presented`, which is only that the resource ran). Available on input bindings and `param`.",
-    appliesToKind: exposesAnsweredByKind,
-    example: "q1.answered",
-  },
-
-  {
-    name: "selected",
-    kind: "property",
-    description:
-      "The selected Choice for `radio` (a single Choice — `q.selected.label` accesses its label), or `Choice[]` for `checkbox`/`rank` (the array of selected Choices in selection / rank order). Bare member access on the array form (`q.selected.label` for a `checkbox`) is forbidden — use `[for c in q.selected : c.label]` to extract a property from every selected choice. Lookup tables / per-choice attribute bags do not exist; model them as a separate derived `var` whose `choice {}` blocks use `when = contains([...], q.value)` predicates.",
-    returnsArrayOnKind: outputArray("selected"),
-    example:
-      "q1.selected.label  // radio — single Choice; for checkbox use [for c in q1.selected : c.label]",
-  },
-];
+/** Wording for a member several kinds share; each kind describes its own. */
+const SHARED_SUMMARIES: Readonly<Record<string, string>> = {
+  value:
+    "The element's answer or value. An answer is always read through `.value`: the element's name on its own is the element, not its answer, so `Q1 == 1` and `contains(Q1, 1)` are errors.",
+  presented: "Whether the element was shown to the respondent.",
+  answered: "Whether an answer was submitted or a value supplied.",
+  selected:
+    "The picked choice or choices as records with their `value` and `label`. On a list, read a field of every record with a `for`: `[for c in Q1.selected : c.label]`.",
+};
 
 export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [
-  ...SHARED_EXPRESSION_MEMBERS,
-  ...Array.from(
-    new Map(
-      RESOURCE_KINDS.flatMap((resource) =>
-        Object.entries(resource.members ?? {}).map(
-          ([name, output]) =>
-            [
-              name,
-              {
-                name,
-                kind: output.kind ?? "property",
-                description: output.description,
-                example: output.example,
-                appliesToKind: (kind: Resource["kind"]) =>
-                  getResourceKind(kind)?.outputs?.[name]?.available ?? false,
-                returnsArrayOnKind: (kind: Resource["kind"]) =>
-                  getResourceKind(kind)?.outputs?.[name]?.array,
-              },
-            ] as const,
-        ),
-      ),
-    ).values(),
-  ).filter(
-    (member) =>
-      !SHARED_EXPRESSION_MEMBERS.some((shared) => shared.name === member.name),
-  ),
-];
+  ...new Set([
+    ...Object.keys(SHARED_SUMMARIES),
+    ...RESOURCE_KINDS.flatMap((resource) => Object.keys(resource.members)),
+  ]),
+].map((name) => {
+  const owner = RESOURCE_KINDS.find((resource) =>
+    Object.hasOwn(resource.members, name),
+  )!;
+  const own = owner.members[name]!;
+  return {
+    name,
+    kind: own.kind ?? "property",
+    description: SHARED_SUMMARIES[name] ?? own.description,
+    example: own.example,
+    appliesToKind: (kind: Resource["kind"]) =>
+      resourceKindExposesMember(kind, name),
+    returnsArrayOnKind: (kind: Resource["kind"]) =>
+      getResourceKind(kind)?.outputs?.[name]?.array,
+  };
+});
 
-/** One resource-aware view for docs, hosts and verifier, keeping unknown applicability unknown. */
+/** Every member with the descriptions of one kind, for docs, hosts and the verifier. */
 export function resourceMembers(
   kind: Resource["kind"],
 ): readonly ExpressionMemberSpec[] {
   const resource = getResourceKind(kind);
   return EXPRESSION_MEMBERS.map((member) => {
-    const own = resource?.members?.[member.name];
-    return {
-      ...member,
-      ...(own
-        ? {
-            description: own.description,
-            example: own.example,
-            kind: own.kind ?? ("property" as const),
-          }
-        : {}),
-      appliesToKind: () => resourceKindExposesMember(kind, member.name),
-      returnsArrayOnKind: () =>
-        own
-          ? resource?.outputs?.[member.name]?.array
-          : member.returnsArrayOnKind?.(kind),
-    };
+    const own = resource?.members[member.name];
+    return own
+      ? {
+          ...member,
+          description: own.description,
+          example: own.example,
+          kind: own.kind ?? ("property" as const),
+        }
+      : member;
   });
 }
 
@@ -183,24 +94,13 @@ export function getExpressionMember(
 }
 
 /**
- * Used by the verifier: resolve whether `<r.kind>` exposes the given
- * member. Returns `undefined` for "don't know, don't flag" — preserving
- * the verifier's permissive default for members that aren't in the
- * registry or for members whose applicability depends on the data type
- * rather than the resource kind.
+ * Whether elements of `kind` have `member`. Every kind's member set is
+ * closed; the result is `undefined` only for a kind that does not exist.
  */
 export function resourceKindExposesMember(
   kind: Resource["kind"],
   member: string,
 ): boolean | undefined {
   const resource = getResourceKind(kind);
-  if (resource?.members && Object.hasOwn(resource.members, member)) return true;
-  if (resource?.closedOutputs) {
-    if (member === "value" || member === "answered" || member === "presented")
-      return resource.exposes[member];
-    return resource.outputs?.[member]?.available === true;
-  }
-  const spec = MEMBERS_BY_NAME.get(member);
-  if (!spec || !spec.appliesToKind) return undefined;
-  return spec.appliesToKind(kind);
+  return resource ? Object.hasOwn(resource.members, member) : undefined;
 }

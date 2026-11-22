@@ -31,7 +31,6 @@ describe("resource declaration contract", () => {
     fromHcl: () => ({ kind: "synthetic", amount: "1" }),
   });
   it("derives snapshot validation and nullable array/member facts without parallel declarations", () => {
-    expect(spec.closedOutputs).toBe(true);
     expect(
       spec.outputType?.({ kind: "synthetic", amount: "1" }, "constructor", {
         resource: () => undefined,

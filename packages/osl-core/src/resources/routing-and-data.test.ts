@@ -179,7 +179,7 @@ group "block" {
   ${later("Q3")}
 }`;
     expect(await findings(group(""))).toEqual([]);
-    expect(await findings(group('randomize = "shuffle"'))).toEqual([
+    expect(await findings(group("randomize = true"))).toEqual([
       [
         "program[1].to",
         "low",
@@ -221,7 +221,7 @@ skip "s" {
   to   = second
 }
 group "block" {
-  randomize = "shuffle"
+  randomize = true
   ${page("first", later("Q2"))}
   ${page("second", later("Q3"))}
 }`),
