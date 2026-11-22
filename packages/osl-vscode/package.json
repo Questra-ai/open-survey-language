@@ -1,7 +1,7 @@
 {
   "name": "osl",
   "displayName": "Open Survey Language (OSL)",
-  "description": "Open Survey Language working draft: verification and editor support for .osl files.",
+  "description": "Open Survey Language 0.1 (working draft): verification and editor support for .osl files.",
   "version": "0.1.0",
   "publisher": "questra",
   "private": true,
