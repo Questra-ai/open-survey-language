@@ -150,7 +150,7 @@ export function normalize(node: Node): Node {
   }
 
   // Grid row call: `Q.row(k).value` → `Q[k]`.
-  const rowCell = flattenMatrixRowCellAccess(inner);
+  const rowCell = flattenGridRowCellAccess(inner);
   if (rowCell) return rowCell;
 
   // Redundant `.value` on an indexed grid cell: `Q[k].value` → `Q[k]`.
@@ -169,12 +169,12 @@ export function normalize(node: Node): Node {
   // Grid row answer count: `Q[k].length` / `Q.row(k).value.length`
   // → `length(Q[k])`.
   if (inner.t === "member" && !inner.computed && inner.prop === "length") {
-    const cell = extractMatrixCellAccess(inner.obj);
+    const cell = extractGridCellAccess(inner.obj);
     if (cell) {
       return {
         t: "call",
         callee: { t: "ident", name: "length" },
-        args: [matrixCellAccess(cell.name, cell.row)],
+        args: [gridCellAccess(cell.name, cell.row)],
       };
     }
   }
@@ -298,7 +298,7 @@ export function normalize(node: Node): Node {
     // re-normalization passes.
     if (
       inner.arg.op === "||" &&
-      inner.arg.children.every((c) => isMatrixCellEquality(c))
+      inner.arg.children.every((c) => isGridCellEquality(c))
     ) {
       return inner;
     }
@@ -428,8 +428,8 @@ function normalizeLog(node: Extract<Node, { t: "log" }>): Node {
   const containsSet = tryCollapseContainsDisjunctionToSet(op, chain);
   if (containsSet) return containsSet;
 
-  const matrixCollapsed = tryCollapseMatrixIndexedEqualityChain(op, chain);
-  if (matrixCollapsed) return matrixCollapsed;
+  const gridCollapsed = tryCollapseGridIndexedEqualityChain(op, chain);
+  if (gridCollapsed) return gridCollapsed;
 
   return { t: "log", op, children: chain };
 }
@@ -855,7 +855,7 @@ function sortArrayLiteralItems(
  * `.value.length` for a row answer count). Flatten `Q.row(k)` to the
  * canonical grid cell `Q[k]`.
  */
-function flattenMatrixRowCall(node: Node): Node | undefined {
+function flattenGridRowCall(node: Node): Node | undefined {
   if (node.t !== "call") return undefined;
   if (node.callee.t !== "member" || node.callee.computed) return undefined;
   if (node.callee.prop !== "row" || node.callee.obj.t !== "ident") {
@@ -872,12 +872,12 @@ function flattenMatrixRowCall(node: Node): Node | undefined {
   };
 }
 
-function flattenMatrixRowCellAccess(node: Node): Node | undefined {
+function flattenGridRowCellAccess(node: Node): Node | undefined {
   if (node.t === "member" && !node.computed && node.prop === "value") {
-    const rowCell = flattenMatrixRowCall(node.obj);
+    const rowCell = flattenGridRowCall(node.obj);
     if (rowCell) return rowCell;
   }
-  return flattenMatrixRowCall(node);
+  return flattenGridRowCall(node);
 }
 
 /**
@@ -886,12 +886,12 @@ function flattenMatrixRowCellAccess(node: Node): Node | undefined {
  * both canonicalize to `!(Q[1]===1 || Q[2]===1)` / the OR form so
  * row-count gates and `Q.value[k]` checks meet.
  */
-function tryCollapseMatrixIndexedEqualityChain(
+function tryCollapseGridIndexedEqualityChain(
   op: "&&" | "||",
   children: Node[],
 ): Node | undefined {
   const targetEq = op === "||" ? "===" : "!==";
-  let matrixName: string | undefined;
+  let gridName: string | undefined;
   let lit: number | undefined;
   const rows: number[] = [];
 
@@ -899,18 +899,18 @@ function tryCollapseMatrixIndexedEqualityChain(
     if (c.t !== "bin" || c.op !== targetEq) return undefined;
     const sides = extractEqSides(c);
     if (!sides) return undefined;
-    const cell = extractMatrixCellAccess(sides.lhs);
+    const cell = extractGridCellAccess(sides.lhs);
     if (!cell) return undefined;
-    if (matrixName === undefined) {
-      matrixName = cell.name;
+    if (gridName === undefined) {
+      gridName = cell.name;
       lit = sides.lit;
-    } else if (matrixName !== cell.name || lit !== sides.lit) {
+    } else if (gridName !== cell.name || lit !== sides.lit) {
       return undefined;
     }
     rows.push(cell.row);
   }
 
-  if (!matrixName || lit === undefined || rows.length < 2) return undefined;
+  if (!gridName || lit === undefined || rows.length < 2) return undefined;
   rows.sort((a, b) => a - b);
   const dedup: number[] = [];
   for (const r of rows) {
@@ -921,7 +921,7 @@ function tryCollapseMatrixIndexedEqualityChain(
   const orChildren: Node[] = dedup.map((row) => ({
     t: "bin",
     op: "===",
-    left: matrixCellAccess(matrixName, row),
+    left: gridCellAccess(gridName, row),
     right: { t: "lit", v: lit },
   }));
   const orNode: Node = { t: "log", op: "||", children: orChildren };
@@ -929,7 +929,7 @@ function tryCollapseMatrixIndexedEqualityChain(
   return { t: "unary", op: "!", arg: orNode };
 }
 
-export function extractMatrixCellAccess(
+export function extractGridCellAccess(
   node: Node,
 ): { name: string; row: number } | undefined {
   if (node.t !== "member" || !node.computed || !/^\d+$/.test(node.prop)) {
@@ -939,7 +939,7 @@ export function extractMatrixCellAccess(
   return { name: node.obj.name, row: Number(node.prop) };
 }
 
-function matrixCellAccess(name: string, row: number): Node {
+function gridCellAccess(name: string, row: number): Node {
   return {
     t: "member",
     obj: { t: "ident", name },
@@ -948,11 +948,11 @@ function matrixCellAccess(name: string, row: number): Node {
   };
 }
 
-function isMatrixCellEquality(node: Node): boolean {
+function isGridCellEquality(node: Node): boolean {
   if (node.t !== "bin" || node.op !== "===") return false;
   const sides = extractEqSides(node);
   if (!sides) return false;
-  return extractMatrixCellAccess(sides.lhs) !== undefined;
+  return extractGridCellAccess(sides.lhs) !== undefined;
 }
 
 function tryCollapseContainsRangeToBin(args: Node[]): Node | undefined {

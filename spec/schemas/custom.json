@@ -79,7 +79,7 @@
       "type": "object",
       "propertyNames": { "type": "string" },
       "additionalProperties": { "$ref": "#/$defs/JsonValue" },
-      "description": "JSON Schema for one output, limited to the keywords type, properties, required, items, enum, minimum, maximum, minItems, maxItems, minLength and maxLength, and the types string, integer, number, array and object. The verifier checks the subset."
+      "description": "JSON Schema for one output, limited to the keywords type, properties, required, items, enum, minimum, maximum, minItems, maxItems, minLength and maxLength, and the types string, integer, number, boolean, array and object. The verifier checks the subset."
     },
     "JsonValue": {
       "description": "A JSON value.",

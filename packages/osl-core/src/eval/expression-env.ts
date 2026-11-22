@@ -106,11 +106,11 @@ export function mergeEnvs(
   for (const k of primary.multiSelectAsks ?? []) multiSelectAsks.add(k);
   const anchorWhens = new Map(secondary.anchorWhens ?? []);
   for (const [k, v] of primary.anchorWhens ?? []) anchorWhens.set(k, v);
-  const matrixPickOneMemberCode = new Map(
-    secondary.matrixPickOneMemberCode ?? [],
+  const radioGridSingleColumnCode = new Map(
+    secondary.radioGridSingleColumnCode ?? [],
   );
-  for (const [k, v] of primary.matrixPickOneMemberCode ?? []) {
-    matrixPickOneMemberCode.set(k, v);
+  for (const [k, v] of primary.radioGridSingleColumnCode ?? []) {
+    radioGridSingleColumnCode.set(k, v);
   }
   const identAliases = new Map(secondary.identAliases ?? []);
   for (const [k, v] of primary.identAliases ?? []) identAliases.set(k, v);
@@ -123,8 +123,10 @@ export function mergeEnvs(
       singleSelectUpperBounds.size > 0 ? singleSelectUpperBounds : undefined,
     multiSelectAsks: multiSelectAsks.size > 0 ? multiSelectAsks : undefined,
     anchorWhens: anchorWhens.size > 0 ? anchorWhens : undefined,
-    matrixPickOneMemberCode:
-      matrixPickOneMemberCode.size > 0 ? matrixPickOneMemberCode : undefined,
+    radioGridSingleColumnCode:
+      radioGridSingleColumnCode.size > 0
+        ? radioGridSingleColumnCode
+        : undefined,
     identAliases: identAliases.size > 0 ? identAliases : undefined,
   };
 }
@@ -144,7 +146,7 @@ export function buildEnvFromProgram(program: Program): EquivalenceEnv {
     string,
     ReturnType<typeof parseExpressionForDef>
   >();
-  const matrixPickOneMemberCode = new Map<string, number>();
+  const radioGridSingleColumnCode = new Map<string, number>();
 
   function visit(resource: Resource): void {
     if ("when" in resource && resource.when) {
@@ -173,9 +175,9 @@ export function buildEnvFromProgram(program: Program): EquivalenceEnv {
         break;
       }
       case "radioGrid": {
-        const colCode = inferSingleMatrixColumnCode(resource.columns);
+        const colCode = inferSingleGridColumnCode(resource.columns);
         if (colCode !== undefined) {
-          matrixPickOneMemberCode.set(resource.name, colCode);
+          radioGridSingleColumnCode.set(resource.name, colCode);
         }
         break;
       }
@@ -205,8 +207,10 @@ export function buildEnvFromProgram(program: Program): EquivalenceEnv {
       singleSelectUpperBounds.size > 0 ? singleSelectUpperBounds : undefined,
     multiSelectAsks: multiSelectAsks.size > 0 ? multiSelectAsks : undefined,
     anchorWhens: filterDefs(anchorWhens),
-    matrixPickOneMemberCode:
-      matrixPickOneMemberCode.size > 0 ? matrixPickOneMemberCode : undefined,
+    radioGridSingleColumnCode:
+      radioGridSingleColumnCode.size > 0
+        ? radioGridSingleColumnCode
+        : undefined,
   };
 }
 
@@ -215,7 +219,7 @@ export function buildEnvFromProgram(program: Program): EquivalenceEnv {
  * the only answer a non-empty row can carry — so a row answer-count check
  * and `Q[row] !== code` are interchangeable.
  */
-function inferSingleMatrixColumnCode(source: {
+function inferSingleGridColumnCode(source: {
   kind: string;
 }): number | undefined {
   if (source.kind !== "static") return undefined;

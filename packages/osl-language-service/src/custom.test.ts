@@ -61,7 +61,7 @@ describe("custom authoring", () => {
       ],
       [
         "first",
-        "an output schema needs a type: string, integer, number, array or object",
+        "an output schema needs a type: string, integer, number, boolean, array or object",
       ],
     ]);
   });

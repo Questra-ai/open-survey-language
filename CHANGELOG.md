@@ -74,7 +74,8 @@ so this entry describes the language as it is, not how it got here.
   translated), with an optional translated `prompt` and `instructions`. Its
   `outputs` are declared as JSON Schema limited to `type`, `properties`,
   `required`, `items`, `enum`, `minimum`, `maximum`, `minItems`, `maxItems`,
-  `minLength` and `maxLength`; later expressions read each declared output by
+  `minLength` and `maxLength`, and to the types `string`, `integer`, `number`,
+  `boolean`, `array` and `object`; later expressions read each declared output by
   name, typed from its schema, and reading any other is an error. A host accepts
   only the declared outputs, each matching its schema, and every `validation`
   rule must hold.

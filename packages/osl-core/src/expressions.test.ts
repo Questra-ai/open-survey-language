@@ -1208,7 +1208,7 @@ describe("expression equivalence", () => {
 
   describe("grid row / cell access equivalence", () => {
     const gridEnv: EquivalenceEnv = {
-      matrixPickOneMemberCode: new Map([["Q1", 1]]),
+      radioGridSingleColumnCode: new Map([["Q1", 1]]),
     };
 
     it("serializes computed cell indices", () => {

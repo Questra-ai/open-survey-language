@@ -61,6 +61,7 @@ export const OUTPUT_SCHEMA_TYPES = [
   "string",
   "integer",
   "number",
+  "boolean",
   "array",
   "object",
 ] as const;
@@ -96,7 +97,7 @@ export const CustomOutputSchemaSchema = z
   .meta({
     id: "CustomOutputSchema",
     description:
-      "JSON Schema for one output, limited to the keywords type, properties, required, items, enum, minimum, maximum, minItems, maxItems, minLength and maxLength, and the types string, integer, number, array and object. The verifier checks the subset.",
+      "JSON Schema for one output, limited to the keywords type, properties, required, items, enum, minimum, maximum, minItems, maxItems, minLength and maxLength, and the types string, integer, number, boolean, array and object. The verifier checks the subset.",
   });
 
 /** @public */
@@ -307,7 +308,7 @@ export function outputSchemaIssues(
 
 /**
  * The expression type of a value matching an output schema: `string`,
- * `integer` or `number`; an array of its `items` (unknown when they are not
+ * `integer`, `number` or `boolean`; an array of its `items` (unknown when they are not
  * declared); an object of its declared `properties`, open to others as JSON
  * Schema is. A schema outside the subset is unknown.
  * @public
@@ -318,6 +319,7 @@ export function outputSchemaValueType(schema: unknown): ValueType {
     case "string":
     case "integer":
     case "number":
+    case "boolean":
       return schema.type;
     case "array":
       return arrayType(

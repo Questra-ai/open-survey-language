@@ -31,7 +31,7 @@
  *     body of `Qy.when` when the env declares it.
  */
 import { mapChildren, type Node } from "./parse.ts";
-import { extractMatrixCellAccess, normalize } from "./normalize.ts";
+import { extractGridCellAccess, normalize } from "./normalize.ts";
 
 /**
  * Optional environment for equivalence checking. All fields are populated
@@ -69,7 +69,7 @@ import { extractMatrixCellAccess, normalize } from "./normalize.ts";
  *     `Qy.presented` rewrites to the parsed body of `Qy.when`. Cycle
  *     protection at substitution time prevents `Qa.when = "Qb.presented"`,
  *     `Qb.when = "Qa.presented"` cycles from infinite-recursing.
- *   - `matrixPickOneMemberCode`: for `radioGrid` inputs with exactly one
+ *   - `radioGridSingleColumnCode`: for `radioGrid` inputs with exactly one
  *     column, records the column code
  *     that denotes "selected / yes" on a row. The comparator folds
  *     `Q.row(k).value.length < 1` (empty row) onto
@@ -86,7 +86,7 @@ export type EquivalenceEnv = {
   /** `checkbox` / `rank` bindings where `.value == N` means `contains(Q, N)`. */
   multiSelectAsks?: ReadonlySet<string>;
   anchorWhens?: ReadonlyMap<string, Node>;
-  matrixPickOneMemberCode?: ReadonlyMap<string, number>;
+  radioGridSingleColumnCode?: ReadonlyMap<string, number>;
   identAliases?: ReadonlyMap<string, string>;
 };
 
@@ -149,10 +149,10 @@ export function normalizeWithEnv(node: Node, env: EquivalenceEnv): Node {
     // `contains([1..N], Q.value)` already lands on.
     result = normalize(result);
   }
-  if (env.matrixPickOneMemberCode && env.matrixPickOneMemberCode.size > 0) {
-    result = applyMatrixPickOneRowEmptyFolding(
+  if (env.radioGridSingleColumnCode && env.radioGridSingleColumnCode.size > 0) {
+    result = applyRadioGridRowEmptyFolding(
       result,
-      env.matrixPickOneMemberCode,
+      env.radioGridSingleColumnCode,
     );
     result = normalize(result);
   }
@@ -257,26 +257,26 @@ function substituteDefs(
  */
 /**
  * For the rows of a single-column `radioGrid`, the row answer count
- * (`length(Q[k]) < 1`) and the cell inequality (`Q[k] !== memberCode`)
+ * (`length(Q[k]) < 1`) and the cell inequality (`Q[k] !== columnCode`)
  * denote the same predicate. Only fires when the env declares the grid
  * has exactly one column (see `buildEnvFromProgram`).
  */
-function applyMatrixPickOneRowEmptyFolding(
+function applyRadioGridRowEmptyFolding(
   node: Node,
-  memberCodes: ReadonlyMap<string, number>,
+  columnCodes: ReadonlyMap<string, number>,
 ): Node {
   function visit(n: Node): Node {
     const recursed = mapChildren(n, visit);
     if (recursed.t !== "bin") return recursed;
     const empty = extractLengthCellEmptyComparison(recursed);
     if (!empty) return recursed;
-    const memberCode = memberCodes.get(empty.name);
-    if (memberCode === undefined) return recursed;
+    const columnCode = columnCodes.get(empty.name);
+    if (columnCode === undefined) return recursed;
     return {
       t: "bin",
       op: "!==",
-      left: matrixCellNode(empty.name, empty.row),
-      right: { t: "lit", v: memberCode },
+      left: gridCellNode(empty.name, empty.row),
+      right: { t: "lit", v: columnCode },
     };
   }
   return visit(node);
@@ -301,7 +301,7 @@ function extractLengthCellEmptyComparison(
   }
 
   if (!lengthCall || threshold === undefined) return undefined;
-  const cell = extractMatrixCellAccess(lengthCall.args[0]!);
+  const cell = extractGridCellAccess(lengthCall.args[0]!);
   if (!cell) return undefined;
 
   const isEmpty =
@@ -320,7 +320,7 @@ function asLengthOf(n: Node): Extract<Node, { t: "call" }> | undefined {
   return n;
 }
 
-function matrixCellNode(name: string, row: number): Node {
+function gridCellNode(name: string, row: number): Node {
   return {
     t: "member",
     obj: { t: "ident", name },

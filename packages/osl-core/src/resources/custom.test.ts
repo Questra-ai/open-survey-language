@@ -192,6 +192,47 @@ describe("custom", () => {
     expect(typeOf(p, "Q5.presented")).toBe("boolean");
   });
 
+  it("types a boolean output as boolean, inside objects and lists too", async () => {
+    const p = await program(
+      `${shelf}custom "Q6" {
+  component = "acme/consent"
+  outputs = {
+    agreed = { type = "boolean" }
+    flags  = { type = "array", items = { type = "boolean" } }
+    detail = {
+      type       = "object"
+      properties = { ok = { type = "boolean" } }
+      required   = ["ok"]
+    }
+  }
+}
+var "proceed" {
+  type       = "boolean"
+  expression = Q6.agreed && Q6.detail.ok
+}
+var "count" {
+  type       = "number"
+  expression = Q6.agreed
+}
+`,
+    );
+    expect(typeOf(p, "Q6.agreed")).toBe("boolean | null");
+    expect(typeOf(p, "Q6.flags")).toBe("Array<boolean> | null");
+    expect(typeOf(p, "Q6.detail.ok")).toBe("boolean");
+    expect(findings(p)).toEqual([
+      [
+        "program[5].expression",
+        "low",
+        "expression produces boolean | null but this field expects number",
+      ],
+    ]);
+    expect(
+      customOutputsJsonSchema(
+        p[3] as Parameters<typeof customOutputsJsonSchema>[0],
+      ).properties,
+    ).toMatchObject({ agreed: { type: "boolean" } });
+  });
+
   it("checks later expressions against the declared types", async () => {
     const p = await program(
       shelf +
@@ -359,25 +400,25 @@ describe("custom output schemas", () => {
     );
   });
 
-  it("reject a missing or unknown type, including boolean", async () => {
+  it("reject a missing or unknown type", async () => {
     const p = await withOutputs(
-      'a = { enum = ["x"] }\nb = { type = "boolean" }\nc = { type = ["string", "null"] }',
+      'a = { enum = ["x"] }\nb = { type = "null" }\nc = { type = ["string", "null"] }',
     );
     expect(findings(p)).toEqual([
       [
         'program[0].outputs["a"]',
         "low",
-        "an output schema needs a type: string, integer, number, array or object",
+        "an output schema needs a type: string, integer, number, boolean, array or object",
       ],
       [
         'program[0].outputs["b"]["type"]',
         "low",
-        "type must be string, integer, number, array or object",
+        "type must be string, integer, number, boolean, array or object",
       ],
       [
         'program[0].outputs["c"]["type"]',
         "low",
-        "type must be string, integer, number, array or object",
+        "type must be string, integer, number, boolean, array or object",
       ],
     ]);
   });
@@ -390,6 +431,8 @@ describe("custom output schemas", () => {
         'c = { type = "array", properties = {} }',
         'd = { type = "object", items = { type = "string" } }',
         'e = { type = "array", enum = [[1]] }',
+        'f = { type = "boolean", enum = [true] }',
+        'g = { type = "boolean", minimum = 0 }',
       ].join("\n"),
     );
     expect(findings(p)).toEqual([
@@ -417,6 +460,16 @@ describe("custom output schemas", () => {
         'program[0].outputs["e"]["enum"]',
         "low",
         "enum applies only to string, integer or number schemas, not array",
+      ],
+      [
+        'program[0].outputs["f"]["enum"]',
+        "low",
+        "enum applies only to string, integer or number schemas, not boolean",
+      ],
+      [
+        'program[0].outputs["g"]["minimum"]',
+        "low",
+        "minimum applies only to integer or number schemas, not boolean",
       ],
     ]);
   });

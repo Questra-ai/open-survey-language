@@ -63,15 +63,15 @@ Like every element, it accepts opaque [`annotations`](../language.md#annotations
 
 Each output is declared with real [JSON Schema](https://json-schema.org/), the vocabulary component authors already know and that every language can validate. Only this subset is accepted:
 
-| Keyword                  | Applies to                    | Value                                                   |
-| ------------------------ | ----------------------------- | ------------------------------------------------------- |
-| `type`                   | every schema; required        | One of `string`, `integer`, `number`, `array`, `object` |
-| `enum`                   | `string`, `integer`, `number` | A nonempty list of distinct values of that type         |
-| `minimum`, `maximum`     | `integer`, `number`           | Numbers; `minimum` does not exceed `maximum`            |
-| `minLength`, `maxLength` | `string`                      | Whole numbers of at least 0                             |
-| `items`                  | `array`                       | One schema for every item                               |
-| `minItems`, `maxItems`   | `array`                       | Whole numbers of at least 0                             |
-| `properties`, `required` | `object`                      | A map of names to schemas; a list of those names        |
+| Keyword                  | Applies to                    | Value                                                              |
+| ------------------------ | ----------------------------- | ------------------------------------------------------------------ |
+| `type`                   | every schema; required        | One of `string`, `integer`, `number`, `boolean`, `array`, `object` |
+| `enum`                   | `string`, `integer`, `number` | A nonempty list of distinct values of that type                    |
+| `minimum`, `maximum`     | `integer`, `number`           | Numbers; `minimum` does not exceed `maximum`                       |
+| `minLength`, `maxLength` | `string`                      | Whole numbers of at least 0                                        |
+| `items`                  | `array`                       | One schema for every item                                          |
+| `minItems`, `maxItems`   | `array`                       | Whole numbers of at least 0                                        |
+| `properties`, `required` | `object`                      | A map of names to schemas; a list of those names                   |
 
 Any other keyword, `pattern` included, is an error located at that keyword, and so is a keyword on a type it does not apply to. An output may be declared loosely (`{ type = "array" }`) or in full; the more that is declared, the more a host checks. An output may not be called `answered` or `presented`, and its name is an identifier.
 
@@ -84,6 +84,7 @@ A custom element exposes exactly the outputs it declares, plus `answered` and `p
 | `string`    | string                                                                                   |
 | `integer`   | integer                                                                                  |
 | `number`    | number                                                                                   |
+| `boolean`   | boolean                                                                                  |
 | `array`     | a list of its `items` type, or of unknown values when `items` is not declared            |
 | `object`    | an object with its declared `properties`, optional unless `required`, and open to others |
 
