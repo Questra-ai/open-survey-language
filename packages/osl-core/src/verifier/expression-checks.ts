@@ -24,6 +24,7 @@ import {
 import type { Finding, Scope } from "../resources/registry.ts";
 import { PageOutputSchema } from "../resources/page.ts";
 import { isQuotaCell } from "../resources/quota.ts";
+import { isCustomOutput } from "../resources/custom.ts";
 import { memberAvailableOn } from "../resources/definition.ts";
 import { getResourceKind } from "../resources/index.ts";
 import { checkTableColumnReferences } from "./table-columns.ts";
@@ -184,6 +185,22 @@ export function checkExpressionScope(
       if (kind === "quota") {
         const quota = scope.resourceScopes?.resources.get(ref.root);
         if (quota?.kind === "quota" && isQuotaCell(quota, ref.member)) continue;
+      }
+
+      // A custom element exposes exactly the outputs it declares, typed by
+      // their schemas, beside `answered` and `presented`.
+      if (kind === "custom") {
+        const custom = scope.resourceScopes?.resources.get(ref.root);
+        if (custom?.kind !== "custom" || isCustomOutput(custom, ref.member))
+          continue;
+        if (ref.member !== "answered" && ref.member !== "presented") {
+          findings.push({
+            path,
+            level: "low",
+            reason: `expression references "${ref.root}.${ref.member}" but custom "${ref.root}" declares no output "${ref.member}"`,
+          });
+          continue;
+        }
       }
 
       // Matrix `<X>.r<digits>` shorthand — a convention in which row IDs

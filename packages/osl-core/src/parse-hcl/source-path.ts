@@ -196,9 +196,10 @@ export function sourceRangeForProgramPath(
           start + found.index + found[1]!.length,
         );
       }
-      // Opaque annotation entries are reported at their key; entries of
-      // other maps at the entry's value.
-      if (!quoted[2] && field[1] === "annotations") return child.keyRange;
+      // Opaque annotation entries and output schema keywords are reported at
+      // their key; entries of other maps at the entry's value.
+      if (!quoted[2] && (field[1] === "annotations" || field[1] === "outputs"))
+        return child.keyRange;
       start = child.valueOffset ?? child.offset;
       end = child.endOffset;
       while (end > start && /\s/.test(text[end - 1]!)) end -= 1;

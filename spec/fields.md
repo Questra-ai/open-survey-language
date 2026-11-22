@@ -506,6 +506,28 @@ Output members with unresolved applicability: none. Acceptance is not a complete
 
 Output schema: [table](outputs/table.json). Cross-field refinements remain normative in the resource module.
 
+## custom
+
+[custom element guide](elements/custom.md)
+
+Something no other element describes: a `component` the host renders, given `props` (expressions) and recording the `outputs` it declares as JSON Schema. Later logic reads each declared output by name; reading any other is an error.
+
+HCL form: one quoted identifier label.
+
+Fields: `annotations`, `component`, `instructions`, `messages`, `optional`, `outputs`, `page`, `prompt`, `props`, `validation`, `when`.
+
+Output members accepted by kind checks: [presented](expressions.md#presented), [answered](expressions.md#answered).
+
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
+
+[Complete normalized schema](schemas/custom.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/custom.ts)
+
+Output schema: [custom](outputs/custom.json). Cross-field refinements remain normative in the resource module.
+
+- **answered**: The component returned its outputs and they were accepted: each matched its schema and every `validation` rule held. Example: `Q5.answered`.
+
+- **presented**: Execution presented this element: it was reached and its `when` held. Example: `Q5.presented`.
+
 ## skip
 
 [skip element guide](elements/skip.md)

@@ -127,6 +127,19 @@ var "score" {
  expression=age.value * 2
 }
 
+# custom
+custom "shelf" {
+  prompt="Click the products that catch your eye."
+ component="acme/heatmap-click"
+ when=age.value >= 18
+ props={ image=file("shelf.png").url, maxClicks=3 }
+ outputs={
+  count={ type="integer", minimum=0, maximum=3 }
+  regions={ type="array", items={ type="string" } }
+ }
+ validation=[{ expression=length(shelf.regions) <= shelf.count }]
+}
+
 # quota
 quota "targets" {
  cell "adults" {

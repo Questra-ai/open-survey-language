@@ -112,6 +112,10 @@
     "selected": [null, null]
   },
   "table": {},
+  "custom": {
+    "answered": [true, false],
+    "presented": [true, false]
+  },
   "skip": {},
   "quota": {
     "cells": [true, true]

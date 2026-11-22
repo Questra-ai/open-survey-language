@@ -290,6 +290,8 @@ function expressionKey(key: string, parentKey?: string): string {
   if (parentKey === "call" && key === "args") return "expression";
   if (parentKey === "maxdiff" && key === "items") return "expression";
   if (parentKey === "answer" && key === "target") return "expression";
+  // A custom element's props are expressions, whatever they are called.
+  if (parentKey === "props") return "expression";
   return key;
 }
 

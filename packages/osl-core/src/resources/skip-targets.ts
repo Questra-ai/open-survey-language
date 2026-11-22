@@ -20,6 +20,7 @@ export const SKIP_TARGET_KINDS: ReadonlySet<Resource["kind"]> = new Set([
   "conjoint",
   "recording",
   "textHighlight",
+  "custom",
   "display",
 ]);
 

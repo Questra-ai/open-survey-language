@@ -499,6 +499,18 @@ export function hoverOsl(
           value: `**${receiver}.${word.word}**${context.env ? ` → ${formatValueType(context.env.resolve(quota.name, word.word))}` : ""}\n\nQuota cell. \`.full\` is true once the cell has reached its \`limit\`.`,
         },
       };
+    const custom = quota;
+    if (
+      custom?.kind === "custom" &&
+      Object.hasOwn(custom.outputs ?? {}, word.word)
+    )
+      return {
+        range: word.range,
+        contents: {
+          kind: "markdown",
+          value: `**${receiver}.${word.word}**${context.env ? ` → ${formatValueType(context.env.resolve(custom.name, word.word))}` : ""}\n\nOutput declared by custom \`${custom.name}\`; null until it is answered.`,
+        },
+      };
     const member = declaration
       ? resourceMembers(
           declaration.kind as import("@questra-ai/osl-core/portable").Resource["kind"],
@@ -1005,6 +1017,16 @@ function expressionCompletions(
           ? formatValueType(context.env.resolve(declared.name, cell.name))
           : "quota cell",
         insertText: cell.name,
+      }));
+    // A custom element's declared outputs are read by name.
+    if (declared?.kind === "custom")
+      lifted = Object.keys(declared.outputs ?? {}).map((output) => ({
+        label: output,
+        kind: "property" as const,
+        detail: context.env
+          ? formatValueType(context.env.resolve(declared.name, output))
+          : "custom output",
+        insertText: output,
       }));
     if (declaration)
       return [

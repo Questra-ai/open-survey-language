@@ -39,6 +39,7 @@ import {
 } from "./text-highlight.ts";
 import { terminateKind, type TerminateResource } from "./terminate.ts";
 import { outcomeKind, type OutcomeResource } from "./outcome.ts";
+import { customKind, type CustomResource } from "./custom.ts";
 
 export const RESOURCE_MANIFEST = [
   pageKind,
@@ -64,6 +65,7 @@ export const RESOURCE_MANIFEST = [
   outcomeKind,
   choiceListKind,
   tableKind,
+  customKind,
   skipKind,
   quotaKind,
   sampleKind,

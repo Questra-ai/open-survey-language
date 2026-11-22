@@ -29,6 +29,7 @@ export const RESOURCE_SOURCE_PATHS: Readonly<Record<string, string>> = {
   textHighlight: "text-highlight.ts",
   terminate: "terminate.ts",
   outcome: "outcome.ts",
+  custom: "custom.ts",
 };
 export { CheckboxAnswerSchema } from "./checkbox-answer.ts";
 export type { CheckboxAnswer } from "./checkbox-answer.ts";
@@ -40,6 +41,12 @@ export type { ChoiceListResource } from "./choice-list.ts";
 export { ChoiceListOutputsSchema } from "./choice-list.ts";
 export type { ChoiceListOutputs } from "./choice-list.ts";
 export { choiceListOutputs } from "./choice-list.ts";
+export { CustomOutputSchemaSchema } from "./custom.ts";
+export { CustomResourceSchema } from "./custom.ts";
+export type { CustomResource } from "./custom.ts";
+export { outputSchemaIssues } from "./custom.ts";
+export { outputSchemaValueType } from "./custom.ts";
+export { customOutputsJsonSchema } from "./custom.ts";
 export { DateResourceSchema } from "./date.ts";
 export type { DateResource } from "./date.ts";
 export { NumberListResourceSchema } from "./number-list.ts";

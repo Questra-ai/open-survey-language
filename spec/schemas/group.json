@@ -3076,6 +3076,82 @@
         {
           "type": "object",
           "properties": {
+            "kind": { "type": "string", "const": "custom" },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "component": { "type": "string", "pattern": "^\\S+$" },
+            "props": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "additionalProperties": { "type": "string", "minLength": 1 }
+            },
+            "outputs": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              },
+              "additionalProperties": { "$ref": "#/$defs/CustomOutputSchema" }
+            },
+            "prompt": { "type": "string" },
+            "instructions": { "type": "string" },
+            "validation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "expression": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["expression"],
+                "additionalProperties": false
+              }
+            },
+            "optional": { "type": "boolean" },
+            "messages": {
+              "type": "object",
+              "properties": { "required": { "type": "string" } },
+              "additionalProperties": false
+            },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "page": {
+              "type": "object",
+              "properties": {
+                "kind": { "type": "string", "const": "resourceReference" },
+                "targetKind": { "type": "string", "const": "page" },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                }
+              },
+              "required": ["kind", "targetKind", "name"],
+              "additionalProperties": false
+            },
+            "when": { "type": "string", "minLength": 1 }
+          },
+          "required": ["kind", "name", "component", "outputs"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "kind": { "type": "string", "const": "skip" },
             "name": {
               "type": "string",
@@ -3530,6 +3606,27 @@
           "type": "object",
           "propertyNames": { "type": "string" },
           "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+        }
+      ]
+    },
+    "CustomOutputSchema": {
+      "type": "object",
+      "propertyNames": { "type": "string" },
+      "additionalProperties": { "$ref": "#/$defs/JsonValue" },
+      "description": "JSON Schema for one output, limited to the keywords type, properties, required, items, enum, minimum, maximum, minItems, maxItems, minLength and maxLength, and the types string, integer, number, array and object. The verifier checks the subset."
+    },
+    "JsonValue": {
+      "description": "A JSON value.",
+      "anyOf": [
+        { "type": "string" },
+        { "type": "number" },
+        { "type": "boolean" },
+        { "type": "null" },
+        { "type": "array", "items": { "$ref": "#/$defs/JsonValue" } },
+        {
+          "type": "object",
+          "propertyNames": { "type": "string" },
+          "additionalProperties": { "$ref": "#/$defs/JsonValue" }
         }
       ]
     }

@@ -194,7 +194,7 @@ Shared contract (resource-specific contracts below take precedence): True when e
 
 Kind: property. Example: `q3.presented`.
 
-Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, display, group.
+Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, display, custom, group.
 
 **text**: Execution presented this element; false also for an answer recorded by autoSet. Example: `city.presented`.
 
@@ -216,13 +216,15 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 
 **display**: True when the display was shown to the respondent: execution reached it and its `when` held. Example: `intro.presented`.
 
+**custom**: Execution presented this element: it was reached and its `when` held. Example: `Q5.presented`.
+
 ### answered
 
 Shared contract (resource-specific contracts below take precedence): True when the respondent submitted or supplied a value for this binding (distinct from `.presented`, which is only that the resource ran). Available on input bindings and `param`.
 
 Kind: property. Example: `q1.answered`.
 
-Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight.
+Resource kinds not ruled out by the registry: text, number, date, time, textList, numberList, recording, radio, checkbox, rank, matrix, maxdiff, conjoint, textHighlight, custom.
 
 **text**: An answer or an opt-out was submitted. Example: `city.answered`.
 
@@ -241,6 +243,8 @@ Resource kinds not ruled out by the registry: text, number, date, time, textList
 **checkbox**: An answer was submitted. Example: `pick.answered`.
 
 **rank**: An answer was submitted. Example: `order.answered`.
+
+**custom**: The component returned its outputs and they were accepted: each matched its schema and every `validation` rule held. Example: `Q5.answered`.
 
 ### selected
 
