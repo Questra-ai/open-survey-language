@@ -184,7 +184,6 @@ describe("expandLoopSource", () => {
       {
         kind: "var",
         name: "TourismBlockOrder",
-        type: "array",
         expression: `shuffle([
           { value = "Q18", label = "benefits" },
           { value = "Q19", label = "issues" },
@@ -210,7 +209,6 @@ describe("expandLoopSource", () => {
       {
         kind: "var",
         name: "BlockOrder",
-        type: "array",
         expression: `[
           { value = "A", label = "first" },
           { value = "B", label = "second" },

@@ -6,9 +6,11 @@ metadata {
   locale = "en"
 }
 
+# An outcome's message is translated; its label is for reporting and is not.
 outcome "inactive" {
   label       = "No activities"
   disposition = "screenOut"
+  message     = "Thank you. This survey is about activities you have tried."
 }
 
 radio "frequency" {
@@ -33,6 +35,5 @@ checkbox "activities" {
 
 terminate "noActivities" {
   when    = contains(activities.value, "none")
-  code    = "inactive"
-  message = "Thank you. This survey is about activities you have tried."
+  outcome = inactive
 }

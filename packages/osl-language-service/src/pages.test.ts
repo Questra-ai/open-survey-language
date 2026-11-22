@@ -103,7 +103,7 @@ it("completes, hovers and navigates the identity member at both relationship and
     service.references(source, identity + 1).map((r) => r.range.start.line),
   ).toEqual([5, 1]);
   const expression =
-    source + 'var "Identity" {\n type = "string"\n expression = Intro.id\n}\n';
+    source + 'var "Identity" {\n type = "text"\n expression = Intro.id\n}\n';
   expect((await service.diagnostics(expression)).diagnostics).toEqual([]);
   const offset = expression.lastIndexOf("Intro.id") + 6;
   expect(service.hover(expression, offset + 1)?.markdown).toContain("string");

@@ -595,155 +595,136 @@ radio "Q1H" {
     });
   });
 
-  it("parses top-level quota resources with mixed constraint families", async () => {
-    const hcl = `
-metadata {
-  name = "Quota Study"
-}
+  it("parses quota cells, the optional outcome reference and the quota's own when", async () => {
+    const r = await compileHcl(`
+outcome "quotaFull" { disposition = "overQuota" }
 
 quota "productCell" {
-  bucket "powder" {
-    when   = contains(Q0A, 1)
-    target = 320
+  when    = S0A.value == 1
+  outcome = quotaFull
+
+  cell "powder" {
+    when  = contains(Q0A.value, 1)
+    limit = 320
   }
-  bucket "creamSoft" {
-    when   = contains(Q0A, 2)
-    target = 320
+  cell "creamSoft" {
+    when  = contains(Q0A.value, 2)
+    limit = 0
   }
 }
-
-quota "costSensitivity" {
-  bucket "lowestPrice" {
-    when = S10c == 1
-    max  = 160
-  }
-  bucket "premiumOrNoFactor" {
-    when = S10c == 3 || S10c == 4
-    min  = 400
-  }
-  bucket "balanced" {
-    when = S10c == 2
-    min  = 100
-    max  = 300
-  }
-}
-
-quota "ageDistribution" {
-  when = S0A == 1
-
-  bucket "age18To34" { when = contains([1, 2], hS2b.value) }
-  bucket "age35To54" { when = contains([3, 4], hS2b.value) }
-  bucket "age55Plus" { when = hS2b.value == 5 }
-}
-`;
-    const r = await compileHcl(hcl);
+`);
     expect(r.error).toBeUndefined();
-
-    // Bucket order in the IR is hcl2json's labeled-key order (alphabetical).
-    // This is intentional — bucket evaluation is parallel against each
-    // respondent, so ordering has no execution semantics.
-    const productCell = r.program!.find(
-      (p) =>
-        p.kind === "quota" && (p as { name: string }).name === "productCell",
-    ) as { buckets: Array<{ name: string; when: string; target?: number }> };
-    expect(productCell.buckets).toEqual(
-      expect.arrayContaining([
-        { name: "powder", when: "contains(Q0A, 1)", target: 320 },
-        { name: "creamSoft", when: "contains(Q0A, 2)", target: 320 },
+    const quota = ProgramSchema.parse(r.program)[1];
+    expect(quota).toEqual({
+      kind: "quota",
+      name: "productCell",
+      when: "S0A.value == 1",
+      outcome: "quotaFull",
+      cells: expect.arrayContaining([
+        { name: "powder", when: "contains(Q0A.value, 1)", limit: 320 },
+        { name: "creamSoft", when: "contains(Q0A.value, 2)", limit: 0 },
       ]),
-    );
-    expect(productCell.buckets).toHaveLength(2);
-
-    const costSensitivity = r.program!.find(
-      (p) =>
-        p.kind === "quota" &&
-        (p as { name: string }).name === "costSensitivity",
-    ) as {
-      buckets: Array<{
-        name: string;
-        when: string;
-        target?: number;
-        max?: number;
-        min?: number;
-      }>;
-    };
-    expect(costSensitivity).not.toHaveProperty("total");
-    expect(costSensitivity.buckets).toEqual(
-      expect.arrayContaining([
-        { name: "lowestPrice", when: "S10c == 1", max: 160 },
-        { name: "premiumOrNoFactor", when: "S10c == 3 || S10c == 4", min: 400 },
-        { name: "balanced", when: "S10c == 2", min: 100, max: 300 },
-      ]),
-    );
-
-    const ageDistribution = r.program!.find(
-      (p) =>
-        p.kind === "quota" &&
-        (p as { name: string }).name === "ageDistribution",
-    ) as {
-      when?: string;
-      buckets: Array<{ name: string; when: string; target?: number }>;
-    };
-    expect(ageDistribution.when).toBe("S0A == 1");
-    expect(ageDistribution.buckets).toEqual(
-      expect.arrayContaining([
-        { name: "age18To34", when: "contains([1, 2], hS2b.value)" },
-        { name: "age35To54", when: "contains([3, 4], hS2b.value)" },
-        { name: "age55Plus", when: "hS2b.value == 5" },
-      ]),
-    );
-    // Tally buckets: no constraint fields at all.
-    for (const bucket of ageDistribution.buckets) {
-      expect(bucket.target).toBeUndefined();
-    }
+    });
   });
 
-  it("rejects quota buckets that combine `target` with `min` / `max`", async () => {
-    const hcl = `
-metadata { name = "X" }
+  it("requires a limit on every quota cell and a cell block in every quota", async () => {
+    const missing = await compileHcl(`
+quota "q" {
+  cell "a" { when = true }
+}
+`);
+    expect(missing.error).toBeUndefined();
+    const validated = ProgramSchema.safeParse(missing.program);
+    expect(validated.success).toBe(false);
+    if (!validated.success)
+      expect(validated.error.issues.map((i) => i.path)).toEqual([
+        [0, "cells", 0, "limit"],
+      ]);
 
-quota "bad" {
-  bucket "mixed" {
-    when   = Q1 == 1
-    target = 100
-    max    = 50
+    for (const body of ["", 'bucket "a" {\n when = true\n target = 5\n}']) {
+      const r = await compileHcl(`quota "q" {\n${body}\n}`);
+      expect(r.error).toContain(
+        'quota "q" must declare at least one `cell "..." { ... }` block',
+      );
+    }
+    const unknown = await compileHcl(`
+quota "q" {
+  cell "a" {
+    when = true
+    limit = 5
+    max = 10
   }
 }
-`;
-    const r = await compileHcl(hcl);
+`);
+    expect(unknown.error).toContain(
+      'Unknown attribute "max" on quota cell "a"',
+    );
+  });
+
+  it("rejects quota cells that share a name or are named cells", async () => {
+    const r = await compileHcl(`
+quota "q" {
+  cell "cells" {
+    when  = true
+    limit = 1
+  }
+}
+`);
+    const validated = ProgramSchema.safeParse(r.program);
+    expect(validated.success).toBe(false);
+    if (!validated.success)
+      expect(validated.error.issues.map((i) => [i.path, i.message])).toEqual([
+        [
+          [0, "cells", 0, "name"],
+          'a quota cell cannot be named "cells": `<quota>.cells` lists the cells a respondent matched',
+        ],
+      ]);
+  });
+
+  it("reads outcome and skip destinations as references, never quoted names", async () => {
+    const ok = await compileHcl(`
+outcome "underage" { disposition = "screenOut" }
+terminate "S1_out" { outcome = underage }
+skip "afterQ5" { to = Q9 }
+`);
+    expect(ok.error).toBeUndefined();
+    expect(ok.program).toMatchObject([
+      {},
+      { kind: "terminate", outcome: "underage" },
+      { kind: "skip", to: "Q9" },
+    ]);
+
+    const quotedOutcome = await compileHcl(
+      'outcome "underage" { disposition = "screenOut" }\nterminate "S1_out" { outcome = "underage" }',
+    );
+    expect(quotedOutcome.error).toBe(
+      "HCL compile error: " +
+        "survey.osl:2,32-42: outcome must name a declared outcome without quotes, for example `outcome = screenedOut`",
+    );
+    const quotedTo = await compileHcl('skip "afterQ5" { to = "Q9" }');
+    expect(quotedTo.error).toBe(
+      "HCL compile error: " +
+        "survey.osl:1,23-27: to must name a later question or display without quotes, for example `to = Q9`",
+    );
+    const member = await compileHcl(
+      'quota "q" {\n  outcome = x.id\n  cell "a" {\n    when = true\n    limit = 1\n  }\n}',
+    );
+    expect(member.error).toBe(
+      "HCL compile error: " +
+        "survey.osl:2,13-17: outcome must name a declared outcome without quotes, for example `outcome = quotaFull`",
+    );
+  });
+
+  it("requires an outcome on every terminate and a disposition on every outcome", async () => {
+    const r = await compileHcl('outcome "o" {}\nterminate "t" {}');
     expect(r.error).toBeUndefined();
     const validated = ProgramSchema.safeParse(r.program);
     expect(validated.success).toBe(false);
-    if (!validated.success) {
-      expect(
-        validated.error.issues.some((i) => i.message.includes("target")),
-      ).toBe(true);
-    }
-  });
-
-  it("rejects quota buckets where `min` exceeds `max`", async () => {
-    const hcl = `
-metadata { name = "X" }
-
-quota "bad" {
-  bucket "inverted" {
-    when = Q1 == 1
-    min  = 200
-    max  = 100
-  }
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeUndefined();
-    const validated = ProgramSchema.safeParse(r.program);
-    expect(validated.success).toBe(false);
-    if (!validated.success) {
-      expect(
-        validated.error.issues.some((i) =>
-          i.message.includes("less than or equal to `max`"),
-        ),
-      ).toBe(true);
-    }
+    if (!validated.success)
+      expect(validated.error.issues.map((i) => i.path)).toEqual([
+        [0, "disposition"],
+        [1, "outcome"],
+      ]);
   });
 
   it("accepts bare null expression literals", async () => {
@@ -792,180 +773,181 @@ radio "Q1" {
     expect(q1?.input?.orderFrom).toBe("[3, 1, 2]");
   });
 
-  it("accepts flat var coded values with descriptions", async () => {
-    const hcl = `
-radio "Q1" {
-  prompt  = "Pick one"
-  choices = { kind = "static", choices = [
-    { value = 1, label = "A" },
-    { value = 2, label = "B" }
-  ]}
-}
-
-var "Derived" {
-  type = "multi"
+  it("parses a var's expression, optional type and labelled choices", async () => {
+    const r = await compileHcl(`
+var "ageBand" {
+  type       = "number"
+  expression = S1.value < 35 ? 1 : 2
   choices = [
-    { value = 10, description = "A-derived", when = Q1.value == 1 },
-    { value = 20, description = "B-derived", when = Q1.value == 2 }
+    { value = 1, label = "18 to 34" },
+    { value = 2, label = "35 and over" }
   ]
 }
-`;
-    const r = await compileHcl(hcl);
+var "customer" {
+  expression = lookupRow(customers, "id", customerId.value)
+}
+`);
     expect(r.error).toBeUndefined();
-    const derived = r.program!.find(
-      (p) => p.kind === "var" && (p as { name: string }).name === "Derived",
-    ) as
-      | {
-          type?: "multi";
-          choices?: {
-            kind: "static";
-            choices: Array<{ label?: string; when?: string }>;
-          };
-        }
-      | undefined;
-    expect(derived?.choices?.kind).toBe("static");
-    expect(derived?.choices?.choices.map((choice) => choice.label)).toEqual([
-      "A-derived",
-      "B-derived",
-    ]);
-    expect(derived?.choices?.choices.map((choice) => choice.when)).toEqual([
-      "Q1.value == 1",
-      "Q1.value == 2",
+    expect(ProgramSchema.parse(r.program)).toEqual([
+      {
+        kind: "var",
+        name: "ageBand",
+        type: "number",
+        expression: "S1.value < 35 ? 1 : 2",
+        choices: [
+          { value: 1, label: "18 to 34" },
+          { value: 2, label: "35 and over" },
+        ],
+      },
+      {
+        kind: "var",
+        name: "customer",
+        expression: 'lookupRow(customers, "id", customerId.value)',
+      },
     ]);
   });
 
-  it("accepts nested var choice blocks with when predicates", async () => {
-    const hcl = `
-radio "Q1" {
-  prompt  = "Pick one"
-  choices = { kind = "static", choices = [
-    { value = 1, label = "A" },
-    { value = 2, label = "B" }
-  ]}
-}
-
-var "Derived" {
-  type = "multi"
-
-  choice {
-    value = 10
-    description = "A-derived"
-    when = Q1.value == 1
-  }
-
-  choice {
-    value = 20
-    when = Q1.value == 2
-  }
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeUndefined();
-    const derived = r.program!.find(
-      (p) => p.kind === "var" && (p as { name: string }).name === "Derived",
-    ) as
-      | {
-          type?: "multi";
-          choices?: {
-            kind: "static";
-            choices: Array<{ label?: string; when?: string }>;
-          };
-        }
-      | undefined;
-    expect(derived?.type).toBe("multi");
-    expect(derived?.choices?.choices.map((choice) => choice.label)).toEqual([
-      "A-derived",
-      "20",
-    ]);
-    expect(derived?.choices?.choices.map((choice) => choice.when)).toEqual([
-      "Q1.value == 1",
-      "Q1.value == 2",
-    ]);
+  it("accepts exactly one spelling of each var type and requires an expression", async () => {
+    for (const type of ["text", "number", "boolean", "date", "time"]) {
+      const r = await compileHcl(
+        `var "v" {\n  type = "${type}"\n  expression = x.value\n}`,
+      );
+      expect(ProgramSchema.safeParse(r.program).success, type).toBe(true);
+    }
+    for (const type of ["string", "integer", "null", "array", "single"]) {
+      const r = await compileHcl(
+        `var "v" {\n  type = "${type}"\n  expression = x.value\n}`,
+      );
+      expect(ProgramSchema.safeParse(r.program).success, type).toBe(false);
+    }
+    const missing = await compileHcl('var "v" { type = "text" }');
+    const validated = ProgramSchema.safeParse(missing.program);
+    expect(validated.success).toBe(false);
+    if (!validated.success)
+      expect(validated.error.issues.map((i) => i.path)).toEqual([
+        [0, "expression"],
+      ]);
   });
 
-  it("accepts page references on var resources", async () => {
-    const hcl = `
-var "Derived" {
-  type = "integer"
+  it("reads choices on a var or param only as a literal list of value and label", async () => {
+    const extra = await compileHcl(`
+var "v" {
   expression = 1
-  page = Hidden.id
+  choices = [{ value = 1, label = "One", when = true }]
 }
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeUndefined();
-    const derived = r.program!.find(
-      (p) => p.kind === "var" && (p as { name: string }).name === "Derived",
-    ) as ({ page?: { name: string } } & { kind: "var" }) | undefined;
-    expect(derived?.page?.name).toBe("Hidden");
+`);
+    expect(extra.error).toContain(
+      'Unknown attribute "when" on a var "v" choice; a choice here is `{ value, label }`',
+    );
+    const computed = await compileHcl(`
+param "p" {
+  type = "text"
+  choices = brands.choices
+}
+`);
+    expect(computed.error).toContain(
+      'param "p" choices must be a list of `{ value, label }` entries',
+    );
   });
 
-  it("rejects root when tags on var resources", async () => {
-    const hcl = `
+  it("parses a param's type, integer flag, default and choices", async () => {
+    const r = await compileHcl(`
+param "panelSize" {
+  type    = "number"
+  integer = true
+  default = 10
+  choices = [
+    { value = 10, label = "Small" },
+    { value = 20, label = "Large" }
+  ]
+}
+param "panelId" { type = "text" }
+`);
+    expect(r.error).toBeUndefined();
+    expect(ProgramSchema.parse(r.program)).toEqual([
+      {
+        kind: "param",
+        name: "panelSize",
+        type: "number",
+        integer: true,
+        default: "10",
+        choices: [
+          { value: 10, label: "Small" },
+          { value: 20, label: "Large" },
+        ],
+      },
+      { kind: "param", name: "panelId", type: "text" },
+    ]);
+  });
+
+  it("rejects param types and integer flags the language does not have", async () => {
+    const cases: Array<[string, Array<[Array<string | number>, string]>]> = [
+      ['type = "paragraph"', [[[0, "type"], "Invalid option"]]],
+      [
+        'type = "text"\n  integer = true',
+        [
+          [
+            [0, "integer"],
+            '`integer` applies only to a param with `type = "number"`',
+          ],
+        ],
+      ],
+      [
+        'type = "number"\n  integer = true\n  choices = [{ value = 1.5, label = "x" }]',
+        [
+          [
+            [0, "choices", 0, "value"],
+            'choice value 1.5 is not a whole number, as `type = "number"` requires',
+          ],
+        ],
+      ],
+      [
+        'type = "text"\n  choices = [{ value = 1, label = "x" }]',
+        [
+          [
+            [0, "choices", 0, "value"],
+            'choice value 1 is not a string, as `type = "text"` requires',
+          ],
+        ],
+      ],
+    ];
+    for (const [body, expected] of cases) {
+      const r = await compileHcl(`param "p" {\n  ${body}\n}`);
+      const validated = ProgramSchema.safeParse(r.program);
+      expect(validated.success, body).toBe(false);
+      if (!validated.success)
+        expect(
+          validated.error.issues.map((i) => [
+            i.path,
+            i.message.startsWith("Invalid option")
+              ? "Invalid option"
+              : i.message,
+          ]),
+          body,
+        ).toEqual(expected);
+    }
+  });
+
+  it("drops a root when on a var, which is derived and never shown", async () => {
+    const r = await compileHcl(`
 radio "Q1" {
   prompt  = "Pick one"
-  choices = { kind = "static", choices = [
-    { value = 1, label = "A" }
-  ]}
+  choices = [{ value = 1, label = "A" }]
 }
 
 var "Derived" {
-  type = "integer"
+  type = "number"
   expression = 1
   when = Q1.presented
 }
-`;
-    const r = await compileHcl(hcl);
+`);
     expect(r.error).toBeUndefined();
-    expect(r.program).toHaveLength(2);
-    const derived = r.program?.find(
-      (resource) => resource.kind === "var" && resource.name === "Derived",
-    );
-    expect(derived).toMatchObject({
+    expect(r.program?.[1]).toEqual({
       kind: "var",
       name: "Derived",
-      type: "integer",
+      type: "number",
       expression: "1",
     });
-    expect(derived).not.toHaveProperty("when");
-  });
-
-  it("auto-repairs root when on var while preserving choice-level when", async () => {
-    const hcl = `
-radio "Q1" {
-  prompt  = "Pick one"
-  choices = { kind = "static", choices = [
-    { value = 1, label = "A" }
-  ]}
-}
-
-var "PRI_TEXT" {
-  when = Q1.presented
-  type = "single"
-
-  choice {
-    value       = 1
-    description = "Voice issue"
-    when        = contains(Q1, 1)
-  }
-}
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeUndefined();
-    const varResource = r.program?.find(
-      (resource) => resource.kind === "var" && resource.name === "PRI_TEXT",
-    );
-    expect(varResource).toMatchObject({
-      kind: "var",
-      name: "PRI_TEXT",
-      type: "single",
-    });
-    expect(varResource).not.toHaveProperty("when");
-    if (varResource?.kind === "var" && varResource.type === "single") {
-      expect(varResource.choices.kind).toBe("static");
-      if (varResource.choices.kind === "static") {
-        expect(varResource.choices.choices[0]?.when).toBe("contains(Q1, 1)");
-      }
-    }
   });
 
   it("parses table from file and inline rows", async () => {
@@ -1017,6 +999,40 @@ table "t" {
 }
 `);
     expect(r.error).toContain("exactly one of `from` or `rows`");
+  });
+
+  it("parses declared table columns with either source", async () => {
+    const r = await compileHcl(`
+table "customers" {
+  from    = file("customers.csv")
+  columns = { id = "text", "last visit" = "text", visits = "number" }
+}
+table "tiny" {
+  rows    = [{ code = "a", luxury = true }]
+  columns = { code = "text", luxury = "boolean" }
+}
+`);
+    expect(r.error).toBeUndefined();
+    expect(ProgramSchema.parse(r.program)).toEqual([
+      {
+        kind: "table",
+        name: "customers",
+        from: "customers.csv",
+        columns: { id: "text", "last visit": "text", visits: "number" },
+      },
+      {
+        kind: "table",
+        name: "tiny",
+        rows: [{ code: "a", luxury: true }],
+        columns: { code: "text", luxury: "boolean" },
+      },
+    ]);
+    for (const columns of ['{ id = "date" }', "{}"]) {
+      const bad = await compileHcl(
+        `table "t" {\n  rows = [{ id = "a" }]\n  columns = ${columns}\n}`,
+      );
+      expect(ProgramSchema.safeParse(bad.program).success, columns).toBe(false);
+    }
   });
 
   // Content must not hold these tags (the verifier reports them), but the

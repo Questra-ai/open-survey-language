@@ -45,7 +45,7 @@ describe("checkbox aligned contract", () => {
       "[for option in Options.value : option]",
       '{kind="expression", expression=Options.value}',
     ]) {
-      const text = `var "Options" {\n type="array"\n expression=[{value=0,label="Zero"},{value=false,label="No"}]\n}\ncheckbox "Pick" {\n prompt="Choose"\n choices=${choices}\n validation=[{expression=length(Pick.value) <= 2}]\n}`;
+      const text = `var "Options" {\n expression=[{value=0,label="Zero"},{value=false,label="No"}]\n}\ncheckbox "Pick" {\n prompt="Choose"\n choices=${choices}\n validation=[{expression=length(Pick.value) <= 2}]\n}`;
       const result = await compileHcl(text);
       expect(result.error).toBeUndefined();
       const p = ProgramSchema.parse(result.program);
@@ -108,7 +108,7 @@ describe("checkbox aligned contract", () => {
       source.replace('default = ["first"]', 'default = ["missing"]'),
       source.replace('default = ["first"]', 'default = "first"'),
       source.replace('default = ["first"]', 'default = ["first", "first"]'),
-      'var "C" {\n type="array"\n expression=[1]\n}\ncheckbox "Pick" {\n prompt="Choose"\n choices={kind="fromSelections",sourceName="C"}\n}',
+      'var "C" {\n expression=[1]\n}\ncheckbox "Pick" {\n prompt="Choose"\n choices={kind="fromSelections",sourceName="C"}\n}',
       'checkbox "Pick" {\n prompt="Choose"\n choices=[for x in [1] : {label="Missing value"}]\n}',
     ]) {
       const r = await compileHcl(text);
@@ -185,7 +185,7 @@ describe("checkbox aligned contract", () => {
   });
   it("uses the closed contract for nested types, diagnostics and navigation", async () => {
     const service = createLanguageService(parse);
-    const prefix = source + '\nvar "Probe" {\n type="string"\n expression=';
+    const prefix = source + '\nvar "Probe" {\n type="text"\n expression=';
     const text = prefix + "preferencesPick.selected[0].otherText\n}";
     expect((await service.diagnostics(text)).diagnostics).toEqual([]);
     const offset = text.indexOf(

@@ -22,7 +22,7 @@ radio "q1" {
 }
 terminate "eligibilityExit" {
   when = q1.value == false
-  code = "ineligible"
+  outcome = ineligible
   message = "Thank you for your interest. This survey is for people interested in local activities."
 }
 
@@ -49,7 +49,7 @@ checkbox "q2" {
 # terminate object to demonstrate the same outcome through this predicate.
 terminate "noActivities" {
   when = contains(q2.value, "none")
-  code = "inactive"
+  outcome = inactive
   message = "Thank you. No activity follow-up is needed."
 }
 
@@ -63,6 +63,6 @@ radio "q3" {
   }
 }
 terminate "thankYou" {
-  code = "finished"
+  outcome = finished
   message = "Thank you for sharing your favourite activity."
 }

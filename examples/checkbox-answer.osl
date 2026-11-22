@@ -1,6 +1,9 @@
 page "intro" {}
 page "preferences" {}
-outcome "screenOut" { label = "Does not want to continue" }
+outcome "screenOut" {
+  disposition = "screenOut"
+  label       = "Does not want to continue"
+}
 var "eligible" {
   type = "boolean"
   expression = true

@@ -168,34 +168,46 @@ test("every kind offers exactly its members in completion and hover", () => {
   }
 });
 
-test("termination syntax acceptance remains distinct from typed reference resolution", async () => {
-  for (const code of ['"screenOut"', "screenOut"]) {
-    const result = await compileHcl(
-      `outcome "screenOut" {}\nterminate "Exit" { code = ${code} }`,
+test("a terminate names its outcome by reference, always, and the reference must resolve", async () => {
+  const result = await compileHcl(
+    'outcome "screenedOut" { disposition = "screenOut" }\nterminate "Exit" { outcome = screenedOut }',
+  );
+  const program = ProgramSchema.parse(result.program);
+  assert.equal(program[1].outcome, "screenedOut");
+  assert.equal(verifyProgram(program).triage.length, 0);
+  assert(serializeProgramToHcl(program).includes("outcome = screenedOut"));
+  assert.deepEqual(
+    await compileHcl(serializeProgramToHcl(program)).then((r) => r.program),
+    program,
+  );
+
+  // A quoted name or a member is not a reference.
+  for (const written of ['"screenedOut"', "outcome.screenedOut"])
+    assert.match(
+      (
+        await compileHcl(
+          `outcome "screenedOut" { disposition = "screenOut" }\nterminate "Exit" { outcome = ${written} }`,
+        )
+      ).error,
+      /outcome must name a declared outcome without quotes/,
     );
-    const program = ProgramSchema.parse(result.program);
-    assert.equal(program[1].code, "screenOut");
-    assert.equal(verifyProgram(program).lowCount, 0);
-    assert(serializeProgramToHcl(program).includes('code = "screenOut"'));
-  }
-  const noRegistry = ProgramSchema.parse(
-    (await compileHcl('terminate "Exit" { code = "unknown" }')).program,
+  // Required: nothing defaults to a screen-out.
+  assert.equal(
+    ProgramSchema.safeParse((await compileHcl('terminate "Exit" {}')).program)
+      .success,
+    false,
   );
-  assert.equal(verifyProgram(noRegistry).lowCount, 0); // Known compatibility behavior, not desired strict semantics.
-  const withRegistry = [{ kind: "outcome", name: "screenOut" }, ...noRegistry];
-  assert(
-    verifyProgram(withRegistry).triage.some(
-      (f) => f.path === "program[1].code",
-    ),
+  // Resolved whether or not the survey declares any outcome.
+  const unknown = ProgramSchema.parse(
+    (await compileHcl('terminate "Exit" { outcome = unknown }')).program,
   );
-  const namespaced = await compileHcl(
-    'outcome "screenOut" {}\nterminate "Exit" { code = outcome.screenOut }',
-  );
-  assert.equal(ProgramSchema.safeParse(namespaced.program).success, false);
-  const omitted = ProgramSchema.parse(
-    (await compileHcl('terminate "Exit" {}')).program,
-  );
-  assert.equal(omitted[0].code, "screenOut");
+  assert.deepEqual(verifyProgram(unknown).triage, [
+    {
+      path: "program[0].outcome",
+      level: "low",
+      reasons: ['outcome "unknown" is not declared'],
+    },
+  ]);
 });
 
 test("schema-linked validation checks constraint expression references", async () => {

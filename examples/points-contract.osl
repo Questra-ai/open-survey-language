@@ -1,6 +1,5 @@
 // Non-choice object/array outputs use ordinary structural inference.
 var "points" {
-  type = "array"
   expression = [{sku = "A", position = {x = 1, y = -2}, tags = ["blue"]}]
 }
 forEach "eachPoint" {

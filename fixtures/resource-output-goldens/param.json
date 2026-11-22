@@ -1,0 +1,31 @@
+{
+  "source": "param \"region\" {\n  type    = \"text\"\n  default = \"us\"\n  choices = [{ value = \"us\", label = \"United States\" }, { value = \"uk\", label = \"United Kingdom\" }]\n}\nvar \"fromLink\" {\n  expression = region.supplied\n}\ndisplay \"welcome\" {\n  content = \"Welcome from ${region.selected.label}.\"\n}\n",
+  "member": "supplied",
+  "memberOffset": 194,
+  "hoverOffset": 195,
+  "referenceOffset": 188,
+  "expectedType": "boolean",
+  "forbidden": ["answered", "presented"],
+  "invalid": "param \"region\" {\n  type    = \"text\"\n}\nvar \"fromLink\" {\n  expression = region.supplied\n}\ndisplay \"welcome\" {\n  content = \"Welcome from ${region.selected.label}.\"\n}\n",
+  "errorText": "only where it declares `choices`",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 7,
+          "character": 12
+        },
+        "end": {
+          "line": 7,
+          "character": 52
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "expression references \"region.selected\" but param \"region\" does not expose \".selected\": a param has `.selected` only where it declares `choices`",
+      "start": 120,
+      "end": 160
+    }
+  ]
+}

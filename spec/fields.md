@@ -214,7 +214,7 @@ Output members with unresolved applicability: [selected](expressions.md#selected
 
 [display element guide](elements/display.md)
 
-Display-only block. Renders Markdown content; binds no value but is referenceable as `<name>.presented`.
+Shows Markdown `content` and collects nothing. Exposes `.presented`.
 
 HCL form: one quoted identifier label.
 
@@ -222,73 +222,95 @@ Fields: `annotations`, `content`, `page`, `when`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented).
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/display.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/display.ts)
+
+Output schema: [display](outputs/display.json). Cross-field refinements remain normative in the resource module.
+
+- **presented**: True when the display was shown to the respondent: execution reached it and its `when` held. Example: `intro.presented`.
 
 ## param
 
 [param element guide](elements/param.md)
 
-External binding. Pulls a value from a URL param, sample-source field, or constant.
+A value supplied from outside before the respondent answers anything. `type` is `text`, `number`, `date` or `time` (`integer = true` on a number); optional `choices` label the values and `default` is used when nothing is supplied. Exposes `.value`, `.supplied` and, with `choices`, `.selected`.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `choices`, `default`, `from`, `page`, `type`, `when`.
+Fields: `annotations`, `choices`, `default`, `integer`, `type`.
 
-Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
+Output members accepted by kind checks: [value](expressions.md#value), [selected](expressions.md#selected), [supplied](expressions.md#supplied).
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/param.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/param.ts)
+
+Output schema: [param](outputs/param.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: The supplied value, or the `default` when none was supplied; null when neither exists. Example: `region.value == "uk"`.
+
+- **supplied**: True when a value was supplied from outside; false when the `default` was used or nothing arrived. Example: `panelId.supplied`.
+
+- **selected**: The declared choice whose value the param holds, as `{ value, label }`; null when it holds none. Only on a param that declares `choices`. Example: `region.selected.label`.
 
 ## var
 
 [var element guide](elements/var.md)
 
-Derived binding. `expression` evaluates against scope; the result is bound to `<name>`.
+A value worked out by `expression` (a single value, a list or a record). Optional `type` (`text`, `number`, `boolean`, `date` or `time`) is checked against the expression and inferred when left out; optional `choices` label its values. Exposes `.value` and, with `choices`, `.selected`.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `choices`, `expression`, `items`, `page`, `type`.
+Fields: `annotations`, `choices`, `expression`, `type`.
 
-Output members accepted by kind checks: [value](expressions.md#value).
+Output members accepted by kind checks: [value](expressions.md#value), [selected](expressions.md#selected).
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/var.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/var.ts)
+
+Output schema: [var](outputs/var.json). Cross-field refinements remain normative in the resource module.
+
+- **value**: The value the expression produces: a single value, a list or a record. Its type is the declared `type`, or the expression's own type when `type` is left out. Example: `isAdult.value`.
+
+- **selected**: The declared choice for the value the var holds, as `{ value, label }` (null when it holds none); for a var that holds a list, the declared choices for its values, in list order. Only on a var that declares `choices`. Example: `ageBand.selected.label`.
 
 ## terminate
 
 [terminate element guide](elements/terminate.md)
 
-End-survey directive. References a `outcome` by `code`; optional `message` shows respondent-facing copy.
+Ends the survey with the declared `outcome` it names (required, a reference). Optional `when` limits who it ends; optional `message` replaces the outcome's closing message for this exit.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `code`, `message`, `page`, `when`.
+Fields: `annotations`, `message`, `outcome`, `when`.
 
-Output members accepted by kind checks: [presented](expressions.md#presented).
+Output members accepted by kind checks: none.
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/terminate.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/terminate.ts)
+
+Output schema: [terminate](outputs/terminate.json). Cross-field refinements remain normative in the resource module.
 
 ## outcome
 
 [outcome element guide](elements/outcome.md)
 
-Termination registry entry. Provides a code referenced by `terminate.code` plus reporting metadata.
+A way the survey can end: its `disposition` (`complete`, `screenOut` or `overQuota`), a reporting `label` and the closing `message`. Named by `terminate.outcome` and `quota.outcome`; it is not read in expressions.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `disposition`, `label`.
+Fields: `annotations`, `disposition`, `label`, `message`.
 
 Output members accepted by kind checks: none.
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/outcome.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/outcome.ts)
+
+Output schema: [outcome](outputs/outcome.json). Cross-field refinements remain normative in the resource module.
 
 ## choiceList
 
@@ -314,49 +336,57 @@ Output schema: [choiceList](outputs/choiceList.json). Cross-field refinements re
 
 [table element guide](elements/table.md)
 
-Rectangular lookup table read from a stored file (`from = file("brands.csv")`) or inline `rows`. Queried via `lookup` / `lookupRow` / `lookupRows` / `column` / `rows` — match columns are chosen at the call site, not on the table.
+Rows of reference data, inline (`rows`) or from a stored file (`from = file("brands.csv")`, with `sheet` for a workbook). Optional `columns` declares each column and its type; lookups are then checked against it. Read through `lookup`, `lookupRow`, `lookupRows`, `column` and `rows`; match columns are chosen at the call site.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `from`, `rows`, `sheet`.
+Fields: `annotations`, `columns`, `from`, `rows`, `sheet`.
 
 Output members accepted by kind checks: none.
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/table.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/table.ts)
+
+Output schema: [table](outputs/table.json). Cross-field refinements remain normative in the resource module.
 
 ## skip
 
 [skip element guide](elements/skip.md)
 
-Explicit jump to a named downstream question or display screen. Target must be an input or display resource — not terminate, skip, sample, or other logic.
+Jumps forward to a later question or display (`to`, a reference) when `when` holds; the elements it passes over are shown only when `when` is false.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `page`, `target`, `when`.
+Fields: `annotations`, `to`, `when`.
 
-Output members accepted by kind checks: [presented](expressions.md#presented).
+Output members accepted by kind checks: none.
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/skip.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/skip.ts)
+
+Output schema: [skip](outputs/skip.json). Cross-field refinements remain normative in the resource module.
 
 ## quota
 
 [quota element guide](elements/quota.md)
 
-Sample-management quota group. Buckets respondents into named cells; constraints (target / max / min) are optional — bare buckets are tally counters.
+Named `cell` blocks, each with a `when` and a required `limit`, counting respondents who complete. With an `outcome` (disposition `overQuota`) a respondent who matches a full cell ends with it; without one, `<quota>.<cell>.full` can be read to route. A respondent who matches no cell carries on.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `page`, `when`.
+Fields: `annotations`, `outcome`, `when`.
 
-Output members accepted by kind checks: none.
+Output members accepted by kind checks: [cells](expressions.md#cells).
 
-Output members with unresolved applicability: [selected](expressions.md#selected). Acceptance is not a complete runtime answer type; see the linked member contracts.
+Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/quota.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/quota.ts)
+
+Output schema: [quota](outputs/quota.json). Cross-field refinements remain normative in the resource module.
+
+- **cells**: The names of the cells this respondent matched, in declaration order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's. Example: `contains(gender.cells, "male")`.
 
 ## sample
 

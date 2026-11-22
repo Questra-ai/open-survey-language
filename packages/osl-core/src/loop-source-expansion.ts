@@ -6,6 +6,7 @@
  * same model as `expandChoiceSource` for dynamic choice lists.
  */
 
+import { varHoldsList } from "./resources/var.ts";
 import {
   expandChoiceSource,
   type ChoiceSourceRegistry,
@@ -224,7 +225,7 @@ function inferProvenance(
       return { kind: "input-choice", sourceName: source.name };
     }
     const varResource = ctx.varResources?.get(source.name);
-    if (varResource && varResource.type === "array") {
+    if (varResource && varHoldsList(varResource)) {
       return { kind: "array-literal" };
     }
   }
@@ -244,13 +245,7 @@ function detectRandomizeOrder(
   const ident = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)$/);
   if (!ident) return false;
   const varResource = ctx.varResources?.get(ident[1]!);
-  if (
-    !varResource ||
-    varResource.type !== "array" ||
-    !("expression" in varResource)
-  ) {
-    return false;
-  }
+  if (!varResource || !varHoldsList(varResource)) return false;
   const parsed = parseExpression(varResource.expression);
   return parsed.ok ? expressionIsShuffle(parsed.node) : false;
 }

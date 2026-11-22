@@ -9,7 +9,8 @@
       "maxLength": 64,
       "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
     },
-    "target": {
+    "when": { "type": "string", "minLength": 1 },
+    "to": {
       "type": "string",
       "minLength": 1,
       "maxLength": 64,
@@ -19,25 +20,9 @@
       "type": "object",
       "propertyNames": { "type": "string", "minLength": 1 },
       "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
-    },
-    "page": {
-      "type": "object",
-      "properties": {
-        "kind": { "type": "string", "const": "resourceReference" },
-        "targetKind": { "type": "string", "const": "page" },
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64,
-          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-        }
-      },
-      "required": ["kind", "targetKind", "name"],
-      "additionalProperties": false
-    },
-    "when": { "type": "string", "minLength": 1 }
+    }
   },
-  "required": ["kind", "name", "target"],
+  "required": ["kind", "name", "to"],
   "additionalProperties": false,
   "$defs": {
     "AnnotationValue": {

@@ -66,7 +66,7 @@ export function checkReachability(
 type PagePosition = { page: string; at: number };
 
 /**
- * Every `skip.target` in the program (recursing into forEach bodies).
+ * Every `skip.to` in the program (recursing into forEach bodies).
  * Used as the revival set: any named step that some skip can jump to is
  * considered reachable and is never flagged.
  */
@@ -74,7 +74,7 @@ function collectSkipTargets(resources: ReadonlyArray<Resource>): Set<string> {
   const targets = new Set<string>();
   const visit = (rs: ReadonlyArray<Resource>): void => {
     for (const r of rs) {
-      if (r.kind === "skip") targets.add(r.target);
+      if (r.kind === "skip") targets.add(r.to);
       if (r.kind === "forEach" || r.kind === "group") visit(r.body);
     }
   };
@@ -128,7 +128,7 @@ function walkSequence(
       live = false;
       deadReason = { kind: "terminate", name: name ?? "terminate", path };
     } else if (r.kind === "skip" && isUnconditional(getWhen(r))) {
-      const targetIdx = indexByName.get(r.target);
+      const targetIdx = indexByName.get(r.to);
       // Only a forward jump within this sequence yields a bounded dead
       // span (positions between here and the target's). A backward jump,
       // a jump to a page declared earlier or a jump out of this sequence
@@ -139,7 +139,7 @@ function walkSequence(
         deadReason = {
           kind: "skip",
           name: name ?? "skip",
-          target: r.target,
+          target: r.to,
           path,
         };
       }

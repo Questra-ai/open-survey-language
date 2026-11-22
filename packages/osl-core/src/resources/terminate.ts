@@ -1,69 +1,86 @@
+/**
+ * `terminate` — ends the survey with a declared `outcome`.
+ *
+ *     terminate "S1_out" {
+ *       when    = S1.value < 18
+ *       outcome = underage
+ *     }
+ *
+ * `outcome` names the outcome (a reference, not a quoted string) and is
+ * required. `message`, when given, replaces the outcome's closing message
+ * for this exit only. Without `when` the terminate ends every respondent
+ * who reaches it.
+ */
 import { z } from "zod";
-import { ContentSchema, type Content } from "../shared/content.ts";
-import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
-import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
-import type { ResourceKindSpec } from "./registry.ts";
+import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
+import { ContentSchema } from "../shared/content.ts";
+import { expressionField } from "../shared/expression.ts";
+import { IdentifierSchema } from "../shared/identifier.ts";
+import { readNameReference } from "../shared/name-reference.ts";
+import { defineResource } from "./definition.ts";
+import { checkOutcomeReference } from "./outcome.ts";
 
 export const TerminateResourceSchema = z.object({
   kind: z.literal("terminate"),
   name: IdentifierSchema,
-  /**
-   * Researcher-defined reason code referencing a `outcome`
-   * resource on the program.
-   */
-  code: IdentifierSchema,
+  when: expressionField("boolean").optional(),
+  /** The declared `outcome` this exit ends with, by name. */
+  outcome: IdentifierSchema,
+  /** Replaces the outcome's closing message for this exit. Translatable. */
   message: ContentSchema.optional(),
-  ...RESOURCE_TAG_FIELDS,
+  ...ANNOTATION_FIELDS,
 });
-export type TerminateResource = {
-  kind: "terminate";
-  name: Identifier;
-  code: Identifier;
-  message?: Content;
-} & ResourceTags;
+export type TerminateResource = z.infer<typeof TerminateResourceSchema>;
 
-export const terminateKind: ResourceKindSpec<TerminateResource> = {
+export const terminateKind = defineResource<TerminateResource>({
   kind: "terminate",
   schema: TerminateResourceSchema,
   description:
-    "End-survey directive. References a `outcome` by `code`; optional `message` shows respondent-facing copy.",
+    "Ends the survey with the declared `outcome` it names (required, a reference). Optional `when` limits who it ends; optional `message` replaces the outcome's closing message for this exit.",
   authoring: "named",
-  exposes: { presented: true, value: false, answered: false },
+  members: {},
+  toHcl(resource, ctx) {
+    return ctx.block(
+      Object.entries(resource)
+        .filter(
+          ([key, value]) =>
+            key !== "kind" && key !== "name" && value !== undefined,
+        )
+        .map(([key, value]) =>
+          key === "outcome"
+            ? ctx.expression(key, resource.outcome)
+            : ctx.attribute(key, value),
+        ),
+    );
+  },
   fromHcl(label, body, ctx) {
-    const codeRaw = ctx.stripInterp(body["code"]) as string | undefined;
+    const when = ctx.unwrapRuntimeExpression(body["when"], "when");
+    const message = ctx.readContent(body["message"]);
     return {
       kind: "terminate",
       name: label!,
-      code: codeRaw ?? "screenOut",
-      ...(body["message"] !== undefined
-        ? { message: ctx.readContent(body["message"]) ?? "" }
+      ...(when !== undefined ? { when } : {}),
+      ...(body["outcome"] !== undefined
+        ? {
+            outcome: readNameReference(
+              body["outcome"],
+              "outcome",
+              "a declared outcome",
+              "screenedOut",
+            ),
+          }
         : {}),
-      ...ctx.readResourceTags(body),
-    };
+      ...(message !== undefined ? { message } : {}),
+    } as TerminateResource;
   },
   verify(resource, ctx) {
-    // Validate `code` against the program's `outcome` registry.
-    // Skipped when the program declares no codes (which is fine for
-    // smaller fixtures that haven't yet declared a registry).
-    if (
-      ctx.scope.terminationCodes.size > 0 &&
-      !ctx.scope.terminationCodes.has(resource.code)
-    ) {
-      ctx.emit({
-        path: `${ctx.path}.code`,
-        level: "low",
-        reason: `terminate code "${resource.code}" does not resolve to a outcome resource`,
-      });
-    }
-    if (resource.when !== undefined) {
-      ctx.checkExpressionScope(resource.when, `${ctx.path}.when`);
-    }
-    if (resource.message !== undefined) {
-      ctx.checkContentMarkup(resource.message, `${ctx.path}.message`);
-    }
+    checkOutcomeReference(
+      resource.outcome,
+      `${ctx.path}.outcome`,
+      ctx.scope,
+      ctx.emit,
+      { owner: "`terminate.outcome`" },
+    );
     ctx.scope.declared.set(resource.name, "terminate");
   },
-};
+});

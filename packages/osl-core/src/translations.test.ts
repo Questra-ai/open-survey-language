@@ -84,7 +84,9 @@ group "g" {
   }
 }
 outcome "out" {
+  disposition = "screenOut"
   label = "Screened out"
+  message = "Thank you for your time."
 }
 `);
     const fields = translatableFields(p);
@@ -105,7 +107,7 @@ outcome "out" {
       "grid:cols.1.label",
       "grid:prompt",
       "note:content",
-      "out:label",
+      "out:message",
     ]);
     expect(fields.find((f) => f.element === "note")).toMatchObject({
       kind: "display",
@@ -138,7 +140,7 @@ describe("two-locale example", () => {
     expect(translationReport(p)).toMatchObject({
       sourceLocale: "en",
       targetLocales: [],
-      fields: 12,
+      fields: 11,
       locales: {},
       complete: true,
     });
@@ -154,8 +156,8 @@ describe("two-locale example", () => {
     expect(report.targetLocales).toEqual(["de"]);
     expect(report.complete).toBe(false);
     expect(report.locales.de).toMatchObject({
-      total: 12,
-      translated: 8,
+      total: 11,
+      translated: 7,
       orphaned: [],
       mismatched: [],
       complete: false,
@@ -204,8 +206,8 @@ describe("two-locale example", () => {
     const both = translationReport(p, [french(), german()]);
     expect(both.targetLocales).toEqual(["de", "fr"]);
     expect(both.complete).toBe(true);
-    expect(both.locales.fr).toMatchObject({ translated: 12, missing: [] });
-    expect(both.locales.de).toMatchObject({ translated: 12, missing: [] });
+    expect(both.locales.fr).toMatchObject({ translated: 11, missing: [] });
+    expect(both.locales.de).toMatchObject({ translated: 11, missing: [] });
     expect(findings(p, [french(), german()])).toEqual([]);
   });
 
@@ -250,7 +252,7 @@ describe("two-locale example", () => {
     });
     expect(index.resolve("frequency", "nope", "fr")).toBeUndefined();
     expect(index.resolve("nope", "prompt", "fr")).toBeUndefined();
-    expect(localizedText(p, "noActivities", "message", "de")).toMatchObject({
+    expect(localizedText(p, "inactive", "message", "de")).toMatchObject({
       origin: "source",
       fallback: true,
     });
@@ -281,10 +283,10 @@ describe("two-locale example", () => {
       },
     });
     expect(verifyProgram(de, { translations: [german()] }).lowCount).toBe(0);
-    // Only the 12 translatable strings differ from the source program.
+    // Only the 11 translatable strings differ from the source program.
     const flat = (x: Program) => JSON.stringify(x).split('"');
     const source = flat(p);
-    expect(flat(de).filter((part, i) => part !== source[i]).length).toBe(12);
+    expect(flat(de).filter((part, i) => part !== source[i]).length).toBe(11);
     expect(localizeProgram(p, "en")).toEqual(p);
     expect(localizeProgram(p, "es")).toEqual(p);
   });

@@ -2,7 +2,6 @@ metadata {
   name = "Synthetic radio contract"
 }
 var "answerOptions" {
-  type = "array"
   expression = [{ value = true, label = "Yes" }, { value = false, label = "No" }]
 }
 radio "consent" {

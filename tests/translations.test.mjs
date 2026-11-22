@@ -56,8 +56,8 @@ test("the verifier reports missing translations per locale through the CLI", asy
   );
   assert(report.diagnostics[0].message.includes("missing de"));
   const text = cli("--translations", french, "--translations", partial, survey);
-  assert.match(text.stdout, /fr: 12\/12 translated, 0 missing/);
-  assert.match(text.stdout, /de: 8\/12 translated, 4 missing/);
+  assert.match(text.stdout, /fr: 11\/11 translated, 0 missing/);
+  assert.match(text.stdout, /de: 7\/11 translated, 4 missing/);
 
   const complete = cli(
     "--json",
@@ -71,8 +71,8 @@ test("the verifier reports missing translations per locale through the CLI", asy
   const [full] = JSON.parse(complete.stdout);
   assert.deepEqual(full.diagnostics, []);
   assert.equal(full.translations.complete, true);
-  assert.equal(full.translations.locales.fr.translated, 12);
-  assert.equal(full.translations.locales.de.translated, 12);
+  assert.equal(full.translations.locales.fr.translated, 11);
+  assert.equal(full.translations.locales.de.translated, 11);
 });
 
 test("a translated survey round-trips through the CLI, its translations staying in files", async () => {

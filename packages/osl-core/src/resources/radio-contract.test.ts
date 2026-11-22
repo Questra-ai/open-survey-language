@@ -116,7 +116,7 @@ describe("radio natural contract", () => {
   it("checks selection source kind and preserves forward scope", () => {
     const p = ProgramSchema.parse([
       { ...base, choices: { kind: "fromSelections", sourceName: "C" } },
-      { kind: "var", name: "C", type: "array", expression: "[1]" },
+      { kind: "var", name: "C", expression: "[1]" },
     ]);
     expect(
       verifyProgram(p).triage.some((f) =>

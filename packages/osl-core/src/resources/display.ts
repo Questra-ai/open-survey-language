@@ -11,7 +11,7 @@ import {
   RESOURCE_TAG_FIELDS,
   type ResourceTags,
 } from "../shared/resource-tags.ts";
-import type { ResourceKindSpec } from "./registry.ts";
+import { defineResource } from "./definition.ts";
 
 export const DisplayResourceSchema = z.object({
   kind: z.literal("display"),
@@ -25,13 +25,22 @@ export type DisplayResource = {
   content: Content;
 } & ResourceTags;
 
-export const displayKind: ResourceKindSpec<DisplayResource> = {
+const members = {
+  presented: {
+    schema: z.boolean(),
+    description:
+      "True when the display was shown to the respondent: execution reached it and its `when` held.",
+    example: "intro.presented",
+  },
+};
+
+export const displayKind = defineResource<DisplayResource>({
   kind: "display",
   schema: DisplayResourceSchema,
   description:
-    "Display-only block. Renders Markdown content; binds no value but is referenceable as `<name>.presented`.",
+    "Shows Markdown `content` and collects nothing. Exposes `.presented`.",
   authoring: "named",
-  exposes: { presented: true, value: false, answered: false },
+  members,
   fromHcl(label, body, ctx) {
     return {
       kind: "display",
@@ -41,11 +50,6 @@ export const displayKind: ResourceKindSpec<DisplayResource> = {
     };
   },
   verify(resource, ctx) {
-    if (resource.when !== undefined) {
-      ctx.checkExpressionScope(resource.when, `${ctx.path}.when`);
-    }
-    ctx.checkPipeReferences(resource.content, `${ctx.path}.content`);
-    ctx.checkContentMarkup(resource.content, `${ctx.path}.content`);
     ctx.scope.declared.set(resource.name, "display");
   },
-};
+});

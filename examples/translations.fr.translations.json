@@ -7,7 +7,7 @@
       "name": "Activités locales"
     },
     "inactive": {
-      "label": "Aucune activité"
+      "message": "Merci. Cette enquête porte sur les activités que vous avez essayées."
     },
     "frequency": {
       "prompt": "À quelle fréquence participez-vous à des activités locales ?",
@@ -23,9 +23,6 @@
         "cycling": { "label": "Vélo" },
         "none": { "label": "Aucune de ces activités" }
       }
-    },
-    "noActivities": {
-      "message": "Merci. Cette enquête porte sur les activités que vous avez essayées."
     }
   }
 }

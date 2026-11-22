@@ -66,7 +66,7 @@ scalar "S4a" {
 }
 
 var "Region" {
-  type = "string"
+  type = "text"
   expression = regionFromState(S4a)
 }
 `;
@@ -121,7 +121,7 @@ metadata {
 }
 
 var "Broken" {
-  type = "integer"
+  type = "number"
   expression = Choices.filter(c => c.enabled).map(c => c.value)
 }
 `;
@@ -133,6 +133,54 @@ var "Broken" {
       positionOf(text, "Choices.filter").line,
     );
     expect(diagnostic?.range.start.character).toBeGreaterThan(20);
+  });
+
+  it("places a quoted outcome or skip destination at its value", async () => {
+    const text = `outcome "done" {
+  disposition = "complete"
+}
+terminate "stop" {
+  outcome = "done"
+}
+`;
+    const doc = await parseOslDocument(text);
+    expect(doc.diagnostics).toEqual([
+      {
+        range: {
+          start: positionOf(text, '"done"\n}'),
+          end: { line: 4, character: 18 },
+        },
+        severity: "error",
+        source: "osl-hcl",
+        code: "parse",
+        message:
+          "HCL compile error: survey.osl:5,13-19: outcome must name a declared outcome without quotes, for example `outcome = screenedOut`",
+      },
+    ]);
+  });
+
+  it("navigates from an outcome reference and a skip destination to their declarations", async () => {
+    const text = `outcome "done" {
+  disposition = "complete"
+}
+skip "jump" {
+  to = closing
+}
+display "closing" {
+  content = "Bye"
+}
+terminate "stop" {
+  outcome = done
+}
+`;
+    const doc = await parseOslDocument(text);
+    expect(doc.diagnostics).toEqual([]);
+    expect(
+      definitionOsl(doc, positionOf(text, "done\n}"))?.range.start,
+    ).toEqual({ line: 0, character: 9 });
+    expect(
+      definitionOsl(doc, positionOf(text, "closing\n}"))?.range.start,
+    ).toEqual({ line: 6, character: 9 });
   });
 });
 
@@ -168,6 +216,43 @@ describe("completeOsl", () => {
     expect(completions.map((item) => item.label)).toContain("contains");
     expect(completions.map((item) => item.label)).not.toContain(
       "regionFromState",
+    );
+  });
+});
+
+describe("quota cells", () => {
+  const text = `radio "S2" {
+  prompt  = "Gender?"
+  choices = [{ value = 1, label = "Male" }, { value = 2, label = "Female" }]
+}
+quota "gender" {
+  cell "male" {
+    when  = S2.value == 1
+    limit = 500
+  }
+}
+var "routed" {
+  expression = gender.male.full
+}
+`;
+  it("offers each cell and the matched cells, and describes a cell", async () => {
+    const doc = await parseOslDocument(text);
+    expect(doc.diagnostics).toEqual([]);
+    const at = positionOf(text, "male.full");
+    expect(
+      completeOsl(doc, at).map((item) => [item.label, item.detail]),
+    ).toEqual([
+      ["male", "{ full: boolean }"],
+      [
+        "cells",
+        expect.stringMatching(/^Array<string> — The names of the cells/),
+      ],
+    ]);
+    expect(
+      hoverOsl(doc, { line: at.line, character: at.character + 1 })?.contents
+        .value,
+    ).toBe(
+      "**gender.male** → { full: boolean }\n\nQuota cell. `.full` is true once the cell has reached its `limit`.",
     );
   });
 });

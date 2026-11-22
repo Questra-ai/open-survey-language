@@ -9,6 +9,7 @@ import {
   type Annotations,
 } from "../shared/annotations.ts";
 import { RESOURCE_KINDS } from "../resources/index.ts";
+import { HclAttributeError } from "../shared/name-reference.ts";
 import { scanProgramBlocksFlat } from "./scanner.ts";
 /**
  * Assembly — pair scanned ordering against hcl2json's structured tree
@@ -47,8 +48,6 @@ import {
   asValidation,
   mapChoice,
   mapChoiceSource,
-  mapVarChoice,
-  mapExternalSource,
   mapMatrixAnswer,
   mapValue,
   readResourceTags,
@@ -195,23 +194,43 @@ function assembleBlock(
     (body as Record<string | symbol, unknown>)[bodyKey] = childResources;
   }
 
-  const resource = spec.fromHcl(block.label, body, ctx) as Resource;
+  let resource: Resource;
+  try {
+    resource = spec.fromHcl(block.label, body, ctx) as Resource;
+  } catch (e) {
+    if (!(e instanceof HclAttributeError)) throw e;
+    throw new Error(
+      `${attributeErrorLocation(source, block, e.attribute)}${e.message}`,
+    );
+  }
   return {
     ...resource,
     ...(annotations !== undefined ? { annotations } : {}),
   };
 }
 
-/** `survey.osl:L,C-C: ` prefix pointing at one attribute key of a block. */
+/** `survey.osl:L,C-C: ` prefix pointing at one attribute value of a block. */
 function attributeErrorLocation(
   source: string | undefined,
   block: ScannedBlock,
   key: string,
 ): string {
   if (source === undefined) return "";
-  const range = scanProgramBlocksFlat(source)
+  const attr = scanProgramBlocksFlat(source)
     .find((candidate) => candidate.offset === block.offset)
-    ?.attributes.find((candidate) => candidate.key === key)?.keyRange;
+    ?.attributes.find((candidate) => candidate.key === key);
+  let range = attr?.keyRange;
+  if (attr?.valueRange && attr.valueOffset !== undefined) {
+    // The value without trailing space or comments.
+    const value = source
+      .slice(attr.valueOffset, attr.endOffset)
+      .replace(/(?:\s|#[^\n]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/)+$/g, "");
+    const start = attr.valueRange.start;
+    range = {
+      start,
+      end: { line: start.line, character: start.character + value.length },
+    };
+  }
   return range
     ? `survey.osl:${range.start.line + 1},${range.start.character + 1}-${range.end.character + 1}: `
     : "";
@@ -263,8 +282,6 @@ function makeHclMapContext(): HclMapContext {
     readResourceTags,
     mapChoiceSource,
     mapChoice,
-    mapVarChoice,
-    mapExternalSource,
     mapMatrixAnswer,
     asInputSpec,
     asValidation,

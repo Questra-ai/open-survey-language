@@ -14,8 +14,6 @@ radio "NumberChoice" {
  choices = [{value=1,label="One"},{value=2,label="Two"}]
 }
 var "Numbers" {
- type="array"
- items="number"
  expression=[1,2]
 }
 forEach "Loop" {

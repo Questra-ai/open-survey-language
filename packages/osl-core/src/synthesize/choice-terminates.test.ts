@@ -58,7 +58,7 @@ describe("synthesizeChoiceTerminates", () => {
     const synth = synthesizeChoiceTerminates(r);
     expect(synth).toHaveLength(1);
     expect(synth[0]!.name).toBe("S1_term");
-    expect(synth[0]!.code).toBe("TermS1");
+    expect(synth[0]!.outcome).toBe("TermS1");
     expect(synth[0]!.when).toBe("S1.value == 2");
   });
 
@@ -117,7 +117,7 @@ describe("synthesizeChoiceTerminates", () => {
       choices: [{ value: 1, label: "A", terminate: {} }],
     });
     const [t] = synthesizeChoiceTerminates(r);
-    expect(t!.code).toBe("screenOut");
+    expect(t!.outcome).toBe("screenOut");
   });
 
   it("preserves first non-empty message in a bucket", () => {

@@ -1,337 +1,189 @@
-import { arrayType } from "../expressions/value-types.ts";
-import { choiceOutput } from "../shared/answer-types.ts";
 /**
- * `var` — derived binding. Evaluates an expression against the
- * surrounding scope, or derives coded values from choice-level predicates.
- * The result is bound to `<name>` and exposes `.value`.
+ * `var` — a value worked out from other answers. It asks nothing and shows
+ * nothing.
  *
- * The resource is a discriminated union over `type` (the discriminator
- * lives at the resource root, mirroring HCL exactly):
+ *     var "isAdult" {
+ *       expression = S1.value >= 18
+ *     }
  *
- *   - `string` / `number` / `integer` / `boolean` / `null` — primitive
- *     value computed from `expression`.
- *   - `array` — array value computed from `expression`; `items`
- *     optionally pins the element kind.
- *   - `single` / `multi` — coded derived values whose buckets are
- *     declared as root-level `choice {}` blocks (or a `choices`
- *     ChoiceSource), each with a `when` bucket predicate on the choice.
+ *     var "ageBand" {
+ *       expression = S1.value < 35 ? 1 : S1.value < 55 ? 2 : 3
+ *       choices = [
+ *         { value = 1, label = "18 to 34" },
+ *         { value = 2, label = "35 to 54" },
+ *         { value = 3, label = "55 and over" }
+ *       ]
+ *     }
+ *
+ * Every var has an `expression`. It may produce a single value, a list or a
+ * record (a whole table row, for example). `type` is optional: inferred from
+ * the expression when left out, checked against it when given. `choices`
+ * only adds labels to the values the var can hold.
  */
 import { z } from "zod";
+import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
+import { expressionField } from "../shared/expression.ts";
+import { IdentifierSchema } from "../shared/identifier.ts";
 import {
-  ChoiceSourceSchema,
-  type ChoiceSource,
-} from "../shared/choice-source.ts";
+  LabelledValueSchema,
+  readValueLabels,
+  valueLabelsSchema,
+} from "../shared/value-labels.ts";
 import {
-  VarPrimitiveKindSchema,
-  type VarPrimitiveKind,
-} from "../shared/var-type.ts";
-import type { DataType } from "../shared/data-type.ts";
-import { expressionField, type Expression } from "../shared/expression.ts";
-import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
-import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
-import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
+  arrayType,
+  elementType,
+  inferExpressionType,
+  unanswered,
+  valueTypeAssignable,
+  valueTypeOf,
+  formatValueType,
+  type ValueType,
+} from "../expressions/value-types.ts";
+import { STANDARD_FUNCTIONS } from "../expressions/functions.ts";
+import { schemaValueType } from "../shared/schema-value-type.ts";
+import { defineResource } from "./definition.ts";
 
-const VAR_RESOURCE_TAG_FIELDS = {
-  page: RESOURCE_TAG_FIELDS.page,
-  annotations: RESOURCE_TAG_FIELDS.annotations,
-};
-type VarResourceTags = Omit<ResourceTags, "when">;
+/** The type names a `var` may declare. Lists and records are inferred. */
+export const VarTypeSchema = z.enum([
+  "text",
+  "number",
+  "boolean",
+  "date",
+  "time",
+]);
+export type VarType = z.infer<typeof VarTypeSchema>;
 
-// Common fields every var carries regardless of `type`.
-const VAR_COMMON_FIELDS = {
+export const VarResourceSchema = z.object({
   kind: z.literal("var"),
   name: IdentifierSchema,
-  ...VAR_RESOURCE_TAG_FIELDS,
+  /** Checked against the expression; inferred from it when omitted. */
+  type: VarTypeSchema.optional(),
+  expression: expressionField("resourceValue"),
+  /** Labels for the values the var can hold. */
+  choices: valueLabelsSchema(
+    z.union([z.string(), z.number(), z.boolean()]),
+  ).optional(),
+  ...ANNOTATION_FIELDS,
+});
+export type VarResource = z.infer<typeof VarResourceSchema>;
+
+/** The value type a declared `type` names. */
+export function varTypeValueType(type: VarType): ValueType {
+  return type === "number"
+    ? "number"
+    : type === "boolean"
+      ? "boolean"
+      : "string";
+}
+
+const LABELLED = schemaValueType(LabelledValueSchema);
+
+const members = {
+  value: {
+    schema: z.unknown(),
+    description:
+      "The value the expression produces: a single value, a list or a record. Its type is the declared `type`, or the expression's own type when `type` is left out.",
+    example: "isAdult.value",
+    type: (
+      resource: VarResource,
+      context: { expression(source: string): ValueType },
+    ) =>
+      resource.type !== undefined
+        ? varTypeValueType(resource.type)
+        : context.expression(resource.expression),
+  },
+  selected: {
+    schema: z.union([
+      LabelledValueSchema.nullable(),
+      z.array(LabelledValueSchema),
+    ]),
+    description:
+      "The declared choice for the value the var holds, as `{ value, label }` (null when it holds none); for a var that holds a list, the declared choices for its values, in list order. Only on a var that declares `choices`.",
+    example: "ageBand.selected.label",
+    type: (
+      resource: VarResource,
+      context: { expression(source: string): ValueType },
+    ) => {
+      const value =
+        resource.type !== undefined
+          ? varTypeValueType(resource.type)
+          : context.expression(resource.expression);
+      return isListType(value) ? arrayType(LABELLED) : unanswered(LABELLED);
+    },
+    availability: {
+      when: (resource: VarResource) => resource.choices !== undefined,
+      otherwise: "a var has `.selected` only where it declares `choices`",
+    },
+  },
 };
 
-const PrimitiveVarSchema = z.object({
-  ...VAR_COMMON_FIELDS,
-  type: z.enum(["string", "number", "integer", "boolean", "null"]),
-  expression: expressionField("resourceValue"),
-});
-
-const ArrayVarSchema = z.object({
-  ...VAR_COMMON_FIELDS,
-  type: z.literal("array"),
-  items: VarPrimitiveKindSchema.optional(),
-  expression: expressionField("resourceValue"),
-});
-
-const SingleVarSchema = z.object({
-  ...VAR_COMMON_FIELDS,
-  type: z.literal("single"),
-  choices: ChoiceSourceSchema,
-});
-
-const MultiVarSchema = z.object({
-  ...VAR_COMMON_FIELDS,
-  type: z.literal("multi"),
-  choices: ChoiceSourceSchema,
-});
-
-export const VarResourceSchema = z
-  .discriminatedUnion("type", [
-    PrimitiveVarSchema,
-    ArrayVarSchema,
-    SingleVarSchema,
-    MultiVarSchema,
-  ])
-  .superRefine((resource, ctx) => {
-    if (resource.type === "single" || resource.type === "multi") {
-      if (!hasSelectedChoiceExpression(resource.choices)) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["choices"],
-          message:
-            "choice-backed var must declare a `when` predicate on every `choice {}` block",
-        });
-      }
-    }
-  });
-
-type VarCommon = {
-  kind: "var";
-  name: Identifier;
-} & VarResourceTags;
-
-export type VarResource =
-  | (VarCommon & {
-      type: "string" | "number" | "integer" | "boolean" | "null";
-      expression: Expression;
-    })
-  | (VarCommon & {
-      type: "array";
-      items?: VarPrimitiveKind;
-      expression: Expression;
-    })
-  | (VarCommon & { type: "single"; choices: ChoiceSource })
-  | (VarCommon & { type: "multi"; choices: ChoiceSource });
-
-export const varKind: ResourceKindSpec<VarResource> = {
+export const varKind = defineResource<VarResource>({
   kind: "var",
-  schema: VarResourceSchema as unknown as z.ZodType<VarResource>,
+  schema: VarResourceSchema,
   description:
-    "Derived binding. `expression` evaluates against scope; the result is bound to `<name>`.",
+    "A value worked out by `expression` (a single value, a list or a record). Optional `type` (`text`, `number`, `boolean`, `date` or `time`) is checked against the expression and inferred when left out; optional `choices` label its values. Exposes `.value` and, with `choices`, `.selected`.",
   authoring: "named",
-  exposes: { presented: false, value: true, answered: false },
-  outputType(resource, member, ctx) {
-    if (resource.type === "single" || resource.type === "multi")
-      return choiceOutput(
-        resource.choices,
-        resource.type === "multi",
-        member,
-        ctx,
-      );
-    if (member === "value") {
-      if (resource.type !== "array") return resource.type;
-      if (resource.items) return arrayType(resource.items);
-      const inferred = ctx.expression(resource.expression);
-      return typeof inferred === "object" && inferred.type === "array"
-        ? inferred
-        : arrayType("any");
-    }
-  },
+  members,
   fromHcl(label, body, ctx) {
-    if (body["when"] !== undefined) {
-      throw new Error(
-        `var "${label}" cannot declare root \`when\`; computed properties are derived bindings, not presented resources`,
-      );
-    }
-    const type = readVarType(body["type"], label);
+    const type = ctx.stripInterp(body["type"]);
     const expression = ctx.unwrapRuntimeExpression(
       body["expression"],
       "expression",
     );
-
-    const common = {
-      kind: "var" as const,
+    const choices = readValueLabels(body["choices"], `var "${label}"`, ctx);
+    return {
+      kind: "var",
       name: label!,
-      ...readVarResourceTags(body, ctx),
-    };
-
-    if (type === "single" || type === "multi") {
-      if (expression !== undefined) {
-        throw new Error(
-          `var "${label}" with type "${type}" must use choice-level \`when\` predicates instead of root \`expression\``,
-        );
-      }
-      const choices = readVarChoices(body, ctx, label, type);
-      if (!hasSelectedChoiceExpression(choices)) {
-        throw new Error(
-          `var "${label}" with type "${type}" must declare choice-level \`when\` predicates`,
-        );
-      }
-      return { ...common, type, choices };
-    }
-
-    if (expression === undefined) {
-      throw new Error(
-        `var "${label}" with type "${type}" must declare \`expression\``,
-      );
-    }
-
-    if (type === "array") {
-      const items =
-        body["items"] !== undefined
-          ? normalizePrimitiveKind(ctx.stripInterp(body["items"]) as string)
-          : undefined;
-      return {
-        ...common,
-        type,
-        ...(items !== undefined ? { items } : {}),
-        expression,
-      };
-    }
-
-    return { ...common, type, expression };
+      ...(type !== undefined ? { type } : {}),
+      ...(expression !== undefined ? { expression } : {}),
+      ...(choices !== undefined ? { choices } : {}),
+    } as VarResource;
   },
   verify(resource, ctx) {
-    if (resource.type !== "single" && resource.type !== "multi") {
-      if (resource.expression !== undefined) {
-        ctx.checkExpressionScope(resource.expression, `${ctx.path}.expression`);
-      }
-    } else {
-      ctx.visitDataType(
-        varToDataType(resource),
-        `${ctx.path}.type`,
-        resource.name,
-        "when",
-      );
+    // Choice values must be values the var can hold.
+    if (resource.choices !== undefined) {
+      const value =
+        resource.type !== undefined
+          ? varTypeValueType(resource.type)
+          : ctx.expressionType(resource.expression);
+      const entry = isListType(value) ? elementType(value) : value;
+      resource.choices.forEach((choice, i) => {
+        if (!valueTypeAssignable(valueTypeOf(choice.value), entry))
+          ctx.emit({
+            path: `${ctx.path}.choices[${i}].value`,
+            level: "low",
+            reason: `choice value ${JSON.stringify(choice.value)} is not a value var "${resource.name}" can hold (${formatValueType(entry)})`,
+          });
+      });
     }
     ctx.scope.declared.set(resource.name, "var");
   },
-};
+});
 
-function readVarResourceTags(
-  body: Record<string, unknown>,
-  ctx: HclMapContext,
-): VarResourceTags {
-  const tags = ctx.readResourceTags(body);
-  return {
-    ...(tags.page !== undefined ? { page: tags.page } : {}),
-  };
+function isListType(type: ValueType): boolean {
+  if (typeof type !== "object") return false;
+  if (type.type === "array") return true;
+  if (type.type === "union") {
+    const options = type.options.filter((option) => option !== "null");
+    return options.length > 0 && options.every(isListType);
+  }
+  return false;
 }
 
-type VarKindStr = VarResource["type"];
-
-function readVarType(raw: unknown, label: string | undefined): VarKindStr {
-  if (typeof raw !== "string") {
-    throw new Error(
-      `var "${label}".type must be a string (one of: string, number, integer, boolean, null, array, single, multi)`,
-    );
-  }
-  return normalizeVarKind(raw);
-}
-
-function readVarChoices(
-  body: Record<string, unknown>,
-  ctx: HclMapContext,
-  label: string | undefined,
-  kind: "single" | "multi",
-): ChoiceSource {
-  const choiceBlocks = body["choice"];
-  if (Array.isArray(choiceBlocks) && choiceBlocks.length > 0) {
-    return {
-      kind: "static",
-      choices: choiceBlocks.map((choice) =>
-        ctx.mapVarChoice(normalizeVarChoiceLabel(choice, ctx)),
-      ),
-    };
-  }
-
-  if (body["choices"] !== undefined) {
-    return readVarChoiceSource(body["choices"], ctx, label);
-  }
-
-  throw new Error(
-    `var "${label}" with type "${kind}" must declare \`choice {}\` blocks or a \`choices\` source`,
+/**
+ * Whether a var holds a list, judged from its expression alone (without the
+ * types of the elements it reads). Used where no type environment exists.
+ */
+export function varHoldsList(resource: VarResource): boolean {
+  return isListType(
+    inferExpressionType(resource.expression, {
+      resolve: () => "any",
+      call(name, args) {
+        const fn = STANDARD_FUNCTIONS.find((fn) => fn.name === name);
+        return typeof fn?.resultType === "function"
+          ? fn.resultType(args)
+          : (fn?.resultType ?? "any");
+      },
+    }),
   );
-}
-
-function normalizeVarKind(raw: string): VarKindStr {
-  if (raw === "text") return "string";
-  if (
-    raw === "string" ||
-    raw === "number" ||
-    raw === "integer" ||
-    raw === "boolean" ||
-    raw === "null" ||
-    raw === "array" ||
-    raw === "single" ||
-    raw === "multi"
-  ) {
-    return raw;
-  }
-  throw new Error(`Unknown var.type: ${raw}`);
-}
-
-function normalizePrimitiveKind(raw: string): VarPrimitiveKind {
-  if (raw === "text") return "string";
-  const parsed = VarPrimitiveKindSchema.safeParse(raw);
-  if (!parsed.success) {
-    throw new Error(`Unknown var array item type: ${raw}`);
-  }
-  return parsed.data;
-}
-
-function readVarChoiceSource(
-  raw: unknown,
-  ctx: HclMapContext,
-  label: string | undefined,
-): ChoiceSource {
-  if (ctx.isObject(raw)) {
-    const kind = ctx.stripInterp(raw["kind"]);
-    if (kind === "static" && Array.isArray(raw["choices"])) {
-      return {
-        kind: "static",
-        choices: raw["choices"].map((choice) =>
-          ctx.mapVarChoice(normalizeVarChoiceLabel(choice, ctx)),
-        ),
-      };
-    }
-    return ctx.mapChoiceSource(raw);
-  }
-  if (Array.isArray(raw)) {
-    return {
-      kind: "static",
-      choices: raw.map((choice) =>
-        ctx.mapVarChoice(normalizeVarChoiceLabel(choice, ctx)),
-      ),
-    };
-  }
-  throw new Error(
-    `var "${label}" choices must be a static list or ChoiceSource object`,
-  );
-}
-
-function normalizeVarChoiceLabel(choice: unknown, ctx: HclMapContext): unknown {
-  if (!ctx.isObject(choice)) return choice;
-  const { description, ...rest } = choice;
-  const value = choice["value"];
-  return {
-    ...rest,
-    ...(choice["label"] === undefined
-      ? { label: description ?? String(ctx.stripInterp(value) ?? "") }
-      : {}),
-  };
-}
-
-function hasSelectedChoiceExpression(choices: ChoiceSource): boolean {
-  return (
-    choices.kind === "static" &&
-    choices.choices.length > 0 &&
-    choices.choices.every((choice) => choice.when !== undefined)
-  );
-}
-
-function varToDataType(
-  resource: Extract<VarResource, { type: "single" | "multi" }>,
-): DataType {
-  if (resource.type === "single") {
-    return { kind: "radio", choices: resource.choices };
-  }
-  return { kind: "checkbox", choices: resource.choices };
 }

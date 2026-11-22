@@ -1,7 +1,7 @@
 import { readResourceReference } from "../shared/resource-reference.ts";
 /**
  * Shared HCL → IR mappers for nested values that show up in multiple
- * resource kinds: DataType, ChoiceSource, Choice, ExternalSource,
+ * resource kinds: DataType, ChoiceSource, Choice,
  * MatrixAnswer, plus the resource-tag mixin.
  *
  * Pure functions: each takes a raw value (or value plus a `stripInterp`
@@ -16,7 +16,6 @@ import {
   type ChoiceTerminate,
   type Constraint,
   type Expression,
-  type ExternalSource,
   type InputSpec,
   type MatrixAnswer,
 } from "../shared/index.ts";
@@ -168,23 +167,6 @@ function mapChoiceGroup(raw: unknown): string | undefined {
   return stripped;
 }
 
-/** Map a `var` `choice {}` block (bucket predicate is `when` in HCL and IR). */
-export function mapVarChoice(raw: unknown): Choice {
-  if (!isObject(raw)) throw new Error("Choice must be an object");
-  const when = raw["when"];
-  if (when === undefined) {
-    throw new Error(
-      "A `var` `choice {}` block must declare `when` for the bucket predicate.",
-    );
-  }
-  const { when: _when, ...rest } = raw;
-  const choice = mapChoice(rest);
-  return {
-    ...choice,
-    when: requireRuntimeExpression(when, "when"),
-  };
-}
-
 /**
  * Read a flag-only choice key. Accepted forms:
  *   - omitted / `undefined` → flag is off
@@ -259,30 +241,6 @@ function mapChoiceOtherSpecify(raw: unknown): ChoiceOtherSpecify | undefined {
   throw new Error(
     `Choice.otherSpecify must be \`true\` or an object \`{ prompt?, required? }\`. Got: ${JSON.stringify(raw)}`,
   );
-}
-
-export function mapExternalSource(raw: unknown): ExternalSource {
-  if (!isObject(raw)) throw new Error("ExternalSource must be an object");
-  const node = raw;
-  const kind = stripInterp(node["kind"]) as string;
-  switch (kind) {
-    case "queryString":
-    case "participantSource":
-      return { kind, key: stripInterp(node["key"]) as string };
-    case "constant":
-      return {
-        kind: "constant",
-        value: mapValue(node["value"]) as
-          | string
-          | number
-          | boolean
-          | null
-          | unknown[]
-          | Record<string, unknown>,
-      };
-    default:
-      throw new Error(`Unknown ExternalSource kind: ${kind}`);
-  }
 }
 
 export function mapMatrixAnswer(raw: unknown): MatrixAnswer {

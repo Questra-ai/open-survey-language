@@ -91,19 +91,19 @@ outcome "done" {
   disposition = "complete"
 }
 quota "targets" {
-  bucket "all" {
+  cell "all" {
     when = true
-    target = 5
+    limit = 5
   }
 }
 terminate "finish" {
-  code = "done"
+  outcome = done
 }
 `;
     const plain = await program(source);
     const annotated = await program(
       source.replace(
-        /^(\s*)((?:(?!bucket )[A-Za-z]+ "[A-Za-z]+"|metadata) \{)(\}?)$/gm,
+        /^(\s*)((?:(?!cell )[A-Za-z]+ "[A-Za-z]+"|metadata) \{)(\}?)$/gm,
         (_all, pad: string, open: string, close: string) =>
           `${pad}${open}\n${pad}  annotations = { "test/mark" = "${open.split(" ")[0]}", when = "x > 1", default = "\$\${literal}" }\n${close}`,
       ),

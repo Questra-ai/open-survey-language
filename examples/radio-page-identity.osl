@@ -2,7 +2,8 @@ page "intro" {}
 page "preferences" {}
 
 outcome "screenOut" {
-  label = "Does not want to continue"
+  disposition = "screenOut"
+  label       = "Does not want to continue"
 }
 
 var "eligible" {
@@ -89,6 +90,6 @@ radio "preference" {
 }
 
 var "recordedLabel" {
-  type = "string"
+  type = "text"
   expression = preference.selected == null ? "No selected option" : preference.selected.label
 }

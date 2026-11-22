@@ -1,7 +1,7 @@
 import type { Resource } from "./index.ts";
 
 /**
- * Resource kinds that may appear as `skip.target`. A skip is respondent
+ * Resource kinds that may appear as `skip.to`. A skip is respondent
  * navigation to the next question or instruction screen — not a jump into
  * flow-control or infrastructure resources.
  */

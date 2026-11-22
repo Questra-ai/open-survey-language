@@ -1,168 +1,151 @@
-import { unanswered } from "../expressions/value-types.ts";
-import { choiceOutput, scalarType } from "../shared/answer-types.ts";
+/**
+ * `param` — a value known about the respondent before they answer anything,
+ * supplied from outside (on the survey's link, for example). How the value
+ * is delivered is the host's business; the element's name is the name.
+ *
+ *     param "region" {
+ *       type    = "text"
+ *       default = "unknown"
+ *       choices = [
+ *         { value = "us", label = "United States" },
+ *         { value = "uk", label = "United Kingdom" }
+ *       ]
+ *     }
+ *
+ * `type` is `text`, `number`, `date` or `time`, with `integer = true` on a
+ * number. `choices` labels the values; `default` is used when no value is
+ * supplied. Nothing is shown and nobody answers.
+ */
 import { z } from "zod";
+import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
+import { expressionField } from "../shared/expression.ts";
+import { IdentifierSchema } from "../shared/identifier.ts";
 import {
-  ChoiceSourceSchema,
-  type ChoiceSource,
-} from "../shared/choice-source.ts";
-import {
-  type DataType,
-  ScalarKindSchema,
-  type ScalarKind,
-} from "../shared/data-type.ts";
-import { expressionField, type Expression } from "../shared/expression.ts";
-import {
-  ExternalSourceSchema,
-  type ExternalSource,
-} from "../shared/external-source.ts";
-import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
-import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
-import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
+  LabelledValueSchema,
+  readValueLabels,
+  valueLabelsSchema,
+} from "../shared/value-labels.ts";
+import { unanswered, type ValueType } from "../expressions/value-types.ts";
+import { parseExpression } from "../expressions/parse.ts";
+import { defineResource } from "./definition.ts";
 
-const RECEIVE_COMMON_FIELDS = {
-  kind: z.literal("param"),
-  name: IdentifierSchema,
-  from: ExternalSourceSchema,
-  default: expressionField("resourceValue").optional(),
-  ...RESOURCE_TAG_FIELDS,
-};
+export const ParamTypeSchema = z.enum(["text", "number", "date", "time"]);
+export type ParamType = z.infer<typeof ParamTypeSchema>;
 
-const PrimitiveParamSchema = z.object({
-  ...RECEIVE_COMMON_FIELDS,
-  type: ScalarKindSchema,
-});
+export const ParamResourceSchema = z
+  .object({
+    kind: z.literal("param"),
+    name: IdentifierSchema,
+    type: ParamTypeSchema,
+    /** Whole numbers only. Only with `type = "number"`. */
+    integer: z.boolean().optional(),
+    /** Used when no value is supplied. */
+    default: expressionField("resourceValue").optional(),
+    /** Labels for the values the param can take. */
+    choices: valueLabelsSchema(z.union([z.string(), z.number()])).optional(),
+    ...ANNOTATION_FIELDS,
+  })
+  .superRefine((param, ctx) => {
+    if (param.integer !== undefined && param.type !== "number")
+      ctx.addIssue({
+        code: "custom",
+        path: ["integer"],
+        message: '`integer` applies only to a param with `type = "number"`',
+      });
+    param.choices?.forEach((choice, i) => {
+      if (!paramAccepts(param, choice.value))
+        ctx.addIssue({
+          code: "custom",
+          path: ["choices", i, "value"],
+          message: `choice value ${JSON.stringify(choice.value)} is not a ${param.integer ? "whole number" : param.type === "number" ? "number" : "string"}, as \`type = "${param.type}"\` requires`,
+        });
+    });
+  });
+export type ParamResource = z.infer<typeof ParamResourceSchema>;
 
-const SingleParamSchema = z.object({
-  ...RECEIVE_COMMON_FIELDS,
-  type: z.literal("single"),
-  choices: ChoiceSourceSchema,
-});
-
-const MultiParamSchema = z.object({
-  ...RECEIVE_COMMON_FIELDS,
-  type: z.literal("multi"),
-  choices: ChoiceSourceSchema,
-});
-
-export const ParamResourceSchema = z.discriminatedUnion("type", [
-  PrimitiveParamSchema,
-  SingleParamSchema,
-  MultiParamSchema,
-]);
-
-type ParamCommon = {
-  kind: "param";
-  name: Identifier;
-  from: ExternalSource;
-  default?: Expression;
-} & ResourceTags;
-
-export type ParamResource =
-  | (ParamCommon & { type: ScalarKind })
-  | (ParamCommon & { type: "single"; choices: ChoiceSource })
-  | (ParamCommon & { type: "multi"; choices: ChoiceSource });
-
-export const paramKind: ResourceKindSpec<ParamResource> = {
-  kind: "param",
-  schema: ParamResourceSchema as unknown as z.ZodType<ParamResource>,
-  description:
-    "External binding. Pulls a value from a URL param, sample-source field, or constant.",
-  authoring: "named",
-  exposes: { presented: true, value: true, answered: true },
-  outputType(resource, member, ctx) {
-    if (resource.type === "single" || resource.type === "multi")
-      return choiceOutput(
-        resource.choices,
-        resource.type === "multi",
-        member,
-        ctx,
-      );
-    if (member === "value") return unanswered(scalarType(resource.type));
-  },
-  fromHcl(label, body, ctx) {
-    const dflt = ctx.unwrapRuntimeExpression(body["default"], "default");
-    const type = readParamType(body["type"], label);
-
-    const common: ParamCommon = {
-      kind: "param",
-      name: label!,
-      from: ctx.mapExternalSource(body["from"]),
-      ...(dflt !== undefined ? { default: dflt } : {}),
-      ...ctx.readResourceTags(body),
-    };
-
-    if (type === "single" || type === "multi") {
-      const choices = readParamChoices(body, ctx, label, type);
-      return { ...common, type, choices };
-    }
-    return { ...common, type };
-  },
-  verify(resource, ctx) {
-    if (resource.when !== undefined) {
-      ctx.checkExpressionScope(resource.when, `${ctx.path}.when`);
-    }
-    if (resource.default !== undefined) {
-      ctx.checkExpressionScope(resource.default, `${ctx.path}.default`);
-    }
-    if (resource.type === "single" || resource.type === "multi") {
-      ctx.visitDataType(paramToDataType(resource), `${ctx.path}.type`);
-    }
-    ctx.scope.declared.set(resource.name, "param");
-  },
-};
-
-function readParamType(
-  raw: unknown,
-  label: string | undefined,
-): ParamResource["type"] {
-  if (typeof raw !== "string") {
-    throw new Error(
-      `param "${label}".type must be a string (one of: text, paragraph, number, integer, boolean, date, single, multi)`,
-    );
-  }
-  if (raw === "single" || raw === "multi") return raw;
-  const scalar = ScalarKindSchema.safeParse(raw);
-  if (!scalar.success) {
-    throw new Error(`param "${label}".type: unknown type "${raw}"`);
-  }
-  return scalar.data;
-}
-
-function readParamChoices(
-  body: Record<string, unknown>,
-  ctx: HclMapContext,
-  label: string | undefined,
-  kind: "single" | "multi",
-): ChoiceSource {
-  const choiceBlocks = body["choice"];
-  if (Array.isArray(choiceBlocks) && choiceBlocks.length > 0) {
-    return {
-      kind: "static",
-      choices: choiceBlocks.map((c) => ctx.mapChoice(c)),
-    };
-  }
-  if (body["choices"] !== undefined) {
-    return ctx.mapChoiceSource(body["choices"]);
-  }
-  throw new Error(
-    `param "${label}" with type "${kind}" must declare \`choice {}\` blocks or a \`choices\` source`,
+function paramAccepts(
+  param: Pick<ParamResource, "type" | "integer">,
+  value: string | number,
+): boolean {
+  if (param.type !== "number") return typeof value === "string";
+  return (
+    typeof value === "number" && (!param.integer || Number.isInteger(value))
   );
 }
 
-/**
- * Internal adapter — synthesizes the verifier-internal `DataType` shape
- * from a choice-backed `ParamResource` so existing data-type checks
- * (which expect the union shape) can run unchanged. Not part of the
- * public IR.
- */
-export function paramToDataType(
-  resource: Extract<ParamResource, { type: "single" | "multi" }>,
-): DataType {
-  if (resource.type === "single") {
-    return { kind: "radio", choices: resource.choices };
-  }
-  return { kind: "checkbox", choices: resource.choices };
+function paramValueType(param: ParamResource): ValueType {
+  return param.type === "number"
+    ? param.integer
+      ? "integer"
+      : "number"
+    : "string";
 }
+
+const members = {
+  value: {
+    schema: z.union([z.string(), z.number()]).nullable(),
+    description:
+      "The supplied value, or the `default` when none was supplied; null when neither exists.",
+    example: 'region.value == "uk"',
+    type: (param: ParamResource) =>
+      param.default === undefined
+        ? unanswered(paramValueType(param))
+        : paramValueType(param),
+  },
+  supplied: {
+    schema: z.boolean(),
+    description:
+      "True when a value was supplied from outside; false when the `default` was used or nothing arrived.",
+    example: "panelId.supplied",
+  },
+  selected: {
+    schema: LabelledValueSchema.nullable(),
+    description:
+      "The declared choice whose value the param holds, as `{ value, label }`; null when it holds none. Only on a param that declares `choices`.",
+    example: "region.selected.label",
+    availability: {
+      when: (param: ParamResource) => param.choices !== undefined,
+      otherwise: "a param has `.selected` only where it declares `choices`",
+    },
+  },
+};
+
+export const paramKind = defineResource<ParamResource>({
+  kind: "param",
+  schema: ParamResourceSchema,
+  description:
+    "A value supplied from outside before the respondent answers anything. `type` is `text`, `number`, `date` or `time` (`integer = true` on a number); optional `choices` label the values and `default` is used when nothing is supplied. Exposes `.value`, `.supplied` and, with `choices`, `.selected`.",
+  authoring: "named",
+  members,
+  fromHcl(label, body, ctx) {
+    const type = ctx.stripInterp(body["type"]);
+    const integer = ctx.stripInterp(body["integer"]);
+    const dflt = ctx.unwrapRuntimeExpression(body["default"], "default");
+    const choices = readValueLabels(body["choices"], `param "${label}"`, ctx);
+    return {
+      kind: "param",
+      name: label!,
+      ...(type !== undefined ? { type } : {}),
+      ...(integer !== undefined ? { integer } : {}),
+      ...(dflt !== undefined ? { default: dflt } : {}),
+      ...(choices !== undefined ? { choices } : {}),
+    } as ParamResource;
+  },
+  verify(resource, ctx) {
+    // A literal default must be one of the declared values.
+    const parsed =
+      resource.default !== undefined && resource.choices !== undefined
+        ? parseExpression(resource.default)
+        : undefined;
+    if (parsed?.ok && parsed.node.t === "lit") {
+      const literal = parsed.node.v;
+      if (!resource.choices!.some((choice) => choice.value === literal))
+        ctx.emit({
+          path: `${ctx.path}.default`,
+          level: "low",
+          reason: `default ${JSON.stringify(literal)} is not one of the declared choices of param "${resource.name}"`,
+        });
+    }
+    ctx.scope.declared.set(resource.name, "param");
+  },
+});

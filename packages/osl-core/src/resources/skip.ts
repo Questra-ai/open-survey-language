@@ -1,66 +1,147 @@
+/**
+ * `skip` — a conditional jump forward to a later question or screen.
+ *
+ *     skip "afterQ5" {
+ *       when = Q5.value == 2
+ *       to   = Q9
+ *     }
+ *
+ * `to` names the destination (a reference, not a quoted string). The
+ * elements a skip passes over are shown only when its `when` is false;
+ * without `when` they are never shown.
+ */
 import { z } from "zod";
+import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
+import { expressionField } from "../shared/expression.ts";
+import { IdentifierSchema } from "../shared/identifier.ts";
+import { readNameReference } from "../shared/name-reference.ts";
+import { defineResource } from "./definition.ts";
+import type { Resource } from "./registry.ts";
+import type { ResourceScopeIndex } from "./scopes.ts";
 import { isValidSkipTargetKind } from "./skip-targets.ts";
-import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
-import {
-  RESOURCE_TAG_FIELDS,
-  type ResourceTags,
-} from "../shared/resource-tags.ts";
-import type { ResourceKindSpec } from "./registry.ts";
 
 export const SkipResourceSchema = z.object({
   kind: z.literal("skip"),
   name: IdentifierSchema,
-  target: IdentifierSchema,
-  ...RESOURCE_TAG_FIELDS,
+  when: expressionField("boolean").optional(),
+  /** The later question or display the skip goes to, by name. */
+  to: IdentifierSchema,
+  ...ANNOTATION_FIELDS,
 });
-export type SkipResource = {
-  kind: "skip";
-  name: Identifier;
-  target: Identifier;
-} & ResourceTags;
+export type SkipResource = z.infer<typeof SkipResourceSchema>;
 
-export const skipKind: ResourceKindSpec<SkipResource> = {
+export const skipKind = defineResource<SkipResource>({
   kind: "skip",
   schema: SkipResourceSchema,
   description:
-    "Explicit jump to a named downstream question or display screen. Target must be an input or display resource — not terminate, skip, sample, or other logic.",
+    "Jumps forward to a later question or display (`to`, a reference) when `when` holds; the elements it passes over are shown only when `when` is false.",
   authoring: "named",
-  exposes: { presented: true, value: false, answered: false },
+  members: {},
+  toHcl(resource, ctx) {
+    return ctx.block(
+      Object.entries(resource)
+        .filter(
+          ([key, value]) =>
+            key !== "kind" && key !== "name" && value !== undefined,
+        )
+        .map(([key, value]) =>
+          key === "to"
+            ? ctx.expression(key, resource.to)
+            : ctx.attribute(key, value),
+        ),
+    );
+  },
   fromHcl(label, body, ctx) {
+    const when = ctx.unwrapRuntimeExpression(body["when"], "when");
     return {
       kind: "skip",
       name: label!,
-      target: ctx.stripInterp(body["target"]) as string,
-      ...ctx.readResourceTags(body),
-    };
+      ...(when !== undefined ? { when } : {}),
+      ...(body["to"] !== undefined
+        ? {
+            to: readNameReference(
+              body["to"],
+              "to",
+              "a later question or display",
+              "Q9",
+            ),
+          }
+        : {}),
+    } as SkipResource;
   },
   verify(resource, ctx) {
-    if (resource.when !== undefined) {
-      ctx.checkExpressionScope(resource.when, `${ctx.path}.when`);
-    }
-    // `target` is an Identifier referencing some downstream name. A
-    // forward jump is the entire point of `skip` — we only emit a
-    // finding when the target is declared NOWHERE in the program. This
-    // is a real broken reference: a host cannot navigate to a target
-    // that does not exist. Common authoring error: confusing a section/page TAG
-    // with a resource name (e.g. `target = "openEndedAndList"` when the
-    // intent was to jump to the first resource in the
-    // `openEndedAndList` section). Forward jumps to a target that
-    // appears later in document order are legitimate and silent.
-    const targetKind = ctx.scope.declared.get(resource.target);
-    if (targetKind !== undefined && !isValidSkipTargetKind(targetKind)) {
+    const path = `${ctx.path}.to`;
+    const index = ctx.scope.resourceScopes;
+    const target = index?.resources.get(resource.to);
+    if (!ctx.scope.allNames.has(resource.to)) {
       ctx.emit({
-        path: `${ctx.path}.target`,
-        level: "medium",
-        reason: `skip target "${resource.target}" is a ${targetKind} resource — \`skip.target\` must name a downstream question or instruction screen (scalar, radio, checkbox, rank, matrix, maxdiff, conjoint, recording, textHighlight, or display). Use choice \`terminate\` or a \`terminate { when }\` block for screen-outs; do not route through \`skip\` to terminate, skip, sample, var, quota, or other logic.`,
+        path,
+        level: "low",
+        reason: `skip destination "${resource.to}" is not declared`,
       });
-    } else if (!ctx.scope.allNames.has(resource.target)) {
+    } else if (target === undefined || index === undefined) {
+      // Without the scope index the destination's kind and place are unknown.
+    } else if (!isValidSkipTargetKind(target.kind)) {
       ctx.emit({
-        path: `${ctx.path}.target`,
-        level: "medium",
-        reason: `skip target "${resource.target}" is not declared anywhere in the program — \`target\` must be a top-level resource NAME (e.g. the question code "Q_WHY_VISIT"), not a page declaration. Re-point this skip at a destination question or display resource.`,
+        path,
+        level: "low",
+        reason: `skip destination "${resource.to}" is not a question or display: it names a \`${target.kind}\``,
       });
+    } else {
+      const from = flowPosition(ctx.path);
+      const to = flowPosition(index.resourcePaths.get(target) ?? "");
+      if (to !== undefined && from !== undefined && compare(to, from) < 0)
+        ctx.emit({
+          path,
+          level: "low",
+          reason: `skip destination "${resource.to}" comes before the skip; a skip only jumps forward`,
+        });
+      const reordered =
+        randomizedGroupAround(ctx.path, index) ??
+        randomizedGroupAround(index.resourcePaths.get(target) ?? "", index);
+      if (reordered !== undefined)
+        ctx.emit({
+          path,
+          level: "low",
+          reason: `a skip cannot jump into, out of or within group "${reordered}", whose order is randomized: "further on" has no fixed meaning there`,
+        });
     }
     ctx.scope.declared.set(resource.name, "skip");
   },
-};
+});
+
+/** `program[2].body[0]` → `[2, 0]`: the element's place in document order. */
+function flowPosition(path: string): number[] | undefined {
+  if (!path.startsWith("program[")) return undefined;
+  return [...path.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1]));
+}
+
+function compare(a: readonly number[], b: readonly number[]): number {
+  for (let i = 0; i < Math.min(a.length, b.length); i++)
+    if (a[i] !== b[i]) return a[i]! - b[i]!;
+  return a.length - b.length;
+}
+
+/** The innermost randomized `group` that contains the element at `path`. */
+function randomizedGroupAround(
+  path: string,
+  index: ResourceScopeIndex,
+): string | undefined {
+  const byPath = new Map<string, Resource>(
+    [...index.resourcePaths].map(([resource, at]) => [at, resource]),
+  );
+  for (
+    let parent = /^(.*)\.body\[\d+\]$/.exec(path)?.[1];
+    parent !== undefined;
+    parent = /^(.*)\.body\[\d+\]$/.exec(parent)?.[1]
+  ) {
+    const resource = byPath.get(parent);
+    if (
+      resource?.kind === "group" &&
+      resource.randomize !== undefined &&
+      resource.randomize !== false
+    )
+      return resource.name;
+  }
+  return undefined;
+}

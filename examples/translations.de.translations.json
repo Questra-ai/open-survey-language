@@ -7,7 +7,7 @@
       "name": "Aktivitäten vor Ort"
     },
     "inactive": {
-      "label": "Keine Aktivitäten"
+      "message": "Vielen Dank. In dieser Umfrage geht es um Aktivitäten, die Sie ausprobiert haben."
     },
     "frequency": {
       "prompt": "Wie oft nehmen Sie an Aktivitäten vor Ort teil?",
@@ -23,9 +23,6 @@
         "cycling": { "label": "Radfahren" },
         "none": { "label": "Nichts davon" }
       }
-    },
-    "noActivities": {
-      "message": "Vielen Dank. In dieser Umfrage geht es um Aktivitäten, die Sie ausprobiert haben."
     }
   }
 }

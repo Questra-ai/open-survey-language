@@ -11,6 +11,11 @@ export type OutputDefinition<R = unknown> = {
   example: string;
   kind?: "property" | "method";
   type?: (resource: R, context: OutputContext) => ValueType;
+  /**
+   * When only some resources of the kind have the member: `when` says which,
+   * and `otherwise` explains its absence. Omitted means every resource has it.
+   */
+  availability?: { when: (resource: R) => boolean; otherwise: string };
 };
 export type ResourceOutputs<R = unknown> = Readonly<
   Record<string, OutputDefinition<R>>
@@ -98,4 +103,23 @@ export function defineResource<R extends { kind: string }>(
       );
     },
   };
+}
+
+/**
+ * Whether a declared resource has a member that its kind declares
+ * conditionally (such as `selected` only where `choices` is declared):
+ * `undefined` when the kind does not declare the member, `true` when the
+ * resource has it, or the reason it does not.
+ */
+export function memberAvailableOn(
+  spec: Pick<ResourceKindSpec<never>, "members"> | undefined,
+  resource: { kind: string },
+  member: string,
+): true | { unavailable: string } | undefined {
+  const members = spec?.members;
+  if (!members || !Object.hasOwn(members, member)) return undefined;
+  const availability = members[member]!.availability;
+  return !availability || availability.when(resource as never)
+    ? true
+    : { unavailable: availability.otherwise };
 }

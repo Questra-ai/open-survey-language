@@ -72,7 +72,7 @@ describe("declared pages", () => {
   it.each([
     [question("Missing.id"), "not declared"],
     [
-      `${question("Intro.id")}\nvar "Intro" {\n type = "integer"\n expression = 1\n}`,
+      `${question("Intro.id")}\nvar "Intro" {\n type = "number"\n expression = 1\n}`,
       "requires page, found var",
     ],
     [`${question("Intro.id")}\npage "Intro" {}\npage "Intro" {}`, "ambiguous"],
@@ -167,7 +167,7 @@ describe("page order is document order", () => {
         .triage.filter((t) => t.reasons.some((r) => r.includes("unreachable")))
         .map((t) => [t.path, t.reasons.join(" ")] as const);
     const stop =
-      'outcome "Done" { label = "Done" }\nterminate "Stop" { code = "Done" }';
+      'outcome "Done" { disposition = "complete" }\nterminate "Stop" { outcome = Done }';
     // Declared before the terminate, its element written after it: reachable.
     expect(
       await unreachable(`page "P" {}\n${stop}\n${text("q", "P")}`),
@@ -193,7 +193,7 @@ describe("page order is document order", () => {
     expect(
       await unreachable(
         [
-          'skip "jump" { target = "b" }',
+          'skip "jump" { to = b }',
           text("x"),
           'page "P" {}',
           text("a", "P"),
@@ -207,7 +207,7 @@ describe("page order is document order", () => {
       await unreachable(
         [
           'page "P" {}',
-          'skip "jump" { target = "b" }',
+          'skip "jump" { to = b }',
           text("x"),
           text("b", "P"),
         ].join("\n"),
@@ -230,7 +230,7 @@ describe("explicit page identity", () => {
       ]).success,
     ).toBe(false);
     const p = await program(
-      'var "Intro" {\n type = "string"\n expression = "Intro"\n}\n' +
+      'var "Intro" {\n type = "text"\n expression = "Intro"\n}\n' +
         question("Intro.id"),
     );
     expect(resourceReferenceGraph(p).findings[0]?.reason).toContain(

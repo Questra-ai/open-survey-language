@@ -1,388 +1,46 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "oneOf": [
-    {
-      "type": "object",
-      "properties": {
-        "kind": { "type": "string", "const": "var" },
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64,
-          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-        },
-        "page": {
-          "type": "object",
-          "properties": {
-            "kind": { "type": "string", "const": "resourceReference" },
-            "targetKind": { "type": "string", "const": "page" },
-            "name": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64,
-              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-            }
-          },
-          "required": ["kind", "targetKind", "name"],
-          "additionalProperties": false
-        },
-        "annotations": {
-          "type": "object",
-          "propertyNames": { "type": "string", "minLength": 1 },
-          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
-        },
-        "type": {
-          "type": "string",
-          "enum": ["string", "number", "integer", "boolean", "null"]
-        },
-        "expression": { "type": "string", "minLength": 1 }
-      },
-      "required": ["kind", "name", "type", "expression"],
-      "additionalProperties": false
+  "type": "object",
+  "properties": {
+    "kind": { "type": "string", "const": "var" },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
     },
-    {
-      "type": "object",
-      "properties": {
-        "kind": { "type": "string", "const": "var" },
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64,
-          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-        },
-        "page": {
-          "type": "object",
-          "properties": {
-            "kind": { "type": "string", "const": "resourceReference" },
-            "targetKind": { "type": "string", "const": "page" },
-            "name": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64,
-              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-            }
-          },
-          "required": ["kind", "targetKind", "name"],
-          "additionalProperties": false
-        },
-        "annotations": {
-          "type": "object",
-          "propertyNames": { "type": "string", "minLength": 1 },
-          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
-        },
-        "type": { "type": "string", "const": "array" },
-        "items": {
-          "type": "string",
-          "enum": ["string", "number", "integer", "boolean", "null"]
-        },
-        "expression": { "type": "string", "minLength": 1 }
-      },
-      "required": ["kind", "name", "type", "expression"],
-      "additionalProperties": false
+    "type": {
+      "type": "string",
+      "enum": ["text", "number", "boolean", "date", "time"]
     },
-    {
-      "type": "object",
-      "properties": {
-        "kind": { "type": "string", "const": "var" },
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64,
-          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-        },
-        "page": {
-          "type": "object",
-          "properties": {
-            "kind": { "type": "string", "const": "resourceReference" },
-            "targetKind": { "type": "string", "const": "page" },
-            "name": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64,
-              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-            }
+    "expression": { "type": "string", "minLength": 1 },
+    "choices": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
           },
-          "required": ["kind", "targetKind", "name"],
-          "additionalProperties": false
+          "label": { "type": "string" }
         },
-        "annotations": {
-          "type": "object",
-          "propertyNames": { "type": "string", "minLength": 1 },
-          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
-        },
-        "type": { "type": "string", "const": "single" },
-        "choices": {
-          "oneOf": [
-            {
-              "type": "object",
-              "properties": {
-                "kind": { "type": "string", "const": "static" },
-                "choices": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "value": {
-                        "anyOf": [
-                          { "type": "string" },
-                          { "type": "number" },
-                          { "type": "boolean" }
-                        ]
-                      },
-                      "label": { "type": "string" },
-                      "lockPosition": { "type": "boolean", "const": true },
-                      "locked": { "type": "boolean", "const": true },
-                      "exclusive": { "type": "boolean", "const": true },
-                      "terminate": {
-                        "type": "object",
-                        "properties": {
-                          "code": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64,
-                            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                          },
-                          "message": { "type": "string" }
-                        },
-                        "additionalProperties": false
-                      },
-                      "otherSpecify": {
-                        "type": "object",
-                        "properties": {
-                          "prompt": { "type": "string" },
-                          "required": { "type": "boolean" }
-                        },
-                        "additionalProperties": false
-                      },
-                      "showIf": { "type": "string", "minLength": 1 },
-                      "when": { "type": "string", "minLength": 1 },
-                      "group": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64,
-                        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                      },
-                      "groupLabel": { "type": "string" }
-                    },
-                    "required": ["value", "label"],
-                    "additionalProperties": false
-                  }
-                }
-              },
-              "required": ["kind", "choices"],
-              "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "properties": {
-                "kind": { "type": "string", "const": "fromSelections" },
-                "sourceName": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64,
-                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                },
-                "align": {
-                  "type": "object",
-                  "properties": {
-                    "order": {
-                      "type": "string",
-                      "enum": ["sourceOrder", "random", "docOrder"]
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                "order": {
-                  "type": "string",
-                  "enum": ["sourceOrder", "random", "docOrder"]
-                },
-                "filter": { "type": "string", "minLength": 1 }
-              },
-              "required": ["kind", "sourceName"],
-              "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "properties": {
-                "kind": { "type": "string", "const": "fromList" },
-                "listName": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64,
-                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                },
-                "filter": { "type": "string", "minLength": 1 }
-              },
-              "required": ["kind", "listName"],
-              "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "properties": {
-                "kind": { "type": "string", "const": "expression" },
-                "expression": { "type": "string", "minLength": 1 }
-              },
-              "required": ["kind", "expression"],
-              "additionalProperties": false
-            }
-          ]
-        }
-      },
-      "required": ["kind", "name", "type", "choices"],
-      "additionalProperties": false
+        "required": ["value", "label"],
+        "additionalProperties": false
+      }
     },
-    {
+    "annotations": {
       "type": "object",
-      "properties": {
-        "kind": { "type": "string", "const": "var" },
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64,
-          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-        },
-        "page": {
-          "type": "object",
-          "properties": {
-            "kind": { "type": "string", "const": "resourceReference" },
-            "targetKind": { "type": "string", "const": "page" },
-            "name": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64,
-              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-            }
-          },
-          "required": ["kind", "targetKind", "name"],
-          "additionalProperties": false
-        },
-        "annotations": {
-          "type": "object",
-          "propertyNames": { "type": "string", "minLength": 1 },
-          "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
-        },
-        "type": { "type": "string", "const": "multi" },
-        "choices": {
-          "oneOf": [
-            {
-              "type": "object",
-              "properties": {
-                "kind": { "type": "string", "const": "static" },
-                "choices": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "value": {
-                        "anyOf": [
-                          { "type": "string" },
-                          { "type": "number" },
-                          { "type": "boolean" }
-                        ]
-                      },
-                      "label": { "type": "string" },
-                      "lockPosition": { "type": "boolean", "const": true },
-                      "locked": { "type": "boolean", "const": true },
-                      "exclusive": { "type": "boolean", "const": true },
-                      "terminate": {
-                        "type": "object",
-                        "properties": {
-                          "code": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64,
-                            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                          },
-                          "message": { "type": "string" }
-                        },
-                        "additionalProperties": false
-                      },
-                      "otherSpecify": {
-                        "type": "object",
-                        "properties": {
-                          "prompt": { "type": "string" },
-                          "required": { "type": "boolean" }
-                        },
-                        "additionalProperties": false
-                      },
-                      "showIf": { "type": "string", "minLength": 1 },
-                      "when": { "type": "string", "minLength": 1 },
-                      "group": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64,
-                        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                      },
-                      "groupLabel": { "type": "string" }
-                    },
-                    "required": ["value", "label"],
-                    "additionalProperties": false
-                  }
-                }
-              },
-              "required": ["kind", "choices"],
-              "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "properties": {
-                "kind": { "type": "string", "const": "fromSelections" },
-                "sourceName": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64,
-                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                },
-                "align": {
-                  "type": "object",
-                  "properties": {
-                    "order": {
-                      "type": "string",
-                      "enum": ["sourceOrder", "random", "docOrder"]
-                    }
-                  },
-                  "additionalProperties": false
-                },
-                "order": {
-                  "type": "string",
-                  "enum": ["sourceOrder", "random", "docOrder"]
-                },
-                "filter": { "type": "string", "minLength": 1 }
-              },
-              "required": ["kind", "sourceName"],
-              "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "properties": {
-                "kind": { "type": "string", "const": "fromList" },
-                "listName": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64,
-                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
-                },
-                "filter": { "type": "string", "minLength": 1 }
-              },
-              "required": ["kind", "listName"],
-              "additionalProperties": false
-            },
-            {
-              "type": "object",
-              "properties": {
-                "kind": { "type": "string", "const": "expression" },
-                "expression": { "type": "string", "minLength": 1 }
-              },
-              "required": ["kind", "expression"],
-              "additionalProperties": false
-            }
-          ]
-        }
-      },
-      "required": ["kind", "name", "type", "choices"],
-      "additionalProperties": false
+      "propertyNames": { "type": "string", "minLength": 1 },
+      "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
     }
-  ],
+  },
+  "required": ["kind", "name", "expression"],
+  "additionalProperties": false,
   "$defs": {
     "AnnotationValue": {
       "description": "Opaque JSON-compatible annotation value: string, number, boolean, null, list or object.",

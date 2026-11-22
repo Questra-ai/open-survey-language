@@ -40,7 +40,7 @@ export type { MaxdiffResource } from "./maxdiff.ts";
 export type { MetadataResource } from "./metadata.ts";
 export type { RankResource } from "./rank.ts";
 export type { DisplayResource } from "./display.ts";
-export type { QuotaBucket, QuotaResource } from "./quota.ts";
+export type { QuotaCell, QuotaResource } from "./quota.ts";
 export type { ParamResource } from "./param.ts";
 export type { SampleItem, SampleResource } from "./sample.ts";
 export type { ScalarResource } from "./scalar.ts";
@@ -53,6 +53,7 @@ export type {
 } from "./text-highlight.ts";
 export type { TerminateResource } from "./terminate.ts";
 export type { OutcomeResource } from "./outcome.ts";
+export { checkOutcomeReference } from "./outcome.ts";
 
 // Re-export per-kind schemas for direct zod consumption (e.g. testing).
 export { VarResourceSchema } from "./var.ts";

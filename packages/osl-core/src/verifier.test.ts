@@ -175,15 +175,15 @@ describe("verifyProgram", () => {
       const quota = {
         kind: "quota",
         name: "productCell",
-        buckets: [
-          { name: "powder", when: "contains(Q0A, 1)", target: 320 },
-          { name: "cream", when: "contains(Q0A, 2)", target: 320 },
+        cells: [
+          { name: "powder", when: "contains(Q0A, 1)", limit: 320 },
+          { name: "cream", when: "contains(Q0A, 2)", limit: 320 },
         ],
       } as unknown as Resource;
       const Q0A = baseCheckbox({ name: "Q0A" } as Partial<Resource>);
       const r = verifyProgram(program(quota, Q0A));
       const finding = r.triage.find((t) =>
-        t.path.startsWith("program[0].buckets"),
+        t.path.startsWith("program[0].cells"),
       );
       expect(finding).toBeUndefined();
     });
@@ -441,7 +441,7 @@ describe("verifyProgram", () => {
       const helper = {
         kind: "var",
         name: "TARGET",
-        type: "integer",
+        type: "number",
         expression: "1",
       } as unknown as Resource;
       const next = baseRadio({
@@ -598,19 +598,16 @@ describe("verifyProgram", () => {
           {
             kind: "quota",
             name: "Q4",
-            buckets: [{ name: "total", when: "true", max: 99999 }],
+            cells: [{ name: "total", when: "true", limit: 99999 }],
           } as Resource,
           {
             kind: "var",
             name: "tagStart",
-            type: "single",
-            choices: {
-              kind: "static",
-              choices: [
-                { value: 1, label: "A", when: "Q4.value == 1" },
-                { value: 2, label: "B", when: "Q4.value == 2" },
-              ],
-            },
+            expression: "Q4.value == 1 ? 1 : 2",
+            choices: [
+              { value: 1, label: "A" },
+              { value: 2, label: "B" },
+            ],
           } as Resource,
         ),
       );
@@ -620,111 +617,6 @@ describe("verifyProgram", () => {
         ),
       );
       expect(finding?.level).toBe("low");
-    });
-  });
-
-  describe("terminate", () => {
-    it("accepts arbitrary researcher-defined codes", () => {
-      // Termination codes are author-defined — there is no fixed canonical
-      // enum. The verifier accepts any non-empty code that resolves to a
-      // declared `outcome` resource.
-      const r = verifyProgram(
-        program({
-          kind: "terminate",
-          name: "T1",
-          code: "CustomTermCode",
-        } as Resource),
-      );
-      const finding = r.triage.find((t) =>
-        t.reasons.some((r) => r.includes("terminate")),
-      );
-      expect(finding).toBeUndefined();
-    });
-
-    it("forward-jumps to a target declared later are silent", () => {
-      // `skip` is the entire point of forward jumping. The verifier only
-      // flags skip when the target is declared NOWHERE in the program; a
-      // jump to a target that appears later in document order is the
-      // normal, intended use and should produce no finding.
-      const r = verifyProgram(
-        program(
-          baseRadio(),
-          { kind: "skip", name: "JumpAhead", target: "S99" } as Resource,
-          baseRadio({ name: "S99", prompt: "Way later." } as Partial<Resource>),
-        ),
-      );
-      const finding = r.triage.find((t) => t.path.endsWith(".target"));
-      expect(finding).toBeUndefined();
-    });
-
-    it("flags a skip whose target is declared nowhere as medium", () => {
-      // A broken skip target is a real broken-program reference —
-      // downstream platform adapters reject it at upload time, so the
-      // verifier elevates it past the advisory tier.
-      const r = verifyProgram(
-        program(baseRadio(), {
-          kind: "skip",
-          name: "JumpAhead",
-          target: "NoSuchAsk",
-        } as Resource),
-      );
-      const finding = r.triage.find((t) => t.path.endsWith(".target"));
-      expect(finding?.level).toBe("medium");
-      expect(finding?.reasons[0]).toMatch(/not declared anywhere/);
-      expect(finding?.reasons[0]).toMatch(/page declaration/);
-    });
-
-    it("flags a skip whose target is a terminate resource as medium", () => {
-      const r = verifyProgram(
-        program(
-          baseRadio(),
-          {
-            kind: "skip",
-            name: "JumpToEnd",
-            target: "terminate1",
-            when: "S1.value == 99",
-          } as Resource,
-          {
-            kind: "terminate",
-            name: "terminate1",
-            code: "screenOut",
-            when: "true",
-          } as Resource,
-        ),
-      );
-      const finding = r.triage.find((t) => t.path.endsWith(".target"));
-      expect(finding?.level).toBe("medium");
-      expect(finding?.reasons[0]).toMatch(/terminate resource/);
-      expect(finding?.reasons[0]).toMatch(/choice.*terminate/);
-    });
-
-    it("flags a skip whose target is another skip as medium", () => {
-      const r = verifyProgram(
-        program(
-          baseRadio(),
-          { kind: "skip", name: "skip1", target: "skip2" } as Resource,
-          { kind: "skip", name: "skip2", target: "S99" } as Resource,
-          baseRadio({ name: "S99", prompt: "Later." } as Partial<Resource>),
-        ),
-      );
-      const finding = r.triage.find(
-        (t) => t.path === "program[1].target" && t.level === "medium",
-      );
-      expect(finding?.reasons[0]).toMatch(/skip resource/);
-    });
-
-    it("accepts canonical terminate reasons", () => {
-      const r = verifyProgram(
-        program({
-          kind: "terminate",
-          name: "T1",
-          code: "screenOut",
-        } as Resource),
-      );
-      const finding = r.triage.find((t) =>
-        t.reasons.some((r) => r.includes("terminate reason")),
-      );
-      expect(finding).toBeUndefined();
     });
   });
 
@@ -1012,7 +904,6 @@ describe("verifyProgram", () => {
       const after: Resource = {
         kind: "var",
         name: "Q2",
-        type: "array",
         expression: "[for it in claimsLoop.Q1 : it.most]",
       } as Resource;
       const r = verifyProgram(program(fe, after));
@@ -1042,7 +933,6 @@ describe("verifyProgram", () => {
       const after: Resource = {
         kind: "var",
         name: "Q2",
-        type: "array",
         expression: "Q1",
       } as Resource;
       const r = verifyProgram(program(fe, after));
@@ -1074,7 +964,6 @@ describe("verifyProgram", () => {
       const after: Resource = {
         kind: "var",
         name: "Q2",
-        type: "array",
         expression: "claimsLoop.Q1.most",
       } as Resource;
       const r = verifyProgram(program(fe, after));
@@ -1106,7 +995,6 @@ describe("verifyProgram", () => {
           {
             kind: "var",
             name: "Q1Echo",
-            type: "value",
             expression: "Q1.most",
           },
         ],
@@ -1223,7 +1111,6 @@ describe("verifyProgram", () => {
       const c: Resource = {
         kind: "var",
         name: "rowLabels",
-        type: "array",
         expression: "Q2.rows.label",
       } as Resource;
       const r = verifyProgram(program(matrix, c));
@@ -1353,7 +1240,6 @@ describe("verifyProgram", () => {
       const after: Resource = {
         kind: "var",
         name: "echo",
-        type: "array",
         items: "integer",
         expression: "Q18",
       } as Resource;
@@ -1390,7 +1276,7 @@ describe("verifyProgram", () => {
           {
             kind: "skip",
             name: "Skip",
-            target: "Q18",
+            to: "Q18",
           },
         ],
       } as Resource;
@@ -1547,7 +1433,6 @@ describe("verifyProgram", () => {
         program(baseSample(), {
           kind: "var",
           name: "Q0A",
-          type: "array",
           expression: "productCells.assigned",
         } as Resource),
       );
@@ -1978,7 +1863,11 @@ describe("verifyProgram", () => {
       const r = verifyProgram(
         program(
           baseRadio({ name: "Q1" }),
-          { kind: "terminate", name: "finish", code: "screenOut" } as Resource,
+          {
+            kind: "terminate",
+            name: "finish",
+            outcome: "screenOut",
+          } as Resource,
           baseRadio({ name: "Q2", prompt: "Never reached." }),
         ),
       );
@@ -1996,7 +1885,7 @@ describe("verifyProgram", () => {
           {
             kind: "terminate",
             name: "screen",
-            code: "screenOut",
+            outcome: "screenOut",
             when: "Q1.value == 2",
           } as Resource,
           baseRadio({ name: "Q2", prompt: "Still reachable." }),
@@ -2010,7 +1899,7 @@ describe("verifyProgram", () => {
         program(baseRadio({ name: "Q1" }), {
           kind: "terminate",
           name: "complete",
-          code: "screenOut",
+          outcome: "screenOut",
         } as Resource),
       );
       expect(anyUnreachable(r)).toBeUndefined();
@@ -2020,7 +1909,7 @@ describe("verifyProgram", () => {
       const r = verifyProgram(
         program(
           baseRadio({ name: "Q1" }),
-          { kind: "skip", name: "jump", target: "Q3" } as Resource,
+          { kind: "skip", name: "jump", to: "Q3" } as Resource,
           baseRadio({ name: "Q2", prompt: "Skipped over." }),
           baseRadio({ name: "Q3", prompt: "Landing spot." }),
         ),
@@ -2041,7 +1930,7 @@ describe("verifyProgram", () => {
           {
             kind: "skip",
             name: "jump",
-            target: "Q3",
+            to: "Q3",
             when: "Q1.value == 1",
           } as Resource,
           baseRadio({ name: "Q2", prompt: "Reachable for some." }),
@@ -2058,10 +1947,14 @@ describe("verifyProgram", () => {
           {
             kind: "skip",
             name: "rescue",
-            target: "Q2",
+            to: "Q2",
             when: "Q1.value == 2",
           } as Resource,
-          { kind: "terminate", name: "finish", code: "screenOut" } as Resource,
+          {
+            kind: "terminate",
+            name: "finish",
+            outcome: "screenOut",
+          } as Resource,
           baseRadio({ name: "Q2", prompt: "Reachable via the skip." }),
         ),
       );
@@ -2093,7 +1986,7 @@ describe("verifyProgram", () => {
             {
               kind: "terminate",
               name: "bodyFinish",
-              code: "screenOut",
+              outcome: "screenOut",
             } as Resource,
             baseRadio({ name: "L2", prompt: "Dead in the loop." }),
           ],
