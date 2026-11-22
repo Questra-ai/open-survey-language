@@ -7,7 +7,7 @@
  *
  * Text outside a unit is shown but cannot be marked. A link to a page (a
  * target that is not `#…`) and an image are ordinary content. A unit may
- * hold an image: `[![Pack shot](${file("pack.png")})](#pack)`. Square
+ * hold an image: `[![Pack shot](${file("pack.png").url})](#pack)`. Square
  * brackets are only a link when a parenthesised target follows, so real
  * brackets need no escaping.
  *

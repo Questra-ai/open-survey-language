@@ -26,7 +26,7 @@ EOT
 `text` is required. It is content, so it is Markdown and may pipe values, but it is its own kind of field, a **highlight passage**: every unit a respondent can mark is written as a Markdown link whose target is `#key`, as in `[tough stains](#stains)`. The link target is the unit's key. Everything outside a unit is shown but cannot be marked. The survey fixes the units; a host never splits the text itself.
 
 - Square brackets are only a link when a parenthesised target follows, so real brackets (`[results may vary]`) need no escaping.
-- A link whose target is not `#…` is an ordinary link to a page, and an image is an ordinary image. A unit may hold an image: `[![Pack shot](${file("pack.png")})](#pack)`.
+- A link whose target is not `#…` is an ordinary link to a page, and an image is an ordinary image. A unit may hold an image: `[![Pack shot](${file("pack.png").url})](#pack)`.
 - A key is a name of letters, digits and underscores that starts with a letter. Every unit has one, and keys are unique.
 - A passage has at least two units, and a unit cannot hold another unit.
 
