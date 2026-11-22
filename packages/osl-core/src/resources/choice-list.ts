@@ -5,11 +5,7 @@
 import { z } from "zod";
 import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
 import { checkChoiceGroups } from "../verifier/choice-group-labels.ts";
-import {
-  arrayType,
-  unionType,
-  valueTypeOf,
-} from "../expressions/value-types.ts";
+import { arrayType, unionType } from "../expressions/value-types.ts";
 import {
   ChoiceSchema,
   choiceEntriesSchema,
@@ -21,6 +17,7 @@ import { IdentifierSchema } from "../shared/identifier.ts";
 import { defineResource, outputSchema } from "./definition.ts";
 import { checkOutcomeReference } from "./outcome.ts";
 import { schemaValueType } from "../shared/schema-value-type.ts";
+import { writtenEntryType } from "../shared/answer-types.ts";
 
 /** @public */
 export const ChoiceListResourceSchema = z.object({
@@ -41,7 +38,7 @@ const members = {
     type: (resource: ChoiceListResource) =>
       arrayType(
         resource.choices.length
-          ? unionType(...resource.choices.map(valueTypeOf))
+          ? unionType(...resource.choices.map(writtenEntryType))
           : schemaValueType(ChoiceSchema),
       ),
   },

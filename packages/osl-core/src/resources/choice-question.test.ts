@@ -326,6 +326,91 @@ radio "Q" {
   });
 });
 
+describe("lists read from an element keep their settings", () => {
+  // Every per-entry setting, in a shared list and in a group.
+  const shared = `radio "S1" {
+  prompt  = "Region?"
+  choices = [{ value = 1, label = "North" }, { value = 2, label = "South" }]
+}
+outcome "nonBuyer" { disposition = "screenOut" }
+choiceList "brands" {
+  choices = [
+    { value = 1, label = "Acme", when = S1.value == 1 },
+    { value = 2, label = "Bolt", locked = true },
+    { value = 3, label = "Cask", otherSpecify = { prompt = "Which?", required = true } },
+    { value = 4, label = "Dune", otherSpecify = true },
+    { value = 5, label = "Echo", terminate = { outcome = nonBuyer, message = "Thanks." } },
+    { value = 6, label = "Fern", terminate = true },
+    { value = 7, label = "Gale", exclusive = true },
+    {
+      key     = "more"
+      label   = "More brands"
+      order   = "shuffle"
+      locked  = true
+      choices = [{ value = 8, label = "Hale", when = S1.value == 2, locked = true }]
+    }
+  ]
+}
+radioGrid "G0" {
+  prompt  = "Rate"
+  rows    = [
+    { value = 1, label = "Taste", leftLabel = "Bland", rightLabel = "Strong", when = S1.value == 1, locked = true },
+    { key = "other", label = "Other", choices = [{ value = 2, label = "Smell" }] }
+  ]
+  columns = [
+    { value = 1, label = "Low" },
+    { value = 2, label = "High", terminate = true },
+    { value = 9, label = "Don't know", locked = true }
+  ]
+}`;
+
+  it.each([
+    [
+      "a radio",
+      'radio "Q1" {\n  prompt = "Pick"\n  choices = brands.choices\n}',
+    ],
+    [
+      "a checkbox",
+      'checkbox "Q1" {\n  prompt = "Pick"\n  choices = brands.choices\n}',
+    ],
+    [
+      "concat",
+      'checkbox "Q1" {\n  prompt = "Pick"\n  choices = concat(brands.choices, [{ value = 99, label = "None", exclusive = true, locked = true }])\n}',
+    ],
+    [
+      "shuffle",
+      'radio "Q1" {\n  prompt = "Pick"\n  choices = shuffle(brands.choices)\n}',
+    ],
+    [
+      "a question's own lists",
+      'checkbox "Q1" {\n  prompt = "Pick"\n  choices = brands.choices\n}\n' +
+        'radio "Q2" {\n  prompt = "Pick"\n  choices = Q1.choices\n}\n' +
+        'radio "Q3" {\n  prompt = "Pick"\n  choices = concat(Q1.shown, [{ value = 99, label = "None" }])\n}\n' +
+        'radio "Q4" {\n  prompt = "Pick"\n  choices = shuffle(Q1.selected)\n}',
+    ],
+    [
+      "grid rows",
+      'radioGrid "G1" {\n  prompt = "Rate"\n  rows = brands.choices\n  columns = [{ value = 1, label = "Low" }, { value = 2, label = "High" }]\n}',
+    ],
+    [
+      "a grid's rows and columns",
+      'checkboxGrid "G1" {\n  prompt = "Rate"\n  rows = shuffle(G0.rows)\n  columns = concat(G0.columns, [{ value = 3, label = "Neither" }])\n}\n' +
+        'radio "Q1" {\n  prompt = "Pick"\n  choices = G0.columns\n}',
+    ],
+  ])("verify cleanly through %s", async (_, consumer) => {
+    expect(findings(await program(`${shared}\n${consumer}`))).toEqual([]);
+  });
+
+  it("still reject an entry whose setting has the wrong type", async () => {
+    const p = await program(
+      `${shared}\nradio "Q1" {\n  prompt = "Pick"\n  choices = concat(brands.choices, [{ value = 99, label = "None", when = "yes" }])\n}`,
+    );
+    expect(findings(p).map((f) => [f.path, f.level])).toEqual([
+      ["program[4].choices.expression", "low"],
+    ]);
+  });
+});
+
 describe("choice question outputs", () => {
   const source = `radio "Pick" {
   prompt = "Pick"

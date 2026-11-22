@@ -166,8 +166,12 @@ export function mapChoiceEntries<C, G extends GroupOf<C>>(
  * `terminate` are `true`, `false` or their record, and inside an expression a
  * `when` is the condition's boolean. The normalized form keeps only what is
  * on (`locked: true`, `otherSpecify: {}`, `terminate: {}`).
+ *
+ * This is the one definition of a setting's type: a literal entry inside a
+ * list expression is checked against it, and a list an element produces
+ * (`brands.choices`, `Q1.shown`, a grid's `rows`) is typed with it.
  */
-const WRITTEN_SETTINGS: Readonly<Record<string, z.ZodType>> = {
+export const WRITTEN_SETTINGS: Readonly<Record<string, z.ZodType>> = {
   locked: z.boolean(),
   exclusive: z.boolean(),
   when: z.boolean(),
