@@ -66,7 +66,7 @@ describe("grid authoring", () => {
         "optional",
       ])
         expect(fieldsOf(kind), `${kind}.${shared}`).toContain(shared);
-      for (const absent of ["input", "noAnswer", "placeholder", "cols"])
+      for (const absent of ["choices", "order", "placeholder", "cols"])
         expect(fieldsOf(kind), `${kind}.${absent}`).not.toContain(absent);
     }
   });

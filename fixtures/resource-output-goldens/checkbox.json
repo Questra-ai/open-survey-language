@@ -5,8 +5,8 @@
   "hoverOffset": 149,
   "referenceOffset": 129,
   "expectedType": "string | null",
-  "forbidden": ["showIf", "group", "terminate", "exclusive"],
-  "invalid": "checkbox \"Pick\" {\n  prompt = \"Choose\"\n  choices = [{ value = 1, label = \"One\" }]\n}\nvar \"Text\" {\n  type = \"text\"\n  expression = Pick.selected[0].showIf\n}\n",
+  "forbidden": ["colour", "key", "terminate", "exclusive"],
+  "invalid": "checkbox \"Pick\" {\n  prompt = \"Choose\"\n  choices = [{ value = 1, label = \"One\" }]\n}\nvar \"Text\" {\n  type = \"text\"\n  expression = Pick.selected[0].colour\n}\n",
   "errorText": "does not expose",
   "expectedDiagnostics": [
     {
@@ -23,7 +23,7 @@
       "severity": "error",
       "source": "osl-verify",
       "code": "low",
-      "message": "expression object does not expose member \"showIf\"",
+      "message": "expression object does not expose member \"colour\"",
       "start": 127,
       "end": 150
     }

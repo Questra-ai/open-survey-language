@@ -2,7 +2,7 @@
  * HCL → Program compiler.
  *
  * The HCL surface looks like a Terraform module: every top-level block
- * is a `Resource` (`metadata { ... }`, `ask "Q1" { ... }`, etc.).
+ * is a `Resource` (`metadata { ... }`, `radio "Q1" { ... }`, etc.).
  *
  * Authoring layering:
  *   - Expression-typed attributes are bare HCL expressions

@@ -5,7 +5,7 @@
   "hoverOffset": 428,
   "referenceOffset": 422,
   "expectedType": "value: integer",
-  "forbidden": ["otherText", "noAnswer", "rows"],
+  "forbidden": ["otherText", "optOut", "rows"],
   "invalid": "checkbox \"Heard\" {\n  prompt = \"Which brands have you heard of?\"\n  choices = [\n    {\n      key     = \"local\"\n      label   = \"Local brands\"\n      order   = \"shuffle\"\n      choices = [{ value = 1, label = \"Acme\" }, { value = 2, label = \"Bolt\" }]\n    },\n    { value = 3, label = \"Cask\", locked = true }\n  ]\n}\nrank \"Order\" {\n  prompt  = \"Rank the brands you have heard of.\"\n  min     = 1\n  max     = 2\n  choices = [for c in Heard.shown : c if contains(Heard.value, c.value)]\n}\nvar \"Top\" {\n  type       = \"text\"\n  expression = Order.otherText\n}\n",
   "errorText": "does not expose",
   "expectedDiagnostics": [

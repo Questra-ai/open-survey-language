@@ -10,12 +10,12 @@ metadata {
 }
 
 text "A1" {
-  section = "screener"
+  placeholder = "screener"
   prompt  = "?"
 }
 
 text "A2" {
-  section = "main"
+  placeholder = "main"
   prompt  = "?"
 }
 `;
@@ -50,12 +50,12 @@ metadata {
     expect(blocks[0]!.kind).toBe("metadata");
   });
 
-  it("treats `section = …` / `page = …` as attributes, not blocks", () => {
+  it("treats `placeholder = …` / `page = …` as attributes, not blocks", () => {
     // Without a body, neither is a block; unknown attributes are reported elsewhere.
     const src = `
 metadata { name = "X" }
 text "A1" {
-  section = "screener"
+  placeholder = "screener"
   page    = "intro"
   prompt  = "?"
 }
@@ -73,7 +73,7 @@ metadata {
 }
 
 text "A1" {
-  section = "screener"
+  placeholder = "screener"
   prompt  = "?"
 }
 `;
@@ -86,7 +86,7 @@ text "A1" {
     expect(ask.range.end.line).toBe(8);
     expect(ask.kindRange.start.character).toBe(0);
     expect(ask.labelRange?.start.character).toBe(6);
-    expect(ask.attributes.map((a) => a.key)).toEqual(["section", "prompt"]);
+    expect(ask.attributes.map((a) => a.key)).toEqual(["placeholder", "prompt"]);
     expect(
       ask.attributes.find((a) => a.key === "prompt")?.range.start.line,
     ).toBe(7);

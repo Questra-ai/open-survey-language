@@ -141,9 +141,8 @@ describe("verifyProgram", () => {
     });
 
     it("accepts forward references — quota at the top of the program referencing an input declared later", () => {
-      // Models commonly declare `quota` blocks at the top of the program
-      // (mirroring research convention: quotas before
-      // questions). The runtime evaluates quotas at end-of-interview, so
+      // A `quota` is often written at the top of the survey, before the
+      // questions its cells read. The runtime evaluates quotas at end-of-interview, so
       // forward-referencing a question declared later is semantically
       // valid. The verifier matches that semantic by pre-seeding the
       // declared scope with every named resource.
@@ -392,7 +391,7 @@ describe("verifyProgram", () => {
     });
 
     it('lists multiple "did you mean" suggestions when the value lives on several bindings', () => {
-      // Code 1 is a valid choice on both S5 and S6 — when the model
+      // Code 1 is a valid choice on both S5 and S6 — when the author
       // writes `contains(S7.value, 1)` and S7 has no item 1, the finding
       // should mention both S5 and S6 as candidates.
       const S5 = baseCheckbox({
@@ -427,7 +426,7 @@ describe("verifyProgram", () => {
 
     it("emits at most one finding per (binding, value) pair within a single expression", () => {
       // The same erroneous pair appearing on both sides of a logical OR
-      // should produce a single finding, not two — the model only needs
+      // should produce a single finding, not two — the author only needs
       // to be told once.
       const S2 = baseRadio({
         name: "S2",
@@ -879,8 +878,7 @@ describe("verifyProgram", () => {
 
     it("flags `<grid>.rows.<prop>` as a broadcast and steers to a for-comprehension", () => {
       // `.rows` on a grid returns an array of rows; bare member
-      // access on the array is forbidden (one of the most common LLM
-      // failure modes). Verifier should suggest the for-comprehension form.
+      // access on the array is forbidden. Verifier should suggest the for-comprehension form.
       const grid: Resource = {
         kind: "radioGrid",
         name: "Q2",
@@ -1469,7 +1467,7 @@ describe("verifyProgram", () => {
   });
 
   describe("self-referential choice gates", () => {
-    it("flags a checkbox choice whose when references the parent ask", () => {
+    it("flags a checkbox choice whose when references the parent question", () => {
       const m = baseCheckbox({
         name: "Q_BEVS",
         choices: {
@@ -1495,7 +1493,7 @@ describe("verifyProgram", () => {
       expect(finding?.path).toContain(".choices[2].when");
     });
 
-    it("flags a choice in a group whose when references the parent ask", () => {
+    it("flags a choice in a group whose when references the parent question", () => {
       const o = baseRadio({
         name: "Q_TAG",
         choices: {
@@ -1520,7 +1518,7 @@ describe("verifyProgram", () => {
       expect(finding?.path).toContain(".choices[1].choices[0].when");
     });
 
-    it("does not flag a choice whose when references an UPSTREAM ask", () => {
+    it("does not flag a choice whose when references an UPSTREAM question", () => {
       const upstream = baseRadio({
         name: "Q_AGE",
         choices: {

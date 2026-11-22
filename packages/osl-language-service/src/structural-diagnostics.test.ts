@@ -30,17 +30,12 @@ describe("structuralDiagnostics", () => {
     ]);
   });
 
-  it("reports when on var, and input or noAnswer on a question, as unknown", () => {
-    const text =
-      'var "adult" {\n  when = true\n  expression = 1\n}\n' +
-      'radio "Q1" {\n  prompt = "Pick"\n  choices = [{ value = 1, label = "One" }]\n' +
-      '  input = { orderFrom = [1] }\n  noAnswer = { code = "dk", label = "Don\'t know" }\n}\n';
+  it("reports when on var as unknown", () => {
+    const text = 'var "adult" {\n  when = true\n  expression = 1\n}\n';
     expect(
       structuralDiagnostics(text).map((item) => [item.code, item.message]),
     ).toEqual([
       ["unknown-attribute", 'Unknown attribute "when" on var "adult".'],
-      ["unknown-attribute", 'Unknown attribute "input" on radio "Q1".'],
-      ["unknown-attribute", 'Unknown attribute "noAnswer" on radio "Q1".'],
     ]);
   });
 
@@ -67,14 +62,14 @@ forEach "loop" {
   });
 
   it.each(["radio", "checkbox", "rank"])(
-    "reports input and noAnswer as unknown on %s and accepts order",
+    "reports a typed input's fields as unknown on %s and accepts order",
     (kind) => {
       const text = `${kind} "Q" {
   prompt = "Pick"
   order = "shuffle"
   choices = [{ value = 1, label = "A" }]
-  input = { randomize = true }
-  noAnswer = { code = "dk", label = "Don't know" }
+  placeholder = "Pick one"
+  optOut = [{ value = "dk", label = "Don't know" }]
 }`;
       const index = createTextIndex(text);
       expect(
@@ -89,13 +84,13 @@ forEach "loop" {
       ).toEqual([
         [
           "unknown-attribute",
-          `Unknown attribute "input" on ${kind} "Q".`,
-          "input",
+          `Unknown attribute "placeholder" on ${kind} "Q".`,
+          "placeholder",
         ],
         [
           "unknown-attribute",
-          `Unknown attribute "noAnswer" on ${kind} "Q".`,
-          "noAnswer",
+          `Unknown attribute "optOut" on ${kind} "Q".`,
+          "optOut",
         ],
       ]);
     },

@@ -5,7 +5,7 @@
   "hoverOffset": 346,
   "referenceOffset": 338,
   "expectedType": "label: string",
-  "forbidden": ["rows", "columns", "otherText", "noAnswer"],
+  "forbidden": ["rows", "columns", "otherText", "optOut"],
   "invalid": "var \"Options\" {\n  expression = [{ value = true, label = \"Yes\" }, { value = false, label = \"No\" }]\n}\nradio \"Consent\" {\n  prompt = \"May we continue?\"\n  choices = [for option in Options.value : option]\n  validation = [{ expression = Consent.value != null, message = \"Choose an answer.\" }]\n}\nvar \"Snapshot\" {\n  type = \"text\"\n  expression = Consent.missing.label\n}\n",
   "errorText": "does not expose",
   "expectedDiagnostics": [

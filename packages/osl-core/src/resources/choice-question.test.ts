@@ -220,8 +220,8 @@ radio "Q1" {
       'radio "Q" choices entries must be choices `{ value, label }` or groups `{ key, label, choices }`',
     ],
     [
-      'choices = [{ value = 1, label = "A", showIf = true }]',
-      'Unknown attribute "showIf" on a choice.',
+      'choices = [{ value = 1, label = "A", colour = "red" }]',
+      'Unknown attribute "colour" on a choice.',
     ],
     [
       'choices = [{ value = 1, label = "A", group = "g" }]',
@@ -443,7 +443,7 @@ rank "Order" {
     expect(formatValueType(inferExpressionType(expression, env))).toBe(type);
   });
 
-  it.each(["otherText", "noAnswer", "input", "rows"])(
+  it.each(["otherText", "optOut", "columns", "rows"])(
     "has a closed member set: %s is not a member",
     async (member) => {
       const p = await program(

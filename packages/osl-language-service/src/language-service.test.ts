@@ -85,15 +85,15 @@ metadata {
   name = "Smoke"
 }
 
-ask "Q1" {
-  question = "How old are you?"
+question "Q1" {
+  prompt = "How old are you?"
 }
 `;
     const doc = await parseOslDocument(text);
     const unknownKind = doc.diagnostics.find(
       (item) => item.code === "unknown-kind",
     );
-    expect(unknownKind?.message).toContain("ask");
+    expect(unknownKind?.message).toContain("question");
     expect(unknownKind?.severity).toBe("error");
 
     const textWithBadAttr = `

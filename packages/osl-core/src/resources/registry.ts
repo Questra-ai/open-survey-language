@@ -195,11 +195,11 @@ export type ResourceKindSpec<
   kind: TResource["kind"];
   /** The zod schema for this resource. */
   schema: z.ZodType<TResource>;
-  /** One-line summary; surfaces in docs and (eventually) LSP hovers. */
+  /** One-line summary; shown in the generated catalog and in editor hover. */
   description: string;
   /**
    * Authoring shape:
-   *   - `anonymous`: `kind { ... }` (no label) — only `metadata` today.
+   *   - `anonymous`: `kind { ... }` (no label): `metadata`.
    *   - `named`: `kind "Name" { ... }` (labeled) — every other kind.
    */
   authoring: "anonymous" | "named";

@@ -5,7 +5,7 @@
   "hoverOffset": 200,
   "referenceOffset": 194,
   "expectedType": "string | null",
-  "forbidden": ["selected", "noAnswer"],
+  "forbidden": ["selected", "choices"],
   "invalid": "text \"code\" {\n  prompt  = \"Your member code?\"\n  pattern = \"(?<=[A-Z]{2})[0-9]{4}\"\n  optOut  = [{ value = \"none\", label = \"I have no code\" }]\n}\nvar \"noCode\" {\n  type       = \"boolean\"\n  expression = code.optOut == \"none\"\n}\n",
   "errorText": "outside the portable pattern subset",
   "expectedDiagnostics": [

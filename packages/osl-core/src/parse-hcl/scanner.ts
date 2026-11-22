@@ -491,7 +491,7 @@ export type ScannedUnknownBlock = {
 
 /**
  * Find block declarations that look like resources but use an unknown kind
- * (e.g. `ask` or `question` blocks). Scans top-level blocks and
+ * (such as a `question` block). Scans top-level blocks and
  * resources nested directly inside nested-body blocks (`page`, `group`, `forEach`).
  */
 export function scanUnknownResourceBlocks(src: string): ScannedUnknownBlock[] {

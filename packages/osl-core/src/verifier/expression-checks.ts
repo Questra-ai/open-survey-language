@@ -60,7 +60,7 @@ export function isBuiltin(id: string): boolean {
  * Returns true when `expr` references the identifier `name` as the root
  * of any reference chain (bare `name`, `name.member`, etc.). Used by the
  * choice-level self-reference check to catch a choice's `when` expressions
- * that gate visibility on the parent ask's own data — a chicken-and-egg
+ * that gate visibility on the parent question's own answer — a chicken-and-egg
  * condition: the parent has no data yet when its options are shown.
  */
 export function expressionMentionsIdentifier(

@@ -8,13 +8,13 @@ metadata {
   name = "Test"
 }
 
-ask "Q1" {
+question "Q1" {
   prompt = "How old are you?"
 }
 `;
     const unknown = scanUnknownResourceBlocks(src);
     expect(unknown).toHaveLength(1);
-    expect(unknown[0]?.kind).toBe("ask");
+    expect(unknown[0]?.kind).toBe("question");
     expect(unknown[0]?.label).toBe("Q1");
   });
 

@@ -1,21 +1,12 @@
 /**
- * AutoSet — conditional skip-and-bind annotation for `ask` resources.
+ * AutoSet: conditional skip-and-bind on a question.
  *
- * Researcher idiom: "if N=1 reasons are selected upstream, auto-set this
- * answer to that single value; otherwise, ask the respondent which one."
- * Some hosts implement this as always-ask-with-row-filtering (the single
- * row is trivially clicked); a questionnaire treats it as a real skip. The
- * intent is preserved here so a host can implement it either way: a real
- * page skip, or an always-ask with row filtering where conditional skip
- * is unavailable.
+ * `autoSet = { when, value }`: when `when` holds, the question is not
+ * shown and its answer is `value`, evaluated in the same scope; otherwise
+ * the question is shown as usual. An auto-set answer is answered and not
+ * presented. Both fields are expressions.
  *
- * Runtime semantics: if `when` evaluates true, the ask is NOT presented;
- * the bound value is `value` evaluated in the same scope. Otherwise the
- * ask is presented normally. Both fields are expression strings parsed
- * with the same DSL as `when` and `expression` elsewhere.
- *
- * Example:
- *   autoSet: { when: 'CNTMJR.value < 2', value: 'Q1_NEW[0]' }
+ * Example: `autoSet = { when = brands.value != null && length(brands.value) == 1, value = brands.value[0] }`
  */
 import { z } from "zod";
 import { expressionField } from "./expression.ts";

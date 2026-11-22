@@ -74,7 +74,7 @@ describe("checkbox aligned contract", () => {
     {
       choices: {
         kind: "static",
-        choices: [{ value: 1, label: "A", showIf: "true" }],
+        choices: [{ value: 1, label: "A", colour: "red" }],
       },
     },
     {
@@ -184,7 +184,7 @@ describe("checkbox aligned contract", () => {
     expect(service.definition(text, offset + 2)).toBeDefined();
     expect(service.hover(text, offset + 35)?.markdown).toContain("string");
     for (const member of [
-      "selected[0].showIf",
+      "selected[0].when",
       "selected[0].missing",
       "otherText",
       "selected.label",

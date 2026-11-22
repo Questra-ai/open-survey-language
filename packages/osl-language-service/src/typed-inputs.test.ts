@@ -55,7 +55,7 @@ describe("typed input authoring", () => {
       ])
         expect(fieldsOf(kind), `${kind}.${shared}`).toContain(shared);
     for (const kind of ["text", "number", "date", "time"])
-      for (const absent of ["input", "noAnswer", "mask"])
+      for (const absent of ["choices", "order", "rows"])
         expect(fieldsOf(kind), `${kind}.${absent}`).not.toContain(absent);
   });
 
