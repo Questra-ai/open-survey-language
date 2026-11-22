@@ -13,6 +13,9 @@ const source = `metadata {
 outcome "out" {
   label = "Screened out"
 }
+display "thanks" {
+  content = "Thank you."
+}
 display "note" {
   content = "![Logo](\${file("logo.png")}) Hello \${session.device_type}"
 }
@@ -29,7 +32,7 @@ const french = (
 };
 const complete = {
   "@metadata": { name: "Étude" },
-  out: { label: "Exclu" },
+  thanks: { content: "Merci." },
   note: {
     content: '![Logo](${file("logo-fr.png")}) Bonjour ${session.device_type}',
   },
@@ -60,13 +63,13 @@ describe("translations authoring", () => {
         source.slice(d.start, d.end),
         d.message.split(":")[0],
       ]);
-    const { out: _out, ...withoutOutcome } = complete;
-    expect(await at(french(withoutOutcome))).toEqual([
+    const { thanks: _thanks, ...withoutThanks } = complete;
+    expect(await at(french(withoutThanks))).toEqual([
       [
         "warning",
         "medium",
-        "out",
-        'missing fr translation for 1 of 1 human-readable field of outcome "out"',
+        "thanks",
+        'missing fr translation for 1 of 1 human-readable field of display "thanks"',
       ],
     ]);
     const mismatched = await at(

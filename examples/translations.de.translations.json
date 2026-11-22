@@ -6,9 +6,6 @@
     "@metadata": {
       "name": "Aktivitäten vor Ort"
     },
-    "inactive": {
-      "label": "Keine Aktivitäten"
-    },
     "frequency": {
       "prompt": "Wie oft nehmen Sie an Aktivitäten vor Ort teil?",
       "choices.weekly.label": "Jede Woche",

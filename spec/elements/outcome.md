@@ -6,7 +6,7 @@ Declares a reusable termination code with reporting meaning.
 
 ## Inputs
 
-The block name is the code used by `terminate.code`. `disposition` classifies the outcome and optional `label` supplies meaningful display text.
+The block name is the code used by `terminate.code`. `disposition` classifies the outcome and optional `label` names it for reporting; the label is not shown to respondents and is not offered to translators.
 
 Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 

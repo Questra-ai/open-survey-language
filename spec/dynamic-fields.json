@@ -1816,10 +1816,7 @@
       }
     ]
   },
-  "outcome": {
-    "producedValue": "not exposed or unresolved",
-    "fields": [{ "path": "label", "kind": "content", "scope": "resource" }]
-  },
+  "outcome": { "producedValue": "not exposed or unresolved", "fields": [] },
   "choiceList": {
     "producedValue": "resource-owned",
     "fields": [

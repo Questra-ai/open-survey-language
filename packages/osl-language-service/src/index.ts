@@ -37,7 +37,7 @@ export function createLanguageService(parser: HclParser) {
     async diagnostics(
       text: string,
       options: {
-        /** Translation files checked together with inline translations. */
+        /** Translation files checked together with the definition. */
         translations?: ReadonlyArray<
           import("@questra-ai/osl-core/portable").TranslationFile
         >;

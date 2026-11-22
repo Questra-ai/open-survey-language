@@ -5,14 +5,14 @@
  */
 import { z } from "zod";
 import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
-import { ContentSchema } from "../shared/content.ts";
 import { IdentifierSchema } from "../shared/identifier.ts";
 import type { ResourceKindSpec } from "./registry.ts";
 
 export const OutcomeResourceSchema = z.object({
   kind: z.literal("outcome"),
   name: IdentifierSchema,
-  label: ContentSchema.optional(),
+  /** A reporting name for researchers; not shown to respondents or translated. */
+  label: z.string().optional(),
   disposition: z.enum(["complete", "screenOut", "overQuota"]).optional(),
   ...ANNOTATION_FIELDS,
 });

@@ -67,8 +67,10 @@ The list is derived from the schemas, not maintained by hand. The generated
 [dynamic-field inventory](../spec/dynamic-fields.json) lists every `content` and
 `text` field of every element type, and `translatableFields(program)` returns
 the concrete fields of a program. Fields with empty source text are not
-translatable. Identifiers, choice values, codes, expressions and annotations
-are never translated.
+translatable. Identifiers, choice values, codes, expressions and
+[annotations](annotations.md) are never translated, and neither is an
+`outcome`'s `label`, which names the outcome for reporting and is not shown to
+respondents.
 
 | Element types                                             | Human-readable fields                                                                                                                                                                  |
 | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -81,11 +83,10 @@ are never translated.
 | `textHighlight`                                           | `tokens.text`, `tokens.<value>.label`, `markers.<value>.label`                                                                                                                         |
 | `display`                                                 | `content`                                                                                                                                                                              |
 | `terminate`                                               | `message`                                                                                                                                                                              |
-| `outcome`                                                 | `label`                                                                                                                                                                                |
 | `sample`                                                  | `items.<value>.label`                                                                                                                                                                  |
 | `cross`                                                   | `attributes.<name>.label`, `attributes.<name>.levels.<value>.label`                                                                                                                    |
 
-`page`, `group`, `forEach`, `skip`, `quota` and `table` have no
+`page`, `group`, `forEach`, `skip`, `quota`, `table` and `outcome` have no
 human-readable fields today.
 
 ### Field keys
@@ -108,10 +109,10 @@ fields are not translatable until the values differ.
 
 ## Translation files
 
-A translation file is a JSON document for **one target locale**, keyed by
-element and then by field key. Its name ends in `.translations.json`, for example
-`survey.de.translations.json`. Translations are supplied only in translation
-files.
+Translations are supplied only in translation files: a definition never holds
+translated text. A translation file is a JSON document for **one target
+locale**, keyed by element and then by field key. Its name ends in
+`.translations.json`, for example `survey.de.translations.json`.
 
 ```json
 {

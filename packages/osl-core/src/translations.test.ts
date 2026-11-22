@@ -105,7 +105,6 @@ outcome "out" {
       "grid:cols.1.label",
       "grid:prompt",
       "note:content",
-      "out:label",
     ]);
     expect(fields.find((f) => f.element === "note")).toMatchObject({
       kind: "display",
@@ -124,7 +123,7 @@ outcome "out" {
     expect(translationReport(p)).toMatchObject({
       sourceLocale: "en-US",
       targetLocales: [],
-      fields: 17,
+      fields: 16,
       locales: {},
       complete: true,
     });
@@ -138,7 +137,7 @@ describe("two-locale example", () => {
     expect(translationReport(p)).toMatchObject({
       sourceLocale: "en",
       targetLocales: [],
-      fields: 12,
+      fields: 11,
       locales: {},
       complete: true,
     });
@@ -154,8 +153,8 @@ describe("two-locale example", () => {
     expect(report.targetLocales).toEqual(["de"]);
     expect(report.complete).toBe(false);
     expect(report.locales.de).toMatchObject({
-      total: 12,
-      translated: 8,
+      total: 11,
+      translated: 7,
       orphaned: [],
       mismatched: [],
       complete: false,
@@ -204,8 +203,8 @@ describe("two-locale example", () => {
     const both = translationReport(p, [french(), german()]);
     expect(both.targetLocales).toEqual(["de", "fr"]);
     expect(both.complete).toBe(true);
-    expect(both.locales.fr).toMatchObject({ translated: 12, missing: [] });
-    expect(both.locales.de).toMatchObject({ translated: 12, missing: [] });
+    expect(both.locales.fr).toMatchObject({ translated: 11, missing: [] });
+    expect(both.locales.de).toMatchObject({ translated: 11, missing: [] });
     expect(findings(p, [french(), german()])).toEqual([]);
   });
 
@@ -281,10 +280,10 @@ describe("two-locale example", () => {
       },
     });
     expect(verifyProgram(de, { translations: [german()] }).lowCount).toBe(0);
-    // Only the 12 translatable strings differ from the source program.
+    // Only the 11 translatable strings differ from the source program.
     const flat = (x: Program) => JSON.stringify(x).split('"');
     const source = flat(p);
-    expect(flat(de).filter((part, i) => part !== source[i]).length).toBe(12);
+    expect(flat(de).filter((part, i) => part !== source[i]).length).toBe(11);
     expect(localizeProgram(p, "en")).toEqual(p);
     expect(localizeProgram(p, "es")).toEqual(p);
   });
@@ -533,6 +532,85 @@ scalar "age" {
     ).toEqual({
       locale: "fr",
       translations: { q: { "a.b": "x", "c.d": "y" } },
+    });
+  });
+});
+
+describe("what is not offered to translators", () => {
+  it("leaves an outcome's reporting label and every annotation untranslated", async () => {
+    const p = await program(`metadata {
+  name = "S"
+  locale = "en"
+  annotations = { "acme/theme" = "light" }
+}
+outcome "ineligible" {
+  disposition = "screenOut"
+  label       = "Not eligible"
+  annotations = { "acme/report" = "Not eligible" }
+}
+display "welcome" {
+  content = "Welcome."
+  annotations = { "osl/widget" = "banner", "acme/note" = "Hello" }
+}
+`);
+    expect(translatableFields(p).map((f) => `${f.element}:${f.field}`)).toEqual(
+      ["@metadata:name", "welcome:content"],
+    );
+    const file: TranslationFile = {
+      name: "fr.translations.json",
+      locale: "fr",
+      translations: {
+        "@metadata": { name: "S" },
+        ineligible: { label: "Non éligible" },
+        welcome: {
+          content: "Bienvenue.",
+          "annotations.acme/note": "Bonjour",
+        },
+      },
+    };
+    expect(findings(p, [file])).toEqual([
+      {
+        path: 'translations["fr"]["ineligible"]["label"]',
+        level: "medium",
+        reasons: [
+          'orphaned fr translation in translation file fr.translations.json: "label" is not a human-readable field of outcome "ineligible". Translatable fields: none',
+        ],
+      },
+      {
+        path: 'translations["fr"]["welcome"]["annotations.acme/note"]',
+        level: "medium",
+        reasons: [
+          'orphaned fr translation in translation file fr.translations.json: "annotations.acme/note" is not a human-readable field of display "welcome". Translatable fields: content',
+        ],
+      },
+    ]);
+    // Localizing changes neither the label nor any annotation.
+    const fr = localizeProgram(p, "fr", [file]);
+    expect(fr[1]).toEqual(p[1]);
+    expect(fr[2]).toEqual({ ...p[2], content: "Bienvenue." });
+  });
+
+  it("warns about an element translated in part, naming the fields it lacks", async () => {
+    const p = await program(example);
+    const partial: TranslationFile = {
+      ...german(),
+      translations: {
+        ...german().translations,
+        frequency: { prompt: "Wie oft?" },
+      },
+    };
+    expect(findings(p, [partial])).toEqual([
+      {
+        path: "program[2]",
+        level: "medium",
+        reasons: [
+          'missing de translation for 3 of 4 human-readable fields of radio "frequency": choices.weekly.label, choices.monthly.label, choices.rarely.label',
+        ],
+      },
+    ]);
+    expect(translationReport(p, [partial]).locales.de).toMatchObject({
+      translated: 8,
+      complete: false,
     });
   });
 });

@@ -245,7 +245,6 @@ export function translatableFields(program: Program): TranslatableField[] {
         const kind = site.contract.kind;
         if (kind !== "content" && kind !== "text") return;
         if (typeof value !== "string" || value.length === 0) return;
-        if (/^translations\b/.test(site.path)) return;
         fields.push({
           element: elementKey(resource),
           kind: resource.kind,
