@@ -151,12 +151,7 @@ export type VerifyContext = {
   /** Check content holds Markdown and only the HTML the language allows. */
   checkContentMarkup(content: string, path: string): void;
   /** Recurse into a DataType (radio/checkbox/rank/matrix/experiment) checking its choices. */
-  visitDataType(
-    type: DataType,
-    path: string,
-    selfRefName?: string,
-    choicePredicate?: "visibility" | "when",
-  ): void;
+  visitDataType(type: DataType, path: string, selfRefName?: string): void;
   /** Recurse into a list of resources (used by forEach to descend into its body). */
   visitResources(resources: ResourceUnion[], parentPath: string): void;
 };

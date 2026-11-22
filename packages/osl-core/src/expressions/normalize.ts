@@ -57,15 +57,13 @@ export function normalize(node: Node): Node {
 
   // Arrow-function unwrapping: a single-param arrow whose body refers to
   // the parameter is semantically equivalent to its bare body when the
-  // parameter is renamed to the canonical `choice`. ChoiceSource filters
-  // are written either as `choice => choice.value !== 10` (full
-  // arrow form, what most LLMs emit by default) or as `choice.value !== 10`
-  // (bare-predicate form, what the tmo-pr-deact golden uses); both encode
-  // the same predicate. By renaming the arrow's param to `choice` and
-  // returning its body, we collapse `(c) => c.value !== 10`,
-  // `(choice) => choice.value !== 10`, and `choice.value !== 10` onto the
-  // same canonical shape. Multi-arg or zero-arg arrows are left intact —
-  // they don't appear in survey filter contexts.
+  // parameter is renamed to the canonical `choice`. A predicate over the
+  // current choice may be written as an arrow (`choice => choice.value !== 10`)
+  // or as its bare body (`choice.value !== 10`); both encode the same
+  // predicate. By renaming the arrow's param to `choice` and returning its
+  // body, we collapse `(c) => c.value !== 10`, `(choice) => choice.value !== 10`,
+  // and `choice.value !== 10` onto the same canonical shape. Multi-arg or
+  // zero-arg arrows are left intact.
   if (inner.t === "arrow" && inner.params.length === 1) {
     const param = inner.params[0]!;
     const body = renameIdent(inner.body, param, "choice");

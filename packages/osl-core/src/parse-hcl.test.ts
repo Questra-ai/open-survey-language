@@ -705,7 +705,6 @@ skip "afterQ5" { to = Q9 }
   it("accepts bare null expression literals", async () => {
     const hcl = `
 var "Empty" {
-  type       = "null"
   expression = null
 }
 `;
@@ -720,7 +719,6 @@ var "Empty" {
   it("accepts HCL literal arrays and objects in expression attributes", async () => {
     const hcl = `
 var "AssignedCells" {
-  type       = "array"
   expression = [1, 2, 3]
 }
 

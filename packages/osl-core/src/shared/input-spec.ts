@@ -43,12 +43,12 @@ export type RandomizeStrategy = z.infer<typeof RandomizeStrategySchema>;
  *       partitioning.
  *       `strategy` (default `shuffle`) — algorithm for unlocked sequences
  *       `items: 'shuffle'` (default) — apply strategy within each group
- *           to members that don't have `lockPosition = true`
+ *           to members that don't have `locked = true`
  *       `items: 'pin'` — keep declared order within groups
  *       `groups: 'shuffle'` (default) — apply strategy to group order
  *       `groups: 'pin'` — keep groups in declared order
  *
- * Choices with `lockPosition = true` keep their slot within the sequence
+ * Choices with `locked = true` keep their slot within the sequence
  * being ordered (whole list when groups are ignored; otherwise within
  * their group). Export codes are unchanged — only display order moves.
  */

@@ -7,7 +7,6 @@ import type { Program, Resource } from "./types.ts";
 const EXPRESSION_KEYS = new Set([
   "default",
   "expression",
-  "filter",
   "orderFrom",
   "over",
   "profiles",

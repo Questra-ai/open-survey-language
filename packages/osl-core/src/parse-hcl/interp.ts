@@ -4,7 +4,7 @@
  * The schema has two attribute kinds with different unwrap rules:
  *
  *   - Expression-typed attrs (`when`, `expression`, `over`, `default`,
- *     `filter`, `showIf`, `orderFrom`, `autoSet.when`, `autoSet.value`,
+ *     `orderFrom`, `autoSet.when`, `autoSet.value`,
  *     `bindings.*`, validation `expression`) MUST be authored as bare
  *     HCL expressions. After hcl2json those arrive wrapped as
  *     `"${expr}"` strings; we strip the wrapper to recover the expression

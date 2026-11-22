@@ -1,7 +1,7 @@
 /**
  * Acorn-based parser for the JS-subset expression language.
  *
- * Expression strings (`when`, `expression`, `over`, choice `showIf`, etc.)
+ * Expression strings (`when`, `expression`, `over`, a choice's `when`, etc.)
  * are parsed into a small internal AST. Equivalence checking lives in
  * `./normalize.ts`; the AST type is shared.
  */

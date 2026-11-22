@@ -3,9 +3,8 @@
  * matrix axes) and verifies its choices and groups, choice conditions,
  * choice-level terminate outcomes, and matrix shape sanity.
  *
- * Driven from each input-resource kind's `verify` rule (which constructs
- * a synthetic `DataType` from its top-level fields) and from
- * `var`/`param` which expose `DataType` natively.
+ * Driven from each input-resource kind's `verify` rule, which constructs
+ * a synthetic `DataType` from its top-level fields.
  */
 import {
   flattenChoices,
@@ -34,13 +33,6 @@ export type DataTypeCheckCtx = {
   undeclaredIdentifierLevel?: Finding["level"];
   arrayBindingScalarComparisonLevel?: Finding["level"];
 };
-
-/**
- * What a choice's `when` means in this walk: whether a question shows the
- * choice (`visibility`), or which bucket a choice-backed `var` records
- * (`when`, required on every choice).
- */
-export type ChoicePredicateMode = "visibility" | "when";
 
 function isNumericChoiceValue(value: Choice["value"]): value is number {
   return typeof value === "number" && Number.isFinite(value);
@@ -93,36 +85,17 @@ export function visitDataType(
    * expressions that reference this identifier are flagged as self-referential.
    */
   selfRefName?: string,
-  choicePredicate: ChoicePredicateMode = "visibility",
 ): void {
   ctx.visited.add(path);
   switch (type.kind) {
     case "radio":
     case "checkbox":
     case "rank":
-      visitChoiceSource(
-        type.choices,
-        `${path}.choices`,
-        ctx,
-        selfRefName,
-        choicePredicate,
-      );
+      visitChoiceSource(type.choices, `${path}.choices`, ctx, selfRefName);
       return;
     case "matrix":
-      visitChoiceSource(
-        type.rows,
-        `${path}.rows`,
-        ctx,
-        selfRefName,
-        choicePredicate,
-      );
-      visitChoiceSource(
-        type.cols,
-        `${path}.cols`,
-        ctx,
-        selfRefName,
-        choicePredicate,
-      );
+      visitChoiceSource(type.rows, `${path}.rows`, ctx, selfRefName);
+      visitChoiceSource(type.cols, `${path}.cols`, ctx, selfRefName);
       checkMatrixAnswer(type, `${path}.answer`, ctx.findings);
       return;
     default:
@@ -135,7 +108,6 @@ function visitChoiceSource(
   path: string,
   ctx: DataTypeCheckCtx,
   selfRefName?: string,
-  choicePredicate: ChoicePredicateMode = "visibility",
 ): void {
   ctx.visited.add(path);
   switch (src.kind) {
@@ -158,18 +130,10 @@ function visitChoiceSource(
               ctx,
               endpointOnlyScale,
               selfRefName,
-              choicePredicate,
             ),
           );
         } else
-          visitChoice(
-            entry,
-            entryPath,
-            ctx,
-            endpointOnlyScale,
-            selfRefName,
-            choicePredicate,
-          );
+          visitChoice(entry, entryPath, ctx, endpointOnlyScale, selfRefName);
       });
       return;
     }
@@ -197,7 +161,6 @@ function visitChoice(
   ctx: DataTypeCheckCtx,
   endpointOnlyScale: boolean,
   selfRefName: string | undefined,
-  choicePredicate: ChoicePredicateMode,
 ): void {
   ctx.visited.add(choicePath);
   if (
@@ -222,14 +185,6 @@ function visitChoice(
       (finding) => ctx.findings.push(finding),
       { owner: "a choice's `terminate.outcome`" },
     );
-  if (choicePredicate === "when" && c.when === undefined) {
-    ctx.findings.push({
-      path: `${choicePath}.when`,
-      level: "medium",
-      reason: `choice "${String(c.value)}" is missing \`when\` — choice-backed var buckets need a predicate.`,
-    });
-    return;
-  }
   if (c.when === undefined) return;
   checkExpressionScope(
     c.when,
@@ -249,10 +204,7 @@ function visitChoice(
     ctx.findings.push({
       path: `${choicePath}.when`,
       level: "medium",
-      reason:
-        choicePredicate === "when"
-          ? `choice "${String(c.value)}" \`when\` references its own parent "${selfRefName}" — bucket predicates cannot depend on the var's own answer.`
-          : `choice "${String(c.value)}" \`when\` references its own parent "${selfRefName}" — whether a choice is shown cannot depend on the question's own answer (the question has no data while its choices are shown). Reference an earlier element instead, or move the condition to a follow-up question's \`when\`.`,
+      reason: `choice "${String(c.value)}" \`when\` references its own parent "${selfRefName}" — whether a choice is shown cannot depend on the question's own answer (the question has no data while its choices are shown). Reference an earlier element instead, or move the condition to a follow-up question's \`when\`.`,
     });
   }
 }

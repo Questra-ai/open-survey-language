@@ -10,9 +10,9 @@
  * resource files can spread one zod object instead of restating each
  * field.
  *
- * The implicit-parameter set used by `ChoiceSource.filter` /
- * `InputSpec.orderFrom` predicates also lives here, centralized so verifier / data-type checks
- * don't reach into a kind file.
+ * The implicit-parameter names in scope inside `InputSpec.orderFrom` are
+ * re-exported here so verifier / data-type checks don't reach into a kind
+ * file.
  */
 import { expressionField } from "./expression.ts";
 import type { Expression } from "./expression.ts";
@@ -25,22 +25,9 @@ import { NoAnswerSchema, type NoAnswer } from "./no-answer.ts";
 import type { HclMapContext } from "../resources/registry.ts";
 
 /**
- * Implicit single-arg param names accepted in any predicate-shaped
- * expression: `ChoiceSource.filter`, `InputSpec.orderFrom`, and the
- * `filter(arr, "<predicate>")` standard function. All three names are
- * interchangeable in source — the verifier treats every entry here as
- * "in scope" inside a predicate body so the bare-body form parses
- * cleanly regardless of which alias the author picked.
- *
- * Authoring guidance:
- *   - `choice` — canonical name for `ChoiceSource.filter` predicates.
- *   - `c`      — short alias; accepted everywhere.
- *   - `item`   — also accepted.
- *
- * Diff normalization: when the predicate is an arrow expression, the
- * normalizer in `../expressions/normalize.ts` renames the arrow's
- * single param to `choice` so diff comparisons across alias choices
- * collapse cleanly.
+ * Implicit names for the current choice inside an `InputSpec.orderFrom`
+ * expression: `choice` (canonical), `c` and `item`. The three are
+ * interchangeable; the verifier treats each as in scope there.
  */
 export { FILTER_IMPLICIT_PARAMS } from "./choice-bindings.ts";
 

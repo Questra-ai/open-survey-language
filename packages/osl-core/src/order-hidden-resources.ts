@@ -12,7 +12,6 @@ const EXPRESSION_FIELD_NAMES = new Set([
   "balanceOn",
   "default",
   "expression",
-  "filter",
   "over",
   "showIf",
   "when",

@@ -63,7 +63,7 @@ export function isBuiltin(id: string): boolean {
 /**
  * Returns true when `expr` references the identifier `name` as the root
  * of any reference chain (bare `name`, `name.member`, etc.). Used by the
- * choice-level self-reference check to catch option `showIf` expressions
+ * choice-level self-reference check to catch a choice's `when` expressions
  * that gate visibility on the parent ask's own data — a chicken-and-egg
  * condition: the parent has no data yet when its options are shown.
  */
@@ -83,11 +83,8 @@ export function checkExpressionScope(
   findings: Finding[],
   /**
    * Extra identifiers that are in scope for this expression but NOT in the
-   * program-wide declared registry. Used to inject the implicit single-arg
-   * param of a `ChoiceSource.filter` predicate (canonically `choice`, with
-   * common alternates `c` / `item`) so the bare-body filter form
-   * (`"choice.value !== 99"`) verifies cleanly without a spurious
-   * "undeclared identifier" finding.
+   * program-wide declared registry, such as a predicate's implicit parameter,
+   * so they do not produce a spurious "undeclared identifier" finding.
    */
   extraBuiltins?: ReadonlySet<string>,
   opts: ExpressionScopeOptions = {},

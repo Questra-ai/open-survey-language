@@ -485,7 +485,7 @@ function visitResource(
     checkContentMarkup(content, p) {
       checkContentMarkup(content, p, findings);
     },
-    visitDataType(type, p, selfRefName, choicePredicate) {
+    visitDataType(type, p, selfRefName) {
       visitDataType(
         type,
         p,
@@ -496,7 +496,6 @@ function visitResource(
           ...opts,
         },
         selfRefName,
-        choicePredicate,
       );
     },
     visitResources(rs, parentPath) {
