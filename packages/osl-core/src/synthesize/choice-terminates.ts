@@ -6,6 +6,8 @@ import {
 } from "../shared/choice.ts";
 import type { CheckboxResource } from "../resources/checkbox.ts";
 import type { RadioResource } from "../resources/radio.ts";
+import type { RadioGridResource } from "../resources/radio-grid.ts";
+import type { CheckboxGridResource } from "../resources/checkbox-grid.ts";
 import type { TerminateResource } from "../resources/terminate.ts";
 import { DEFAULT_TERMINATE_OUTCOME } from "../resources/outcome.ts";
 
@@ -144,6 +146,85 @@ function literalForExpression(value: ChoiceValue): string {
   if (typeof value === "number") return String(value);
   if (typeof value === "boolean") return String(value);
   return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
+}
+
+/** A grid whose columns may carry `terminate`. */
+type PickGridResource = RadioGridResource | CheckboxGridResource;
+
+/**
+ * One bucket of column-level terminates on a `radioGrid` or `checkboxGrid`:
+ * the columns that end the survey the same way. A respondent who picks any
+ * of them in any row exits.
+ */
+export interface GridColumnTerminateGroup {
+  resource: PickGridResource;
+  /** Synthetic terminate resource name (`<grid>_term[_<outcome>[_<n>]]`). */
+  syntheticName: Identifier;
+  /** The outcome named, or the built-in `screenOut`. */
+  outcome: Identifier;
+  message?: string;
+  /** Columns in this bucket, in document order. */
+  columns: Choice[];
+}
+
+/**
+ * Group column-level `terminate` settings by outcome and message. Returns an
+ * empty list when no column carries one (or the columns come from an
+ * expression).
+ */
+export function groupGridColumnTerminates(
+  resource: PickGridResource,
+): GridColumnTerminateGroup[] {
+  if (resource.columns.kind !== "static") return [];
+  return groupTerminatingEntries(
+    resource,
+    flattenChoices<Choice>(resource.columns.choices),
+  ).map(({ choices, ...group }) => ({ ...group, columns: choices }));
+}
+
+/**
+ * Synthetic `terminate` resources for the terminating columns of a pick grid:
+ * each ends a respondent who picks one of its columns in any row, read
+ * through `.value`.
+ */
+export function synthesizeGridColumnTerminates(
+  resource: PickGridResource,
+): TerminateResource[] {
+  return groupGridColumnTerminates(resource).map((group) => ({
+    kind: "terminate",
+    name: group.syntheticName,
+    outcome: group.outcome,
+    ...(group.message !== undefined ? { message: group.message } : {}),
+    when: buildGridColumnTerminateWhen(
+      resource,
+      group.columns.map((c) => c.value),
+    ),
+  }));
+}
+
+function buildGridColumnTerminateWhen(
+  resource: PickGridResource,
+  values: ChoiceValue[],
+): string {
+  const lits = values.map(literalForExpression);
+  const listed = lits.length === 1 ? undefined : `[${lits.join(", ")}]`;
+  if (resource.kind === "radioGrid") {
+    const picks = `[for row, pick in ${resource.name}.value : pick]`;
+    return listed
+      ? `containsAny(${picks}, ${listed})`
+      : `contains(${picks}, ${lits[0]})`;
+  }
+  const test = listed
+    ? `containsAny(picks, ${listed})`
+    : `contains(picks, ${lits[0]})`;
+  return `length([for row, picks in ${resource.name}.value : row if ${test}]) > 0`;
+}
+
+/** Whether `resource` is a grid whose columns may carry `terminate`. */
+export function isPickGridResource(resource: {
+  kind: string;
+}): resource is PickGridResource {
+  return resource.kind === "radioGrid" || resource.kind === "checkboxGrid";
 }
 
 /**

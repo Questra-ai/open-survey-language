@@ -3,7 +3,9 @@
  *
  * Authored as `radioGrid "<Name>" { prompt = "...", rows = [ ... ], columns = [ ... ] }`,
  * where `rows` and `columns` are each a literal list of entries and groups or
- * an expression. A card sort is a `radioGrid` with `"osl/widget" = "cardSort"`.
+ * an expression. A column may carry `terminate` (`true` or
+ * `{ outcome, message }`): a respondent who picks it in any row exits. A
+ * card sort is a `radioGrid` with `"osl/widget" = "cardSort"`.
  */
 import { z } from "zod";
 import { IdentifierSchema } from "../shared/identifier.ts";
@@ -17,7 +19,7 @@ import {
   COLUMN_COUNT_FIELDS,
   gridAxisFields,
   gridAxisOutputs,
-  GridColumnSchema,
+  RadioGridColumnSchema,
   gridColumnsSchema,
   gridColumnValueType,
   gridRowsSchema,
@@ -32,7 +34,10 @@ import {
 } from "./grid.ts";
 
 const RadioGridRowsSchema = gridRowsSchema("radioGrid");
-const RadioGridColumnsSchema = gridColumnsSchema("radioGrid", GridColumnSchema);
+const RadioGridColumnsSchema = gridColumnsSchema(
+  "radioGrid",
+  RadioGridColumnSchema,
+);
 
 /** @public */
 export const RadioGridResourceSchema = z
@@ -99,7 +104,7 @@ export const radioGridKind = defineResource<RadioGridResource>({
       ...readPickGridFields("radioGrid", name, body, ctx),
       ...readGridAxes("radioGrid", name, body, ctx, {
         columnsRequired: true,
-        columnOmit: ["exclusive", "terminate", "otherSpecify"],
+        columnOmit: ["exclusive", "otherSpecify"],
       }),
       ...(body.columnMin !== undefined
         ? { columnMin: ctx.mapValue(body.columnMin) }

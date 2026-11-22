@@ -62,6 +62,15 @@ export const GridColumnSchema = ChoiceSchema.omit({
   otherSpecify: true,
 }).strict();
 
+/**
+ * A column of a `radioGrid`: it may also carry `terminate`, so a respondent
+ * who picks it in any row exits.
+ */
+export const RadioGridColumnSchema = ChoiceSchema.omit({
+  exclusive: true,
+  otherSpecify: true,
+}).strict();
+
 /** The rows of one grid kind: entries and groups, values unique across the list. */
 export function gridRowsSchema(kind: GridKind) {
   return choiceEntriesSchema(GridRowSchema, `${kind} rows`);

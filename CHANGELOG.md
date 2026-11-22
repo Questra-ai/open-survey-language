@@ -89,7 +89,8 @@ so this entry describes the language as it is, not how it got here.
   carry its own `leftLabel` and `rightLabel`. Answers are read by row value
   (`Q3.value["taste"]`, `Q3.selected["taste"].label`). The pick grids bound how
   many rows pick each column (`columnMin`, `columnMax`) and a `checkboxGrid` the
-  picks in each row (`min`, `max`, an `exclusive` column). A `numberGrid` limits
+  picks in each row (`min`, `max`, an `exclusive` column). A pick grid's column
+  may carry `terminate`, like a choice: picking it in any row exits. A `numberGrid` limits
   each cell like a `number` and totals rows or columns with `rowSum` and
   `columnSum`; a `textGrid` limits each cell like a `text`. Both may leave out
   `columns`, and both take one `optOut` for the whole question. A card sort is a

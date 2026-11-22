@@ -24,7 +24,7 @@ radioGrid "taste" {
 }
 ```
 
-`rows` and `columns` are each a literal list of entries and groups or an expression, following the [choices](radio.md#choices) rules: values are typed and unique across the list, groups included, and group keys are unique. An entry is `{ value, label }` with optional `locked` and `when`; a group is `{ key, label, order, locked, choices }`. A row may also carry `leftLabel` and `rightLabel`, the wording at its two ends, so a semantic differential has its own pair on each line. Any other entry setting is an unknown attribute. `rowOrder` and `columnOrder` are each one of `shuffle`, `alphabetical`, `rotate` and `flip`, and work as a question's `order` does. A `when` on a row or column cannot depend on the grid's own answer. "Don't know" is a column; a `radioGrid` has no opt-out.
+`rows` and `columns` are each a literal list of entries and groups or an expression, following the [choices](radio.md#choices) rules: values are typed and unique across the list, groups included, and group keys are unique. An entry is `{ value, label }` with optional `locked` and `when`; a group is `{ key, label, order, locked, choices }`. A row may also carry `leftLabel` and `rightLabel`, the wording at its two ends, so a semantic differential has its own pair on each line. A column may carry `terminate`, in the same two forms as on a [choice](radio.md#choices): `true`, or `{ outcome, message }` with both fields optional. A respondent who picks that column in any row exits, with the outcome it names or the built-in `screenOut`. A row takes no `terminate`. Any other entry setting is an unknown attribute. `rowOrder` and `columnOrder` are each one of `shuffle`, `alphabetical`, `rotate` and `flip`, and work as a question's `order` does. A `when` on a row or column cannot depend on the grid's own answer. "Don't know" is a column; a `radioGrid` has no opt-out.
 
 | Setting                  | Meaning                                                                       |
 | ------------------------ | ----------------------------------------------------------------------------- |
@@ -35,7 +35,7 @@ radioGrid "taste" {
 
 [Shared input behavior](../../docs/input-behavior.md) defines `when`, `default`, `disabled` and `autoSet`. A field this page does not list is an unknown attribute on this element.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations), as `rows.<value>.label`, `rows.<value>.leftLabel`, `rows.<value>.rightLabel`, `columns.<value>.label`, a group's `rows.<key>.label` or `columns.<key>.label`, and `messages.<failure>`.
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations), as `rows.<value>.label`, `rows.<value>.leftLabel`, `rows.<value>.rightLabel`, `columns.<value>.label`, `columns.<value>.terminate.message`, a group's `rows.<key>.label` or `columns.<key>.label`, and `messages.<failure>`.
 
 ## Card sorts
 

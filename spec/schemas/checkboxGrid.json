@@ -139,6 +139,19 @@
                             "label": { "type": "string" },
                             "locked": { "type": "boolean", "const": true },
                             "exclusive": { "type": "boolean", "const": true },
+                            "terminate": {
+                              "type": "object",
+                              "properties": {
+                                "outcome": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64,
+                                  "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                                },
+                                "message": { "type": "string" }
+                              },
+                              "additionalProperties": false
+                            },
                             "when": { "type": "string", "minLength": 1 }
                           },
                           "required": ["value", "label"],
@@ -162,6 +175,19 @@
                       "label": { "type": "string" },
                       "locked": { "type": "boolean", "const": true },
                       "exclusive": { "type": "boolean", "const": true },
+                      "terminate": {
+                        "type": "object",
+                        "properties": {
+                          "outcome": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64,
+                            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                          },
+                          "message": { "type": "string" }
+                        },
+                        "additionalProperties": false
+                      },
                       "when": { "type": "string", "minLength": 1 }
                     },
                     "required": ["value", "label"],

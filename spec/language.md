@@ -431,7 +431,9 @@ holds, so the answer's type follows from it:
 a literal list of entries and groups, or an expression. An entry has a `value`
 and a `label`, and may be `locked` or shown only `when` a condition holds; a row
 may also carry its own `leftLabel` and `rightLabel`, and a `checkboxGrid` column
-may be `exclusive`. `rowOrder` and `columnOrder` take the same four orders as a
+may be `exclusive`. A column of a `radioGrid` or `checkboxGrid` may carry
+`terminate` (`true` or `{ outcome, message }`, both optional, as on a choice): a
+respondent who picks that column in any row exits. A row never takes `terminate`. `rowOrder` and `columnOrder` take the same four orders as a
 question's `order`. A `numberGrid` or `textGrid` may leave out `columns`, so each
 row holds one cell.
 

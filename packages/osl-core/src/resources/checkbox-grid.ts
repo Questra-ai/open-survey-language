@@ -4,7 +4,8 @@
  *
  * Authored as `checkboxGrid "<Name>" { prompt = "...", rows = [ ... ], columns = [ ... ] }`.
  * `min` and `max` bound the picks in each row; an `exclusive` column clears
- * the row's other picks. A card sort in which a card may go in several
+ * the row's other picks; a column may carry `terminate`, so a respondent who
+ * picks it in any row exits. A card sort in which a card may go in several
  * categories is a `checkboxGrid` with `"osl/widget" = "cardSort"`.
  */
 import { z } from "zod";
@@ -33,9 +34,11 @@ import {
   verifyGridAxes,
 } from "./grid.ts";
 
-/** A column of a `checkboxGrid`: it may also be `exclusive` within its row. */
+/**
+ * A column of a `checkboxGrid`: it may also be `exclusive` within its row,
+ * and carry `terminate`, so a respondent who picks it in any row exits.
+ */
 export const CheckboxGridColumnSchema = ChoiceSchema.omit({
-  terminate: true,
   otherSpecify: true,
 }).strict();
 
@@ -120,7 +123,7 @@ export const checkboxGridKind = defineResource<CheckboxGridResource>({
       ...readPickGridFields("checkboxGrid", name, body, ctx),
       ...readGridAxes("checkboxGrid", name, body, ctx, {
         columnsRequired: true,
-        columnOmit: ["terminate", "otherSpecify"],
+        columnOmit: ["otherSpecify"],
       }),
       ...plain,
     } as CheckboxGridResource;

@@ -1364,9 +1364,19 @@
         "scope": "resource"
       },
       {
+        "path": "columns.choices[*].choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
         "path": "columns.choices[*].choices[*].when",
         "kind": "expression",
         "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "columns.choices[*].terminate.message",
+        "kind": "content",
         "scope": "resource"
       },
       {
@@ -1401,9 +1411,17 @@
                         },
                         "label": "string",
                         "locked": "boolean",
+                        "terminate": {
+                          "type": "object",
+                          "fields": {
+                            "outcome": "string",
+                            "message": "string"
+                          },
+                          "optional": ["outcome", "message"]
+                        },
                         "when": "string"
                       },
-                      "optional": ["locked", "when"]
+                      "optional": ["locked", "terminate", "when"]
                     }
                   }
                 },
@@ -1418,9 +1436,14 @@
                   },
                   "label": "string",
                   "locked": "boolean",
+                  "terminate": {
+                    "type": "object",
+                    "fields": { "outcome": "string", "message": "string" },
+                    "optional": ["outcome", "message"]
+                  },
                   "when": "string"
                 },
-                "optional": ["locked", "when"]
+                "optional": ["locked", "terminate", "when"]
               }
             ]
           }
@@ -1461,6 +1484,19 @@
                         },
                         "label": { "type": "string" },
                         "locked": { "type": "boolean", "const": true },
+                        "terminate": {
+                          "type": "object",
+                          "properties": {
+                            "outcome": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64,
+                              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                            },
+                            "message": { "type": "string" }
+                          },
+                          "additionalProperties": false
+                        },
                         "when": { "type": "string", "minLength": 1 }
                       },
                       "required": ["value", "label"],
@@ -1483,6 +1519,19 @@
                   },
                   "label": { "type": "string" },
                   "locked": { "type": "boolean", "const": true },
+                  "terminate": {
+                    "type": "object",
+                    "properties": {
+                      "outcome": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                      },
+                      "message": { "type": "string" }
+                    },
+                    "additionalProperties": false
+                  },
                   "when": { "type": "string", "minLength": 1 }
                 },
                 "required": ["value", "label"],
@@ -1720,9 +1769,19 @@
         "scope": "resource"
       },
       {
+        "path": "columns.choices[*].choices[*].terminate.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
         "path": "columns.choices[*].choices[*].when",
         "kind": "expression",
         "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "columns.choices[*].terminate.message",
+        "kind": "content",
         "scope": "resource"
       },
       {
@@ -1758,9 +1817,17 @@
                         "label": "string",
                         "locked": "boolean",
                         "exclusive": "boolean",
+                        "terminate": {
+                          "type": "object",
+                          "fields": {
+                            "outcome": "string",
+                            "message": "string"
+                          },
+                          "optional": ["outcome", "message"]
+                        },
                         "when": "string"
                       },
-                      "optional": ["locked", "exclusive", "when"]
+                      "optional": ["locked", "exclusive", "terminate", "when"]
                     }
                   }
                 },
@@ -1776,9 +1843,14 @@
                   "label": "string",
                   "locked": "boolean",
                   "exclusive": "boolean",
+                  "terminate": {
+                    "type": "object",
+                    "fields": { "outcome": "string", "message": "string" },
+                    "optional": ["outcome", "message"]
+                  },
                   "when": "string"
                 },
-                "optional": ["locked", "exclusive", "when"]
+                "optional": ["locked", "exclusive", "terminate", "when"]
               }
             ]
           }
@@ -1820,6 +1892,19 @@
                         "label": { "type": "string" },
                         "locked": { "type": "boolean", "const": true },
                         "exclusive": { "type": "boolean", "const": true },
+                        "terminate": {
+                          "type": "object",
+                          "properties": {
+                            "outcome": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64,
+                              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                            },
+                            "message": { "type": "string" }
+                          },
+                          "additionalProperties": false
+                        },
                         "when": { "type": "string", "minLength": 1 }
                       },
                       "required": ["value", "label"],
@@ -1843,6 +1928,19 @@
                   "label": { "type": "string" },
                   "locked": { "type": "boolean", "const": true },
                   "exclusive": { "type": "boolean", "const": true },
+                  "terminate": {
+                    "type": "object",
+                    "properties": {
+                      "outcome": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                      },
+                      "message": { "type": "string" }
+                    },
+                    "additionalProperties": false
+                  },
                   "when": { "type": "string", "minLength": 1 }
                 },
                 "required": ["value", "label"],

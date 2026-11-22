@@ -9,6 +9,7 @@ import {
   type Program,
 } from "../index.ts";
 import { buildResourceScopes } from "./scopes.ts";
+import { synthesizeGridColumnTerminates } from "../synthesize.ts";
 import { resourceTypeEnvironment } from "../expressions/type-environment.ts";
 import {
   formatValueType,
@@ -239,6 +240,87 @@ describe("grids", () => {
     await program(
       'checkboxGrid "g" {\n prompt = "G"\n rows = [{ value = 1, label = "A" }]\n columns = [{ value = 1, label = "X" }, { value = 2, label = "Y", exclusive = true }]\n}',
     );
+    // A column ends the survey only on the pick grids.
+    for (const kind of ["numberGrid", "textGrid"])
+      expect(
+        (
+          await compileHcl(
+            `${kind} "g" {\n prompt = "G"\n rows = [{ value = 1, label = "A" }]\n columns = [{ value = 1, label = "X", terminate = true }]\n}`,
+          )
+        ).error,
+      ).toContain(`Unknown attribute "terminate" on a choice of ${kind} "g".`);
+  });
+
+  it("end the survey when a terminating column is picked in any row", async () => {
+    const p = await program(`outcome "nonUser" { disposition = "screenOut" }
+radioGrid "usage" {
+  prompt  = "How often do you use each?"
+  rows    = [{ value = "app", label = "The app" }, { value = "site", label = "The site" }]
+  columns = [
+    { value = 1, label = "Often" },
+    { value = 8, label = "Never heard of it", terminate = true },
+    { value = 9, label = "Refuse", terminate = { outcome = nonUser, message = "Thank you." } }
+  ]
+}
+checkboxGrid "seen" {
+  prompt  = "Where did you see each?"
+  rows    = [{ value = "app", label = "The app" }]
+  columns = [
+    { value = "tv", label = "TV" },
+    { value = "none", label = "Nowhere", exclusive = true, terminate = { outcome = nonUser } }
+  ]
+}`);
+    expect(findings(p)).toEqual([]);
+    expect(await program(serializeProgramToHcl(p))).toEqual(p);
+    expect(
+      translatableFields(p)
+        .filter((f) => f.field.includes("terminate"))
+        .map((f) => [f.element, f.field]),
+    ).toEqual([["usage", "columns.9.terminate.message"]]);
+    const usage = p[1] as Extract<Program[number], { kind: "radioGrid" }>;
+    const seen = p[2] as Extract<Program[number], { kind: "checkboxGrid" }>;
+    const terminates = [
+      ...synthesizeGridColumnTerminates(usage),
+      ...synthesizeGridColumnTerminates(seen),
+    ];
+    expect(terminates).toEqual([
+      {
+        kind: "terminate",
+        name: "usage_term_screenOut",
+        outcome: "screenOut",
+        when: "contains([for row, pick in usage.value : pick], 8)",
+      },
+      {
+        kind: "terminate",
+        name: "usage_term_nonUser",
+        outcome: "nonUser",
+        message: "Thank you.",
+        when: "contains([for row, pick in usage.value : pick], 9)",
+      },
+      {
+        kind: "terminate",
+        name: "seen_term",
+        outcome: "nonUser",
+        when: 'length([for row, picks in seen.value : row if contains(picks, "none")]) > 0',
+      },
+    ]);
+    // The synthesized conditions are valid OSL.
+    expect(findings([...p, ...terminates])).toEqual([]);
+  });
+
+  it("report a terminating column whose outcome is not declared", async () => {
+    const p = await program(`radioGrid "usage" {
+  prompt  = "How often?"
+  rows    = [{ value = "app", label = "The app" }]
+  columns = [{ value = 1, label = "Often" }, { value = 8, label = "Never", terminate = { outcome = missing } }]
+}`);
+    expect(findings(p)).toEqual([
+      [
+        "program[0].columns.choices[1].terminate.outcome",
+        "low",
+        'outcome "missing" is not declared',
+      ],
+    ]);
   });
 
   it("keep row and column values unique and orders known", async () => {

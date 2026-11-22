@@ -6,7 +6,7 @@ Asks one question across several rows; each row holds one or more picks from the
 
 ## Inputs
 
-Configure a nonempty `prompt`, `rows` and `columns`, optional `rowOrder` and `columnOrder`, boolean validation predicates and shared input behavior. `rows`, `columns` and the two orders follow the [`radioGrid`](radioGrid.md#inputs) rules. A column may also be `exclusive`: picking it clears the row's other picks, which is how "None of these" is written in each row.
+Configure a nonempty `prompt`, `rows` and `columns`, optional `rowOrder` and `columnOrder`, boolean validation predicates and shared input behavior. `rows`, `columns` and the two orders follow the [`radioGrid`](radioGrid.md#inputs) rules. A column may also be `exclusive`: picking it clears the row's other picks, which is how "None of these" is written in each row. A column may carry `terminate` as on `radioGrid`: a respondent who picks it in any row exits.
 
 ```hcl
 checkboxGrid "seen" {
