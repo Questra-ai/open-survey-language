@@ -386,7 +386,7 @@ Output members with unresolved applicability: none. Acceptance is not a complete
 
 Output schema: [quota](outputs/quota.json). Cross-field refinements remain normative in the resource module.
 
-- **cells**: The names of the cells this respondent matched, in declaration order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's. Example: `contains(gender.cells, "male")`.
+- **cells**: The names of the cells this respondent matched, as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's. Example: `contains(gender.cells, "male")`.
 
 ## sample
 

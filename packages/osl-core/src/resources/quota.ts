@@ -78,7 +78,7 @@ const members = {
   [CELLS_MEMBER]: {
     schema: z.array(IdentifierSchema),
     description:
-      "The names of the cells this respondent matched, in declaration order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's.",
+      "The names of the cells this respondent matched, as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's.",
     example: 'contains(gender.cells, "male")',
   },
 };

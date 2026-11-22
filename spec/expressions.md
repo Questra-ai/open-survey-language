@@ -334,13 +334,13 @@ Resource kinds not ruled out by the registry: choiceList.
 
 ### cells
 
-Shared contract (resource-specific contracts below take precedence): The names of the cells this respondent matched, in declaration order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's.
+Shared contract (resource-specific contracts below take precedence): The names of the cells this respondent matched, as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's.
 
 Kind: property. Example: `contains(gender.cells, "male")`.
 
 Resource kinds not ruled out by the registry: quota.
 
-**quota**: The names of the cells this respondent matched, in declaration order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's. Example: `contains(gender.cells, "male")`.
+**quota**: The names of the cells this respondent matched, as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's. Example: `contains(gender.cells, "male")`.
 
 ## Session fields
 
