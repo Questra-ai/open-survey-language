@@ -51,16 +51,7 @@ import { z } from "zod";
 import { expressionField, type Expression } from "../shared/expression.ts";
 import { type Identifier, IdentifierSchema } from "../shared/identifier.ts";
 import type { Resource, ResourceKindSpec } from "./registry.ts";
-
-/**
- * Symbol-keyed property the parser uses to hand off the prebuilt
- * `Resource[]` for this loop's body to `forEachKind.fromHcl`. Lives on
- * this resource file (rather than in the parser) so the parser →
- * resources direction stays unidirectional and no circular import is
- * introduced. Authors never see this key — symbols can't appear in HCL
- * source.
- */
-export const FOREACH_BODY_KEY: unique symbol = Symbol("forEach.children");
+import { lazyResourceSchema, readNestedBody } from "./nested-body.ts";
 
 /**
  * `forEach` carries the standard non-gating resource tag fields
@@ -88,31 +79,12 @@ export type ForEachResource = {
   annotations?: Annotations;
 };
 
-let resolveResourceSchema: () => z.ZodType<Resource> = () => {
-  throw new Error(
-    "ResourceSchema is not yet registered. Import `./index.ts` (the resources barrel) before parsing a forEach body.",
-  );
-};
-
-/**
- * Called by `./index.ts` after the resource union is constructed, so the
- * forEach schema can resolve `body` items recursively without a static
- * import cycle. Internal API; not part of the public package surface.
- */
-export function registerForEachBodyResolver(
-  fn: () => z.ZodType<Resource>,
-): void {
-  resolveResourceSchema = fn;
-}
-
-const lazyResource: z.ZodType<Resource> = z.lazy(() => resolveResourceSchema());
-
 export const ForEachResourceSchema = z.object({
   kind: z.literal("forEach"),
   name: IdentifierSchema,
   over: expressionField({ type: "array", items: "any" }),
   as: IdentifierSchema,
-  body: z.array(lazyResource),
+  body: z.array(lazyResourceSchema),
   ...ANNOTATION_FIELDS,
 }) as z.ZodType<ForEachResource>;
 
@@ -124,11 +96,7 @@ export const forEachKind: ResourceKindSpec<ForEachResource> = {
   authoring: "named",
   exposes: { presented: false, value: false, answered: false },
   fromHcl(label, body, ctx) {
-    const carrier = body as Record<string | symbol, unknown>;
-    const childRaw = carrier[FOREACH_BODY_KEY];
-    const bodyResources = Array.isArray(childRaw)
-      ? (childRaw as Resource[])
-      : [];
+    const bodyResources = readNestedBody(body);
     // A loop has no `when` (it is gated through `over`) and no page.
     return {
       kind: "forEach",

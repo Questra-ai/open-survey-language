@@ -3,16 +3,8 @@ import { pageKind } from "./page.ts";
 import { choiceListKind, type ChoiceListResource } from "./choice-list.ts";
 import { varKind, type VarResource } from "./var.ts";
 import { conjointKind, type ConjointResource } from "./conjoint.ts";
-import {
-  forEachKind,
-  registerForEachBodyResolver,
-  type ForEachResource,
-} from "./for-each.ts";
-import {
-  groupKind,
-  registerGroupBodyResolver,
-  type GroupResource,
-} from "./group.ts";
+import { forEachKind, type ForEachResource } from "./for-each.ts";
+import { groupKind, type GroupResource } from "./group.ts";
 import { skipKind, type SkipResource } from "./skip.ts";
 import { checkboxKind, type CheckboxResource } from "./checkbox.ts";
 import { radioGridKind, type RadioGridResource } from "./radio-grid.ts";

@@ -237,6 +237,11 @@ group "closing" {
 }
 }
 
+# page
+page "overview" {
+ annotations={ "ui/layout"="wide" }
+}
+
 # outcome
 outcome "done" {
   disposition="complete"
@@ -249,7 +254,3 @@ terminate "finish" {
   outcome=done
 }
 
-# page
-page "overview" {
- annotations={ "ui/layout"="wide" }
-}

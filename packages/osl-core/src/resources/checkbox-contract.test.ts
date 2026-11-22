@@ -256,7 +256,8 @@ it("validates every documented complete worked state against the example's resol
     readFileSync("fixtures/checkbox-answer-states.json", "utf8"),
   );
   const program = ProgramSchema.parse((await compileHcl(source)).program);
-  const resource = program.find((r) => r.kind === "checkbox")!;
+  const page = program.find((r) => r.kind === "page")!;
+  const resource = page.kind === "page" ? page.body[0]! : page;
   if (resource.kind !== "checkbox" || resource.choices.kind !== "static")
     throw new Error("example changed");
   const schema = checkboxAnswerSchemaFor(resource, resource.choices.choices);

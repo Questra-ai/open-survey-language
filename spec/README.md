@@ -99,10 +99,11 @@ arrays require explicit traversal rather than implicit property broadcasting.
 
 ### Composition connects data, presentation and flow
 
-`group` composes related elements and `forEach` repeats a body over a collection.
-`page` declares a page that several elements share; `page = intro.id` assigns
-membership. An element that names no page is a page of its own, and the survey's
-order is the order the pages and elements are written in. Conditional participation uses
+`page` nests the elements shown together on one screen, `group` orders and
+conditions a run of elements, and `forEach` repeats a body over a collection.
+Nesting never changes an element's name. An element written outside any page is
+a page of its own, and the survey's order is the order the pages and elements
+are written in. Conditional participation uses
 `when`; `skip` and `terminate` express routing and outcomes. Data elements such as
 `param` and `var` make external and derived values available to the flow.
 
@@ -132,7 +133,7 @@ registered type.
 | Area                 | Element                                    | Purpose                                        |
 | -------------------- | ------------------------------------------ | ---------------------------------------------- |
 | Study and structure  | [metadata](elements/metadata.md)           | Study name and source locale                   |
-|                      | [page](elements/page.md)                   | Page identity, membership and ordering         |
+|                      | [page](elements/page.md)                   | One screen of nested elements                  |
 |                      | [group](elements/group.md)                 | Compose related elements and their ordering    |
 |                      | [forEach](elements/forEach.md)             | Repeat elements over a collection              |
 | Respondent inputs    | [text](elements/text.md)                   | A text value                                   |

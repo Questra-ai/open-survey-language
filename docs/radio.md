@@ -128,7 +128,7 @@ Proposed radio surface:
 | Validation              | Prefer an array of `{ expression, message? }` boolean predicates | radio should not advertise string-length/regex or numeric min/max constraint variants that implicitly operate on different answer types |
 | Lifecycle               | Retain when and autoSet with explicit ordering/state below       | Define behavior before changing runtime                                                                                                 |
 | No answer               | Retain `{ code, label }` as separate opt-out configuration       | Propose removing nested optional flag; explicit opt-out satisfies requiredness and bypasses value predicates; needs approval            |
-| Shared annotations      | Explicit page identity reference                                 | See pages.md                                                                                                                            |
+| Shared annotations      | Nested in a page block                                           | See pages.md                                                                                                                            |
 | Termination annotations | Out of scope; retain current contract                            | Out of scope                                                                                                                            |
 
 Proposed validation example (no `kind = "expression"` discriminator needed when

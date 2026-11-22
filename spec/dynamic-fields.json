@@ -1,5 +1,15 @@
 {
-  "page": { "producedValue": "resource-owned", "fields": [] },
+  "page": {
+    "producedValue": "resource-owned",
+    "fields": [
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
   "metadata": {
     "producedValue": "not exposed or unresolved",
     "fields": [{ "path": "name", "kind": "text" }]
@@ -43,12 +53,6 @@
         "kind": "expression",
         "expected": "boolean",
         "scope": "resource"
-      },
-      {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
       },
       {
         "path": "when",
@@ -104,12 +108,6 @@
         "scope": "resource"
       },
       {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
-      },
-      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -162,12 +160,6 @@
         "kind": "expression",
         "expected": "boolean",
         "scope": "resource"
-      },
-      {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
       },
       {
         "path": "when",
@@ -234,12 +226,6 @@
         "scope": "resource"
       },
       {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
-      },
-      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -304,12 +290,6 @@
         "scope": "resource"
       },
       {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
-      },
-      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -363,12 +343,6 @@
         "scope": "resource"
       },
       {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
-      },
-      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -395,12 +369,6 @@
         "path": "validation[*].message",
         "kind": "content",
         "scope": "resource"
-      },
-      {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
       },
       {
         "path": "when",
@@ -672,12 +640,6 @@
         "kind": "expression",
         "expected": "boolean",
         "scope": "resource"
-      },
-      {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
       },
       {
         "path": "when",
@@ -960,12 +922,6 @@
         "scope": "resource"
       },
       {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
-      },
-      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -1192,12 +1148,6 @@
         "kind": "expression",
         "expected": "boolean",
         "scope": "resource"
-      },
-      {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
       },
       {
         "path": "when",
@@ -1555,12 +1505,6 @@
       },
       { "path": "messages.required", "kind": "content", "scope": "resource" },
       { "path": "messages.range", "kind": "content", "scope": "resource" },
-      {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
-      },
       {
         "path": "when",
         "kind": "expression",
@@ -1922,12 +1866,6 @@
       { "path": "messages.required", "kind": "content", "scope": "resource" },
       { "path": "messages.range", "kind": "content", "scope": "resource" },
       {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
-      },
-      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -2280,12 +2218,6 @@
         "kind": "expression",
         "expected": "boolean",
         "scope": "resource"
-      },
-      {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
       },
       {
         "path": "when",
@@ -2647,12 +2579,6 @@
         "scope": "resource"
       },
       {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
-      },
-      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -2681,12 +2607,6 @@
         "scope": "resource"
       },
       { "path": "messages.required", "kind": "content", "scope": "resource" },
-      {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
-      },
       {
         "path": "when",
         "kind": "expression",
@@ -2767,12 +2687,6 @@
         "scope": "resource"
       },
       { "path": "messages.required", "kind": "content", "scope": "resource" },
-      {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
-      },
       {
         "path": "when",
         "kind": "expression",
@@ -2920,12 +2834,6 @@
       { "path": "messages.required", "kind": "content", "scope": "resource" },
       { "path": "messages.range", "kind": "content", "scope": "resource" },
       {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
-      },
-      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -2945,12 +2853,6 @@
     "producedValue": "resource-owned",
     "fields": [
       { "path": "content", "kind": "content", "scope": "resource" },
-      {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
-      },
       {
         "path": "when",
         "kind": "expression",
@@ -3057,12 +2959,6 @@
       },
       { "path": "messages.required", "kind": "content", "scope": "resource" },
       {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
-      },
-      {
         "path": "when",
         "kind": "expression",
         "expected": "boolean",
@@ -3128,12 +3024,6 @@
         "kind": "expression",
         "expected": "boolean",
         "scope": "resource"
-      },
-      {
-        "path": "page",
-        "kind": "reference",
-        "targetKind": "page",
-        "relation": "membership"
       }
     ]
   }

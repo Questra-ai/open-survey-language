@@ -1,4 +1,3 @@
-import { resourceReferenceSource } from "./shared/resource-reference.ts";
 import { dynamicFieldInventory } from "./shared/dynamic-fields.ts";
 import { fileCallSource } from "./shared/file-name.ts";
 import { RESOURCE_KINDS, getResourceKind } from "./resources/index.ts";
@@ -38,9 +37,9 @@ function serializeResource(resource: Resource, depth: number): string {
       return serializeBlock("metadata", undefined, resource, depth, ["kind"]);
     case "quota":
       return serializeQuota(resource, depth);
-    case "forEach":
-      return serializeNestedBody(resource, depth);
+    case "page":
     case "group":
+    case "forEach":
       return serializeNestedBody(resource, depth);
     default:
       return serializeBlock(resource.kind, resource.name, resource, depth, [
@@ -74,7 +73,7 @@ function serializeQuota(
 }
 
 function serializeNestedBody(
-  resource: Extract<Resource, { kind: "forEach" | "group" }>,
+  resource: Extract<Resource, { kind: "page" | "group" | "forEach" }>,
   depth: number,
 ): string {
   const body = serializeAttributes(resource, depth + 1, [
@@ -157,10 +156,6 @@ function serializeResourceAttribute(
     ).find((site) => site.path === key);
   if (site?.contract.kind === "expression" && typeof value === "string")
     return `${indent(depth)}${formatKey(key)} = ${value}`;
-  if (site?.contract.kind === "reference") {
-    const ref = site.schema.parse(value) as { name: string };
-    return `${indent(depth)}${formatKey(key)} = ${resourceReferenceSource(ref.name)}`;
-  }
   return serializeAttribute(key, value, depth, parentKey);
 }
 

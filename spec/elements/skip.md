@@ -17,7 +17,7 @@ skip "afterQ5" {
 
 The elements a skip passes over are shown only when its `when` is false, and never when it has no `when`. Every tool derives their visibility this way. A skip into, out of or within a [`group`](group.md) whose order is randomized is an error, because "further on" has no fixed meaning there. A condition on each skipped element says the same thing.
 
-A `skip` takes effect where it is written in the survey's [order](page.md#order). When its destination is on a declared page, it goes to that page, which sits where its `page` block is written.
+A `skip` takes effect where it is written in the survey's [order](page.md#order). When its destination is nested in a [`page`](page.md), it goes to that page.
 
 Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
 

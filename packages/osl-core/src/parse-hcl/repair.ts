@@ -1,3 +1,4 @@
+import { isNestedBodyKind } from "../resources/nested-body.ts";
 /**
  * Deterministic HCL source repairs applied before re-compiling.
  *
@@ -161,7 +162,7 @@ function collectVarRootWhenRemovals(
     }
 
     if (
-      (block.kind === "forEach" || block.kind === "group") &&
+      isNestedBodyKind(block.kind) &&
       block.closeBraceOffset > block.openBraceOffset
     ) {
       removals.push(

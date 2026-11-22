@@ -14,6 +14,12 @@ so this entry describes the language as it is, not how it got here.
   data; `skip`, `quota`, `terminate` and `outcome` for routing and
   outcomes; `assign` for research designs. See the
   [specification](spec/README.md).
+- **Structure.** `metadata` holds the survey's `name` and source `locale`. A
+  `page` is one screen: its elements are nested blocks inside it, it takes
+  `minSeconds` and `when`, and it never holds another page. An element written
+  outside any page is a page of its own; the survey's order is document order.
+  A `group` orders (`randomize`) and conditions (`when`) its nested children.
+  Nesting in a page or group never changes an element's name.
 - **Routing and data.** An `outcome` states its `disposition`, a reporting
   `label` and the translated closing `message`; every `terminate` names one as a
   reference (`outcome = underage`). A `skip` jumps forward to a later question or

@@ -38,7 +38,9 @@ export function resourceTypeEnvironment(
       const find = (body: Resource[]): Resource | undefined =>
         body.find((r) => "name" in r && r.name === member) ??
         body
-          .flatMap((r) => (r.kind === "group" ? [find(r.body)] : []))
+          .flatMap((r) =>
+            r.kind === "group" || r.kind === "page" ? [find(r.body)] : [],
+          )
           .find(Boolean);
       const child = find(resource.body);
       if (child)

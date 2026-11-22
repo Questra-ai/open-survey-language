@@ -16,8 +16,7 @@ import {
   setSurveyName as setSurveyNameInProgram,
 } from "../survey-name.ts";
 
-import { registerForEachBodyResolver } from "./for-each.ts";
-import { registerGroupBodyResolver } from "./group.ts";
+import { registerNestedBodyResolver } from "./nested-body.ts";
 import { RESOURCE_MANIFEST } from "./manifest.ts";
 export { SKIP_TARGET_KINDS, isValidSkipTargetKind } from "./skip-targets.ts";
 import type { ResourceKindSpec } from "./registry.ts";
@@ -133,8 +132,7 @@ export const ResourceSchema: z.ZodType<Resource> = z.discriminatedUnion(
 ) as unknown as z.ZodType<Resource>;
 
 // Wire up recursive nested-body schemas now that the union is built.
-registerForEachBodyResolver(() => ResourceSchema);
-registerGroupBodyResolver(() => ResourceSchema);
+registerNestedBodyResolver(() => ResourceSchema);
 
 export const ProgramSchema: z.ZodType<Program> = z.array(ResourceSchema);
 

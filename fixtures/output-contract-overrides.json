@@ -11,9 +11,6 @@
     "choices": [true, true],
     "selected": [false, null]
   },
-  "page": {
-    "id": [true, false]
-  },
   "checkbox": {
     "selected": [true, true],
     "choices": [true, true],

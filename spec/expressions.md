@@ -380,16 +380,6 @@ Resource kinds not ruled out by the registry: metadata, radio, checkbox, rank, r
 
 **var**: The declared choice for the value the var holds, as `{ value, label }` (null when it holds none); for a var that holds a list, the declared choices for its values, in list order. Only on a var that declares `choices`. Example: `ageBand.selected.label`.
 
-### id
-
-Shared contract (resource-specific contracts below take precedence): Stable declared page identity, equal to its name. Use pageName.id in page membership (page = pageName.id).
-
-Kind: property. Example: `intro.id`.
-
-Resource kinds not ruled out by the registry: page.
-
-**page**: Stable declared page identity, equal to its name. Use pageName.id in page membership (page = pageName.id). Example: `intro.id`.
-
 ### optOut
 
 Shared contract (resource-specific contracts below take precedence): Value of the opt-out the respondent ticked, or null. When it is set, `value` is null.

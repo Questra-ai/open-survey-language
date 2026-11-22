@@ -516,16 +516,14 @@ no element or human-readable field (`medium`). The
 [translations contract](../docs/translations.md) defines field keys, the file
 format, fallback, diagnostics and the localization API.
 
-A survey's order is the document's order of page positions. A declared
-[page](elements/page.md) sits where its `page` block is written; a presented
-element (a question, `display` or `group`) that names no page is a page of its
-own, where it is written, and a `forEach` sits where it is written. Elements join a declared page with
-`page = intro.id` and are ordered on it by where they are written, wherever that
-is relative to other pages' content. There is no ordering attribute: `after` on
-a page is an error. Routing and quotas take effect where they are written. Page
-membership is not inherited from groups or loops; the
-[order contract](../docs/pages.md#order) defines how groups, loops, `skip` and
-randomization page their elements.
+A survey's order is document order. A [page](elements/page.md) nests the
+elements shown together on one screen and sits where its `page` block is
+written; a presented element (a question or `display`) written outside any page
+is a page of its own, where it is written, and a `forEach` sits where it is
+written. Nesting in a page or a group never changes how an element is
+referenced: names stay flat. There is no ordering attribute. Routing and quotas
+take effect where they are written; the [order contract](../docs/pages.md#order)
+defines how groups, loops, `skip` and randomization place their elements.
 
 ## Conformance and implementation boundaries
 

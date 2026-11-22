@@ -1,3 +1,4 @@
+import { isNestedBodyKind } from "../resources/nested-body.ts";
 import { createTextIndex } from "../source.ts";
 import {
   scanProgramSource,
@@ -59,7 +60,7 @@ export function formatSourcePath(
       display = blockLabel(child);
       scannedBlock = child;
       remainder = body[2] ?? "";
-      if (sourceBlock.kind === "forEach" || sourceBlock.kind === "group") {
+      if (isNestedBodyKind(sourceBlock.kind)) {
         const inner = sourceBlockInRange(
           hcl,
           sourceBlock.openBraceOffset + 1,

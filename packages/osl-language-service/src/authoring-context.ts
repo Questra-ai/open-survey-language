@@ -41,7 +41,11 @@ export function authoringContext(document: OslDocument, offset: number) {
           ? { as: attr("as").replace(/^"|"$/g, ""), over: attr("over") }
           : {}),
       } as unknown as Resource;
-      if (node.kind === "forEach" || node.kind === "group")
+      if (
+        node.kind === "page" ||
+        node.kind === "group" ||
+        node.kind === "forEach"
+      )
         node.body = build(
           candidates.filter(
             (child) =>

@@ -115,24 +115,6 @@ describe("verifyProgram", () => {
     });
   });
 
-  describe("declared pages", () => {
-    it("checks typed references and permits forward declarations", () => {
-      const ask = baseRadio({
-        page: { kind: "resourceReference", targetKind: "page", name: "Intro" },
-      });
-      expect(
-        verifyProgram(
-          program(ask, { kind: "page", name: "Intro" }),
-        ).triage.filter((t) => t.path.endsWith(".page")),
-      ).toEqual([]);
-      expect(
-        verifyProgram(program(ask)).triage.some((t) =>
-          t.path.endsWith(".page"),
-        ),
-      ).toBe(true);
-    });
-  });
-
   describe("expression scope", () => {
     it("flags `when` referencing an undeclared identifier", () => {
       const ask = baseRadio({

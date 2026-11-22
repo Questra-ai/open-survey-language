@@ -129,7 +129,7 @@ Annotations never change values, validation, logic or the data contract:
 - They are invisible to expressions. No output member exposes them, and a
   reference inside an annotation string is not a reference.
 - They do not affect answer shapes, requiredness, choices, defaults,
-  editability, ordering, routing, quotas, page membership or timing.
+  editability, ordering, routing, quotas, which page an element is on or timing.
 - They are never translated, and a translation file cannot address them.
 - Adding, changing or removing an annotation changes nothing else in the
   normalized program, and produces the same verifier findings apart from the

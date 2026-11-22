@@ -21,8 +21,6 @@ export * from "./no-answer.ts";
 export * from "./element-fields.ts";
 export * from "./highlight-text.ts";
 
-export * from "./resource-reference.ts";
-
 export * from "./annotations.ts";
 export * from "./translations.ts";
 export * from "./input-default.ts";

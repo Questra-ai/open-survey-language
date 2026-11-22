@@ -1,6 +1,3 @@
-page "intro" {}
-page "preferences" {}
-
 outcome "screenOut" {
   disposition = "screenOut"
   label       = "Does not want to continue"
@@ -17,56 +14,57 @@ var "useKnownAnswer" {
   expression = false
 }
 
-radio "preference" {
-  page = preferences.id
-  when = eligible.value
-  prompt = "Which option do you prefer?"
-  instructions = "Select one option. For Other, add a description."
-  optional = true
-  default = "first"
-  disabled = useKnownAnswer.value
+page "preferences" {
+  radio "preference" {
+    when = eligible.value
+    prompt = "Which option do you prefer?"
+    instructions = "Select one option. For Other, add a description."
+    optional = true
+    default = "first"
+    disabled = useKnownAnswer.value
 
-  choices = [
-    {
-      key = "standard"
-      label = "Standard options"
-      order = "shuffle"
-      choices = [
-        { value = "first", label = "First option", when = eligible.value },
-        { value = "second", label = "Second option" }
-      ]
-    },
-    {
-      key = "additional"
-      label = "Additional options"
-      choices = [
-        {
-          value = "other"
-          label = "Other, please specify"
-          otherSpecify = {
-            prompt = "Describe your preference."
-            required = true
+    choices = [
+      {
+        key = "standard"
+        label = "Standard options"
+        order = "shuffle"
+        choices = [
+          { value = "first", label = "First option", when = eligible.value },
+          { value = "second", label = "Second option" }
+        ]
+      },
+      {
+        key = "additional"
+        label = "Additional options"
+        choices = [
+          {
+            value = "other"
+            label = "Other, please specify"
+            otherSpecify = {
+              prompt = "Describe your preference."
+              required = true
+            }
+          },
+          {
+            value = "stop"
+            label = "I do not want to continue"
+            terminate = { outcome = screenOut }
           }
-        },
-        {
-          value = "stop"
-          label = "I do not want to continue"
-          terminate = { outcome = screenOut }
-        }
-      ]
-    }
-  ]
+        ]
+      }
+    ]
 
-  validation = [
-    {
-      expression = preference.value != "other" || preference.selected.otherText != null
-      message = "Please describe your other preference."
-    }
-  ]
+    validation = [
+      {
+        expression = preference.value != "other" || preference.selected.otherText != null
+        message = "Please describe your other preference."
+      }
+    ]
 
-  autoSet = {
-    when = useKnownAnswer.value
-    value = "first"
+    autoSet = {
+      when = useKnownAnswer.value
+      value = "first"
+    }
   }
 }
 

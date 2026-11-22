@@ -12,8 +12,8 @@
  *   - Content-typed attributes are quoted strings with native HCL
  *     template slots (`prompt = "Hello, ${Q1.value}!"`). hcl2json
  *     preserves the template verbatim — no escaping required.
- *   - Page relationships use native HCL names (`page = Intro.id`) and lower
- *     to explicit typed references checked against top-level declarations.
+ *   - `page`, `group` and `forEach` nest their elements as blocks; the
+ *     scanner recovers their order and the assembler builds each body.
  */
 import type { Program } from "../resources/index.ts";
 import { assembleProgram } from "./assemble.ts";

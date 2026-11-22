@@ -1,3 +1,4 @@
+import type { DocumentSymbol } from "@questra-ai/osl-core/contracts";
 import { createTextIndex, type HclParser } from "@questra-ai/osl-core/portable";
 import {
   parseOslDocument,
@@ -91,12 +92,21 @@ export function createLanguageService(parser: HclParser) {
         : undefined;
     },
     symbols(text: string) {
-      return documentSymbolsOsl(documentFor(text)).map((s) => ({
-        name: s.name,
-        detail: s.detail ?? "",
-        ...offsets(text, s.range),
-        selection: offsets(text, s.selectionRange ?? s.range),
-      }));
+      // Elements nested in a page, group or loop follow their container.
+      const elements = (symbol: DocumentSymbol): DocumentSymbol[] => [
+        symbol,
+        ...(symbol.children ?? [])
+          .filter((child) => child.kind === "object")
+          .flatMap(elements),
+      ];
+      return documentSymbolsOsl(documentFor(text))
+        .flatMap(elements)
+        .map((s) => ({
+          name: s.name,
+          detail: s.detail ?? "",
+          ...offsets(text, s.range),
+          selection: offsets(text, s.selectionRange ?? s.range),
+        }));
     },
     definition(text: string, offset: number) {
       return definitionOsl(

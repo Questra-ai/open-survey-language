@@ -1,26 +1,27 @@
-# The survey's order is the document's order of page positions.
+# The survey's order is document order. A page nests the elements it shows
+# together; an element written outside any page is a page of its own.
 
-# Alone on its page: no page declaration is needed.
+# Alone on its page: no page block is needed.
 display "welcome" {
   content = "Thank you for taking part."
 }
 
-# A declared page sits where it is declared. It puts several elements on one
-# page; they are ordered among themselves by where they are written.
-page "preferences" {}
+# Two questions on one page, shown in the order they are written. Nesting
+# does not change their names: later elements read `preference.value`.
+page "preferences" {
+  minSeconds = 5
 
-radio "preference" {
-  page = preferences.id
-  prompt = "Which option do you prefer?"
-  choices = [
-    { value = "a", label = "First option" },
-    { value = "b", label = "Second option" }
-  ]
-}
+  radio "preference" {
+    prompt = "Which option do you prefer?"
+    choices = [
+      { value = "a", label = "First option" },
+      { value = "b", label = "Second option" }
+    ]
+  }
 
-text "reason" {
-  page = preferences.id
-  prompt = "Why do you prefer it?"
+  text "reason" {
+    prompt = "Why do you prefer ${preference.selected.label}?"
+  }
 }
 
 # Alone on its page again, after the preferences page.

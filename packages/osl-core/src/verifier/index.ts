@@ -1,5 +1,4 @@
 import { expressionMemberIssues } from "../expressions/member-issues.ts";
-import { resourceReferenceGraph } from "../resources/references.ts";
 /**
  * Deterministic verifier — orchestrates per-kind rules from `RESOURCE_KINDS`.
  *
@@ -13,7 +12,7 @@ import { resourceReferenceGraph } from "../resources/references.ts";
  *      should match that semantic. Per-kind `verify` methods still re-set
  *      their own name in `scope.declared` (idempotent).
  *   2. Walk the program in document order. For each resource:
- *      a. Validate `ElementFields` (page references, `when`).
+ *      a. Validate `ElementFields` (`when`).
  *      b. Invoke `RESOURCE_KINDS[r.kind].verify(r, ctx)` if defined.
  *   3. Tally findings by path; produce the triage list.
  *
@@ -36,6 +35,7 @@ import {
   formatValueType,
 } from "../expressions/value-types.ts";
 import { buildResourceScopes } from "../resources/scopes.ts";
+import { hasNestedBody } from "../resources/nested-body.ts";
 import { flattenChoices, type ChoiceValue } from "../shared/choice.ts";
 import type { OutcomeResource } from "../resources/outcome.ts";
 import {
@@ -118,10 +118,6 @@ export function verifyProgram(
   // freshly added resource. Either way the program is broken; surface
   // it as `low` so it floats to the top of triage.
   collectDuplicateNameFindings(program, findings, visited);
-  for (const finding of resourceReferenceGraph(program).findings) {
-    findings.push(finding);
-    visited.add(finding.path);
-  }
 
   visitResources(program, "program", scope, findings, visited, opts);
 
@@ -243,9 +239,7 @@ function collectDuplicateNameFindings(
           });
         }
       }
-      if (r.kind === "forEach" || r.kind === "group") {
-        visit(r.body, `${path}.body`);
-      }
+      if (hasNestedBody(r)) visit(r.body, `${path}.body`);
     });
   };
   visit(program, "program");
@@ -318,8 +312,8 @@ function collectNames(
         choiceValues,
         r.name,
       );
-    } else if (r.kind === "group") {
-      // Presentation group: child names leak into the same enclosing
+    } else if (r.kind === "group" || r.kind === "page") {
+      // Pages and groups: child names leak into the same enclosing
       // scope (top-level declared, or the same forEach loopBodies bag).
       collectNames(
         r.body,
@@ -400,8 +394,6 @@ function visitResource(
     scope.resourceScope = resourceScope;
     scope.declared = new Map(resourceScope.declared);
   }
-
-  // Declared placement references are checked once by the shared relationship graph.
 
   const spec = getResourceKind(resource.kind);
   if (!spec) {

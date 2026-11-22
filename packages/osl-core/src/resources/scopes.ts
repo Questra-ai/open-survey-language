@@ -21,7 +21,7 @@ export function buildResourceScopes(program: Program): ResourceScopeIndex {
         resources.set(r.name, r);
         if (!inLoop) globals.set(r.name, r.kind);
       }
-      if (r.kind === "group" || r.kind === "forEach")
+      if (r.kind === "page" || r.kind === "group" || r.kind === "forEach")
         index(r.body, `${p}.body`, inLoop || r.kind === "forEach");
     });
   index(program, "program", false);
@@ -40,7 +40,8 @@ export function buildResourceScopes(program: Program): ResourceScopeIndex {
         iterators: new Map(iterators),
       };
       byPath.set(path, scope);
-      if (r.kind === "group") walk(r.body, `${path}.body`, declared, iterators);
+      if (r.kind === "page" || r.kind === "group")
+        walk(r.body, `${path}.body`, declared, iterators);
       if (r.kind === "forEach") {
         const child = new Map(declared);
         child.set(r.as, "forEach");

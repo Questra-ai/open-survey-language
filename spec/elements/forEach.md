@@ -8,7 +8,7 @@ Instantiates a resource body for each item in a source expression.
 
 `over` supplies the collection and `as` names a lexical iterator. Nested resource blocks supply the body. Over an [`assign`](assign.md)'s `tasks` the loop runs once per task of the respondent's version.
 
-A loop sits in the survey's [order](page.md#order) where it is written. Each iteration shows its body in order, each child a page of its own; children that name the same declared page share one page, at the first of them. Iterations cannot share one page, so a loop is never on a page.
+A loop sits in the survey's [order](page.md#order) where it is written. Each pass shows its body in order, each child a page of its own; nest a [`page`](page.md) in the body to put several questions on one screen. Passes never share a page, so a loop is never inside a page.
 
 Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 

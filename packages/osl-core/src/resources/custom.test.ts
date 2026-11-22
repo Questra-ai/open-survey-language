@@ -282,8 +282,7 @@ var "count" {
         'radio "S1" {\n prompt = "Skip?"\n choices = [{ value = 1, label = "Yes" }, { value = 2, label = "No" }]\n}',
         'skip "jump" {\n when = S1.value == 1\n to   = Q5\n}',
         'group "block" {\n custom "Q5" {\n  component = "acme/w"\n  outputs = { done = { type = "string" } }\n }\n}',
-        'page "shelfPage" {\n}',
-        'custom "Q6" {\n component = "acme/w"\n page = shelfPage.id\n outputs = { done = { type = "string" } }\n}',
+        'page "shelfPage" {\n custom "Q6" {\n  component = "acme/w"\n  outputs = { done = { type = "string" } }\n }\n}',
         'forEach "brands" {\n over = S1.choices\n as = "brand"\n custom "Q7" {\n  component = "acme/w"\n  props = { logo = file("logo-${brand.value}.png").url }\n  outputs = { done = { type = "string" } }\n }\n}',
       ].join("\n"),
     );

@@ -25,14 +25,13 @@
  *     constant) never marks anything dead — we do not guess at runtime
  *     predicate truth, so false positives stay off.
  *
- * Flow order is the document's order of positions. At the top level a
- * presented element (a question, `display` or `group`) that names
- * a declared page sits at that page's position, where its `page` block is,
- * not where the element is written; it is judged there, and a `skip` to it
- * lands there. Everything else sits where it is written. Pages are declared
- * only at the top level, so inside a body document order is the only order.
+ * Flow order is document order. A `page`, `group` or `forEach` is one
+ * position in its sequence; its body is a sequence of its own, judged only
+ * when the container itself is reachable. A skip to an element nested in a
+ * container lands on the container's position.
  */
 import { SKIP_TARGET_KINDS } from "../resources/skip-targets.ts";
+import { hasNestedBody } from "../resources/nested-body.ts";
 import type { Finding, Program, Resource } from "../resources/index.ts";
 import { parseExpression } from "../expressions/index.ts";
 
@@ -51,22 +50,11 @@ export function checkReachability(
   visited: Set<string>,
 ): void {
   const allSkipTargets = collectSkipTargets(program);
-  const declared = new Map<string, number>();
-  program.forEach((r, i) => {
-    if (r.kind === "page" && !declared.has(r.name)) declared.set(r.name, i);
-  });
-  walkSequence(program, "program", allSkipTargets, findings, visited, (r) => {
-    const page = isPresented(r.kind) ? pageName(r) : undefined;
-    const at = page === undefined ? undefined : declared.get(page);
-    return at === undefined ? undefined : { page: page!, at };
-  });
+  walkSequence(program, "program", allSkipTargets, findings, visited);
 }
 
-/** Where a top-level element sits when it is on a declared page. */
-type PagePosition = { page: string; at: number };
-
 /**
- * Every `skip.to` in the program (recursing into forEach bodies).
+ * Every `skip.to` in the program (recursing into nested bodies).
  * Used as the revival set: any named step that some skip can jump to is
  * considered reachable and is never flagged.
  */
@@ -75,18 +63,23 @@ function collectSkipTargets(resources: ReadonlyArray<Resource>): Set<string> {
   const visit = (rs: ReadonlyArray<Resource>): void => {
     for (const r of rs) {
       if (r.kind === "skip") targets.add(r.to);
-      if (r.kind === "forEach" || r.kind === "group") visit(r.body);
+      if (hasNestedBody(r)) visit(r.body);
     }
   };
   visit(resources);
   return targets;
 }
 
+/** Every name declared in `r` or nested anywhere inside it. */
+function namesWithin(r: Resource): string[] {
+  const own = "name" in r && typeof r.name === "string" ? [r.name] : [];
+  return hasNestedBody(r) ? [...own, ...r.body.flatMap(namesWithin)] : own;
+}
+
 /**
  * Linear reachability pass over one flow sequence (the top-level program,
- * or a forEach/group body — each body is entered fresh, so it gets its own
- * walk with `live` reset to true). `onPage` places a top-level element on
- * its declared page's position; bodies have no page positions.
+ * or a page, group or loop body — each body is entered fresh, so it gets
+ * its own walk with `live` reset to true).
  */
 function walkSequence(
   resources: ReadonlyArray<Resource>,
@@ -94,20 +87,17 @@ function walkSequence(
   allSkipTargets: ReadonlySet<string>,
   findings: Finding[],
   visited: Set<string>,
-  onPage: (r: Resource) => PagePosition | undefined = () => undefined,
 ): void {
+  // Each name, own or nested, sits at the position of the step holding it.
   const indexByName = new Map<string, number>();
   resources.forEach((r, i) => {
-    if ("name" in r && typeof r.name === "string") indexByName.set(r.name, i);
+    for (const name of namesWithin(r)) indexByName.set(name, i);
   });
-  const placed = resources.map((r) => onPage(r));
-  const position = (i: number): number => placed[i]?.at ?? i;
-  // Positions a skip can land on: the target itself, or the declared page
-  // it sits on.
+  // Positions a skip can land on.
   const landings = new Set<number>();
   for (const target of allSkipTargets) {
     const i = indexByName.get(target);
-    if (i !== undefined) landings.add(position(i));
+    if (i !== undefined) landings.add(i);
   }
 
   // Pass 1: liveness at every position, in document order.
@@ -119,7 +109,7 @@ function walkSequence(
     const name = "name" in r && typeof r.name === "string" ? r.name : undefined;
     // A jump destination revives linear flow: a skip can route a
     // respondent here even when fall-through is dead.
-    if (landings.has(i) || (name !== undefined && allSkipTargets.has(name))) {
+    if (landings.has(i)) {
       live = true;
       deadReason = null;
     }
@@ -130,11 +120,10 @@ function walkSequence(
     } else if (r.kind === "skip" && isUnconditional(getWhen(r))) {
       const targetIdx = indexByName.get(r.to);
       // Only a forward jump within this sequence yields a bounded dead
-      // span (positions between here and the target's). A backward jump,
-      // a jump to a page declared earlier or a jump out of this sequence
-      // leaves fall-through semantics unclear — abstain rather than risk a
-      // false positive.
-      if (targetIdx !== undefined && position(targetIdx) > i) {
+      // span (positions between here and the target's). A backward jump
+      // or a jump out of this sequence leaves fall-through semantics
+      // unclear — abstain rather than risk a false positive.
+      if (targetIdx !== undefined && targetIdx > i) {
         live = false;
         deadReason = {
           kind: "skip",
@@ -150,11 +139,12 @@ function walkSequence(
   resources.forEach((r, i) => {
     const path = `${basePath}[${i}]`;
     const name = "name" in r && typeof r.name === "string" ? r.name : undefined;
-    const isJumpTarget = name !== undefined && allSkipTargets.has(name);
-    const page = placed[i];
 
     // Constant-`false` gate: the step can never display regardless of flow.
-    if (isRespondentFacing(r.kind) && isLiteralBool(getWhen(r), false)) {
+    if (
+      (isRespondentFacing(r.kind) || r.kind === "page") &&
+      isLiteralBool(getWhen(r), false)
+    ) {
       const wherePath = `${path}.when`;
       visited.add(wherePath);
       findings.push({
@@ -166,42 +156,25 @@ function walkSequence(
 
     // Unreachable via flow: its position is inside a dead region opened by
     // an unconditional terminate or skip, and not revived by a jump target.
-    const dead = deadAt[position(i)] ?? null;
-    if (dead !== null && !isJumpTarget) {
-      if (isRespondentFacing(r.kind)) {
+    const dead = deadAt[i] ?? null;
+    if (dead !== null) {
+      if (isRespondentFacing(r.kind) || hasNestedBody(r)) {
         visited.add(path);
         findings.push({
           path,
           level: "low",
-          reason: reachReason(name ?? r.kind, dead, page?.page),
-          relatedPaths: [dead.path],
-        });
-      } else if (r.kind === "forEach" || r.kind === "group") {
-        visited.add(path);
-        findings.push({
-          path,
-          level: "low",
-          reason: reachReason(
-            name ?? (r.kind === "group" ? "group" : "loop"),
-            dead,
-            page?.page,
-          ),
+          reason: reachReason(name ?? r.kind, dead),
           relatedPaths: [dead.path],
         });
       }
-    } else if (r.kind === "forEach" || r.kind === "group") {
+    } else if (hasNestedBody(r)) {
       // The container is reachable — analyze its body as its own sequence.
       walkSequence(r.body, `${path}.body`, allSkipTargets, findings, visited);
     }
   });
 }
 
-function reachReason(name: string, dead: DeadReason, page?: string): string {
-  if (page !== undefined) {
-    return dead.kind === "terminate"
-      ? `\`${name}\` is unreachable: it is on page \`${page}\`, which is declared after the unconditional terminate \`${dead.name}\` that ends the survey for every respondent. A page sits where its \`page\` block is: gate that terminate with a \`when\`, move the page declaration before it, or remove this step.`
-      : `\`${name}\` is unreachable: it is on page \`${page}\`, which is declared between the unconditional skip \`${dead.name}\` and its target \`${dead.target}\`, so every respondent skips it. A page sits where its \`page\` block is: add a \`when\` to the skip, re-point it, or move the page declaration out of the skipped range.`;
-  }
+function reachReason(name: string, dead: DeadReason): string {
   if (dead.kind === "terminate") {
     return `\`${name}\` is unreachable: it appears after the unconditional terminate \`${dead.name}\`, which ends the survey for every respondent. Gate that terminate with a \`when\`, move this step before it, or remove it.`;
   }
@@ -214,19 +187,6 @@ function getWhen(r: Resource): string | undefined {
 
 function isRespondentFacing(kind: Resource["kind"]): boolean {
   return SKIP_TARGET_KINDS.has(kind);
-}
-
-/** Shown on a page: at its page's position when it names one. A loop never is. */
-function isPresented(kind: Resource["kind"]): boolean {
-  return isRespondentFacing(kind) || kind === "group";
-}
-
-/** The page a resource names, if any. */
-function pageName(r: Resource): string | undefined {
-  const page = "page" in r ? r.page : undefined;
-  return page !== undefined && typeof page === "object" && page !== null
-    ? page.name
-    : undefined;
 }
 
 /** A gate is unconditional when it is absent or a literal `true`. */

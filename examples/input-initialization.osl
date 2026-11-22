@@ -1,21 +1,19 @@
-page "intro" {}
+page "intro" {
+  radio "returning" {
+    prompt = "Have you taken this survey before?"
+    choices = [
+      { value = true, label = "Yes" },
+      { value = false, label = "No" }
+    ]
+  }
 
-radio "returning" {
-  page = intro.id
-  prompt = "Have you taken this survey before?"
-  choices = [
-    { value = true, label = "Yes" },
-    { value = false, label = "No" }
-  ]
-}
-
-radio "preference" {
-  page = intro.id
-  prompt = "Which option do you prefer?"
-  choices = [
-    { value = "a", label = "First option" },
-    { value = "b", label = "Second option" }
-  ]
-  default = "a"
-  disabled = returning.value == true
+  radio "preference" {
+    prompt = "Which option do you prefer?"
+    choices = [
+      { value = "a", label = "First option" },
+      { value = "b", label = "Second option" }
+    ]
+    default = "a"
+    disabled = returning.value == true
+  }
 }

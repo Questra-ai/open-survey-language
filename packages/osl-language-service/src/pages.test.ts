@@ -1,114 +1,76 @@
 import { describe, expect, it } from "vitest";
 import { parse } from "@cdktf/hcl2json";
 import { createLanguageService } from "./index.ts";
+import { documentSymbolsOsl, scanOslDocument } from "./language-service.ts";
 const service = createLanguageService(parse);
-const source =
-  'text "Q" {\n  page = Intro.id\n  \n  prompt = "Intro"\n}\npage "Intro" {}\npage "Outro" {}\n';
+const source = `page "about" {
+  minSeconds = 5
+  number "age" {
+    prompt = "How old are you?"
+  }
+  text "city" {
+    prompt = "Where do you live at \${age.value}?"
+  }
+}
+text "later" {
+  prompt = "Later"
+  when = age.answered
+}
+`;
 describe("page authoring", () => {
-  it("offers only page targets and navigates typed references, excluding equal content strings", async () => {
+  it("verifies nested elements and reads them by their own names", async () => {
     expect((await service.diagnostics(source)).diagnostics).toEqual([]);
-    const offset = source.indexOf("Intro");
-    expect(service.completions(source, offset).map((c) => c.label)).toEqual([
-      "Intro.id",
-      "Outro.id",
-    ]);
-    expect(service.hover(source, offset + 1)?.markdown).toContain(
-      "page reference (membership)",
-    );
-    expect(service.definition(source, offset + 1)?.range.start).toEqual({
-      line: 5,
-      character: 6,
+    const at = source.indexOf("age.answered") + 1;
+    expect(service.definition(source, at)?.range.start).toEqual({
+      line: 2,
+      character: 10,
     });
     expect(
-      service.references(source, offset + 1).map((r) => r.range.start.line),
-    ).toEqual([5, 1]);
-    expect(
-      service.definition(source, source.indexOf('"Intro"') + 2),
-    ).toBeUndefined();
-    expect(service.references(source, source.indexOf('"Intro"') + 2)).toEqual(
-      [],
+      service.references(source, at).map((r) => r.range.start.line),
+    ).toEqual([2, 6, 11]);
+    const member = source.indexOf("age.answered") + "age.".length;
+    expect(service.completions(source, member).map((c) => c.label)).toContain(
+      "answered",
     );
-    expect(
-      service.hover(source, source.indexOf('"Intro"') + 2),
-    ).toBeUndefined();
-    expect(
-      service.references(source, source.indexOf('page "Intro"') + 7).length,
-    ).toBe(2);
-    const incomplete = 'page "Intro" {}\ntext "Q" {\n page = \n}';
+  });
+  it("offers a page's own fields and no page field on elements", () => {
+    const page = 'page "P" {\n  \n}\n';
     expect(
       service
-        .completions(incomplete, incomplete.length - 2)
-        .map((c) => c.label),
-    ).toContain("Intro.id");
+        .completions(page, page.indexOf("\n}"))
+        .map((c) => c.label)
+        .sort(),
+    ).toEqual(["annotations", "minSeconds", "when"]);
+    const element = 'page "P" {\n  radio "Q" {\n    \n  }\n}\n';
+    const fields = service
+      .completions(element, element.indexOf("\n  }"))
+      .map((c) => c.label);
+    expect(fields).toContain("prompt");
+    expect(fields).not.toContain("page");
   });
-  it("does not navigate quoted, wrong-kind, or ambiguous targets", () => {
-    for (const text of [
-      source.replace("page = Intro.id", 'page = "Intro"'),
-      source.replace('page "Intro"', 'var "Intro"'),
-      source + 'page "Intro" {}',
-    ]) {
-      expect(
-        service.definition(text, text.indexOf("Intro") + 1),
-      ).toBeUndefined();
-    }
+  it("reports a page field on an element as unknown", async () => {
+    const text = 'text "Q" {\n  page = about.id\n  prompt = "Q"\n}\n';
+    expect(
+      (await service.diagnostics(text)).diagnostics.map((d) => [
+        d.code,
+        d.message,
+      ]),
+    ).toEqual([["unknown-attribute", 'Unknown attribute "page" on text "Q".']]);
   });
-  it("localizes unresolved references", async () => {
-    const diagnostics = (
-      await service.diagnostics(
-        source.replace("page = Intro.id", "page = Missing.id"),
-      )
-    ).diagnostics;
-    expect(diagnostics).toEqual([
-      {
-        range: {
-          start: { line: 1, character: 9 },
-          end: { line: 1, character: 19 },
-        },
-        severity: "error",
-        source: "osl-verify",
-        code: "low",
-        message: 'reference target "Missing" is not declared',
-        start: 20,
-        end: 30,
-      },
+  it("nests element symbols under their page", () => {
+    const [page, later] = documentSymbolsOsl(scanOslDocument(source));
+    expect(page?.name).toBe('page "about"');
+    expect(page?.children?.map((child) => child.name)).toEqual([
+      "minSeconds",
+      'number "age"',
+      'text "city"',
+    ]);
+    expect(later?.name).toBe('text "later"');
+    expect(service.symbols(source).map((s) => s.name)).toEqual([
+      'page "about"',
+      'number "age"',
+      'text "city"',
+      'text "later"',
     ]);
   });
-  it("offers page membership and page outputs", () => {
-    const text = 'radio "Q" {\n  ';
-    const fields = service.completions(text, text.length).map((c) => c.label);
-    expect(fields).toContain("page");
-    const expression = 'page "Intro" {}\nvar "C" {\n expression = Intro.\n}';
-    expect(
-      service
-        .completions(expression, expression.length - 2)
-        .map((c) => c.label),
-    ).toEqual(["id"]);
-  });
-});
-
-it("completes, hovers and navigates the identity member at both relationship and expression sites", async () => {
-  await service.diagnostics(source);
-  const identity = source.indexOf("Intro.id") + "Intro.".length;
-  const completion = service
-    .completions(source, identity)
-    .find((c) => c.label === "id");
-  expect(completion).toMatchObject({
-    insertText: "id",
-    start: identity,
-    end: identity + 2,
-  });
-  expect(service.hover(source, identity + 1)?.markdown).toContain("Intro.id");
-  expect(service.definition(source, identity + 1)?.range.start.line).toBe(5);
-  expect(
-    service.references(source, identity + 1).map((r) => r.range.start.line),
-  ).toEqual([5, 1]);
-  const expression =
-    source + 'var "Identity" {\n type = "text"\n expression = Intro.id\n}\n';
-  expect((await service.diagnostics(expression)).diagnostics).toEqual([]);
-  const offset = expression.lastIndexOf("Intro.id") + 6;
-  expect(service.hover(expression, offset + 1)?.markdown).toContain("string");
-  expect(service.definition(expression, offset + 1)?.range.start.line).toBe(5);
-  expect(
-    service.references(expression, offset + 1).map((r) => r.range.start.line),
-  ).toEqual([5, 1, 9]);
 });

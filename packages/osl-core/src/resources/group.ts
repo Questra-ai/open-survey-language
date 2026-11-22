@@ -1,22 +1,17 @@
 import { ANNOTATION_FIELDS, type Annotations } from "../shared/annotations.ts";
-import {
-  PageReferenceSchema,
-  type PageReference,
-} from "../shared/resource-reference.ts";
 /**
- * `group` — presentation-order container for a fixed set of named sibling
- * resources. Unlike `forEach`, this is NOT iteration: the body runs once
+ * `group` — ordering and conditioning container for a fixed set of named
+ * sibling resources. It never decides screens: its children are each a page
+ * of their own unless the group sits inside a page. Unlike `forEach`, this is NOT iteration: the body runs once
  * and only the **display order** of children may change per respondent
  * when `randomize` is set.
  *
  * Child resource names leak into the enclosing scope (Q18 stays Q18) —
  * there is no binder and no `<group>.<child>` namespace.
  *
- * HCL surface mirrors `forEach`: child resources are authored as native
- * nested blocks. The parser prebuilds the `Resource[]` and threads it
- * through via `GROUP_BODY_KEY`.
- *
- * Schema cycle note: same `z.lazy` + resolver pattern as `forEach`.
+ * HCL surface mirrors `page` and `forEach`: child resources are authored as
+ * native nested blocks. The parser prebuilds the `Resource[]` and threads it
+ * through via `NESTED_BODY_KEY`.
  */
 import { z } from "zod";
 import { expressionField, type Expression } from "../shared/expression.ts";
@@ -26,15 +21,11 @@ import {
   type RandomizeSpec,
 } from "../shared/input-spec.ts";
 import type { HclMapContext, Resource, ResourceKindSpec } from "./registry.ts";
+import { lazyResourceSchema, readNestedBody } from "./nested-body.ts";
 
-/**
- * Symbol-keyed property the parser uses to hand off the prebuilt
- * `Resource[]` for this group's body to `groupKind.fromHcl`.
- */
-export const GROUP_BODY_KEY: unique symbol = Symbol("group.children");
-
-/** Body kinds allowed inside a presentation `group` (v1). */
+/** Body kinds allowed inside a `group`. */
 export const GROUP_BODY_KINDS = new Set([
+  "page",
   "group",
   "text",
   "number",
@@ -69,30 +60,15 @@ export type GroupResource = {
    */
   randomize?: RandomizeSpec;
   when?: Expression;
-
-  page?: PageReference;
   annotations?: Annotations;
 };
-
-let resolveResourceSchema: () => z.ZodType<Resource> = () => {
-  throw new Error(
-    "ResourceSchema is not yet registered. Import `./index.ts` (the resources barrel) before parsing a group body.",
-  );
-};
-
-export function registerGroupBodyResolver(fn: () => z.ZodType<Resource>): void {
-  resolveResourceSchema = fn;
-}
-
-const lazyResource: z.ZodType<Resource> = z.lazy(() => resolveResourceSchema());
 
 export const GroupResourceSchema = z.object({
   kind: z.literal("group"),
   name: IdentifierSchema,
-  body: z.array(lazyResource),
+  body: z.array(lazyResourceSchema),
   randomize: RandomizeSpecSchema.optional(),
   when: expressionField("boolean").optional(),
-  page: PageReferenceSchema.optional(),
   ...ANNOTATION_FIELDS,
 }) as z.ZodType<GroupResource>;
 
@@ -114,16 +90,11 @@ export const groupKind: ResourceKindSpec<GroupResource> = {
   kind: "group",
   schema: GroupResourceSchema,
   description:
-    "Presentation group. Renders `body` once; optional `randomize` reorders child display without renaming them.",
+    "Group. Orders and conditions its nested children; optional `randomize` shuffles them without renaming them, and `when` skips them all.",
   authoring: "named",
   exposes: { presented: true, value: false, answered: false },
   fromHcl(label, body, ctx) {
-    const carrier = body as Record<string | symbol, unknown>;
-    const childRaw = carrier[GROUP_BODY_KEY];
-    const bodyResources = Array.isArray(childRaw)
-      ? (childRaw as Resource[])
-      : [];
-
+    const bodyResources = readNestedBody(body);
     const common = ctx.readElementFields(body);
     const randomize = readRandomizeSpec(body["randomize"], ctx);
 
@@ -146,7 +117,7 @@ export const groupKind: ResourceKindSpec<GroupResource> = {
         ctx.emit({
           path: `${ctx.path}.body[${i}]`,
           level: "low",
-          reason: `group "${resource.name}" does not allow body kind "${child.kind}" — use group / input / display / var resources`,
+          reason: `group "${resource.name}" does not allow body kind "${child.kind}" — use page / group / input / display / var resources`,
         });
       }
     }

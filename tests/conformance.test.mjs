@@ -124,7 +124,10 @@ test("annotations are valid and preserved in compiled output", async () => {
   (function index(resources) {
     for (const r of resources) {
       byName.set(r.kind === "metadata" ? "metadata" : r.name, r);
-      if (Array.isArray(r.body) && ["group", "forEach"].includes(r.kind))
+      if (
+        Array.isArray(r.body) &&
+        ["page", "group", "forEach"].includes(r.kind)
+      )
         index(r.body);
     }
   })(program);
@@ -156,7 +159,8 @@ test("annotations are valid and preserved in compiled output", async () => {
   // Removing every annotation changes nothing else and no verifier finding.
   const strip = (resources) =>
     resources.map(({ annotations, ...rest }) =>
-      Array.isArray(rest.body) && ["group", "forEach"].includes(rest.kind)
+      Array.isArray(rest.body) &&
+      ["page", "group", "forEach"].includes(rest.kind)
         ? { ...rest, body: strip(rest.body) }
         : rest,
     );

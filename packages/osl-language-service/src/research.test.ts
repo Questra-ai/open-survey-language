@@ -13,7 +13,7 @@ const fieldsOf = (kind: string) => {
 
 describe("research element authoring", () => {
   it("offers each research element exactly its fields", () => {
-    const element = ["annotations", "page", "when"];
+    const element = ["annotations", "when"];
     const question = ["prompt", "instructions", "validation", "messages"];
     expect(fieldsOf("assign")).toEqual(["annotations", "design", "when"]);
     expect(fieldsOf("maxdiff")).toEqual(

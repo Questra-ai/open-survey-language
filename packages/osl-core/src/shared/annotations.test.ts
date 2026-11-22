@@ -61,17 +61,17 @@ describe("freeform annotations", () => {
     const source = `metadata {
   name = "Annotated"
 }
-page "intro" {}
 choiceList "options" {
   choices = [{ value = "a", label = "A" }, { value = "b", label = "B" }]
 }
 table "lookup" {
   rows = [{ code = "a", score = 1 }]
 }
-radio "size" {
-  page = intro.id
-  prompt = "Which size fits? ![Size chart](\${file("sizes.png").url})"
-  choices = [{ value = "s", label = "Small" }, { value = "m", label = "Medium" }]
+page "intro" {
+  radio "size" {
+    prompt = "Which size fits? ![Size chart](\${file("sizes.png").url})"
+    choices = [{ value = "s", label = "Small" }, { value = "m", label = "Medium" }]
+  }
 }
 var "score" {
   type = "number"
@@ -119,7 +119,10 @@ terminate "finish" {
           when: "x > 1",
         });
         return (
-          "body" in rest && (rest.kind === "forEach" || rest.kind === "group")
+          "body" in rest &&
+          (rest.kind === "page" ||
+            rest.kind === "forEach" ||
+            rest.kind === "group")
             ? { ...rest, body: strip(rest.body) }
             : rest
         ) as Program[number];
@@ -181,6 +184,7 @@ terminate "finish" {
       {
         kind: "page",
         name: "intro",
+        body: [],
         annotations: {
           when: "age.value > 1",
           expression: "${not.evaluated}",

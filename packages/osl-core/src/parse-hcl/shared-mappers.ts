@@ -1,4 +1,3 @@
-import { readResourceReference } from "../shared/resource-reference.ts";
 /**
  * Shared HCL → IR mappers for nested values that show up in multiple
  * resource kinds: choice lists, Choice, plus the fields every
@@ -285,8 +284,6 @@ export function readElementFields(
   body: Record<string, unknown>,
 ): import("../shared/element-fields.ts").ElementFields {
   const out: ReturnType<typeof readElementFields> = {};
-  if (body.page !== undefined)
-    out.page = readResourceReference(body.page, "page");
   const when = unwrapRuntimeExpression(body.when, "when");
   if (when !== undefined) out.when = when;
   return out;

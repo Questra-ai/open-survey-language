@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ProgramSchema } from "./types.ts";
+import { ProgramSchema, type Resource as ProgramResource } from "./types.ts";
 import { compileHcl, scanProgramSource, scanTopLevelBlocks } from "./index.ts";
 import { escapeHtmlAttributeQuotes } from "./parse-hcl/repair.ts";
 
@@ -51,8 +51,8 @@ metadata {
     expect(blocks[0]!.kind).toBe("metadata");
   });
 
-  it("treats `section` / `page` as attribute names, not block kinds", () => {
-    // They're plain string attributes on any resource — no block-form kind exists.
+  it("treats `section = …` / `page = …` as attributes, not blocks", () => {
+    // Without a body, neither is a block; unknown attributes are reported elsewhere.
     const src = `
 metadata { name = "X" }
 text "A1" {
@@ -125,46 +125,37 @@ terminate "End" {
 });
 
 describe("compileHcl", () => {
-  it("preserves interleaved order across kinds", async () => {
+  it("preserves interleaved order across kinds, inside nested bodies too", async () => {
     const hcl = `
 metadata { name = "X" }
 text "A1" {
-  page = Screener.id
   prompt  = "?"
 }
-text "A2" {
-  page = Main.id
-  prompt  = "?"
+page "Main" {
+  display "D1" { content = "Hi" }
+  text "A2" { prompt = "?" }
+  display "D2" { content = "Bye" }
 }
-`;
-    const r = await compileHcl(hcl);
-    expect(r.error).toBeUndefined();
-    const kinds = r.program!.map((p) => p.kind);
-    expect(kinds).toEqual(["metadata", "text", "text"]);
-    const texts = r.program!.filter((p) => p.kind === "text") as Array<{
-      kind: "text";
-      name: string;
-      page?: { name: string };
-    }>;
-    expect(texts.map((a) => a.page?.name)).toEqual(["Screener", "Main"]);
-  });
-
-  it("reads native page references as typed relationships", async () => {
-    const hcl = `
-text "Q1" {
-  page = Intro.id
+text "A3" {
   prompt  = "?"
 }
 `;
     const r = await compileHcl(hcl);
     expect(r.error).toBeUndefined();
-    const ask = r.program!.find((p) => p.kind === "text") as
-      { page?: { name: string } } | undefined;
-    expect(ask?.page).toEqual({
-      kind: "resourceReference",
-      targetKind: "page",
-      name: "Intro",
-    });
+    const flat = (rs: ProgramResource[]): string[] =>
+      rs.flatMap((p) => [
+        `${p.kind}:${"name" in p ? p.name : ""}`,
+        ...("body" in p ? flat(p.body) : []),
+      ]);
+    expect(flat(r.program! as ProgramResource[])).toEqual([
+      "metadata:X",
+      "text:A1",
+      "page:Main",
+      "display:D1",
+      "text:A2",
+      "display:D2",
+      "text:A3",
+    ]);
   });
 
   it("accepts bare-HCL runtime refs on `when`", async () => {

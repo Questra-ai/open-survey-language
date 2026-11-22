@@ -23,15 +23,12 @@ import {
   type Node,
 } from "../expressions/index.ts";
 import type { Finding, Scope } from "../resources/registry.ts";
-import { PageOutputSchema } from "../resources/page.ts";
 import { isQuotaCell } from "../resources/quota.ts";
 import { isCustomOutput } from "../resources/custom.ts";
 import { memberAvailableOn } from "../resources/definition.ts";
 import { getResourceKind } from "../resources/index.ts";
 import { checkTableColumnReferences } from "./table-columns.ts";
 import { checkFunctionCalls } from "./function-calls.ts";
-import { schemaValueType } from "../shared/schema-value-type.ts";
-import { memberType, type ValueType } from "../expressions/value-types.ts";
 import { scopeHasName, scopeLookupKind } from "./scope.ts";
 
 /**
@@ -107,10 +104,7 @@ export function checkExpressionScope(
   // Two-axis check: (a) every root identifier is in scope; (b) every
   // member access on a name uses a field that the resource's kind
   // exposes (`.presented` / `.value` / `.answered`).
-  const refs = collectReferences(
-    parsed.node,
-    (name) => scopeLookupKind(scope, name) === "page",
-  );
+  const refs = collectReferences(parsed.node);
   for (const ref of refs) {
     if (ref.root === SESSION_ROOT) {
       const issue = sessionReadIssue(
@@ -141,25 +135,6 @@ export function checkExpressionScope(
     if (ref.member !== null) {
       const kind = scopeLookupKind(scope, ref.root);
       if (kind === undefined) continue;
-      // Page outputs are a closed structure; derive every nested key from
-      // their owning schema, without tightening unrelated member contracts.
-      if (kind === "page" && ref.members && ref.members.length > 1) {
-        let type: ValueType = schemaValueType(PageOutputSchema);
-        if (resourceKindExposesMember(kind, ref.members[0]!) === true) {
-          for (const member of ref.members) {
-            const next = memberType(type, member);
-            if (next === "any") {
-              findings.push({
-                path,
-                level: "low",
-                reason: `page output "${ref.root}.${ref.members.join(".")}" does not expose member "${member}"`,
-              });
-              break;
-            }
-            type = next;
-          }
-        }
-      }
       // Cross-boundary forEach access: `<loopName>.<bodyResourceName>`
       // lifts a per-iteration body binding to a `T[]` of length
       // `iterations` — the canonical way to read a loop-body resource
@@ -268,14 +243,9 @@ type ReferenceUse = {
  * - `Q1.selected.label.length` (4-deep) → recurses on the inner 3-deep
  *   chain and emits the same record as `Q1.selected.label`.
  *
- * The `trailingMember` is consumed by the array-broadcast check. Full static
- * chains additionally validate closed page output shapes. Other kinds retain
- * their existing member policy.
+ * The `trailingMember` is consumed by the array-broadcast check.
  */
-function collectReferences(
-  node: Node,
-  pageRoot: (name: string) => boolean = () => false,
-): ReferenceUse[] {
+function collectReferences(node: Node): ReferenceUse[] {
   const out: ReferenceUse[] = [];
   const localScope: Set<string>[] = [];
 
@@ -294,31 +264,6 @@ function collectReferences(
       case "member": {
         const members: string[] = [];
         let root: Node = n;
-        let computed = false;
-        while (
-          root.t === "member" &&
-          (!root.computed || root.computedKey?.t === "lit")
-        ) {
-          computed ||= root.computed;
-          members.unshift(
-            root.computed && root.computedKey?.t === "lit"
-              ? String(root.computedKey.v)
-              : root.prop,
-          );
-          root = root.obj;
-        }
-        if (computed && root.t === "ident" && pageRoot(root.name)) {
-          if (!isLocal(root.name))
-            out.push({
-              root: root.name,
-              member: members[0]!,
-              trailingMember: members[1],
-              members,
-            });
-          return;
-        }
-        members.length = 0;
-        root = n;
         while (root.t === "member" && !root.computed) {
           members.unshift(root.prop);
           root = root.obj;

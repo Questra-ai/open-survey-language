@@ -1,3 +1,4 @@
+import { hasNestedBody } from "./resources/nested-body.ts";
 /**
  * File references — every file name a program refers to.
  *
@@ -146,8 +147,7 @@ function registryOf(program: Program): LoopExpansionRegistry {
             ...resource,
             choices: resource.choices,
           });
-      } else if (resource.kind === "forEach" || resource.kind === "group")
-        visit(resource.body);
+      } else if (hasNestedBody(resource)) visit(resource.body);
     }
   };
   visit(program);
@@ -459,7 +459,7 @@ export function referencedFiles(
           ...loops,
           loopOf(resource, registry),
         ]);
-      else if (resource.kind === "group")
+      else if (hasNestedBody(resource))
         visit(resource.body, `${path}.body`, loops);
     });
   };

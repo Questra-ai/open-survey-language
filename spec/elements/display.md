@@ -6,7 +6,7 @@ Displays content without collecting an answer.
 
 ## Inputs
 
-`content` is [Markdown](../language.md#content-markup) with `${...}` piping; it is distinct from a question's `prompt` because it asks nothing. Optional `when` controls whether it is shown; page membership places it on a declared page. An image or video is shown by placing the file in the content.
+`content` is [Markdown](../language.md#content-markup) with `${...}` piping; it is distinct from a question's `prompt` because it asks nothing. Optional `when` controls whether it is shown; nesting it in a [`page`](page.md) shows it with that page's other elements. An image or video is shown by placing the file in the content.
 
 Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
 

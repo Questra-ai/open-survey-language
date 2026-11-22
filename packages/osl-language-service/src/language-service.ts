@@ -16,9 +16,6 @@ import {
 } from "@questra-ai/osl-core/source";
 import {
   compileHcl,
-  resourceReferenceName,
-  resourceReferenceSource,
-  RESOURCE_ID_MEMBER,
   dynamicFieldInventory,
   formatValueType,
   inferExpressionType,
@@ -183,76 +180,37 @@ export function scanOslDocument(text: string): OslDocument {
   };
 }
 
+/**
+ * One symbol per element. An element nested in a `page`, `group` or
+ * `forEach` is a child of its container, after the container's fields.
+ */
 export function documentSymbolsOsl(document: OslDocument): DocumentSymbol[] {
-  return document.scan.map((block) => ({
+  const blocks = scanProgramBlocksFlat(document.text);
+  const contains = (outer: ScannedSourceBlock, inner: ScannedSourceBlock) =>
+    outer !== inner &&
+    outer.offset < inner.offset &&
+    outer.endOffset >= inner.endOffset;
+  const parentOf = (block: ScannedSourceBlock) =>
+    blocks
+      .filter((candidate) => contains(candidate, block))
+      .sort((a, b) => b.offset - a.offset)[0];
+  const symbol = (block: ScannedSourceBlock): DocumentSymbol => ({
     name: block.label ? `${block.kind} "${block.label}"` : block.kind,
     detail: resourceDescription(block.kind),
     kind: "object",
     range: block.range,
     selectionRange: block.labelRange ?? block.kindRange,
-    children: block.attributes.map((attr) => ({
-      name: attr.key,
-      kind: "field",
-      range: attr.range,
-      selectionRange: attr.keyRange,
-    })),
-  }));
-}
-
-function referenceSite(document: OslDocument, offset: number) {
-  const blocks = scanProgramBlocksFlat(document.text);
-  const block = blockAtOffset(blocks, offset);
-  if (!block) return undefined;
-  const spec = RESOURCE_KINDS.find((spec) => spec.kind === block.kind);
-  if (!spec) return undefined;
-  const contracts = dynamicFieldInventory(
-    spec.schema,
-    new Set(RESOURCE_KINDS.map((spec) => spec.schema)),
-  );
-  const attr = attributeAtOffset(block, offset);
-  const linePrefix =
-    document.text
-      .slice(block.openBraceOffset + 1, offset)
-      .split("\n")
-      .at(-1) ?? "";
-  const key = attr?.key ?? /^\s*(\w+)\s*=/.exec(linePrefix)?.[1];
-  const site = contracts.find(
-    (site) => site.path === key && site.contract.kind === "reference",
-  );
-  if (!site || site.contract.kind !== "reference") return undefined;
-  const contract = site.contract;
-  const raw = attr
-    ? document.text
-        .slice(attr.valueOffset ?? attr.offset, attr.endOffset)
-        .replace(/(?:\s*(?:#[^\n]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/))*\s*$/, "")
-        .trim()
-    : "";
-  const name = resourceReferenceName(raw);
-  const native = name ? raw : undefined;
-  const top = blocks.filter(
-    (candidate) =>
-      !blocks.some(
-        (parent) =>
-          parent !== candidate &&
-          parent.offset < candidate.offset &&
-          parent.endOffset >= candidate.endOffset,
-      ),
-  );
-  const targets = top.filter(
-    (candidate) => candidate.kind === contract.targetKind,
-  );
-  const matches = top.filter((candidate) => candidate.label === name);
-  const target =
-    matches.length === 1 && targets.includes(matches[0]!)
-      ? matches[0]
-      : undefined;
-  const valueOffset = attr?.valueOffset ?? attr?.offset;
-  const atValue =
-    native !== undefined &&
-    valueOffset !== undefined &&
-    offset >= valueOffset &&
-    offset < valueOffset + native.length;
-  return { block, attr, contract, native, raw, target, targets, atValue };
+    children: [
+      ...block.attributes.map((attr) => ({
+        name: attr.key,
+        kind: "field" as const,
+        range: attr.range,
+        selectionRange: attr.keyRange,
+      })),
+      ...blocks.filter((child) => parentOf(child) === block).map(symbol),
+    ],
+  });
+  return blocks.filter((block) => !parentOf(block)).map(symbol);
 }
 
 export function completeOsl(
@@ -279,60 +237,6 @@ export function completeOsl(
   )
     return oslAnnotationKeyCompletions(document.text, opaque, offset);
 
-  const reference = referenceSite(document, offset);
-  if (
-    reference &&
-    (!reference.attr ||
-      offset >= (reference.attr.valueOffset ?? reference.attr.offset))
-  ) {
-    const identityPrefix = /([A-Za-z][A-Za-z0-9_]*)\.([A-Za-z0-9_]*)$/.exec(
-      beforeCursor,
-    );
-    if (identityPrefix) {
-      const target = reference.targets.filter(
-        (target) => target.label === identityPrefix[1],
-      );
-      if (
-        target.length !== 1 ||
-        !RESOURCE_ID_MEMBER.startsWith(identityPrefix[2]!)
-      )
-        return [];
-      const start =
-        (reference.attr?.valueOffset ?? offset) + identityPrefix[1]!.length + 1;
-      return [
-        {
-          label: RESOURCE_ID_MEMBER,
-          kind: "property",
-          insertText: RESOURCE_ID_MEMBER,
-          detail: `${reference.contract.targetKind} reference identity`,
-          replacementRange: index.range(
-            start,
-            (reference.attr?.valueOffset ?? offset) + reference.raw.length,
-          ),
-        },
-      ];
-    }
-    const prefix = /([A-Za-z][A-Za-z0-9_]*)?$/.exec(beforeCursor)?.[1] ?? "";
-    return reference.targets
-      .filter(
-        (target) =>
-          target.label?.startsWith(prefix) && target !== reference.block,
-      )
-      .map((target) => ({
-        label: resourceReferenceSource(target.label!),
-        kind: "variable" as const,
-        insertText: resourceReferenceSource(target.label!),
-        detail: `${reference.contract.targetKind} reference via .${RESOURCE_ID_MEMBER}`,
-        ...(reference.attr?.valueOffset !== undefined
-          ? {
-              replacementRange: index.range(
-                reference.attr.valueOffset,
-                reference.attr.valueOffset + reference.raw.length,
-              ),
-            }
-          : {}),
-      }));
-  }
   const attr = attributeAtOffset(block, offset);
   if (
     attr &&
@@ -422,25 +326,10 @@ export function hoverOsl(
         range: field.keyRange,
         contents: {
           kind: "markdown",
-          value: `**${block.kind}.${field.key}**\n\n${contracts.map((site) => `- ${site.path}: ${site.contract.kind === "expression" ? `expression → ${site.contract.expected === "resourceValue" ? "this resource’s value type" : formatValueType(site.contract.expected)} (${site.contract.scope} scope)` : site.contract.kind === "content" ? "templated content (resource scope)" : site.contract.kind === "highlight" ? "highlight passage: templated content whose [phrase](#key) links are the units (resource scope)" : site.contract.kind === "reference" ? `${site.contract.targetKind} reference (${site.contract.relation})` : site.contract.kind === "text" ? "plain display text (translatable, not piped)" : site.contract.reason}`).join("\n")}`,
+          value: `**${block.kind}.${field.key}**\n\n${contracts.map((site) => `- ${site.path}: ${site.contract.kind === "expression" ? `expression → ${site.contract.expected === "resourceValue" ? "this resource’s value type" : formatValueType(site.contract.expected)} (${site.contract.scope} scope)` : site.contract.kind === "content" ? "templated content (resource scope)" : site.contract.kind === "highlight" ? "highlight passage: templated content whose [phrase](#key) links are the units (resource scope)" : site.contract.kind === "text" ? "plain display text (translatable, not piped)" : site.contract.reason}`).join("\n")}`,
         },
       };
   }
-  const reference = referenceSite(document, offset);
-  if (
-    reference &&
-    reference.attr &&
-    offset >= (reference.attr.valueOffset ?? reference.attr.offset)
-  )
-    return reference.atValue && reference.target
-      ? {
-          range: word.range,
-          contents: {
-            kind: "markdown",
-            value: `**${resourceReferenceSource(reference.target.label!)}** — ${reference.contract.targetKind} reference (${reference.contract.relation})`,
-          },
-        }
-      : undefined;
   const sessionField = sessionFieldHover(
     document.text.slice(0, index.offsetAt(word.range.start)),
     word.word,
@@ -561,15 +450,7 @@ export function hoverOsl(
     context.visible,
     resolveScopedName(context.scope, word.word) ?? word.word,
   );
-  if (
-    declaration &&
-    (declaration.kind !== "page" ||
-      (declaration.labelRange &&
-        containsPosition(declaration.labelRange, position)) ||
-      pageExpressionRanges(document, word.word).some((range) =>
-        containsPosition(range, position),
-      ))
-  ) {
+  if (declaration) {
     return {
       range: word.range,
       contents: {
@@ -596,28 +477,6 @@ export function definitionOsl(
   )
     return undefined;
 
-  const reference = referenceSite(
-    document,
-    createTextIndex(document.text).offsetAt(position),
-  );
-  if (reference)
-    return reference.atValue && reference.target?.labelRange
-      ? {
-          ...(document.uri ? { uri: document.uri } : {}),
-          range: reference.target.labelRange,
-        }
-      : undefined;
-  const identityName = pageIdentityNameAt(document, position);
-  if (identityName) {
-    const target = scanProgramBlocksFlat(document.text).find(
-      (block) => block.kind === "page" && block.label === identityName,
-    );
-    if (target?.labelRange)
-      return {
-        ...(document.uri ? { uri: document.uri } : {}),
-        range: target.labelRange,
-      };
-  }
   const context = authoringContext(
     document,
     createTextIndex(document.text).offsetAt(position),
@@ -626,14 +485,7 @@ export function definitionOsl(
     context.visible,
     resolveScopedName(context.scope, word.word) ?? word.word,
   );
-  if (
-    !declaration?.labelRange ||
-    (declaration.kind === "page" &&
-      !pageExpressionRanges(document, word.word).some((range) =>
-        containsPosition(range, position),
-      ))
-  )
-    return undefined;
+  if (!declaration?.labelRange) return undefined;
   return {
     ...(document.uri ? { uri: document.uri } : {}),
     range: declaration.labelRange,
@@ -650,60 +502,12 @@ export function referencesOsl(
   const opaqueSpans = opaqueValueSpans(document.text);
   if (opaqueSpans.some((span) => offset >= span.start && offset <= span.end))
     return [];
-  const reference = referenceSite(document, offset);
-  const blocks = scanProgramBlocksFlat(document.text);
-  const declaration = blocks.find(
-    (block) =>
-      block.kind === "page" &&
-      block.labelRange &&
-      containsPosition(block.labelRange, position),
-  );
-  const expressionName = pageIdentityNameAt(document, position) ?? word.word;
-  const expressionPage =
-    pageIdentityNameAt(document, position) !== undefined ||
-    pageExpressionRanges(document, expressionName).some((range) =>
-      containsPosition(range, position),
-    )
-      ? blocks.find(
-          (block) => block.kind === "page" && block.label === expressionName,
-        )
-      : undefined;
-  if (reference || declaration || expressionPage) {
-    const target =
-      (reference?.atValue ? reference.target : undefined) ??
-      declaration ??
-      expressionPage;
-    if (!target?.labelRange) return [];
-    const ranges = [target.labelRange];
-    for (const block of blocks)
-      for (const attr of block.attributes) {
-        const site = referenceSite(document, attr.valueOffset ?? attr.offset);
-        if (site?.target?.offset === target.offset && site.attr?.valueRange)
-          ranges.push({
-            start: site.attr.valueRange.start,
-            end: createTextIndex(document.text).positionAt(
-              (site.attr.valueOffset ?? site.attr.offset) + site.native!.length,
-            ),
-          });
-      }
-    ranges.push(...pageExpressionRanges(document, target.label!));
-    return ranges.map((range) => ({
-      ...(document.uri ? { uri: document.uri } : {}),
-      range,
-    }));
-  }
   const origin = authoringContext(
     document,
     createTextIndex(document.text).offsetAt(position),
   );
   const target = resolveScopedName(origin.scope, word.word);
-  if (
-    !target ||
-    origin.visible.some(
-      (block) => block.label === target && block.kind === "page",
-    )
-  )
-    return [];
+  if (!target) return [];
 
   const escaped = word.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const matcher = new RegExp(`\\b${escaped}\\b`, "g");
@@ -722,51 +526,6 @@ export function referencesOsl(
     });
   }
   return locations;
-}
-
-function pageIdentityNameAt(
-  document: OslDocument,
-  position: Position,
-): string | undefined {
-  const word = wordAtPosition(document.text, position);
-  if (word?.word !== RESOURCE_ID_MEMBER) return undefined;
-  const index = createTextIndex(document.text);
-  const start = index.offsetAt(word.range.start);
-  const receiver = /([A-Za-z][A-Za-z0-9_]*)\.$/.exec(
-    document.text.slice(0, start),
-  );
-  if (!receiver) return undefined;
-  const rootPosition = index.positionAt(start - receiver[0].length);
-  return pageExpressionRanges(document, receiver[1]!).some((range) =>
-    containsPosition(range, rootPosition),
-  )
-    ? receiver[1]
-    : undefined;
-}
-
-function pageExpressionRanges(document: OslDocument, name: string): Range[] {
-  const index = createTextIndex(document.text);
-  const ranges: Range[] = [];
-  for (const block of scanProgramBlocksFlat(document.text))
-    for (const attr of block.attributes) {
-      if (!dynamicAttributeKeys(block.kind).has(attr.key)) continue;
-      const start = attr.valueOffset ?? attr.offset;
-      if (referenceSite(document, start)) continue;
-      for (const relative of expressionReferenceOffsets(
-        document.text.slice(start, attr.endOffset),
-        name,
-      )) {
-        const offset = start + relative;
-        const context = authoringContext(document, offset);
-        if (context.scope.iterators.has(name)) continue;
-        const matches = context.visible.filter(
-          (candidate) => candidate.label === name,
-        );
-        if (matches.length === 1 && matches[0]?.kind === "page")
-          ranges.push(index.range(offset, offset + name.length));
-      }
-    }
-  return ranges;
 }
 
 function firstUsefulRange(text: string, scan: ScannedSourceBlock[]): Range {

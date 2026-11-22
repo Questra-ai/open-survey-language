@@ -1,14 +1,8 @@
 import {
-  resourceReferenceName,
-  resourceReferenceSource,
-} from "../shared/resource-reference.ts";
-import { dynamicFieldInventory } from "../shared/dynamic-fields.ts";
-import {
   AnnotationLiteralError,
   readAnnotations,
   type Annotations,
 } from "../shared/annotations.ts";
-import { RESOURCE_KINDS } from "../resources/index.ts";
 import { HclAttributeError } from "../shared/name-reference.ts";
 import { scanProgramBlocksFlat } from "./scanner.ts";
 /**
@@ -19,22 +13,20 @@ import { scanProgramBlocksFlat } from "./scanner.ts";
  * threaded through every call carries shared helpers (mapChoiceSource, etc.)
  * so per-kind files don't import the parser internals directly.
  *
- * Nested-body resources (`forEach`, `group`) nest other resources; the
+ * Nested-body resources (`page`, `group`, `forEach`) nest other resources; the
  * scanner recovers each parent's child blocks in document order, and the
  * assembler recurses into the body — looking up children inside the
  * parent's own hcl2json subtree (`forEach.<label>[0].radio.Q1[0]`, etc.)
  * — and attaches the resulting `Resource[]` via a private symbol key for
  * the kind's `fromHcl` to read.
  */
-import { FOREACH_BODY_KEY } from "../resources/for-each.ts";
-import { GROUP_BODY_KEY } from "../resources/group.ts";
 import {
   getResourceKind,
   type HclMapContext,
   type Program,
   type Resource,
 } from "../resources/index.ts";
-import { isNestedBodyKind } from "../resources/nested-body.ts";
+import { isNestedBodyKind, NESTED_BODY_KEY } from "../resources/nested-body.ts";
 import { isObject, toNumber as toNumberRaw } from "./helpers.ts";
 import {
   readContent,
@@ -141,30 +133,6 @@ function assembleBlock(
     body = candidate;
   }
 
-  if (source !== undefined) {
-    const scanned = scanProgramBlocksFlat(source).find(
-      (candidate) => candidate.offset === block.offset,
-    );
-    for (const site of dynamicFieldInventory(
-      spec.schema,
-      new Set(RESOURCE_KINDS.map((kind) => kind.schema)),
-    )) {
-      if (site.contract.kind !== "reference") continue;
-      const attr = scanned?.attributes.find((attr) => attr.key === site.path);
-      if (!attr) continue;
-      const raw = source
-        .slice(attr.valueOffset ?? attr.offset, attr.endOffset)
-        .replace(/(?:\s|#[^\n]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/)+$/g, "")
-        .trim();
-      if (!resourceReferenceName(raw)) {
-        const pos = attr.valueRange ?? attr.range;
-        throw new Error(
-          `survey.osl:${pos.start.line + 1},${pos.start.character + 1}-${pos.end.character + 1}: ${site.path} requires a native ${site.contract.targetKind} identity reference (${resourceReferenceSource("Intro")}), without quotes; bare page references must use .id`,
-        );
-      }
-    }
-  }
-
   // Annotations are opaque literals on every kind; map them once, here, so no
   // per-kind mapper can reinterpret them as expressions or content.
   let annotations: Annotations | undefined;
@@ -183,15 +151,12 @@ function assembleBlock(
 
   if (isNestedBodyKind(block.kind)) {
     const children = block.children ?? [];
-    if (children.some((child) => child.kind === "page"))
-      throw new Error("page declarations must be top-level");
     const childCursors = makeCursors();
     const childResources = children.map((child) =>
       assembleBlock(child, body, ctx, childCursors, source),
     );
-    const bodyKey =
-      block.kind === "forEach" ? FOREACH_BODY_KEY : GROUP_BODY_KEY;
-    (body as Record<string | symbol, unknown>)[bodyKey] = childResources;
+    (body as Record<string | symbol, unknown>)[NESTED_BODY_KEY] =
+      childResources;
   }
 
   let resource: Resource;

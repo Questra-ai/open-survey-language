@@ -1,31 +1,31 @@
 {
-  "source": "text \"Q\" {\n  page = Intro.id\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" {}\n",
-  "member": "Intro.id",
-  "memberOffset": 20,
-  "hoverOffset": 21,
-  "referenceOffset": 21,
-  "expectedType": "page reference",
-  "forbidden": ["Q", "session", "value"],
-  "invalid": "text \"Q\" {\n  page = Missing.id\n  prompt = \"Intro\"\n}\npage \"Intro\" {}\npage \"Outro\" {}\n",
-  "errorText": "not declared",
+  "source": "page \"about\" {\n  minSeconds = 5\n  number \"age\" {\n    prompt = \"How old are you?\"\n  }\n}\ntext \"later\" {\n  prompt = \"Later\"\n  when = age.answered\n}\n",
+  "member": "answered",
+  "memberOffset": 134,
+  "hoverOffset": 135,
+  "referenceOffset": 131,
+  "expectedType": "boolean",
+  "forbidden": ["about", "minSeconds", "session"],
+  "invalid": "page \"about\" {\n  minSeconds = 5\n  page \"inner\" {}\n  number \"age\" {\n    prompt = \"How old are you?\"\n  }\n}\ntext \"later\" {\n  prompt = \"Later\"\n  when = age.answered\n}\n",
+  "errorText": "cannot contain another page",
   "expectedDiagnostics": [
     {
       "range": {
         "start": {
-          "line": 1,
-          "character": 9
+          "line": 2,
+          "character": 8
         },
         "end": {
-          "line": 1,
-          "character": 19
+          "line": 2,
+          "character": 13
         }
       },
       "severity": "error",
       "source": "osl-verify",
       "code": "low",
-      "message": "reference target \"Missing\" is not declared",
-      "start": 20,
-      "end": 30
+      "message": "page \"inner\" is inside page \"about\"; a page cannot contain another page",
+      "start": 40,
+      "end": 45
     }
   ]
 }

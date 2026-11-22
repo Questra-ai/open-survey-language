@@ -5,235 +5,163 @@ import {
   serializeProgramToHcl,
   verifyProgram,
 } from "../index.ts";
-import { resourceReferenceGraph } from "./references.ts";
 
-const question = (ref: string) =>
-  `radio "Q" {\n page = ${ref}\n prompt = "Choose"\n choices = [{value = 1, label = "Intro"}]\n}`;
 async function program(source: string) {
   const result = await compileHcl(source);
   expect(result.error).toBeUndefined();
   return ProgramSchema.parse(result.program);
 }
-describe("declared pages", () => {
-  it("preserves forward references and meaningful labels through roundtrip", async () => {
-    const source = `${question("Intro.id")}\npage "Outro" {}\npage "Intro" {}`;
-    const p = await program(source);
-    expect(p[0]).toMatchObject({
-      page: { kind: "resourceReference", targetKind: "page", name: "Intro" },
-      choices: { choices: [{ label: "Intro" }] },
-    });
-    const graph = resourceReferenceGraph(p);
-    expect(graph.findings).toEqual([]);
-    expect(graph.edges).toEqual([
-      {
-        from: "program[0]",
-        to: "program[2]",
-        path: "program[0].page",
-        relation: "membership",
-        targetKind: "page",
-      },
-    ]);
-    expect(graph.pageOrder).toEqual(["program[1]", "program[2]"]);
-    const hcl = serializeProgramToHcl(p);
-    expect(hcl).toContain("page = Intro.id");
-    expect(hcl).toContain('label = "Intro"');
-    expect(await program(hcl)).toEqual(p);
-    expect(verifyProgram(p).lowCount).toBe(0);
-  });
-  it.each([
-    "Intro",
-    '"Intro"',
-    '"Intro.id"',
-    '"${Intro.id}"',
-    'Intro["id"]',
-    "Intro.id.extra",
-    "true ? Intro.id : Intro.id",
-    '"${Intro}"',
-    '"$${Intro}"',
-    "Intro.value",
-    "[Intro]",
-    "true",
-    '{name = "Intro"}',
-  ])("rejects non-native reference %s", async (ref) => {
-    expect(
-      (await compileHcl(`${question(ref)}\npage "Intro" {}`)).error,
-    ).toBeDefined();
-  });
-  it.each(["# comment", "// comment", "/* comment */"])(
-    "accepts reference trivia %s",
-    async (comment) => {
-      expect(
-        resourceReferenceGraph(
-          await program(`${question(`Intro.id ${comment}`)}\npage "Intro" {}`),
-        ).findings,
-      ).toEqual([]);
-    },
+const text = (name: string) => `text "${name}" {\n prompt = "${name}"\n}`;
+const reasons = async (source: string) =>
+  verifyProgram(await program(source)).triage.map(
+    (t) => [t.path, t.reasons.join(" ")] as const,
   );
-  it.each([
-    [question("Missing.id"), "not declared"],
-    [
-      `${question("Intro.id")}\nvar "Intro" {\n type = "number"\n expression = 1\n}`,
-      "requires page, found var",
-    ],
-    [`${question("Intro.id")}\npage "Intro" {}\npage "Intro" {}`, "ambiguous"],
-    ['page "Intro" {}\npage "Intro" {}', "duplicate page"],
-  ])("rejects invalid graph %#", async (source, message) => {
-    const graph = resourceReferenceGraph(await program(source));
-    expect(graph.findings.some((f) => f.reason.includes(message))).toBe(true);
-    expect(graph.pageOrder).toBeUndefined();
-  });
-  it("supports nested memberships without implicit inheritance or loop-name confusion", async () => {
+
+describe("pages nest their elements", () => {
+  it("parses nested elements, minSeconds and when, and roundtrips", async () => {
     const p = await program(
-      `page "Intro" {}\ngroup "G" {\n page = Intro.id\n ${question("Intro.id")}\n}\nforEach "Loop" {\n over = [1]\n as = "item"\n text "Intro" {\n prompt = "local"\n page = Intro.id\n}\n}`,
+      [
+        text("first"),
+        'page "about" {\n minSeconds = 5\n when = first.value != "skip"\n' +
+          text("age") +
+          "\n" +
+          text("city") +
+          "\n}",
+      ].join("\n"),
     );
-    const graph = resourceReferenceGraph(p);
-    expect(graph.findings).toEqual([]);
-    expect(graph.edges.map((edge) => edge.path)).toEqual([
-      "program[1].page",
-      "program[1].body[0].page",
-      "program[2].body[0].page",
-    ]);
-    expect(await program(serializeProgramToHcl(p))).toEqual(p);
+    expect(p[1]).toEqual({
+      kind: "page",
+      name: "about",
+      minSeconds: 5,
+      when: 'first.value != "skip"',
+      body: [
+        { kind: "text", name: "age", prompt: "age" },
+        { kind: "text", name: "city", prompt: "city" },
+      ],
+    });
+    const hcl = serializeProgramToHcl(p);
+    expect(hcl).toContain('page "about" {\n  minSeconds = 5');
+    expect(await program(hcl)).toEqual(p);
+    expect(verifyProgram(p).triage).toEqual([]);
   });
-  it("rejects nested page declarations in HCL and normalized programs", async () => {
+
+  it("keeps names flat: a nested element is referenced by its own name", async () => {
     expect(
-      (await compileHcl('group "G" {\n page "Intro" {}\n}')).error,
-    ).toContain("top-level");
-    const graph = resourceReferenceGraph([
-      { kind: "group", name: "G", body: [{ kind: "page", name: "Intro" }] },
-    ]);
-    expect(graph.findings.some((f) => f.reason.includes("top-level"))).toBe(
-      true,
+      await reasons(
+        [
+          'page "about" {\n' + text("age") + "\n}",
+          'text "after" {\n prompt = "${age.value}"\n when = age.answered\n}',
+        ].join("\n"),
+      ),
+    ).toEqual([]);
+    const viaPage = await reasons(
+      [
+        'page "about" {\n' + text("age") + "\n}",
+        'text "after" {\n prompt = "x"\n when = about.age.answered\n}',
+      ].join("\n"),
     );
+    expect(viaPage.map(([path]) => path)).toEqual(["program[1].when"]);
+    expect(viaPage[0]![1]).toContain('page does not expose ".age"');
   });
-  it("rejects unknown page fields", async () => {
+
+  it("exposes no outputs", async () => {
+    const found = await reasons(
+      [
+        'page "about" {\n' + text("age") + "\n}",
+        'text "after" {\n prompt = "x"\n when = about.presented\n}',
+      ].join("\n"),
+    );
+    expect(found[0]![1]).toContain('page does not expose ".presented"');
+  });
+
+  it("holds a group to shuffle within the screen, and sits in groups and loops", async () => {
     expect(
-      (await compileHcl('page "Intro" {page = Other.id}')).error,
-    ).toBeDefined();
+      await reasons(
+        [
+          'page "P" {\n group "G" {\n randomize = true\n' +
+            text("a") +
+            "\n" +
+            text("b") +
+            "\n}\n}",
+          'group "sections" {\n randomize = true\n page "A" {\n' +
+            text("c") +
+            '\n}\n page "B" {\n' +
+            text("d") +
+            "\n}\n}",
+          'forEach "each" {\n over = [1, 2]\n as = "pass"\n page "perPass" {\n' +
+            text("e") +
+            "\n}\n}",
+        ].join("\n"),
+      ),
+    ).toEqual([]);
+  });
+
+  it("never holds another page, at any depth, nor routing", async () => {
+    const found = await reasons(
+      [
+        'page "outer" {\n page "inner" {}\n group "G" {\n page "deep" {}\n}\n}',
+        'page "P" {\n' + text("q") + '\n skip "s" { to = q }\n}',
+      ].join("\n"),
+    );
+    expect(found).toEqual([
+      [
+        "program[0].body[0]",
+        'page "inner" is inside page "outer"; a page cannot contain another page',
+      ],
+      [
+        "program[0].body[1].body[0]",
+        'page "deep" is inside page "outer"; a page cannot contain another page',
+      ],
+      [
+        "program[1].body[1]",
+        'page "P" cannot hold a skip: a page holds questions, display, var and groups',
+      ],
+      [
+        "program[1].body[1].to",
+        'skip destination "q" comes before the skip; a skip only jumps forward',
+      ],
+    ]);
+  });
+
+  it("rejects a fractional minSeconds and drops an element's page field", async () => {
+    expect(
+      ProgramSchema.safeParse([
+        { kind: "page", name: "P", body: [], minSeconds: 1.5 },
+      ]).success,
+    ).toBe(false);
+    expect(
+      ProgramSchema.parse([
+        { kind: "text", name: "Q", prompt: "Q", page: "P" },
+      ])[0],
+    ).not.toHaveProperty("page");
   });
 });
 
 describe("page order is document order", () => {
-  const text = (name: string, page?: string) =>
-    `text "${name}" {\n prompt = "${name}"${page ? `\n page = ${page}.id` : ""}\n}`;
-  it("orders page positions: a declared page where it is declared, an unassigned element where it is written", async () => {
-    const p = await program(
+  const stop =
+    'outcome "Done" { disposition = "complete" }\nterminate "Stop" { outcome = Done }';
+  it("judges a page at its position", async () => {
+    const found = await reasons(
+      `${stop}\npage "P" {\n${text("q")}\n}\n${text("r")}`,
+    );
+    expect(found.map(([path]) => path)).toEqual(["program[2]", "program[3]"]);
+    expect(found[0]![1]).toContain(
+      "`P` is unreachable: it appears after the unconditional terminate `Stop`",
+    );
+  });
+  it("lands a skip to a nested element on its page", async () => {
+    const found = await reasons(
       [
-        text("first"), // 0: a page of its own
-        'page "Details" {}', // 1: the page's position
-        'var "Flag" {\n type = "boolean"\n expression = true\n}', // 2: shows nothing
-        text("second"), // 3: a page of its own
-        text("b", "Details"), // 4: on Details, wherever it is written
-        'group "G" {\n' + text("inner") + "\n}", // 5: a position of its own
-        text("a", "Details"), // 6
-        'page "Empty" {}', // 7
+        'skip "jump" { to = b }',
+        text("x"),
+        'page "P" {\n' + text("a") + "\n" + text("b") + "\n}",
+        text("y"),
       ].join("\n"),
     );
-    const graph = resourceReferenceGraph(p);
-    expect(graph.findings).toEqual([]);
-    expect(graph.pageOrder).toEqual([
-      "program[0]",
-      "program[1]",
-      "program[3]",
-      "program[5]",
-      "program[7]",
-    ]);
-    // A page's elements, in the order they are written.
-    expect(
-      graph.edges
-        .filter((edge) => edge.to === "program[1]")
-        .map((edge) => edge.from),
-    ).toEqual(["program[4]", "program[6]"]);
-    expect(verifyProgram(p).lowCount).toBe(0);
+    expect(found.map(([path]) => path)).toEqual(["program[1]"]);
   });
-  it("never puts a loop on a page: it sits where it is written", async () => {
-    const p = await program(
-      [
-        'page "Details" {}', // 0
-        text("a", "Details"), // 1
-        'forEach "Each" {\n over = ["x", "y"]\n as = item\n page = Details.id\n' +
-          text("inner") +
-          "\n}", // 2
-        'group "G" {\n page = Details.id\n' + text("grouped") + "\n}", // 3: on Details
-      ].join("\n"),
-    );
-    const graph = resourceReferenceGraph(p);
-    expect(graph.findings).toEqual([]);
-    expect(graph.pageOrder).toEqual(["program[0]", "program[2]"]);
-  });
-  it("judges reachability at the page's position, not where its elements are written", async () => {
-    const unreachable = async (source: string) =>
-      verifyProgram(await program(source))
-        .triage.filter((t) => t.reasons.some((r) => r.includes("unreachable")))
-        .map((t) => [t.path, t.reasons.join(" ")] as const);
-    const stop =
-      'outcome "Done" { disposition = "complete" }\nterminate "Stop" { outcome = Done }';
-    // Declared before the terminate, its element written after it: reachable.
-    expect(
-      await unreachable(`page "P" {}\n${stop}\n${text("q", "P")}`),
-    ).toEqual([]);
-    // Declared after the terminate, its element written before it: dead.
-    const early = await unreachable(`${text("q", "P")}\n${stop}\npage "P" {}`);
-    expect(early.map(([path]) => path)).toEqual(["program[0]"]);
-    expect(early[0]![1]).toContain(
-      "it is on page `P`, which is declared after the unconditional terminate `Stop`",
-    );
-    // An unassigned element written after the terminate is still dead.
-    expect(
-      (await unreachable(`${stop}\n${text("q")}`)).map(([path]) => path),
-    ).toEqual(["program[2]"]);
-  });
-  it("lands a skip on the page of its target, and skips by page position", async () => {
-    const unreachable = async (source: string) =>
-      verifyProgram(await program(source))
-        .triage.filter((t) => t.reasons.some((r) => r.includes("unreachable")))
-        .map((t) => t.path);
-    // `jump` lands on P, where `b` is: `x` is skipped; `a` shares the
-    // landing page and `y` follows it, so both are reachable.
-    expect(
-      await unreachable(
-        [
-          'skip "jump" { to = b }',
-          text("x"),
-          'page "P" {}',
-          text("a", "P"),
-          text("y"),
-          text("b", "P"),
-        ].join("\n"),
-      ),
-    ).toEqual(["program[1]"]);
-    // A target whose page is declared before the skip: abstain.
-    expect(
-      await unreachable(
-        [
-          'page "P" {}',
-          'skip "jump" { to = b }',
-          text("x"),
-          text("b", "P"),
-        ].join("\n"),
-      ),
-    ).toEqual([]);
-  });
-});
-
-describe("explicit page identity", () => {
-  it("does not treat equal strings or wrong-kind identity expressions as page relationships", async () => {
-    expect(
-      ProgramSchema.safeParse([
-        {
-          kind: "text",
-          name: "Q",
-          prompt: "Text",
-          page: "Intro",
-        },
-      ]).success,
-    ).toBe(false);
-    const p = await program(
-      'var "Intro" {\n type = "text"\n expression = "Intro"\n}\n' +
-        question("Intro.id"),
-    );
-    expect(resourceReferenceGraph(p).findings[0]?.reason).toContain(
-      "requires page, found var",
-    );
+  it("flags a page whose when is the constant false", async () => {
+    const found = await reasons(`page "P" {\n when = false\n${text("q")}\n}`);
+    expect(found.map(([path]) => path)).toEqual(["program[0].when"]);
   });
 });

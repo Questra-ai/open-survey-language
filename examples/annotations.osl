@@ -14,38 +14,37 @@ page "fit" {
   annotations = {
     "acme/layout" = "split"
   }
-}
 
-group "sizing" {
-  page = fit.id
-  annotations = {
-    "acme/component" = "mannequin"
-    "acme/options"   = { zones = ["chest", "waist"], mirrored = false }
-  }
-
-  radio "chest" {
-    prompt = "How does the jacket fit across the chest?"
-    choices = [
-      { value = "tight", label = "Too tight" },
-      { value = "right", label = "About right" },
-      { value = "loose", label = "Too loose" }
-    ]
+  group "sizing" {
     annotations = {
-      "acme/zone" = "chest"
+      "acme/component" = "mannequin"
+      "acme/options"   = { zones = ["chest", "waist"], mirrored = false }
     }
-  }
 
-  radio "waist" {
-    prompt = "How does the jacket fit at the waist?"
-    choices = [
-      { value = "tight", label = "Too tight" },
-      { value = "right", label = "About right" },
-      { value = "loose", label = "Too loose" }
-    ]
-    annotations = {
-      # A key the specification defines: show the choices as a dropdown.
-      "osl/widget" = "dropdown"
-      "acme/zone"  = "waist"
+    radio "chest" {
+      prompt = "How does the jacket fit across the chest?"
+      choices = [
+        { value = "tight", label = "Too tight" },
+        { value = "right", label = "About right" },
+        { value = "loose", label = "Too loose" }
+      ]
+      annotations = {
+        "acme/zone" = "chest"
+      }
+    }
+
+    radio "waist" {
+      prompt = "How does the jacket fit at the waist?"
+      choices = [
+        { value = "tight", label = "Too tight" },
+        { value = "right", label = "About right" },
+        { value = "loose", label = "Too loose" }
+      ]
+      annotations = {
+        # A key the specification defines: show the choices as a dropdown.
+        "osl/widget" = "dropdown"
+        "acme/zone"  = "waist"
+      }
     }
   }
 }

@@ -39,5 +39,3 @@ export { sourceRangeForProgramPath } from "./parse-hcl/source-path.ts";
 export * from "./resources/definition.ts";
 
 export * from "./resources/catalog.generated.ts";
-
-export * from "./resources/references.ts";

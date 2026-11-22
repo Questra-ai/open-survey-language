@@ -1,3 +1,4 @@
+import { hasNestedBody } from "./resources/nested-body.ts";
 import { collectExpressionDependencies } from "./expressions.ts";
 import { hasName, type Program, type Resource } from "./types.ts";
 
@@ -29,9 +30,7 @@ export function orderHiddenResourcesAfterDependencies(
   if (program.length < 2) return program;
 
   const normalized = program.map((resource): Resource => {
-    if (resource.kind !== "forEach" && resource.kind !== "group") {
-      return resource;
-    }
+    if (!hasNestedBody(resource)) return resource;
     const body = orderHiddenResourcesAfterDependencies(resource.body);
     return body === resource.body ? resource : { ...resource, body };
   });

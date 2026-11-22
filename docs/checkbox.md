@@ -20,7 +20,7 @@ Shared behavior matches radio: resource `when` controls visibility, `default`
 initializes an unanswered draft once, `disabled` controls editing without clearing
 or hiding, and `autoSet` conditionally skips presentation and binds an array value.
 Defaults preserve edits/clears on retry or resume; they are not submitted answers.
-`page = preferences.id` puts the question on a declared page.
+In the example the question is nested in the `preferences` page.
 
 `min` must be a positive integer and defaults to 1; `max` is a positive integer
 and defaults to unlimited. `min = 0` is invalid even on an optional question,

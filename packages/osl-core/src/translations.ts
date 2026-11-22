@@ -1,3 +1,4 @@
+import { hasNestedBody } from "./resources/nested-body.ts";
 /**
  * Translations: which fields are human-readable, how translation files
  * combine, and what is missing or orphaned per locale.
@@ -251,7 +252,7 @@ function visitResources(program: Program, visit: Visit, base = "program") {
   program.forEach((resource, i) => {
     const path = `${base}[${i}]`;
     visit(resource, path);
-    if (resource.kind === "forEach" || resource.kind === "group")
+    if (hasNestedBody(resource))
       visitResources(resource.body, visit, `${path}.body`);
   });
 }

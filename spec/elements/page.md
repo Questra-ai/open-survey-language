@@ -1,24 +1,26 @@
-# `page` — Declare a page
+# `page` — One screen
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-Names a page so elements can refer to its identity and shared timing.
+Shows several elements together, on one screen.
 
 ## Inputs
 
-A page declaration puts several elements on one page. An element joins it with `page = name.id`; the declaration has no ordering attribute. Pages must be top-level declarations. Membership is explicit on each element, including nested ones, and is not inherited from groups or loops.
+A page nests its elements as blocks inside it; they are shown in the order they are written. Nesting never changes how an element is referenced: names stay flat, so an element in a page is read by its own name from anywhere (`age.value`, never `about.age`). An element written outside any page is a page of its own, so a question alone on its screen needs no `page` block.
 
-`after` is not a page attribute. Writing one is an error: "`after` is not a page attribute; pages are ordered by where they are declared — remove `after` and move this page declaration to where the page belongs in the survey".
+`minSeconds` is the least time, in seconds, a respondent stays on the page: a positive integer. `when` skips the whole page when it is false.
 
-Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic. Its human-readable fields can be translated in a [translation file](../language.md#translations).
+A page may hold questions, [`display`](display.md), [`var`](var.md) and [`group`](group.md) (to shuffle elements within the screen). It never holds another page, at any depth, nor a `forEach`, routing or any other data element: each is an error. A page may sit at the top level, in a `group` or in a `forEach` body.
+
+Like every element, it accepts opaque [`annotations`](../language.md#annotations), which never change values, validation or logic.
 
 ## Order
 
-A survey's order is the document's order of page positions:
+A survey's order is document order:
 
-1. A declared page sits where its `page` block is written.
-2. A presented element (a question, `display` or `group`) that names no page is a page of its own, where the element is written. A question alone on its page needs no `page` block. A `forEach` sits where it is written and is never on a page.
-3. The elements of a declared page are ordered among themselves by where they are written. Where they are written relative to other pages' content does not matter; writing them right after the declaration is the convention.
+1. A page sits where its `page` block is written.
+2. A presented element (a question or `display`) written outside any page is a page of its own, where it is written.
+3. The elements of a page are shown in the order they are written in it.
 
 ```hcl
 # Page 1: alone on its page, so no page block.
@@ -27,36 +29,37 @@ display "welcome" {
 }
 
 # Page 2: two questions on one page.
-page "about" {}
+page "about" {
+  minSeconds = 5
 
-number "age" {
-  page   = about.id
-  prompt = "How old are you?"
-}
+  number "age" {
+    prompt = "How old are you?"
+  }
 
-text "city" {
-  page   = about.id
-  prompt = "Which city do you live in?"
+  text "city" {
+    prompt = "Which city do you live in?"
+  }
 }
 
 # Page 3.
 text "comments" {
-  prompt = "Anything else to add?"
+  prompt = "Anything else to add, at ${age.value}?"
 }
 ```
 
-Routing (`skip`, `terminate`) and `quota` take effect where they are written, between the positions before and after them; naming a page does not move them. A `skip` to an element on a declared page goes to that page. Data elements and declarations are not pages. A declared page with no element on it shows nothing. The [order contract](../../docs/pages.md#order) covers groups, loops and randomization.
+Routing (`skip`, `terminate`) and `quota` take effect where they are written, between the positions before and after them. A `skip` to an element in a page goes to that page. Data elements and declarations are not pages. A page with no element in it shows nothing. The [order contract](../../docs/pages.md#order) covers groups, loops and randomization.
 
 ## Outputs and dependencies
 
-`id` is the stable declared name.
+A page has no outputs. Its elements keep their own.
 
-## Contract details
+## Open items
 
-See the full [page identity, membership and order contract](../../docs/pages.md), including normalized references.
+The name `minSeconds` is still to be confirmed.
 
 ## Reference and example
 
 - [Authored fields, output-member applicability and canonical mapping](../fields.md#page).
 - [Complete normalized input schema](../schemas/page.json), including nested fields, defaults and bounds. Mapping and semantic refinements remain part of the contract.
 - [Complete synthetic example](../../examples/declared-pages.osl).
+- [Pages and survey order](../../docs/pages.md).

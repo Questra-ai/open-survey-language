@@ -8,21 +8,19 @@ Generated from the canonical resource registry. Every current resource kind is i
 
 [page element guide](elements/page.md)
 
-Declared page. Elements join it with page = name.id. The page sits in the survey where it is declared.
+One screen. Its elements are nested inside it and keep their own names; optional `minSeconds` and `when`.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`.
+Fields: `annotations`, `minSeconds`, `when`.
 
-Output members accepted by kind checks: [id](expressions.md#id).
+Output members accepted by kind checks: none.
 
 Output members with unresolved applicability: none. Acceptance is not a complete runtime answer type; see the linked member contracts.
 
 [Complete normalized schema](schemas/page.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/page.ts)
 
 Output schema: [page](outputs/page.json). Cross-field refinements remain normative in the resource module.
-
-- **id**: Stable declared page identity, equal to its name. Use pageName.id in page membership (page = pageName.id). Example: `intro.id`.
 
 ## metadata
 
@@ -48,7 +46,7 @@ Text input. Collects a string, limited by minLength, maxLength, format and patte
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `format`, `instructions`, `maxLength`, `messages`, `minLength`, `optOut`, `optional`, `page`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `format`, `instructions`, `maxLength`, `messages`, `minLength`, `optOut`, `optional`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
 
@@ -74,7 +72,7 @@ Number input. Collects a number, whole when integer = true, between min and max.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `page`, `placeholder`, `prefix`, `prompt`, `suffix`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `placeholder`, `prefix`, `prompt`, `suffix`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
 
@@ -100,7 +98,7 @@ Date input. Collects a date from a year down to a second (default day), between 
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optOut`, `optional`, `page`, `placeholder`, `precision`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optOut`, `optional`, `placeholder`, `precision`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
 
@@ -126,7 +124,7 @@ Time-of-day input with no date, to the hour, minute (default) or second, between
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optOut`, `optional`, `page`, `placeholder`, `precision`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optOut`, `optional`, `placeholder`, `precision`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
 
@@ -152,7 +150,7 @@ Several text answers under one prompt, from minEntries (default 1) to maxEntries
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `format`, `instructions`, `maxEntries`, `maxLength`, `messages`, `minEntries`, `minLength`, `optOut`, `optional`, `page`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `format`, `instructions`, `maxEntries`, `maxLength`, `messages`, `minEntries`, `minLength`, `optOut`, `optional`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
 
@@ -178,7 +176,7 @@ Several number answers under one prompt, from minEntries (default 1) to maxEntri
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `integer`, `max`, `maxEntries`, `messages`, `min`, `minEntries`, `optOut`, `optional`, `page`, `placeholder`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `integer`, `max`, `maxEntries`, `messages`, `min`, `minEntries`, `optOut`, `optional`, `placeholder`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout).
 
@@ -204,7 +202,7 @@ Video or audio recording. The answer is `{ id, seconds }`; `audioOnly`, `minSeco
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `audioOnly`, `instructions`, `maxSeconds`, `messages`, `minSeconds`, `optOut`, `optional`, `page`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `audioOnly`, `instructions`, `maxSeconds`, `messages`, `minSeconds`, `optOut`, `optional`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout), [transcript](expressions.md#transcript).
 
@@ -232,7 +230,7 @@ Single-select input. Respondent picks one choice from a literal list or an expre
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `messages`, `optional`, `order`, `page`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `messages`, `optional`, `order`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown).
 
@@ -262,7 +260,7 @@ Multi-select input. Requires at least one selection by default; optional permits
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `order`, `page`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `order`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown).
 
@@ -292,7 +290,7 @@ Ranked input. Respondent ranks choices from a literal list or an expression, bou
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `order`, `page`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `order`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown).
 
@@ -322,7 +320,7 @@ Grid of single picks. Each row holds one pick from the columns; columnMin and co
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `columnMax`, `columnMin`, `columnOrder`, `columns`, `default`, `disabled`, `instructions`, `messages`, `optional`, `page`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `columnMax`, `columnMin`, `columnOrder`, `columns`, `default`, `disabled`, `instructions`, `messages`, `optional`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns).
 
@@ -352,7 +350,7 @@ Grid of multiple picks. Each row holds one or more picks from the columns, betwe
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `columnMax`, `columnMin`, `columnOrder`, `columns`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `page`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `columnMax`, `columnMin`, `columnOrder`, `columns`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns).
 
@@ -382,7 +380,7 @@ Grid of numbers. Each cell holds a number, limited by integer, min and max; rowS
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `columnOrder`, `columnSum`, `columns`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `page`, `prefix`, `prompt`, `rowOrder`, `rowSum`, `rows`, `suffix`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `columnOrder`, `columnSum`, `columns`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `prefix`, `prompt`, `rowOrder`, `rowSum`, `rows`, `suffix`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout), [rows](expressions.md#rows), [columns](expressions.md#columns).
 
@@ -412,7 +410,7 @@ Grid of text. Each cell holds text, limited by minLength, maxLength, format and 
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `columnOrder`, `columns`, `default`, `disabled`, `format`, `instructions`, `maxLength`, `messages`, `minLength`, `optOut`, `optional`, `page`, `pattern`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `columnOrder`, `columns`, `default`, `disabled`, `format`, `instructions`, `maxLength`, `messages`, `minLength`, `optOut`, `optional`, `pattern`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [optOut](expressions.md#optout), [rows](expressions.md#rows), [columns](expressions.md#columns).
 
@@ -442,7 +440,7 @@ One MaxDiff screen. The respondent picks the most and the least of a set of item
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `instructions`, `items`, `leastLabel`, `messages`, `mostLabel`, `page`, `prompt`, `set`, `validation`, `when`.
+Fields: `annotations`, `instructions`, `items`, `leastLabel`, `messages`, `mostLabel`, `prompt`, `set`, `validation`, `when`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented), [answered](expressions.md#answered), [most](expressions.md#most), [least](expressions.md#least).
 
@@ -468,7 +466,7 @@ One choice-based conjoint screen. The respondent chooses one of the current task
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `attributes`, `instructions`, `messages`, `noneLabel`, `page`, `profiles`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `attributes`, `instructions`, `messages`, `noneLabel`, `profiles`, `prompt`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered), [selected](expressions.md#selected), [none](expressions.md#none).
 
@@ -496,7 +494,7 @@ Text highlighter. The respondent marks units of a passage with pens: `text` writ
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `instructions`, `markers`, `max`, `messages`, `min`, `optional`, `page`, `prompt`, `text`, `validation`, `when`.
+Fields: `annotations`, `instructions`, `markers`, `max`, `messages`, `min`, `optional`, `prompt`, `text`, `validation`, `when`.
 
 Output members accepted by kind checks: [value](expressions.md#value), [presented](expressions.md#presented), [answered](expressions.md#answered).
 
@@ -520,7 +518,7 @@ Shows Markdown `content` and collects nothing. Exposes `.presented`.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `content`, `page`, `when`.
+Fields: `annotations`, `content`, `when`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented).
 
@@ -660,7 +658,7 @@ Something no other element describes: a `component` the host renders, given `pro
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `component`, `instructions`, `messages`, `optional`, `outputs`, `page`, `prompt`, `props`, `validation`, `when`.
+Fields: `annotations`, `component`, `instructions`, `messages`, `optional`, `outputs`, `prompt`, `props`, `validation`, `when`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented), [answered](expressions.md#answered).
 
@@ -754,11 +752,11 @@ Output members with unresolved applicability: [selected](expressions.md#selected
 
 [group element guide](elements/group.md)
 
-Presentation group. Renders `body` once; optional `randomize` reorders child display without renaming them.
+Group. Orders and conditions its nested children; optional `randomize` shuffles them without renaming them, and `when` skips them all.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `page`, `randomize`, `when`.
+Fields: `annotations`, `randomize`, `when`.
 
 Output members accepted by kind checks: [presented](expressions.md#presented).
 
