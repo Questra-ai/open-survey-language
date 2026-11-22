@@ -26,8 +26,19 @@ so this entry describes the language as it is, not how it got here.
   checked without opening the file.
 - **Expressions.** HCL expressions with a fixed function library, typed element
   outputs (`value`, `selected`, `answered`, `presented` and element-specific
-  members), `for` comprehensions and `${…}` piping in content. A survey names a
-  file with `file("name")`. See the [expression reference](spec/expressions.md).
+  members), `for` comprehensions and `${…}` piping in content. `concat` joins
+  lists and keeps the type of their items; `formatList(items, "and" | "or")`
+  writes a list a respondent reads in their own language, so no wording sits in
+  a slot, and `join` joins values mechanically. `containsAny`, `containsAll`,
+  `today`, `dateDiff`, `round` and `trim` cover common conditions; dates are ISO
+  8601 text. Calls are checked for their number of arguments and their keyword
+  arguments, and the regular-expression functions use the portable pattern
+  subset. `shuffle` is stable per respondent. `session` holds
+  `session.device.type`, `session.device.os`, `session.device.browser`,
+  `session.locale` and `session.elapsedSeconds`. A survey names a file with
+  `file("name")` and reads it through `.url`, `.text` or `.json`; a bare
+  `file("name")` is written only where an element takes a file, such as
+  `table.from`. See the [expression reference](spec/expressions.md).
 - **Typed inputs and validation.** `text`, `number`, `date` and `time` collect
   one value, `textList` and `numberList` several. Simple limits are plain fields
   on the elements they apply to (`min`, `max`, `minLength`, `maxLength`,

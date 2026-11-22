@@ -12,6 +12,7 @@ import {
   resourceMembers,
   resourceKindExposesMember,
   SESSION_MEMBER_SPECS,
+  FILE_MEMBERS,
 } from "@questra-ai/osl-core/expressions";
 import { hclAttributesForKind } from "@questra-ai/osl-language-service";
 import { z } from "zod";
@@ -146,6 +147,14 @@ for (const f of STANDARD_FUNCTIONS)
     f.description,
     "",
   );
+expr.push(
+  "## File members",
+  "",
+  'A file, `file("name")`, is read through one of these members.',
+  "",
+);
+for (const [name, description] of Object.entries(FILE_MEMBERS))
+  expr.push(`### file(…).${name}`, "", description, "");
 expr.push("## Members", "");
 for (const m of EXPRESSION_MEMBERS) {
   const owners = RESOURCE_KINDS.filter((r) => r.members?.[m.name]);

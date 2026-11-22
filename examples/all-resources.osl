@@ -118,7 +118,7 @@ textHighlight "highlight" {
 
 # display
 display "media" {
-  content="![Synthetic logo](${file("logo.png")}) ![Clip](${file("clip.mp4")}) <u>Listen</u> to [the sound](${file("sound.mp3")})."
+  content="![Synthetic logo](${file("logo.png").url}) ![Clip](${file("clip.mp4").url}) <u>Listen</u> to [the sound](${file("sound.mp3").url})."
 }
 
 # var

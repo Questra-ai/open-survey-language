@@ -10,13 +10,13 @@ Generated from the same registries used by verification and editor tooling. Appl
 
 `min(items: number[] | ...number) -> number`
 
-Smallest of the supplied numbers (array or rest args).
+Smallest of the supplied numbers, given as a list or as arguments.
 
 ### max
 
 `max(items: number[] | ...number) -> number`
 
-Largest of the supplied numbers (array or rest args).
+Largest of the supplied numbers, given as a list or as arguments.
 
 ### abs
 
@@ -28,7 +28,13 @@ Absolute value.
 
 `sum(items: number[] | ...number) -> number`
 
-Sum of the supplied numbers (array or rest args).
+Sum of the supplied numbers, given as a list or as arguments.
+
+### round
+
+`round(n: number, places?: number) -> number`
+
+`n` rounded to `places` decimal places, or to a whole number when `places` is left out. A half rounds away from zero: `round(2.5)` is 3, `round(-2.5)` is -3 and `round(3.14159, 2)` is 3.14. `places` is a whole number, 0 or more. For a calculated number piped into text: `${round(share.value * 100)}%`.
 
 ### length
 
@@ -40,13 +46,25 @@ Number of items in an array. On a checkbox / rank binding `length(q)` is the cou
 
 `contains(items: T[], value: T) -> boolean`
 
-Whether `items` contains `value`. On checkbox / rank bindings this is the canonical "did the respondent pick this choice" predicate; on radio the normalizer collapses it to `<binding> == <value>`. For multi-value membership write an OR chain (`contains(q, 1) || contains(q, 2) || …`) — there is no `anyContains` sugar.
+Whether `items` contains `value`. On checkbox / rank bindings this is the canonical "did the respondent pick this choice" predicate; on radio the normalizer collapses it to `<binding> == <value>`. To test several values at once, use `containsAny` or `containsAll`.
+
+### containsAny
+
+`containsAny(list: T[], values: T[]) -> boolean`
+
+Whether `list` contains at least one of `values`: `containsAny(Q1.value, [1, 2, 3])` is true when the respondent picked 1, 2 or 3. False when `values` is empty.
+
+### containsAll
+
+`containsAll(list: T[], values: T[]) -> boolean`
+
+Whether `list` contains every one of `values`: `containsAll(Q1.value, [1, 2])` is true when the respondent picked both 1 and 2. True when `values` is empty.
 
 ### except
 
 `except(items: T[], exclude: T | T[]) -> T[]`
 
-Set difference. Returns `items` with every value in `exclude` removed. `exclude` is either a single value or an array of values. Works on raw value arrays (`except(q1, [9, 10])`) and on Choice arrays (`except(q.selected, 8)` filters by `.value`). Use to strip sentinel codes before counting — e.g. `length(except(q1New, [9, 10]))` counts only the real selections, ignoring "Other" (9) and "None of these" (10).
+Set difference. Returns `items` with every value in `exclude` removed. `exclude` is either a single value or an array of values. Works on arrays of values (`except(q1, [9, 10])`) and on arrays of choices (`except(q.selected, 8)` compares each choice's `value`). Use it to leave out codes such as "Other" (9) and "None of these" (10) before counting: `length(except(q1, [9, 10]))`.
 
 ### top
 
@@ -58,103 +76,149 @@ First `n` items of an already-ranked list (no re-sorting). On `rank` bindings, `
 
 `recode(items: T[], mapping: { [from]: to }) -> T[]`
 
-Map each item through a lookup table, returning a new array of the same length. `mapping` is an object literal whose keys are source values and values are the replacements (`recode(q1, { 7: 10, 8: 11 })`). Items not present in the mapping pass through unchanged. Use this for source-to-display value remapping in `orderFrom` / `expression` fields where the prose declares an explicit recode (e.g. "code 7 in q1New maps to choice 10 here, code 8 maps to 11"); replaces JS-arrow `.map(v => v == 7 ? 10 : v == 8 ? 11 : v)` chains.
+Map each item through a table of replacements, returning a new array of the same length. `mapping` is an object whose keys are the values to replace and whose values are their replacements (`recode(q1, { 7: 10, 8: 11 })` turns 7 into 10 and 8 into 11). Items not in the mapping pass through unchanged.
 
 ### shuffle
 
 `shuffle(items: T[]) -> T[]`
 
-Randomized permutation of `items` (per-respondent).
+The items in a random order that is stable per respondent: a given `shuffle` gives the same respondent the same order for the whole of their session, so going back a page does not reshuffle, and the order recorded is the order shown. `order = "shuffle"` on a question follows the same rule.
 
 ### concat
 
-`concat(a: T[], b: T[] | T) -> T[]`
+`concat(a: T[], b: T[] | T, ...more: T[] | T) -> T[]`
 
-Concatenate arrays, or append a single value. Extra choices are added this way: `concat(brands.choices, [{ value = 99, label = "None of these" }])`.
+One list made of the given lists, in order; an argument that is not a list is added as one item. The result keeps the type of its items, so `concat(brands.choices, [{ value = 99, label = "None of these" }])` is still a list of choices and can be a question's `choices`. `concat` is the only function that joins lists.
+
+### formatList
+
+`formatList(items: any[], conjunction: "and" | "or") -> string`
+
+The items as text a respondent reads, joined by the standard rules of the language the respondent is taking the survey in (`session.locale`): `formatList(["Acme", "Bolt", "Cask"], "and")` reads "Acme, Bolt and Cask" in English and "Acme, Bolt et Cask" in French. The second argument is the keyword `"and"` or `"or"`, not wording: the host writes the conjunction in the respondent's language, so a `${…}` slot that uses `formatList` holds no translatable text and stays the same in every translation. For choices, list their labels: `formatList([for c in Q1.selected : c.label], "and")`. An empty list gives empty text; one item gives that item.
+
+### join
+
+`join(items: any[], separator: string) -> string`
+
+The items written as text and joined with `separator`, mechanically: `join(Q1.value, "|")` gives `1|3|7`, a code to pass elsewhere. For a list a respondent reads, use `formatList`, which writes it in the respondent's language.
 
 ### lower
 
 `lower(s: string) -> string`
 
-Lowercase a string. Use inside template substitutions when the prose explicitly asks for an "ALL LOWERCASE" pipe (e.g. `${lower(product.label)}`) so a Title-Case-stored label renders in the requested case without forking the source list. Pure display transform; does not mutate the underlying binding.
+`s` in lowercase, for showing a stored label in lowercase where a question asks for it (`${lower(product.label)}`). It changes only what is shown, not the value it reads.
 
 ### upper
 
 `upper(s: string) -> string`
 
-Uppercase a string. Mirror of `lower` — apply when the prose specifies "ALL CAPS" / "ALL UPPERCASE" for a piped value.
+`s` in uppercase, for showing a stored label in capitals (`${upper(product.label)}`). It changes only what is shown, not the value it reads.
+
+### trim
+
+`trim(text: string) -> string`
+
+`text` without the white space (spaces, tabs and line breaks) at either end: `trim(city.value) == ""` is true for an answer of only spaces.
 
 ### regex
 
 `regex(pattern: string, string: string) -> string | null`
 
-First substring matched by `pattern` anywhere in `string`, or `null` if none. Host regex (JS `RegExp`); prefer over free `import re`. For a boolean test use `length(regexall(pattern, s)) > 0` or `regex(pattern, s) != null`. Start-anchored checks (Python `re.match`) put `^` in the pattern.
+The first part of `string` that `pattern` matches, searching from the start, or `null` when nothing matches. `pattern` is written in the portable pattern subset that a `pattern` field uses; a literal pattern outside it is a `low` finding. Unlike a `pattern` field, it may match anywhere in `string`: put `^` and `$` in the pattern to match the whole of it. `regex("[0-9]{5}", address.value) != null` tests for five digits in a row.
 
 ### regexall
 
 `regexall(pattern: string, string: string) -> string[]`
 
-All non-overlapping full-match substrings of `pattern` in `string` (empty array if none). Canonical boolean match test: `length(regexall(pattern, s)) > 0`. Alternative to `import re` / `re.search` / `re.findall`.
+Every part of `string` that `pattern` matches, in order and without overlapping, or an empty list. `pattern` is written in the portable pattern subset of a `pattern` field; a literal pattern outside it is a `low` finding. `length(regexall("[0-9]", code.value))` counts the digits.
 
 ### replace
 
 `replace(string: string, pattern: string, replacement: string) -> string`
 
-Replace all matches of regex `pattern` in `string` with `replacement` (JS `$1`-style group refs allowed). Host alternative to `re.sub`.
+`string` with every part that `pattern` matches, in order and without overlapping, replaced by `replacement`, which is inserted exactly as written. `pattern` is written in the portable pattern subset of a `pattern` field; a literal pattern outside it is a `low` finding. `replace(phone.value, "[^0-9]", "")` keeps only the digits.
+
+### today
+
+`today() -> string`
+
+The current date, as ISO 8601 text at day precision (`2024-05-31`), the form a `date` answer at day precision holds. The host decides the time zone. Dates compare directly (`visited.value <= today()`), and `max = today()` on a `date` rules out the future.
+
+### dateDiff
+
+`dateDiff(a: string, b: string, unit: "years" | "months" | "days") -> integer`
+
+The number of whole `unit`s from date `a` to date `b`, negative when `b` is earlier: `dateDiff(born.value, today(), "years")` is an age, and `dateDiff(lastVisit.value, today(), "months") < 6` means within the last six months. `unit` is the keyword `"years"`, `"months"` or `"days"`. A date is ISO 8601 text, the form a `date` answer and `today()` hold (`2024-05-31`); a part finer than a day is ignored, and a missing month or day counts as the first.
 
 ### year
 
-`year(at?: number) -> number`
+`year(date?: string) -> integer`
 
-Calendar year (four digits). With no argument, the year at evaluation time. With an optional `at` Unix-epoch-seconds timestamp, the year of that instant — e.g. birth-year QC: `abs(year() - e11.value - s2a.value) > 1`.
+The year of `date` (four digits), or of `today()` when `date` is left out: `year(born.value)`. A date is ISO 8601 text, the form a `date` answer and `today()` hold (`2024-05-31`); a part finer than a day is ignored, and a missing month or day counts as the first.
 
 ### month
 
-`month(at?: number) -> number`
+`month(date?: string) -> integer`
 
-Calendar month (1–12). With no argument, the month at evaluation time. With an optional `at` Unix-epoch-seconds timestamp, the month of that instant.
+The month of `date` (1 to 12), or of `today()` when `date` is left out. A date is ISO 8601 text, the form a `date` answer and `today()` hold (`2024-05-31`); a part finer than a day is ignored, and a missing month or day counts as the first.
 
 ### day
 
-`day(at?: number) -> number`
+`day(date?: string) -> integer`
 
-Day of month (1–31). With no argument, the day at evaluation time. With an optional `at` Unix-epoch-seconds timestamp, the day of that instant.
+The day of the month of `date` (1 to 31), or of `today()` when `date` is left out. A date is ISO 8601 text, the form a `date` answer and `today()` hold (`2024-05-31`); a part finer than a day is ignored, and a missing month or day counts as the first.
 
 ### file
 
-`file(name: string) -> string`
+`file(name: string) -> file`
 
-A file the host stores for this survey, by name. In content it renders as a URL the host supplies — `![Logo](${file("logo.png")})` embeds the file at that place, whatever its type; on `table.from` and `cross.designFile` the host reads the file. The argument is a string literal, so every file name is known before the survey runs. It may hold `${…}` slots only for `<iterator>.value` / `<iterator>.label` of an enclosing `forEach` over a finite static list (`file("pack-${brand.value}.png")`). A name is 1 to 255 characters with no `\` or control character; it may be a path of `/`-separated segments (`file("images/logo.png")`), none of them empty, `.` or `..`.
+A file the host stores for this survey, by name. The file is read through a member: `.url`, a URL the host supplies, possibly signed (`![Logo](${file("logo.png").url})` embeds the file at that place, whatever its type); `.text`, its contents as text; or `.json`, its contents parsed into values. A host sets a size limit for reading contents and may refuse a read. A bare `file("name")` is written only where an element takes a file, such as `table.from`; anywhere else it is a `low` finding. The argument is a string literal, so every file name is known before the survey runs. It may hold `${…}` slots only for `<iterator>.value` / `<iterator>.label` of an enclosing `forEach` over a finite static list (`file("pack-${brand.value}.png").url`). A name is 1 to 255 characters with no `\` or control character; it may be a path of `/`-separated segments (`file("images/logo.png")`), none of them empty, `.` or `..`.
 
 ### lookup
 
 `lookup(table, matchColumn: string, matchValue: any, returnColumn: string) -> scalar | null`
 
-First matching cell on a `table` resource. Finds the first row where `matchColumn == matchValue` and returns `returnColumn`. Use for Excel-style punches: `lookup(brandSegments, "BrandCode", qp3.value, "Luxury")`.
+One cell of a `table`: in the first row whose `matchColumn` equals `matchValue`, the value of `returnColumn`, or `null` when no row matches. `lookup(brandSegments, "code", brand.value, "segment")`. Column names are quoted text, checked against the table's `columns` when it declares them. This is how a large file, such as a file of respondents, is read: by key.
 
 ### lookupRow
 
 `lookupRow(table, matchColumn: string, matchValue: any) -> object | null`
 
-First matching row on a `table` as `{ column: value, … }`. Member access works: `lookupRow(brandSegments, "BrandCode", qp3.value).Luxury`.
+The first row of a `table` whose `matchColumn` equals `matchValue`, as `{ column: value, … }`, or `null`. Read a cell as a member: `lookupRow(customers, "id", customerId.value).segment`.
 
 ### lookupRows
 
 `lookupRows(table, matchColumn: string, matchValue: any) -> object[]`
 
-All matching rows on a `table` (sheet order). Prefer over `lookup` / `lookupRow` when keys may collide or the ask is multi-select.
+Every row of a `table` whose `matchColumn` equals `matchValue`, in the table's order. Use it instead of `lookup` or `lookupRow` when more than one row may match.
 
 ### column
 
 `column(table, columnName: string) -> any[]`
 
-Entire column of a `table` as an array (sheet order). Useful for membership checks and choice-list feeds.
+Every value of one column of a `table`, in the table's order. For small reference tables: a host may refuse it on a large file, which is read by key with `lookup`.
 
 ### rows
 
 `rows(table) -> object[]`
 
-Entire `table` as an array of row objects `{ column: value, … }` in sheet order.
+Every row of a `table` as `{ column: value, … }`, in the table's order. For small reference tables: a host may refuse it on a large file, which is read by key with `lookup`.
+
+## File members
+
+A file, `file("name")`, is read through one of these members.
+
+### file(…).url
+
+A URL the host supplies for the file, possibly signed. For images, video, audio and links in content, and for passing a file to a component.
+
+### file(…).text
+
+The file's contents as text, for piping a passage kept in a file.
+
+### file(…).json
+
+The file's contents parsed into values: lists, records, text, numbers, booleans and null.
 
 ## Members
 
@@ -406,20 +470,32 @@ Resource kinds not ruled out by the registry: quota.
 
 ## Session fields
 
-### device_type
+### device.type
 
-`session.device_type -> string`
+`session.device.type -> string`
 
-Device class: 'desktop' / 'tablet' / 'mobile', at session init.
+The kind of device the respondent is using: `"desktop"`, `"tablet"` or `"mobile"`.
 
-### browser
+### device.os
 
-`session.browser -> string`
+`session.device.os -> string`
 
-Browser family at session init — e.g. 'Chrome', 'Safari', 'Firefox'.
+The operating system family of the device, such as `"iOS"`, `"Android"`, `"Windows"` or `"macOS"`.
 
-### os
+### device.browser
 
-`session.os -> string`
+`session.device.browser -> string`
 
-Operating system family at session init — e.g. 'iOS', 'macOS', 'Windows'.
+The browser family, such as `"Chrome"`, `"Safari"`, `"Firefox"` or `"Edge"`.
+
+### locale
+
+`session.locale -> string`
+
+The language the respondent is taking the survey in, as a locale such as `"fr-CA"`: the source locale or one of the survey's translated locales.
+
+### elapsedSeconds
+
+`session.elapsedSeconds -> number`
+
+Seconds since the respondent started the survey, measured by the host and including time away from the screen. A speeder check reads it: `session.elapsedSeconds < 180`.
