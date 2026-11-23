@@ -343,3 +343,67 @@ text "C4b" {
     expect(verifyProgram(program).triage).toEqual([]);
   });
 });
+
+describe("templates in expressions", () => {
+  // A quoted template in an expression field is held as a template literal;
+  // HCL has no backticks, so it is written back as a quoted HCL string.
+  const survey = [
+    'text "city" {',
+    '  prompt = "Which city do you live in?"',
+    "}",
+    "",
+    'textList "places" {',
+    '  prompt     = "Which places have you visited?"',
+    "  maxEntries = 3",
+    '  default    = ["Near ${city.value}", "Far \\"away\\""]',
+    "}",
+    "",
+    'text "greeting" {',
+    '  prompt  = "How should we greet you?"',
+    '  default = "Say \\"hi\\" in `${city.value}`\\nC:\\\\temp $${amount} 100%%{rate}"',
+    "}",
+    "",
+  ].join("\n");
+
+  it("writes a quoted template back as a quoted HCL string", async () => {
+    const parsed = await compileHcl(survey);
+    expect(parsed.error).toBeUndefined();
+    const program = parsed.program!;
+
+    const hcl = serializeProgramToHcl(program);
+    expect(hcl).not.toMatch(/= \[?`/);
+    expect(hcl).toContain('default = ["Near ${city.value}", "Far \\"away\\""]');
+    expect(hcl).toContain(
+      'default = "Say \\"hi\\" in `${city.value}`\\nC:\\\\temp $${amount} 100%%{rate}"',
+    );
+    const reparsed = await compileHcl(hcl);
+    expect(reparsed.error).toBeUndefined();
+    expect(reparsed.program).toEqual(program);
+  });
+
+  it("writes a template nested in an expression as an HCL string", async () => {
+    const program: Program = [
+      { kind: "text", name: "city", prompt: "Which city do you live in?" },
+      {
+        kind: "display",
+        name: "welcome",
+        content: "Welcome.",
+        when: 'lower(`${city.value} town`) == "paris town"',
+      },
+      {
+        kind: "text",
+        name: "price",
+        prompt: "What did it cost?",
+        // A `$` right before a slot: `$${` would read as an escape.
+        default: "`$${city.value} or $5`",
+      },
+    ];
+
+    const hcl = serializeProgramToHcl(program);
+    expect(hcl).toContain('when = lower("${city.value} town") == "paris town"');
+    expect(hcl).toContain('default = "${"$"}${city.value} or $5"');
+    const reparsed = await compileHcl(hcl);
+    expect(reparsed.error).toBeUndefined();
+    expect(verifyProgram(reparsed.program!).triage).toEqual([]);
+  });
+});

@@ -1,6 +1,7 @@
 import { templateEscapeLength } from "./shared/content.ts";
 import { dynamicFieldInventory } from "./shared/dynamic-fields.ts";
 import { fileCallSource } from "./shared/file-name.ts";
+import { hclExpressionSource } from "./shared/hcl-expression.ts";
 import { RESOURCE_KINDS, getResourceKind } from "./resources/index.ts";
 import type { Program, Resource } from "./types.ts";
 
@@ -24,7 +25,8 @@ function serializeResource(resource: Resource, depth: number): string {
     return encode(resource, {
       attribute: (name, value) =>
         serializeResourceAttribute(resource.kind, name, value, depth + 1),
-      expression: (name, source) => `${indent(depth + 1)}${name} = ${source}`,
+      expression: (name, source) =>
+        `${indent(depth + 1)}${name} = ${hclExpressionSource(source)}`,
       block: (parts) =>
         serializeBlockParts(
           resource.kind,
@@ -156,7 +158,7 @@ function serializeResourceAttribute(
       new Set(RESOURCE_KINDS.map((spec) => spec.schema)),
     ).find((site) => site.path === key);
   if (site?.contract.kind === "expression" && typeof value === "string")
-    return `${indent(depth)}${formatKey(key)} = ${value}`;
+    return `${indent(depth)}${formatKey(key)} = ${hclExpressionSource(value)}`;
   // Plain text is literal: a template sequence in it is written escaped.
   if (
     typeof value === "string" &&
@@ -181,7 +183,9 @@ function serializeAttribute(
 
 function serializeValue(value: unknown, depth: number, key?: string): string {
   if (typeof value === "string") {
-    return key && EXPRESSION_KEYS.has(key) ? value : quote(value);
+    return key && EXPRESSION_KEYS.has(key)
+      ? hclExpressionSource(value)
+      : quote(value);
   }
   if (typeof value === "number" || typeof value === "boolean") {
     return String(value);
