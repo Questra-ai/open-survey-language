@@ -135,3 +135,36 @@ describe("the end of an expression", () => {
     expect(parseExpression(source).ok).toBe(true);
   });
 });
+
+describe("what an expression is made of", () => {
+  it.each([
+    ["a, b", "a comma"],
+    ["(Q1.value, Q2.value)", "a comma"],
+    ["a = 1", "`=` assigns"],
+    ["Q1.value += 1", "`+=` assigns"],
+    ["[for c in Q1.selected : c.label if c.value = 1]", "`=` assigns"],
+    ["f(a = 1)", "`=` assigns"],
+    ["Q1.value ? a = 1 : 2", "`=` assigns"],
+    ["a++", "`++` changes"],
+    ["new Date()", "not part of an expression"],
+    ["this", "not part of an expression"],
+  ])("refuses %s", (source, reason) => {
+    const parsed = parseExpression(source);
+    expect(parsed.ok, source).toBe(false);
+    if (!parsed.ok) expect(parsed.error).toContain(reason);
+  });
+
+  it.each([
+    "a == b",
+    "[a, b]",
+    "f(a, b)",
+    "{ a = 1, b = 2 }",
+    "{ a: 1 }",
+    "[for c in Q1.selected : c.label if c.value == 1]",
+    "{for c in Q1.selected : c.value => c.label}",
+    "Q1.value >= 1 ? Q1.value <= 3 : !Q2.answered",
+    '"a = 1, b = 2"',
+  ])("accepts %s", (source) => {
+    expect(parseExpression(source).ok).toBe(true);
+  });
+});

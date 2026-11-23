@@ -377,7 +377,26 @@ function convertInternalNode(
       return { t: "tpl", quasis, exprs };
     }
     default:
-      return { t: "unknown", raw: n.type };
+      throw new Error(unsupportedSyntax(n));
+  }
+}
+
+/**
+ * Why a piece of JavaScript syntax the parser reads is not an expression:
+ * an expression is literals, references, operators, conditionals, lists,
+ * objects, `for` comprehensions and function calls, and computes one value
+ * without changing anything.
+ */
+function unsupportedSyntax(n: AcornNode): string {
+  switch (n.type) {
+    case "SequenceExpression":
+      return "a comma separates two expressions, and a field holds one: write a list as `[a, b]`";
+    case "AssignmentExpression":
+      return `\`${String(n.operator)}\` assigns a value, which an expression never does; compare with \`==\``;
+    case "UpdateExpression":
+      return `\`${String(n.operator)}\` changes a value, which an expression never does`;
+    default:
+      return `${n.type.replace(/(?<=[a-z])(?=[A-Z])/g, " ").toLowerCase()} is not part of an expression`;
   }
 }
 
