@@ -17,6 +17,7 @@ import type { OutputContext } from "../expressions/resource-types.ts";
 import {
   choiceQuestionOutputs,
   choiceValueType,
+  otherSpecifyRequired,
   selectedChoiceType,
   SelectedChoiceSchema,
 } from "./choice-question.ts";
@@ -141,7 +142,7 @@ export function checkboxAnswerSchemaFor(
           ["selected", i, "otherText"],
           "text requires otherSpecify on the selected choice",
         );
-      if (choice.otherSpecify?.required && !selected.otherText?.trim())
+      if (otherSpecifyRequired(choice) && !selected.otherText?.trim())
         issue(
           ["selected", i, "otherText"],
           "selected choice requires nonempty other text",

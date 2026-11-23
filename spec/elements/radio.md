@@ -67,9 +67,10 @@ null, so `value == null` means no choice:
 | Answered                     | the choice | the picked record | true       | true        |
 | Answered by `autoSet`        | the choice | the picked record | true       | false       |
 
-`otherText` is set only for a choice with `otherSpecify`; with
-`otherSpecify = { required = true }` it is required when that choice is
-picked. Write-in text is kept as the respondent typed it.
+`otherText` is set only for a choice with `otherSpecify`. When that choice is
+picked, the write-in must be filled in unless the choice is written
+`otherSpecify = { required = false }`. Write-in text is kept as the respondent
+typed it.
 
 ## Reference
 

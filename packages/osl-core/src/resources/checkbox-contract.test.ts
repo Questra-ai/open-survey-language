@@ -264,3 +264,39 @@ it("validates every documented complete worked state against the example's resol
   for (const state of Object.values(states))
     expect(schema.parse(state)).toEqual(state);
 });
+
+import { otherSpecifyRequired } from "../index.ts";
+it.each([
+  ["otherSpecify = true", true],
+  ['otherSpecify = { prompt = "Which?" }', true],
+  ["otherSpecify = { required = true }", true],
+  ["otherSpecify = { required = false }", false],
+])(
+  "a picked write-in written %s requires text: %s",
+  async (setting, required) => {
+    const result = await compileHcl(
+      `checkbox "Pick" {\n prompt = "Choose"\n choices = [{ value = "other", label = "Other", ${setting} }]\n}`,
+    );
+    expect(result.error).toBeUndefined();
+    const resource = ProgramSchema.parse(result.program)[0]!;
+    if (resource.kind !== "checkbox" || resource.choices.kind !== "static")
+      throw new Error("expected a checkbox with literal choices");
+    const choice = resource.choices.choices[0]!;
+    if (!("value" in choice)) throw new Error("expected a choice");
+    expect(otherSpecifyRequired(choice)).toBe(required);
+    const schema = checkboxAnswerSchemaFor(resource, resource.choices.choices);
+    const picked = (otherText: string | null) => ({
+      value: ["other"],
+      selected: [{ value: "other", label: "Other", otherText }],
+      answered: true,
+      presented: true,
+    });
+    expect(schema.safeParse(picked(null)).success).toBe(!required);
+    expect(schema.safeParse(picked(" ")).success).toBe(!required);
+    expect(schema.safeParse(picked("By boat")).success).toBe(true);
+  },
+);
+
+it("a choice without otherSpecify has no write-in to require", () => {
+  expect(otherSpecifyRequired({})).toBe(false);
+});

@@ -77,7 +77,8 @@ was last made. The picks in the order shown are
 read per pick: `sports.selected[0].otherText`, or
 `[for c in sports.selected : c.otherText]`; `sports.selected.label` is an
 error, because `selected` is a list. `otherText` is set only for a picked
-choice with `otherSpecify`.
+choice with `otherSpecify`, and must be filled in for that pick unless the
+choice is written `otherSpecify = { required = false }`.
 
 ## Reference
 

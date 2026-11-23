@@ -38,12 +38,13 @@ export type ChoiceTerminate = z.infer<typeof ChoiceTerminateSchema>;
 
 /**
  * Choice-level otherSpecify flag. Optional `prompt` is the sub-prompt
- * shown above the free-text input.
+ * shown above the free-text input. The write-in must be filled in when the
+ * choice is picked unless `required` is `false`.
  */
 export const ChoiceOtherSpecifySchema = z
   .object({
     prompt: ContentSchema.optional(),
-    /** Require nonempty text only when this choice is selected. Omission preserves target defaults. */
+    /** `false` makes the write-in optional; omitted or `true`, nonempty text is required when this choice is selected. */
     required: z.boolean().optional(),
   })
   .strict();

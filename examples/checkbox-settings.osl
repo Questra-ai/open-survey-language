@@ -51,7 +51,7 @@ page "services" {
           {
             value        = "other"
             label        = "Something else"
-            otherSpecify = { prompt = "Which service?", required = true }
+            otherSpecify = { prompt = "Which service?", required = false }
           }
         ]
       },

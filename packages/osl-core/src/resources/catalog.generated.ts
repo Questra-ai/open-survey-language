@@ -45,6 +45,7 @@ export type { ChoiceListResource } from "./choice-list.ts";
 export { ChoiceListOutputsSchema } from "./choice-list.ts";
 export type { ChoiceListOutputs } from "./choice-list.ts";
 export { choiceListOutputs } from "./choice-list.ts";
+export { otherSpecifyRequired } from "./choice-question.ts";
 export { ConjointResourceSchema } from "./conjoint.ts";
 export type { ConjointResource } from "./conjoint.ts";
 export { CustomOutputSchemaSchema } from "./custom.ts";

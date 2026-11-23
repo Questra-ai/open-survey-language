@@ -59,7 +59,7 @@ page "travel" {
         value        = "other"
         label        = "Another way"
         locked       = true
-        otherSpecify = { prompt = "How do you travel?", required = true }
+        otherSpecify = { prompt = "How do you travel?" }
       },
       {
         value     = "none"

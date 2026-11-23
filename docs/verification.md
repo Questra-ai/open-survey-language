@@ -66,6 +66,7 @@ survey. They do not evaluate expressions, render content or store anything.
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | `RadioAnswerSchema`                                  | A `radio`'s `value`, `selected`, `answered` and `presented` agree with each other                                                     |
 | `CheckboxAnswerSchema`, `checkboxAnswerSchemaFor`    | The same for a `checkbox`; given the element and its resolved visible choices, also counts, membership, exclusivity and write-in text |
+| `otherSpecifyRequired`                               | Whether picking a choice requires write-in text: true for an `otherSpecify` choice unless it is written `{ required = false }`        |
 | `choiceListOutputs`, `ChoiceListOutputsSchema`       | A detached copy of a `choiceList`'s `choices` output                                                                                  |
 | `customOutputsJsonSchema`                            | One JSON Schema for what a `custom` component returns                                                                                 |
 | `initializeInputDefault`                             | The once-only application of a `default` to a question's draft state                                                                  |

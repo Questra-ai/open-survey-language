@@ -13,6 +13,7 @@ import {
   ChoiceValueSchema,
   type Choice,
   type ChoiceOrder,
+  type ChoiceOtherSpecify,
 } from "../shared/choice.ts";
 import {
   choiceSourceSchema,
@@ -132,6 +133,17 @@ export function choiceQuestionToHcl(
             : ctx.attribute(key, resource.choices.choices);
         return ctx.attribute(key, value);
       }),
+  );
+}
+
+/** Whether picking this choice requires nonempty write-in text: true for an
+ * `otherSpecify` choice unless it is written `{ required = false }`.
+ * @public */
+export function otherSpecifyRequired(choice: {
+  otherSpecify?: ChoiceOtherSpecify | undefined;
+}): boolean {
+  return (
+    choice.otherSpecify !== undefined && choice.otherSpecify.required !== false
   );
 }
 

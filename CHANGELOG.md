@@ -46,7 +46,8 @@ See the [specification](spec/README.md).
   or any expression that produces one (`brands.choices`, `Q1.selected`,
   `concat(Q7.shown, [ … ])`). A list holds choices and groups
   (`{ key, label, order, locked, choices }`); a choice may be `locked`,
-  conditional (`when`), carry an `otherSpecify` write-in or end the survey
+  conditional (`when`), carry an `otherSpecify` write-in (required when the
+  choice is picked, unless `required = false`) or end the survey
   (`terminate = true`, or `terminate = { outcome = x, message = "…" }` with
   both fields optional), and on a `checkbox` be `exclusive`. `order` is
   `shuffle`, `alphabetical`, `rotate` or `flip`, and a group has its own. A
