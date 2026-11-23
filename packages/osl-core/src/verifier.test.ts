@@ -114,6 +114,47 @@ describe("verifyProgram", () => {
     });
   });
 
+  describe("metadata blocks", () => {
+    const metadata = (name: string, locale = "en-US"): Resource =>
+      ({ kind: "metadata", name, locale }) as Resource;
+
+    it("flags every metadata block after the first as low", () => {
+      const r = verifyProgram(
+        program(
+          metadata("Study"),
+          baseRadio(),
+          metadata("Study again", "fr"),
+          metadata("And again"),
+        ),
+      );
+      expect(
+        r.triage.map((t) => [t.path, t.level, t.reasons] as const),
+      ).toEqual([
+        [
+          "program[2]",
+          "low",
+          [
+            "a survey has one metadata block and this is another. Remove this block, or move its fields into the first",
+          ],
+        ],
+        [
+          "program[3]",
+          "low",
+          [
+            "a survey has one metadata block and this is another. Remove this block, or move its fields into the first",
+          ],
+        ],
+      ]);
+    });
+
+    it("accepts one metadata block wherever it is written, and none", () => {
+      expect(
+        verifyProgram(program(baseRadio(), metadata("Study"))).triage,
+      ).toEqual([]);
+      expect(verifyProgram(program(baseRadio())).triage).toEqual([]);
+    });
+  });
+
   describe("expression scope", () => {
     it("flags `when` referencing an undeclared identifier", () => {
       const ask = baseRadio({

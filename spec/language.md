@@ -27,7 +27,8 @@ number "age" {
 }
 ```
 
-`metadata { … }` is the one element without a name. A name starts with an
+`metadata { … }` is the one element without a name, and a survey has at most
+one of it: a second `metadata` block is an error. A name starts with an
 ASCII letter, holds only letters, digits and underscores, and is at most 64
 characters. Names are unique across the file, including inside pages, groups
 and loops. A name and a choice value are stable identities; a label is

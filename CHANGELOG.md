@@ -18,8 +18,8 @@ See the [specification](spec/README.md).
   `outcome`, `terminate`, `skip` and `quota` for routing. A name the language
   does not have is reported as an unknown element, attribute, member or
   function, and so is an attribute written outside any element.
-- **Structure.** `metadata` holds the survey's `name` and source `locale`. A
-  `page` is one screen: its elements are nested blocks inside it, it takes
+- **Structure.** `metadata` holds the survey's `name` and source `locale`, and
+  a survey has at most one. A `page` is one screen: its elements are nested blocks inside it, it takes
   `minSeconds` and `when`, and it never holds another page. An element written
   outside any page is a page of its own; the survey's order is the order its
   elements are written in. A `group` conditions (`when`) its nested children

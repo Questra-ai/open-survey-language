@@ -108,6 +108,7 @@ export function verifyProgram(
   // freshly added resource. Either way the program is broken; surface
   // it as `low` so it floats to the top of triage.
   collectDuplicateNameFindings(program, findings, visited);
+  collectExtraMetadataFindings(program, findings, visited);
 
   visitResources(program, "program", scope, findings, visited, opts);
 
@@ -233,6 +234,35 @@ function collectDuplicateNameFindings(
     });
   };
   visit(program, "program");
+}
+
+/**
+ * A survey has at most one `metadata` block: its name and source locale are
+ * read from one place. Every block after the first carries a `low` finding;
+ * the first stays the survey's metadata. Only the top level is walked, since
+ * a `metadata` nested in another element is already refused there.
+ */
+function collectExtraMetadataFindings(
+  program: ReadonlyArray<Resource>,
+  findings: Finding[],
+  visited: Set<string>,
+): void {
+  let seen = false;
+  program.forEach((r, i) => {
+    if (r.kind !== "metadata") return;
+    if (!seen) {
+      seen = true;
+      return;
+    }
+    const path = `program[${i}]`;
+    visited.add(path);
+    findings.push({
+      path,
+      level: "low",
+      reason:
+        "a survey has one metadata block and this is another. Remove this block, or move its fields into the first",
+    });
+  });
 }
 
 /**

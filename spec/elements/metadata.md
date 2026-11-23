@@ -21,6 +21,21 @@ written in, `en-US` when left out. The target locales are those that have any
 Like every element, it accepts [`annotations`](../language.md#annotations),
 for survey-wide presentation data.
 
+A survey has at most one `metadata` block, written at the top level. A second
+one is an error, reported on that block; the first stays the survey's
+metadata. A survey with none has no name, and its source locale is `en-US`.
+
+```hcl invalid low
+metadata {
+  name = "Commuting habits"
+}
+
+metadata {
+  name   = "Commuting habits, second wave" # error: a survey has one metadata block
+  locale = "en-GB"
+}
+```
+
 ## Outputs
 
 None. Nothing reads `metadata` in an expression.
