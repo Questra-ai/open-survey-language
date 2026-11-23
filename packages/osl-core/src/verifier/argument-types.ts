@@ -13,6 +13,11 @@
  * characters of the first word, not the words. `regexall` returns every
  * match.
  *
+ * Text written where true or false belongs, as the operand of `!`, `&&` or
+ * `||` or the test of a conditional, is a warning: `!regex("@", email.value)`
+ * reads an empty match as false on some hosts and not on others, and
+ * `regex("@", email.value) == null` says what it means.
+ *
  * A value whose type is unknown (`any`), such as a cell of a table that does
  * not declare its columns, is never reported.
  */
@@ -121,12 +126,34 @@ export function checkArgumentTypes(
   /** Names bound by the expression's surroundings, of unknown type. */
   locals: ReadonlySet<string> = new Set(),
 ): void {
-  const report = (reason: string) => {
+  const report = (reason: string, level: Finding["level"] = "low") => {
     if (!findings.some((f) => f.path === path && f.reason === reason))
-      findings.push({ path, level: "low", reason });
+      findings.push({ path, level, reason });
   };
-  const visit = (n: Node, scope: TypeEnvironment): void => {
+  /**
+   * `asCondition`: `n` is read as true or false. The operand of `!`, the
+   * test of a conditional and every operand of `&&` and `||` but the last
+   * are; the last is only when the whole is, since `ok && Q1.value` in a
+   * slot pipes `Q1.value`.
+   */
+  const visit = (
+    n: Node,
+    scope: TypeEnvironment,
+    asCondition = false,
+  ): void => {
     const type = (inner: Node) => inferNodeType(inner, scope);
+    // Text where true or false belongs.
+    const condition = (operand: Node, negated: boolean) => {
+      if (!isText(type(operand))) return;
+      const written = renderExpression(operand);
+      const test = `${written} ${negated ? "==" : "!="} null`;
+      report(
+        asRegexall(operand)
+          ? `\`${written}\` is a match, text or null, not true or false, and an empty match may read as false: test it with \`${test}\``
+          : `\`${written}\` is text, not true or false, and hosts differ on which text reads as true: compare it, such as \`${test}\``,
+        "medium",
+      );
+    };
     const bind = (names: Array<string | null>, bound: ValueType) => ({
       ...scope,
       locals: new Map([
@@ -176,17 +203,27 @@ export function checkArgumentTypes(
         if (n.computedKey) visit(n.computedKey, scope);
         return;
       case "unary":
-        return visit(n.arg, scope);
+        if (n.op !== "!") return visit(n.arg, scope);
+        condition(n.arg, true);
+        return visit(n.arg, scope, true);
       case "bin":
         visit(n.left, scope);
         return visit(n.right, scope);
-      case "log":
-        for (const child of n.children) visit(child, scope);
+      case "log": {
+        const logical = n.op === "&&" || n.op === "||";
+        n.children.forEach((child, index) => {
+          const read =
+            logical && (asCondition || index < n.children.length - 1);
+          if (read) condition(child, false);
+          visit(child, scope, read);
+        });
         return;
+      }
       case "cond":
-        visit(n.test, scope);
-        visit(n.cons, scope);
-        return visit(n.alt, scope);
+        condition(n.test, false);
+        visit(n.test, scope, true);
+        visit(n.cons, scope, asCondition);
+        return visit(n.alt, scope, asCondition);
       case "arr":
         for (const item of n.items) visit(item, scope);
         return;

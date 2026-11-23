@@ -88,3 +88,63 @@ var "wordCount" {
     ).toEqual([]);
   });
 });
+
+describe("text is not true or false", () => {
+  it("warns about what regex returns used as a condition, with the test to write", async () => {
+    for (const [expression, written] of [
+      ['!regex("@", email.value)', 'regex("@", email.value) == null'],
+      [
+        'regex("@", email.value) && owned.answered',
+        'regex("@", email.value) != null',
+      ],
+      [
+        '(owned.answered || regex("@", email.value)) && email.answered',
+        'regex("@", email.value) != null',
+      ],
+      [
+        'regex("@", email.value) ? true : false',
+        'regex("@", email.value) != null',
+      ],
+    ])
+      expect(await findings(rule(expression)), expression).toEqual([
+        [
+          at,
+          "medium",
+          [
+            `\`regex("@", email.value)\` is a match, text or null, not true or false, and an empty match may read as false: test it with \`${written}\``,
+          ],
+        ],
+      ]);
+  });
+
+  it("warns about other text used as a condition", async () => {
+    expect(await findings(rule(`!email.value`))).toEqual([
+      [
+        at,
+        "medium",
+        [
+          "`email.value` is text, not true or false, and hosts differ on which text reads as true: compare it, such as `email.value == null`",
+        ],
+      ],
+    ]);
+  });
+
+  it("accepts a comparison, a negated comparison and true-or-false operands", async () => {
+    expect(
+      await findings(
+        rule(
+          `regex("@", email.value) != null && !(regex("x", story.value) == null) && !contains(owned.value, 1) && (owned.answered || email.answered ? true : false)`,
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it("accepts text as the value a slot pipes after a guard", async () => {
+    expect(
+      await findings(`${questions}
+display "echo" {
+  content = "You wrote: \${email.answered && email.value}"
+}`),
+    ).toEqual([]);
+  });
+});

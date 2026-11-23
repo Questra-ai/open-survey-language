@@ -101,6 +101,13 @@ and `replace`) read it in the [portable pattern subset](#patterns), and a
 literal pattern outside the subset is an error; unlike a `pattern` field,
 these functions look for a match anywhere in their text.
 
+Text is not true or false. Text written where a condition belongs, as the
+operand of `!`, `&&` or `||` or the test of a conditional, is a warning:
+hosts differ on which text reads as true, and an empty match of `regex`
+may read as false. Compare it instead, as `regex("@", email.value) != null`
+does. The last operand of `&&` or `||` is exempt when the whole is not a
+condition, as in a slot that pipes `${email.answered && email.value}`.
+
 ### Reading an answer
 
 An answer is always read through `.value`. An element's name on its own is

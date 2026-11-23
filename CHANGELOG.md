@@ -116,7 +116,9 @@ See the [specification](spec/README.md).
   `containsAny` and `containsAll` take a list, never text: whether text holds
   a piece of text is `regex("@", email.value) != null`. `regex` returns one
   match and `regexall` every match, so `length`, the other list functions and
-  a `for` on text, such as `length(regex(…))`, are errors. `shuffle` is
+  a `for` on text, such as `length(regex(…))`, are errors. Text used as a
+  condition, such as `!regex(…)`, is a warning that says to compare it with
+  `null`. `shuffle` is
   stable per respondent. `session` holds `device.type`, `device.os`,
   `device.browser`, `locale` and `elapsedSeconds`. A survey names a file with
   `file("name")` and reads it through `.url`, `.text` or `.json`; a bare
