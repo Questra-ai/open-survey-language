@@ -22,12 +22,12 @@ table "featureDesign" {
   columns = { version = "number", task = "number", item = "number" }
 }
 
-assign "featureSets" {
-  design = featureDesign
+pick "featureSet" {
+  from = featureDesign.versions
 }
 
 forEach "featureTask" {
-  over = featureSets.tasks
+  over = featureSet.value[0].tasks
 
   maxdiff "priorities" {
     prompt     = "Which of these matters most to you in a laptop, and which matters least?"
@@ -44,8 +44,10 @@ var "topPicks" {
 ```
 
 `set` is required: an expression for the rows of the current task, usually
-the current item of a [`forEach`](forEach.md) (`featureTask.item`) over an
-[`assign`](assign.md)'s `tasks`. `items` is required: the list the design's
+the current item of a [`forEach`](forEach.md) (`featureTask.item`) over the
+`tasks` of the version a [`pick`](pick.md) gave
+(`over = featureSet.value[0].tasks`); the design's layout is on the
+[`table`](table.md#research-designs) page. `items` is required: the list the design's
 numbers refer to, each entry `{ value, label }` with unique values, written out
 or produced by an expression such as `features.choices`. The design carries
 the numbers and the survey carries the wording, so the wording is translated

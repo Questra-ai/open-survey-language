@@ -116,7 +116,7 @@ function registryOf(program: Program): LoopExpansionRegistry {
     choiceInputs: new Map(),
     choiceVars: new Map(),
     grids: new Map(),
-    assigns: new Map(),
+    picks: new Map(),
     varResources: new Map(),
   } satisfies LoopExpansionRegistry;
   const visit = (resources: ReadonlyArray<Resource>): void => {
@@ -136,8 +136,8 @@ function registryOf(program: Program): LoopExpansionRegistry {
         resource.kind === "textGrid"
       )
         registry.grids.set(resource.name, resource);
-      else if (resource.kind === "assign")
-        registry.assigns.set(resource.name, resource);
+      else if (resource.kind === "pick")
+        registry.picks.set(resource.name, resource);
       else if (resource.kind === "var") {
         registry.varResources.set(resource.name, resource);
         if (resource.choices !== undefined)
@@ -171,8 +171,10 @@ function loopOf(
   return {
     ...loop,
     slots:
-      expansion.kind === "assignment"
-        ? `it iterates the tasks of assign "${expansion.assignName}", which come from its design and are known only once a version is assigned`
+      expansion.kind === "picked"
+        ? expansion.of === "tasks"
+          ? `it iterates the tasks of the version pick "${expansion.pickName}" gives, which come from its design and are known only once the respondent is given a version`
+          : `it iterates the items pick "${expansion.pickName}" gives, which are known only once the respondent is given them`
         : expansion.reason,
   };
 }

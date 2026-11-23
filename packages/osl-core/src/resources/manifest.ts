@@ -21,7 +21,7 @@ import { rankKind, type RankResource } from "./rank.ts";
 import { displayKind, type DisplayResource } from "./display.ts";
 import { quotaKind, type QuotaResource } from "./quota.ts";
 import { paramKind, type ParamResource } from "./param.ts";
-import { assignKind, type AssignResource } from "./assign.ts";
+import { pickKind, type PickResource } from "./pick.ts";
 import { textKind, type TextResource } from "./text.ts";
 import { numberKind, type NumberResource } from "./number.ts";
 import { dateKind, type DateResource } from "./date.ts";
@@ -68,7 +68,7 @@ export const RESOURCE_MANIFEST = [
   customKind,
   skipKind,
   quotaKind,
-  assignKind,
+  pickKind,
   forEachKind,
   groupKind,
 ] as const;

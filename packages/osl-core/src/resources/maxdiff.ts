@@ -2,10 +2,10 @@
  * `maxdiff` — one screen of a MaxDiff: the respondent sees a set of items and
  * picks the one that matters most and the one that matters least.
  *
- *   assign "claimSets" { design = claimDesign }
+ *   pick "claimSet" { from = claimDesign.versions }
  *
  *   forEach "claimTask" {
- *     over = claimSets.tasks
+ *     over = claimSet.value[0].tasks
  *
  *     maxdiff "priorities" {
  *       prompt     = "Which of these matters most to you, and which matters least?"
@@ -46,7 +46,7 @@ export const MaxdiffResourceSchema = z.object({
   kind: z.literal("maxdiff"),
   name: IdentifierSchema,
   ...researchQuestionFields("maxdiff", ["required"]),
-  /** The rows of the current task, usually the iterator of a loop over an `assign`'s tasks. */
+  /** The rows of the current task, usually the iterator of a loop over the tasks of a version a `pick` gave. */
   set: expressionField({
     type: "array",
     items: { type: "object", fields: {}, open: true },

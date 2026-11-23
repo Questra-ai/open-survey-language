@@ -19,7 +19,7 @@ Every survey platform describes a questionnaire its own way: XML with embedded s
 
 - **Catch mistakes while you write.** Answers and element outputs are typed, and those types carry through question text, conditions, calculations and dynamic choices. A broken reference becomes a precise diagnostic in your editor, not an error page in field.
 - **Readable by people, compact for agents.** HCL's familiar blocks and concise expressions keep definitions short and reviewable. That same consistency is designed to let AI agents generate, check and revise surveys with less repetitive structure.
-- **One language for advanced research.** Its element types cover adaptive questionnaires and complex routing, through screening and carry-forward, to repeated choice tasks, MaxDiff, conjoint, text highlighting and the assignment of research designs.
+- **One language for advanced research.** Its element types cover adaptive questionnaires and complex routing, through screening and carry-forward, to repeated choice tasks, MaxDiff, conjoint, text highlighting, and giving each respondent balanced items or a version of a research design.
 - **Headless by design.** OSL defines content, behavior and data independently of the respondent interface. Any platform can build its own experience while honoring the same contracts.
 - **Built on a foundation, not from scratch.** OSL extends HCL, the configuration language behind Terraform, with survey-specific element types, output contracts and verification rules.
 - **Tooling included.** A host-neutral language service provides diagnostics, completion, hover, symbols and navigation. It powers a VS Code extension and a Monaco integration from the same code.

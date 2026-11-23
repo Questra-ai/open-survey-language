@@ -53,8 +53,7 @@ the original layout.
 An element has **fields**, which are written in its block, and **outputs**,
 which other elements read in expressions. A question collects an answer and
 exposes it as `value`; other elements expose what they have to offer: a
-`choiceList` its `choices`, an `assign` the `version` and `tasks` it gave the
-respondent, a `quota` whether each cell is full. Each element page lists its
+`choiceList` its `choices`, a `pick` the items it gave the respondent, a `quota` whether each cell is full. Each element page lists its
 outputs, and that list is closed: reading any other member is an error.
 
 | Answer                                             | Elements                                              |
@@ -72,7 +71,7 @@ outputs, and that list is closed: reading any other member is an error.
 
 The other elements collect nothing: `metadata`, `page`, `group` and `forEach`
 for structure, `display` for content, `choiceList` and `table` for data,
-`assign` for research designs, and `skip`, `terminate`, `quota` and `outcome`
+`pick` for giving items and research designs, and `skip`, `terminate`, `quota` and `outcome`
 for routing and outcomes. `answered` is true once an answer (or an opt-out) is
 submitted; `presented` is true when the element was shown. A question that
 `autoSet` answers is answered without being presented.
@@ -127,7 +126,7 @@ itself: a `forEach`'s name is the list of its passes; a `table`'s name is the
 first argument of `lookup`, `lookupRow`, `lookupRows`, `column` and `rows`;
 and an `outcome`'s name is the `outcome` of a choice's inline `terminate`
 written in a list expression. A field that names an element, such as
-`terminate.outcome`, `quota.outcome`, `skip.to` and `assign.design`, is a
+`terminate.outcome`, `quota.outcome` and `skip.to`, is a
 reference written as the bare name, never a quoted string; it must name an
 element of the right kind.
 
@@ -249,7 +248,7 @@ forEach "eachBrand" {
 Any other argument is an error: a missing or extra argument, an argument that
 is not a string literal (an answer, a supplied value, a calculation), a slot
 that is not such an item member, a loop whose list is not finite and static
-(one that depends on a `param`, or the tasks of an `assign`), a label that is
+(one that depends on a `param`, or what a `pick` gives), a label that is
 itself templated, or a resulting name that breaks the name rule. A lookup into
 an inline `table` is not enumerated. A file that is named but absent is the
 host's condition, not a language error: the language does not know which
@@ -618,7 +617,7 @@ referenced: names stay flat.
 `skip`, `terminate` and `quota` take effect where they are written: after the
 positions before them and before the positions after them. A `skip` may name a
 page and lands on it; a `skip` to an element nested in a page goes to that
-page. Data elements (`param`, `var`, `assign`) and declarations (`outcome`,
+page. Data elements (`param`, `var`, `pick`) and declarations (`outcome`,
 `choiceList`, `table`, `metadata`) are not pages, and where they are written
 does not change the order. The verifier judges reachability at positions: a
 page written after an unconditional `terminate`, or inside the span an
@@ -683,15 +682,18 @@ with a `terminate`. Quotas hold counts, never percentages.
 ## Research designs
 
 A research design (the versions of a MaxDiff or a conjoint and the tasks in
-each) is data, built before fielding and held in a `table`. The language
-never builds one. An [`assign`](elements/assign.md) names that table
-(`design`) and gives each respondent one version and its `tasks`; a `forEach`
-over the tasks shows one screen per task, a [`maxdiff`](elements/maxdiff.md)
-or a [`conjoint`](elements/conjoint.md). A version is always chosen by least
-fill, and a version's count rises when a respondent assigned to it completes
-the survey. The values in a design must be values the question that shows them
-declares. Both rules bind whoever fields the survey; the verifier reads only
-the survey's own text and never a design file.
+each) is data, built before fielding and held in a
+[`table`](elements/table.md#research-designs) whose columns include `version`
+and `task`. The language never builds one. The table's `versions` lists the
+design one version at a time; a [`pick`](elements/pick.md) from it
+(`from = claimDesign.versions`) gives each respondent one version, and a
+`forEach` over that version's tasks (`over = claimSet.value[0].tasks`) shows
+one screen per task, a [`maxdiff`](elements/maxdiff.md) or a
+[`conjoint`](elements/conjoint.md). A `pick` gives items by least fill unless
+it says `method = "random"`, and an item's count rises when a respondent given
+it completes the survey. The values in a design must be values the question
+that shows them declares. Both rules bind whoever fields the survey; the
+verifier reads only the survey's own text and never a design file.
 
 ## Annotations
 
@@ -838,7 +840,7 @@ translated.
 | `display`                                             | `content`                                                                                                                                                                                                                                                                                                                            |
 | `terminate`, `outcome`                                | `message`                                                                                                                                                                                                                                                                                                                            |
 
-`page`, `group`, `forEach`, `skip`, `quota`, `table` and `assign` have no
+`page`, `group`, `forEach`, `skip`, `quota`, `table` and `pick` have no
 human-readable fields.
 
 A **field key** addresses one human-readable field of one element: the
@@ -956,7 +958,7 @@ is produced.
 Verification is conservative static analysis of the survey's text: it is not
 an execution of every path, a quota service, or proof that every expression
 succeeds for every respondent. Supplied values, stored files, quota counts and
-design assignment are the host's at run time. The [diagnostics](diagnostics.md)
+the counts behind a `pick` are the host's at run time. The [diagnostics](diagnostics.md)
 page lists the levels and how editors show them.
 
 A conforming tool uses the mappings, schemas and rules of this specification

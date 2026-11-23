@@ -226,7 +226,7 @@ The file's contents parsed into values: lists, records, text, numbers, booleans 
 
 The element's answer or value. An answer is always read through `.value`: the element's name on its own is the element, not its answer, so `Q1 == 1` and `contains(Q1, 1)` are errors.
 
-Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, `recording`, `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `conjoint`, `textHighlight`, `param`, `var`.
+Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, `recording`, `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `conjoint`, `textHighlight`, `param`, `var`, `pick`.
 
 **text**: The submitted text, or null. Example: `city.value`.
 
@@ -263,6 +263,8 @@ Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, 
 **param**: The supplied value, or the `default` when none was supplied; null when neither exists. Example: `region.value == "uk"`.
 
 **var**: The value the expression produces: a single value, a list or a record. Its type is the declared `type`, or the expression's own type when `type` is left out. Example: `isAdult.value`.
+
+**pick**: The items picked for this respondent, as a list even when `count` is 1: each item as `from` holds it. Picked from choices, an item is a choice record, as a `selected` item is (`productPool.value[0].label`); picked from a design's `versions`, it is a version record, `{ version, tasks }`. `[]` when `when` is false. Example: `productPool.value[0].label`.
 
 ### presented
 
@@ -492,6 +494,14 @@ Kind: property. On: `param`.
 
 **param**: True when a value was supplied from outside; false when the `default` was used or nothing arrived. Example: `panelId.supplied`.
 
+### versions
+
+The research design the table holds, one record per version in the order the versions first appear: `{ version, tasks }`, where `version` is the `version` cell and `tasks` holds that version's rows grouped by task in task order, one list of rows per task. Only on a table whose columns include `version` and `task`; a table that does not declare its columns offers it too. A `pick` gives a respondent one version: `from = claimDesign.versions`.
+
+Kind: property. On: `table`.
+
+**table**: The research design the table holds, one record per version in the order the versions first appear: `{ version, tasks }`, where `version` is the `version` cell and `tasks` holds that version's rows grouped by task in task order, one list of rows per task. Only on a table whose columns include `version` and `task`; a table that does not declare its columns offers it too. A `pick` gives a respondent one version: `from = claimDesign.versions`. Example: `claimDesign.versions`.
+
 ### cells
 
 The names of the cells this respondent matched, as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's.
@@ -499,22 +509,6 @@ The names of the cells this respondent matched, as a set: the language states no
 Kind: property. On: `quota`.
 
 **quota**: The names of the cells this respondent matched, as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's. Example: `contains(gender.cells, "male")`.
-
-### version
-
-The version this respondent was given, from the design's `version` column; null when the respondent was not assigned.
-
-Kind: property. On: `assign`.
-
-**assign**: The version this respondent was given, from the design's `version` column; null when the respondent was not assigned. Example: `claimSets.version`.
-
-### tasks
-
-The design's rows for this respondent's version, grouped by task in task order: one list per task, each holding that task's rows. [] when the respondent was not assigned.
-
-Kind: property. On: `assign`.
-
-**assign**: The design's rows for this respondent's version, grouped by task in task order: one list per task, each holding that task's rows. [] when the respondent was not assigned. Example: `claimSets.tasks`.
 
 ### item
 

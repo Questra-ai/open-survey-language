@@ -66,13 +66,13 @@ describe("verifyProgram", () => {
       expect(finding).toBeUndefined();
     });
 
-    it("flags a name collision across kinds (assign vs choiceList)", () => {
+    it("flags a name collision across kinds (pick vs choiceList)", () => {
       const r = verifyProgram(
         program(
           {
-            kind: "assign",
+            kind: "pick",
             name: "productCells",
-            design: "productCells",
+            from: "[1, 2]",
           } as Resource,
           {
             kind: "choiceList",
@@ -1238,7 +1238,7 @@ describe("verifyProgram", () => {
     });
   });
 
-  describe("assign resource", () => {
+  describe("a design table's versions", () => {
     const design = (columns?: Record<string, string>): Resource =>
       ({
         kind: "table",
@@ -1246,17 +1246,17 @@ describe("verifyProgram", () => {
         from: "claims.csv",
         ...(columns ? { columns } : {}),
       }) as Resource;
-    const assign = (overrides: Record<string, unknown> = {}): Resource =>
+    const pick = (overrides: Record<string, unknown> = {}): Resource =>
       ({
-        kind: "assign",
-        name: "claimSets",
-        design: "claimDesign",
+        kind: "pick",
+        name: "claimSet",
+        from: "claimDesign.versions",
         ...overrides,
       }) as Resource;
     const reasons = (r: ReturnType<typeof verifyProgram>) =>
       r.triage.map((t) => [t.path, t.level, t.reasons]);
 
-    it("accepts a design table, with or without declared columns, and reads its outputs", () => {
+    it("are offered with or without declared columns, and a pick of them reads version and tasks", () => {
       for (const table of [
         design(),
         design({ version: "number", task: "number", item: "number" }),
@@ -1264,81 +1264,44 @@ describe("verifyProgram", () => {
         expect(
           reasons(
             verifyProgram(
-              program(table, assign(), {
+              program(table, pick(), {
                 kind: "var",
                 name: "firstItem",
                 expression:
-                  "claimSets.version == null ? null : claimSets.tasks[0][0].item",
+                  "length(claimSet.value) == 0 ? null : claimSet.value[0].tasks[0][0].item",
               } as Resource),
             ),
           ),
         ).toEqual([]);
     });
 
-    it("requires design to name a declared table", () => {
-      expect(reasons(verifyProgram(program(assign())))).toEqual([
-        ["program[0].design", "low", ['table "claimDesign" is not declared']],
-      ]);
+    it("require declared columns to include version and task", () => {
       expect(
-        reasons(
-          verifyProgram(
-            program(
-              baseRadio({ name: "claimDesign" } as Partial<Resource>),
-              assign(),
-            ),
-          ),
-        ),
+        reasons(verifyProgram(program(design({ item: "number" }), pick()))),
       ).toEqual([
         [
-          "program[1].design",
+          "program[1].from",
           "low",
           [
-            '"claimDesign" is a radio; assign.design must name a declared `table`',
+            'expression references "claimDesign.versions" but table "claimDesign" does not expose ".versions": a table offers `.versions` only where its columns include "version" and "task", the columns of a research design',
           ],
         ],
       ]);
     });
 
-    it("requires declared columns to include version and task", () => {
-      expect(
-        reasons(verifyProgram(program(design({ item: "number" }), assign()))),
-      ).toEqual([
-        [
-          "program[1].design",
-          "low",
-          [
-            'table "claimDesign" declares its columns without "version" and "task"; a design has a "version" and a "task" column',
-          ],
-        ],
-      ]);
-    });
-
-    it("types a row by the declared columns", () => {
+    it("type a row by the declared columns", () => {
       const r = verifyProgram(
         program(
           design({ version: "number", task: "number", item: "number" }),
-          assign(),
+          pick(),
           {
             kind: "var",
             name: "label",
-            expression: "claimSets.tasks[0][0].label",
+            expression: "claimSet.value[0].tasks[0][0].label",
           } as Resource,
         ),
       );
       expect(r.triage.map((t) => t.path)).toEqual(["program[2].expression"]);
-    });
-
-    it("checks when in scope", () => {
-      const r = verifyProgram(
-        program(design(), assign({ when: "NotARealQ.value == 1" })),
-      );
-      expect(
-        r.triage.find(
-          (t) =>
-            t.path.endsWith(".when") &&
-            t.reasons.some((reason) => reason.includes("NotARealQ")),
-        ),
-      ).toBeDefined();
     });
   });
 
@@ -1364,7 +1327,7 @@ describe("verifyProgram", () => {
       ({
         kind: "forEach",
         name: "claimsLoop",
-        over: "claimSets.tasks",
+        over: "claimSet.value[0].tasks",
         body,
       }) as Resource;
     const designed = (...resources: Resource[]) =>
@@ -1376,9 +1339,9 @@ describe("verifyProgram", () => {
             from: "claims.csv",
           } as Resource,
           {
-            kind: "assign",
-            name: "claimSets",
-            design: "claimDesign",
+            kind: "pick",
+            name: "claimSet",
+            from: "claimDesign.versions",
           } as Resource,
           ...resources,
         ),
@@ -1395,7 +1358,7 @@ describe("verifyProgram", () => {
       expect(finding?.level).toBe("medium");
     });
 
-    it("accepts a set bound to a loop over an assign's tasks and types most and least from items", () => {
+    it("accepts a set bound to a loop over a picked version's tasks and types most and least from items", () => {
       const r = designed(
         loop(maxdiff(), {
           kind: "var",
@@ -1460,14 +1423,14 @@ describe("verifyProgram", () => {
             from: "phones.csv",
           } as Resource,
           {
-            kind: "assign",
-            name: "phoneSets",
-            design: "phoneDesign",
+            kind: "pick",
+            name: "phoneSet",
+            from: "phoneDesign.versions",
           } as Resource,
           {
             kind: "forEach",
             name: "phoneTasks",
-            over: "phoneSets.tasks",
+            over: "phoneSet.value[0].tasks",
             body: [ask, { kind: "var", name: "probe", expression } as Resource],
           } as Resource,
         ),

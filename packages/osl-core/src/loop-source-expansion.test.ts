@@ -4,8 +4,8 @@ import { expandLoopSource } from "./loop-source-expansion.ts";
 import type { Program } from "./types.ts";
 
 function registryFromProgram(program: Program) {
-  const assigns = new Map(
-    program.filter((r) => r.kind === "assign").map((r) => [r.name, r]),
+  const picks = new Map(
+    program.filter((r) => r.kind === "pick").map((r) => [r.name, r]),
   );
   const varResources = new Map(
     program.filter((r) => r.kind === "var").map((r) => [r.name, r]),
@@ -39,7 +39,7 @@ function registryFromProgram(program: Program) {
       .map((r) => [r.name, r]),
   );
   return {
-    assigns,
+    picks,
     varResources,
     choiceLists,
     choiceInputs,
@@ -49,24 +49,38 @@ function registryFromProgram(program: Program) {
 }
 
 describe("expandLoopSource", () => {
-  it("resolves an assign's tasks to an assignment", () => {
+  it("resolves what a pick gives: a version's tasks, or its items", () => {
     const program: Program = [
       { kind: "metadata", name: "T", locale: "en-US" },
       { kind: "table", name: "conceptDesign", from: "concepts.csv" },
-      { kind: "assign", name: "concepts", design: "conceptDesign" },
+      { kind: "pick", name: "concepts", from: "conceptDesign.versions" },
+      { kind: "pick", name: "pool", from: "brands.choices", count: 2 },
+      { kind: "var", name: "order", expression: "concepts.value[0].tasks" },
     ];
+    const registry = registryFromProgram(program);
     expect(
-      expandLoopSource("concepts.tasks", "task", registryFromProgram(program)),
-    ).toEqual({ kind: "assignment", assignName: "concepts" });
+      expandLoopSource("concepts.value[0].tasks", "task", registry),
+    ).toEqual({ kind: "picked", pickName: "concepts", of: "tasks" });
+    expect(expandLoopSource("order.value", "task", registry)).toEqual({
+      kind: "picked",
+      pickName: "concepts",
+      of: "tasks",
+    });
+    expect(expandLoopSource("pool.value", "brand", registry)).toEqual({
+      kind: "picked",
+      pickName: "pool",
+      of: "items",
+    });
     expect(
       expandLoopSource(
-        "Eligible.value == 1 ? concepts.tasks : null",
+        "Eligible.value == 1 ? concepts.value[0].tasks : null",
         "task",
-        registryFromProgram(program),
+        registry,
       ),
     ).toEqual({
-      kind: "assignment",
-      assignName: "concepts",
+      kind: "picked",
+      pickName: "concepts",
+      of: "tasks",
       when: "Eligible.value == 1",
     });
   });
@@ -247,7 +261,7 @@ describe("expandLoopSource", () => {
     const program: Program = [
       { kind: "metadata", name: "T", locale: "en-US" },
       { kind: "table", name: "taglineDesign", from: "taglines.csv" },
-      { kind: "assign", name: "taglineArm", design: "taglineDesign" },
+      { kind: "pick", name: "taglineArm", from: "taglineDesign.versions" },
       {
         kind: "choiceList",
         name: "advertsV1",
@@ -266,7 +280,7 @@ describe("expandLoopSource", () => {
       },
     ];
     const over =
-      "taglineArm.version == 1 ? advertsV1.choices : advertsV2.choices";
+      "taglineArm.value[0].version == 1 ? advertsV1.choices : advertsV2.choices";
     const result = expandLoopSource(
       over,
       "advert",
@@ -275,7 +289,9 @@ describe("expandLoopSource", () => {
     expect(result.kind).toBe("finite-slots");
     if (result.kind !== "finite-slots") return;
     expect(result.slots).toHaveLength(4);
-    expect(result.slots[0]?.when).toContain("taglineArm.version == 1");
-    expect(result.slots[2]?.when).toContain("!(taglineArm.version == 1)");
+    expect(result.slots[0]?.when).toContain("taglineArm.value[0].version == 1");
+    expect(result.slots[2]?.when).toContain(
+      "!(taglineArm.value[0].version == 1)",
+    );
   });
 });

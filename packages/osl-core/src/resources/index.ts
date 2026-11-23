@@ -34,7 +34,7 @@ export type { RankResource } from "./rank.ts";
 export type { DisplayResource } from "./display.ts";
 export type { QuotaCell, QuotaResource } from "./quota.ts";
 export type { ParamResource } from "./param.ts";
-export type { AssignResource } from "./assign.ts";
+export type { PickResource } from "./pick.ts";
 export type { TableResource } from "./table.ts";
 export type { RecordingResource } from "./recording.ts";
 export type { TextHighlightResource } from "./text-highlight.ts";
@@ -59,7 +59,7 @@ export { RankResourceSchema } from "./rank.ts";
 export { DisplayResourceSchema } from "./display.ts";
 export { QuotaResourceSchema } from "./quota.ts";
 export { ParamResourceSchema } from "./param.ts";
-export { AssignResourceSchema } from "./assign.ts";
+export { PickResourceSchema } from "./pick.ts";
 export { TableResourceSchema } from "./table.ts";
 export { RecordingResourceSchema } from "./recording.ts";
 export {

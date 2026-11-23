@@ -86,8 +86,8 @@ highlighter.
 
 1. A `table` holds each design, built before fielding: a `version` column, a
    `task` column and one row per item or profile shown.
-2. An `assign` gives each respondent one version of it, by least fill, and
-   exposes that version's `tasks`.
+2. A `pick` from the table's `versions` gives each respondent one version of
+   it, by least fill; `featureSet.value[0].tasks` is that version's tasks.
 3. A `forEach` over the tasks shows one screen per task.
 4. A `maxdiff` shows its task's rows as its `set`, takes the items' wording
    from a `choiceList` through `items`, and records `most` and `least`. A

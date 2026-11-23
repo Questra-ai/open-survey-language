@@ -398,7 +398,7 @@ function registryOf(
       ),
     ),
     grids: byKind("radioGrid", "checkboxGrid", "numberGrid", "textGrid"),
-    assigns: byKind("assign"),
+    picks: byKind("pick"),
     varResources: vars,
   };
 }

@@ -175,8 +175,8 @@ test("root monaco export registers the language on a Monaco instance", async () 
       name,
     );
   assert.deepEqual(
-    adapter.service.completions("assi", 4).map((c) => c.label),
-    ["assign"],
+    adapter.service.completions("pi", 2).map((c) => c.label),
+    ["pick"],
   );
   adapter.dispose();
 });

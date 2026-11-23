@@ -15,7 +15,14 @@ describe("research element authoring", () => {
   it("offers each research element exactly its fields", () => {
     const element = ["annotations", "when"];
     const question = ["prompt", "instructions", "validation", "messages"];
-    expect(fieldsOf("assign")).toEqual(["annotations", "design", "when"]);
+    expect(fieldsOf("pick")).toEqual([
+      "annotations",
+      "balanceOn",
+      "count",
+      "from",
+      "method",
+      "when",
+    ]);
     expect(fieldsOf("maxdiff")).toEqual(
       [
         ...element,

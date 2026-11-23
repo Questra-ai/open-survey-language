@@ -13,12 +13,12 @@ table "phoneDesign" {
   columns = { version = "number", task = "number", concept = "number", brand = "text", price = "number" }
 }
 
-assign "phoneSets" {
-  design = phoneDesign
+pick "phoneSet" {
+  from = phoneDesign.versions
 }
 
 forEach "phoneTask" {
-  over = phoneSets.tasks
+  over = phoneSet.value[0].tasks
 
   conjoint "preferred" {
     prompt     = "Which of these phones would you choose?"
@@ -39,7 +39,9 @@ var "noneCount" {
 
 `profiles` is required: an expression for the rows of the current task,
 usually the current item of a [`forEach`](forEach.md) (`phoneTask.item`) over
-an [`assign`](assign.md)'s `tasks`. `attributes` is required: the vocabulary
+the `tasks` of the version a [`pick`](pick.md) gave
+(`over = phoneSet.value[0].tasks`); the design's layout is on the
+[`table`](table.md#research-designs) page. `attributes` is required: the vocabulary
 the design's columns refer to. Each attribute has a `name` (its column in the
 design; unique, letters, digits and underscores), a `label` and `levels`, a
 list of `{ value, label }` with unique values. Like a

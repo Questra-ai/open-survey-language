@@ -12,7 +12,7 @@ See the [specification](spec/README.md).
   kinds in all: `metadata`, `page`, `group` and `forEach` for structure;
   `text`, `number`, `date`, `time`, `textList` and `numberList` for typed
   inputs; `radio`, `checkbox` and `rank` for choices; `radioGrid`,
-  `checkboxGrid`, `numberGrid` and `textGrid` for grids; `assign`, `maxdiff`,
+  `checkboxGrid`, `numberGrid` and `textGrid` for grids; `pick`, `maxdiff`,
   `conjoint`, `textHighlight` and `recording` for research; `display`,
   `choiceList`, `param`, `var`, `table` and `custom` for content and data; and
   `outcome`, `terminate`, `skip` and `quota` for routing. A name the language
@@ -66,9 +66,14 @@ See the [specification](spec/README.md).
   like a `text`. Both may leave out `columns`, and both take one `optOut` for
   the whole question. A card sort is a pick grid with
   `"osl/widget" = "cardSort"`.
-- **Research.** A design is data in a `table`; `assign` names it
-  (`design = claimDesign`) and gives each respondent one version, by least
-  fill, with outputs `version` and `tasks`. A `forEach` over the tasks shows
+- **Research.** `pick` gives each respondent `count` items (default 1) from
+  any list in `from`, always as a list in `value`: by least fill (the
+  default; the lowest-count items, ties broken at random, counts rising on
+  completes), balanced on the categories in `balanceOn`, or by a random draw
+  (`method = "random"`). A design is data in a `table` whose columns include
+  `version` and `task`; its `versions` lists one record per version,
+  `{ version, tasks }`, and `pick` gives each respondent one
+  (`from = claimDesign.versions`). A `forEach` over the version's tasks shows
   one screen each: `maxdiff` (`set`, `items`, `mostLabel`, `leastLabel`;
   outputs `most` and `least`) or `conjoint` (`profiles`, `attributes` with
   their levels, `noneLabel`; outputs `value`, `selected` and `none`, an open

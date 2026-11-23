@@ -195,13 +195,14 @@ text "email" {
   optional    = true
 }
 
-assign "tastings" {
-  design = design
-  when   = age.value >= 18
+pick "tastings" {
+  from      = design.versions
+  balanceOn = [store.value]
+  when      = age.value >= 18
 }
 
 forEach "tasting" {
-  over        = tastings.tasks
+  over        = tastings.value[0].tasks
   annotations = { "acme/progress" = "steps" }
 
   maxdiff "drinkPriority" {

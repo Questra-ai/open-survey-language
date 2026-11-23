@@ -233,15 +233,23 @@ text "C4b" {
     expect(parsed.program).toEqual(program);
   });
 
-  it("round-trips an assign's design reference and the research questions' lists", async () => {
+  it("round-trips a pick of a design's versions and the research questions' lists", async () => {
     const program: Program = [
       { kind: "metadata", name: "Research", locale: "en-US" },
       { kind: "table", name: "prices", from: 'Price "list".csv', sheet: "A" },
-      { kind: "assign", name: "priceSets", design: "prices", when: "true" },
+      {
+        kind: "pick",
+        name: "priceSets",
+        from: "prices.versions",
+        count: 1,
+        method: "leastFill",
+        balanceOn: ["true"],
+        when: "true",
+      },
       {
         kind: "forEach",
         name: "priceTasks",
-        over: "priceSets.tasks",
+        over: "priceSets.value[0].tasks",
         body: [
           {
             kind: "maxdiff",
@@ -298,7 +306,8 @@ text "C4b" {
     ];
 
     const hcl = serializeProgramToHcl(program);
-    expect(hcl).toContain("design = prices");
+    expect(hcl).toContain("from = prices.versions");
+    expect(hcl).toContain("balanceOn = [true]");
     expect(hcl).toContain("levels = prices.choices");
     expect(hcl).toContain("attributes = shared.value");
     expect(hcl).toContain('from = file("Price \\"list\\".csv")');

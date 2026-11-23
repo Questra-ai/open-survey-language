@@ -64,8 +64,8 @@ not an identity; changing a choice's label does not change its value.
 
 Every element type has its own **fields**, written in its block, and
 **outputs**, which other elements read. A `radio` exposes the choice picked; a
-`choiceList` exposes its list of choices; an `assign` exposes the version and
-tasks it gave the respondent. Not every element collects an answer.
+`choiceList` exposes its list of choices; a `pick` exposes the items it gave
+the respondent. Not every element collects an answer.
 
 ### Expressions wire elements together
 
@@ -136,7 +136,7 @@ element.
 |                      | [checkboxGrid](elements/checkboxGrid.md)   | Several picks per row from the columns           |
 |                      | [numberGrid](elements/numberGrid.md)       | A number in each cell of a grid                  |
 |                      | [textGrid](elements/textGrid.md)           | Text in each cell of a grid                      |
-| Research             | [assign](elements/assign.md)               | Each respondent's version of a research design   |
+| Research             | [pick](elements/pick.md)                   | Some items from a list, such as a design version |
 |                      | [maxdiff](elements/maxdiff.md)             | Most and least of one MaxDiff screen             |
 |                      | [conjoint](elements/conjoint.md)           | A profile choice on one conjoint screen          |
 |                      | [textHighlight](elements/textHighlight.md) | Units of a passage marked with pens              |

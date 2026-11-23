@@ -5,6 +5,7 @@ metadata {
 }
 
 # MaxDiff: the design is a table of versions and tasks, one row per item shown.
+# A pick gives each respondent one version, by least fill.
 choiceList "features" {
   choices = [
     { value = 1, label = "Quiet" },
@@ -19,12 +20,12 @@ table "featureDesign" {
   columns = { version = "number", task = "number", item = "number" }
 }
 
-assign "featureSets" {
-  design = featureDesign
+pick "featureSet" {
+  from = featureDesign.versions
 }
 
 forEach "featureTasks" {
-  over = featureSets.tasks
+  over = featureSet.value[0].tasks
 
   maxdiff "priorities" {
     prompt     = "Which of these matters most to you, and which matters least?"
@@ -41,12 +42,12 @@ table "phoneDesign" {
   columns = { version = "number", task = "number", concept = "number", brand = "text", price = "number" }
 }
 
-assign "phoneSets" {
-  design = phoneDesign
+pick "phoneSet" {
+  from = phoneDesign.versions
 }
 
 forEach "phoneTasks" {
-  over = phoneSets.tasks
+  over = phoneSet.value[0].tasks
 
   conjoint "preferred" {
     prompt     = "Which of these phones would you choose?"

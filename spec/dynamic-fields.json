@@ -3295,9 +3295,21 @@
       }
     ]
   },
-  "assign": {
+  "pick": {
     "producedValue": "resource-owned",
     "fields": [
+      {
+        "path": "from",
+        "kind": "expression",
+        "expected": { "type": "array", "items": "any" },
+        "scope": "resource"
+      },
+      {
+        "path": "balanceOn[*]",
+        "kind": "expression",
+        "expected": "any",
+        "scope": "resource"
+      },
       {
         "path": "when",
         "kind": "expression",

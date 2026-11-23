@@ -121,7 +121,7 @@ export const ConjointResourceSchema = z.object({
   kind: z.literal("conjoint"),
   name: IdentifierSchema,
   ...researchQuestionFields("conjoint", ["required"]),
-  /** The rows of the current task, usually the iterator of a loop over an `assign`'s tasks. */
+  /** The rows of the current task, usually the iterator of a loop over the tasks of a version a `pick` gave. */
   profiles: expressionField({
     type: "array",
     items: { type: "object", fields: {}, open: true },

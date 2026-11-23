@@ -134,7 +134,9 @@
   "choiceList": {
     "choices": [true, true]
   },
-  "table": {},
+  "table": {
+    "versions": [true, true]
+  },
   "custom": {
     "answered": [true, false],
     "presented": [true, false]
@@ -143,9 +145,8 @@
   "quota": {
     "cells": [true, true]
   },
-  "assign": {
-    "version": [true, false],
-    "tasks": [true, true]
+  "pick": {
+    "value": [true, true]
   },
   "forEach": {
     "item": [true, null],

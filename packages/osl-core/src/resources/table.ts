@@ -13,6 +13,10 @@
  * against it without opening the file, and inline rows are checked against
  * it; the host checks an attached file against it. Match columns are chosen
  * at the call site (`lookup`, `lookupRow`, `lookupRows`, `column`, `rows`).
+ *
+ * A table whose columns include `version` and `task` holds a research
+ * design and offers `.versions`: one record per version, carrying that
+ * version's rows grouped by task. A `pick` gives a respondent one of them.
  */
 import { z } from "zod";
 import { ANNOTATION_FIELDS, type Annotations } from "../shared/annotations.ts";
@@ -24,6 +28,14 @@ import {
 } from "../shared/file-name.ts";
 import type { HclMapContext } from "./registry.ts";
 import { defineResource } from "./definition.ts";
+import {
+  arrayType,
+  unionType,
+  type ValueType,
+} from "../expressions/value-types.ts";
+
+/** The columns every design has. */
+export const DESIGN_COLUMNS = ["version", "task"] as const;
 
 /** The types a declared column may have, matching the values a cell holds. */
 export const TableColumnTypeSchema = z.enum(["text", "number", "boolean"]);
@@ -94,9 +106,27 @@ export const tableKind = defineResource<TableResource>({
   kind: "table",
   schema: TableResourceSchema,
   description:
-    'Rows of reference data, inline (`rows`) or from a stored file (`from = file("brands.csv")`, with `sheet` for a workbook). Optional `columns` declares each column and its type; lookups are then checked against it. Read through `lookup`, `lookupRow`, `lookupRows`, `column` and `rows`; match columns are chosen at the call site.',
+    'Rows of reference data, inline (`rows`) or from a stored file (`from = file("brands.csv")`, with `sheet` for a workbook). Optional `columns` declares each column and its type; lookups are then checked against it. Read through `lookup`, `lookupRow`, `lookupRows`, `column` and `rows`; match columns are chosen at the call site. A table whose columns include `version` and `task` holds a research design and offers `.versions`, which a `pick` gives from.',
   authoring: "named",
-  members: {},
+  members: {
+    versions: {
+      schema: z.array(
+        z.object({
+          version: z.union([z.string(), z.number(), z.boolean()]),
+          tasks: z.array(z.array(z.record(z.string(), TableCellSchema))),
+        }),
+      ),
+      description:
+        "The research design the table holds, one record per version in the order the versions first appear: `{ version, tasks }`, where `version` is the `version` cell and `tasks` holds that version's rows grouped by task in task order, one list of rows per task. Only on a table whose columns include `version` and `task`; a table that does not declare its columns offers it too. A `pick` gives a respondent one version: `from = claimDesign.versions`.",
+      example: "claimDesign.versions",
+      type: (resource) => versionsType(resource),
+      availability: {
+        when: (resource) => isDesignTable(resource),
+        otherwise:
+          'a table offers `.versions` only where its columns include "version" and "task", the columns of a research design',
+      },
+    },
+  },
   fromHcl(label, body, ctx) {
     const name = label!;
     const fromRaw = body["from"];
@@ -187,6 +217,57 @@ export const tableKind = defineResource<TableResource>({
     ctx.scope.declared.set(resource.name, "table");
   },
 });
+
+/**
+ * Whether a table can hold a research design: its declared columns include
+ * `version` and `task`, or it declares no columns, so any column may be there.
+ */
+export function isDesignTable(resource: TableResource): boolean {
+  return (
+    resource.columns === undefined ||
+    DESIGN_COLUMNS.every((column) => column in resource.columns!)
+  );
+}
+
+function columnType(type: TableColumnType | undefined): ValueType {
+  return type === "text"
+    ? "string"
+    : type === "number"
+      ? "number"
+      : type === "boolean"
+        ? "boolean"
+        : unionType("string", "number", "boolean");
+}
+
+/** One row of a design: its declared columns, or columns not known before the survey runs. */
+function designRowType(resource: TableResource): ValueType {
+  const columns = resource.columns;
+  if (!columns) return { type: "object", fields: {}, open: true };
+  return {
+    type: "object",
+    fields: Object.fromEntries(
+      Object.entries(columns).map(([column, type]) => [
+        column,
+        unionType(columnType(type), "null"),
+      ]),
+    ),
+  };
+}
+
+/** A version record: its `version` cell and its rows grouped by task. */
+export function versionType(resource: TableResource): ValueType {
+  return {
+    type: "object",
+    fields: {
+      version: columnType(resource.columns?.version),
+      tasks: arrayType(arrayType(designRowType(resource))),
+    },
+  };
+}
+
+function versionsType(resource: TableResource): ValueType {
+  return arrayType(versionType(resource));
+}
 
 function cellHasType(
   cell: string | number | boolean,

@@ -81,7 +81,8 @@ test("every registered resource kind appears in fixture, completion and hover", 
 });
 test("schema-derived editor fields support the research elements and all new inputs", () => {
   for (const [kind, field] of [
-    ["assign", "design"],
+    ["pick", "from"],
+    ["pick", "balanceOn"],
     ["maxdiff", "set"],
     ["conjoint", "profiles"],
     ["conjoint", "attributes"],
@@ -96,8 +97,8 @@ test("schema-derived editor fields support the research elements and all new inp
 test("research edits and expression references share diagnostics", async () => {
   const base = await readFile("examples/research.osl", "utf8");
   for (const [a, b, expected] of [
-    ["design = featureDesign", "design = features", "low"],
-    ["featureSets.tasks", "missingSets.tasks", "low"],
+    ["from = featureDesign.versions", "from = features.versions", "low"],
+    ["featureSet.value[0].tasks", "missingSet.value[0].tasks", "low"],
     ['color = "#39B54A"', 'color = "green"', "schema"],
     ['    mostLabel  = "Most important"\n', "", "parse"],
     [
@@ -192,16 +193,22 @@ test("CLI exit codes and .osl-only recognition", () => {
 
 test("shared resource member completion, hover and navigation", async () => {
   const source = await readFile("examples/research.osl", "utf8");
-  const at = source.indexOf("featureSets.tasks");
+  const at = source.indexOf("featureSet.value[0].tasks");
   assert(
     service
-      .completions(source, at + "featureSets.".length)
-      .some((c) => c.label === "tasks"),
+      .completions(source, at + "featureSet.".length)
+      .some((c) => c.label === "value"),
   );
   assert(
     service
-      .hover(source, at + "featureSets.ta".length)
-      .markdown.includes("tasks"),
+      .hover(source, at + "featureSet.va".length)
+      .markdown.includes("version record"),
+  );
+  const versions = source.indexOf("featureDesign.versions");
+  assert(
+    service
+      .completions(source, versions + "featureDesign.".length)
+      .some((c) => c.label === "versions"),
   );
   assert(service.definition(source, at + 3));
   assert(service.references(source, at + 3).length >= 2);

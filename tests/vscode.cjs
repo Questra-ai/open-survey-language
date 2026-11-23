@@ -274,10 +274,12 @@ exports.run = async () => {
       vscode.window.activeTextEditor.document.getText(),
     );
     assert(
-      program.some((r) => r.kind === "assign" && r.design === "featureDesign"),
+      program.some(
+        (r) => r.kind === "pick" && r.from === "featureDesign.versions",
+      ),
     );
     assert(program.some((r) => r.kind === "forEach"));
-    mark("Verified-definition command preserves actual assign and loop IR");
+    mark("Verified-definition command preserves actual pick and loop IR");
     const result = {
       passed: true,
       vscode: vscode.version,

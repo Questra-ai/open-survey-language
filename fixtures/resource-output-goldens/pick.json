@@ -1,0 +1,31 @@
+{
+  "source": "table \"claimDesign\" {\n  from    = file(\"claims.csv\")\n  columns = { version = \"number\", task = \"number\", item = \"number\" }\n}\npick \"claimSet\" {\n  from = claimDesign.versions\n}\nvar \"firstItem\" {\n  expression = claimSet.value[0].tasks[0][0].item\n}\n",
+  "member": "value",
+  "memberOffset": 216,
+  "hoverOffset": 217,
+  "referenceOffset": 209,
+  "expectedType": "Array<{ version: number, tasks: Array<Array<{ item: number | null, task: number | null, version: number | null }>> }>",
+  "forbidden": ["version", "tasks", "answered", "presented"],
+  "invalid": "table \"claimDesign\" {\n  from    = file(\"claims.csv\")\n  columns = { version = \"number\", task = \"number\", item = \"number\" }\n}\npick \"claimSet\" {\n  from = claimDesign.versions\n}\nvar \"firstItem\" {\n  expression = claimSet.value[0].tasks[0][0].label\n}\n",
+  "errorText": "does not expose member \"label\"",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 8,
+          "character": 15
+        },
+        "end": {
+          "line": 8,
+          "character": 50
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "expression object does not expose member \"label\"",
+      "start": 207,
+      "end": 242
+    }
+  ]
+}

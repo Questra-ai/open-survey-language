@@ -1020,48 +1020,52 @@ table "tiny" {
     expect(fenced.error).toMatch(/HCL parse error/);
   });
 
-  describe("assign resource", () => {
-    it("parses a design reference and a condition, and nothing else", async () => {
+  describe("pick resource", () => {
+    it("parses from, count, method, balanceOn and when, and nothing else", async () => {
       const r = await compileHcl(`
-table "claimDesign" {
-  from = file("claims.csv")
-}
-
-assign "claimSets" {
-  design = claimDesign
-  when   = S5.value == 1
+pick "claimSet" {
+  from      = claimDesign.versions
+  count     = 1
+  method    = "leastFill"
+  balanceOn = [S5.value, contains(S6.value, 2)]
+  when      = S5.value == 1
 }
 `);
       expect(r.error).toBeUndefined();
-      expect(ProgramSchema.parse(r.program)[1]).toEqual({
-        kind: "assign",
-        name: "claimSets",
-        design: "claimDesign",
+      expect(ProgramSchema.parse(r.program)[0]).toEqual({
+        kind: "pick",
+        name: "claimSet",
+        from: "claimDesign.versions",
+        count: 1,
+        method: "leastFill",
+        balanceOn: ["S5.value", "contains(S6.value, 2)"],
         when: "S5.value == 1",
       });
     });
 
-    it("rejects a quoted design and a missing design", async () => {
-      expect(
-        (await compileHcl('assign "a" {\n  design = "claimDesign"\n}\n')).error,
-      ).toContain(
-        "design must name a declared table without quotes, for example `design = claimDesign`",
-      );
-      expect((await compileHcl('assign "a" {\n}\n')).error).toContain(
-        'assign "a" must declare `design`',
-      );
+    it("rejects an empty or non-list balanceOn", async () => {
+      for (const balanceOn of ["[]", "S5.value"])
+        expect(
+          (
+            await compileHcl(
+              `pick "a" {\n  from = x.choices\n  balanceOn = ${balanceOn}\n}\n`,
+            )
+          ).error,
+        ).toContain(
+          'pick "a" balanceOn must be a list of one or more expressions',
+        );
     });
   });
 
   describe("maxdiff resource", () => {
-    it("parses a maxdiff in a loop over an assign's tasks", async () => {
+    it("parses a maxdiff in a loop over the tasks of a picked version", async () => {
       const r = await compileHcl(`
 choiceList "claims" {
   choices = [{ value = 1, label = "Claim 1" }, { value = 2, label = "Claim 2" }]
 }
 
 forEach "claimTask" {
-  over = claimSets.tasks
+  over = claimSet.value[0].tasks
 
   maxdiff "Q1" {
     prompt     = "Which matters most, and which least?"

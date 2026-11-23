@@ -19,7 +19,7 @@ export const RESOURCE_SOURCE_PATHS: Readonly<Record<string, string>> = {
   display: "display.ts",
   quota: "quota.ts",
   param: "param.ts",
-  assign: "assign.ts",
+  pick: "pick.ts",
   text: "text.ts",
   number: "number.ts",
   date: "date.ts",
@@ -33,8 +33,6 @@ export const RESOURCE_SOURCE_PATHS: Readonly<Record<string, string>> = {
   outcome: "outcome.ts",
   custom: "custom.ts",
 };
-export { AssignResourceSchema } from "./assign.ts";
-export type { AssignResource } from "./assign.ts";
 export { CheckboxAnswerSchema } from "./checkbox-answer.ts";
 export type { CheckboxAnswer } from "./checkbox-answer.ts";
 export { checkboxAnswerSchemaFor } from "./checkbox-answer.ts";
@@ -69,6 +67,8 @@ export { NumberResourceSchema } from "./number.ts";
 export type { NumberResource } from "./number.ts";
 export type { PageResource } from "./page.ts";
 export { PageResourceSchema } from "./page.ts";
+export { PickResourceSchema } from "./pick.ts";
+export type { PickResource } from "./pick.ts";
 export { RadioAnswerSchema } from "./radio-answer.ts";
 export type { RadioAnswer } from "./radio-answer.ts";
 export { RadioGridResourceSchema } from "./radio-grid.ts";

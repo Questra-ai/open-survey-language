@@ -137,11 +137,11 @@ table "design" {
   from    = file("design.csv")
   columns = { version = "number", task = "number", item = "number" }
 }
-assign "sets" {
-  design = design
+pick "sets" {
+  from = design.versions
 }
 forEach "tasks" {
-  over = sets.tasks
+  over = sets.value[0].tasks
   maxdiff "Q1" {
     prompt     = "Which?"
     set        = tasks.item

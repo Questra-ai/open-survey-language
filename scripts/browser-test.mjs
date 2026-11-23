@@ -217,20 +217,20 @@ try {
   );
   await page.evaluate(() => {
     const { model, editor } = window.oslDemo;
-    model.setValue("assi");
-    editor.setPosition({ lineNumber: 1, column: 5 });
+    model.setValue("pi");
+    editor.setPosition({ lineNumber: 1, column: 3 });
     editor.focus();
     editor.trigger("test", "editor.action.triggerSuggest", {});
   });
   await page.locator(".suggest-widget.visible").waitFor();
   assert(
     (await page.locator(".suggest-widget.visible").textContent()).includes(
-      "assign",
+      "pick",
     ),
   );
   await page.keyboard.press("Enter");
   await page.waitForFunction(() =>
-    window.oslDemo.model.getValue().startsWith('assign "'),
+    window.oslDemo.model.getValue().startsWith('pick "'),
   );
   await page.keyboard.press("Escape");
   await page.evaluate(() => {
@@ -271,7 +271,7 @@ try {
           "invalid edit publishes marker",
           "repair clears markers",
           "registered completion widget inserts snippet",
-          "registered hover widget shows the assign contract",
+          "registered hover widget shows the pick contract",
         ],
         browser: await browser.version(),
       },

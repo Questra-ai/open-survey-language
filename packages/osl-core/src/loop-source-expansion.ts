@@ -20,7 +20,7 @@ import type {
   Choice,
   ChoiceEntriesSource,
   VarResource,
-  AssignResource,
+  PickResource,
 } from "./types.ts";
 import { flattenChoices } from "./shared/choice.ts";
 
@@ -45,10 +45,15 @@ export type LoopExpansion =
       /** True when the source expression (or aliased var) wraps `shuffle(...)`. */
       randomizeOrder?: boolean;
     }
-  /** The tasks of an `assign`: known only once a version is assigned. */
+  /**
+   * What a `pick` gave the respondent: its items (`<pick>.value`), or the
+   * tasks of the version it gave (`<pick>.value[0].tasks`). Known only once
+   * the respondent is given the pick.
+   */
   | {
-      kind: "assignment";
-      assignName: string;
+      kind: "picked";
+      pickName: string;
+      of: "items" | "tasks";
       when?: string;
     }
   | {
@@ -57,7 +62,7 @@ export type LoopExpansion =
     };
 
 export interface LoopExpansionRegistry extends ChoiceSourceRegistry {
-  assigns?: ReadonlyMap<string, AssignResource>;
+  picks?: ReadonlyMap<string, PickResource>;
   varResources?: ReadonlyMap<string, VarResource>;
 }
 
@@ -66,10 +71,8 @@ export function expandLoopSource(
   loopName: string,
   ctx: LoopExpansionRegistry,
 ): LoopExpansion {
-  const assignName = resolveAssignment(over, ctx.assigns, ctx.varResources);
-  if (assignName) {
-    return { kind: "assignment", assignName };
-  }
+  const picked = resolvePicked(over, ctx.picks, ctx.varResources);
+  if (picked) return { kind: "picked", ...picked };
 
   const parsed = parseExpression(over);
   if (!parsed.ok) {
@@ -88,7 +91,7 @@ export function expandLoopSource(
         ctx,
       );
       const gate = renderExpression(parsed.node.test);
-      if (inner.kind === "assignment") {
+      if (inner.kind === "picked") {
         return { ...inner, when: mergeWhen(inner.when, gate) };
       }
       if (inner.kind !== "finite-slots") return inner;
@@ -167,27 +170,33 @@ export function expandLoopSource(
   };
 }
 
-function resolveAssignment(
+function resolvePicked(
   expression: string,
-  assigns: ReadonlyMap<string, AssignResource> | undefined,
+  picks: ReadonlyMap<string, PickResource> | undefined,
   varResources: ReadonlyMap<string, VarResource> | undefined,
   depth = 0,
-): string | undefined {
-  if (!assigns || depth > 4) return undefined;
+): { pickName: string; of: "items" | "tasks" } | undefined {
+  if (!picks || depth > 4) return undefined;
   const trimmed = expression.trim();
 
-  const memberMatch = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)\.tasks$/);
-  if (memberMatch && assigns.has(memberMatch[1]!)) return memberMatch[1]!;
+  // `<pick>.value`, or `<pick>.value[<n>].tasks` for a version's tasks.
+  const pickMatch = trimmed.match(
+    /^([A-Za-z_][A-Za-z0-9_]*)\.value(\[\s*\d+\s*\]\.tasks)?$/,
+  );
+  if (pickMatch && picks.has(pickMatch[1]!))
+    return { pickName: pickMatch[1]!, of: pickMatch[2] ? "tasks" : "items" };
 
-  // A var's value: `over = order.value`, where `order` holds an assignment's tasks.
+  // A var's value: `over = order.value`, where `order` holds what a pick gave.
   const identMatch = trimmed.match(/^([A-Za-z_][A-Za-z0-9_]*)\.value$/);
   if (identMatch) {
-    const name = identMatch[1]!;
-    const varResource = varResources?.get(name);
-    if (varResource && "expression" in varResource) {
-      const inner = varResource.expression.trim();
-      return resolveAssignment(inner, assigns, varResources, depth + 1);
-    }
+    const varResource = varResources?.get(identMatch[1]!);
+    if (varResource && "expression" in varResource)
+      return resolvePicked(
+        varResource.expression,
+        picks,
+        varResources,
+        depth + 1,
+      );
   }
   return undefined;
 }

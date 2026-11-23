@@ -10,8 +10,9 @@ Repeats its body once per item of a list: one pass per item.
 are written in `over`, not as loop settings: `over = shuffle(Q1.selected)`
 shuffles (stably for each respondent), `over = [for c in Q1.selected : c if
 c.value != 99]` filters, and a list that is `null` or empty skips the loop.
-Over an [`assign`](assign.md)'s `tasks` the loop runs once per task of the
-respondent's version.
+Over the `tasks` of the version a [`pick`](pick.md) gave
+(`over = claimSet.value[0].tasks`) the loop runs once per task of the
+respondent's version; over a pick's `value` it runs once per item picked.
 
 A loop sits in the survey's [order](../language.md#pages-groups-and-survey-order)
 where it is written. Each pass shows its body in order, each child a page of

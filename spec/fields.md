@@ -580,15 +580,19 @@ Output schema: [choiceList](outputs/choiceList.json). Cross-field refinements re
 
 [table element guide](elements/table.md)
 
-Rows of reference data, inline (`rows`) or from a stored file (`from = file("brands.csv")`, with `sheet` for a workbook). Optional `columns` declares each column and its type; lookups are then checked against it. Read through `lookup`, `lookupRow`, `lookupRows`, `column` and `rows`; match columns are chosen at the call site.
+Rows of reference data, inline (`rows`) or from a stored file (`from = file("brands.csv")`, with `sheet` for a workbook). Optional `columns` declares each column and its type; lookups are then checked against it. Read through `lookup`, `lookupRow`, `lookupRows`, `column` and `rows`; match columns are chosen at the call site. A table whose columns include `version` and `task` holds a research design and offers `.versions`, which a `pick` gives from.
 
 HCL form: one quoted identifier label.
 
 Fields: `annotations`, `columns`, `from`, `rows`, `sheet`.
 
-Output members: none. Reading any other member is an error.
+Output members: [versions](expressions.md#versions). Reading any other member is an error.
 
 [Complete normalized schema](schemas/table.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/table.ts)
+
+Output schema: [table](outputs/table.json). Cross-field refinements remain normative in the resource module.
+
+- **versions**: The research design the table holds, one record per version in the order the versions first appear: `{ version, tasks }`, where `version` is the `version` cell and `tasks` holds that version's rows grouped by task in task order, one list of rows per task. Only on a table whose columns include `version` and `task`; a table that does not declare its columns offers it too. A `pick` gives a respondent one version: `from = claimDesign.versions`. Example: `claimDesign.versions`.
 
 ## custom
 
@@ -642,25 +646,23 @@ Output schema: [quota](outputs/quota.json). Cross-field refinements remain norma
 
 - **cells**: The names of the cells this respondent matched, as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's. Example: `contains(gender.cells, "male")`.
 
-## assign
+## pick
 
-[assign element guide](elements/assign.md)
+[pick element guide](elements/pick.md)
 
-Gives the respondent one version of a research design held in a `table` (`design`), chosen by least fill, and that version's tasks. Optional `when` limits who is assigned.
+Gives the respondent `count` items (default 1) from the list `from`: a choice list's choices, any list expression, or a design table's `versions`. `method` is `"leastFill"`, the default, which gives the items with the lowest counts by least fill (ties broken at random, counts rising on completes), or `"random"`, a plain draw. Least fill may balance on `balanceOn`, a list of categories asked before the pick. Optional `when` limits who gets a pick. Its `value` is always a list.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `design`, `when`.
+Fields: `annotations`, `balanceOn`, `count`, `from`, `method`, `when`.
 
-Output members: [version](expressions.md#version), [tasks](expressions.md#tasks). Reading any other member is an error.
+Output members: [value](expressions.md#value). Reading any other member is an error.
 
-[Complete normalized schema](schemas/assign.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/assign.ts)
+[Complete normalized schema](schemas/pick.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/pick.ts)
 
-Output schema: [assign](outputs/assign.json). Cross-field refinements remain normative in the resource module.
+Output schema: [pick](outputs/pick.json). Cross-field refinements remain normative in the resource module.
 
-- **version**: The version this respondent was given, from the design's `version` column; null when the respondent was not assigned. Example: `claimSets.version`.
-
-- **tasks**: The design's rows for this respondent's version, grouped by task in task order: one list per task, each holding that task's rows. [] when the respondent was not assigned. Example: `claimSets.tasks`.
+- **value**: The items picked for this respondent, as a list even when `count` is 1: each item as `from` holds it. Picked from choices, an item is a choice record, as a `selected` item is (`productPool.value[0].label`); picked from a design's `versions`, it is a version record, `{ version, tasks }`. `[]` when `when` is false. Example: `productPool.value[0].label`.
 
 ## forEach
 

@@ -3192,18 +3192,24 @@
         {
           "type": "object",
           "properties": {
-            "kind": { "type": "string", "const": "assign" },
+            "kind": { "type": "string", "const": "pick" },
             "name": {
               "type": "string",
               "minLength": 1,
               "maxLength": 64,
               "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
             },
-            "design": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64,
-              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            "from": { "type": "string", "minLength": 1 },
+            "count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            "method": { "type": "string", "enum": ["leastFill", "random"] },
+            "balanceOn": {
+              "minItems": 1,
+              "type": "array",
+              "items": { "type": "string", "minLength": 1 }
             },
             "when": { "type": "string", "minLength": 1 },
             "annotations": {
@@ -3212,7 +3218,7 @@
               "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
             }
           },
-          "required": ["kind", "name", "design"],
+          "required": ["kind", "name", "from"],
           "additionalProperties": false
         },
         { "$ref": "#" },
