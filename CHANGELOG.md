@@ -117,7 +117,8 @@ See the [specification](spec/README.md).
   respondent reads. Keys are namespaced; a key without a namespace is a
   warning. The `osl/` namespace is reserved for `osl/widget`, `osl/multiline`
   and `osl/mask`, and any other key in it is an error. Values are plain values
-  or objects and are never checked.
+  or objects and are never checked. An element has an input mask (`osl/mask`)
+  or a rule about the answer (`format` or `pattern`), never both.
 - **Translations** come from translation files in the `osl-translations/0`
   format, one per target locale. The target locales are the locales that have
   any translation, with fallback to parent locales and then to the source.

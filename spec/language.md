@@ -456,7 +456,15 @@ and `minEntries` defaults to 1. On `number`, `numberList` and `numberGrid`,
 `min` and `max` are number literals. On `date` and `time` they are the
 earliest and latest allowed values, each a literal or an expression. `format`
 is one of `email`, `phone` and `url`; a host checks the answer is well formed
-by its own rules and cannot ignore the field.
+by its own rules and cannot ignore the field. A host that shows a `format` may
+also help the respondent type it.
+
+An input mask, the annotation [`"osl/mask"`](#keys), helps a respondent type
+and never checks the answer; a rule about the answer is a `format` or
+`pattern`. An element has a mask or a rule, never both: a mask can let a
+respondent type something the rule then refuses. A mask together with `format`
+or `pattern` is a `low` finding located at the mask, on a grid and a list as
+on `text`.
 
 `validation` is a list of rules, each `{ expression, message }` with an
 optional `message`. Every element that has `validation` takes this one form.
@@ -747,11 +755,11 @@ is not a plain identifier, so namespaced keys are always quoted.
   `osl/widgets` is not silently ignored. The namespace is matched without
   regard to case: `OSL/widget` is in it too, and is an error.
 
-| Key             | Value                                                                                | Meaning                                                                                                                                                                                        |
-| --------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `osl/widget`    | A widget name, or an object such as `{ name = "cardSort", props = { columns = 2 } }` | The control a host should use to present the element, if it has one. A host without it presents the element in its usual way and collects the same data.                                       |
-| `osl/multiline` | `true`                                                                               | A paragraph-sized box for a text answer. The answer is the same string either way.                                                                                                             |
-| `osl/mask`      | A mask name, such as `"phone"`                                                       | Helps a respondent type, for example by adding dashes and spaces. The stored value is the unformatted one, so a mask never changes the data. A rule about the data is a `format` or `pattern`. |
+| Key             | Value                                                                                | Meaning                                                                                                                                                                                                                                                                        |
+| --------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `osl/widget`    | A widget name, or an object such as `{ name = "cardSort", props = { columns = 2 } }` | The control a host should use to present the element, if it has one. A host without it presents the element in its usual way and collects the same data.                                                                                                                       |
+| `osl/multiline` | `true`                                                                               | A paragraph-sized box for a text answer. The answer is the same string either way.                                                                                                                                                                                             |
+| `osl/mask`      | A mask name, such as `"phone"`                                                       | Helps a respondent type, for example by adding dashes and spaces, and never checks the answer. The stored value is the unformatted one, so a mask never changes the data. A rule about the answer is a `format` or `pattern`, and an element has a mask or a rule, never both. |
 
 Only the key is checked. The verifier never inspects the value of a defined
 key, so widget and mask names are recommendations rather than a closed list.

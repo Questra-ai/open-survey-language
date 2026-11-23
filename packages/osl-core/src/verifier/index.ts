@@ -501,6 +501,34 @@ function visitResource(
 }
 
 /**
+ * An element has an input mask or a rule about the answer (`format`,
+ * `pattern`), never both: a mask only helps a respondent type, so it can let
+ * a respondent type what the rule refuses. On a grid or list the fields apply
+ * to each cell or entry, so the same holds there.
+ */
+function verifyMaskWithoutRule(
+  resource: Resource,
+  path: string,
+  findings: Finding[],
+  visited: Set<string>,
+): void {
+  if (!Object.hasOwn(resource.annotations ?? {}, "osl/mask")) return;
+  const fields = resource as { format?: unknown; pattern?: unknown };
+  const rules = (["format", "pattern"] as const).filter(
+    (field) => fields[field] !== undefined,
+  );
+  if (rules.length === 0) return;
+  const named = rules.join(" and ");
+  const keyPath = `${path}.annotations["osl/mask"]`;
+  visited.add(keyPath);
+  findings.push({
+    path: keyPath,
+    level: "low",
+    reason: `an element has "osl/mask" or a rule about the answer, not both: a mask only helps a respondent type and never checks the answer, so it can let a respondent type what ${named} ${rules.length === 1 ? "refuses" : "refuse"}. Keep one: ${named} if the answer must take that form, "osl/mask" if it only helps typing`,
+  });
+}
+
+/**
  * Only annotation keys are checked; values are never inspected. A key in the
  * reserved `osl/` namespace must be one the specification defines, so a typo
  * is not silently ignored. Keys in every other namespace are valid; a key
@@ -512,6 +540,7 @@ function verifyAnnotationKeys(
   findings: Finding[],
   visited: Set<string>,
 ): void {
+  verifyMaskWithoutRule(resource, path, findings, visited);
   for (const key of Object.keys(resource.annotations ?? {})) {
     if (isDefinedAnnotationKey(key)) continue;
     const keyPath = `${path}.annotations[${JSON.stringify(key)}]`;

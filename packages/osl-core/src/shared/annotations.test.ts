@@ -291,6 +291,68 @@ display "note" {
     expect(spans).toEqual(['"osl/widgets"', '"OSL/Mask"', "osl"]);
   });
 
+  it("refuses a mask together with a format or pattern, on every text form", async () => {
+    const element = (kind: string, rules: string, mask: boolean) => {
+      const shape =
+        kind === "textGrid"
+          ? '  rows = [{ value = "a", label = "A" }]\n  columns = [{ value = "x", label = "X" }]\n'
+          : kind === "textList"
+            ? "  maxEntries = 2\n"
+            : "";
+      const annotations = mask
+        ? '  annotations = { "osl/mask" = "zip" }\n'
+        : "";
+      return `${kind} "q" {\n  prompt = "Q"\n${shape}${rules}${annotations}}\n`;
+    };
+    const findings = async (source: string) => {
+      const verified = verifyProgram(await program(source));
+      return verified.triage.map((f) => [f.path, f.level, f.reasons]);
+    };
+    const conflict = (fields: string) => [
+      [
+        'program[0].annotations["osl/mask"]',
+        "low",
+        [
+          `an element has "osl/mask" or a rule about the answer, not both: a mask only helps a respondent type and never checks the answer, so it can let a respondent type what ${fields} refuses. Keep one: ${fields} if the answer must take that form, "osl/mask" if it only helps typing`,
+        ],
+      ],
+    ];
+    for (const kind of ["text", "textGrid", "textList"]) {
+      expect(
+        await findings(element(kind, '  format = "phone"\n', true)),
+        kind,
+      ).toEqual(conflict("format"));
+      expect(
+        await findings(element(kind, '  pattern = "[0-9]{5}"\n', true)),
+        kind,
+      ).toEqual(conflict("pattern"));
+      for (const [rules, mask] of [
+        ["", true],
+        ['  format = "phone"\n', false],
+        ['  pattern = "[0-9]{5}"\n', false],
+      ] as const)
+        expect(await findings(element(kind, rules, mask)), kind).toEqual([]);
+    }
+
+    // Both rules with a mask: one finding, at the mask, naming both rules.
+    const both = element(
+      "text",
+      '  format = "phone"\n  pattern = "[0-9]{5}"\n',
+      true,
+    );
+    const verified = verifyProgram(await program(both));
+    expect(verified.lowCount).toBe(1);
+    expect(verified.triage[0]!.reasons[0]).toMatch(
+      /what format and pattern refuse\. Keep one: format and pattern if/,
+    );
+    const range = sourceRangeForProgramPath(both, verified.triage[0]!.path)!;
+    expect(
+      both
+        .split("\n")
+        [range.start.line]!.slice(range.start.character, range.end.character),
+    ).toBe('"osl/mask"');
+  });
+
   it("is not accepted on a choice", async () => {
     const result = await compileHcl(`radio "pick" {
   prompt = "Pick one"

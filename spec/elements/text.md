@@ -8,7 +8,7 @@ Collects one string.
 
 `minLength` and `maxLength` bound its length in characters. `format` is one of `email`, `phone` or `url`; the host checks that the answer is a well-formed address, telephone number or URL, by its own rules. `pattern` is a regular expression the whole answer must match, written in the [portable pattern subset](../language.md#patterns); a pattern outside it is an error. `format` and `pattern` may be combined, and an answer must satisfy both. `messages` accepts `required`, `length` and `format` (which also covers `pattern`).
 
-A box sized for a paragraph is presentation: the annotation `"osl/multiline" = true`. An input mask that inserts dashes or spaces while typing is the annotation `"osl/mask"`; it never changes the stored value and is separate from `format`, which a host cannot ignore.
+A box sized for a paragraph is presentation: the annotation `"osl/multiline" = true`. An input mask that inserts dashes or spaces while typing is the annotation `"osl/mask"`: it helps a respondent type, never checks the answer and never changes the stored value. A rule about the answer is `format` or `pattern`, which a host cannot ignore; a host that shows a `format` may also help the respondent type it. An element has a mask or a rule, never both, because a mask can let a respondent type what the rule refuses: a mask together with `format` or `pattern` is a `low` finding.
 
 ```hcl
 text "email" {

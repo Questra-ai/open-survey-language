@@ -26,7 +26,7 @@ textGrid "contacts" {
 | `optOut`                 | One list of `{ value, label }` opt-outs for the whole question, as on [`text`](text.md).                   |
 | `messages`               | Wording for the failures `required` (a blank cell), `length` and `format` (failing `format` or `pattern`). |
 
-`minLength` must not exceed `maxLength`. A pattern outside the portable subset is a `low` finding. Ticking an opt-out clears and disables every cell, skips validation and satisfies a required question; one opt-out is recorded for the question. There is no opt-out per row: a respondent who knows some rows and not others leaves the unknown rows blank, which needs `optional = true`.
+`minLength` must not exceed `maxLength`. A pattern outside the portable subset is a `low` finding. As on [`text`](text.md), the grid has an input mask (`"osl/mask"`) or a rule for its cells (`format` or `pattern`), never both; a mask with either is a `low` finding. Ticking an opt-out clears and disables every cell, skips validation and satisfies a required question; one opt-out is recorded for the question. There is no opt-out per row: a respondent who knows some rows and not others leaves the unknown rows blank, which needs `optional = true`.
 
 [Initial values, editability and auto-set](../language.md#initial-values-editability-and-auto-set) defines `default`, `disabled` and `autoSet`; `when` shows the question only while it holds. A field this page does not list is an unknown attribute on this element; a grid has no `placeholder`.
 

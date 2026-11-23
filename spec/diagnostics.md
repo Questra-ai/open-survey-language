@@ -19,8 +19,9 @@ Annotation diagnostics: a bare expression or HCL template sequence inside
 `annotations` key); a key in the reserved `osl/` namespace that the
 specification does not define is a `low` finding located at that key; a key
 that does not follow the `namespace/name` convention is a `medium` finding
-located at that key. Keys in any other namespace produce no diagnostic, and
-values are never checked.
+located at that key; `"osl/mask"` on an element that also has `format` or
+`pattern` is a `low` finding located at the mask key. Keys in any other
+namespace produce no diagnostic, and values are never checked.
 
 Plain-text diagnostics: an HCL template sequence in a
 [plain-text field](language.md#plain-text) is a `parse` error located at the

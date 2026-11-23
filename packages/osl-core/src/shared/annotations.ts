@@ -91,7 +91,7 @@ export const OSL_ANNOTATION_KEYS = {
   "osl/mask": {
     value: 'a mask name, such as `"phone"`',
     description:
-      "Helps a respondent type, for example by adding dashes and spaces. The stored value is the unformatted one, so a mask never changes the data; a rule about the data is a `format` or `pattern`, not a mask.",
+      "Helps a respondent type, for example by adding dashes and spaces, and never checks the answer. The stored value is the unformatted one, so a mask never changes the data. A rule about the answer is a `format` or `pattern`, and an element has a mask or a rule, never both.",
   },
 } as const satisfies Record<string, { value: string; description: string }>;
 /** @public */
