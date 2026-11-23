@@ -87,6 +87,57 @@ describe("renderExpression", () => {
     expect(parse(rendered)).toEqual(parse(source));
   });
 
+  // A template is written between backticks, the form the parser reads as
+  // one, so it stays a template wherever it sits in an expression.
+  it.each([
+    "`Hello, ${Q1.value}!`",
+    "`${Q1.value}`",
+    "`${a}${b}`",
+    "`no slots`",
+    'Q1.answered ? `Hello, ${Q1.value}!` : "Hello"',
+    "concat([`a ${Q1.value}`], [`b ${Q2.value} c`])",
+    "contains(`${a}-${b}`, c) && d",
+    "`a ${b}` == c",
+    "lower(`${a.label} (${b.label})`)",
+    "{ label: `Pick ${n.value}`, value: 1 }",
+    "[for c in Q1.selected : `${c.label}: ${c.value}`]",
+    "`${a ? `yes ${b}` : c} done`",
+    "`${(a || b) && c} and ${[1, 2]}`",
+    "`sum ${a + b * c}`",
+  ])("keeps the template in %s", (source) => {
+    const rendered = renderExpression(parse(source));
+    expect(rendered).toBe(source);
+    expect(parse(rendered)).toEqual(parse(source));
+  });
+
+  it("escapes template text so it reads back as the same text", () => {
+    const tpl = (...quasis: string[]): Node => ({
+      t: "tpl",
+      quasis,
+      exprs: quasis.slice(1).map(() => ({ t: "ident", name: "x" }) as Node),
+    });
+    for (const node of [
+      tpl("a `tick` and a \\ slash"),
+      tpl("costs $", " or ${literal}, {braces} and $"),
+      tpl('say "hi"\nnext\tline\r', " 'end'"),
+      tpl("", ""),
+      tpl("  and \u0001"),
+    ]) {
+      const rendered = renderExpression(node);
+      expect(rendered.startsWith("`") && rendered.endsWith("`")).toBe(true);
+      expect(rendered).not.toContain("\n");
+      expect(parse(rendered)).toEqual(node);
+      // And nested in another expression.
+      const nested: Node = { t: "arr", items: [node, { t: "lit", v: 1 }] };
+      expect(parse(renderExpression(nested))).toEqual(nested);
+    }
+  });
+
+  it("leaves a string that only looks like a template a string", () => {
+    const source = 'concat(["a ${Q1.value}"], "`b`")';
+    expect(renderExpression(parse(source))).toBe(source);
+  });
+
   it("writes no parentheses the grouping does not need", () => {
     expect(renderExpression(parse("((a * b) + c) > (d) && (!(e))"))).toBe(
       "a * b + c > d && !e",

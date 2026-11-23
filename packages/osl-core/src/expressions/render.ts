@@ -182,16 +182,42 @@ function renderNode(
       return `{for ${iterationVariables(node)} in ${r(node.source)} : ${key} => ${r(node.valueExpr)}${spread}${filter}}`;
     }
     case "tpl":
-      return node.quasis
+      // Between backticks, the form the parser reads as a template: without
+      // them the text and its slots would run into the surrounding
+      // expression.
+      return `\`${node.quasis
         .map((quasi, index) =>
           index < node.exprs.length
-            ? `${JSON.stringify(quasi).slice(1, -1)}\${${r(node.exprs[index]!)}}`
-            : JSON.stringify(quasi).slice(1, -1),
+            ? `${templateText(quasi)}\${${r(node.exprs[index]!)}}`
+            : templateText(quasi),
         )
-        .join("");
+        .join("")}\``;
     case "unknown":
       return node.raw;
   }
+}
+
+/**
+ * The static text of a template, escaped so the parser reads the same text
+ * back: a backtick would end the template, `${` would open a slot and a
+ * backslash would start an escape. Line breaks are written as escapes to
+ * keep the expression on one line.
+ */
+function templateText(text: string): string {
+  let out = "";
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i]!;
+    const code = char.charCodeAt(0);
+    if (char === "\\" || char === "`") out += `\\${char}`;
+    else if (char === "$" && text[i + 1] === "{") out += "\\$";
+    else if (char === "\n") out += "\\n";
+    else if (char === "\r") out += "\\r";
+    else if (char === "\t") out += "\\t";
+    else if (code < 0x20 || code === 0x2028 || code === 0x2029)
+      out += `\\u${code.toString(16).padStart(4, "0")}`;
+    else out += char;
+  }
+  return out;
 }
 
 function iterationVariables(node: {
