@@ -11,10 +11,13 @@ import { IdentifierSchema, type Identifier } from "./identifier.ts";
  */
 export class HclAttributeError extends Error {
   readonly attribute: string;
-  constructor(attribute: string, message: string) {
+  /** The template sequence the error is about, when it is about one. */
+  readonly fragment: string | undefined;
+  constructor(attribute: string, message: string, fragment?: string) {
     super(message);
     this.name = "HclAttributeError";
     this.attribute = attribute;
+    this.fragment = fragment;
   }
 }
 

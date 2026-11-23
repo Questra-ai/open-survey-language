@@ -109,7 +109,9 @@ See the [specification](spec/README.md).
   `file("name")` is written only as `table.from`. See the
   [expression reference](spec/expressions.md).
 - **Content** is CommonMark Markdown with `<u>`, `<br>` and a colour-only
-  `<span>` as the only HTML.
+  `<span>` as the only HTML. Plain text (`metadata.name`, a `placeholder`, a
+  `prefix` or `suffix` and an `outcome`'s `label`) is shown as written and is
+  never piped: a `${…}` slot in it is an error.
 - **Annotations** are presentation data on every element that a host may
   ignore; an annotation never changes what OSL defines and holds nothing a
   respondent reads. Keys are namespaced; a key without a namespace is a

@@ -16,7 +16,7 @@ outcome "underage" {
 }
 ```
 
-`disposition` is required: `complete`, `screenOut` or `overQuota`. It is how the ending counts towards sample size, quotas and payment, and it is stated once, here. `label` is an optional name for reporting; it is plain text and is not offered to translators. `message` is the optional closing text the respondent reads; it is content, so it can pipe values, and it is translated.
+`disposition` is required: `complete`, `screenOut` or `overQuota`. It is how the ending counts towards sample size, quotas and payment, and it is stated once, here. `label` is an optional name for reporting; it is [plain text](../language.md#plain-text), never piped, and is not offered to translators. `message` is the optional closing text the respondent reads; it is content, so it can pipe values, and it is translated.
 
 Like every element, it accepts [`annotations`](../language.md#annotations). Its `message` is translated in a [translation file](../language.md#translations); its `label` is not.
 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { decodeLiteralText } from "./literal-text.ts";
 
 /** A JSON-compatible value: string, number, boolean, null, list or object. */
 export type AnnotationValue =
@@ -133,21 +134,13 @@ export class AnnotationLiteralError extends Error {
  * and `%%{` yield a literal `${` and `%{`.
  */
 function literalString(raw: string, where: string): string {
-  let out = "";
-  for (let i = 0; i < raw.length; i += 1) {
-    const two = raw.slice(i, i + 2);
-    const three = raw.slice(i, i + 3);
-    if (three === "$${" || three === "%%{") {
-      out += three.slice(1);
-      i += 2;
-    } else if (two === "${" || two === "%{") {
-      throw new AnnotationLiteralError(
-        `${where} must be a literal: annotations are opaque, not expressions or templates. Write \`${two[0]}${two}\` for a literal \`${two}\``,
-        two,
-      );
-    } else out += raw[i];
-  }
-  return out;
+  const decoded = decodeLiteralText(raw);
+  if ("text" in decoded) return decoded.text;
+  const two = decoded.sequence;
+  throw new AnnotationLiteralError(
+    `${where} must be a literal: annotations are opaque, not expressions or templates. Write \`${two[0]}${two}\` for a literal \`${two}\``,
+    two,
+  );
 }
 
 function literalValue(raw: unknown, where: string): AnnotationValue {

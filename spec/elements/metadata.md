@@ -13,8 +13,8 @@ metadata {
 }
 ```
 
-`name` is the study's name, plain text that can be translated. It is not an
-element name. `locale` is the source locale: the language the survey's text is
+`name` is the study's name, [plain text](../language.md#plain-text) that can
+be translated and is never piped. It is not an element name. `locale` is the source locale: the language the survey's text is
 written in, `en-US` when left out. The target locales are those that have any
 [translation](../language.md#translations).
 

@@ -6,7 +6,7 @@ Collects one number.
 
 ## Fields
 
-`integer = true` allows only whole numbers. `min` and `max` are the smallest and largest allowed answers, written as number literals; with `integer = true` they must be whole numbers, and `min` must not exceed `max`. `messages` accepts `required` and `range`. `prefix` and `suffix` are wording shown before and after the box, such as `"$"` or `"%"`; they are plain, translatable text.
+`integer = true` allows only whole numbers. `min` and `max` are the smallest and largest allowed answers, written as number literals; with `integer = true` they must be whole numbers, and `min` must not exceed `max`. `messages` accepts `required` and `range`. `prefix` and `suffix` are wording shown before and after the box, such as `"$"` or `"%"`; they are [plain text](../language.md#plain-text), translatable and never piped.
 
 ```hcl
 number "age" {

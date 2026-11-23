@@ -173,6 +173,9 @@ export function checkNumericBounds(
         });
 }
 
+/** The plain fields that hold text a respondent reads, never piped. */
+const PLAIN_TEXT_FIELDS: ReadonlySet<string> = new Set(["prefix", "suffix"]);
+
 /** HCL → IR for the shared fields and the plain fields an element lists. */
 export function readTypedInputFields(
   kind: string,
@@ -187,13 +190,16 @@ export function readTypedInputFields(
   const out: Record<string, unknown> = {
     ...readInputFields(kind, name, body, ctx),
   };
-  const placeholder = ctx.readContent(body.placeholder);
-  if (placeholder !== undefined) out.placeholder = placeholder;
+  if (body.placeholder !== undefined && body.placeholder !== null)
+    out.placeholder = ctx.readPlainText(body.placeholder, "placeholder");
   if (body.optOut !== undefined) out.optOut = readOptOut(body.optOut, ctx);
   if (body.messages !== undefined)
     out.messages = readMessages(body.messages, ctx);
   for (const key of plainFields)
-    if (body[key] !== undefined) out[key] = ctx.mapValue(body[key]);
+    if (body[key] !== undefined)
+      out[key] = PLAIN_TEXT_FIELDS.has(key)
+        ? ctx.readPlainText(body[key], key)
+        : ctx.mapValue(body[key]);
   for (const key of expressionFields)
     if (body[key] !== undefined)
       out[key] = ctx.requireRuntimeExpression(body[key], key);

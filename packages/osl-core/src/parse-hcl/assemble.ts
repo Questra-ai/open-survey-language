@@ -30,11 +30,12 @@ import { isNestedBodyKind, NESTED_BODY_KEY } from "../resources/nested-body.ts";
 import { isObject, toNumber as toNumberRaw } from "./helpers.ts";
 import {
   readContent,
+  readPlainText,
   requireRuntimeExpression,
   stripInterp,
   unwrapRuntimeExpression,
 } from "./interp.ts";
-import type { ScannedBlock } from "./scanner.ts";
+import type { ScannedAttribute, ScannedBlock } from "./scanner.ts";
 import {
   asValidation,
   mapChoice,
@@ -163,9 +164,11 @@ function assembleBlock(
     resource = spec.fromHcl(block.label, body, ctx) as Resource;
   } catch (e) {
     if (!(e instanceof HclAttributeError)) throw e;
-    throw new Error(
-      `${attributeErrorLocation(source, block, e.attribute)}${e.message}`,
-    );
+    const location =
+      (e.fragment !== undefined
+        ? templateSequenceLocation(source, block, e.attribute, e.fragment)
+        : undefined) ?? attributeErrorLocation(source, block, e.attribute);
+    throw new Error(`${location}${e.message}`);
   }
   return {
     ...resource,
@@ -215,23 +218,52 @@ function annotationErrorLocation(
     .find((candidate) => candidate.offset === block.offset)
     ?.attributes.find((candidate) => candidate.key === "annotations");
   if (!attr) return "";
-  let range = attr.keyRange;
-  if (fragment !== undefined) {
-    const start = attr.valueOffset ?? attr.offset;
-    const text = source.slice(start, attr.endOffset);
-    const escape = fragment[0] === "$" ? "\\$" : "%";
-    const at = text.search(new RegExp(`(?<!${escape})${escape}\\{`));
-    if (at >= 0) {
-      const before = source.slice(0, start + at);
-      const line = before.split("\n").length - 1;
-      const character = before.length - (before.lastIndexOf("\n") + 1);
-      range = {
-        start: { line, character },
-        end: { line, character: character + fragment.length },
-      };
-    }
-  }
+  const range =
+    (fragment !== undefined
+      ? templateSequenceRange(source, attr, fragment)
+      : undefined) ?? attr.keyRange;
   return `survey.osl:${range.start.line + 1},${range.start.character + 1}-${range.end.character + 1}: `;
+}
+
+/**
+ * `survey.osl:L,C-C: ` prefix pointing at the first unescaped template
+ * sequence in one attribute's value, or undefined when the value has none
+ * (a bare expression is written without one).
+ */
+function templateSequenceLocation(
+  source: string | undefined,
+  block: ScannedBlock,
+  key: string,
+  fragment: string,
+): string | undefined {
+  if (source === undefined) return undefined;
+  const attr = scanProgramBlocksFlat(source)
+    .find((candidate) => candidate.offset === block.offset)
+    ?.attributes.find((candidate) => candidate.key === key);
+  const range = attr && templateSequenceRange(source, attr, fragment);
+  return range
+    ? `survey.osl:${range.start.line + 1},${range.start.character + 1}-${range.end.character + 1}: `
+    : undefined;
+}
+
+/** The range of the first unescaped `${` or `%{` in an attribute's value. */
+function templateSequenceRange(
+  source: string,
+  attr: ScannedAttribute,
+  fragment: string,
+): ScannedAttribute["keyRange"] | undefined {
+  const start = attr.valueOffset ?? attr.offset;
+  const text = source.slice(start, attr.endOffset);
+  const escape = fragment[0] === "$" ? "\\$" : "%";
+  const at = text.search(new RegExp(`(?<!${escape})${escape}\\{`));
+  if (at < 0) return undefined;
+  const before = source.slice(0, start + at);
+  const line = before.split("\n").length - 1;
+  const character = before.length - (before.lastIndexOf("\n") + 1);
+  return {
+    start: { line, character },
+    end: { line, character: character + fragment.length },
+  };
 }
 
 function makeHclMapContext(): HclMapContext {
@@ -243,6 +275,7 @@ function makeHclMapContext(): HclMapContext {
     unwrapRuntimeExpression,
     requireRuntimeExpression,
     readContent,
+    readPlainText,
     readElementFields,
     mapChoiceSource,
     mapChoiceEntries,

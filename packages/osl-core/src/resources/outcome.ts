@@ -68,7 +68,7 @@ export const outcomeKind = defineResource<OutcomeResource>({
   members: {},
   fromHcl(label, body, ctx) {
     const disposition = ctx.stripInterp(body["disposition"]);
-    const reportingLabel = ctx.stripInterp(body["label"]);
+    const reportingLabel = ctx.readPlainText(body["label"], "label");
     const message = ctx.readContent(body["message"]);
     return {
       kind: "outcome",

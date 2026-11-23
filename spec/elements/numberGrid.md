@@ -29,7 +29,7 @@ numberGrid "points" {
 | `min`, `max`       | The smallest and largest number allowed in each cell, as number literals.                                                                                                 |
 | `rowSum`           | What the cells of each row must add up to: a number or an expression. It needs `columns`.                                                                                 |
 | `columnSum`        | What the cells of each column must add up to; without `columns`, what all the cells add up to.                                                                            |
-| `prefix`, `suffix` | Wording shown before and after each cell, such as `"$"` or `"%"`. Translatable.                                                                                           |
+| `prefix`, `suffix` | Wording shown before and after each cell, such as `"$"` or `"%"`. [Plain text](../language.md#plain-text), translatable.                                                  |
 | `optOut`           | One list of `{ value, label }` opt-outs for the whole question, as on [`number`](number.md).                                                                              |
 | `messages`         | Wording for the failures `required` (a blank cell), `range` (a cell outside `min` and `max`) and `sum` (a row or column that does not add up to `rowSum` or `columnSum`). |
 

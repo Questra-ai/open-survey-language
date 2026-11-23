@@ -19,6 +19,8 @@
  *     "@example/std/demographics"`) are read with a no-op `stripInterp`.
  */
 import type { Expression } from "../shared/index.ts";
+import { decodeLiteralText } from "../shared/literal-text.ts";
+import { HclAttributeError } from "../shared/name-reference.ts";
 
 /**
  * If `v` is a whole-string template (`"${expr}"`), strip the wrapper and
@@ -172,4 +174,26 @@ export function readContent(raw: unknown): string | undefined {
     );
   }
   return raw.replace(/\$\$\{/g, "${");
+}
+
+/**
+ * Read a plain-text attribute (`metadata.name`, a `placeholder`, a `prefix`
+ * or `suffix`, an `outcome`'s `label`): text shown as written, never piped
+ * or evaluated. The HCL escapes are decoded to the literal text they stand
+ * for; an interpolation, a directive or a bare expression is refused, since
+ * nothing would ever evaluate it. A value that is not a string is returned
+ * as it is, for the schema to report.
+ */
+export function readPlainText(raw: unknown, attribute: string): unknown {
+  if (typeof raw !== "string") return raw;
+  const decoded = decodeLiteralText(raw);
+  if ("text" in decoded) return decoded.text;
+  const two = decoded.sequence;
+  throw new HclAttributeError(
+    attribute,
+    two === "${"
+      ? `${attribute} is plain text, shown as written: it cannot pipe a value or hold an expression. Write \`$${two}\` for a literal \`${two}\``
+      : `${attribute} is plain text, shown as written: it cannot hold a template directive. Write \`%${two}\` for a literal \`${two}\``,
+    two,
+  );
 }

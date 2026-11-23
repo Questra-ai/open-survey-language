@@ -307,6 +307,27 @@ HTML maps content as CommonMark does, with these points fixed:
 | `<u>`, `<br>`, the restricted `<span>`   | Themselves                                                                          |
 | A slot value                             | Text, escaped by the host; a slot never introduces markup                           |
 
+### Plain text
+
+Five fields hold **plain text**, not content: `metadata.name`, a
+`placeholder`, the `prefix` and `suffix` of `number` and `numberGrid`, and an
+`outcome`'s `label`. Plain text is shown as written. It is not Markdown and it
+is never piped: a `${…}` slot, a `%{…}` directive or a bare expression in it is
+an error, because nothing would evaluate it. The escapes `$${` and `%%{` write
+a literal `${` and `%{`. Wording that pipes a value belongs in a content field,
+such as `prompt` or `instructions`.
+
+```hcl invalid parse
+text "city" {
+  prompt = "Which city do you live in?"
+}
+
+number "rent" {
+  prompt = "What is your monthly rent in ${city.value}?"
+  suffix = "a month in ${city.value}" # error: plain text is not piped
+}
+```
+
 ## Choices and groups
 
 `radio`, `checkbox` and `rank` share these rules; a grid's `rows` and
@@ -406,8 +427,8 @@ unlabelled answers of one type: [`textList`](elements/textList.md) and
 [`numberList`](elements/numberList.md). Besides `prompt`, `instructions`,
 `when`, `default`, `disabled`, `autoSet` and `optional`, each accepts:
 
-- `placeholder`: plain text shown in an empty box. It is translatable and is
-  not an answer.
+- `placeholder`: [plain text](#plain-text) shown in an empty box. It is
+  translatable and is not an answer.
 - `optOut`: a list of `{ value, label }` entries, such as
   `[{ value = "dk", label = "Don't know" }]`. Ticking one clears the answer,
   skips validation and satisfies a required question; its value is recorded
@@ -782,8 +803,9 @@ counts as translated for it.
 
 A field is translatable exactly when its schema marks it as human-readable:
 **content** (prompts, instructions, labels, messages, display content: text
-that can pipe values) or **plain text** without piping (`metadata.name`, a
-`placeholder`, the `prefix` and `suffix` of `number` and `numberGrid`). The
+that can pipe values) or [**plain text**](#plain-text) without piping
+(`metadata.name`, a `placeholder`, the `prefix` and `suffix` of `number` and
+`numberGrid`). The
 [dynamic-field inventory](dynamic-fields.json) lists every such field of every
 element. A field with empty source text is not translated. Names, choice
 values, expressions, annotations and an `outcome`'s `label` are never

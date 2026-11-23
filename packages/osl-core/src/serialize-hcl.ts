@@ -156,6 +156,12 @@ function serializeResourceAttribute(
     ).find((site) => site.path === key);
   if (site?.contract.kind === "expression" && typeof value === "string")
     return `${indent(depth)}${formatKey(key)} = ${value}`;
+  // Plain text is literal: a template sequence in it is written escaped.
+  if (
+    typeof value === "string" &&
+    (site?.contract.kind === "text" || (kind === "outcome" && key === "label"))
+  )
+    return `${indent(depth)}${formatKey(key)} = ${quoteOpaque(value)}`;
   return serializeAttribute(key, value, depth, parentKey);
 }
 
@@ -255,6 +261,7 @@ function serializeOpaque(value: unknown, depth: number): string {
     .join("\n")}\n${indent(depth)}}`;
 }
 
+/** A quoted literal: HCL template sequences in the text are escaped. */
 function quoteOpaque(value: string): string {
   let out = '"';
   for (let i = 0; i < value.length; i += 1) {

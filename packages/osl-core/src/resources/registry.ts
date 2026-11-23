@@ -167,6 +167,12 @@ export type HclMapContext = {
    * stripping, no escaping.
    */
   readContent(raw: unknown): string | undefined;
+  /**
+   * Read a plain-text attribute: literal text, never piped. Decodes the HCL
+   * escapes and refuses an interpolation, a directive or a bare expression.
+   * A value that is not a string is returned as it is.
+   */
+  readPlainText(raw: unknown, attribute: string): unknown;
 
   readElementFields(
     body: Record<string, unknown>,

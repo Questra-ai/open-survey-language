@@ -128,4 +128,27 @@ describe("typed input authoring", () => {
         ?.detail,
     ).toContain("string | null");
   });
+
+  it("reports a pipe in a placeholder at the pipe, and leaves a piped prompt alone", async () => {
+    const text =
+      'text "city" {\n  prompt = "Which city?"\n}\ntext "street" {\n  prompt = "Which street in ${city.value}?"\n  placeholder = "A street in ${city.value}"\n}\n';
+    const result = await service.diagnostics(text);
+    expect(
+      result.diagnostics.map((d) => [
+        d.severity,
+        d.code,
+        text.slice(d.start, d.end),
+      ]),
+    ).toEqual([["error", "parse", "${"]]);
+    expect(result.diagnostics[0]!.range.start).toEqual({
+      line: 5,
+      character: 29,
+    });
+    expect(result.diagnostics[0]!.message).toContain(
+      "placeholder is plain text, shown as written",
+    );
+
+    const valid = text.replace(' in ${city.value}"\n}\n', '"\n}\n');
+    expect((await service.diagnostics(valid)).diagnostics).toEqual([]);
+  });
 });

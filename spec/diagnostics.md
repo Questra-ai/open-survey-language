@@ -22,6 +22,11 @@ that does not follow the `namespace/name` convention is a `medium` finding
 located at that key. Keys in any other namespace produce no diagnostic, and
 values are never checked.
 
+Plain-text diagnostics: an HCL template sequence in a
+[plain-text field](language.md#plain-text) is a `parse` error located at the
+template sequence; a bare expression there is a `parse` error located at the
+value.
+
 Translation diagnostics: for each target locale (each locale that has any
 translation), missing translations are a `medium` finding per element, located
 at the element; an orphaned entry (no such element or

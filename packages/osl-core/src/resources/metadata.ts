@@ -31,7 +31,7 @@ export const metadataKind: ResourceKindSpec<MetadataResource> =
     fromHcl(_label, body, ctx) {
       return {
         kind: "metadata",
-        name: ctx.stripInterp(body["name"]) as string,
+        name: ctx.readPlainText(body["name"], "name") as string,
         locale:
           (ctx.stripInterp(body["locale"]) as string | undefined) ?? "en-US",
       };

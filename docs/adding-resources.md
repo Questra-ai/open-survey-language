@@ -45,7 +45,8 @@ Fields are ordinary Zod schemas. Three helpers mark what is not plain data:
 - `ContentSchema` for content: Markdown with `${…}` slots. It is translatable
   and its slots and markup are checked.
 - `DisplayTextSchema` for plain human-readable text without slots, such as a
-  `placeholder`. It is translatable.
+  `placeholder`. It is translatable. Map it with `ctx.readPlainText`, which
+  reads it as literal text and refuses a slot.
 - `expressionField(result, options)` for an expression, where `result` is the
   type the expression must produce: a Zod schema, a type name such as
   `"boolean"`, or `"resourceValue"` for the element's own value type (used by
