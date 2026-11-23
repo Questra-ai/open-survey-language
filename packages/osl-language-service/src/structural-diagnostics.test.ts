@@ -61,6 +61,73 @@ forEach "loop" {
     expect(text.slice(offset, offset + "bogus".length)).toBe("bogus");
   });
 
+  it("reports an attribute written outside any element", () => {
+    const text = `stray = "value"
+
+metadata {
+  name = "Survey"
+}
+
+number "age" {
+  prompt = "How old are you?"
+}
+limit = 3
+`;
+    const index = createTextIndex(text);
+    expect(
+      structuralDiagnostics(text).map((item) => [
+        item.code,
+        item.severity,
+        item.message,
+        text.slice(
+          index.offsetAt(item.range.start),
+          index.offsetAt(item.range.end),
+        ),
+      ]),
+    ).toEqual([
+      [
+        "unknown-attribute",
+        "error",
+        'Attribute "stray" is outside any element. A survey is made of elements; write the attribute inside the element it belongs to.',
+        "stray",
+      ],
+      [
+        "unknown-attribute",
+        "error",
+        'Attribute "limit" is outside any element. A survey is made of elements; write the attribute inside the element it belongs to.',
+        "limit",
+      ],
+    ]);
+  });
+
+  it("does not take text inside elements, strings or comments for a top-level attribute", () => {
+    const text = `# note = "a comment"
+/* other = 1 */
+metadata {
+  name = "a = b"
+}
+
+page "intro" {
+  minSeconds = 5
+
+  display "welcome" {
+    content = <<EOT
+    total = 3
+    EOT
+    annotations = { "acme/theme" = "dark" }
+  }
+}
+
+quota "sample" {
+  cell "young" {
+    when  = true
+    limit = 10
+  }
+}
+`;
+    expect(structuralDiagnostics(text)).toEqual([]);
+  });
+
   it.each(["radio", "checkbox", "rank"])(
     "reports a typed input's fields as unknown on %s and accepts order",
     (kind) => {

@@ -8,7 +8,7 @@ then the canonical verifier. CLI and both editors consume these results.
 | Code                | Severity | Condition                                                                                     |
 | ------------------- | -------- | --------------------------------------------------------------------------------------------- |
 | `unknown-kind`      | error    | Unregistered resource block                                                                   |
-| `unknown-attribute` | error    | Attribute outside the kind's HCL field contract                                               |
+| `unknown-attribute` | error    | Attribute outside the kind's HCL field contract, or written outside any element               |
 | `parse`             | error    | Invalid HCL or failed HCL-to-resource mapping                                                 |
 | `schema`            | error    | Required fields, types, bounds or semantic schema refinements fail                            |
 | `low`               | error    | Low-confidence verifier finding, including invalid references, scope, shapes or control rules |

@@ -23,6 +23,7 @@ export {
   findMatchingBrace,
   scanProgramSource,
   scanProgramBlocksFlat,
+  scanTopLevelAttributes,
   scanTopLevelBlocks,
   scanUnknownResourceBlocks,
   type ScannedAttribute,

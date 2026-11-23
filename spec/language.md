@@ -16,8 +16,9 @@ attributes, quoted strings and heredocs, lists, objects, numbers, booleans,
 rules. Text that HCL accepts is not necessarily valid OSL: every block, field
 and expression is also checked against the rules below.
 
-Each top-level block is an element. Its block type is the element's kind and
-its one quoted label is its name:
+Each top-level block is an element, and nothing else is written at the top
+level: an attribute outside any element is an unknown attribute. A block's
+type is the element's kind and its one quoted label is its name:
 
 ```hcl
 number "age" {

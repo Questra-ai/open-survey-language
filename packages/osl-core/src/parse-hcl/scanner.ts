@@ -250,6 +250,14 @@ export function scanProgramSource(src: string): ScannedSourceBlock[] {
   return out;
 }
 
+/**
+ * Attributes written at the top level of the source, outside every block.
+ * A survey is made of elements only, so each of these is misplaced.
+ */
+export function scanTopLevelAttributes(src: string): ScannedAttribute[] {
+  return scanBlockAttributes(src, 0, src.length, createTextIndex(src));
+}
+
 export function scanBlockAttributes(
   src: string,
   startOffset: number,

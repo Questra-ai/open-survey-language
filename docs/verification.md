@@ -31,8 +31,9 @@ Node. Local runs write reports, a screenshot and the VSIX to the ignored
    into a tree; a syntax error is a `parse` diagnostic.
 2. **Structure.** The language service's structural pass
    (`packages/osl-language-service/src/structural-diagnostics.ts`) reports
-   unknown elements and unknown attributes, with their ranges. The attributes a
-   kind accepts are derived from its schema (`hclAttributesForKind`).
+   unknown elements, unknown attributes and attributes written outside any
+   element, with their ranges. The attributes a kind accepts are derived from
+   its schema (`hclAttributesForKind`).
 3. **Map.** `compileHcl` (`packages/osl-core/src/parse-hcl/`) scans the source
    for block order, then calls each kind's `fromHcl` to build the normalized
    survey. A mapping error is a `parse` diagnostic. Invalid source is reported,

@@ -17,7 +17,7 @@ See the [specification](spec/README.md).
   `choiceList`, `param`, `var`, `table` and `custom` for content and data; and
   `outcome`, `terminate`, `skip` and `quota` for routing. A name the language
   does not have is reported as an unknown element, attribute, member or
-  function.
+  function, and so is an attribute written outside any element.
 - **Structure.** `metadata` holds the survey's `name` and source `locale`. A
   `page` is one screen: its elements are nested blocks inside it, it takes
   `minSeconds` and `when`, and it never holds another page. An element written
