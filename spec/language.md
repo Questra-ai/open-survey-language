@@ -278,7 +278,12 @@ survey.
 As in every HCL quoted string, `$${` and `%%{` write a literal `${` and `%{`:
 `"Type $${name} here"` reads "Type ${name} here", and holds no slot. The
 normalized form keeps content as written, escapes included, so whatever
-renders it writes the literal text the escape stands for.
+renders it writes the literal text the escape stands for. The same holds for
+a string choice `value` and an inline table cell: the normalized form keeps
+`$${` and `%%{` in them as written, and whatever reads the value reads the
+literal `${` and `%{` they stand for. An expression field written as a
+quoted string with no slot, such as `default = "Costs $${amount}"`, holds
+its text with the escapes decoded.
 
 Raw HTML is not part of content, with three exceptions for what Markdown
 cannot express:

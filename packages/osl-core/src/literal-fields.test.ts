@@ -133,4 +133,20 @@ table "stores" {
     ).toEqual([]);
     expect(await findings(table('"store-1"'))).toEqual([]);
   });
+
+  it("keeps an escaped ${ in a value or cell as written, as content does", async () => {
+    for (const source of [
+      radio('{ value = "$${code}", label = "Acme" }'),
+      table('"$${code}"'),
+    ]) {
+      const result = await compileHcl(source);
+      expect(result.error).toBeUndefined();
+      const program = ProgramSchema.parse(result.program);
+      expect(JSON.stringify(program)).toContain('"$${code}"');
+      expect(verifyProgram(program).triage).toEqual([]);
+      const again = await compileHcl(serializeProgramToHcl(program));
+      expect(again.error).toBeUndefined();
+      expect(ProgramSchema.parse(again.program)).toEqual(program);
+    }
+  });
 });
