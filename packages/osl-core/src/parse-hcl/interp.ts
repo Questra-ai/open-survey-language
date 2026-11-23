@@ -50,6 +50,19 @@ export function stripInterp(v: unknown): unknown {
   return inner;
 }
 
+/**
+ * The source of the expression a value is, when it is one: hcl2json writes a
+ * bare expression (`value = city.value`, or the same as `"${city.value}"`)
+ * as one whole `${…}` slot. A number, a boolean or null in a slot is not
+ * reported, as `stripInterp` reads it as that value.
+ */
+export function bareExpression(raw: unknown): string | undefined {
+  if (typeof raw !== "string" || !raw.startsWith("${")) return undefined;
+  if (findContentTemplateSlotEnd(raw, 0) !== raw.length - 1) return undefined;
+  const value = stripInterp(raw);
+  return typeof value === "string" ? value.trim() : undefined;
+}
+
 export function unescapeHclString(s: string): string {
   return s.replace(/\\(.)/g, (_, c) => {
     if (c === "n") return "\n";
@@ -232,5 +245,24 @@ export function readPlainText(raw: unknown, attribute: string): unknown {
       ? `${attribute} is plain text, shown as written: it cannot pipe a value or hold an expression. Write \`$${two}\` for a literal \`${two}\``
       : `${attribute} is plain text, shown as written: it cannot hold a template directive. Write \`%${two}\` for a literal \`${two}\``,
     two,
+  );
+}
+
+/**
+ * Read a `pattern`: a regular expression, fixed when the survey is written.
+ * The HCL escapes are decoded; an interpolation, a directive or a bare
+ * expression is refused, as nothing would evaluate it and the portable
+ * pattern subset has no `${` or `%{` (`$` is the end anchor, and `{` starts
+ * a count). A value that is not a string is returned for the schema to
+ * report.
+ */
+export function readPattern(raw: unknown): unknown {
+  if (typeof raw !== "string") return raw;
+  const decoded = decodeLiteralText(raw);
+  if ("text" in decoded) return decoded.text;
+  throw new HclAttributeError(
+    "pattern",
+    "pattern is a regular expression, fixed when the survey is written: it cannot pipe a value or hold an expression or a template directive. To match `$` or `{` as a character, escape it: `\\$`, `\\{`",
+    decoded.sequence,
   );
 }

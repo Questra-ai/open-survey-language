@@ -151,4 +151,23 @@ describe("typed input authoring", () => {
     const valid = text.replace(' in ${city.value}"\n}\n', '"\n}\n');
     expect((await service.diagnostics(valid)).diagnostics).toEqual([]);
   });
+
+  it("reports a pipe in a pattern at the pipe, and accepts an anchored pattern", async () => {
+    const text =
+      'text "city" {\n  prompt = "Which city?"\n}\ntext "zip" {\n  prompt = "Postcode?"\n  pattern = "[0-9]{5}${city.value}"\n}\n';
+    const result = await service.diagnostics(text);
+    expect(
+      result.diagnostics.map((d) => [
+        d.severity,
+        d.code,
+        text.slice(d.start, d.end),
+      ]),
+    ).toEqual([["error", "parse", "${"]]);
+    expect(result.diagnostics[0]!.message).toContain(
+      "pattern is a regular expression, fixed when the survey is written",
+    );
+
+    const valid = text.replace("${city.value}", "$");
+    expect((await service.diagnostics(valid)).diagnostics).toEqual([]);
+  });
 });

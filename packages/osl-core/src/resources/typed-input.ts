@@ -199,7 +199,9 @@ export function readTypedInputFields(
     if (body[key] !== undefined)
       out[key] = PLAIN_TEXT_FIELDS.has(key)
         ? ctx.readPlainText(body[key], key)
-        : ctx.mapValue(body[key]);
+        : key === "pattern"
+          ? ctx.readPattern(body[key])
+          : ctx.mapValue(body[key]);
   for (const key of expressionFields)
     if (body[key] !== undefined)
       out[key] = ctx.requireRuntimeExpression(body[key], key);

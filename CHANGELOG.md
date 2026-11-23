@@ -39,13 +39,15 @@ See the [specification](spec/README.md).
   are fields of the typed inputs. `validation` holds `{ expression, message }`
   rules on every question; `messages` rewords the built-in failures, with only
   the keys an element's failures need. A `pattern` is limited to the
-  regular-expression subset every engine shares. `default`, `disabled` and
+  regular-expression subset every engine shares, and is fixed text: a `${…}`
+  slot or an expression in it is an error. `default`, `disabled` and
   `autoSet` set a question's initial value, its editability, and an answer
   that skips it.
 - **Choices.** On `radio`, `checkbox` and `rank`, `choices` is a literal list
   or any expression that produces one (`brands.choices`, `Q1.selected`,
   `concat(Q7.shown, [ … ])`). A list holds choices and groups
-  (`{ key, label, order, locked, choices }`); a choice may be `locked`,
+  (`{ key, label, order, locked, choices }`), whose values and keys are
+  written as they are, never as an expression; a choice may be `locked`,
   conditional (`when`), carry an `otherSpecify` write-in (required when the
   choice is picked, unless `required = false`) or end the survey
   (`terminate = true`, or `terminate = { outcome = x, message = "…" }` with
@@ -88,8 +90,8 @@ See the [specification](spec/README.md).
   `choices` and `default`, and outputs `value`, `supplied` and `selected`. A
   `var` is an `expression` with an optional, inferred `type`, may hold a
   record, and may label its values with `choices`. A `table` holds inline
-  `rows` or a file, and may declare its `columns`, against which every lookup
-  is checked without opening the file. A `custom` element stands for something
+  `rows`, each cell written as it is, or a file, and may declare its
+  `columns`, against which every lookup is checked without opening the file. A `custom` element stands for something
   no other element describes: a `component` the host renders, given `props`,
   with `outputs` declared in a subset of JSON Schema and read by name.
 - **Routing and outcomes.** An `outcome` states its `disposition`, a reporting

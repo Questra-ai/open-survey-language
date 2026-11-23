@@ -159,10 +159,13 @@ function serializeResourceAttribute(
     ).find((site) => site.path === key);
   if (site?.contract.kind === "expression" && typeof value === "string")
     return `${indent(depth)}${formatKey(key)} = ${hclExpressionSource(value)}`;
-  // Plain text is literal: a template sequence in it is written escaped.
+  // Plain text and a pattern are literal: a template sequence in them is
+  // written escaped.
   if (
     typeof value === "string" &&
-    (site?.contract.kind === "text" || (kind === "outcome" && key === "label"))
+    (site?.contract.kind === "text" ||
+      (kind === "outcome" && key === "label") ||
+      key === "pattern")
   )
     return `${indent(depth)}${formatKey(key)} = ${quoteOpaque(value)}`;
   return serializeAttribute(key, value, depth, parentKey);

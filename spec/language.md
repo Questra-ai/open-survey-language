@@ -366,8 +366,10 @@ An entry of a literal list is a choice or a group:
 
 - A **choice** is the entry with a `value`: `{ value, label }`, plus optional
   `locked`, `when`, `otherSpecify` and `terminate`, and on a `checkbox`
-  `exclusive`. A value is a string, a number or a boolean.
-- A **group** is `{ key, label, order, locked, choices }`. `key` names the
+  `exclusive`. A value is a string, a number or a boolean, written as it is:
+  an expression, such as `value = city.value`, is an error.
+- A **group** is `{ key, label, order, locked, choices }`. `key` is a quoted
+  identifier (`key = "domestic"`), never an expression; it names the
   group and addresses its heading in a translation file; `label` is the
   heading; `choices` holds one or more choices. A group holds choices only,
   never another group.
@@ -517,6 +519,11 @@ shorthand classes such as `\d`, `\w` and `\s` (engines disagree on whether
 they match non-ASCII characters; write `[0-9]`), and escapes such as `\b`,
 `\n` and `A`. In HCL a backslash inside a quoted string is itself
 escaped: `pattern = "[0-9]+\\.[0-9]{2}"`.
+
+A pattern is fixed when the survey is written, and `$` is the end anchor and
+`{` starts a count, so a `${…}` slot or a `%{…}` directive is never part of
+one: either, or an expression written as the `pattern`, is an error. To match
+the characters `$` and `{`, escape them: `pattern = "\\$[0-9]+"`.
 
 ### Initial values, editability and auto-set
 

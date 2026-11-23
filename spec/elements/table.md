@@ -18,7 +18,7 @@ table "customers" {
 }
 ```
 
-`columns` is optional. It declares the columns the table has and each one's type: `text`, `number` or `boolean`. When it is declared, every column name a lookup writes as a string literal is checked against it, without opening the file, and inline rows may hold only declared columns, each of its declared type (a row may leave a column out, as a file may leave a cell empty). The host checks an attached file against the declaration. A table has no key column: whoever attaches a file checks it for duplicates.
+`columns` is optional. It declares the columns the table has and each one's type: `text`, `number` or `boolean`. When it is declared, every column name a lookup writes as a string literal is checked against it, without opening the file, and inline rows may hold only declared columns, each of its declared type (a row may leave a column out, as a file may leave a cell empty). An inline cell is a string, a number, a boolean or null written as it is: an expression, such as `id = city.value`, is an error. The host checks an attached file against the declaration. A table has no key column: whoever attaches a file checks it for duplicates.
 
 Like every element, it accepts [`annotations`](../language.md#annotations).
 

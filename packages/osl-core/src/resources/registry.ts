@@ -173,6 +173,16 @@ export type HclMapContext = {
    * A value that is not a string is returned as it is.
    */
   readPlainText(raw: unknown, attribute: string): unknown;
+  /**
+   * Read a `pattern`: literal text. Decodes the HCL escapes and refuses an
+   * interpolation, a directive or a bare expression.
+   */
+  readPattern(raw: unknown): unknown;
+  /**
+   * The source of the bare expression a value is (`value = city.value`),
+   * or undefined for a value written as it is.
+   */
+  bareExpression(raw: unknown): string | undefined;
 
   readElementFields(
     body: Record<string, unknown>,

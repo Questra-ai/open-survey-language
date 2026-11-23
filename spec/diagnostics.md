@@ -24,9 +24,11 @@ located at that key; `"osl/mask"` on an element that also has `format` or
 namespace produce no diagnostic, and values are never checked.
 
 Plain-text diagnostics: an HCL template sequence in a
-[plain-text field](language.md#plain-text) is a `parse` error located at the
-template sequence; a bare expression there is a `parse` error located at the
-value.
+[plain-text field](language.md#plain-text) or a [`pattern`](language.md#patterns)
+is a `parse` error located at the template sequence; a bare expression there
+is a `parse` error located at the value. A bare expression written as a
+choice's `value`, a group's `key` or an inline table cell is a `parse` error
+located at the list that holds it.
 
 Translation diagnostics: for each target locale (each locale that has any
 translation), missing translations are a `medium` finding per element, located

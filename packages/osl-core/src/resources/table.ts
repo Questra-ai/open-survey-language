@@ -21,6 +21,7 @@
 import { z } from "zod";
 import { ANNOTATION_FIELDS, type Annotations } from "../shared/annotations.ts";
 import { IdentifierSchema, type Identifier } from "../shared/identifier.ts";
+import { HclAttributeError } from "../shared/name-reference.ts";
 import {
   FileNameSchema,
   readFileCall,
@@ -318,6 +319,12 @@ function mapInlineRow(
   }
   const out: Record<string, string | number | boolean | null> = {};
   for (const [col, cell] of Object.entries(raw)) {
+    const expression = ctx.bareExpression(cell);
+    if (expression !== undefined)
+      throw new HclAttributeError(
+        "rows",
+        `table "${tableName}" rows[${index}].${col} is a string, a number, a boolean or null written as it is, never an expression: \`${expression}\` is an expression`,
+      );
     const stripped = ctx.stripInterp(cell);
     if (
       stripped === null ||

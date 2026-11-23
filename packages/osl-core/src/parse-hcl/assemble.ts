@@ -29,7 +29,9 @@ import {
 import { isNestedBodyKind, NESTED_BODY_KEY } from "../resources/nested-body.ts";
 import { isObject, toNumber as toNumberRaw } from "./helpers.ts";
 import {
+  bareExpression,
   readContent,
+  readPattern,
   readPlainText,
   requireRuntimeExpression,
   stripInterp,
@@ -276,6 +278,8 @@ function makeHclMapContext(): HclMapContext {
     requireRuntimeExpression,
     readContent,
     readPlainText,
+    readPattern,
+    bareExpression,
     readElementFields,
     mapChoiceSource,
     mapChoiceEntries,

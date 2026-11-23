@@ -17,11 +17,12 @@ import {
   type Constraint,
 } from "../shared/index.ts";
 import { ChoiceGroupSchema, ChoiceSchema } from "../shared/choice.ts";
-
+import { HclAttributeError } from "../shared/name-reference.ts";
 import { isObject } from "./helpers.ts";
 import {
   readContent,
   requireRuntimeExpression,
+  bareExpression,
   stripInterp,
   unwrapRuntimeExpression,
 } from "./interp.ts";
@@ -133,6 +134,12 @@ function mapChoiceEntry(
   for (const key of Object.keys(raw))
     if (!CHOICE_GROUP_ATTRIBUTES.has(key))
       throw new Error(`Unknown attribute "${key}" on a choice group.`);
+  const keyExpression = bareExpression(raw["key"]);
+  if (keyExpression !== undefined)
+    throw new HclAttributeError(
+      options.attribute ?? "choices",
+      `A choice group's key is a quoted identifier written as it is, such as key = "domestic"; \`${keyExpression}\` is an expression`,
+    );
   const key = stripInterp(raw["key"]);
   if (typeof key !== "string" || !/^[A-Za-z][A-Za-z0-9_]*$/.test(key))
     throw new Error(
@@ -176,6 +183,12 @@ export function mapChoice(
         `Unknown attribute "${key}" on a choice of ${options.owner}.`,
       );
   }
+  const valueExpression = bareExpression(node["value"]);
+  if (valueExpression !== undefined)
+    throw new HclAttributeError(
+      options?.attribute ?? "choices",
+      `A choice's value is a string, a number or a boolean written as it is, never an expression: \`${valueExpression}\` is an expression`,
+    );
   const choice: Choice = {
     value: stripInterp(node["value"]) as string | number | boolean,
     label: readContent(node["label"]) ?? "",
