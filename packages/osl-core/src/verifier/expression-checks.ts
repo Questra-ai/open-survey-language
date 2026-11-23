@@ -28,6 +28,7 @@ import { isCustomOutput } from "../resources/custom.ts";
 import { memberAvailableOn } from "../resources/definition.ts";
 import { getResourceKind } from "../resources/index.ts";
 import { checkTableColumnReferences } from "./table-columns.ts";
+import { checkArgumentTypes } from "./argument-types.ts";
 import { checkFunctionCalls } from "./function-calls.ts";
 import { scopeHasName, scopeLookupKind } from "./scope.ts";
 import { checkLoopIndexes } from "./loop-index.ts";
@@ -111,6 +112,14 @@ export function checkExpressionScope(
   // exposes (`.presented` / `.value` / `.answered`).
   checkLoopIndexes(expr, path, scope, findings, extraBuiltins);
   checkElementReads(parsed.node, path, scope, findings, extraBuiltins);
+  if (scope.resourceScopes && scope.resourceScope)
+    checkArgumentTypes(
+      parsed.node,
+      path,
+      resourceTypeEnvironment(scope.resourceScopes, scope.resourceScope),
+      findings,
+      extraBuiltins,
+    );
   const refs = collectReferences(
     parsed.node,
     (name) => scopeLookupKind(scope, name) === "forEach",

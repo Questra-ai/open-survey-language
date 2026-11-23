@@ -125,7 +125,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: "boolean",
     signature: "contains(items: T[], value: T) -> boolean",
     description:
-      "Whether the list `items` contains `value`. `contains(Q1.value, 3)` is true when the respondent picked 3 on a `checkbox` or ranked it on a `rank`; on a `radio`, whose answer is one value, write `Q1.value == 3`. An element is never an argument: its answer is `Q1.value`. To test several values at once, use `containsAny` or `containsAll`.",
+      'Whether the list `items` contains `value`. `contains(Q1.value, 3)` is true when the respondent picked 3 on a `checkbox` or ranked it on a `rank`; on a `radio`, whose answer is one value, write `Q1.value == 3`. An element is never an argument: its answer is `Q1.value`. To test several values at once, use `containsAny` or `containsAll`. `items` is a list, never text: whether text holds a piece of text is `regex("@", email.value) != null`, and `contains` on text is an error.',
     arity: { min: 2, max: 2 },
   },
   {
@@ -133,7 +133,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: "boolean",
     signature: "containsAny(list: T[], values: T[]) -> boolean",
     description:
-      "Whether `list` contains at least one of `values`: `containsAny(Q1.value, [1, 2, 3])` is true when the respondent picked 1, 2 or 3. False when `values` is empty.",
+      "Whether `list` contains at least one of `values`: `containsAny(Q1.value, [1, 2, 3])` is true when the respondent picked 1, 2 or 3. False when `values` is empty. `list` is a list, never text; on text it is an error, and `regex` tests text.",
     arity: { min: 2, max: 2 },
   },
   {
@@ -141,7 +141,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: "boolean",
     signature: "containsAll(list: T[], values: T[]) -> boolean",
     description:
-      "Whether `list` contains every one of `values`: `containsAll(Q1.value, [1, 2])` is true when the respondent picked both 1 and 2. True when `values` is empty.",
+      "Whether `list` contains every one of `values`: `containsAll(Q1.value, [1, 2])` is true when the respondent picked both 1 and 2. True when `values` is empty. `list` is a list, never text; on text it is an error, and `regex` tests text.",
     arity: { min: 2, max: 2 },
   },
   {
@@ -236,7 +236,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: unionType("string", "null"),
     signature: "regex(pattern: string, string: string) -> string | null",
     description:
-      'The first part of `string` that `pattern` matches, searching from the start, or `null` when nothing matches. `pattern` is written in the portable pattern subset that a `pattern` field uses; a literal pattern outside it is a `low` finding. Unlike a `pattern` field, it may match anywhere in `string`: put `^` and `$` in the pattern to match the whole of it. `regex("[0-9]{5}", address.value) != null` tests for five digits in a row.',
+      'The first part of `string` that `pattern` matches, searching from the start, or `null` when nothing matches. `pattern` is written in the portable pattern subset that a `pattern` field uses; a literal pattern outside it is a `low` finding. Unlike a `pattern` field, it may match anywhere in `string`: put `^` and `$` in the pattern to match the whole of it. `regex("[0-9]{5}", address.value) != null` tests for five digits in a row, and `regex("@", email.value) != null` tests whether text holds a piece of text, which `contains` does not: it takes a list.',
     arity: { min: 2, max: 2 },
     patterns: [0],
   },
