@@ -92,3 +92,46 @@ describe("HCL object-literal syntax (`{ key = value }`)", () => {
     expect(parse("Q.value == 1").t).toBe("bin");
   });
 });
+
+describe("the end of an expression", () => {
+  it.each([
+    ["a b", "b"],
+    ["Q1.value == 1 Q2.value == 2", "Q2.value == 2"],
+    ["a) + b", ") + b"],
+    ["a; b", "; b"],
+    ["contains(Q1.value, 1) }", "}"],
+    ["[1, 2] 3", "3"],
+    ['"yes" "no"', '"no"'],
+    ["[for c in Q1.selected : c.label] extra", "extra"],
+    ["a /* note */ b", "b"],
+  ])("refuses text left over after %s", (source, rest) => {
+    const parsed = parseExpression(source);
+    expect(parsed).toEqual({
+      ok: false,
+      error: `unexpected text after the expression: ${JSON.stringify(rest)}`,
+    });
+  });
+
+  it("shortens a long leftover in the message", () => {
+    const parsed = parseExpression(`a ${"b".repeat(80)}`);
+    expect(parsed).toEqual({
+      ok: false,
+      error: `unexpected text after the expression: ${JSON.stringify(`${"b".repeat(40)}…`)}`,
+    });
+  });
+
+  it.each([
+    "a ",
+    "  a\n",
+    "a\t\r\n",
+    "a /* note */",
+    "a // note",
+    "a /* one */ // two\n",
+    "(a)",
+    "a /* note */ + b",
+    "Q1.value == 1 &&\n  Q2.value == 2\n",
+  ])("accepts trailing space and comments in %j", (source) => {
+    expect(parseExpression(source)).toEqual(parseExpression(source.trim()));
+    expect(parseExpression(source).ok).toBe(true);
+  });
+});

@@ -214,6 +214,30 @@ describe("verifyProgram", () => {
   });
 
   describe("expression scope", () => {
+    it("flags text left over after an expression instead of dropping it", () => {
+      const r = verifyProgram(
+        program(
+          baseRadio(),
+          baseCheckbox({
+            when: "S1.value == 1 S1.value == 2",
+          } as Partial<Resource>),
+          baseCheckbox({
+            name: "M2",
+            when: "S1.value == 1 // screened in\n",
+          } as Partial<Resource>),
+        ),
+      );
+      expect(r.triage.map((t) => [t.path, t.level, t.reasons])).toEqual([
+        [
+          "program[1].when",
+          "low",
+          [
+            'expression failed to parse: unexpected text after the expression: "S1.value == 2"',
+          ],
+        ],
+      ]);
+    });
+
     it("flags `when` referencing an undeclared identifier", () => {
       const ask = baseRadio({
         when: "contains(NotARealQ, 1)",

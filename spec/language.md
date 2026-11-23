@@ -89,7 +89,8 @@ lists and objects, and calls to the functions of the
 [expression reference](expressions.md). Nothing else is in scope: a name that
 is not an element, a comprehension variable or `session` is an undeclared
 identifier, and a call to a function the reference does not list is an
-unknown function. Both are errors.
+unknown function. Both are errors. A field holds exactly one expression: text
+left over after it, other than space and comments, is an error too.
 
 A function is called with the number of arguments its signature gives. An
 argument the signature writes as keywords, such as the `"and" | "or"` of

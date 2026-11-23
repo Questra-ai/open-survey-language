@@ -5,7 +5,7 @@
  * Expression strings (`when`, `expression`, `over`, a choice's `when`, etc.)
  * are parsed into a small internal AST.
  */
-import { parseExpressionAt } from "acorn";
+import { Parser, tokTypes, type Options, type TokenType } from "acorn";
 import type { Expression } from "../shared/expression.ts";
 import { renderExpressionWith } from "./render.ts";
 
@@ -105,10 +105,15 @@ export function parseExpression(
     };
   }
   try {
-    const parsed = parseExpressionAt(preprocessed, 0, {
-      ecmaVersion: 2022,
-      sourceType: "module",
-    });
+    const { parsed, rest } = parseWholeExpression(preprocessed);
+    // The parser stops where one expression ends. Anything but space and
+    // comments after that point is not part of it, and is an error rather
+    // than text to drop.
+    if (rest !== undefined)
+      return {
+        ok: false,
+        error: `unexpected text after the expression: ${JSON.stringify(rest)}`,
+      };
     let node = toInternal(
       parsed as unknown as AcornNode,
       options?.preserveComputedSource ? preprocessed : undefined,
@@ -125,6 +130,49 @@ export function parseExpression(
       error: error instanceof Error ? error.message : String(error),
     };
   }
+}
+
+const ACORN_OPTIONS: Options = { ecmaVersion: 2022, sourceType: "module" };
+
+/** Longest leftover text quoted in a parse error. */
+const LEFTOVER_PREVIEW = 40;
+
+/** The parts of an Acorn parser that reading one expression uses. */
+type ExpressionParser = {
+  nextToken(): void;
+  parseExpression(): unknown;
+  /** The token after what has been parsed so far, and where it starts. */
+  type: TokenType;
+  start: number;
+};
+
+/**
+ * Parse one expression from the start of `source`. `rest` is the text that
+ * follows it, from its first token on, or undefined when only space and
+ * comments follow.
+ */
+function parseWholeExpression(source: string): {
+  parsed: unknown;
+  rest: string | undefined;
+} {
+  const parser = new (
+    Parser as unknown as new (
+      options: Options,
+      input: string,
+      startPos: number,
+    ) => ExpressionParser
+  )(ACORN_OPTIONS, source, 0);
+  parser.nextToken();
+  const parsed = parser.parseExpression();
+  if (parser.type === tokTypes.eof) return { parsed, rest: undefined };
+  const text = source.slice(parser.start).trimEnd();
+  return {
+    parsed,
+    rest:
+      text.length > LEFTOVER_PREVIEW
+        ? `${text.slice(0, LEFTOVER_PREVIEW)}…`
+        : text,
+  };
 }
 
 function stripComputedKeys(node: Node): Node {
