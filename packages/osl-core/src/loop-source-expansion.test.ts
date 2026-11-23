@@ -111,7 +111,12 @@ describe("expandLoopSource", () => {
       label: "Item A",
       provenance: { kind: "grid-row", gridName: "Q11" },
     });
-    expect(result.slots[0]?.when).toContain("contains([1, 2, 5]");
+    // The `||` group stays grouped under the `&&`.
+    expect(result.slots.map((slot) => slot.when)).toEqual([
+      "contains([1, 2, 5], 1) && (Q11.value[1] == 4 || Q11.value[1] == 5)",
+      "contains([1, 2, 5], 2) && (Q11.value[2] == 4 || Q11.value[2] == 5)",
+      "contains([1, 2, 5], 5) && (Q11.value[5] == 4 || Q11.value[5] == 5)",
+    ]);
   });
 
   it("merges ternary gate into slot condition", () => {

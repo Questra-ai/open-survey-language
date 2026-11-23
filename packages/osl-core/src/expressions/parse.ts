@@ -7,6 +7,7 @@
  */
 import { parseExpressionAt } from "acorn";
 import type { Expression } from "../shared/expression.ts";
+import { renderExpressionWith } from "./render.ts";
 
 // ---------------------------------------------------------------------------
 // Internal AST
@@ -333,37 +334,19 @@ function convertInternalNode(
 }
 
 function renderComputedProperty(node: Node): string {
-  switch (node.t) {
-    case "lit":
-      return JSON.stringify(node.v);
-    case "ident":
-      return node.name;
-    case "member":
-      return node.computed
-        ? `${renderComputedProperty(node.obj)}[${node.prop}]`
-        : `${renderComputedProperty(node.obj)}.${node.prop}`;
-    case "call":
-      return `${renderComputedProperty(node.callee)}(${node.args
-        .map(renderComputedProperty)
-        .join(", ")})`;
-    case "unary":
-      return `${node.op}${renderComputedProperty(node.arg)}`;
-    case "bin":
-      return `${renderComputedProperty(node.left)} ${node.op} ${renderComputedProperty(node.right)}`;
-    case "log":
-      return node.children.map(renderComputedProperty).join(` ${node.op} `);
-    case "arr":
-      return `[${node.items.map(renderComputedProperty).join(", ")}]`;
-    case "cond":
-      return `${renderComputedProperty(node.test)} ? ${renderComputedProperty(node.cons)} : ${renderComputedProperty(node.alt)}`;
-    case "obj":
-    case "arrow":
-    case "listFor":
-    case "objectFor":
-    case "tpl":
-    case "unknown":
-      return serializeComputedFallback(node);
-  }
+  return renderExpressionWith(node, (child) => {
+    switch (child.t) {
+      case "obj":
+      case "arrow":
+      case "listFor":
+      case "objectFor":
+      case "tpl":
+      case "unknown":
+        return serializeComputedFallback(child);
+      default:
+        return undefined;
+    }
+  });
 }
 
 function serializeComputedFallback(node: Node): string {

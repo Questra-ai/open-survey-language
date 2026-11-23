@@ -12,6 +12,7 @@ import {
   parseExpression,
   type Node as OslExpressionNode,
 } from "./expressions/index.ts";
+import { renderExpression } from "./expressions/render.ts";
 import {
   flattenChoices,
   mapChoiceEntries,
@@ -1040,58 +1041,6 @@ function choiceObjectNode(choice: Choice): OslExpressionNode {
 
 function literalNode(value: Choice["value"] | string): OslExpressionNode {
   return { t: "lit", v: value };
-}
-
-function renderExpression(node: OslExpressionNode): string {
-  switch (node.t) {
-    case "lit":
-      return JSON.stringify(node.v);
-    case "ident":
-      return node.name;
-    case "member":
-      return node.computed
-        ? `${renderExpression(node.obj)}[${node.prop}]`
-        : `${renderExpression(node.obj)}.${node.prop}`;
-    case "call":
-      return `${renderExpression(node.callee)}(${node.args.map(renderExpression).join(", ")})`;
-    case "unary":
-      return `${node.op}${renderExpression(node.arg)}`;
-    case "bin":
-      return `${renderExpression(node.left)} ${node.op} ${renderExpression(node.right)}`;
-    case "log":
-      return node.children
-        .map((child) => renderExpression(child))
-        .join(` ${node.op} `);
-    case "cond":
-      return `${renderExpression(node.test)} ? ${renderExpression(node.cons)} : ${renderExpression(node.alt)}`;
-    case "arr":
-      return `[${node.items.map(renderExpression).join(", ")}]`;
-    case "obj":
-      return `{ ${node.entries
-        .map(([key, value]) => `${key}: ${renderExpression(value)}`)
-        .join(", ")} }`;
-    case "arrow":
-      return `(${node.params.join(", ")}) => ${renderExpression(node.body)}`;
-    case "listFor": {
-      const filter = node.filter ? ` if ${renderExpression(node.filter)}` : "";
-      return `[for ${node.valueVar} in ${renderExpression(node.source)} : ${renderExpression(node.body)}${filter}]`;
-    }
-    case "objectFor": {
-      const filter = node.filter ? ` if ${renderExpression(node.filter)}` : "";
-      const spread = node.grouping ? "..." : "";
-      return `{for ${node.valueVar} in ${renderExpression(node.source)} : ${renderExpression(node.keyExpr)} => ${renderExpression(node.valueExpr)}${spread}${filter}}`;
-    }
-    case "tpl":
-      return node.quasis
-        .map((quasi, index) =>
-          index < node.exprs.length
-            ? `${JSON.stringify(quasi).slice(1, -1)}\${${renderExpression(node.exprs[index]!)}}`
-            : JSON.stringify(quasi).slice(1, -1),
-        )
-        .join("");
-    case "unknown":
-      return node.raw;
-  }
 }
 
 function selectedChoicesFromNamedSource(

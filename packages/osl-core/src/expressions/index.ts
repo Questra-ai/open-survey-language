@@ -4,6 +4,7 @@
  * Internal layout:
  *   - `parse.ts`       acorn → internal Node + Node type + AST utilities.
  *   - `serialize.ts`   stringify the AST.
+ *   - `render.ts`      write the AST back as expression text.
  *   - `dependencies.ts` AST-based resource dependency collection.
  *   - `members.ts`     registry of `<binding>.<member>` references.
  *   - `functions.ts`   registry of callable expression helpers.
