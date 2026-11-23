@@ -1,0 +1,33 @@
+metadata {
+  name = "Synthetic literal text contract"
+}
+text "email" {
+  prompt     = "Your email address? Type it as $${name}@$${domain}, 100%%{sure}."
+  validation = [{ expression = email.answered && regex("@", email.value) != null, message = "Please check your answer." }]
+}
+text "code" {
+  prompt  = "Your member code?"
+  pattern = "\\$[A-Z]{2}[0-9]{4}"
+  default = "$AB1234"
+}
+text "price" {
+  prompt  = "What did it cost?"
+  default = "Costs $${amount}, 100%%{x} off"
+}
+textList "places" {
+  prompt     = "Which places have you visited near ${email.value}?"
+  maxEntries = 3
+  default    = ["Near ${email.value}", "$${a}", "Say \"hi\"\tC:\\temp"]
+}
+radio "plan" {
+  prompt  = "Which plan?"
+  choices = [{ value = "$${basic}", label = "Basic" }, { value = "pro", label = "Pro" }]
+  when    = email.answered && !(regex("@", email.value) == null)
+}
+table "stores" {
+  columns = { id = "text", visits = "number" }
+  rows    = [{ id = "$${store}", visits = 1 }]
+}
+display "summary" {
+  content = "You wrote ${email.answered && email.value}; ${length([for w in regexall("[a-z]+", email.value) : w if w != "com"])} words."
+}
