@@ -125,16 +125,37 @@ export function checkArgumentTypes(
   findings: Finding[],
   /** Names bound by the expression's surroundings, of unknown type. */
   locals: ReadonlySet<string> = new Set(),
+  /**
+   * The field reads the whole expression as true or false, such as `when`
+   * or a validation `expression`.
+   */
+  wholeIsCondition = false,
 ): void {
   const report = (reason: string, level: Finding["level"] = "low") => {
     if (!findings.some((f) => f.path === path && f.reason === reason))
       findings.push({ path, level, reason });
   };
+  // Text where true or false belongs.
+  const textAsCondition = (
+    operand: Node,
+    negated: boolean,
+    scope: TypeEnvironment,
+  ) => {
+    if (!isText(inferNodeType(operand, scope))) return;
+    const written = renderExpression(operand);
+    const test = `${written} ${negated ? "==" : "!="} null`;
+    report(
+      asRegexall(operand)
+        ? `\`${written}\` is a match, text or null, not true or false, and an empty match may read as false: test it with \`${test}\``
+        : `\`${written}\` is text, not true or false, and hosts differ on which text reads as true: compare it, such as \`${test}\``,
+      "medium",
+    );
+  };
   /**
    * `asCondition`: `n` is read as true or false. The operand of `!`, the
-   * test of a conditional and every operand of `&&` and `||` but the last
-   * are; the last is only when the whole is, since `ok && Q1.value` in a
-   * slot pipes `Q1.value`.
+   * test of a conditional, the filter of a `for` and every operand of `&&`
+   * and `||` but the last are; the last is only when the whole is, since
+   * `ok && Q1.value` in a slot pipes `Q1.value`.
    */
   const visit = (
     n: Node,
@@ -142,18 +163,8 @@ export function checkArgumentTypes(
     asCondition = false,
   ): void => {
     const type = (inner: Node) => inferNodeType(inner, scope);
-    // Text where true or false belongs.
-    const condition = (operand: Node, negated: boolean) => {
-      if (!isText(type(operand))) return;
-      const written = renderExpression(operand);
-      const test = `${written} ${negated ? "==" : "!="} null`;
-      report(
-        asRegexall(operand)
-          ? `\`${written}\` is a match, text or null, not true or false, and an empty match may read as false: test it with \`${test}\``
-          : `\`${written}\` is text, not true or false, and hosts differ on which text reads as true: compare it, such as \`${test}\``,
-        "medium",
-      );
-    };
+    const condition = (operand: Node, negated: boolean) =>
+      textAsCondition(operand, negated, scope);
     const bind = (names: Array<string | null>, bound: ValueType) => ({
       ...scope,
       locals: new Map([
@@ -245,7 +256,10 @@ export function checkArgumentTypes(
           );
         const inner = bind([n.valueVar, n.keyVar], elementType(type(n.source)));
         visit(n.body, inner);
-        if (n.filter) visit(n.filter, inner);
+        if (n.filter) {
+          textAsCondition(n.filter, false, inner);
+          visit(n.filter, inner, true);
+        }
         return;
       }
       case "objectFor": {
@@ -262,7 +276,10 @@ export function checkArgumentTypes(
         const inner = bind([n.valueVar, n.keyVar], elementType(type(n.source)));
         visit(n.keyExpr, inner);
         visit(n.valueExpr, inner);
-        if (n.filter) visit(n.filter, inner);
+        if (n.filter) {
+          textAsCondition(n.filter, false, inner);
+          visit(n.filter, inner, true);
+        }
         return;
       }
       case "tpl":
@@ -272,11 +289,15 @@ export function checkArgumentTypes(
         return;
     }
   };
-  visit(node, {
-    ...env,
-    locals: new Map([
-      ...(env.locals ?? []),
-      ...[...locals].map((name) => [name, "any" as ValueType] as const),
-    ]),
-  });
+  visit(
+    node,
+    {
+      ...env,
+      locals: new Map([
+        ...(env.locals ?? []),
+        ...[...locals].map((name) => [name, "any" as ValueType] as const),
+      ]),
+    },
+    wholeIsCondition,
+  );
 }

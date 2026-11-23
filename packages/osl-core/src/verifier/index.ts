@@ -51,6 +51,8 @@ import { contentMarkupIssues } from "../shared/content-markup.ts";
 import { verifyDynamicResource } from "./dynamic-fields.ts";
 import { visitDataType } from "./data-type-checks.ts";
 import { checkExpressionScope } from "./expression-checks.ts";
+import { checkArgumentTypes } from "./argument-types.ts";
+import { parseExpression } from "../expressions/parse.ts";
 import { checkContentMarkup } from "./content-markup.ts";
 import { checkPipeReferences } from "./pipe.ts";
 import { checkReachability } from "./reachability.ts";
@@ -454,6 +456,21 @@ function visitResource(
           level: "low",
           reason: `expression produces ${formatValueType(actual)} but this field expects ${formatValueType(expected)}`,
         });
+      // The field reads the whole as true or false, so the last operand of
+      // `&&` or `||` is a condition too. Same names as the scope check, so
+      // only what that adds is new.
+      if (expected === "boolean") {
+        const parsed = parseExpression(expr, { preserveComputedKeys: true });
+        if (parsed.ok)
+          checkArgumentTypes(
+            parsed.node,
+            p,
+            env,
+            findings,
+            new Set(locals?.keys()),
+            true,
+          );
+      }
     },
     checkPipeReferences(content, p) {
       checkPipeReferences(content, p, scope, findings, opts);

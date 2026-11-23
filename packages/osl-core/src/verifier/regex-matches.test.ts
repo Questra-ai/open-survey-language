@@ -117,6 +117,55 @@ describe("text is not true or false", () => {
       ]);
   });
 
+  it("warns about text as the last operand when the whole is a condition", async () => {
+    for (const expression of [
+      'email.answered && regex("@", email.value)',
+      'email.answered || regex("@", email.value)',
+    ])
+      expect(await findings(rule(expression)), expression).toEqual([
+        [
+          at,
+          "medium",
+          [
+            '`regex("@", email.value)` is a match, text or null, not true or false, and an empty match may read as false: test it with `regex("@", email.value) != null`',
+          ],
+        ],
+      ]);
+    expect(
+      await findings(`${questions}
+text "city" {
+  prompt = "Your city?"
+  when   = email.answered && regex("@", email.value)
+}`),
+    ).toEqual([
+      [
+        "program[3].when",
+        "medium",
+        [
+          '`regex("@", email.value)` is a match, text or null, not true or false, and an empty match may read as false: test it with `regex("@", email.value) != null`',
+        ],
+      ],
+    ]);
+  });
+
+  it("warns about text as the filter of a for", async () => {
+    expect(
+      await findings(
+        rule(
+          `length([for w in regexall("[^ ]+", story.value) : w if regex("a", w)]) > 2`,
+        ),
+      ),
+    ).toEqual([
+      [
+        at,
+        "medium",
+        [
+          '`regex("a", w)` is a match, text or null, not true or false, and an empty match may read as false: test it with `regex("a", w) != null`',
+        ],
+      ],
+    ]);
+  });
+
   it("warns about other text used as a condition", async () => {
     expect(await findings(rule(`!email.value`))).toEqual([
       [
@@ -134,6 +183,16 @@ describe("text is not true or false", () => {
       await findings(
         rule(
           `regex("@", email.value) != null && !(regex("x", story.value) == null) && !contains(owned.value, 1) && (owned.answered || email.answered ? true : false)`,
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it("accepts a guarded comparison as a condition and a for filter that compares", async () => {
+    expect(
+      await findings(
+        rule(
+          `email.answered && regex("@", email.value) != null && length([for w in regexall("[^ ]+", story.value) : w if regex("a", w) != null]) > 0`,
         ),
       ),
     ).toEqual([]);
