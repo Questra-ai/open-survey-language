@@ -58,8 +58,8 @@ number "age" {
 
 Here `number` is the element type, `age` is its name, and `integer = true`
 allows only whole numbers. Names start with an ASCII letter, contain only
-letters, digits and underscores, are at most 64 characters and are unique in
-the file. `metadata` is the one element without a name. A label is wording,
+letters, digits and underscores, are at most 64 characters, are case-sensitive
+and are unique in the file. `metadata` is the one element without a name. A label is wording,
 not an identity; changing a choice's label does not change its value.
 
 Every element type has its own **fields**, written in its block, and

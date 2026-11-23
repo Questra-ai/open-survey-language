@@ -59,13 +59,28 @@ export function buildResourceScopes(program: Program): ResourceScopeIndex {
   walk(program, "program", new Map(globals), new Map());
   return { resources, byPath, resourcePaths };
 }
+/**
+ * The declared name a reference resolves to, or undefined. Names are
+ * case-sensitive: a reference resolves only to a name written exactly as it
+ * is.
+ */
 export function resolveScopedName(
   scope: Pick<ResourceScope, "declared">,
   name: string,
 ): string | undefined {
-  if (scope.declared.has(name)) return name;
-  if (!/^[A-Za-z]+\d+[A-Za-z]?$/.test(name)) return undefined;
+  return scope.declared.has(name) ? name : undefined;
+}
+
+/**
+ * A declared name that differs from `name` only in case, for the message
+ * about a reference that does not resolve.
+ */
+export function nameDifferingInCase(
+  scope: Pick<ResourceScope, "declared">,
+  name: string,
+): string | undefined {
+  const lower = name.toLowerCase();
   return [...scope.declared.keys()].find(
-    (candidate) => candidate.toLowerCase() === name.toLowerCase(),
+    (candidate) => candidate !== name && candidate.toLowerCase() === lower,
   );
 }

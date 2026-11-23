@@ -1,7 +1,6 @@
 /**
- * Scope helpers. A reference to a name made of letters followed by digits
- * (`q11`) also resolves to a declared name that differs only in case (`Q11`);
- * see `resolveScopedName`.
+ * Scope helpers. Names are case-sensitive: a reference resolves only to a
+ * name declared exactly as it is written; see `resolveScopedName`.
  */
 import type { Resource, Scope } from "../resources/registry.ts";
 

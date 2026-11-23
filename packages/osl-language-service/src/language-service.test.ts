@@ -273,6 +273,23 @@ describe("definitionOsl", () => {
     expect(location?.range.start.line).toBe(5);
     expect(location?.range.start.character).toBe(8);
   });
+
+  it("treats a name written in another case as another name", async () => {
+    const text = VALID_HCL.replace("Q1.presented", "q1.presented");
+    const doc = await parseOslDocument(text);
+    expect(
+      doc.diagnostics.map((item) => [item.severity, item.code, item.message]),
+    ).toEqual([
+      [
+        "error",
+        "low",
+        'expression references undeclared identifier "q1"; names are case-sensitive, and "Q1" is declared',
+      ],
+    ]);
+    expect(
+      definitionOsl(doc, positionOf(text, "q1.presented")),
+    ).toBeUndefined();
+  });
 });
 
 function positionOf(text: string, needle: string) {

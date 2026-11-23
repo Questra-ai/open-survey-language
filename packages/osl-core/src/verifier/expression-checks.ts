@@ -33,6 +33,7 @@ import { scopeHasName, scopeLookupKind } from "./scope.ts";
 import { checkLoopIndexes } from "./loop-index.ts";
 import { elementReadReason, elementReads } from "./element-reads.ts";
 import { resolveScopedName } from "./scope.ts";
+import { nameDifferingInCase } from "../resources/scopes.ts";
 import { resourceTypeEnvironment } from "../expressions/type-environment.ts";
 
 /**
@@ -133,10 +134,15 @@ export function checkExpressionScope(
     if (isBuiltin(ref.root)) continue;
     if (extraBuiltins && extraBuiltins.has(ref.root)) continue;
     if (!scopeHasName(scope, ref.root)) {
+      const other = nameDifferingInCase(scope, ref.root);
       findings.push({
         path,
         level: opts.undeclaredIdentifierLevel ?? "medium",
-        reason: `expression references undeclared identifier "${ref.root}"`,
+        reason:
+          `expression references undeclared identifier "${ref.root}"` +
+          (other === undefined
+            ? ""
+            : `; names are case-sensitive, and "${other}" is declared`),
       });
       continue;
     }

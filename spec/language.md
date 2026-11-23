@@ -31,8 +31,10 @@ number "age" {
 one of it: a second `metadata` block is an error. A name starts with an
 ASCII letter, holds only letters, digits and underscores, and is at most 64
 characters. Names are unique across the file, including inside pages, groups
-and loops. A name and a choice value are stable identities; a label is
-wording and is not an identity.
+and loops. Names are case-sensitive: `Q1` and `q1` are two names, and a
+reference resolves only to a name written exactly as it is declared, so
+`q1.value` does not read `Q1`. A name and a choice value are stable
+identities; a label is wording and is not an identity.
 
 Some syntax inside an element is written as nested blocks without being an
 element: a `quota`'s `cell` blocks. `page`, `group` and `forEach` hold

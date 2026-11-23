@@ -95,8 +95,8 @@ See the [specification](spec/README.md).
   required `limit`, an optional `overQuota` outcome, and outputs
   `<quota>.<cell>.full` and `<quota>.cells`.
 - **Expressions.** HCL expressions with a fixed function library, typed
-  element outputs, `for` comprehensions and `${…}` piping in content. An answer
-  is always read through `.value`. `concat` joins lists and keeps the type of
+  element outputs, `for` comprehensions and `${…}` piping in content. Names
+  are case-sensitive. An answer is always read through `.value`. `concat` joins lists and keeps the type of
   their items; `formatList(items, "and" | "or")` writes a list a respondent
   reads in their own language, and `join` joins values mechanically.
   `containsAny`, `containsAll`, `today`, `dateDiff`, `round` and `trim` cover

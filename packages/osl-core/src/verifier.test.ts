@@ -155,6 +155,64 @@ describe("verifyProgram", () => {
     });
   });
 
+  describe("name case", () => {
+    const display = (name: string, when: string): Resource =>
+      ({ kind: "display", name, content: "Thanks.", when }) as Resource;
+
+    it("does not resolve a reference that differs from the declared name in case", () => {
+      const r = verifyProgram(
+        program(
+          baseRadio({ name: "Q1" }),
+          display("lower", "q1.value == 1"),
+          display("exact", "Q1.value == 1"),
+        ),
+        { undeclaredIdentifierLevel: "low" },
+      );
+      expect(r.triage.map((t) => [t.path, t.level, t.reasons])).toEqual([
+        [
+          "program[1].when",
+          "low",
+          [
+            'expression references undeclared identifier "q1"; names are case-sensitive, and "Q1" is declared',
+          ],
+        ],
+      ]);
+    });
+
+    it("keeps two names that differ only in case apart", () => {
+      const r = verifyProgram(
+        program(
+          baseRadio({ name: "Q1" }),
+          { kind: "number", name: "q1", prompt: "How many?" } as Resource,
+          display("picked", 'Q1.selected.label == "Yes"'),
+          display("counted", "q1.value > 3"),
+        ),
+        { undeclaredIdentifierLevel: "low" },
+      );
+      expect(r.triage).toEqual([]);
+    });
+
+    it("reads a pipe by the same rule", () => {
+      const r = verifyProgram(
+        program(baseRadio({ name: "Brand" }), {
+          kind: "display",
+          name: "echo",
+          content:
+            "You chose ${brand.selected.label}, not ${Brand.selected.label}.",
+        } as Resource),
+        { undeclaredIdentifierLevel: "low" },
+      );
+      expect(r.triage.map((t) => [t.path, t.reasons])).toEqual([
+        [
+          "program[1].content",
+          [
+            'expression references undeclared identifier "brand"; names are case-sensitive, and "Brand" is declared',
+          ],
+        ],
+      ]);
+    });
+  });
+
   describe("expression scope", () => {
     it("flags `when` referencing an undeclared identifier", () => {
       const ask = baseRadio({
