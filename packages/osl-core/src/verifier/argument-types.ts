@@ -6,6 +6,13 @@
  * whether text holds a piece of text is asked with `regex`:
  * `regex("@", email.value) != null`.
  *
+ * The functions that work on a list (`length`, `except`, `top`, `shuffle`,
+ * `recode`, `join`, `formatList`) and a `for` take a list, never text. The
+ * usual slip is to count with `regex`, which returns one match, the first,
+ * as text (or null): `length(regex("[^ ]+", story.value))` counts the
+ * characters of the first word, not the words. `regexall` returns every
+ * match.
+ *
  * A value whose type is unknown (`any`), such as a cell of a table that does
  * not declare its columns, is never reported.
  */
@@ -25,6 +32,44 @@ const MEMBERSHIP: ReadonlySet<string> = new Set([
   "containsAny",
   "containsAll",
 ]);
+
+/** Functions whose first argument is a list, other than the membership tests. */
+const LIST_FIRST: ReadonlySet<string> = new Set([
+  "length",
+  "except",
+  "top",
+  "shuffle",
+  "recode",
+  "join",
+  "formatList",
+]);
+
+const ONE_MATCH =
+  "regex() returns one match, the first, as text (or null): it does not count matches. regexall() returns every match";
+
+/** A call of `regex` written where a list belongs, as `regexall` instead. */
+function asRegexall(node: Node): Node | undefined {
+  if (node.t !== "call" || node.callee.t !== "ident") return undefined;
+  if (node.callee.name !== "regex") return undefined;
+  return { ...node, callee: { t: "ident", name: "regexall" } };
+}
+
+/** Why a list operation on text is wrong, and what to write instead. */
+function textAsList(
+  written: string,
+  argument: Node,
+  rewrite: (regexall: Node) => Node,
+  counting: boolean,
+): string {
+  const regexall = asRegexall(argument);
+  if (regexall)
+    return `${written}, but ${ONE_MATCH}: \`${renderExpression(rewrite(regexall))}\``;
+  return `${written}, and \`${renderExpression(argument)}\` is text. ${
+    counting
+      ? "To count the matches of a pattern in text, use regexall: `length(regexall(pattern, text))`"
+      : "To work on the matches of a pattern in text, use regexall: `regexall(pattern, text)`"
+  }`;
+}
 
 /** Whether a value is known to be text (an unanswered one may be null). */
 export function isText(type: ValueType): boolean {
@@ -107,6 +152,21 @@ export function checkArgumentTypes(
             `${name}() tests whether a list holds a value, and \`${text}\` is text. To test whether text holds a piece of text, ${membershipAlternative(name, text, n.args[1])}`,
           );
         }
+        if (
+          name !== undefined &&
+          !scope.locals?.has(name) &&
+          LIST_FIRST.has(name) &&
+          first !== undefined &&
+          isText(type(first))
+        )
+          report(
+            textAsList(
+              `${name}() takes a list`,
+              first,
+              (regexall) => ({ ...n, args: [regexall, ...n.args.slice(1)] }),
+              name === "length",
+            ),
+          );
         if (n.callee.t !== "ident") visit(n.callee, scope);
         for (const argument of n.args) visit(argument, scope);
         return;
@@ -137,6 +197,15 @@ export function checkArgumentTypes(
         return visit(n.body, bind(n.params, "any"));
       case "listFor": {
         visit(n.source, scope);
+        if (isText(type(n.source)))
+          report(
+            textAsList(
+              "a `for` reads a list",
+              n.source,
+              (regexall) => regexall,
+              false,
+            ),
+          );
         const inner = bind([n.valueVar, n.keyVar], elementType(type(n.source)));
         visit(n.body, inner);
         if (n.filter) visit(n.filter, inner);
@@ -144,6 +213,15 @@ export function checkArgumentTypes(
       }
       case "objectFor": {
         visit(n.source, scope);
+        if (isText(type(n.source)))
+          report(
+            textAsList(
+              "a `for` reads a list",
+              n.source,
+              (regexall) => regexall,
+              false,
+            ),
+          );
         const inner = bind([n.valueVar, n.keyVar], elementType(type(n.source)));
         visit(n.keyExpr, inner);
         visit(n.valueExpr, inner);

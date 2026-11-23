@@ -117,7 +117,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: "number",
     signature: "length(items: any[]) -> number",
     description:
-      "Number of items in a list. `length(Q1.value)` is the number of choices picked on a `checkbox` or ranked on a `rank`. An element is never an argument: its answer is `Q1.value`.",
+      "Number of items in a list. `length(Q1.value)` is the number of choices picked on a `checkbox` or ranked on a `rank`. An element is never an argument: its answer is `Q1.value`. Text is not a list: `length` of text is an error, and the matches of a pattern in text are counted with `length(regexall(pattern, text))`.",
     arity: { min: 1, max: 1 },
   },
   {
@@ -236,7 +236,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: unionType("string", "null"),
     signature: "regex(pattern: string, string: string) -> string | null",
     description:
-      'The first part of `string` that `pattern` matches, searching from the start, or `null` when nothing matches. `pattern` is written in the portable pattern subset that a `pattern` field uses; a literal pattern outside it is a `low` finding. Unlike a `pattern` field, it may match anywhere in `string`: put `^` and `$` in the pattern to match the whole of it. `regex("[0-9]{5}", address.value) != null` tests for five digits in a row, and `regex("@", email.value) != null` tests whether text holds a piece of text, which `contains` does not: it takes a list.',
+      'The first part of `string` that `pattern` matches, searching from the start, or `null` when nothing matches. `pattern` is written in the portable pattern subset that a `pattern` field uses; a literal pattern outside it is a `low` finding. Unlike a `pattern` field, it may match anywhere in `string`: put `^` and `$` in the pattern to match the whole of it. `regex("[0-9]{5}", address.value) != null` tests for five digits in a row, and `regex("@", email.value) != null` tests whether text holds a piece of text, which `contains` does not: it takes a list. It returns one match, never a list: to count matches, such as the words of an answer, write `length(regexall("[^ ]+", story.value))`, and `length(regex(…))` is an error.',
     arity: { min: 2, max: 2 },
     patterns: [0],
   },

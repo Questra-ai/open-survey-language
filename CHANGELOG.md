@@ -109,7 +109,9 @@ See the [specification](spec/README.md).
   function's name, its number of arguments and its keyword arguments, and the
   regular-expression functions use the portable pattern subset. `contains`,
   `containsAny` and `containsAll` take a list, never text: whether text holds
-  a piece of text is `regex("@", email.value) != null`. `shuffle` is
+  a piece of text is `regex("@", email.value) != null`. `regex` returns one
+  match and `regexall` every match, so `length`, the other list functions and
+  a `for` on text, such as `length(regex(…))`, are errors. `shuffle` is
   stable per respondent. `session` holds `device.type`, `device.os`,
   `device.browser`, `locale` and `elapsedSeconds`. A survey names a file with
   `file("name")` and reads it through `.url`, `.text` or `.json`; a bare
