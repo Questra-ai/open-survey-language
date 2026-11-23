@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { compileHcl } from "./index.ts";
 import { serializeProgramToHcl } from "./serialize-hcl.ts";
+import { literalExpressionValue } from "./shared/expression-result.ts";
 import type { Program } from "./types.ts";
 import { verifyProgram } from "./verifier.ts";
 
@@ -405,5 +406,59 @@ describe("templates in expressions", () => {
     const reparsed = await compileHcl(hcl);
     expect(reparsed.error).toBeUndefined();
     expect(verifyProgram(reparsed.program!).triage).toEqual([]);
+  });
+});
+
+describe("literal text in expressions", () => {
+  // A quoted string with no slot is literal text: `$${` and `%%{` in it write
+  // a literal `${` and `%{`, and are written back escaped.
+  const survey = [
+    'text "price" {',
+    '  prompt  = "What did it cost?"',
+    '  default = "Costs $${amount}, 100%%{x} off"',
+    "}",
+    "",
+    'textList "codes" {',
+    '  prompt     = "Which codes did you use?"',
+    "  maxEntries = 3",
+    '  default    = ["$${a}", "plain", "tab\\there \\"quoted\\" C:\\\\temp \\u0008"]',
+    "}",
+    "",
+    'text "city" {',
+    '  prompt = "Which city do you live in?"',
+    '  when   = price.value != "$${x}"',
+    "}",
+    "",
+  ].join("\n");
+
+  it("writes a slot-free string with an escape back as HCL reads it", async () => {
+    const parsed = await compileHcl(survey);
+    expect(parsed.error).toBeUndefined();
+    const program = parsed.program!;
+
+    const hcl = serializeProgramToHcl(program);
+    expect(hcl).toContain('default = "Costs $${amount}, 100%%{x} off"');
+    expect(hcl).toContain('"$${a}"');
+    expect(hcl).toContain('when = price.value != "$${x}"');
+    const reparsed = await compileHcl(hcl);
+    expect(reparsed.error).toBeUndefined();
+    expect(reparsed.program).toEqual(program);
+    expect(verifyProgram(reparsed.program!).triage).toEqual([]);
+  });
+
+  it("reads a slot-free string with an escape as the text it writes", async () => {
+    const parsed = await compileHcl(survey);
+    const field = (name: string) =>
+      (parsed.program!.find((r) => "name" in r && r.name === name) as {
+        default?: string;
+      })!.default!;
+    expect(literalExpressionValue(field("price"))).toEqual({
+      known: true,
+      value: "Costs ${amount}, 100%{x} off",
+    });
+    expect(literalExpressionValue(field("codes"))).toEqual({
+      known: true,
+      value: ["${a}", "plain", 'tab\there "quoted" C:\\temp \b'],
+    });
   });
 });

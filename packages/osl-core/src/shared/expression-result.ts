@@ -4,6 +4,8 @@ import { parseExpression, type Node } from "../expressions/parse.ts";
 const unresolved = Symbol("unresolved");
 function literal(node: Node): unknown {
   if (node.t === "lit") return node.v;
+  // A template with no slot is its text.
+  if (node.t === "tpl" && node.exprs.length === 0) return node.quasis[0] ?? "";
   if (node.t === "unary" && (node.op === "-" || node.op === "+")) {
     const value = literal(node.arg);
     return typeof value === "number"

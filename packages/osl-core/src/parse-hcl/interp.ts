@@ -121,12 +121,22 @@ export function unwrapRuntimeExpression(
  * a template: it is written as a JS template literal so acorn parses it as
  * one, which keeps the author's intent (a string with substituted slots)
  * without flattening it into string concatenation. A string without slots
- * is a literal, its escapes decoded.
+ * is a literal, its escapes decoded. When its text holds a literal `${` or
+ * `%{`, written `$${` and `%%{`, it is a template literal too: a quoted
+ * string elsewhere in an expression is kept as HCL source, where `"${x}"`
+ * is a slot, while a template literal is only ever read from a quoted
+ * string, so the serializer can tell the text from a slot.
  */
 function quotedStringSource(raw: string): Expression {
   const literal = decodeLiteralText(raw);
-  if ("text" in literal) return JSON.stringify(literal.text);
-  return templateLiteralSource(raw);
+  if (!("text" in literal) || /[$%]\{/.test(literal.text))
+    return templateLiteralSource(raw);
+  // HCL has no `\b` or `\f` escape; `\u0008` and `\u000c` read the same in both.
+  return JSON.stringify(literal.text).replace(
+    /\\([\\bf])/g,
+    (escape, char: string) =>
+      char === "b" ? "\\u0008" : char === "f" ? "\\u000c" : escape,
+  );
 }
 
 /**
