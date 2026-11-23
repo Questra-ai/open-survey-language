@@ -1,3 +1,4 @@
+import { templateEscapeLength } from "./shared/content.ts";
 import { dynamicFieldInventory } from "./shared/dynamic-fields.ts";
 import { fileCallSource } from "./shared/file-name.ts";
 import { RESOURCE_KINDS, getResourceKind } from "./resources/index.ts";
@@ -303,29 +304,41 @@ function quoteLiteral(value: string): string {
   return JSON.stringify(value);
 }
 
+/**
+ * A template's text between quotes. Slots and the escapes `$${` and `%%{`,
+ * which write a literal `${` and `%{`, are written as they are.
+ */
 function serializeQuotedTemplate(value: string): string {
   let out = "";
-  let cursor = 0;
+  let text = "";
 
-  while (cursor < value.length) {
-    const slotStart = value.indexOf("${", cursor);
-    if (slotStart === -1) {
-      out += escapeQuotedTemplateText(value.slice(cursor));
-      break;
+  for (let i = 0; i < value.length; i += 1) {
+    const escape = templateEscapeLength(value, i);
+    if (escape > 0) {
+      out += escapeQuotedTemplateText(text) + value.slice(i, i + escape);
+      text = "";
+      i += escape - 1;
+      continue;
     }
-
-    const slotEnd = findTemplateSlotEnd(value, slotStart);
-    out += escapeQuotedTemplateText(value.slice(cursor, slotStart));
-
-    if (slotEnd === undefined) {
-      out += "$${";
-      cursor = slotStart + 2;
+    if (value[i] !== "$" || value[i + 1] !== "{") {
+      text += value[i];
       continue;
     }
 
-    out += value.slice(slotStart, slotEnd + 1);
-    cursor = slotEnd + 1;
+    const slotEnd = findTemplateSlotEnd(value, i);
+    out += escapeQuotedTemplateText(text);
+    text = "";
+
+    if (slotEnd === undefined) {
+      out += "$${";
+      i += 1;
+      continue;
+    }
+
+    out += value.slice(i, slotEnd + 1);
+    i = slotEnd;
   }
+  out += escapeQuotedTemplateText(text);
 
   return out;
 }

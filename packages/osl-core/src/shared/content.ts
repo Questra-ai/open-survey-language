@@ -29,14 +29,29 @@ export const ContentSchema = dynamicField(z.string(), {
 export type Content = z.infer<typeof ContentSchema>;
 
 /**
+ * The length of the HCL escape at `i`, or 0: `$${` and `%%{` write a literal
+ * `${` and `%{`, so the text they start is not a slot or a directive.
+ */
+export function templateEscapeLength(src: string, i: number): number {
+  const three = src.slice(i, i + 3);
+  return three === "$${" || three === "%%{" ? 3 : 0;
+}
+
+/**
  * Collect the inner source of every top-level `${...}` slot in content.
- * Brace-aware for nested `{}` and string literals inside slots.
+ * Brace-aware for nested `{}` and string literals inside slots. An escaped
+ * `$${` is literal text, not a slot.
  */
 export function extractContentTemplateSlots(src: string): string[] {
   const out: string[] = [];
   let i = 0;
   const n = src.length;
   while (i < n) {
+    const escape = templateEscapeLength(src, i);
+    if (escape > 0) {
+      i += escape;
+      continue;
+    }
     if (src[i] === "$" && src[i + 1] === "{") {
       const end = findContentTemplateSlotEnd(src, i);
       if (end === undefined) break;

@@ -263,6 +263,11 @@ with kind `content`, translations included) holds
 meaning and discrete formatting; layout belongs to whatever renders the
 survey.
 
+As in every HCL quoted string, `$${` and `%%{` write a literal `${` and `%{`:
+`"Type $${name} here"` reads "Type ${name} here", and holds no slot. The
+normalized form keeps content as written, escapes included, so whatever
+renders it writes the literal text the escape stands for.
+
 Raw HTML is not part of content, with three exceptions for what Markdown
 cannot express:
 

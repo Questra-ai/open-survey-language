@@ -17,7 +17,7 @@
  * code blocks and code spans. Indented code blocks are not recognized: a tag
  * in one is still reported.
  */
-import { findContentTemplateSlotEnd } from "./content.ts";
+import { findContentTemplateSlotEnd, templateEscapeLength } from "./content.ts";
 
 /** Stands in for a masked `${…}` slot or `%{…}` directive. */
 const SLOT = "";
@@ -81,6 +81,12 @@ function mask(src: string): string {
       if (out[i] !== "\n") out[i] = char;
   };
   for (let i = 0; i < src.length; i += 1) {
+    // An escaped `$${` or `%%{` is literal text, checked as text.
+    const escape = templateEscapeLength(src, i);
+    if (escape > 0) {
+      i += escape - 1;
+      continue;
+    }
     const two = src.slice(i, i + 2);
     if (two !== "${" && two !== "%{") continue;
     const end =

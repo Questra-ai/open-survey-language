@@ -19,6 +19,10 @@
  *     "@example/std/demographics"`) are read with a no-op `stripInterp`.
  */
 import type { Expression } from "../shared/index.ts";
+import {
+  findContentTemplateSlotEnd,
+  templateEscapeLength,
+} from "../shared/content.ts";
 import { decodeLiteralText } from "../shared/literal-text.ts";
 import { HclAttributeError } from "../shared/name-reference.ts";
 
@@ -96,16 +100,50 @@ export function unwrapRuntimeExpression(
   const whole = raw.match(/^\$\{([\s\S]+)\}$/);
   if (whole) return whole[1]!;
 
-  // Partial template: a quoted HCL string with embedded `${...}` slots.
-  // Surface as a JS template-literal source so acorn can parse it. This
-  // preserves the author's intent (a string with substituted slots)
-  // without flattening it into string concatenation.
-  if (/\$\{[\s\S]+\}/.test(raw)) {
-    return "`" + raw.replace(/`/g, "\\`") + "`";
-  }
+  return quotedStringSource(raw);
+}
 
-  // Pure literal string (no template). Author wrote `attr = "literal"`.
-  return JSON.stringify(raw);
+/**
+ * A quoted HCL string as expression source. A string with `${...}` slots is
+ * a template: it is written as a JS template literal so acorn parses it as
+ * one, which keeps the author's intent (a string with substituted slots)
+ * without flattening it into string concatenation. A string without slots
+ * is a literal, its escapes decoded.
+ */
+function quotedStringSource(raw: string): Expression {
+  const literal = decodeLiteralText(raw);
+  if ("text" in literal) return JSON.stringify(literal.text);
+  return templateLiteralSource(raw);
+}
+
+/**
+ * A quoted HCL template, as hcl2json hands it over (backslash escapes
+ * decoded, `$${` and `%%{` kept), as JS template-literal source. Its text is
+ * escaped so the template literal reads the same text back, `$${` and `%%{`
+ * write the literal `${` and `%{` they stand for, and each slot is kept as
+ * written.
+ */
+function templateLiteralSource(raw: string): Expression {
+  let out = "`";
+  for (let i = 0; i < raw.length; i += 1) {
+    const escape = templateEscapeLength(raw, i);
+    if (escape > 0) {
+      out += raw[i] === "$" ? "\\${" : "%{";
+      i += escape - 1;
+      continue;
+    }
+    if (raw[i] === "$" && raw[i + 1] === "{") {
+      const end = findContentTemplateSlotEnd(raw, i);
+      if (end !== undefined) {
+        out += raw.slice(i, end + 1);
+        i = end;
+        continue;
+      }
+    }
+    const char = raw[i]!;
+    out += char === "\\" || char === "`" ? `\\${char}` : char;
+  }
+  return `${out}\``;
 }
 
 function expressionSourceFromLiteral(raw: unknown): Expression {
@@ -116,11 +154,7 @@ function expressionSourceFromLiteral(raw: unknown): Expression {
     const whole = raw.match(/^\$\{([\s\S]+)\}$/);
     if (whole) return whole[1]!;
 
-    if (/\$\{[\s\S]+\}/.test(raw)) {
-      return "`" + raw.replace(/`/g, "\\`") + "`";
-    }
-
-    return JSON.stringify(raw);
+    return quotedStringSource(raw);
   }
 
   if (Array.isArray(raw)) {
@@ -164,7 +198,10 @@ export function requireRuntimeExpression(
  *
  * hcl2json preserves quoted templates as-is, so a source like
  * `prompt = "Hello, ${Q1.value}!"` arrives here as the string
- * `"Hello, ${Q1.value}!"` and is passed straight through to the IR.
+ * `"Hello, ${Q1.value}!"` and is passed straight through to the IR. The
+ * escapes `$${` and `%%{` are kept as well: content is a template, and in
+ * it they write a literal `${` and `%{`, which is neither a slot nor a
+ * directive.
  */
 export function readContent(raw: unknown): string | undefined {
   if (raw === undefined || raw === null) return undefined;
@@ -173,7 +210,7 @@ export function readContent(raw: unknown): string | undefined {
       `Content fields must be a quoted string, got ${JSON.stringify(raw)}`,
     );
   }
-  return raw.replace(/\$\$\{/g, "${");
+  return raw;
 }
 
 /**
