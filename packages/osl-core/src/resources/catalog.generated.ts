@@ -29,6 +29,7 @@ export const RESOURCE_SOURCE_PATHS: Readonly<Record<string, string>> = {
   table: "table.ts",
   recording: "recording.ts",
   textHighlight: "text-highlight.ts",
+  mark: "mark.ts",
   terminate: "terminate.ts",
   outcome: "outcome.ts",
   custom: "custom.ts",
@@ -58,6 +59,8 @@ export { DateResourceSchema } from "./date.ts";
 export type { DateResource } from "./date.ts";
 export type { ForEachResource } from "./for-each.ts";
 export { ForEachResourceSchema } from "./for-each.ts";
+export { MarkResourceSchema } from "./mark.ts";
+export type { MarkResource } from "./mark.ts";
 export { MaxdiffResourceSchema } from "./maxdiff.ts";
 export type { MaxdiffResource } from "./maxdiff.ts";
 export { NumberGridResourceSchema } from "./number-grid.ts";

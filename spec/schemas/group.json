@@ -2859,6 +2859,32 @@
         {
           "type": "object",
           "properties": {
+            "kind": { "type": "string", "const": "mark" },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "outcome": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "annotations": {
+              "type": "object",
+              "propertyNames": { "type": "string", "minLength": 1 },
+              "additionalProperties": { "$ref": "#/$defs/AnnotationValue" }
+            },
+            "when": { "type": "string", "minLength": 1 }
+          },
+          "required": ["kind", "name", "outcome"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
             "kind": { "type": "string", "const": "terminate" },
             "name": {
               "type": "string",

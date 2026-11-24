@@ -998,7 +998,9 @@ function outcomeReferenceAt(
   const before = text.slice(start, offset);
   if (attr.key === "outcome")
     return (
-      (block.kind === "terminate" || block.kind === "quota") &&
+      (block.kind === "mark" ||
+        block.kind === "terminate" ||
+        block.kind === "quota") &&
       /^\s*=?\s*[A-Za-z0-9_]*$/.test(before)
     );
   return /\bterminate\s*=\s*\{[^{}]*\boutcome\s*=\s*[A-Za-z0-9_]*$/.test(

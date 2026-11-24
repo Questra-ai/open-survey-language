@@ -1,0 +1,31 @@
+{
+  "source": "number \"age\" { prompt = \"Age?\" }\nmark \"core\" {\n  when = age.value >= 18\n  outcome = complete\n}\ndisplay \"extra\" { content = \"Optional questions\" }\n",
+  "member": "complete",
+  "memberOffset": 84,
+  "hoverOffset": 85,
+  "referenceOffset": 57,
+  "expectedType": "built-in outcome",
+  "forbidden": ["age", "extra"],
+  "invalid": "number \"age\" { prompt = \"Age?\" }\nmark \"core\" {\n  when = age.value >= 18\n  outcome = missing\n}\ndisplay \"extra\" { content = \"Optional questions\" }\n",
+  "errorText": "is not declared",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 3,
+          "character": 12
+        },
+        "end": {
+          "line": 3,
+          "character": 19
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "outcome \"missing\" is not declared",
+      "start": 84,
+      "end": 91
+    }
+  ]
+}

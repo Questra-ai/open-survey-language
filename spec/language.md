@@ -191,7 +191,7 @@ itself: a `forEach`'s name is the list of its passes; a `table`'s name is the
 first argument of `lookup`, `lookupRow`, `lookupRows`, `column` and `rows`;
 and an `outcome`'s name is the `outcome` of a choice's inline `terminate`
 written in a list expression. A field that names an element, such as
-`terminate.outcome`, `quota.outcome` and `skip.to`, is a
+`mark.outcome`, `terminate.outcome`, `quota.outcome` and `skip.to`, is a
 reference written as the bare name, never a quoted string; it must name an
 element of the right kind.
 
@@ -702,7 +702,7 @@ data, design or declaration element. A page with no element in it shows
 nothing. Nesting in a page, a group or a loop never changes how an element is
 referenced: names stay flat.
 
-`skip`, `terminate` and `quota` take effect where they are written: after the
+`mark`, `skip`, `terminate` and `quota` take effect where they are written: after the
 positions before them and before the positions after them. A `skip` may name a
 page and lands on it; a `skip` to an element nested in a page goes to that
 page. Data elements (`param`, `var`, `pick`) and declarations (`outcome`,
@@ -750,7 +750,7 @@ meaning there.
 An outcome is never required. Every survey has three
 [built-in outcomes](elements/outcome.md#built-in-outcomes), each named after
 its disposition: a `terminate` with no `outcome` ends with `screenOut`, a
-respondent who finishes the survey without a terminate ends with `complete`,
+respondent who finishes the survey without an earlier outcome ends with `complete`,
 and a quota or terminate that names `overQuota` ends with `overQuota`. They
 are never declared, and an `outcome` named after one is an error; their
 wording, a `label` and a `message` for each, is given in

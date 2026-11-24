@@ -102,7 +102,7 @@ Nesting never changes an element's name. An element written outside any page
 is a page of its own, and the survey's order is the order the pages and
 elements are written in. `when` decides whether an element applies; `skip`,
 `terminate` and `quota` route respondents and end the survey under an
-`outcome`. `param` and `var` make supplied and worked-out values available.
+`outcome`. A `mark` records an outcome and the respondent continues. `param` and `var` make supplied and worked-out values available.
 
 `annotations` carry presentation data a host may use or ignore; they never
 change values, validation or logic. A survey is written in one source locale,
@@ -149,6 +149,7 @@ element.
 |                      | [table](elements/table.md)                 | Rows of reference data                           |
 |                      | [custom](elements/custom.md)               | Something no other element describes             |
 | Routing and outcomes | [outcome](elements/outcome.md)             | A way the survey can end, and its disposition    |
+|                      | [mark](elements/mark.md)                   | Record an outcome and continue                   |
 |                      | [terminate](elements/terminate.md)         | End the survey                                   |
 |                      | [skip](elements/skip.md)                   | Jump forward to a later question, screen or page |
 |                      | [quota](elements/quota.md)                 | Named cells with limits on completes             |

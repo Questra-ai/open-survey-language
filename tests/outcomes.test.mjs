@@ -254,3 +254,39 @@ test("a quota names the built-in overQuota or a declared outcome over quota, and
     [["low", "error", "screenOut"]],
   );
 });
+
+test("mark requires an outcome reference and keeps the next screen reachable", async () => {
+  const declared = 'outcome "coreDone" { disposition = "complete" }';
+  const before = 'number "age" { prompt = "Age?" }';
+  const after = 'display "extra" { content = "Optional questions" }';
+  const survey = (fields) =>
+    [declared, before, `mark "core" {\n${fields}\n}`, after].join("\n");
+  const source = survey("outcome = coreDone\nwhen = age.value >= 18");
+  const result = await service.diagnostics(source);
+  assert.deepEqual(result.diagnostics, []);
+  assert.deepEqual(result.program[2], {
+    kind: "mark",
+    name: "core",
+    outcome: "coreDone",
+    when: "age.value >= 18",
+  });
+  assert.deepEqual(
+    (await service.diagnostics(serializeProgramToHcl(result.program))).program,
+    result.program,
+  );
+  for (const [fields, message] of [
+    ["", /expected string/],
+    ['outcome = "complete"', /without quotes/],
+    ["outcome = age", /is not an outcome/],
+    ["outcome = complete\nwhen = 3", /true or false/],
+    ['outcome = complete\nmessage = "Bye"', /message/],
+  ]) {
+    const { diagnostics } = await service.diagnostics(survey(fields));
+    assert(
+      diagnostics.some(
+        (d) => d.severity === "error" && message.test(d.message),
+      ),
+      fields,
+    );
+  }
+});

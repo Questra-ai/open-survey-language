@@ -68,7 +68,7 @@ The VS Code and Monaco integrations run the same verification through the shared
 OSL is open source under the [Apache License 2.0](LICENSE). The specification is a **working draft (0.1.0)**: the language and its tooling evolve together in this repository, and incompatible changes can still happen before 1.0. Its goal is an openly available specification and open-source tooling that any survey platform can adopt. Questra is the initial steward and VS Code publisher; see [governance](GOVERNANCE.md).
 
 This repository holds the whole language, with its
-[specification](spec/README.md): the 32 element types, expressions, pages,
+[specification](spec/README.md): the 33 element types, expressions, pages,
 routing and research designs. The specification and its implementation change
 in the same pull request; [governance](GOVERNANCE.md) and
 [contributing](CONTRIBUTING.md) define acceptance and release policy.

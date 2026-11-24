@@ -69,6 +69,10 @@ terminate "tooYoung" {
   outcome = underage
 }
 
+mark "coreAnswered" {
+  outcome = complete
+}
+
 quota "ageGroups" {
   cell "under35" {
     when  = age.value < 35

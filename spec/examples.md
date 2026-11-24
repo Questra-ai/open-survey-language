@@ -133,7 +133,7 @@ See [translations](language.md#translations).
 ## Every element
 
 [all-resources.osl](../examples/all-resources.osl) is a coffee shop's visitor
-survey that uses each of the 32 elements exactly once, one block each: a
+survey that uses each of the 33 elements exactly once, one block each: a
 supplied store, a shared list of drinks, a design table that also holds
 prices, screening with an outcome, a quota, a randomized group holding a page,
 every typed input, choice question and grid, a MaxDiff and a conjoint in one

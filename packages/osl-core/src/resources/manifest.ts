@@ -34,6 +34,7 @@ import {
   textHighlightKind,
   type TextHighlightResource,
 } from "./text-highlight.ts";
+import { markKind } from "./mark.ts";
 import { terminateKind, type TerminateResource } from "./terminate.ts";
 import { outcomeKind, type OutcomeResource } from "./outcome.ts";
 import { customKind, type CustomResource } from "./custom.ts";
@@ -61,6 +62,7 @@ export const RESOURCE_MANIFEST = [
   displayKind,
   paramKind,
   varKind,
+  markKind,
   terminateKind,
   outcomeKind,
   choiceListKind,

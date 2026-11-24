@@ -530,6 +530,20 @@ Output schema: [var](outputs/var.json). Cross-field refinements remain normative
 
 - **selected**: The declared choice for the value the var holds, as `{ value, label }` (null when it holds none); for a var that holds a list, the declared choices for its values, in list order. Only on a var that declares `choices`. Example: `ageBand.selected.label`.
 
+## mark
+
+[mark element guide](elements/mark.md)
+
+Records the respondent’s outcome and continues to the next element. Required `outcome` names a built-in or declared outcome. Optional `when` limits who is marked. The outcome persists across close, resume and ordinary finish, and counts once.
+
+HCL form: one quoted identifier label.
+
+Fields: `annotations`, `outcome`, `when`.
+
+Output members: none. Reading any other member is an error.
+
+[Complete normalized schema](schemas/mark.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/mark.ts)
+
 ## terminate
 
 [terminate element guide](elements/terminate.md)
@@ -548,7 +562,7 @@ Output members: none. Reading any other member is an error.
 
 [outcome element guide](elements/outcome.md)
 
-A way the survey can end: its `disposition` (`complete`, `screenOut` or `overQuota`), a reporting `label` and the closing `message`. Named by `terminate.outcome`, `quota.outcome` and a choice's `terminate`; it is not read in expressions. Every survey also has the built-in outcomes `screenOut`, `complete` and `overQuota`, which are never declared; `metadata.defaultOutcomes` gives them their wording.
+A way the survey can end: its `disposition` (`complete`, `screenOut` or `overQuota`), a reporting `label` and the closing `message`. Named by `mark.outcome`, `terminate.outcome`, `quota.outcome` and a choice's `terminate`; it is not read in expressions. Every survey also has the built-in outcomes `screenOut`, `complete` and `overQuota`, which are never declared; `metadata.defaultOutcomes` gives them their wording.
 
 HCL form: one quoted identifier label.
 

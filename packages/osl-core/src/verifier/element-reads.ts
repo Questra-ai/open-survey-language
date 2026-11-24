@@ -241,7 +241,7 @@ export function elementReadReason(read: ElementRead): string {
   if (kind === "table")
     return `table "${name}" is read by the functions that take a table as their first argument (lookup, lookupRow, lookupRows, column, rows), such as \`rows(${name})\``;
   if (kind === "outcome")
-    return `outcome "${name}" is not a value; it is named only by \`terminate.outcome\`, \`quota.outcome\` and a choice's inline \`terminate\``;
+    return `outcome "${name}" is not a value; it is named only by \`mark.outcome\`, \`terminate.outcome\`, \`quota.outcome\` and a choice's inline \`terminate\``;
   const members = [
     ...Object.keys(spec?.members ?? spec?.outputs ?? {}),
     ...(resource?.kind === "custom" ? Object.keys(resource.outputs) : []),

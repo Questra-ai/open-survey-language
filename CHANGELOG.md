@@ -8,16 +8,17 @@ See the [specification](spec/README.md).
 
 ### Language
 
-- **Elements.** A survey is a `.osl` file of HCL blocks, one per element, 32
+- **Elements.** A survey is a `.osl` file of HCL blocks, one per element, 33
   kinds in all: `metadata`, `page`, `group` and `forEach` for structure;
   `text`, `number`, `date`, `time`, `textList` and `numberList` for typed
   inputs; `radio`, `checkbox` and `rank` for choices; `radioGrid`,
   `checkboxGrid`, `numberGrid` and `textGrid` for grids; `pick`, `maxdiff`,
   `conjoint`, `textHighlight` and `recording` for research; `display`,
   `choiceList`, `param`, `var`, `table` and `custom` for content and data; and
-  `outcome`, `terminate`, `skip` and `quota` for routing. A name the language
+  `outcome`, `mark`, `terminate`, `skip` and `quota` for routing. A name the language
   does not have is reported as an unknown element, attribute, member or
   function, and so is an attribute written outside any element.
+- **Mark an outcome.** A named `mark` records a built-in or declared outcome when reached and continues the interview. Its condition is optional.
 - **Structure.** `metadata` holds the survey's `name`, source `locale` and
   `defaultOutcomes`, and a survey has at most one. A `page` is one screen: its elements are nested blocks inside it, it takes
   `minSeconds` and `when`, and it never holds another page. An element written
@@ -98,7 +99,7 @@ See the [specification](spec/README.md).
 - **Routing and outcomes.** An `outcome` states its `disposition`, a reporting
   `label` and the translated closing `message`. An outcome is never required:
   a `terminate` with none ends with the built-in outcome `screenOut`,
-  finishing without a terminate ends with the built-in outcome `complete`, and
+  finishing without an earlier outcome ends with the built-in outcome `complete`, and
   a quota can end a respondent with the built-in outcome `overQuota`. The
   built-in outcomes are never declared, and an `outcome` named after one is
   an error; `metadata.defaultOutcomes` words them, each with an optional

@@ -347,7 +347,7 @@ quota "bands" {
     const doc = await parseOslDocument(text);
     expect(doc.diagnostics).toEqual([]);
     expect(await hover("complete\n}")).toBe(
-      '**complete** — built-in outcome\n\nDisposition `complete`. A respondent who finishes the survey without a terminate ends with it, as does a terminate that names `complete`.\n\nIts wording is in `metadata`: `defaultOutcomes = { complete = { label = "…", message = "…" } }`. An exit closes with its own `message`, else that default message, else the host\'s wording; a declared outcome whose disposition is `complete` and that has no message of its own closes with that default message too.',
+      '**complete** — built-in outcome\n\nDisposition `complete`. A respondent who finishes the survey without an earlier outcome ends with it, as does a terminate that names `complete`.\n\nIts wording is in `metadata`: `defaultOutcomes = { complete = { label = "…", message = "…" } }`. An exit closes with its own `message`, else that default message, else the host\'s wording; a declared outcome whose disposition is `complete` and that has no message of its own closes with that default message too.',
     );
     expect(await hover("screenOut = {")).toMatch(
       /^\*\*defaultOutcomes\.screenOut\*\* — built-in outcome\n\nDisposition `screenOut`\./,

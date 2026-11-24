@@ -3193,6 +3193,17 @@
       { "path": "choices[*].label", "kind": "content", "scope": "resource" }
     ]
   },
+  "mark": {
+    "producedValue": "resource-owned",
+    "fields": [
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
   "terminate": {
     "producedValue": "resource-owned",
     "fields": [

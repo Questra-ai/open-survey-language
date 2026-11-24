@@ -84,6 +84,9 @@ quota "tracking" {
     limit = 400
   }
 }
+mark "coreComplete" {
+  outcome = complete
+}
 display "thanks" {
   content = "That is all we need. Thank you."
 }

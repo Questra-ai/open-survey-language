@@ -147,6 +147,8 @@ function serializeResourceAttribute(
 ): string {
   if (key === "annotations")
     return `${indent(depth)}annotations = ${serializeOpaque(value, depth)}`;
+  if (kind === "mark" && key === "outcome")
+    return `${indent(depth)}outcome = ${value}`;
   // A file is named through the `file("…")` call; the IR keeps the bare name.
   if (typeof value === "string" && kind === "table" && key === "from")
     return `${indent(depth)}${key} = ${fileCallSource(value)}`;
