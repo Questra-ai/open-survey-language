@@ -154,6 +154,15 @@ See the [specification](spec/README.md).
   checks references, scope, types, function calls, reachability, files,
   content markup and translations, shared by the `osl-verify` CLI and both
   editors. Invalid source is reported, never rewritten.
+- **Conditions the routing decides.** A `when`, a skip's or terminate's
+  `when`, or a validation rule that the routing before it makes true for
+  everyone who reaches it is a `condition-always-true` warning, and one it
+  makes false for everyone is a `condition-always-false` warning, located at
+  the condition and naming the routing. Skips passed, terminates, choices that
+  end the survey, the enclosing page and group, and required questions asked
+  on every path are the evidence; only choice values, pick-grid rows,
+  `answered`, `presented` and literals are decided, up to 4,096 combinations
+  of answers, and anything else keeps the verifier silent.
 - **Packages.** `@questra-ai/osl` exposes the core, the host-neutral language
   service, a Monaco integration and a browser parser; a VS Code extension uses
   the same language service. Nothing is published to a registry or

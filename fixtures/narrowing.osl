@@ -1,0 +1,70 @@
+metadata {
+  name   = "Synthetic routing narrowing contract"
+  locale = "en"
+}
+
+radio "Q7" {
+  prompt  = "Do you own your home?"
+  choices = [{ value = 1, label = "Yes" }, { value = 2, label = "No" }]
+}
+
+radio "Q8" {
+  prompt = "How familiar are you with annuities?"
+  choices = [
+    { value = 1, label = "Not at all familiar" },
+    { value = 2, label = "Slightly familiar" },
+    { value = 3, label = "Somewhat familiar" },
+    { value = 4, label = "Very familiar" },
+    { value = 5, label = "Extremely familiar" }
+  ]
+}
+
+skip "Q8ToQ14" {
+  when = Q8.value == 1
+  to   = Q14
+}
+
+checkbox "Q9" {
+  prompt  = "Which of these features have you heard of?"
+  choices = [{ value = 1, label = "Guaranteed income" }, { value = 2, label = "Tax deferral" }]
+  when    = contains([5, 4, 3, 2], Q8.value)
+}
+
+display "Q10" {
+  content = "Annuities can be hard to follow at first."
+  when    = Q8.value == 1
+}
+
+terminate "unfamiliar" {
+  when = Q8.value == 1
+}
+
+radio "Q11" {
+  prompt  = "How confident are you choosing one?"
+  choices = [{ value = 1, label = "Confident" }, { value = 2, label = "Not confident" }]
+  when    = Q8.value >= 3
+}
+
+radio "Q12" {
+  prompt  = "Would you insure your home's contents?"
+  choices = [{ value = 1, label = "Yes" }, { value = 2, label = "No" }]
+  when    = Q7.value == 1
+}
+
+skip "Q12ToQ14" {
+  when = Q8.value == 2
+  to   = Q14
+}
+
+page "advice" {
+  when = Q8.value >= 3
+
+  text "Q13" {
+    prompt = "What would you want to know before buying one?"
+  }
+}
+
+display "Q14" {
+  content = "Thank you. Now a few questions about saving."
+  when    = Q8.value != 1
+}

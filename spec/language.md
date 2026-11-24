@@ -719,6 +719,86 @@ message; without one, the quota counts but never ends anyone and
 carries on, uncounted; a study that wants such respondents removed says so
 with a `terminate`. Quotas hold counts, never percentages.
 
+### Conditions the routing decides
+
+Everyone who reaches an element has come through the routing before it, and
+that routing says something about their answers. Below, everyone who picks 1
+at `Q8` is sent on to `Q14`, so no one who reaches `Q9` picked 1; `Q8` is
+required and asked of everyone, so everyone who reaches `Q9` picked 2, 3, 4
+or 5, and the `when` on `Q9` hides no one.
+
+```hcl
+radio "Q8" {
+  prompt = "How familiar are you with annuities?"
+  choices = [
+    { value = 1, label = "Not at all familiar" },
+    { value = 2, label = "Slightly familiar" },
+    { value = 3, label = "Somewhat familiar" },
+    { value = 4, label = "Very familiar" },
+    { value = 5, label = "Extremely familiar" }
+  ]
+}
+
+skip "Q8ToQ14" {
+  when = Q8.value == 1
+  to   = Q14
+}
+
+checkbox "Q9" {
+  prompt  = "Which of these features have you heard of?"
+  choices = [{ value = 1, label = "Guaranteed income" }, { value = 2, label = "Tax deferral" }]
+  when    = contains([5, 4, 3, 2], Q8.value) # warning: Q8ToQ14 skips everyone it would hide
+}
+
+display "Q14" {
+  content = "Thank you. Now a few questions about saving."
+}
+```
+
+The verifier reports such a condition as a warning at the condition, and names
+the routing that decides it. `condition-always-true` is a condition that holds
+for everyone who reaches it: a `when` that hides no one, a skip that always
+jumps, a terminate that ends everyone who reaches it, a validation rule that
+every answer passes. `condition-always-false` is one that holds for no one: an
+element or page that is never shown, a skip that never jumps, a terminate that
+never ends anyone, a validation rule that refuses every answer. Leave a
+condition that is always true out; an element that is never shown is a mistake
+in the condition or in the routing before it.
+
+The routing that counts:
+
+- a `skip` that a respondent falls through: its `when` was false for them;
+- a `terminate` before the element, and a choice with `terminate` on a
+  question before it: they ended everyone they would end;
+- the `when` of the page and the groups the element is in;
+- a required question with no `when`, asked on every path to the element: it
+  was presented and answered, and a `radio`'s or `checkbox`'s value is not
+  null when the question shows at least one choice without a `when`; a
+  `display` with no `when` was presented.
+
+Where paths meet, at a skip's destination or after a conditional page or
+group, only what holds on every path counts. What is known about an answer
+ends where that question is asked: the elements of a page say nothing about
+each other, since they are answered together, and each pass of a loop starts
+with nothing known about the loop's own elements. A question with `autoSet`,
+`default` or `disabled` can hold an answer the respondent did not pick, so
+nothing is known about it.
+
+Only answers with a fixed set of values are decided: the choice values of a
+`radio` and a `checkbox`, a row of a `radioGrid` or `checkboxGrid` read with
+a literal key (when its rows and columns are written out), `answered`,
+`presented`, and literal values. Everything else, such as text, numbers,
+tables, files, params, vars, picks, earlier passes of a loop and `session`, is
+unknown, and a condition whose result depends on something unknown is not
+reported. So is a comparison of values of different types (`1` and `"1"`),
+an order comparison of anything but numbers, and `contains` on a missing
+answer. The verifier tries every combination of the answers the condition and
+the routing read, up to 4,096 combinations; past that the condition is not
+judged. A `checkbox` with _n_ choices has 2<sup>_n_</sup> + 1 possible
+answers, so one with 12 choices is past the limit on its own. A condition that
+is decided without any routing, such as a comparison with a value that is not
+a choice, is left to the other checks.
+
 ## Research designs
 
 A research design (the versions of a MaxDiff or a conjoint and the tasks in

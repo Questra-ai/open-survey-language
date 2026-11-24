@@ -56,6 +56,7 @@ import { parseExpression } from "../expressions/parse.ts";
 import { checkContentMarkup } from "./content-markup.ts";
 import { checkPipeReferences } from "./pipe.ts";
 import { checkReachability } from "./reachability.ts";
+import { checkNarrowing } from "./narrowing.ts";
 import type {
   ConfidenceLevel,
   NodeConfidence,
@@ -128,6 +129,11 @@ export function verifyProgram(
   // gate). Operates purely on the IR's flow order.
   checkReachability(program, findings, visited);
 
+  // Conditions the routing before them already decides: a `when`, a
+  // validation rule, or a skip's or terminate's `when` that is true (or
+  // false) for everyone who reaches it.
+  checkNarrowing(program, findings, visited);
+
   // Translations: missing per target locale, orphaned entries, and translated
   // text whose `${...}` references differ from its source.
   for (const finding of createTranslationIndex(
@@ -151,9 +157,12 @@ export function verifyProgram(
     }
   }
 
+  // Findings are grouped by path; a finding with its own code is reported
+  // apart from the others at that path.
   const byPath = new Map<string, Finding[]>();
   for (const f of findings) {
-    const list = byPath.get(f.path) ?? [];
+    const key = f.code === undefined ? f.path : `${f.path}\u0000${f.code}`;
+    const list = byPath.get(key) ?? [];
     if (
       !list.some(
         (previous) =>
@@ -161,13 +170,15 @@ export function verifyProgram(
       )
     )
       list.push(f);
-    byPath.set(f.path, list);
+    byPath.set(key, list);
   }
 
   const triage: NodeConfidence[] = [];
   let mediumCount = 0;
   let lowCount = 0;
-  for (const [path, fs] of byPath) {
+  for (const fs of byPath.values()) {
+    const path = fs[0]!.path;
+    const code = fs[0]!.code;
     const hasLow = fs.some((f) => f.level === "low");
     const level: ConfidenceLevel = hasLow ? "low" : "medium";
     if (level === "low") lowCount += 1;
@@ -177,13 +188,15 @@ export function verifyProgram(
       path,
       level,
       reasons: fs.map((f) => f.reason),
+      ...(code !== undefined ? { code } : {}),
       ...(relatedPaths.length > 0 ? { relatedPaths } : {}),
     });
   }
   triage.sort(triageOrder);
 
   const totalNodes = visited.size;
-  const highCount = totalNodes - byPath.size;
+  const highCount =
+    totalNodes - new Set(triage.map((entry) => entry.path)).size;
 
   return { totalNodes, highCount, mediumCount, lowCount, triage };
 }
@@ -194,7 +207,9 @@ function triageOrder(a: NodeConfidence, b: NodeConfidence): number {
   const levelOrder = { low: 0, medium: 1, high: 2 } as const;
   const diff = levelOrder[a.level] - levelOrder[b.level];
   if (diff !== 0) return diff;
-  return a.path.localeCompare(b.path);
+  return (
+    a.path.localeCompare(b.path) || (a.code ?? "").localeCompare(b.code ?? "")
+  );
 }
 
 /**

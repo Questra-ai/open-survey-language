@@ -158,7 +158,7 @@ export async function parseOslDocument(
       range: rangeForProgramPath(finding.path, scan, text),
       severity: finding.level === "low" ? "error" : "warning",
       source: "osl-verify",
-      code: finding.level,
+      code: finding.code ?? finding.level,
       message: finding.reasons.join("\n"),
     });
   }

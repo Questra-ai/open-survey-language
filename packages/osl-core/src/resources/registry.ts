@@ -46,6 +46,12 @@ export type Finding = {
   path: string;
   level: "medium" | "low";
   reason: string;
+  /**
+   * A diagnostic code more specific than the level, such as
+   * `condition-always-true`. Findings with a code are reported apart from
+   * the other findings at the same path.
+   */
+  code?: string;
   /** Other resources responsible for this finding (e.g. a blocking terminate). */
   relatedPaths?: string[];
 };

@@ -10,6 +10,8 @@ export type NodeConfidence = {
   path: string;
   level: ConfidenceLevel;
   reasons: string[];
+  /** The diagnostic code, when more specific than the level. */
+  code?: string;
   /** Other resources responsible for findings at this path. */
   relatedPaths?: string[];
 };

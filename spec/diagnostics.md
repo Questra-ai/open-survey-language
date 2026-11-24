@@ -5,14 +5,16 @@
 The shared service runs structural checks, HCL mapping, normalized schema validation,
 then the canonical verifier. CLI and both editors consume these results.
 
-| Code                | Severity | Condition                                                                                     |
-| ------------------- | -------- | --------------------------------------------------------------------------------------------- |
-| `unknown-kind`      | error    | Unregistered resource block                                                                   |
-| `unknown-attribute` | error    | Attribute outside the kind's HCL field contract, or written outside any element               |
-| `parse`             | error    | Invalid HCL or failed HCL-to-resource mapping                                                 |
-| `schema`            | error    | Required fields, types, bounds or semantic schema refinements fail                            |
-| `low`               | error    | Low-confidence verifier finding, including invalid references, scope, shapes or control rules |
-| `medium`            | warning  | A verifier concern that needs author review                                                   |
+| Code                     | Severity | Condition                                                                                     |
+| ------------------------ | -------- | --------------------------------------------------------------------------------------------- |
+| `unknown-kind`           | error    | Unregistered resource block                                                                   |
+| `unknown-attribute`      | error    | Attribute outside the kind's HCL field contract, or written outside any element               |
+| `parse`                  | error    | Invalid HCL or failed HCL-to-resource mapping                                                 |
+| `schema`                 | error    | Required fields, types, bounds or semantic schema refinements fail                            |
+| `low`                    | error    | Low-confidence verifier finding, including invalid references, scope, shapes or control rules |
+| `medium`                 | warning  | A verifier concern that needs author review                                                   |
+| `condition-always-true`  | warning  | A condition the routing before it makes true for everyone who reaches it                      |
+| `condition-always-false` | warning  | A condition the routing before it makes false for everyone who reaches it                     |
 
 Annotation diagnostics: a bare expression or HCL template sequence inside
 `annotations` is a `parse` error located at the template sequence (or at the
@@ -29,6 +31,14 @@ is a `parse` error located at the template sequence; a bare expression there
 is a `parse` error located at the value. A bare expression written as a
 choice's `value`, a group's `key` or an inline table cell is a `parse` error
 located at the list that holds it.
+
+Routing diagnostics: a `when` of a presented element, `page` or `group`, the
+`when` of a `skip` or `terminate`, or a `validation` expression that the
+routing before it decides for everyone who reaches it is a
+`condition-always-true` or `condition-always-false` warning, located at the
+condition. The message names the routing that decides it. See
+[conditions the routing decides](language.md#conditions-the-routing-decides)
+for what counts and the bound on the work.
 
 Translation diagnostics: for each target locale (each locale that has any
 translation), missing translations are a `medium` finding per element, located

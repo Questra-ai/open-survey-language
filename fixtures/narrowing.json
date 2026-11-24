@@ -1,0 +1,80 @@
+{
+  "source": "fixtures/narrowing.osl",
+  "diagnostics": [
+    {
+      "code": "condition-always-true",
+      "severity": "warning",
+      "span": "contains([5, 4, 3, 2], Q8.value)",
+      "routing": ["Q8ToQ14", "Q8"]
+    },
+    {
+      "code": "condition-always-false",
+      "severity": "warning",
+      "span": "Q8.value == 1",
+      "line": 35,
+      "routing": ["Q8ToQ14"]
+    },
+    {
+      "code": "condition-always-false",
+      "severity": "warning",
+      "span": "Q8.value == 1",
+      "line": 39,
+      "routing": ["Q8ToQ14"]
+    },
+    {
+      "code": "condition-always-true",
+      "severity": "warning",
+      "span": "Q8.value >= 3",
+      "line": 60,
+      "routing": ["Q12ToQ14", "Q8ToQ14", "Q8"]
+    }
+  ],
+  "variants": [
+    {
+      "name": "an optional Q8 may be unanswered, which contains and >= do not decide",
+      "from": "radio \"Q8\" {\n",
+      "to": "radio \"Q8\" {\n  optional = true\n",
+      "diagnostics": [
+        {
+          "code": "condition-always-false",
+          "severity": "warning",
+          "span": "Q8.value == 1"
+        },
+        {
+          "code": "condition-always-false",
+          "severity": "warning",
+          "span": "Q8.value == 1"
+        }
+      ]
+    },
+    {
+      "name": "a skip that only partly covers a condition decides nothing; the terminate after it then decides the page",
+      "from": "when = Q8.value == 1\n  to   = Q14",
+      "to": "when = Q8.value == 1 && Q7.value == 1\n  to   = Q14",
+      "diagnostics": [
+        {
+          "code": "condition-always-true",
+          "severity": "warning",
+          "span": "Q8.value >= 3"
+        }
+      ]
+    },
+    {
+      "name": "without the skip, nothing decides the conditions before the terminate, and the terminate decides those after it",
+      "from": "skip \"Q8ToQ14\" {\n  when = Q8.value == 1\n  to   = Q14\n}\n",
+      "to": "",
+      "diagnostics": [
+        {
+          "code": "condition-always-true",
+          "severity": "warning",
+          "span": "Q8.value >= 3"
+        },
+        {
+          "code": "condition-always-true",
+          "severity": "warning",
+          "span": "Q8.value != 1"
+        }
+      ]
+    }
+  ]
+}
