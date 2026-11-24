@@ -23,7 +23,8 @@ text "feedback" {
 
 Here a respondent who closes the survey on the feedback question already counts as complete.
 The recorded outcome persists when the respondent closes or resumes the survey. Reaching the
-same mark again or finishing normally counts the respondent once.
+same mark again or finishing normally counts the respondent once. An explicit exit with the
+same outcome ends navigation with its usual closing message and keeps that single count.
 
 ## Fields
 
