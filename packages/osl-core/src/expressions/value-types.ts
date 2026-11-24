@@ -206,8 +206,27 @@ export function inferNodeType(node: Node, env: TypeEnvironment): ValueType {
             (infer(node.left) === "string" || infer(node.right) === "string")
           ? "string"
           : "number";
-    case "log":
-      return "boolean";
+    case "log": {
+      // `&&` and `||` give one of their operands: `a || []` is `a` or `[]`.
+      // True or false when every operand is; otherwise any of the operands'
+      // types, except that true or false mixed with another type is left
+      // unknown, as in `email.answered && email.value`: a field that reads
+      // the whole as true or false accepts it, and the text-as-condition
+      // check reports a text operand there.
+      const types = node.children.map(infer);
+      const isBoolean = (type: ValueType) =>
+        typeof type === "object" && type.type === "union"
+          ? type.options.every((t) => t === "boolean" || t === "null") &&
+            type.options.includes("boolean")
+          : type === "boolean";
+      const mayBeBoolean = (type: ValueType): boolean =>
+        typeof type === "object" && type.type === "union"
+          ? type.options.some(mayBeBoolean)
+          : type === "boolean";
+      if (types.every(isBoolean)) return "boolean";
+      if (types.some(mayBeBoolean)) return "any";
+      return unionType(...types);
+    }
     case "cond":
       return unionType(infer(node.cons), infer(node.alt));
     case "arrow":

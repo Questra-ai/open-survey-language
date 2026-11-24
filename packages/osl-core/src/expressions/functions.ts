@@ -41,15 +41,20 @@ export type ExpressionFunctionSpec = {
    */
   patterns?: readonly number[];
   /**
-   * Argument types the verifier checks, by position: `"list"` is a list;
-   * `{ itemOf: n }` is one item of the list at position `n`. A position not
-   * named here is not checked.
+   * Argument types the verifier checks, by position (see `ArgumentType`).
+   * A position named neither here nor by `otherArguments` is not checked.
    */
   arguments?: Readonly<Record<number, ArgumentType>>;
+  /** The type of every argument `arguments` does not name. */
+  otherArguments?: ArgumentType;
 };
 
-/** The type of one argument of a function, as the verifier checks it. */
-export type ArgumentType = "list" | { itemOf: number };
+/**
+ * The type of one argument of a function, as the verifier checks it: `"list"`
+ * is a list; `"list or number"` is a list or one number; `{ itemOf: n }` is
+ * one item of the list at position `n`.
+ */
+export type ArgumentType = "list" | "list or number" | { itemOf: number };
 
 /** The value `file("name")` produces: read through one of its members. */
 export const FILE_VALUE_TYPE: ValueType = {
@@ -81,22 +86,30 @@ const CONJUNCTIONS = ["and", "or"] as const;
 const DATE_TEXT =
   "A date is ISO 8601 text, the form a `date` answer and `today()` hold (`2024-05-31`); a part finer than a day is ignored, and a missing month or day counts as the first.";
 
+/** The type of a list taken from `items`: `items` when it is a list. */
+const listFrom = (items: ValueType | undefined): ValueType =>
+  items !== undefined && isListType(items)
+    ? items
+    : arrayType(elementType(items ?? "any"));
+
 export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
   {
     name: "min",
     resultType: "number",
     signature: "min(items: number[] | ...number) -> number",
     description:
-      "Smallest of the supplied numbers, given as a list or as arguments.",
+      "The smallest of the numbers given, as one list or as separate arguments: `min([4, 2, 9])` and `min(4, 2, 9)` are 2. Each argument is a list or a number: text, true or false, a choice or another value of a known type that is neither is an error.",
     arity: { min: 1 },
+    otherArguments: "list or number",
   },
   {
     name: "max",
     resultType: "number",
     signature: "max(items: number[] | ...number) -> number",
     description:
-      "Largest of the supplied numbers, given as a list or as arguments.",
+      "The largest of the numbers given, as one list or as separate arguments: `max([4, 2, 9])` and `max(4, 2, 9)` are 9. Each argument is a list or a number: text, true or false, a choice or another value of a known type that is neither is an error.",
     arity: { min: 1 },
+    otherArguments: "list or number",
   },
   {
     name: "abs",
@@ -110,8 +123,9 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: "number",
     signature: "sum(items: number[] | ...number) -> number",
     description:
-      "Sum of the supplied numbers, given as a list or as arguments.",
+      "The sum of the numbers given, as one list or as separate arguments: `sum([4, 2, 9])` and `sum(4, 2, 9)` are 15. Each argument is a list or a number: text, true or false, a choice or another value of a known type that is neither is an error.",
     arity: { min: 1 },
+    otherArguments: "list or number",
   },
   {
     name: "round",
@@ -159,7 +173,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
   },
   {
     name: "except",
-    resultType: (args) => args[0] ?? "any",
+    resultType: (args) => listFrom(args[0]),
     signature: "except(items: T[], exclude: T | T[]) -> T[]",
     description:
       "The list `items` without every item equal to `exclude`, which is one value or a list of values: `except([1, 9, 10], [9, 10])` is `[1]` and `except([1, 9], 9)` is `[1]`. On a list of choices, each choice's `value` is compared: `except(Q1.selected, 8)`. `length(except(Q1.value, [9, 10]))` counts the items other than 9 and 10. `items` is a list: a number, text, true or false, a choice or another value of a known type that is not a list is an error.",
@@ -168,7 +182,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
   },
   {
     name: "top",
-    resultType: (args) => args[0] ?? "any",
+    resultType: (args) => listFrom(args[0]),
     signature: "top(items: T[], n: number) -> T[]",
     description:
       "The first `n` items of the list `items`, in the order the list holds them (no sorting): `top([5, 2, 8], 2)` is `[5, 2]`. `items` is a list: a number, text, true or false, a choice or another value of a known type that is not a list is an error.",
@@ -186,7 +200,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
   },
   {
     name: "shuffle",
-    resultType: (args) => args[0] ?? "any",
+    resultType: (args) => listFrom(args[0]),
     signature: "shuffle(items: T[]) -> T[]",
     description:
       'The items of the list `items` in a random order that is stable per respondent: a given `shuffle` gives the same respondent the same order for the whole of their session, so going back a page does not reshuffle, and the order recorded is the order shown. `order = "shuffle"` on a question follows the same rule. `items` is a list: a number, text, true or false, a choice or another value of a known type that is not a list is an error.',
@@ -202,9 +216,9 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
           ...args.map((arg) => (isListType(arg) ? elementType(arg) : arg)),
         ),
       ),
-    signature: "concat(a: T[], b: T[] | T, ...more: T[] | T) -> T[]",
+    signature: "concat(a: T[] | T, b: T[] | T, ...more: T[] | T) -> T[]",
     description:
-      'One list made of the given lists, in order; an argument that is not a list is added as one item. The result keeps the type of its items, so `concat(brands.choices, [{ value = 99, label = "None of these" }])` is still a list of choices and can be a question\'s `choices`. `concat` is the only function that joins lists.',
+      'One list made of the arguments, in order. Each argument is a list, whose items are added, or one item, which is added as it is: `concat([1, 2], 3, [4])` is `[1, 2, 3, 4]`. The result keeps the type of its items, so `concat(brands.choices, [{ value = 99, label = "None of these" }])` is still a list of choices and can be a question\'s `choices`. `concat` is the only function that joins lists.',
     arity: { min: 2 },
   },
   {

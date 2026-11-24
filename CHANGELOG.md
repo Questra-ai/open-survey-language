@@ -130,8 +130,13 @@ See the [specification](spec/README.md).
   a number, text, true or false or a choice, is an error that names the
   function, the argument, the list it takes and the type it was given; a list
   as the second argument of `contains` is an error unless the first is a list
-  of lists; and a `for` over a value of a known type that is not a list or a
-  record is the same error. A value of unknown type is not checked. The
+  of lists; each argument of `sum`, `min` and `max` is a list or a number,
+  and a value of another known type there is the same error; and a `for` over
+  a value of a known type that is not a list or a record is the same error.
+  `&&` and `||` give one of their operands, so `Q1.value || []` is a list,
+  and `top`, `except` and `shuffle` always give a list. Any argument of
+  `concat`, the first included, may be one item. A value of unknown type is
+  not checked. The
   finding may carry a hint: text points to `regex("@", email.value) != null`,
   or to `regexall` where `regex(…)` was counted, as in `length(regex(…))`, and
   `contains(Q1.value, [6, 98])` with `Q1.value` one value points to

@@ -10,13 +10,13 @@ Generated from the same registries used by verification and editor tooling. Each
 
 `min(items: number[] | ...number) -> number`
 
-Smallest of the supplied numbers, given as a list or as arguments.
+The smallest of the numbers given, as one list or as separate arguments: `min([4, 2, 9])` and `min(4, 2, 9)` are 2. Each argument is a list or a number: text, true or false, a choice or another value of a known type that is neither is an error.
 
 ### max
 
 `max(items: number[] | ...number) -> number`
 
-Largest of the supplied numbers, given as a list or as arguments.
+The largest of the numbers given, as one list or as separate arguments: `max([4, 2, 9])` and `max(4, 2, 9)` are 9. Each argument is a list or a number: text, true or false, a choice or another value of a known type that is neither is an error.
 
 ### abs
 
@@ -28,7 +28,7 @@ Absolute value.
 
 `sum(items: number[] | ...number) -> number`
 
-Sum of the supplied numbers, given as a list or as arguments.
+The sum of the numbers given, as one list or as separate arguments: `sum([4, 2, 9])` and `sum(4, 2, 9)` are 15. Each argument is a list or a number: text, true or false, a choice or another value of a known type that is neither is an error.
 
 ### round
 
@@ -86,9 +86,9 @@ The items of the list `items` in a random order that is stable per respondent: a
 
 ### concat
 
-`concat(a: T[], b: T[] | T, ...more: T[] | T) -> T[]`
+`concat(a: T[] | T, b: T[] | T, ...more: T[] | T) -> T[]`
 
-One list made of the given lists, in order; an argument that is not a list is added as one item. The result keeps the type of its items, so `concat(brands.choices, [{ value = 99, label = "None of these" }])` is still a list of choices and can be a question's `choices`. `concat` is the only function that joins lists.
+One list made of the arguments, in order. Each argument is a list, whose items are added, or one item, which is added as it is: `concat([1, 2], 3, [4])` is `[1, 2, 3, 4]`. The result keeps the type of its items, so `concat(brands.choices, [{ value = 99, label = "None of these" }])` is still a list of choices and can be a question's `choices`. `concat` is the only function that joins lists.
 
 ### formatList
 

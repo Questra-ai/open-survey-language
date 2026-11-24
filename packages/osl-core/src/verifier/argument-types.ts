@@ -6,6 +6,8 @@
  * argument of `contains` or `length`, given a value whose type is known and
  * is not a list (a number, text, true or false, a choice, a record) is an
  * error: `contains() takes a list as its first argument; \`x\` is a number`.
+ * A parameter that is a list or one number, as each argument of `sum`, `min`
+ * and `max`, given a value of another known type is the same error.
  * A parameter that is one item of another argument's list, as the second
  * argument of `contains`, given a list is an error too, unless that list's
  * items are themselves lists. A `for` reads a list or a record, and a
@@ -53,6 +55,7 @@ const MEMBERSHIP: ReadonlySet<string> = new Set([
 ]);
 
 const POSITIONS = ["first", "second", "third", "fourth", "fifth"];
+const position = (at: number): string => POSITIONS[at] ?? `${at + 1}th`;
 
 const ONE_MATCH =
   "regex() returns one match, the first, as text (or null): it does not count matches. regexall() returns every match";
@@ -95,6 +98,8 @@ function options(type: ValueType): ValueType[] {
 
 const isList = (type: ValueType): boolean =>
   typeof type === "object" && type.type === "array";
+const isListOrNumber = (type: ValueType): boolean =>
+  isList(type) || type === "number" || type === "integer";
 const isRecord = (type: ValueType): boolean =>
   typeof type === "object" &&
   (type.type === "record" || type.type === "object");
@@ -231,7 +236,15 @@ export function checkArgumentTypes(
     type: (inner: Node) => ValueType,
   ) => {
     const given = type(argument);
-    const position = POSITIONS[at] ?? `argument ${at + 1}`;
+    const nth = position(at);
+    if (expected === "list or number") {
+      if (!knownAndNot(given, isListOrNumber)) return;
+      return typeError(
+        `${fn}() takes a list or a number as its ${nth} argument`,
+        argument,
+        given,
+      );
+    }
     if (expected === "list") {
       if (!knownAndNot(given, isList)) return;
       const other = call.args[at === 0 ? 1 : 0];
@@ -263,7 +276,7 @@ export function checkArgumentTypes(
                 fn === "length",
               );
       return typeError(
-        `${fn}() takes a list as its ${position} argument`,
+        `${fn}() takes a list as its ${nth} argument`,
         argument,
         given,
         hint,
@@ -278,7 +291,7 @@ export function checkArgumentTypes(
     if (!knownAndNot(elementType(listType), isList)) return;
     if (!options(given).every(isList)) return;
     typeError(
-      `${fn}() takes one item of its ${POSITIONS[expected.itemOf]} argument, \`${renderExpression(list)}\`, as its ${position} argument`,
+      `${fn}() takes one item of its ${position(expected.itemOf)} argument, \`${renderExpression(list)}\`, as its ${nth} argument`,
       argument,
       given,
       MEMBERSHIP.has(fn)
@@ -330,12 +343,12 @@ export function checkArgumentTypes(
           name !== undefined && !scope.locals?.has(name)
             ? FUNCTIONS.get(name)
             : undefined;
-        if (spec?.arguments)
-          for (const [at, expected] of Object.entries(spec.arguments)) {
-            const argument = n.args[Number(at)];
-            if (argument)
-              checkArgument(spec.name, n, Number(at), argument, expected, type);
-          }
+        if (spec)
+          n.args.forEach((argument, at) => {
+            const expected = spec.arguments?.[at] ?? spec.otherArguments;
+            if (expected)
+              checkArgument(spec.name, n, at, argument, expected, type);
+          });
         if (n.callee.t !== "ident") visit(n.callee, scope);
         for (const argument of n.args) visit(argument, scope);
         return;

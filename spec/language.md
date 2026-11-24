@@ -107,10 +107,13 @@ value whose type is known and is not a list (a number, text, true or false, a
 choice or a record) is an error: `contains(Q1.value, [6, 98])` with `Q1.value`
 a number is one, and `contains([6, 98], Q1.value)` is the call with a list
 first. The second argument of `contains` is one item of its first: a list
-there is an error unless the first argument is a list of lists. A `for` reads
-a list or a record, and a collection of another known type is the same
-error. A value whose type is unknown, such as a cell of a table that does not
-declare its columns, is not checked.
+there is an error unless the first argument is a list of lists. Each
+argument of `sum`, `min` and `max` is a list or a number, and a value of
+another known type there is the same error. A `for` reads a list or a record,
+and a collection of another known type is the same error. A value whose type
+is unknown, such as a cell of a table that does not declare its columns, is
+not checked. `&&` and `||` give one of their operands, so `Q2.value || []` is
+a list, and a list function such as `top` gives a list whatever it was given.
 
 Text is not true or false. Text written where a condition belongs, as the
 operand of `!`, `&&` or `||`, the test of a conditional or the `if` filter

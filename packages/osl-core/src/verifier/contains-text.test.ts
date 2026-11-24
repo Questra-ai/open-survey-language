@@ -256,3 +256,69 @@ describe("a value of unknown type is not reported", () => {
     ).toEqual([]);
   });
 });
+
+describe("the types of results that the checks read", () => {
+  it("reads `&&` and `||` as one of their operands", async () => {
+    expect(
+      await findings(
+        shown(
+          `contains(owned.value || [], 1) || length([for c in (owned.selected || []) : c.label]) > 0 || length(age.value || 3) > 0`,
+        ),
+      ),
+    ).toEqual([
+      [
+        whenAt,
+        "low",
+        [
+          "length() takes a list as its first argument; `age.value || 3` is a number",
+        ],
+      ],
+    ]);
+  });
+
+  it("reads top, except and shuffle as lists whatever their argument", async () => {
+    expect(
+      await findings(
+        shown(
+          `length(top(age.value, 2)) > 0 || length(except(visits.value, 9)) > 0`,
+        ),
+      ),
+    ).toEqual([
+      [
+        whenAt,
+        "low",
+        [
+          "top() takes a list as its first argument; `age.value` is a number",
+          "except() takes a list as its first argument; `visits.value` is a number",
+        ],
+      ],
+    ]);
+  });
+});
+
+describe("a parameter that is a list or a number", () => {
+  it("reports sum, min and max given another known type", async () => {
+    expect(
+      await findings(
+        shown(
+          `sum(email.value) > 0 || max(true) > 0 || min(1, 2, age.value, owned.value) > 0`,
+        ),
+      ),
+    ).toEqual([
+      [
+        whenAt,
+        "low",
+        [
+          "sum() takes a list or a number as its first argument; `email.value` is text",
+          "max() takes a list or a number as its first argument; `true` is true or false",
+        ],
+      ],
+    ]);
+  });
+
+  it("accepts one item as any argument of concat", async () => {
+    expect(
+      await findings(shown(`length(concat(visits.value, [3])) > 1`)),
+    ).toEqual([]);
+  });
+});
