@@ -96,12 +96,19 @@ See the [specification](spec/README.md).
   with `outputs` declared in a subset of JSON Schema and read by name.
 - **Routing and outcomes.** An `outcome` states its `disposition`, a reporting
   `label` and the translated closing `message`. An outcome is never required:
-  a `terminate` with none ends with the built-in outcome `screenOut`, and
-  finishing without a terminate ends with the built-in outcome `complete`. A
-  `skip` jumps forward to a later question, `display` or `page` named by
-  reference (`to = Q9`). A `quota` holds `cell` blocks with a `when` and a
-  required `limit`, an optional `overQuota` outcome, and outputs
-  `<quota>.<cell>.full` and `<quota>.cells`.
+  a `terminate` with none ends with the built-in outcome `screenOut`,
+  finishing without a terminate ends with the built-in outcome `complete`, and
+  a quota can end a respondent with the built-in outcome `overQuota`. A
+  built-in outcome can be declared to give it a `label` and a `message`
+  (`outcome "screenOut" { message = "…" }`), its `disposition` left out or
+  matching its name; that wording is the survey's default for every exit that
+  ends with it. An exit closes with its own `message`, else its outcome's,
+  else the host's wording, and `resolveEnding` gives a host an exit's outcome,
+  disposition and message. A `skip` jumps forward to a later question,
+  `display` or `page` named by reference (`to = Q9`). A `quota` holds `cell`
+  blocks with a `when` and a required `limit`, an optional outcome whose
+  disposition is `overQuota`, and outputs `<quota>.<cell>.full` and
+  `<quota>.cells`; without an outcome it counts but never ends anyone.
 - **Expressions.** HCL expressions with a fixed function library, typed
   element outputs, `for` comprehensions and `${…}` piping in content. Names
   are case-sensitive. A field holds one expression: text left over after it,

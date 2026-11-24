@@ -1,13 +1,30 @@
-# Screen out people who have not tried a local activity, then follow up only
-# on the activities each respondent picked, in the order they were shown.
+# Screen out people who live too far away or have not tried a local activity,
+# then follow up only on the activities each respondent picked, in the order
+# they were shown.
 metadata {
   name   = "Local leisure"
   locale = "en-GB"
 }
 
+# The house wording for every screen-out that gives no message of its own.
+outcome "screenOut" {
+  message = "Thank you for your time. This survey is not a match for you today."
+}
+
 outcome "ineligible" {
   disposition = "screenOut"
   label       = "Has not tried a local activity"
+}
+
+# Picking "Further away" names no outcome, so it ends with screenOut and
+# closes with the house wording.
+radio "area" {
+  prompt = "Where do you live?"
+  choices = [
+    { value = 1, label = "In town" },
+    { value = 2, label = "Within ten miles" },
+    { value = 3, label = "Further away", terminate = true }
+  ]
 }
 
 radio "eligible" {
@@ -18,6 +35,7 @@ radio "eligible" {
   ]
 }
 
+# This exit keeps its own message.
 terminate "eligibilityExit" {
   outcome = ineligible
   when    = eligible.value == false
