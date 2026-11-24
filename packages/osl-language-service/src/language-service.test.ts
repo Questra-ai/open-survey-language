@@ -258,6 +258,76 @@ var "routed" {
   });
 });
 
+describe("outcome references", () => {
+  const text = `outcome "screenOut" {
+  message = "Thank you for your time."
+}
+outcome "quotaFull" {
+  disposition = "overQuota"
+}
+outcome "underage" {
+  disposition = "screenOut"
+}
+radio "S1" {
+  prompt  = "Age band?"
+  choices = [{ value = 1, label = "Under 18", terminate = { outcome = underage } }, { value = 2, label = "18 or over" }]
+}
+terminate "S1_out" {
+  outcome = complete
+}
+quota "bands" {
+  outcome = quotaFull
+  cell "older" {
+    when  = S1.value == 2
+    limit = 100
+  }
+}
+`;
+  /** The labels and details offered at the end of `needle`. */
+  const offered = async (needle: string) => {
+    const doc = await parseOslDocument(text);
+    const at = createTextIndex(text).positionAt(
+      text.indexOf(needle) + needle.length,
+    );
+    return completeOsl(doc, at).map((item) => [item.label, item.detail]);
+  };
+
+  it("offers the declared outcomes and the built-ins the survey does not declare", async () => {
+    const all = [
+      ["screenOut", "built-in outcome, declared (screenOut)"],
+      ["quotaFull", "outcome (overQuota)"],
+      ["underage", "outcome (screenOut)"],
+      ["complete", "built-in outcome (complete)"],
+      ["overQuota", "built-in outcome (overQuota)"],
+    ];
+    expect(await offered("  outcome = ")).toEqual(all);
+    expect(await offered("terminate = { outcome = ")).toEqual(all);
+    expect(await offered('quota "bands" {\n  outcome = ')).toEqual([
+      ["quotaFull", "outcome (overQuota)"],
+      ["overQuota", "built-in outcome (overQuota)"],
+    ]);
+  });
+
+  it("describes a built-in outcome where it is named, and a declared one where it is declared", async () => {
+    const doc = await parseOslDocument(text);
+    expect(doc.diagnostics).toEqual([]);
+    const at = positionOf(text, "complete\n}");
+    expect(
+      hoverOsl(doc, { line: at.line, character: at.character + 2 })?.contents
+        .value,
+    ).toBe(
+      '**complete** — built-in outcome\n\nDisposition `complete`. A respondent who finishes the survey without a terminate ends with it, as does a terminate that names `complete`.\n\nThis survey does not declare it, so it has no message of its own: an exit\'s own `message` is shown, or else the host\'s wording. Declare `outcome "complete" { message = "…" }` to give every exit that ends with it this wording.',
+    );
+    const declared = positionOf(text, 'screenOut" {');
+    expect(
+      hoverOsl(doc, { line: declared.line, character: declared.character + 2 })
+        ?.contents.value,
+    ).toMatch(
+      /^\*\*screenOut\*\*\n\nDeclares the built-in outcome `screenOut`: its `label` and `message` are the survey's default wording/,
+    );
+  });
+});
+
 describe("hoverOsl", () => {
   it("shows resource-kind documentation", async () => {
     const doc = await parseOslDocument(VALID_HCL);

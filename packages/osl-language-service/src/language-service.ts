@@ -33,6 +33,9 @@ import {
   OSL_ANNOTATION_KEYS,
   isDefinedAnnotationKey,
   type OslAnnotationKey,
+  BUILT_IN_OUTCOME_NAMES,
+  BUILT_IN_OUTCOME_ROLES,
+  isBuiltInOutcomeName,
 } from "@questra-ai/osl-core/portable";
 import {
   resourceKindExposesMember,
@@ -235,6 +238,10 @@ export function completeOsl(
   )
     return oslAnnotationKeyCompletions(document.text, opaque, offset);
 
+  // A field that names an outcome offers the declared and built-in outcomes.
+  if (outcomeReferenceAt(document.text, block, offset))
+    return outcomeCompletions(document.text, block.kind === "quota");
+
   const attr = attributeAtOffset(block, offset);
   if (
     attr &&
@@ -431,6 +438,19 @@ export function hoverOsl(
         },
       };
   }
+  if (
+    block &&
+    isBuiltInOutcomeName(word.word) &&
+    !declaredOutcomes(document.text).has(word.word) &&
+    outcomeReferenceAt(document.text, block, index.offsetAt(word.range.start))
+  )
+    return {
+      range: word.range,
+      contents: {
+        kind: "markdown",
+        value: builtInOutcomeMarkdown(word.word),
+      },
+    };
   const fn = STANDARD_FUNCTIONS.find((f) => f.name === word.word);
   if (fn)
     return {
@@ -924,11 +944,118 @@ function declarationHoverMarkdown(block: ScannedSourceBlock): string {
   return [
     `**${block.label ?? block.kind}**`,
     "",
+    ...(block.kind === "outcome" &&
+    block.label !== undefined &&
+    isBuiltInOutcomeName(block.label)
+      ? [
+          `Declares the built-in outcome \`${block.label}\`: its \`label\` and \`message\` are the survey's default wording for every exit that ends with it. ${BUILT_IN_OUTCOME_ROLES[block.label]} Its \`disposition\` is \`${block.label}\` and may be left out.`,
+          "",
+        ]
+      : []),
     spec?.description ?? `${block.kind} resource`,
     "",
     exposes.length > 0
       ? `References: ${exposes.join(", ")}`
       : "This resource does not expose runtime members.",
+  ].join("\n");
+}
+
+/**
+ * Whether `offset` is in a value that names an outcome: `terminate.outcome`,
+ * `quota.outcome`, or the `outcome` of a choice's or column's inline
+ * `terminate = { outcome = … }`.
+ */
+function outcomeReferenceAt(
+  text: string,
+  block: ScannedSourceBlock,
+  offset: number,
+): boolean {
+  const attr = attributeAtOffset(block, offset);
+  if (!attr) return false;
+  const start = attr.valueOffset ?? attr.offset + attr.key.length;
+  if (offset < start) return false;
+  const before = text.slice(start, offset);
+  if (attr.key === "outcome")
+    return (
+      (block.kind === "terminate" || block.kind === "quota") &&
+      /^\s*=?\s*[A-Za-z0-9_]*$/.test(before)
+    );
+  return /\bterminate\s*=\s*\{[^{}]*\boutcome\s*=\s*[A-Za-z0-9_]*$/.test(
+    before,
+  );
+}
+
+/** The outcomes the source declares, by name, with their disposition. */
+function declaredOutcomes(text: string): Map<string, string | undefined> {
+  const outcomes = new Map<string, string | undefined>();
+  for (const block of scanProgramBlocksFlat(text)) {
+    if (block.kind !== "outcome" || !block.label) continue;
+    const written = block.attributes.find((a) => a.key === "disposition");
+    const disposition = written
+      ? /"([A-Za-z]+)"/.exec(
+          text.slice(written.valueOffset ?? written.offset, written.endOffset),
+        )?.[1]
+      : isBuiltInOutcomeName(block.label)
+        ? block.label
+        : undefined;
+    outcomes.set(block.label, disposition);
+  }
+  return outcomes;
+}
+
+/**
+ * The outcomes a reference can name: every declared outcome, then each
+ * built-in outcome the survey does not declare. A quota names only outcomes
+ * whose disposition is `overQuota`.
+ */
+function outcomeCompletions(text: string, quota: boolean): CompletionItem[] {
+  const declared = declaredOutcomes(text);
+  const blocks = scanProgramBlocksFlat(text);
+  const fits = (disposition: string | undefined) =>
+    !quota || disposition === "overQuota";
+  return [
+    ...[...declared]
+      .filter(([, disposition]) => fits(disposition))
+      .map(([name, disposition]) => {
+        const block = blocks.find(
+          (b) => b.kind === "outcome" && b.label === name,
+        )!;
+        return {
+          label: name,
+          kind: "variable" as const,
+          detail: isBuiltInOutcomeName(name)
+            ? `built-in outcome, declared (${name})`
+            : `outcome${disposition ? ` (${disposition})` : ""}`,
+          documentation: {
+            kind: "markdown" as const,
+            value: declarationHoverMarkdown(block),
+          },
+        };
+      }),
+    ...BUILT_IN_OUTCOME_NAMES.filter(
+      (name) => !declared.has(name) && fits(name),
+    ).map((name) => ({
+      label: name,
+      kind: "variable" as const,
+      detail: `built-in outcome (${name})`,
+      documentation: {
+        kind: "markdown" as const,
+        value: builtInOutcomeMarkdown(name),
+      },
+    })),
+  ];
+}
+
+/** Hover text for a built-in outcome the survey does not declare. */
+function builtInOutcomeMarkdown(
+  name: (typeof BUILT_IN_OUTCOME_NAMES)[number],
+): string {
+  return [
+    `**${name}** — built-in outcome`,
+    "",
+    `Disposition \`${name}\`. ${BUILT_IN_OUTCOME_ROLES[name]}`,
+    "",
+    `This survey does not declare it, so it has no message of its own: an exit's own \`message\` is shown, or else the host's wording. Declare \`outcome "${name}" { message = "…" }\` to give every exit that ends with it this wording.`,
   ].join("\n");
 }
 
