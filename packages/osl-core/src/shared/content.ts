@@ -64,6 +64,38 @@ export function extractContentTemplateSlots(src: string): string[] {
   return out;
 }
 
+/**
+ * The condition of every `%{if …}` directive in content. A conditional slot
+ * compiles to one: `${c ? a : ""}` is held as `%{if c}${a}%{endif}`, so the
+ * condition is the test of a conditional the author wrote.
+ */
+export function extractContentDirectiveConditions(src: string): string[] {
+  const out: string[] = [];
+  let i = 0;
+  while (i < src.length) {
+    const escape = templateEscapeLength(src, i);
+    if (escape > 0) {
+      i += escape;
+      continue;
+    }
+    if (src[i] === "%" && src[i + 1] === "{") {
+      const end = findContentTemplateSlotEnd("$" + src.slice(i + 1), 0);
+      if (end === undefined) break;
+      const body = src
+        .slice(i + 2, i + end)
+        .replace(/^~/, "")
+        .replace(/~$/, "")
+        .trim();
+      const condition = /^if\s+([\s\S]+)$/.exec(body)?.[1];
+      if (condition) out.push(condition);
+      i += end + 1;
+      continue;
+    }
+    i += 1;
+  }
+  return out;
+}
+
 /** Index of the closing `}` for a slot that starts at `${`, or undefined. */
 export function findContentTemplateSlotEnd(
   src: string,

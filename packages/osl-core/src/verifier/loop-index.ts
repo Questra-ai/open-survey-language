@@ -110,7 +110,7 @@ export function checkLoopIndexes(
       const reached = inside && (facts.indexAtLeast.get(loop) ?? 0) > literal;
       if (inside && readsAnswers && !reached) {
         report(
-          `\`${loop}[${literal}]\` reads answers inside the body of forEach "${loop}", where pass ${literal} may come after the current one and have no answers yet; guard it with \`${loop}.index > ${literal} && …\``,
+          `\`${loop}[${literal}]\` reads answers inside the body of forEach "${loop}", where pass ${literal} may come after the current one and have no answers yet; ${guard(`${loop}.index > ${literal}`)}`,
         );
         return;
       }
@@ -120,7 +120,7 @@ export function checkLoopIndexes(
         (facts.lengthAtLeast.get(loop) ?? 0) <= literal
       )
         report(
-          `\`${loop}[${literal}]\` can fall outside the list of passes; guard it, for example \`length(${loop}) > ${literal} && …\``,
+          `\`${loop}[${literal}]\` can fall outside the list of passes; ${guard(`length(${loop}) > ${literal}`)}`,
         );
       return;
     }
@@ -137,7 +137,7 @@ export function checkLoopIndexes(
       const back = -offset;
       if ((facts.indexAtLeast.get(loop) ?? 0) < back)
         report(
-          `\`${loop}[${loop}.index - ${back}]\` can fall outside the list of passes on the first pass${back === 1 ? "" : "es"}; guard it, for example \`${back === 1 ? `${loop}.index > 0` : `${loop}.index >= ${back}`} && …\``,
+          `\`${loop}[${loop}.index - ${back}]\` can fall outside the list of passes on the first pass${back === 1 ? "" : "es"}; ${guard(back === 1 ? `${loop}.index > 0` : `${loop}.index >= ${back}`)}`,
         );
       return;
     }
@@ -149,7 +149,7 @@ export function checkLoopIndexes(
     }
     if ((facts.passesAfter.get(loop) ?? 0) < offset)
       report(
-        `\`${loop}[${loop}.index + ${offset}]\` can fall outside the list of passes on the last pass${offset === 1 ? "" : "es"}; guard it, for example \`${loop}.index + ${offset} < length(${loop}) && …\``,
+        `\`${loop}[${loop}.index + ${offset}]\` can fall outside the list of passes on the last pass${offset === 1 ? "" : "es"}; ${guard(`${loop}.index + ${offset} < length(${loop})`)}`,
       );
   };
 
@@ -243,6 +243,14 @@ export function checkLoopIndexes(
     }
   };
   visit(parsed.node, initial, new Set());
+}
+
+/**
+ * The guard to write: a conditional chooses a value, and `&&` joins it to
+ * another condition.
+ */
+function guard(test: string): string {
+  return `guard it with \`${test}\`, as \`${test} ? … : null\` for a value or \`${test} && …\` in a condition`;
 }
 
 /** The top-level operands of an `&&` chain, left to right. */

@@ -51,7 +51,7 @@ import { contentMarkupIssues } from "../shared/content-markup.ts";
 import { verifyDynamicResource } from "./dynamic-fields.ts";
 import { visitDataType } from "./data-type-checks.ts";
 import { checkExpressionScope } from "./expression-checks.ts";
-import { checkArgumentTypes } from "./argument-types.ts";
+import { conditionFieldIssue } from "./argument-types.ts";
 import { parseExpression } from "../expressions/parse.ts";
 import { checkContentMarkup } from "./content-markup.ts";
 import { checkPipeReferences } from "./pipe.ts";
@@ -440,7 +440,14 @@ function visitResource(
         implicitParameterType,
       });
     },
-    checkExpressionType(expr, p, expected, locals, implicitParameterType) {
+    checkExpressionType(
+      expr,
+      p,
+      expected,
+      locals,
+      implicitParameterType,
+      condition,
+    ) {
       if (!scope.resourceScopes || !scope.resourceScope) return;
       const env = resourceTypeEnvironment(
         scope.resourceScopes,
@@ -466,27 +473,21 @@ function visitResource(
         locals,
         implicitParameterType,
       });
-      if (!valueTypeAssignable(actual, expected))
+      // A condition field reads its whole as true or false: a value of
+      // another known type, null included, is reported with the explicit
+      // test to write.
+      if (condition) {
+        const parsed = parseExpression(expr, { preserveComputedKeys: true });
+        const issue = parsed.ok
+          ? conditionFieldIssue(parsed.node, actual)
+          : undefined;
+        if (issue) findings.push({ path: p, level: "low", reason: issue });
+      } else if (!valueTypeAssignable(actual, expected))
         findings.push({
           path: p,
           level: "low",
           reason: `expression produces ${formatValueType(actual)} but this field expects ${formatValueType(expected)}`,
         });
-      // The field reads the whole as true or false, so the last operand of
-      // `&&` or `||` is a condition too. Same names as the scope check, so
-      // only what that adds is new.
-      if (expected === "boolean") {
-        const parsed = parseExpression(expr, { preserveComputedKeys: true });
-        if (parsed.ok)
-          checkArgumentTypes(
-            parsed.node,
-            p,
-            env,
-            findings,
-            new Set(locals?.keys()),
-            true,
-          );
-      }
     },
     checkPipeReferences(content, p) {
       checkPipeReferences(content, p, scope, findings, opts);

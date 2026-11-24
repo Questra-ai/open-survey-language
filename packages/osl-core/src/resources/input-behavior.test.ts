@@ -32,7 +32,10 @@ describe("input defaults, disabled and annotations", () => {
   });
   it.each([
     [amount('default = "wrong"'), "expects integer | null"],
-    [amount("disabled = 1"), "expects boolean"],
+    [
+      amount("disabled = 1"),
+      "this field takes true or false; `1` is a number. Compare it: `1 != 0`",
+    ],
     [amount("default = Missing.value"), "undeclared"],
     [amount("disabled = Missing.value"), "undeclared"],
     [amount("disabled = true"), "required disabled input"],

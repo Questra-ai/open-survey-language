@@ -29,7 +29,10 @@ const env = (program: Program, path = "program[0]") => {
 };
 const mismatches = (program: unknown) =>
   verifyProgram(ProgramSchema.parse(program)).triage.filter((f) =>
-    f.reasons.some((r) => r.includes("expression produces")),
+    f.reasons.some(
+      (r) =>
+        r.includes("expression produces") || r.includes("takes true or false"),
+    ),
   );
 
 describe("resource-produced and field-expected types", () => {

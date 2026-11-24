@@ -346,8 +346,10 @@ function quoteLiteral(value: string): string {
 }
 
 /**
- * A template's text between quotes. Slots and the escapes `$${` and `%%{`,
- * which write a literal `${` and `%{`, are written as they are.
+ * A template's text between quotes. Slots, directives and the escapes `$${`
+ * and `%%{`, which write a literal `${` and `%{`, are written as they are. A
+ * directive is what a conditional slot compiles to: `${c ? a : ""}` is held
+ * as `%{if c}${a}%{endif}`, and a literal `%{` is held as its escape.
  */
 function serializeQuotedTemplate(value: string): string {
   let out = "";
@@ -361,7 +363,7 @@ function serializeQuotedTemplate(value: string): string {
       i += escape - 1;
       continue;
     }
-    if (value[i] !== "$" || value[i + 1] !== "{") {
+    if ((value[i] !== "$" && value[i] !== "%") || value[i + 1] !== "{") {
       text += value[i];
       continue;
     }
@@ -371,7 +373,7 @@ function serializeQuotedTemplate(value: string): string {
     text = "";
 
     if (slotEnd === undefined) {
-      out += "$${";
+      out += value[i] === "$" ? "$${" : "%%{";
       i += 1;
       continue;
     }

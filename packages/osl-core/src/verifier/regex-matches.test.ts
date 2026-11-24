@@ -95,93 +95,33 @@ var "wordCount" {
   });
 });
 
-describe("text is not true or false", () => {
-  it("warns about what regex returns used as a condition, with the test to write", async () => {
-    for (const [expression, written] of [
-      ['!regex("@", email.value)', 'regex("@", email.value) == null'],
+describe("what regex returns is not true or false", () => {
+  it("reports what regex returns where true or false belongs, with the test to write", async () => {
+    for (const [expression, reason] of [
+      [
+        '!regex("@", email.value)',
+        '`!` takes true or false; `regex("@", email.value)` is text. regex() gives the match, or null when nothing matches. Write `!regex("@", email.value)` as `regex("@", email.value) == null`',
+      ],
       [
         'regex("@", email.value) && owned.answered',
-        'regex("@", email.value) != null',
+        '`&&` takes true or false; `regex("@", email.value)` is text. regex() gives the match, or null when nothing matches. Compare it: `regex("@", email.value) != null`',
       ],
       [
         '(owned.answered || regex("@", email.value)) && email.answered',
-        'regex("@", email.value) != null',
+        '`||` takes true or false; `regex("@", email.value)` is text. regex() gives the match, or null when nothing matches. Compare it: `regex("@", email.value) != null`',
       ],
       [
         'regex("@", email.value) ? true : false',
-        'regex("@", email.value) != null',
+        'the test of a conditional takes true or false; `regex("@", email.value)` is text. regex() gives the match, or null when nothing matches. Compare it: `regex("@", email.value) != null`',
+      ],
+      [
+        `length([for w in regexall("[^ \\t\\n\\r]+", story.value) : w if regex("a", w)]) > 2`,
+        'the `if` of a `for` takes true or false; `regex("a", w)` is text. regex() gives the match, or null when nothing matches. Compare it: `regex("a", w) != null`',
       ],
     ])
-      expect(await findings(rule(expression)), expression).toEqual([
-        [
-          at,
-          "medium",
-          [
-            `\`regex("@", email.value)\` is a match, text or null, not true or false, and an empty match may read as false: test it with \`${written}\``,
-          ],
-        ],
+      expect(await findings(rule(expression!)), expression).toEqual([
+        [at, "low", [reason]],
       ]);
-  });
-
-  it("warns about text as the last operand when the whole is a condition", async () => {
-    for (const expression of [
-      'email.answered && regex("@", email.value)',
-      'email.answered || regex("@", email.value)',
-    ])
-      expect(await findings(rule(expression)), expression).toEqual([
-        [
-          at,
-          "medium",
-          [
-            '`regex("@", email.value)` is a match, text or null, not true or false, and an empty match may read as false: test it with `regex("@", email.value) != null`',
-          ],
-        ],
-      ]);
-    expect(
-      await findings(`${questions}
-text "city" {
-  prompt = "Your city?"
-  when   = email.answered && regex("@", email.value)
-}`),
-    ).toEqual([
-      [
-        "program[3].when",
-        "medium",
-        [
-          '`regex("@", email.value)` is a match, text or null, not true or false, and an empty match may read as false: test it with `regex("@", email.value) != null`',
-        ],
-      ],
-    ]);
-  });
-
-  it("warns about text as the filter of a for", async () => {
-    expect(
-      await findings(
-        rule(
-          `length([for w in regexall("[^ \\t\\n\\r]+", story.value) : w if regex("a", w)]) > 2`,
-        ),
-      ),
-    ).toEqual([
-      [
-        at,
-        "medium",
-        [
-          '`regex("a", w)` is a match, text or null, not true or false, and an empty match may read as false: test it with `regex("a", w) != null`',
-        ],
-      ],
-    ]);
-  });
-
-  it("warns about other text used as a condition", async () => {
-    expect(await findings(rule(`!email.value`))).toEqual([
-      [
-        at,
-        "medium",
-        [
-          "`email.value` is text, not true or false, and hosts differ on which text reads as true: compare it, such as `email.value == null`",
-        ],
-      ],
-    ]);
   });
 
   it("accepts a comparison, a negated comparison and true-or-false operands", async () => {
@@ -201,15 +141,6 @@ text "city" {
           `email.answered && regex("@", email.value) != null && length([for w in regexall("[^ \\t\\n\\r]+", story.value) : w if regex("a", w) != null]) > 0`,
         ),
       ),
-    ).toEqual([]);
-  });
-
-  it("accepts text as the value a slot pipes after a guard", async () => {
-    expect(
-      await findings(`${questions}
-display "echo" {
-  content = "You wrote: \${email.answered && email.value}"
-}`),
     ).toEqual([]);
   });
 });

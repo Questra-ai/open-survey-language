@@ -29,5 +29,5 @@ table "stores" {
   rows    = [{ id = "$${store}", visits = 1 }]
 }
 display "summary" {
-  content = "You wrote ${email.answered && email.value}; ${length([for w in regexall("[a-z]+", email.value) : w if w != "com"])} words."
+  content = "You wrote ${email.answered ? email.value : ""}; ${length([for w in regexall("[a-z]+", email.value) : w if w != "com"])} words."
 }

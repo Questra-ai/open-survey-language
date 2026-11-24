@@ -74,6 +74,7 @@ export function verifyDynamicResource(
           resolved.expected,
           resolved.locals,
           resolved.implicitParameterType,
+          contract.expected === "boolean",
         );
         if (resolved.resultSchema)
           for (const issue of literalResultIssues(

@@ -18,10 +18,16 @@
  * one item of the list's type, points to `contains([a, b], x)`. The hint
  * never changes the finding or its level.
  *
- * Text written where true or false belongs, as the operand of `!`, `&&` or
- * `||` or the test of a conditional, is a warning: `!regex("@", email.value)`
- * reads an empty match as false on some hosts and not on others, and
- * `regex("@", email.value) == null` says what it means.
+ * `&&`, `||` and `!` take true or false, and so do the test of a
+ * conditional and the `if` of a `for`. An operand of a known type that is not
+ * exactly true or false is the same kind of error: `` `&&` takes true or
+ * false; `email.value` is text ``. True, false or null, as an unanswered
+ * true-or-false output, is one too: `x == true` reads null the same way on
+ * every host, and `x` alone does not. The hint writes the test explicitly
+ * (`!= null`, `length(x) > 0`, `!= 0`, `== true`) or, where the operator was
+ * choosing a value, as in `Q2.value || []`, writes the conditional that
+ * chooses it. A condition field read whole is checked where its type is
+ * (`conditionFieldIssue`).
  *
  * A value whose type is unknown (`any`), such as a cell of a table that does
  * not declare its columns, is never reported, and neither is an element read
@@ -32,6 +38,7 @@ import { renderExpression } from "../expressions/render.ts";
 import {
   elementType,
   inferNodeType,
+  truthOf,
   valueTypeAssignable,
   type TypeEnvironment,
   type ValueType,
@@ -132,6 +139,7 @@ function isItemOf(item: ValueType, list: ValueType): boolean {
 
 /** A value's type in words: `a number`, `text`, `a list`. */
 function describeType(type: ValueType): string {
+  if (truthOf(type) === "nullable") return "true, false or null";
   const words = options(type).map((option): string => {
     if (option === "string") return "text";
     if (option === "number" || option === "integer") return "a number";
@@ -184,6 +192,91 @@ function membershipAlternative(
   return `use regex, such as \`${pieces.map((piece) => test(patternFor(piece))).join(" && ")}\``;
 }
 
+/** What reads a value as true or false, as a finding names it. */
+type Reader = "&&" | "||" | "!" | "test" | "filter" | "field";
+const READERS: Record<Reader, string> = {
+  "&&": "`&&` takes true or false",
+  "||": "`||` takes true or false",
+  "!": "`!` takes true or false",
+  test: "the test of a conditional takes true or false",
+  filter: "the `if` of a `for` takes true or false",
+  field: "this field takes true or false",
+};
+
+const NULL: Node = { t: "lit", v: null };
+const compare = (left: Node, op: string, right: Node): Node => ({
+  t: "bin",
+  op,
+  left,
+  right,
+});
+const lengthOf = (items: Node): Node => ({
+  t: "call",
+  callee: { t: "ident", name: "length" },
+  args: [items],
+});
+
+/**
+ * The explicit test for a value read as true or false: `x != null` for
+ * text, a choice or a record, `x != 0` for a number, `length(x) > 0` for a
+ * list, `x == true` for true, false or null. `negated` gives the test that
+ * stands for `!x`.
+ */
+function explicitTest(value: Node, type: ValueType, negated: boolean): Node {
+  if (truthOf(type) === "nullable")
+    return compare(value, negated ? "!=" : "==", { t: "lit", v: true });
+  const values = options(type);
+  if (values.every(isList))
+    return compare(lengthOf(value), negated ? "==" : ">", { t: "lit", v: 0 });
+  if (values.every((option) => option === "number" || option === "integer"))
+    return compare(value, negated ? "==" : "!=", { t: "lit", v: 0 });
+  return compare(value, negated ? "==" : "!=", NULL);
+}
+
+/** A hint that writes `value`'s test explicitly. */
+function compareHint(value: Node, type: ValueType, negated: boolean): string {
+  if (type === "null") return `Write \`${negated}\` or \`${!negated}\``;
+  const test = renderExpression(explicitTest(value, type, negated));
+  const hint = negated
+    ? `Write \`${renderExpression({ t: "unary", op: "!", arg: value })}\` as \`${test}\``
+    : `Compare it: \`${test}\``;
+  return asRegexall(value)
+    ? `regex() gives the match, or null when nothing matches. ${hint}`
+    : hint;
+}
+
+/** The finding for a value of known type where true or false belongs. */
+function conditionIssue(
+  reader: Reader,
+  value: Node,
+  type: ValueType,
+  hint = compareHint(value, type, reader === "!"),
+): string | undefined {
+  const truth = truthOf(type);
+  if (truth === "boolean" || truth === "unknown") return undefined;
+  return `${READERS[reader]}; \`${renderExpression(value)}\` is ${describeType(type)}. ${hint}`;
+}
+
+/**
+ * A condition field (`when`, a validation `expression`, `disabled`) read
+ * whole: a value of known type that is not exactly true or false there is
+ * an error, with the explicit test as its hint.
+ */
+export function conditionFieldIssue(
+  node: Node,
+  type: ValueType,
+): string | undefined {
+  return conditionIssue("field", node, type);
+}
+
+/**
+ * Where a node is read: as true or false (an operand of `&&`, `||` or `!`,
+ * a test, a filter), as a value (an argument, a list item), as the whole of
+ * a `${…}` slot of content, which writes it as text, or at the root of a
+ * field, which may be either.
+ */
+type Reading = "condition" | "value" | "piped" | "root";
+
 export function checkArgumentTypes(
   node: Node,
   path: string,
@@ -192,30 +285,15 @@ export function checkArgumentTypes(
   /** Names bound by the expression's surroundings, of unknown type. */
   locals: ReadonlySet<string> = new Set(),
   /**
-   * The field reads the whole expression as true or false, such as `when`
-   * or a validation `expression`.
+   * How the whole is read: `field` when the field may read it either way,
+   * `piped` when a `${…}` slot of content writes it as text, `test` when it
+   * is the test of a conditional (an `%{if …}` directive).
    */
-  wholeIsCondition = false,
+  root: "field" | "piped" | "test" = "field",
 ): void {
   const report = (reason: string, level: Finding["level"] = "low") => {
     if (!findings.some((f) => f.path === path && f.reason === reason))
       findings.push({ path, level, reason });
-  };
-  // Text where true or false belongs.
-  const textAsCondition = (
-    operand: Node,
-    negated: boolean,
-    scope: TypeEnvironment,
-  ) => {
-    if (!isText(inferNodeType(operand, scope))) return;
-    const written = renderExpression(operand);
-    const test = `${written} ${negated ? "==" : "!="} null`;
-    report(
-      asRegexall(operand)
-        ? `\`${written}\` is a match, text or null, not true or false, and an empty match may read as false: test it with \`${test}\``
-        : `\`${written}\` is text, not true or false, and hosts differ on which text reads as true: compare it, such as \`${test}\``,
-      "medium",
-    );
   };
   /** `expected` and `given` as one finding, with a hint when there is one. */
   const typeError = (
@@ -314,19 +392,88 @@ export function checkArgumentTypes(
     );
   };
   /**
-   * `asCondition`: `n` is read as true or false. The operand of `!`, the
-   * test of a conditional, the filter of a `for` and every operand of `&&`
-   * and `||` but the last are; the last is only when the whole is, since
-   * `ok && Q1.value` in a slot pipes `Q1.value`.
+   * The operands of `&&` and `||` that are not true or false. Where the
+   * operator chooses a value, as `email.answered && email.value` or
+   * `Q2.value || []`, one finding carries the conditional that chooses it;
+   * at the root of a field, which may read the whole either way, the hint
+   * gives both forms.
    */
+  const checkLogical = (
+    n: Extract<Node, { t: "log" }>,
+    reading: Reading,
+    type: (inner: Node) => ValueType,
+  ) => {
+    const types = n.children.map(type);
+    const truths = types.map(truthOf);
+    const fits = (at: number) =>
+      truths[at] === "boolean" || truths[at] === "unknown";
+    const last = n.children.length - 1;
+    const rest = (children: Node[]): Node =>
+      children.length === 1 ? children[0]! : { ...n, children };
+    let chosen: { at: number; conditional: Node } | undefined;
+    if (reading !== "condition") {
+      if (
+        n.op === "&&" &&
+        truths[last] === "other" &&
+        n.children.slice(0, last).every((_, at) => fits(at))
+      )
+        chosen = {
+          at: last,
+          conditional: {
+            t: "cond",
+            test: rest(n.children.slice(0, last)),
+            cons: n.children[last]!,
+            // A slot writes text, where null cannot be written.
+            alt: reading === "piped" ? { t: "lit", v: "" } : NULL,
+          },
+        };
+      else if (n.op === "||" && truths.every((truth) => truth === "other"))
+        chosen = {
+          at: 0,
+          conditional: n.children.slice(0, last).reduceRight<Node>(
+            (alt, value) => ({
+              t: "cond",
+              test: compare(value, "!=", NULL),
+              cons: value,
+              alt,
+            }),
+            n.children[last]!,
+          ),
+        };
+    }
+    if (chosen) {
+      const value = n.children[chosen.at]!;
+      const written = `write a conditional: \`${renderExpression(chosen.conditional)}\``;
+      const issue = conditionIssue(
+        n.op,
+        value,
+        types[chosen.at]!,
+        reading === "root"
+          ? `${compareHint(value, types[chosen.at]!, false)}; or, to choose a value, ${written}`
+          : `To choose a value, ${written}`,
+      );
+      if (issue) report(issue);
+      return;
+    }
+    n.children.forEach((child, at) => {
+      const issue = conditionIssue(n.op, child, types[at]!);
+      if (issue) report(issue);
+    });
+  };
   const visit = (
     n: Node,
     scope: TypeEnvironment,
-    asCondition = false,
+    reading: Reading = "value",
   ): void => {
     const type = (inner: Node) => inferNodeType(inner, scope);
-    const condition = (operand: Node, negated: boolean) =>
-      textAsCondition(operand, negated, scope);
+    const condition = (reader: Reader, operand: Node, inner = scope) => {
+      const issue = conditionIssue(
+        reader,
+        operand,
+        inferNodeType(operand, inner),
+      );
+      if (issue) report(issue);
+    };
     const bind = (names: Array<string | null>, bound: ValueType) => ({
       ...scope,
       locals: new Map([
@@ -359,26 +506,20 @@ export function checkArgumentTypes(
         return;
       case "unary":
         if (n.op !== "!") return visit(n.arg, scope);
-        condition(n.arg, true);
-        return visit(n.arg, scope, true);
+        condition("!", n.arg);
+        return visit(n.arg, scope, "condition");
       case "bin":
         visit(n.left, scope);
         return visit(n.right, scope);
-      case "log": {
-        const logical = n.op === "&&" || n.op === "||";
-        n.children.forEach((child, index) => {
-          const read =
-            logical && (asCondition || index < n.children.length - 1);
-          if (read) condition(child, false);
-          visit(child, scope, read);
-        });
+      case "log":
+        checkLogical(n, reading, type);
+        for (const child of n.children) visit(child, scope, "condition");
         return;
-      }
       case "cond":
-        condition(n.test, false);
-        visit(n.test, scope, true);
-        visit(n.cons, scope, asCondition);
-        return visit(n.alt, scope, asCondition);
+        condition("test", n.test);
+        visit(n.test, scope, "condition");
+        visit(n.cons, scope, reading);
+        return visit(n.alt, scope, reading);
       case "arr":
         for (const item of n.items) visit(item, scope);
         return;
@@ -386,15 +527,15 @@ export function checkArgumentTypes(
         for (const [, value] of n.entries) visit(value, scope);
         return;
       case "arrow":
-        return visit(n.body, bind(n.params, "any"));
+        return visit(n.body, bind(n.params, "any"), "root");
       case "listFor": {
         visit(n.source, scope);
         checkCollection(n.source, type);
         const inner = bind([n.valueVar, n.keyVar], elementType(type(n.source)));
         visit(n.body, inner);
         if (n.filter) {
-          textAsCondition(n.filter, false, inner);
-          visit(n.filter, inner, true);
+          condition("filter", n.filter, inner);
+          visit(n.filter, inner, "condition");
         }
         return;
       }
@@ -405,8 +546,8 @@ export function checkArgumentTypes(
         visit(n.keyExpr, inner);
         visit(n.valueExpr, inner);
         if (n.filter) {
-          textAsCondition(n.filter, false, inner);
-          visit(n.filter, inner, true);
+          condition("filter", n.filter, inner);
+          visit(n.filter, inner, "condition");
         }
         return;
       }
@@ -417,15 +558,20 @@ export function checkArgumentTypes(
         return;
     }
   };
+  const scope: TypeEnvironment = {
+    ...env,
+    locals: new Map([
+      ...(env.locals ?? []),
+      ...[...locals].map((name) => [name, "any" as ValueType] as const),
+    ]),
+  };
+  if (root === "test") {
+    const issue = conditionIssue("test", node, inferNodeType(node, scope));
+    if (issue) report(issue);
+  }
   visit(
     node,
-    {
-      ...env,
-      locals: new Map([
-        ...(env.locals ?? []),
-        ...[...locals].map((name) => [name, "any" as ValueType] as const),
-      ]),
-    },
-    wholeIsCondition,
+    scope,
+    root === "field" ? "root" : root === "piped" ? "piped" : "condition",
   );
 }

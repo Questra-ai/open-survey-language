@@ -52,6 +52,12 @@ const BUILTIN_IDENTIFIERS: ReadonlySet<string> = new Set<string>([
 type ExpressionScopeOptions = {
   undeclaredIdentifierLevel?: Finding["level"];
   arrayBindingScalarComparisonLevel?: Finding["level"];
+  /**
+   * How the whole is read, when not as a field: `piped` for a `${…}` slot
+   * of content, whose whole is a value; `test` for the condition of an
+   * `%{if …}` directive, the test of a conditional.
+   */
+  root?: "piped" | "test";
 };
 
 export function isBuiltin(id: string): boolean {
@@ -119,6 +125,7 @@ export function checkExpressionScope(
       resourceTypeEnvironment(scope.resourceScopes, scope.resourceScope),
       findings,
       extraBuiltins,
+      opts.root ?? "field",
     );
   const refs = collectReferences(
     parsed.node,

@@ -133,17 +133,24 @@ See the [specification](spec/README.md).
   of lists; each argument of `sum`, `min` and `max` is a list or a number,
   and a value of another known type there is the same error; and a `for` over
   a value of a known type that is not a list or a record is the same error.
-  `&&` and `||` give one of their operands, so `Q1.value || []` is a list,
-  and `top`, `except` and `shuffle` always give a list. Any argument of
+  `top`, `except` and `shuffle` always give a list. Any argument of
   `concat`, the first included, may be one item. A value of unknown type is
   not checked. The
   finding may carry a hint: text points to `regex("@", email.value) != null`,
   or to `regexall` where `regex(…)` was counted, as in `length(regex(…))`, and
   `contains(Q1.value, [6, 98])` with `Q1.value` one value points to
   `contains([6, 98], Q1.value)`. `regex` returns one match and `regexall`
-  every match. Text used as a
-  condition, such as `!regex(…)`, `answered && regex(…)` in a `when` or the
-  filter of a `for`, is a warning that says to compare it with `null`.
+  every match. `&&`, `||` and `!` take true or false and give true or false,
+  and so do the test of a conditional, the `if` of a `for` and a condition
+  field such as `when`: a value of a known type that is not exactly true or
+  false there (a number, text, a list, a choice, a record, or a value that
+  may be null, such as an unanswered true-or-false answer) is an error, whose
+  hint writes the explicit test (`== true`, `!= null`, `!= 0`,
+  `length(x) > 0`) or, where `&&` or `||` chose a value, the conditional
+  that chooses it (`Q2.value != null ? Q2.value : []`). Only true or false
+  reads the same in every language a survey is written out in. A value of
+  unknown type is not checked. A conditional in a `${…}` slot is held as an
+  `%{if …}` directive, whose test is checked, and is written back as one.
   `shuffle` is
   stable per respondent. `session` holds `device.type`, `device.os`,
   `device.browser`, `locale` and `elapsedSeconds`. A survey names a file with

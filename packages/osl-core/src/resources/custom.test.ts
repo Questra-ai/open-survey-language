@@ -208,7 +208,7 @@ describe("custom", () => {
 }
 var "proceed" {
   type       = "boolean"
-  expression = Q6.agreed && Q6.detail.ok
+  expression = Q6.agreed == true && Q6.detail.ok
 }
 var "count" {
   type       = "number"

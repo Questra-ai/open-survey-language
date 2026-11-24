@@ -137,6 +137,29 @@ export function formatValueType(type: ValueType): string {
     )
     .join(", ")}${type.open ? ", …" : ""} }`;
 }
+/**
+ * How a value reads where true or false belongs (an operand of `&&`, `||`
+ * or `!`, the test of a conditional, the `if` of a `for`, a condition
+ * field): `boolean` when it is exactly true or false; `nullable` when it is
+ * true, false or null, as an unanswered true-or-false output; `other` when
+ * its type is known and is something else; `unknown` when nothing is known
+ * of it, or it is an element read whole, which another check reports.
+ */
+export function truthOf(
+  type: ValueType,
+): "boolean" | "nullable" | "other" | "unknown" {
+  if (type === "any") return "unknown";
+  if (type === "boolean") return "boolean";
+  if (typeof type !== "object") return "other";
+  if (type.type === "object" && type.element !== undefined) return "unknown";
+  if (type.type !== "union") return "other";
+  if (type.options.some((option) => truthOf(option) === "unknown"))
+    return "unknown";
+  const values = type.options.filter((option) => option !== "null");
+  if (values.length === 0 || values.some((option) => option !== "boolean"))
+    return "other";
+  return values.length === type.options.length ? "boolean" : "nullable";
+}
 export type TypeEnvironment = {
   resolve(name: string, member?: string): ValueType;
   call(name: string, args: readonly ValueType[]): ValueType;
@@ -152,6 +175,10 @@ export function inferExpressionType(
 }
 export function inferNodeType(node: Node, env: TypeEnvironment): ValueType {
   const infer = (n: Node) => inferNodeType(n, env);
+  const takesTrueOrFalse = (n: Node) => {
+    const truth = truthOf(infer(n));
+    return truth === "boolean" || truth === "unknown";
+  };
   const localEnv = (names: string[], source: ValueType): TypeEnvironment => ({
     ...env,
     locals: new Map([
@@ -196,7 +223,11 @@ export function inferNodeType(node: Node, env: TypeEnvironment): ValueType {
       return node.computed ? elementType(base) : memberType(base, node.prop);
     }
     case "unary":
-      return node.op === "!" ? "boolean" : "number";
+      return node.op !== "!"
+        ? "number"
+        : takesTrueOrFalse(node.arg)
+          ? "boolean"
+          : "any";
     case "bin":
       return ["==", "!=", "===", "!==", "<", ">", "<=", ">=", "in"].includes(
         node.op,
@@ -206,27 +237,12 @@ export function inferNodeType(node: Node, env: TypeEnvironment): ValueType {
             (infer(node.left) === "string" || infer(node.right) === "string")
           ? "string"
           : "number";
-    case "log": {
-      // `&&` and `||` give one of their operands: `a || []` is `a` or `[]`.
-      // True or false when every operand is; otherwise any of the operands'
-      // types, except that true or false mixed with another type is left
-      // unknown, as in `email.answered && email.value`: a field that reads
-      // the whole as true or false accepts it, and the text-as-condition
-      // check reports a text operand there.
-      const types = node.children.map(infer);
-      const isBoolean = (type: ValueType) =>
-        typeof type === "object" && type.type === "union"
-          ? type.options.every((t) => t === "boolean" || t === "null") &&
-            type.options.includes("boolean")
-          : type === "boolean";
-      const mayBeBoolean = (type: ValueType): boolean =>
-        typeof type === "object" && type.type === "union"
-          ? type.options.some(mayBeBoolean)
-          : type === "boolean";
-      if (types.every(isBoolean)) return "boolean";
-      if (types.some(mayBeBoolean)) return "any";
-      return unionType(...types);
-    }
+    case "log":
+      // `&&`, `||` and `!` take true or false and give true or false. An
+      // operand of another known type is an error the verifier reports; the
+      // whole is then left unknown, so the error is not repeated by the
+      // check that reads the whole.
+      return node.children.every(takesTrueOrFalse) ? "boolean" : "any";
     case "cond":
       return unionType(infer(node.cons), infer(node.alt));
     case "arrow":

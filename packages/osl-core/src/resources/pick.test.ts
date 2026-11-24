@@ -344,7 +344,9 @@ pick "p" {
       [
         "program[6].when",
         "low",
-        ["expression produces number | null but this field expects boolean"],
+        [
+          "this field takes true or false; `age.value` is a number. Compare it: `age.value != 0`",
+        ],
       ],
     ]);
   });

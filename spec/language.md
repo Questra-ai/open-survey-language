@@ -112,18 +112,45 @@ argument of `sum`, `min` and `max` is a list or a number, and a value of
 another known type there is the same error. A `for` reads a list or a record,
 and a collection of another known type is the same error. A value whose type
 is unknown, such as a cell of a table that does not declare its columns, is
-not checked. `&&` and `||` give one of their operands, so `Q2.value || []` is
-a list, and a list function such as `top` gives a list whatever it was given.
+not checked. A list function such as `top` gives a list whatever it was
+given.
 
-Text is not true or false. Text written where a condition belongs, as the
-operand of `!`, `&&` or `||`, the test of a conditional or the `if` filter
-of a `for`, is a warning: hosts differ on which text reads as true, and an
-empty match of `regex` may read as false. Compare it instead, as `regex("@",
-email.value) != null` does. The last operand of `&&` or `||` is read as a
-condition when the whole is, as in a `when` or a validation `expression`, so
-`email.answered && regex("@", email.value)` there is a warning too; it is
-exempt when the whole is not a condition, as in a slot that pipes
-`${email.answered && email.value}`.
+### True or false
+
+`&&`, `||` and `!` take true or false and give true or false. So do the test
+of a conditional `c ? a : b` and the `if` of a `for`, and a condition field
+(`when`, a validation `expression`, `disabled` and the other fields the
+[dynamic-field inventory](dynamic-fields.json) types as true or false) reads
+its whole as true or false. A value there of a known type that is not
+exactly true or false is an error: a number, text, a list, a choice, a
+record or a date, and also a value that may be null, such as the answer of a
+question whose choices are `true` and `false`, which is null until it is
+answered. The languages OSL is written out in disagree on which of these
+values read as true and on what `&&` and `||` give, so only true or false in
+and true or false out reads the same everywhere. Test the value explicitly:
+
+| The value is            | Read it as true or false with     |
+| ----------------------- | --------------------------------- |
+| true, false or null     | `agree.value == true`             |
+| text, a choice, a date  | `email.value != null`             |
+| a number                | `visits.value != 0`               |
+| a list                  | `length(owned.value) > 0`         |
+| the match of `regex`    | `regex("@", email.value) != null` |
+| whether it was answered | `email.answered`                  |
+
+A comparison, `.answered`, `.presented`, `contains`, `containsAny`,
+`containsAll` and every other function that gives true or false need no
+test. A value whose type is unknown is not checked, so the rule cannot catch
+it: a cell of a table that does not declare its columns is one, and so is a
+value read from a file. Compare such a value explicitly as well.
+
+A conditional chooses a value; `&&` and `||` never do. Write
+`email.answered ? email.value : ""` to pipe an answer that may be missing,
+`Q2.value != null ? Q2.value : []` for a list that may be null, and
+`visits.value != null ? visits.value : 0` for a number. A `${…}` slot that
+holds a conditional is kept as the template directive it stands for,
+`%{if email.answered}${email.value}%{endif}`, and its test is checked like
+any other.
 
 ### Reading an answer
 

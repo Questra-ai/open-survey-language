@@ -83,8 +83,10 @@ describe("automatic dynamic field validation", () => {
                 verifyProgram(mutated).triage.some(
                   (finding) =>
                     finding.path === path &&
-                    finding.reasons.some((reason) =>
-                      reason.includes("expression produces"),
+                    finding.reasons.some(
+                      (reason) =>
+                        reason.includes("expression produces") ||
+                        reason.includes("takes true or false"),
                     ),
                 ),
                 `typed ${path}`,

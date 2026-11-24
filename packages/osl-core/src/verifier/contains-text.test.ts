@@ -258,24 +258,6 @@ describe("a value of unknown type is not reported", () => {
 });
 
 describe("the types of results that the checks read", () => {
-  it("reads `&&` and `||` as one of their operands", async () => {
-    expect(
-      await findings(
-        shown(
-          `contains(owned.value || [], 1) || length([for c in (owned.selected || []) : c.label]) > 0 || length(age.value || 3) > 0`,
-        ),
-      ),
-    ).toEqual([
-      [
-        whenAt,
-        "low",
-        [
-          "length() takes a list as its first argument; `age.value || 3` is a number",
-        ],
-      ],
-    ]);
-  });
-
   it("reads top, except and shuffle as lists whatever their argument", async () => {
     expect(
       await findings(

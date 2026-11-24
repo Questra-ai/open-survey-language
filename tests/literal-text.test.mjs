@@ -29,7 +29,7 @@ test("escapes, fixed patterns, literal values and compared conditions verify and
   assert.deepEqual(ProgramSchema.parse(again.program), result.program);
 });
 
-test("a slot in a pattern, an expression as a value, a slot for an escape and text as a condition are reported", async () => {
+test("a slot in a pattern, an expression as a value, a slot for an escape and text where true or false belongs are reported", async () => {
   const choices =
     '[{ value = email.value, label = "Basic" }, { value = "pro", label = "Pro" }]';
   for (const [from, to, expected] of [
@@ -57,16 +57,16 @@ test("a slot in a pattern, an expression as a value, a slot for an escape and te
     [
       'email.answered && regex("@", email.value) != null',
       'email.answered && regex("@", email.value)',
-      [["medium", "warning", 'email.answered && regex("@", email.value)']],
+      [["low", "error", 'email.answered && regex("@", email.value)']],
     ],
     [
       'w if w != "com"',
       'w if regex("com", w)',
       [
         [
-          "medium",
-          "warning",
-          '"You wrote ${email.answered && email.value}; ${length([for w in regexall("[a-z]+", email.value) : w if regex("com", w)])} words."',
+          "low",
+          "error",
+          '"You wrote ${email.answered ? email.value : ""}; ${length([for w in regexall("[a-z]+", email.value) : w if regex("com", w)])} words."',
         ],
       ],
     ],

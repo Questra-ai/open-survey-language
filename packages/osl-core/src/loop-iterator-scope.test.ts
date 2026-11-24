@@ -204,11 +204,11 @@ describe("loop indexes", () => {
   it.each([
     [
       "brand[brand.index - 1].rating.value",
-      "`brand[brand.index - 1]` can fall outside the list of passes on the first pass; guard it, for example `brand.index > 0 && …`",
+      "`brand[brand.index - 1]` can fall outside the list of passes on the first pass; guard it with `brand.index > 0`, as `brand.index > 0 ? … : null` for a value or `brand.index > 0 && …` in a condition",
     ],
     [
-      "brand.index > 0 && brand[brand.index - 2].item",
-      "`brand[brand.index - 2]` can fall outside the list of passes on the first passes; guard it, for example `brand.index >= 2 && …`",
+      "brand.index > 0 ? brand[brand.index - 2].item : null",
+      "`brand[brand.index - 2]` can fall outside the list of passes on the first passes; guard it with `brand.index >= 2`, as `brand.index >= 2 ? … : null` for a value or `brand.index >= 2 && …` in a condition",
     ],
     [
       "brand.index + 1 < length(brand) && brand[brand.index + 1].rating.value > 1",
@@ -216,13 +216,13 @@ describe("loop indexes", () => {
     ],
     [
       "brand[brand.index + 1].item.label",
-      "`brand[brand.index + 1]` can fall outside the list of passes on the last pass; guard it, for example `brand.index + 1 < length(brand) && …`",
+      "`brand[brand.index + 1]` can fall outside the list of passes on the last pass; guard it with `brand.index + 1 < length(brand)`, as `brand.index + 1 < length(brand) ? … : null` for a value or `brand.index + 1 < length(brand) && …` in a condition",
     ],
     [
       "brand[1].rating.value",
-      '`brand[1]` reads answers inside the body of forEach "brand", where pass 1 may come after the current one and have no answers yet; guard it with `brand.index > 1 && …`',
+      '`brand[1]` reads answers inside the body of forEach "brand", where pass 1 may come after the current one and have no answers yet; guard it with `brand.index > 1`, as `brand.index > 1 ? … : null` for a value or `brand.index > 1 && …` in a condition',
     ],
-    ["length(brand) > 1 && brand[1].item.label", undefined],
+    ["length(brand) > 1 ? brand[1].item.label : null", undefined],
     [
       "brand[rating.value].item",
       'the index into forEach "brand" must be a whole number, `brand.index`, or `brand.index` plus or minus a whole number',
@@ -260,7 +260,7 @@ var "count" { expression = length([for pass in brand : pass if pass.rating.value
       ],
       [
         "program[7].expression",
-        "`brand[0]` can fall outside the list of passes; guard it, for example `length(brand) > 0 && …`",
+        "`brand[0]` can fall outside the list of passes; guard it with `length(brand) > 0`, as `length(brand) > 0 ? … : null` for a value or `length(brand) > 0 && …` in a condition",
       ],
     ]);
   });

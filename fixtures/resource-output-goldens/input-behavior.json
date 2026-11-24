@@ -6,7 +6,7 @@
   "referenceOffset": 97,
   "expectedType": "integer",
   "invalid": "var \"Seed\" {\n expression = 0\n}\nnumber \"Amount\" {\n integer = true\n prompt = \"Amount\"\n default = Seed.value\n disabled = Seed.value\n}\n",
-  "errorText": "expects boolean",
+  "errorText": "takes true or false",
   "expectedDiagnostics": [
     {
       "range": {
@@ -22,7 +22,7 @@
       "severity": "error",
       "source": "osl-verify",
       "code": "low",
-      "message": "expression produces integer but this field expects boolean",
+      "message": "this field takes true or false; `Seed.value` is a number. Compare it: `Seed.value != 0`",
       "start": 118,
       "end": 128
     }

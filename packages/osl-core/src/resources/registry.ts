@@ -139,6 +139,13 @@ export type VerifyContext = {
       import("../expressions/value-types.ts").ValueType
     >,
     implicitParameterType?: import("../expressions/value-types.ts").ValueType,
+    /**
+     * The field is a condition, such as `when` or a validation `expression`:
+     * the host reads its whole as true or false, so it must be exactly that,
+     * not null. A value of a declared true-or-false type, such as a `var`'s
+     * expression, may still be null when unanswered.
+     */
+    condition?: boolean,
   ): void;
   /** Check `${ident}` interpolations in content resolve to declared bindings. */
   checkPipeReferences(content: string, path: string): void;
