@@ -42,8 +42,10 @@ limit is not a quota but a [`var`](var.md) with `choices`.
 is `overQuota`: the [built-in](outcome.md#built-in-outcomes) `overQuota`
 (`outcome = overQuota`) or a declared one, such as `quotaFull` above. Naming
 an outcome with another disposition is an error. With it, a respondent who
-matches a full cell ends over quota, with that outcome; they read its message,
-else the host's own wording, since a quota has no message of its own. Without
+matches a full cell ends over quota, with that outcome. A quota has no message
+of its own, so they read the declared outcome's message, else
+[`metadata.defaultOutcomes`](metadata.md#default-outcomes)`.overQuota.message`,
+else the host's own wording. Without
 it, the quota counts but never ends anyone, and whether a cell is full can be
 read to route. The quota's own `when` limits who is eligible for any of its
 cells.

@@ -14,7 +14,7 @@ outcome "underage" {
 }
 ```
 
-`disposition` is `complete`, `screenOut` or `overQuota`, and is required except on a [built-in outcome](#built-in-outcomes), whose name states it. It is how the ending counts towards sample size, quotas and payment, and it is stated once, here. `label` is an optional name for reporting; it is [plain text](../language.md#plain-text), never piped, and is not offered to translators. `message` is the optional closing text the respondent reads; it is content, so it can pipe values, and it is translated.
+`disposition` is required: `complete`, `screenOut` or `overQuota`. It is how the ending counts towards sample size, quotas and payment, and it is stated once, here. `label` is an optional name for reporting; it is [plain text](../language.md#plain-text), never piped, and is not offered to translators. `message` is the optional closing text the respondent reads; it is content, so it can pipe values, and it is translated.
 
 Like every element, it accepts [`annotations`](../language.md#annotations). Its `message` is translated in a [translation file](../language.md#translations); its `label` is not.
 
@@ -28,26 +28,34 @@ Every survey has three outcomes without declaring them, each named after its dis
 | `complete`  | they finish the survey without a terminate, or a terminate names `complete`                              |
 | `overQuota` | a [`quota`](quota.md) that names `overQuota` finds them in a full cell, or a terminate names `overQuota` |
 
-Undeclared, a built-in outcome has no label and no message. A survey declares one to give it a `label` and a `message`; that wording is then the survey's default for its disposition. `disposition` may be left out, because the name states it; written, it must match the name, and a built-in outcome declared with another disposition is an error. The normalized form always carries the disposition. Like any element, a built-in outcome is declared at most once.
+A built-in outcome is never declared. Its wording, a `label` and a `message`, is given in [`metadata.defaultOutcomes`](metadata.md#default-outcomes). An `outcome` named `screenOut`, `complete` or `overQuota` is an error that points there:
 
-```hcl
-outcome "screenOut" {
-  label   = "Screened out"
-  message = "Thank you for your time. This survey is not a match for you today."
+```hcl invalid low
+outcome "screenOut" { # error: screenOut is built in; word it in metadata.defaultOutcomes
+  disposition = "screenOut"
+  message     = "Thank you for your time."
 }
 ```
 
-Here every exit that ends with `screenOut` closes with this message unless it gives its own: a terminate that names no outcome, a terminate that names `screenOut`, and a choice or pick-grid column that ends the survey without naming an outcome. A declared outcome with another name and the same disposition, such as `underage` above, keeps its own wording: it does not take the declared `screenOut`'s message, and with no message of its own the host's wording is used.
+```hcl
+metadata {
+  name = "Commuting habits"
+  defaultOutcomes = {
+    screenOut = { label = "Screened out", message = "Thank you for your time." }
+  }
+}
+```
 
 ## Closing message
 
 The closing message of an exit is, in order:
 
 1. the exit's own `message`, on a [`terminate`](terminate.md) or on the inline `terminate` of a choice or a pick-grid column;
-2. else the `message` of the outcome the exit ends with, declared or built in;
-3. else the host's own wording.
+2. else the `message` of the outcome the exit ends with, when that outcome is declared;
+3. else the `message` that [`metadata.defaultOutcomes`](metadata.md#default-outcomes) gives the outcome's disposition;
+4. else the host's own wording.
 
-A [`quota`](quota.md) has no `message` of its own, so its ending takes its outcome's message, else the host's wording. A respondent who finishes the survey ends with `complete`, and reads the declared `complete`'s message when there is one.
+A declared outcome with no message of its own falls back to the default for its disposition: with the `defaultOutcomes` above, an exit that ends with `underage` closes with `underage`'s message, while one that ends with a declared `screenOut` outcome that has no message, such as `outcome "declined" { disposition = "screenOut" }`, closes with "Thank you for your time.". A [`quota`](quota.md) has no `message` of its own, so its ending starts at step 2. A respondent who finishes the survey ends with `complete`, and reads `defaultOutcomes.complete.message` when there is one.
 
 ## Outputs
 

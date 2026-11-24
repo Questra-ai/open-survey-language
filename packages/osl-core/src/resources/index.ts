@@ -29,7 +29,11 @@ export type { GroupResource } from "./group.ts";
 export type { SkipResource } from "./skip.ts";
 export type { CheckboxResource } from "./checkbox.ts";
 export type { MaxdiffResource } from "./maxdiff.ts";
-export type { MetadataResource } from "./metadata.ts";
+export type {
+  DefaultOutcome,
+  DefaultOutcomes,
+  MetadataResource,
+} from "./metadata.ts";
 export type { RankResource } from "./rank.ts";
 export type { DisplayResource } from "./display.ts";
 export type { QuotaCell, QuotaResource } from "./quota.ts";
@@ -58,7 +62,11 @@ export { GroupResourceSchema } from "./group.ts";
 export { SkipResourceSchema } from "./skip.ts";
 export { CheckboxResourceSchema } from "./checkbox.ts";
 export { MaxdiffResourceSchema } from "./maxdiff.ts";
-export { MetadataResourceSchema } from "./metadata.ts";
+export {
+  DefaultOutcomeSchema,
+  DefaultOutcomesSchema,
+  MetadataResourceSchema,
+} from "./metadata.ts";
 export { RankResourceSchema } from "./rank.ts";
 export { DisplayResourceSchema } from "./display.ts";
 export { QuotaResourceSchema } from "./quota.ts";

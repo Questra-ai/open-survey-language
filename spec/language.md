@@ -333,9 +333,10 @@ HTML maps content as CommonMark does, with these points fixed:
 
 ### Plain text
 
-Five fields hold **plain text**, not content: `metadata.name`, a
-`placeholder`, the `prefix` and `suffix` of `number` and `numberGrid`, and an
-`outcome`'s `label`. Plain text is shown as written. It is not Markdown and it
+Six fields hold **plain text**, not content: `metadata.name`, a
+`placeholder`, the `prefix` and `suffix` of `number` and `numberGrid`, an
+`outcome`'s `label` and a `label` in
+[`metadata.defaultOutcomes`](elements/metadata.md#default-outcomes). Plain text is shown as written. It is not Markdown and it
 is never piped: a `${…}` slot, a `%{…}` directive or a bare expression in it is
 an error, because nothing would evaluate it. The escapes `$${` and `%%{` write
 a literal `${` and `%{`. Wording that pipes a value belongs in a content field,
@@ -417,13 +418,13 @@ as `true` or `false` (or the record `otherSpecify` and `terminate` allow), and
 `when` as a condition. The `outcome` of its `terminate` is a reference to an
 outcome, checked as on a literal list.
 
-| Setting         | Meaning                                                                                                                                                                                                                                                                                                                                                                                                   |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `locked = true` | Keeps the choice in its written position when the list is reordered. On a group, keeps the whole group in place.                                                                                                                                                                                                                                                                                          |
-| `when`          | Shows the choice only while the condition holds. It cannot depend on the question's own answer.                                                                                                                                                                                                                                                                                                           |
-| `otherSpecify`  | `true` or `{ prompt, required }`: a write-in that accompanies the choice. When the choice is picked, the write-in must be filled in unless `required = false`; `true` and `{ required = true }` mean the same. Its text is read as `selected.otherText`.                                                                                                                                                  |
-| `terminate`     | `true`, or `{ outcome, message }` with both fields optional: picking the choice ends the survey. `outcome` names an outcome as a reference; without it the exit ends with the built-in outcome `screenOut`, as the survey declares it when it does. `message` replaces the outcome's closing message for this exit; it is content and is translated (`choices.<value>.terminate.message`). Not on `rank`. |
-| `exclusive`     | On a `checkbox` only: the choice excludes every other pick. "Don't know" and "None of these" are written this way.                                                                                                                                                                                                                                                                                        |
+| Setting         | Meaning                                                                                                                                                                                                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `locked = true` | Keeps the choice in its written position when the list is reordered. On a group, keeps the whole group in place.                                                                                                                                                                                                                                        |
+| `when`          | Shows the choice only while the condition holds. It cannot depend on the question's own answer.                                                                                                                                                                                                                                                         |
+| `otherSpecify`  | `true` or `{ prompt, required }`: a write-in that accompanies the choice. When the choice is picked, the write-in must be filled in unless `required = false`; `true` and `{ required = true }` mean the same. Its text is read as `selected.otherText`.                                                                                                |
+| `terminate`     | `true`, or `{ outcome, message }` with both fields optional: picking the choice ends the survey. `outcome` names an outcome as a reference; without it the exit ends with the built-in outcome `screenOut`. `message` replaces the closing message for this exit; it is content and is translated (`choices.<value>.terminate.message`). Not on `rank`. |
+| `exclusive`     | On a `checkbox` only: the choice excludes every other pick. "Don't know" and "None of these" are written this way.                                                                                                                                                                                                                                      |
 
 `order` is one of four values; without it the list is shown in the order
 written:
@@ -692,29 +693,28 @@ An outcome is never required. Every survey has three
 [built-in outcomes](elements/outcome.md#built-in-outcomes), each named after
 its disposition: a `terminate` with no `outcome` ends with `screenOut`, a
 respondent who finishes the survey without a terminate ends with `complete`,
-and a quota or terminate that names `overQuota` ends with `overQuota`. A
+and a quota or terminate that names `overQuota` ends with `overQuota`. They
+are never declared, and an `outcome` named after one is an error; their
+wording, a `label` and a `message` for each, is given in
+[`metadata.defaultOutcomes`](elements/metadata.md#default-outcomes). A
 declared [`outcome`](elements/outcome.md) states its `disposition`
 (`complete`, `screenOut` or `overQuota`) once, with a reporting `label` that
-is not translated and the closing `message` the respondent reads, which is. A
-built-in outcome can be declared too, to give it a `label` and a `message`:
-`outcome "screenOut" { message = "…" }`. Its `disposition` may be left out,
-since the name states it; written, it must match. That wording is the survey's
-default for the disposition: every exit that ends with the built-in outcome
-uses it, a terminate with no `outcome` included, while a declared outcome with
-another name keeps its own.
+is not translated and the closing `message` the respondent reads, which is.
 
-The respondent reads the exit's own `message`, on a
+The respondent reads, in order: the exit's own `message`, on a
 [`terminate`](elements/terminate.md) or on a choice's or pick-grid column's
-inline `terminate`; else the message of the outcome the exit ends with,
-declared or built in; else the host's own wording. A choice or a pick-grid
-column can end the survey the same way as a terminate with its inline
-`terminate`.
+inline `terminate`; else the message of the outcome the exit ends with, when
+that outcome is declared; else the message `metadata.defaultOutcomes` gives
+that outcome's disposition; else the host's own wording. A declared outcome
+with no message of its own therefore closes with the default for its
+disposition. A choice or a pick-grid column can end the survey the same way
+as a terminate with its inline `terminate`.
 
 A [`quota`](elements/quota.md) holds named `cell` blocks, each with a `when`
 and a required `limit`, counting respondents who complete. With an `outcome`
 whose disposition is `overQuota`, the built-in `overQuota` or a declared one,
-a respondent who matches a full cell ends over quota with it and reads its
-message; without one, the quota counts but never ends anyone and
+a respondent who matches a full cell ends over quota with it and reads the
+declared outcome's message, else the default `overQuota` message; without one, the quota counts but never ends anyone and
 `<quota>.<cell>.full` can be read to route. A respondent who matches no cell
 carries on, uncounted; a study that wants such respondents removed says so
 with a `terminate`. Quotas hold counts, never percentages.
@@ -946,12 +946,12 @@ that can pipe values) or [**plain text**](#plain-text) without piping
 `numberGrid`). The
 [dynamic-field inventory](dynamic-fields.json) lists every such field of every
 element. A field with empty source text is not translated. Names, choice
-values, expressions, annotations and an `outcome`'s `label` are never
-translated.
+values, expressions, annotations, an `outcome`'s `label` and a
+`label` in `metadata.defaultOutcomes` are never translated.
 
 | Elements                                              | Human-readable fields                                                                                                                                                                                                                                                                                                                |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `metadata`                                            | `name`                                                                                                                                                                                                                                                                                                                               |
+| `metadata`                                            | `name`, per built-in outcome: `defaultOutcomes.<outcome>.message`                                                                                                                                                                                                                                                                    |
 | Every question                                        | `prompt`, `instructions`, `validation.<n>.message`, `messages.<failure>`                                                                                                                                                                                                                                                             |
 | Typed inputs                                          | `placeholder`, per opt-out: `optOut.<value>.label`; on `number`, `prefix` and `suffix`                                                                                                                                                                                                                                               |
 | `radio`, `checkbox`, `rank`, `choiceList`             | per choice: `choices.<value>.label`, `.otherSpecify.prompt`, `.terminate.message`; per group: `choices.<key>.label`                                                                                                                                                                                                                  |

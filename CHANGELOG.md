@@ -18,8 +18,8 @@ See the [specification](spec/README.md).
   `outcome`, `terminate`, `skip` and `quota` for routing. A name the language
   does not have is reported as an unknown element, attribute, member or
   function, and so is an attribute written outside any element.
-- **Structure.** `metadata` holds the survey's `name` and source `locale`, and
-  a survey has at most one. A `page` is one screen: its elements are nested blocks inside it, it takes
+- **Structure.** `metadata` holds the survey's `name`, source `locale` and
+  `defaultOutcomes`, and a survey has at most one. A `page` is one screen: its elements are nested blocks inside it, it takes
   `minSeconds` and `when`, and it never holds another page. An element written
   outside any page is a page of its own; the survey's order is the order its
   elements are written in. A `group` conditions (`when`) its nested children
@@ -98,12 +98,14 @@ See the [specification](spec/README.md).
   `label` and the translated closing `message`. An outcome is never required:
   a `terminate` with none ends with the built-in outcome `screenOut`,
   finishing without a terminate ends with the built-in outcome `complete`, and
-  a quota can end a respondent with the built-in outcome `overQuota`. A
-  built-in outcome can be declared to give it a `label` and a `message`
-  (`outcome "screenOut" { message = "…" }`), its `disposition` left out or
-  matching its name; that wording is the survey's default for every exit that
-  ends with it. An exit closes with its own `message`, else its outcome's,
-  else the host's wording, and `resolveEnding` gives a host an exit's outcome,
+  a quota can end a respondent with the built-in outcome `overQuota`. The
+  built-in outcomes are never declared, and an `outcome` named after one is
+  an error; `metadata.defaultOutcomes` words them, each with an optional
+  plain-text `label` and a translated `message`
+  (`defaultOutcomes = { screenOut = { message = "…" } }`), and takes no other
+  key. An exit closes with its own `message`, else its declared outcome's,
+  else the `defaultOutcomes` message for its outcome's disposition, else the
+  host's wording, and `resolveEnding` gives a host an exit's outcome,
   disposition and message. A `skip` jumps forward to a later question,
   `display` or `page` named by reference (`to = Q9`). A `quota` holds `cell`
   blocks with a `when` and a required `limit`, an optional outcome whose
@@ -135,7 +137,8 @@ See the [specification](spec/README.md).
 - **Content** is CommonMark Markdown with `<u>`, `<br>` and a colour-only
   `<span>` as the only HTML. As in every quoted string, `$${` and `%%{` write
   a literal `${` and `%{`, which is not a slot. Plain text (`metadata.name`,
-  a `placeholder`, a `prefix` or `suffix` and an `outcome`'s `label`) is
+  a `placeholder`, a `prefix` or `suffix`, an `outcome`'s `label` and a
+  `label` in `metadata.defaultOutcomes`) is
   shown as written and is never piped: a `${…}` slot in it is an error.
 - **Annotations** are presentation data on every element that a host may
   ignore; an annotation never changes what OSL defines and holds nothing a

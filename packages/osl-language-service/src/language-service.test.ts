@@ -260,8 +260,12 @@ var "routed" {
 });
 
 describe("outcome references", () => {
-  const text = `outcome "screenOut" {
-  message = "Thank you for your time."
+  const text = `metadata {
+  name = "Outcomes"
+  defaultOutcomes = {
+    screenOut = { message = "Thank you for your time." }
+    
+  }
 }
 outcome "quotaFull" {
   disposition = "overQuota"
@@ -285,19 +289,25 @@ quota "bands" {
 }
 `;
   /** The labels and details offered at the end of `needle`. */
-  const offered = async (needle: string) => {
-    const doc = await parseOslDocument(text);
-    const at = createTextIndex(text).positionAt(
-      text.indexOf(needle) + needle.length,
+  const offered = async (needle: string, source = text) => {
+    const doc = await parseOslDocument(source);
+    const at = createTextIndex(source).positionAt(
+      source.indexOf(needle) + needle.length,
     );
     return completeOsl(doc, at).map((item) => [item.label, item.detail]);
   };
+  const hover = async (needle: string, source = text) => {
+    const doc = await parseOslDocument(source);
+    const at = positionOf(source, needle);
+    return hoverOsl(doc, { line: at.line, character: at.character + 1 })
+      ?.contents.value;
+  };
 
-  it("offers the declared outcomes and the built-ins the survey does not declare", async () => {
+  it("offers the declared outcomes and the built-in ones", async () => {
     const all = [
-      ["screenOut", "built-in outcome, declared (screenOut)"],
       ["quotaFull", "outcome (overQuota)"],
       ["underage", "outcome (screenOut)"],
+      ["screenOut", "built-in outcome (screenOut)"],
       ["complete", "built-in outcome (complete)"],
       ["overQuota", "built-in outcome (overQuota)"],
     ];
@@ -309,22 +319,55 @@ quota "bands" {
     ]);
   });
 
-  it("describes a built-in outcome where it is named, and a declared one where it is declared", async () => {
+  it("offers the built-in outcomes as defaultOutcomes keys, and label and message in each", async () => {
+    const outcomes = [
+      ["screenOut", "built-in outcome"],
+      ["complete", "built-in outcome"],
+      ["overQuota", "built-in outcome"],
+    ];
+    expect(await offered('Thank you for your time." }\n    ')).toEqual(
+      outcomes,
+    );
+    expect(
+      await offered(
+        'Thank you for your time." }\n    co',
+        text.replace("}\n    \n", "}\n    co\n"),
+      ),
+    ).toEqual([["complete", "built-in outcome"]]);
+    expect(await offered("screenOut = { ")).toEqual([
+      ["label", "plain text"],
+      ["message", "content"],
+    ]);
+    expect(
+      await offered('defaultOutcomes = {\n    screenOut = { message = "'),
+    ).toEqual(expect.not.arrayContaining([["label", "plain text"]]));
+  });
+
+  it("describes a built-in outcome where it is named and where metadata words it", async () => {
     const doc = await parseOslDocument(text);
     expect(doc.diagnostics).toEqual([]);
-    const at = positionOf(text, "complete\n}");
-    expect(
-      hoverOsl(doc, { line: at.line, character: at.character + 2 })?.contents
-        .value,
-    ).toBe(
-      '**complete** — built-in outcome\n\nDisposition `complete`. A respondent who finishes the survey without a terminate ends with it, as does a terminate that names `complete`.\n\nThis survey does not declare it, so it has no message of its own: an exit\'s own `message` is shown, or else the host\'s wording. Declare `outcome "complete" { message = "…" }` to give every exit that ends with it this wording.',
+    expect(await hover("complete\n}")).toBe(
+      '**complete** — built-in outcome\n\nDisposition `complete`. A respondent who finishes the survey without a terminate ends with it, as does a terminate that names `complete`.\n\nIts wording is in `metadata`: `defaultOutcomes = { complete = { label = "…", message = "…" } }`. An exit closes with its own `message`, else that default message, else the host\'s wording; a declared outcome whose disposition is `complete` and that has no message of its own closes with that default message too.',
     );
-    const declared = positionOf(text, 'screenOut" {');
-    expect(
-      hoverOsl(doc, { line: declared.line, character: declared.character + 2 })
-        ?.contents.value,
-    ).toMatch(
-      /^\*\*screenOut\*\*\n\nDeclares the built-in outcome `screenOut`: its `label` and `message` are the survey's default wording/,
+    expect(await hover("screenOut = {")).toMatch(
+      /^\*\*defaultOutcomes\.screenOut\*\* — built-in outcome\n\nDisposition `screenOut`\./,
+    );
+    expect(await hover('message = "Thank you for your time')).toMatch(
+      /^\*\*defaultOutcomes\.screenOut\.message\*\*\n\nThe closing text/,
+    );
+  });
+
+  it("points an outcome named after a built-in one to metadata.defaultOutcomes", async () => {
+    const source = `${text}outcome "overQuota" {\n  disposition = "overQuota"\n}\n`;
+    const doc = await parseOslDocument(source);
+    expect(doc.diagnostics.map((d) => [d.code, d.message])).toEqual([
+      [
+        "low",
+        'outcome "overQuota" is built in: every survey has the outcomes `screenOut`, `complete` and `overQuota` without declaring them. Give its wording in `metadata` as `defaultOutcomes = { overQuota = { message = "…" } }`, or give this outcome another name to count these exits separately',
+      ],
+    ]);
+    expect(await hover('overQuota" {\n  disposition', source)).toMatch(
+      /^\*\*overQuota\*\*\n\n`overQuota` is a built-in outcome, and is never declared\. Give its wording in `metadata`: `defaultOutcomes = \{ overQuota = \{ message = "…" \} \}`\./,
     );
   });
 });

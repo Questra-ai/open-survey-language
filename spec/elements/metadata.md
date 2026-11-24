@@ -2,7 +2,8 @@
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-Names the study and its source locale, in an anonymous block.
+Names the study and its source locale, and words the built-in outcomes, in an
+anonymous block.
 
 ## Fields
 
@@ -10,13 +11,19 @@ Names the study and its source locale, in an anonymous block.
 metadata {
   name   = "Commuting habits"
   locale = "en-GB"
+  defaultOutcomes = {
+    screenOut = { label = "Screened out", message = "Thank you for your time." }
+    complete  = { message = "Thank you for completing the survey!" }
+    overQuota = { message = "Thank you. We already have enough responses." }
+  }
 }
 ```
 
 `name` is the study's name, [plain text](../language.md#plain-text) that can
 be translated and is never piped. It is not an element name. `locale` is the source locale: the language the survey's text is
 written in, `en-US` when left out. The target locales are those that have any
-[translation](../language.md#translations).
+[translation](../language.md#translations). `defaultOutcomes` is optional and
+words the [built-in outcomes](#default-outcomes).
 
 Like every element, it accepts [`annotations`](../language.md#annotations),
 for survey-wide presentation data.
@@ -36,6 +43,56 @@ metadata {
 }
 ```
 
+## Default outcomes
+
+`defaultOutcomes` gives the survey's wording for the
+[built-in outcomes](outcome.md#built-in-outcomes). Its keys are `screenOut`,
+`complete` and `overQuota`, each optional; any other key is an error, since
+another way to end is a declared [`outcome`](outcome.md) with its own
+wording. Each key takes two optional fields:
+
+| Field     | What it is                                                                                                                                             |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `label`   | A name for reporting the outcome. [Plain text](../language.md#plain-text): never piped and not translated, like an `outcome`'s `label`.                |
+| `message` | The closing text the respondent reads. Content: it can pipe values, and it is translated, keyed `defaultOutcomes.<outcome>.message` under `@metadata`. |
+
+A default message is the third choice for an exit's
+[closing message](outcome.md#closing-message): an exit closes with its own
+`message`, else the message of the declared outcome it ends with, else the
+`defaultOutcomes` message for that outcome's disposition, else the host's own
+wording. So `defaultOutcomes.screenOut.message` closes a terminate that names
+no outcome, a choice that ends the survey with `terminate = true`, and a
+declared outcome whose disposition is `screenOut` and that has no message of
+its own. A respondent who finishes the survey reads
+`defaultOutcomes.complete.message`, and one a quota ends reads
+`defaultOutcomes.overQuota.message` unless the quota names a declared outcome
+with a message.
+
+```hcl invalid schema
+metadata {
+  name = "Commuting habits"
+  defaultOutcomes = {
+    qualityFail = { message = "Thank you." } # error: not a built-in outcome
+  }
+}
+```
+
+A translation file words a default message under `@metadata`, as it does the
+`name`:
+
+```json
+{
+  "format": "osl-translations/0",
+  "locale": "fr",
+  "translations": {
+    "@metadata": {
+      "name": "Habitudes de déplacement",
+      "defaultOutcomes.screenOut.message": "Merci de votre temps."
+    }
+  }
+}
+```
+
 ## Outputs
 
 None. Nothing reads `metadata` in an expression.
@@ -44,4 +101,6 @@ None. Nothing reads `metadata` in an expression.
 
 - [Fields and mapping](../fields.md#metadata) and the
   [normalized schema](../schemas/metadata.json).
-- [all-resources.osl](../../examples/all-resources.osl).
+- [Resolving an exit's closing message](../../packages/osl-core/src/endings.ts).
+- [all-resources.osl](../../examples/all-resources.osl) and
+  [screening.osl](../../examples/screening.osl).

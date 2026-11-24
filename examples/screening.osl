@@ -4,11 +4,13 @@
 metadata {
   name   = "Local leisure"
   locale = "en-GB"
-}
-
-# The house wording for every screen-out that gives no message of its own.
-outcome "screenOut" {
-  message = "Thank you for your time. This survey is not a match for you today."
+  # The house wording for every screen-out that gives no message of its own.
+  defaultOutcomes = {
+    screenOut = {
+      label   = "Screened out"
+      message = "Thank you for your time. This survey is not a match for you today."
+    }
+  }
 }
 
 outcome "ineligible" {

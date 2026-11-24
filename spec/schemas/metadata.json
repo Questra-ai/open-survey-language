@@ -5,6 +5,36 @@
     "kind": { "type": "string", "const": "metadata" },
     "name": { "type": "string", "minLength": 1 },
     "locale": { "default": "en-US", "type": "string" },
+    "defaultOutcomes": {
+      "type": "object",
+      "properties": {
+        "screenOut": {
+          "type": "object",
+          "properties": {
+            "label": { "type": "string", "minLength": 1 },
+            "message": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "complete": {
+          "type": "object",
+          "properties": {
+            "label": { "type": "string", "minLength": 1 },
+            "message": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "overQuota": {
+          "type": "object",
+          "properties": {
+            "label": { "type": "string", "minLength": 1 },
+            "message": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
     "annotations": {
       "type": "object",
       "propertyNames": { "type": "string", "minLength": 1 },

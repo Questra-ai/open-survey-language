@@ -12,7 +12,24 @@
   },
   "metadata": {
     "producedValue": "resource-owned",
-    "fields": [{ "path": "name", "kind": "text" }]
+    "fields": [
+      { "path": "name", "kind": "text" },
+      {
+        "path": "defaultOutcomes.screenOut.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "defaultOutcomes.complete.message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "defaultOutcomes.overQuota.message",
+        "kind": "content",
+        "scope": "resource"
+      }
+    ]
   },
   "text": {
     "producedValue": "resource-owned",

@@ -74,6 +74,8 @@ export type OslDocument = {
 const FIELD_NOTES: Readonly<Record<string, string>> = {
   pattern:
     'A regular expression the whole answer must match, in the subset every engine reads the same way: literals (escape `\\ ^ $ . | ? * + ( ) [ ] { }`), `.` and bracket classes such as `[0-9]`, the anchors `^` and `$`, groups `( … )` and `(?: … )`, alternation `|`, and the quantifiers `*`, `+`, `?` and `{n,m}`. Shorthand classes such as `\\d`, lookaround, backreferences, named groups and lazy quantifiers are errors. In HCL a backslash is written twice: `pattern = "[0-9]+\\\\.[0-9]{2}"`.',
+  defaultOutcomes:
+    'The wording of the built-in outcomes, on `metadata`: `defaultOutcomes = { screenOut = { label = "Screened out", message = "Thank you for your time." } }`. Its keys are `screenOut`, `complete` and `overQuota`, and nothing else. Each takes an optional `label`, plain text for reporting that is never piped or translated, and an optional `message`, content that can pipe values and is translated. An exit closes with its own `message`, else the message of the declared outcome it ends with, else the default `message` for that outcome\'s disposition here, else the host\'s wording.',
   annotations:
     'Opaque key-value annotations: presentation a host may ignore, for example `annotations = { "osl/widget" = "dropdown", "acme/theme" = "dark" }`. Keys are namespaced (`namespace/name`); a key without one is a warning. The `osl/` namespace is reserved for the keys the specification defines (`osl/widget`, `osl/multiline`, `osl/mask`), and any other key in it is an error. Values are JSON-compatible literals (string, number, boolean, null, list, object); they are not expressions, not interpolated and not translated, so nothing a respondent reads belongs in one. An annotation never changes what OSL defines.',
 };
@@ -237,6 +239,11 @@ export function completeOsl(
     offset > opaque.offset + opaque.key.length
   )
     return oslAnnotationKeyCompletions(document.text, opaque, offset);
+
+  // The keys of `metadata.defaultOutcomes` and of each of its entries.
+  const defaults = defaultOutcomesKeyAt(document.text, block, offset);
+  if (defaults)
+    return defaultOutcomesCompletions(document.text, defaults, offset);
 
   // A field that names an outcome offers the declared and built-in outcomes.
   if (outcomeReferenceAt(document.text, block, offset))
@@ -438,10 +445,24 @@ export function hoverOsl(
         },
       };
   }
+  const defaults =
+    block &&
+    defaultOutcomesKeyAt(
+      document.text,
+      block,
+      index.offsetAt(word.range.start),
+    );
+  if (defaults?.key && defaults.key.name === word.word) {
+    const value = defaultOutcomesKeyMarkdown(defaults.path, word.word);
+    if (value)
+      return {
+        range: word.range,
+        contents: { kind: "markdown", value },
+      };
+  }
   if (
     block &&
     isBuiltInOutcomeName(word.word) &&
-    !declaredOutcomes(document.text).has(word.word) &&
     outcomeReferenceAt(document.text, block, index.offsetAt(word.range.start))
   )
     return {
@@ -948,7 +969,7 @@ function declarationHoverMarkdown(block: ScannedSourceBlock): string {
     block.label !== undefined &&
     isBuiltInOutcomeName(block.label)
       ? [
-          `Declares the built-in outcome \`${block.label}\`: its \`label\` and \`message\` are the survey's default wording for every exit that ends with it. ${BUILT_IN_OUTCOME_ROLES[block.label]} Its \`disposition\` is \`${block.label}\` and may be left out.`,
+          `\`${block.label}\` is a built-in outcome, and is never declared. Give its wording in \`metadata\`: \`defaultOutcomes = { ${block.label} = { message = "…" } }\`. To count these exits separately, give this outcome another name.`,
           "",
         ]
       : []),
@@ -995,27 +1016,27 @@ function declaredOutcomes(text: string): Map<string, string | undefined> {
       ? /"([A-Za-z]+)"/.exec(
           text.slice(written.valueOffset ?? written.offset, written.endOffset),
         )?.[1]
-      : isBuiltInOutcomeName(block.label)
-        ? block.label
-        : undefined;
+      : undefined;
     outcomes.set(block.label, disposition);
   }
   return outcomes;
 }
 
 /**
- * The outcomes a reference can name: every declared outcome, then each
- * built-in outcome the survey does not declare. A quota names only outcomes
- * whose disposition is `overQuota`.
+ * The outcomes a reference can name: every declared outcome, then the
+ * built-in ones. A quota names only outcomes whose disposition is
+ * `overQuota`.
  */
 function outcomeCompletions(text: string, quota: boolean): CompletionItem[] {
-  const declared = declaredOutcomes(text);
   const blocks = scanProgramBlocksFlat(text);
   const fits = (disposition: string | undefined) =>
     !quota || disposition === "overQuota";
   return [
-    ...[...declared]
-      .filter(([, disposition]) => fits(disposition))
+    ...[...declaredOutcomes(text)]
+      .filter(
+        ([name, disposition]) =>
+          !isBuiltInOutcomeName(name) && fits(disposition),
+      )
       .map(([name, disposition]) => {
         const block = blocks.find(
           (b) => b.kind === "outcome" && b.label === name,
@@ -1023,18 +1044,14 @@ function outcomeCompletions(text: string, quota: boolean): CompletionItem[] {
         return {
           label: name,
           kind: "variable" as const,
-          detail: isBuiltInOutcomeName(name)
-            ? `built-in outcome, declared (${name})`
-            : `outcome${disposition ? ` (${disposition})` : ""}`,
+          detail: `outcome${disposition ? ` (${disposition})` : ""}`,
           documentation: {
             kind: "markdown" as const,
             value: declarationHoverMarkdown(block),
           },
         };
       }),
-    ...BUILT_IN_OUTCOME_NAMES.filter(
-      (name) => !declared.has(name) && fits(name),
-    ).map((name) => ({
+    ...BUILT_IN_OUTCOME_NAMES.filter((name) => fits(name)).map((name) => ({
       label: name,
       kind: "variable" as const,
       detail: `built-in outcome (${name})`,
@@ -1046,7 +1063,7 @@ function outcomeCompletions(text: string, quota: boolean): CompletionItem[] {
   ];
 }
 
-/** Hover text for a built-in outcome the survey does not declare. */
+/** Hover text for a built-in outcome where an exit names it. */
 function builtInOutcomeMarkdown(
   name: (typeof BUILT_IN_OUTCOME_NAMES)[number],
 ): string {
@@ -1055,8 +1072,157 @@ function builtInOutcomeMarkdown(
     "",
     `Disposition \`${name}\`. ${BUILT_IN_OUTCOME_ROLES[name]}`,
     "",
-    `This survey does not declare it, so it has no message of its own: an exit's own \`message\` is shown, or else the host's wording. Declare \`outcome "${name}" { message = "…" }\` to give every exit that ends with it this wording.`,
+    `Its wording is in \`metadata\`: \`defaultOutcomes = { ${name} = { label = "…", message = "…" } }\`. An exit closes with its own \`message\`, else that default message, else the host's wording; a declared outcome whose disposition is \`${name}\` and that has no message of its own closes with that default message too.`,
   ].join("\n");
+}
+
+/** Where `offset` is in `metadata.defaultOutcomes`, at a key of its object or of an entry. */
+type DefaultOutcomesKey = {
+  /** The keys enclosing the object the cursor is in: `[]` or `[outcome]`. */
+  path: string[];
+  /** The key under the cursor, or what has been typed of it. */
+  key?: { name: string; start: number; end: number };
+};
+
+/**
+ * The position of `offset` in the `defaultOutcomes = { … }` value of a
+ * `metadata` block: in the outermost object or in one entry's object, and
+ * the key under the cursor when it is at a key. Undefined anywhere else,
+ * strings and lists included.
+ */
+function defaultOutcomesKeyAt(
+  text: string,
+  block: ScannedSourceBlock,
+  offset: number,
+): DefaultOutcomesKey | undefined {
+  if (block.kind !== "metadata") return undefined;
+  const attr = attributeAtOffset(block, offset);
+  if (attr?.key !== "defaultOutcomes" || attr.valueOffset === undefined)
+    return undefined;
+  const end = attr.endOffset;
+  const frames: Array<{ key?: string; expectKey: boolean }> = [];
+  const keyEnd = (from: number) => {
+    let j = from;
+    while (j < end && /[A-Za-z0-9_]/.test(text[j]!)) j += 1;
+    return j;
+  };
+  let i = attr.valueOffset;
+  while (i < end && i < offset) {
+    const c = text[i]!;
+    const top = frames.at(-1);
+    if (c === "#" || (c === "/" && text[i + 1] === "/")) {
+      const newline = text.indexOf("\n", i);
+      i = newline < 0 ? end : newline;
+      continue;
+    }
+    if (c === '"') {
+      let j = i + 1;
+      while (j < end && text[j] !== '"' && text[j] !== "\n")
+        j += text[j] === "\\" ? 2 : 1;
+      if (offset <= j) return undefined;
+      i = j + 1;
+      continue;
+    }
+    if (top?.expectKey && /[A-Za-z_]/.test(c)) {
+      const tokenEnd = keyEnd(i);
+      if (offset <= tokenEnd)
+        return {
+          path: frames.slice(0, -1).map((frame) => frame.key ?? ""),
+          key: { name: text.slice(i, tokenEnd), start: i, end: tokenEnd },
+        };
+      top.key = text.slice(i, tokenEnd);
+      top.expectKey = false;
+      i = tokenEnd;
+      continue;
+    }
+    if (c === "{") frames.push({ expectKey: true });
+    else if (c === "}") {
+      frames.pop();
+      if (frames.length === 0) return undefined;
+    } else if (c === "[" || c === "(") return undefined;
+    else if (top && (c === "," || c === "\n")) top.expectKey = true;
+    i += 1;
+  }
+  const top = frames.at(-1);
+  if (!top || frames.length > 2) return undefined;
+  const path = frames.slice(0, -1).map((frame) => frame.key ?? "");
+  if (i < end && /[A-Za-z_]/.test(text[i]!) && top.expectKey) {
+    const tokenEnd = keyEnd(i);
+    return {
+      path,
+      key: { name: text.slice(i, tokenEnd), start: i, end: tokenEnd },
+    };
+  }
+  return top.expectKey
+    ? { path, key: { name: "", start: offset, end: offset } }
+    : undefined;
+}
+
+/** The fields of one `defaultOutcomes` entry, with what each is. */
+const DEFAULT_OUTCOME_FIELDS = {
+  label:
+    "A name for reporting the outcome: plain text, shown as written, never piped and not translated.",
+  message:
+    "The closing text the respondent reads when an exit ends with this outcome and neither the exit nor a declared outcome it ends with has a message of its own. It is content: it can pipe values, and it is translated (`defaultOutcomes.<outcome>.message` under `@metadata`).",
+} as const;
+
+/**
+ * The keys a `defaultOutcomes` position takes: the built-in outcomes not yet
+ * written at the top, and `label` and `message` in an entry.
+ */
+function defaultOutcomesCompletions(
+  text: string,
+  at: DefaultOutcomesKey,
+  offset: number,
+): CompletionItem[] {
+  const index = createTextIndex(text);
+  const typed = at.key ? text.slice(at.key.start, offset) : "";
+  const range = at.key ? index.range(at.key.start, at.key.end) : undefined;
+  const item = (label: string, detail: string, value: string) => ({
+    label,
+    kind: "property" as const,
+    detail,
+    documentation: { kind: "markdown" as const, value },
+    insertText: `${label} = `,
+    ...(range ? { replacementRange: range } : {}),
+  });
+  if (at.path.length === 0)
+    return BUILT_IN_OUTCOME_NAMES.filter((name) => name.startsWith(typed)).map(
+      (name) =>
+        item(name, "built-in outcome", defaultOutcomesKeyMarkdown([], name)!),
+    );
+  if (!isBuiltInOutcomeName(at.path[0]!)) return [];
+  return Object.entries(DEFAULT_OUTCOME_FIELDS)
+    .filter(([name]) => name.startsWith(typed))
+    .map(([name]) =>
+      item(
+        name,
+        name === "label" ? "plain text" : "content",
+        defaultOutcomesKeyMarkdown(at.path, name)!,
+      ),
+    );
+}
+
+/** Hover text for a key of `metadata.defaultOutcomes` or of one of its entries. */
+function defaultOutcomesKeyMarkdown(
+  path: readonly string[],
+  key: string,
+): string | undefined {
+  if (path.length === 0)
+    return isBuiltInOutcomeName(key)
+      ? [
+          `**defaultOutcomes.${key}** — built-in outcome`,
+          "",
+          `Disposition \`${key}\`. ${BUILT_IN_OUTCOME_ROLES[key]}`,
+          "",
+          `Its optional \`label\` and \`message\` are the survey's wording for it. The message also closes a declared outcome whose disposition is \`${key}\` and that has no message of its own; an exit's own \`message\` comes first.`,
+        ].join("\n")
+      : undefined;
+  const field =
+    DEFAULT_OUTCOME_FIELDS[key as keyof typeof DEFAULT_OUTCOME_FIELDS];
+  return path.length === 1 && isBuiltInOutcomeName(path[0]!) && field
+    ? `**defaultOutcomes.${path[0]}.${key}**\n\n${field}`
+    : undefined;
 }
 
 function typeFields(type: ValueType): Map<string, ValueType> {

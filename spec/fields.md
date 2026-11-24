@@ -22,11 +22,11 @@ Output members: none. Reading any other member is an error.
 
 [metadata element guide](elements/metadata.md)
 
-Survey envelope: name and source locale.
+Survey envelope: name, source locale and `defaultOutcomes`, the wording of the built-in outcomes `screenOut`, `complete` and `overQuota`. Each takes an optional `label`, plain text that is not translated, and an optional `message`, content that is translated; an exit whose disposition it is closes with that message when neither the exit nor a declared outcome it ends with has one.
 
 HCL form: anonymous block.
 
-Fields: `annotations`, `locale`, `name`.
+Fields: `annotations`, `defaultOutcomes`, `locale`, `name`.
 
 Output members: none. Reading any other member is an error.
 
@@ -534,7 +534,7 @@ Output schema: [var](outputs/var.json). Cross-field refinements remain normative
 
 [terminate element guide](elements/terminate.md)
 
-Ends the survey. Optional `outcome` names the outcome it ends with (a reference); without one it ends with the built-in outcome `screenOut`, as the survey declares it when it does. Optional `when` limits who it ends; optional `message` replaces the outcome's closing message for this exit.
+Ends the survey. Optional `outcome` names the outcome it ends with (a reference); without one it ends with the built-in outcome `screenOut`. Optional `when` limits who it ends; optional `message` replaces the outcome's closing message, or the default one in `metadata.defaultOutcomes`, for this exit.
 
 HCL form: one quoted identifier label.
 
@@ -548,7 +548,7 @@ Output members: none. Reading any other member is an error.
 
 [outcome element guide](elements/outcome.md)
 
-A way the survey can end: its `disposition` (`complete`, `screenOut` or `overQuota`), a reporting `label` and the closing `message`. Named by `terminate.outcome`, `quota.outcome` and a choice's `terminate`; it is not read in expressions. Every survey has the built-in outcomes `screenOut`, `complete` and `overQuota`; declaring one, with its `disposition` left out or matching its name, gives it a `label` and a `message` that are the survey's default wording for that disposition.
+A way the survey can end: its `disposition` (`complete`, `screenOut` or `overQuota`), a reporting `label` and the closing `message`. Named by `terminate.outcome`, `quota.outcome` and a choice's `terminate`; it is not read in expressions. Every survey also has the built-in outcomes `screenOut`, `complete` and `overQuota`, which are never declared; `metadata.defaultOutcomes` gives them their wording.
 
 HCL form: one quoted identifier label.
 

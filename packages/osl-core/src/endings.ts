@@ -7,14 +7,16 @@
  * full. The closing message is, in order:
  *
  *   1. the exit's own `message`;
- *   2. the `message` of the outcome it names, declared or built in;
- *   3. none, and the host uses its own wording.
+ *   2. the `message` of the outcome it ends with, when that outcome is
+ *      declared;
+ *   3. the `message` that `metadata.defaultOutcomes` gives the outcome's
+ *      disposition;
+ *   4. none, and the host uses its own wording.
  *
- * An exit that names no outcome ends with the built-in `screenOut`, as
- * declared in the survey when it is. A respondent who finishes the survey
- * without an exit ends with `complete`: `resolveEnding(program, { outcome:
- * "complete" })`. A quota with no `outcome` never ends anyone, so it has no
- * ending.
+ * An exit that names no outcome ends with the built-in `screenOut`. A
+ * respondent who finishes the survey without an exit ends with `complete`:
+ * `resolveEnding(program, { outcome: "complete" })`. A quota with no
+ * `outcome` never ends anyone, so it has no ending.
  *
  * Pass a localized program (`createTranslationIndex(...).localize(locale)`)
  * to get the message in that locale.
@@ -23,9 +25,11 @@ import type { Identifier } from "./shared/identifier.ts";
 import {
   BUILT_IN_OUTCOMES,
   DEFAULT_TERMINATE_OUTCOME,
+  isBuiltInOutcomeName,
   type OutcomeDisposition,
   type OutcomeResource,
 } from "./resources/outcome.ts";
+import type { DefaultOutcomes } from "./resources/metadata.ts";
 import type { QuotaResource } from "./resources/quota.ts";
 import type { TerminateResource } from "./resources/terminate.ts";
 import { hasNestedBody } from "./resources/nested-body.ts";
@@ -47,8 +51,9 @@ export interface Ending {
   /** How the ending counts. */
   disposition: OutcomeDisposition;
   /**
-   * The closing message: the exit's own, else the outcome's. Absent when
-   * neither has one, and the host uses its own wording.
+   * The closing message: the exit's own, else its declared outcome's, else
+   * the one `metadata.defaultOutcomes` gives its disposition. Absent when
+   * none of them has one, and the host uses its own wording.
    */
   message?: string;
 }
@@ -74,16 +79,27 @@ export function resolveEnding(
   const quota = "kind" in exit && exit.kind === "quota";
   if (quota && exit.outcome === undefined) return undefined;
   const name = exit.outcome ?? DEFAULT_TERMINATE_OUTCOME;
-  const outcome = findOutcome(program, name) ?? BUILT_IN_OUTCOMES.get(name);
+  const outcome = isBuiltInOutcomeName(name)
+    ? BUILT_IN_OUTCOMES.get(name)
+    : findOutcome(program, name);
   if (outcome === undefined)
     throw new Error(`outcome "${name}" is not declared`);
   const message =
-    (!quota ? (exit as InlineExit).message : undefined) ?? outcome.message;
+    (!quota ? (exit as InlineExit).message : undefined) ??
+    outcome.message ??
+    defaultOutcomes(program)?.[outcome.disposition]?.message;
   return {
     outcome: outcome.name,
     disposition: outcome.disposition,
     ...(message !== undefined ? { message } : {}),
   };
+}
+
+/** The survey's `metadata.defaultOutcomes`, when it has them. */
+function defaultOutcomes(program: Program): DefaultOutcomes | undefined {
+  for (const resource of program)
+    if (resource.kind === "metadata") return resource.defaultOutcomes;
+  return undefined;
 }
 
 /** The declared outcome named `name`, wherever it is written. */

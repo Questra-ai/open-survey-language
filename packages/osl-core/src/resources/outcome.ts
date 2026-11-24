@@ -5,22 +5,15 @@
  * Every survey has three built-in outcomes, each named after its disposition:
  * `screenOut`, which a `terminate` with no `outcome` ends with, `complete`,
  * which finishing the survey without a terminate ends with, and `overQuota`.
- * An author declares an outcome to count a group of exits separately or to
- * give them their own wording.
+ * They are never declared: declaring an outcome named after one is an error.
+ * Their wording is given in `metadata.defaultOutcomes`. An author declares an
+ * outcome to count a group of exits separately or to give them their own
+ * wording.
  *
  *     outcome "underage" {
  *       disposition = "screenOut"
  *       label       = "Under 18"
  *       message     = "Thank you for your interest. This study is for adults only."
- *     }
- *
- * A built-in outcome may be declared too, to give it a `label` and a
- * `message`: that wording is then the survey's default for every exit that
- * ends with it. Its `disposition` may be left out, since the name implies it;
- * written, it must match.
- *
- *     outcome "screenOut" {
- *       message = "Thank you for your time. You do not qualify for this survey."
  *     }
  *
  * `disposition` is how the ending counts (a complete, a screen-out or an
@@ -49,8 +42,9 @@ export const BUILT_IN_OUTCOME_NAMES = [
 ] as const satisfies readonly OutcomeDisposition[];
 
 /**
- * The outcomes every survey has, by name: each is named after its disposition
- * and, unless the survey declares it, has no label or message of its own.
+ * The outcomes every survey has without declaring them, by name: each is
+ * named after its disposition and has no label or message of its own. Their
+ * wording is in `metadata.defaultOutcomes`.
  */
 export const BUILT_IN_OUTCOMES: ReadonlyMap<string, OutcomeResource> = new Map(
   BUILT_IN_OUTCOME_NAMES.map((name) => [
@@ -77,65 +71,38 @@ export function isBuiltInOutcomeName(name: string): name is OutcomeDisposition {
 }
 
 /** The built-in outcome names, written as a list: `a`, `b` or `c`. */
-function listBuiltInOutcomes(): string {
+function listBuiltInOutcomes(conjunction: "and" | "or" = "or"): string {
   const names = BUILT_IN_OUTCOME_NAMES.map((name) => `\`${name}\``);
-  return `${names.slice(0, -1).join(", ")} or ${names.at(-1)}`;
+  return `${names.slice(0, -1).join(", ")} ${conjunction} ${names.at(-1)}`;
 }
 
 /** The outcome a `terminate` with no `outcome` ends with. */
 export const DEFAULT_TERMINATE_OUTCOME = "screenOut";
 
-export const OutcomeResourceSchema = z
-  .object({
-    kind: z.literal("outcome"),
-    name: IdentifierSchema,
-    disposition: OutcomeDispositionSchema.describe(
-      "How the ending counts. Always present in the normalized form. In OSL source it may be left out on a built-in outcome (screenOut, complete, overQuota), whose name is its disposition.",
-    ),
-    /** Reporting name. Plain text, not offered to translators. */
-    label: z.string().min(1).optional(),
-    /** Closing message the respondent reads. Translatable. */
-    message: ContentSchema.optional(),
-    ...ANNOTATION_FIELDS,
-  })
-  .meta({
-    // A built-in outcome, when declared, keeps the disposition its name
-    // states. The verifier reports a mismatch; the schema states it too.
-    allOf: BUILT_IN_OUTCOME_NAMES.map((name) => ({
-      if: { properties: { name: { const: name } }, required: ["name"] },
-      then: { properties: { disposition: { const: name } } },
-    })),
-  });
+export const OutcomeResourceSchema = z.object({
+  kind: z.literal("outcome"),
+  name: IdentifierSchema,
+  disposition: OutcomeDispositionSchema,
+  /** Reporting name. Plain text, not offered to translators. */
+  label: z.string().min(1).optional(),
+  /** Closing message the respondent reads. Translatable. */
+  message: ContentSchema.optional(),
+  ...ANNOTATION_FIELDS,
+});
 export type OutcomeResource = z.infer<typeof OutcomeResourceSchema>;
 
 export const outcomeKind = defineResource<OutcomeResource>({
   kind: "outcome",
   schema: OutcomeResourceSchema,
   description:
-    "A way the survey can end: its `disposition` (`complete`, `screenOut` or `overQuota`), a reporting `label` and the closing `message`. Named by `terminate.outcome`, `quota.outcome` and a choice's `terminate`; it is not read in expressions. Every survey has the built-in outcomes `screenOut`, `complete` and `overQuota`; declaring one, with its `disposition` left out or matching its name, gives it a `label` and a `message` that are the survey's default wording for that disposition.",
+    "A way the survey can end: its `disposition` (`complete`, `screenOut` or `overQuota`), a reporting `label` and the closing `message`. Named by `terminate.outcome`, `quota.outcome` and a choice's `terminate`; it is not read in expressions. Every survey also has the built-in outcomes `screenOut`, `complete` and `overQuota`, which are never declared; `metadata.defaultOutcomes` gives them their wording.",
   authoring: "named",
   members: {},
-  toHcl(resource, ctx) {
-    // A built-in outcome's disposition is its name: it is not written.
-    return ctx.block(
-      Object.entries(resource)
-        .filter(
-          ([key, value]) =>
-            key !== "kind" &&
-            key !== "name" &&
-            value !== undefined &&
-            !(
-              key === "disposition" &&
-              isBuiltInOutcomeName(resource.name) &&
-              value === resource.name
-            ),
-        )
-        .map(([key, value]) => ctx.attribute(key, value)),
-    );
-  },
   fromHcl(label, body, ctx) {
     const written = ctx.stripInterp(body["disposition"]);
-    // A built-in outcome's name implies its disposition.
+    // An outcome named after a built-in one takes a missing disposition from
+    // its name, so the verifier reports the name, and where the built-in
+    // outcome's wording goes, rather than the missing field.
     const disposition =
       written === undefined &&
       label !== undefined &&
@@ -153,14 +120,11 @@ export const outcomeKind = defineResource<OutcomeResource>({
     } as OutcomeResource;
   },
   verify(resource, ctx) {
-    if (
-      isBuiltInOutcomeName(resource.name) &&
-      resource.disposition !== resource.name
-    )
+    if (isBuiltInOutcomeName(resource.name))
       ctx.emit({
-        path: `${ctx.path}.disposition`,
+        path: ctx.path,
         level: "low",
-        reason: `outcome "${resource.name}" is the built-in outcome whose disposition is "${resource.name}", not "${resource.disposition}". Leave \`disposition\` out, or give this outcome another name to count these exits as "${resource.disposition}"`,
+        reason: `outcome "${resource.name}" is built in: every survey has the outcomes ${listBuiltInOutcomes("and")} without declaring them. Give its wording in \`metadata\` as \`defaultOutcomes = { ${resource.name} = { message = "…" } }\`, or give this outcome another name to count these exits separately`,
       });
     ctx.scope.declared.set(resource.name, "outcome");
   },

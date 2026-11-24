@@ -1,13 +1,13 @@
 metadata {
   name   = "Synthetic outcome wording contract"
   locale = "en"
-}
-outcome "screenOut" {
-  label   = "Screened out"
-  message = "Thank you for your time. This survey is not a match for you today."
-}
-outcome "overQuota" {
-  message = "Thank you. We have heard from enough people like you."
+  defaultOutcomes = {
+    screenOut = {
+      label   = "Screened out"
+      message = "Thank you for your time. This survey is not a match for you today."
+    }
+    complete = { message = "Thank you for completing the survey!" }
+  }
 }
 outcome "underage" {
   disposition = "screenOut"
@@ -17,6 +17,11 @@ outcome "underage" {
 outcome "declined" {
   disposition = "screenOut"
   label       = "Declined consent"
+}
+outcome "quotaFull" {
+  disposition = "overQuota"
+  label       = "Age band full"
+  message     = "Thank you. We have heard from enough people of your age."
 }
 number "age" {
   prompt   = "How old are you?"
@@ -45,7 +50,7 @@ radio "consent" {
   ]
 }
 quota "ageBands" {
-  outcome = overQuota
+  outcome = quotaFull
   cell "young" {
     when  = age.value < 35
     limit = 200
@@ -53,6 +58,24 @@ quota "ageBands" {
   cell "older" {
     when  = age.value >= 35
     limit = 200
+  }
+}
+radio "region" {
+  prompt = "Where do you live?"
+  choices = [
+    { value = 1, label = "North" },
+    { value = 2, label = "South" }
+  ]
+}
+quota "regions" {
+  outcome = overQuota
+  cell "north" {
+    when  = region.value == 1
+    limit = 150
+  }
+  cell "south" {
+    when  = region.value == 2
+    limit = 250
   }
 }
 quota "tracking" {

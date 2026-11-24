@@ -23,8 +23,9 @@ export type ChoiceValue = z.infer<typeof ChoiceValueSchema>;
  * `terminate = true`, or `terminate = { outcome = nonBuyer, message = "…" }`
  * with both fields optional; `true` is the record with neither. Without an
  * `outcome` the exit ends with the built-in outcome `screenOut`. `message`
- * replaces the outcome's closing message for this exit and is translated,
- * addressed under the choice (`choices.<value>.terminate.message`).
+ * replaces the outcome's closing message, or the default one in
+ * `metadata.defaultOutcomes`, for this exit and is translated, addressed
+ * under the choice (`choices.<value>.terminate.message`).
  */
 export const ChoiceTerminateSchema = z
   .object({

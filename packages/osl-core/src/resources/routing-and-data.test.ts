@@ -90,50 +90,20 @@ terminate "early" { outcome = complete }`),
     ).toEqual([]);
   });
 
-  it("accepts a declared built-in outcome, with its disposition left out or matching", async () => {
+  it("reports an outcome declared with a built-in name, and says where its wording goes", async () => {
+    const reason = (name: string) =>
+      `outcome "${name}" is built in: every survey has the outcomes \`screenOut\`, \`complete\` and \`overQuota\` without declaring them. Give its wording in \`metadata\` as \`defaultOutcomes = { ${name} = { message = "…" } }\`, or give this outcome another name to count these exits separately`;
     expect(
-      await findings(`${S1}
-outcome "screenOut" {
-  label   = "Screened out"
-  message = "Thank you for your time."
-}
+      await findings(`outcome "screenOut" { message = "Thank you for your time." }
 outcome "complete" {
   disposition = "complete"
-  message     = "Thank you for taking part."
+  message     = "Thank you."
 }
-outcome "overQuota" { message = "We have heard from enough people like you." }
-terminate "S1_out" { when = S1.value == 1 }
-terminate "quality" { outcome = screenOut }`),
-    ).toEqual([]);
-    const p = await program(`outcome "screenOut" { message = "Thank you." }`);
-    expect(p[0]).toEqual({
-      kind: "outcome",
-      name: "screenOut",
-      disposition: "screenOut",
-      message: "Thank you.",
-    });
-  });
-
-  it("reports a built-in outcome declared with another disposition, and twice", async () => {
-    expect(
-      await findings(`outcome "screenOut" { disposition = "complete" }
-outcome "complete" { message = "Thank you." }
-outcome "complete" { message = "Thanks." }`),
+outcome "overQuota" { disposition = "screenOut" }`),
     ).toEqual([
-      [
-        "program[0].disposition",
-        "low",
-        [
-          'outcome "screenOut" is the built-in outcome whose disposition is "screenOut", not "complete". Leave `disposition` out, or give this outcome another name to count these exits as "complete"',
-        ],
-      ],
-      [
-        "program[2]",
-        "low",
-        [
-          'duplicate top-level resource name "complete" — first declared at `program[1]`. Rename one of the resources or remove the duplicate; the runtime resolves identifiers globally and a name collision produces ambiguous bindings',
-        ],
-      ],
+      ["program[0]", "low", [reason("screenOut")]],
+      ["program[1]", "low", [reason("complete")]],
+      ["program[2]", "low", [reason("overQuota")]],
     ]);
   });
 

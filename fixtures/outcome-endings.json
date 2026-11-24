@@ -1,8 +1,10 @@
 {
   "source": "fixtures/outcomes.osl",
+  "precedence": ["exit", "outcome", "defaultOutcomes", "host"],
   "endings": [
     {
       "exit": "tooYoung",
+      "from": "outcome",
       "ending": {
         "outcome": "underage",
         "disposition": "screenOut",
@@ -11,6 +13,7 @@
     },
     {
       "exit": "noAge",
+      "from": "defaultOutcomes",
       "ending": {
         "outcome": "screenOut",
         "disposition": "screenOut",
@@ -19,6 +22,7 @@
     },
     {
       "exit": "implausibleAge",
+      "from": "exit",
       "ending": {
         "outcome": "screenOut",
         "disposition": "screenOut",
@@ -28,11 +32,17 @@
     {
       "exit": "consent",
       "choice": 2,
-      "ending": { "outcome": "declined", "disposition": "screenOut" }
+      "from": "defaultOutcomes",
+      "ending": {
+        "outcome": "declined",
+        "disposition": "screenOut",
+        "message": "Thank you for your time. This survey is not a match for you today."
+      }
     },
     {
       "exit": "consent",
       "choice": 3,
+      "from": "exit",
       "ending": {
         "outcome": "screenOut",
         "disposition": "screenOut",
@@ -42,6 +52,7 @@
     {
       "exit": "consent",
       "choice": 4,
+      "from": "defaultOutcomes",
       "ending": {
         "outcome": "screenOut",
         "disposition": "screenOut",
@@ -50,16 +61,36 @@
     },
     {
       "exit": "ageBands",
+      "from": "outcome",
       "ending": {
-        "outcome": "overQuota",
+        "outcome": "quotaFull",
         "disposition": "overQuota",
-        "message": "Thank you. We have heard from enough people like you."
+        "message": "Thank you. We have heard from enough people of your age."
       }
+    },
+    {
+      "exit": "regions",
+      "from": "host",
+      "ending": { "outcome": "overQuota", "disposition": "overQuota" }
     },
     { "exit": "tracking", "ending": null },
     {
       "exit": "finished",
-      "ending": { "outcome": "complete", "disposition": "complete" }
+      "from": "defaultOutcomes",
+      "ending": {
+        "outcome": "complete",
+        "disposition": "complete",
+        "message": "Thank you for completing the survey!"
+      }
+    },
+    {
+      "finish": true,
+      "from": "defaultOutcomes",
+      "ending": {
+        "outcome": "complete",
+        "disposition": "complete",
+        "message": "Thank you for completing the survey!"
+      }
     }
   ]
 }

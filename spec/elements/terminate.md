@@ -35,19 +35,19 @@ terminate "noAge" {
 without quotes: a declared one, or one of the
 [built-in outcomes](outcome.md#built-in-outcomes) `screenOut`, `complete` and
 `overQuota`. A terminate with no `outcome` ends the respondent with the
-built-in outcome `screenOut`: when the survey declares `outcome "screenOut"`,
-that declaration, with its label and message. A name that is unknown or not an
-outcome is an error. `when` limits who the terminate ends; without it, every
-respondent who reaches it ends there.
+built-in outcome `screenOut`. A name that is unknown or not an outcome is an
+error. `when` limits who the terminate ends; without it, every respondent who
+reaches it ends there.
 
-`message` optionally replaces the outcome's closing message for this exit
-only; it is content and is translated. The respondent reads the terminate's
-own `message`, else the message of the outcome it ends with, declared or built
-in, else the host's own wording. In the example, `S1_out` closes with
-`underage`'s message and `noAge` with its own; without its `message`, `noAge`
-would close with the declared `screenOut`'s message, or with the host's
-wording when the survey does not declare one. A choice or pick-grid column
-that ends the survey follows the same order.
+`message` optionally replaces the closing message for this exit only; it is
+content and is translated. The respondent reads the terminate's own
+`message`, else the message of the declared outcome it ends with, else the
+message [`metadata.defaultOutcomes`](metadata.md#default-outcomes) gives that
+outcome's disposition, else the host's own wording. In the example, `S1_out`
+closes with `underage`'s message and `noAge` with its own; without its
+`message`, `noAge` would close with `defaultOutcomes.screenOut.message`, or
+with the host's wording when the survey gives none. A choice or pick-grid
+column that ends the survey follows the same order.
 
 A terminate takes effect where it is written. A question written after an
 unconditional terminate is unreachable, unless a [`skip`](skip.md) goes to it.
