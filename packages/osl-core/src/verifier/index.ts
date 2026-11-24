@@ -425,8 +425,11 @@ function visitResource(
     visit(p) {
       visited.add(p);
     },
-    checkExpressionScope(expr, p, extra) {
-      checkExpressionScope(expr, p, scope, findings, extra, opts);
+    checkExpressionScope(expr, p, extra, condition) {
+      checkExpressionScope(expr, p, scope, findings, extra, {
+        ...opts,
+        ...(condition ? { root: "condition" as const } : {}),
+      });
     },
     expressionType(expr, locals, implicitParameterType) {
       if (!scope.resourceScopes || !scope.resourceScope) return "any";

@@ -67,6 +67,7 @@ export function verifyDynamicResource(
           value,
           path,
           resolved.locals ? new Set(resolved.locals.keys()) : undefined,
+          contract.expected === "boolean",
         );
         ctx.checkExpressionType(
           value,

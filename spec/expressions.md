@@ -262,7 +262,7 @@ Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, 
 
 **param**: The supplied value, or the `default` when none was supplied; null when neither exists. Example: `region.value == "uk"`.
 
-**var**: The value the expression produces: a single value, a list or a record. Its type is the declared `type`, or the expression's own type when `type` is left out. Example: `isAdult.value`.
+**var**: The value the expression produces: a single value, a list or a record. Its type is the declared `type`, or the expression's own type when `type` is left out; null as well when the expression may give null, as from an unanswered question. Example: `isAdult.value`.
 
 **pick**: The items picked for this respondent, as a list even when `count` is 1: each item as `from` holds it. Picked from choices, an item is a choice record, as a `selected` item is (`productPool.value[0].label`); picked from a design's `versions`, it is a version record, `{ version, tasks }`. `[]` when `when` is false. Example: `productPool.value[0].label`.
 

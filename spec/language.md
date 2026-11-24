@@ -129,14 +129,26 @@ answered. The languages OSL is written out in disagree on which of these
 values read as true and on what `&&` and `||` give, so only true or false in
 and true or false out reads the same everywhere. Test the value explicitly:
 
-| The value is            | Read it as true or false with     |
-| ----------------------- | --------------------------------- |
-| true, false or null     | `agree.value == true`             |
-| text, a choice, a date  | `email.value != null`             |
-| a number                | `visits.value != 0`               |
-| a list                  | `length(owned.value) > 0`         |
-| the match of `regex`    | `regex("@", email.value) != null` |
-| whether it was answered | `email.answered`                  |
+| The value is            | Read it as true or false with                    |
+| ----------------------- | ------------------------------------------------ |
+| true, false or null     | `agree.value == true`                            |
+| text, a choice, a date  | `email.value != null`                            |
+| a number                | `visits.value != null && visits.value != 0`      |
+| a list                  | `owned.value != null && length(owned.value) > 0` |
+| the match of `regex`    | `regex("@", email.value) != null`                |
+| whether it was answered | `email.answered`                                 |
+
+A value that is never null needs no `!= null` test: the `.selected` of a
+`checkbox` is `[]` when unanswered, so `length(owned.selected) > 0` is
+enough. `==` and `!=` give true or false whatever they compare,
+null included: `null == null` is true and null equals no other value, so
+`visits.value != 0` alone is true for an unanswered `visits`. `&&` reads its
+right operand only when its left one is true, and `||` only when its left
+one is false, so `owned.value != null && length(owned.value) > 0` never
+reads the length of null. A `var` with a declared `type` holds null when its
+expression gives null: the `.value` of a `type = "boolean"` var whose
+expression reads an unanswered answer is true, false or null, and is tested
+with `== true`.
 
 A comparison, `.answered`, `.presented`, `contains`, `containsAny`,
 `containsAll` and every other function that gives true or false need no

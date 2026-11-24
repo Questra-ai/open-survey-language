@@ -146,10 +146,15 @@ See the [specification](spec/README.md).
   false there (a number, text, a list, a choice, a record, or a value that
   may be null, such as an unanswered true-or-false answer) is an error, whose
   hint writes the explicit test (`== true`, `!= null`, `!= 0`,
-  `length(x) > 0`) or, where `&&` or `||` chose a value, the conditional
-  that chooses it (`Q2.value != null ? Q2.value : []`). Only true or false
-  reads the same in every language a survey is written out in. A value of
-  unknown type is not checked. A conditional in a `${…}` slot is held as an
+  `length(x) > 0`, behind `x != null &&` for a number or list that may be
+  null, so an unanswered one still reads as false) or, where `&&` or `||`
+  chose a value, the conditional that chooses it
+  (`Q2.value != null ? Q2.value : []`). Only true or false reads the same in
+  every language a survey is written out in. A value of unknown type is not
+  checked. `==` and `!=` give true or false with null on either side, `&&`
+  and `||` read their right operand only when the left one does not decide,
+  and the `.value` of a `var` with a declared `type` is null as well when its
+  expression may be. A conditional in a `${…}` slot is held as an
   `%{if …}` directive, whose test is checked, and is written back as one.
   `shuffle` is
   stable per respondent. `session` holds `device.type`, `device.os`,

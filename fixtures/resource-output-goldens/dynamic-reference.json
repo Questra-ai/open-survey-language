@@ -7,7 +7,7 @@
   "invalidSpan": "Consent.value",
   "member": "value",
   "referenceOffset": 294,
-  "errorText": "expression produces boolean | null but this field expects number",
+  "errorText": "expression produces boolean | null but this field expects number | null",
   "expectedDiagnostics": [
     {
       "range": {
@@ -23,7 +23,7 @@
       "severity": "error",
       "source": "osl-verify",
       "code": "low",
-      "message": "expression produces boolean | null but this field expects number",
+      "message": "expression produces boolean | null but this field expects number | null",
       "start": 290,
       "end": 303
     }

@@ -53,11 +53,13 @@ type ExpressionScopeOptions = {
   undeclaredIdentifierLevel?: Finding["level"];
   arrayBindingScalarComparisonLevel?: Finding["level"];
   /**
-   * How the whole is read, when not as a field: `piped` for a `${…}` slot
-   * of content, whose whole is a value; `test` for the condition of an
-   * `%{if …}` directive, the test of a conditional.
+   * How the whole is read, when not as a field that may read it either way:
+   * `piped` for a `${…}` slot of content, whose whole is a value; `test` for
+   * the condition of an `%{if …}` directive, the test of a conditional;
+   * `condition` for a condition field such as `when`, whose whole is checked
+   * with its type.
    */
-  root?: "piped" | "test";
+  root?: "piped" | "test" | "condition";
 };
 
 export function isBuiltin(id: string): boolean {

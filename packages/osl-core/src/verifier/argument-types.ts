@@ -24,10 +24,12 @@
  * false; `email.value` is text ``. True, false or null, as an unanswered
  * true-or-false output, is one too: `x == true` reads null the same way on
  * every host, and `x` alone does not. The hint writes the test explicitly
- * (`!= null`, `length(x) > 0`, `!= 0`, `== true`) or, where the operator was
- * choosing a value, as in `Q2.value || []`, writes the conditional that
- * chooses it. A condition field read whole is checked where its type is
- * (`conditionFieldIssue`).
+ * (`!= null`, `length(x) > 0`, `!= 0`, `== true`, behind `x != null &&` for
+ * a number or a list that may be null, so null still reads as false) or,
+ * where the operator was choosing a value, as in `Q2.value || []`, writes
+ * the conditional that chooses it; in a condition field, which never
+ * chooses a value, only the test. A condition field read whole is checked
+ * where its type is (`conditionFieldIssue`).
  *
  * A value whose type is unknown (`any`), such as a cell of a table that does
  * not declare its columns, is never reported, and neither is an element read
@@ -216,21 +218,41 @@ const lengthOf = (items: Node): Node => ({
   args: [items],
 });
 
+/** Whether a value of known type may also be null, as an unanswered one. */
+const mayBeNull = (type: ValueType): boolean =>
+  typeof type === "object" &&
+  type.type === "union" &&
+  type.options.includes("null") &&
+  type.options.some((option) => option !== "null");
+
 /**
- * The explicit test for a value read as true or false: `x != null` for
- * text, a choice or a record, `x != 0` for a number, `length(x) > 0` for a
- * list, `x == true` for true, false or null. `negated` gives the test that
+ * The explicit test for a value read as true or false, as true for exactly
+ * the values that read as true before: `x == true` for true, false or null;
+ * `x != 0` for a number, `length(x) > 0` for a list and `x != ""` for text,
+ * each guarded by `x != null &&` when the value may be null; `x != null` for
+ * text that may be null, a choice or a record. `negated` gives the test that
  * stands for `!x`.
  */
 function explicitTest(value: Node, type: ValueType, negated: boolean): Node {
   if (truthOf(type) === "nullable")
     return compare(value, negated ? "!=" : "==", { t: "lit", v: true });
   const values = options(type);
+  const nullable = mayBeNull(type);
+  let test: Node | undefined;
   if (values.every(isList))
-    return compare(lengthOf(value), negated ? "==" : ">", { t: "lit", v: 0 });
-  if (values.every((option) => option === "number" || option === "integer"))
-    return compare(value, negated ? "==" : "!=", { t: "lit", v: 0 });
-  return compare(value, negated ? "==" : "!=", NULL);
+    test = compare(lengthOf(value), negated ? "==" : ">", { t: "lit", v: 0 });
+  else if (
+    values.every((option) => option === "number" || option === "integer")
+  )
+    test = compare(value, negated ? "==" : "!=", { t: "lit", v: 0 });
+  else if (!nullable && values.every((option) => option === "string"))
+    test = compare(value, negated ? "==" : "!=", { t: "lit", v: "" });
+  if (!test) return compare(value, negated ? "==" : "!=", NULL);
+  if (!nullable) return test;
+  // Null read as false before: keep it so, and never test null itself.
+  return negated
+    ? { t: "log", op: "||", children: [compare(value, "==", NULL), test] }
+    : { t: "log", op: "&&", children: [compare(value, "!=", NULL), test] };
 }
 
 /** A hint that writes `value`'s test explicitly. */
@@ -254,7 +276,11 @@ function conditionIssue(
 ): string | undefined {
   const truth = truthOf(type);
   if (truth === "boolean" || truth === "unknown") return undefined;
-  return `${READERS[reader]}; \`${renderExpression(value)}\` is ${describeType(type)}. ${hint}`;
+  const described =
+    truth === "other" && mayBeNull(type)
+      ? `${describeType(type)} or null`
+      : describeType(type);
+  return `${READERS[reader]}; \`${renderExpression(value)}\` is ${described}. ${hint}`;
 }
 
 /**
@@ -287,9 +313,11 @@ export function checkArgumentTypes(
   /**
    * How the whole is read: `field` when the field may read it either way,
    * `piped` when a `${…}` slot of content writes it as text, `test` when it
-   * is the test of a conditional (an `%{if …}` directive).
+   * is the test of a conditional (an `%{if …}` directive), `condition` when
+   * it is a condition field such as `when`, whose whole is reported where
+   * its type is checked (`conditionFieldIssue`).
    */
-  root: "field" | "piped" | "test" = "field",
+  root: "field" | "piped" | "test" | "condition" = "field",
 ): void {
   const report = (reason: string, level: Finding["level"] = "low") => {
     if (!findings.some((f) => f.path === path && f.reason === reason))
@@ -411,7 +439,8 @@ export function checkArgumentTypes(
     const rest = (children: Node[]): Node =>
       children.length === 1 ? children[0]! : { ...n, children };
     let chosen: { at: number; conditional: Node } | undefined;
-    if (reading !== "condition") {
+    // Null is no value to choose: `a && null` is reported as it stands.
+    if (reading !== "condition" && !types.includes("null")) {
       if (
         n.op === "&&" &&
         truths[last] === "other" &&

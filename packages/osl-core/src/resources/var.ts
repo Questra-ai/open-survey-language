@@ -82,15 +82,18 @@ const members = {
   value: {
     schema: z.unknown(),
     description:
-      "The value the expression produces: a single value, a list or a record. Its type is the declared `type`, or the expression's own type when `type` is left out.",
+      "The value the expression produces: a single value, a list or a record. Its type is the declared `type`, or the expression's own type when `type` is left out; null as well when the expression may give null, as from an unanswered question.",
     example: "isAdult.value",
     type: (
       resource: VarResource,
       context: { expression(source: string): ValueType },
-    ) =>
-      resource.type !== undefined
-        ? varTypeValueType(resource.type)
-        : context.expression(resource.expression),
+    ) => {
+      const own = context.expression(resource.expression);
+      if (resource.type === undefined) return own;
+      // A declared type names the value; null still passes through it.
+      const declared = varTypeValueType(resource.type);
+      return mayBeNull(own) ? unanswered(declared) : declared;
+    },
   },
   selected: {
     schema: z.union([
@@ -159,6 +162,16 @@ export const varKind = defineResource<VarResource>({
     ctx.scope.declared.set(resource.name, "var");
   },
 });
+
+/** Whether a type may be null: null itself, or a union that holds it. */
+function mayBeNull(type: ValueType): boolean {
+  return (
+    type === "null" ||
+    (typeof type === "object" &&
+      type.type === "union" &&
+      type.options.includes("null"))
+  );
+}
 
 function isListType(type: ValueType): boolean {
   if (typeof type !== "object") return false;

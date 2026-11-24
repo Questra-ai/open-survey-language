@@ -203,6 +203,7 @@ function visitChoice(
     {
       undeclaredIdentifierLevel: ctx.undeclaredIdentifierLevel,
       arrayBindingScalarComparisonLevel: ctx.arrayBindingScalarComparisonLevel,
+      root: "condition",
     },
   );
   if (

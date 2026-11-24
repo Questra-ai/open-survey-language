@@ -119,6 +119,11 @@ export type VerifyContext = {
     expr: Expression,
     path: string,
     extraBuiltins?: ReadonlySet<string>,
+    /**
+     * The field is a condition, such as `when`: its whole is read as true or
+     * false, so `&&` and `||` there test and never choose a value.
+     */
+    condition?: boolean,
   ): void;
   /** Infer static possibilities in the current lexical scope; no runtime execution. */
   expressionType(

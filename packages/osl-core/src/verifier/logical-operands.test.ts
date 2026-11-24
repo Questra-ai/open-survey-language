@@ -41,13 +41,18 @@ const at = "program[4].validation[0].expression";
 
 /** An operand of each known type, its words and its explicit test. */
 const operands = [
-  ["visits.value", "a number", "visits.value != 0", "visits.value == 0"],
-  ["email.value", "text", "email.value != null", "email.value == null"],
+  [
+    "visits.value",
+    "a number or null",
+    "visits.value != null && visits.value != 0",
+    "visits.value == null || visits.value == 0",
+  ],
+  ["email.value", "text or null", "email.value != null", "email.value == null"],
   [
     "owned.value",
-    "a list",
-    "length(owned.value) > 0",
-    "length(owned.value) == 0",
+    "a list or null",
+    "owned.value != null && length(owned.value) > 0",
+    "owned.value == null || length(owned.value) == 0",
   ],
   [
     "agree.value",
@@ -119,7 +124,7 @@ describe("the test of a conditional and the if of a for take true or false", () 
         at,
         "low",
         [
-          "the test of a conditional takes true or false; `visits.value` is a number. Compare it: `visits.value != 0`",
+          "the test of a conditional takes true or false; `visits.value` is a number or null. Compare it: `visits.value != null && visits.value != 0`",
         ],
       ],
     ]);
@@ -157,7 +162,7 @@ text "why" {
         "program[4].when",
         "low",
         [
-          "this field takes true or false; `email.value` is text. Compare it: `email.value != null`",
+          "this field takes true or false; `email.value` is text or null. Compare it: `email.value != null`",
         ],
       ],
       [
@@ -170,19 +175,70 @@ text "why" {
     ]);
   });
 
-  it("reports the operands of && in a when once, not the whole as well", async () => {
+  it("reports the operands of && in a when once, with the test and no value to choose", async () => {
+    const reason =
+      "`&&` takes true or false; `email.value` is text or null. Compare it: `email.value != null`";
     expect(
       await findings(`${questions}
 text "city" {
   prompt = "Your city?"
   when   = email.answered && email.value
+}
+group "more" {
+  when = email.answered && email.value
+  display "thanks" {
+    content = "Thanks."
+  }
+}
+radio "contact" {
+  prompt  = "How should we contact you?"
+  choices = [{ value = 1, label = "Email", when = email.answered && email.value }, { value = 2, label = "Phone" }]
+}`),
+    ).toEqual([
+      ["program[4].when", "low", [reason]],
+      ["program[5].when", "low", [reason]],
+      ["program[6].choices.choices[0].when", "low", [reason]],
+    ]);
+  });
+
+  it("reports null as an operand without a conditional that chooses null", async () => {
+    expect(
+      await findings(`${questions}
+var "maybe" {
+  expression = email.answered && null
 }`),
     ).toEqual([
       [
-        "program[4].when",
+        "program[4].expression",
+        "low",
+        ["`&&` takes true or false; `null` is null. Write `false` or `true`"],
+      ],
+    ]);
+  });
+});
+
+describe("a declared var keeps the null of its expression", () => {
+  it("reports a true-or-false var that may be null where true or false belongs", async () => {
+    expect(
+      await findings(`${questions}
+var "agreed" {
+  type       = "boolean"
+  expression = agree.value
+}
+var "counted" {
+  type       = "boolean"
+  expression = visits.value > 2
+}
+text "why" {
+  prompt = "Why?"
+  when   = !agreed.value && !counted.value
+}`),
+    ).toEqual([
+      [
+        "program[6].when",
         "low",
         [
-          "`&&` takes true or false; `email.value` is text. Compare it: `email.value != null`; or, to choose a value, write a conditional: `email.answered ? email.value : null`",
+          "`!` takes true or false; `agreed.value` is true, false or null. Write `!agreed.value` as `agreed.value != true`",
         ],
       ],
     ]);
@@ -204,8 +260,8 @@ display "chosen" {
         "program[4].content",
         "low",
         [
-          '`&&` takes true or false; `email.value` is text. To choose a value, write a conditional: `email.answered ? email.value : ""`',
-          "`||` takes true or false; `visits.value` is a number. To choose a value, write a conditional: `visits.value != null ? visits.value : 0`",
+          '`&&` takes true or false; `email.value` is text or null. To choose a value, write a conditional: `email.answered ? email.value : ""`',
+          "`||` takes true or false; `visits.value` is a number or null. To choose a value, write a conditional: `visits.value != null ? visits.value : 0`",
         ],
       ],
     ]);
@@ -222,7 +278,7 @@ display "echo" {
         "program[4].content",
         "low",
         [
-          "the test of a conditional takes true or false; `email.value` is text. Compare it: `email.value != null`",
+          "the test of a conditional takes true or false; `email.value` is text or null. Compare it: `email.value != null`",
         ],
       ],
     ]);
@@ -240,7 +296,7 @@ display "echo" {
         at,
         "low",
         [
-          "`||` takes true or false; `owned.value` is a list. To choose a value, write a conditional: `owned.value != null ? owned.value : []`",
+          "`||` takes true or false; `owned.value` is a list or null. To choose a value, write a conditional: `owned.value != null ? owned.value : []`",
           "`||` takes true or false; `owned.selected` is a list. To choose a value, write a conditional: `owned.selected != null ? owned.selected : []`",
         ],
       ],

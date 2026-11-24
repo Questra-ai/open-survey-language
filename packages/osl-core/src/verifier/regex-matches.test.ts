@@ -100,23 +100,23 @@ describe("what regex returns is not true or false", () => {
     for (const [expression, reason] of [
       [
         '!regex("@", email.value)',
-        '`!` takes true or false; `regex("@", email.value)` is text. regex() gives the match, or null when nothing matches. Write `!regex("@", email.value)` as `regex("@", email.value) == null`',
+        '`!` takes true or false; `regex("@", email.value)` is text or null. regex() gives the match, or null when nothing matches. Write `!regex("@", email.value)` as `regex("@", email.value) == null`',
       ],
       [
         'regex("@", email.value) && owned.answered',
-        '`&&` takes true or false; `regex("@", email.value)` is text. regex() gives the match, or null when nothing matches. Compare it: `regex("@", email.value) != null`',
+        '`&&` takes true or false; `regex("@", email.value)` is text or null. regex() gives the match, or null when nothing matches. Compare it: `regex("@", email.value) != null`',
       ],
       [
         '(owned.answered || regex("@", email.value)) && email.answered',
-        '`||` takes true or false; `regex("@", email.value)` is text. regex() gives the match, or null when nothing matches. Compare it: `regex("@", email.value) != null`',
+        '`||` takes true or false; `regex("@", email.value)` is text or null. regex() gives the match, or null when nothing matches. Compare it: `regex("@", email.value) != null`',
       ],
       [
         'regex("@", email.value) ? true : false',
-        'the test of a conditional takes true or false; `regex("@", email.value)` is text. regex() gives the match, or null when nothing matches. Compare it: `regex("@", email.value) != null`',
+        'the test of a conditional takes true or false; `regex("@", email.value)` is text or null. regex() gives the match, or null when nothing matches. Compare it: `regex("@", email.value) != null`',
       ],
       [
         `length([for w in regexall("[^ \\t\\n\\r]+", story.value) : w if regex("a", w)]) > 2`,
-        'the `if` of a `for` takes true or false; `regex("a", w)` is text. regex() gives the match, or null when nothing matches. Compare it: `regex("a", w) != null`',
+        'the `if` of a `for` takes true or false; `regex("a", w)` is text or null. regex() gives the match, or null when nothing matches. Compare it: `regex("a", w) != null`',
       ],
     ])
       expect(await findings(rule(expression!)), expression).toEqual([

@@ -345,7 +345,7 @@ pick "p" {
         "program[6].when",
         "low",
         [
-          "this field takes true or false; `age.value` is a number. Compare it: `age.value != 0`",
+          "this field takes true or false; `age.value` is a number or null. Compare it: `age.value != null && age.value != 0`",
         ],
       ],
     ]);

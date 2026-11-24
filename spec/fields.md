@@ -526,7 +526,7 @@ Output members: [value](expressions.md#value), [selected](expressions.md#selecte
 
 Output schema: [var](outputs/var.json). Cross-field refinements remain normative in the resource module.
 
-- **value**: The value the expression produces: a single value, a list or a record. Its type is the declared `type`, or the expression's own type when `type` is left out. Example: `isAdult.value`.
+- **value**: The value the expression produces: a single value, a list or a record. Its type is the declared `type`, or the expression's own type when `type` is left out; null as well when the expression may give null, as from an unanswered question. Example: `isAdult.value`.
 
 - **selected**: The declared choice for the value the var holds, as `{ value, label }` (null when it holds none); for a var that holds a list, the declared choices for its values, in list order. Only on a var that declares `choices`. Example: `ageBand.selected.label`.
 

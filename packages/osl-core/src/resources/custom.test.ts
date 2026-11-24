@@ -223,7 +223,7 @@ var "count" {
       [
         "program[5].expression",
         "low",
-        "expression produces boolean | null but this field expects number",
+        "expression produces boolean | null but this field expects number | null",
       ],
     ]);
     expect(
@@ -242,12 +242,12 @@ var "count" {
       [
         "program[3].expression",
         "low",
-        "expression produces integer | null but this field expects string",
+        "expression produces integer | null but this field expects string | null",
       ],
       [
         "program[4].expression",
         "low",
-        "expression produces Array<string> | null but this field expects number",
+        "expression produces Array<string> | null but this field expects number | null",
       ],
     ]);
   });

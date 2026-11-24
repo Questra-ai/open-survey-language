@@ -104,7 +104,12 @@ export const groupKind: ResourceKindSpec<GroupResource> =
     },
     verify(resource, ctx) {
       if (resource.when !== undefined) {
-        ctx.checkExpressionScope(resource.when, `${ctx.path}.when`);
+        ctx.checkExpressionScope(
+          resource.when,
+          `${ctx.path}.when`,
+          undefined,
+          true,
+        );
       }
 
       for (let i = 0; i < resource.body.length; i++) {
