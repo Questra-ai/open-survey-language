@@ -95,7 +95,7 @@ is 1 when left out. The output is a list whatever the count, so
 - **Least fill** gives the item with the lowest count. With a `count` above 1,
   it gives the `count` items with the lowest counts; where items tie for a
   place, the ones given are chosen at random among them. An item's count rises
-  when a respondent given it completes the survey.
+  the moment a respondent is given it, whether or not they go on to complete.
 - **Random** is a plain random draw of `count` items without replacement. It
   keeps no counts.
 
@@ -135,9 +135,12 @@ findings.
 
 - **Least fill is the default.** Unless `method = "random"`, items are given
   by least fill.
-- **Counts rise on completes.** An item's count rises by one when a respondent
-  given it completes the survey. A respondent who stops, or is screened out,
-  leaves the counts as they were.
+- **Counts rise at assignment.** An item's count rises by one the moment the
+  pick gives it to a respondent, not when they complete. A respondent who
+  later drops out, is screened out or ends over quota stays counted, so the
+  counts include respondents who never complete. Because each pick counts at
+  once, respondents in progress at the same time see the counts the others'
+  picks have already raised.
 - **Ties are broken at random.** Where items share the lowest count, or tie
   for the last of `count` places, the ones given are drawn at random among
   them.
@@ -151,7 +154,8 @@ findings.
   `count`, the respondent is given all of them, in the order least fill or the
   draw puts them.
 - **The pick is made once.** A respondent keeps the items they were given for
-  the whole of their session; going back does not pick again.
+  the whole of their session, and is counted once; going back does not pick
+  or count again.
 - **Order.** The output lists the items from the lowest count up, ties in
   their drawn order; for a random draw, in drawn order. Show them in another
   order with `shuffle` or a question's `order`.
