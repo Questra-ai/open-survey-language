@@ -122,15 +122,21 @@ See the [specification](spec/README.md).
   `containsAny`, `containsAll`, `today`, `dateDiff`, `round` and `trim` cover
   common conditions; dates are ISO 8601 text. Calls are checked for the
   function's name, its number of arguments and its keyword arguments, and the
-  regular-expression functions use the portable pattern subset. `contains`,
-  `containsAny` and `containsAll` take a list, never text: whether text holds
-  a piece of text is `regex("@", email.value) != null`. `contains` takes the
-  list first: one value written first and a list second, as
-  `contains(Q1.value, [6, 98])`, is reported with the call the other way
-  round, `contains([6, 98], Q1.value)`, as a warning when the value is a
-  number or true or false and an error when it is text. `regex` returns one
-  match and `regexall` every match, so `length`, the other list functions and
-  a `for` on text, such as `length(regex(…))`, are errors. Text used as a
+  regular-expression functions use the portable pattern subset. Arguments are
+  checked against their types: a list parameter of a function (the first
+  argument of `contains`, `length`, `except`, `top`, `shuffle`, `recode`,
+  `join` and `formatList`, and both arguments of `containsAny` and
+  `containsAll`) given a value whose type is known and is not a list, such as
+  a number, text, true or false or a choice, is an error that names the
+  function, the argument, the list it takes and the type it was given; a list
+  as the second argument of `contains` is an error unless the first is a list
+  of lists; and a `for` over a value of a known type that is not a list or a
+  record is the same error. A value of unknown type is not checked. The
+  finding may carry a hint: text points to `regex("@", email.value) != null`,
+  or to `regexall` where `regex(…)` was counted, as in `length(regex(…))`, and
+  `contains(Q1.value, [6, 98])` with `Q1.value` one value points to
+  `contains([6, 98], Q1.value)`. `regex` returns one match and `regexall`
+  every match. Text used as a
   condition, such as `!regex(…)`, `answered && regex(…)` in a `when` or the
   filter of a `for`, is a warning that says to compare it with `null`.
   `shuffle` is

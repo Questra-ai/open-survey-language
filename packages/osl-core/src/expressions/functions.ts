@@ -40,7 +40,16 @@ export type ExpressionFunctionSpec = {
    * must stay inside the portable subset that `pattern` fields use.
    */
   patterns?: readonly number[];
+  /**
+   * Argument types the verifier checks, by position: `"list"` is a list;
+   * `{ itemOf: n }` is one item of the list at position `n`. A position not
+   * named here is not checked.
+   */
+  arguments?: Readonly<Record<number, ArgumentType>>;
 };
+
+/** The type of one argument of a function, as the verifier checks it. */
+export type ArgumentType = "list" | { itemOf: number };
 
 /** The value `file("name")` produces: read through one of its members. */
 export const FILE_VALUE_TYPE: ValueType = {
@@ -117,64 +126,72 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: "number",
     signature: "length(items: any[]) -> number",
     description:
-      "Number of items in a list. `length(Q1.value)` is the number of choices picked on a `checkbox` or ranked on a `rank`. An element is never an argument: its answer is `Q1.value`. Text is not a list: `length` of text is an error, and the matches of a pattern in text are counted with `length(regexall(pattern, text))`.",
+      "Number of items in the list `items`: `length([4, 7, 9])` is 3, and `length(Q1.value)` is the number of items in the list `Q1.value`. An element is never an argument: its answer is `Q1.value`. `items` is a list: a number, text, true or false, a choice or another value of a known type that is not a list is an error. The matches of a pattern in text are counted with `length(regexall(pattern, text))`.",
     arity: { min: 1, max: 1 },
+    arguments: { 0: "list" },
   },
   {
     name: "contains",
     resultType: "boolean",
     signature: "contains(items: T[], value: T) -> boolean",
     description:
-      'Whether the list `items` contains `value`. `contains(Q1.value, 3)` is true when the respondent picked 3 on a `checkbox` or ranked it on a `rank`; on a `radio`, whose answer is one value, write `Q1.value == 3`, and whether it is one of several values is `contains([6, 98], Q1.value)`, the list first. One value written first and a list second, as `contains(Q1.value, [6, 98])`, is the wrong way round: a `medium` finding when the value is a number or true or false. An element is never an argument: its answer is `Q1.value`. To test several values at once, use `containsAny` or `containsAll`. `items` is a list, never text: whether text holds a piece of text is `regex("@", email.value) != null`, and `contains` on text is an error.',
+      'Whether the list `items` holds `value`, one item: `contains([6, 98], Q1.value)` is true when `Q1.value` is 6 or 98, and `contains(Q2.value, 3)` is true when the list `Q2.value` holds 3. `items` is a list: a number, text, true or false, a choice or another value of a known type that is not a list is an error. `value` is one item: a list there is an error, unless `items` is a list of lists. An element is never an argument: its answer is `Q2.value`. To test several values at once, use `containsAny` or `containsAll`. Whether text holds a piece of text is `regex("@", email.value) != null`.',
     arity: { min: 2, max: 2 },
+    arguments: { 0: "list", 1: { itemOf: 0 } },
   },
   {
     name: "containsAny",
     resultType: "boolean",
     signature: "containsAny(list: T[], values: T[]) -> boolean",
     description:
-      "Whether `list` contains at least one of `values`: `containsAny(Q1.value, [1, 2, 3])` is true when the respondent picked 1, 2 or 3. False when `values` is empty. `list` is a list, never text; on text it is an error, and `regex` tests text.",
+      "Whether the list `list` holds at least one item of the list `values`: `containsAny([1, 4], [1, 2, 3])` is true. False when `values` is empty. Both arguments are lists: a number, text, true or false, a choice or another value of a known type that is not a list is an error; whether one value is in a list is `contains(values, value)`. Whether text holds a piece of text is tested with `regex`.",
     arity: { min: 2, max: 2 },
+    arguments: { 0: "list", 1: "list" },
   },
   {
     name: "containsAll",
     resultType: "boolean",
     signature: "containsAll(list: T[], values: T[]) -> boolean",
     description:
-      "Whether `list` contains every one of `values`: `containsAll(Q1.value, [1, 2])` is true when the respondent picked both 1 and 2. True when `values` is empty. `list` is a list, never text; on text it is an error, and `regex` tests text.",
+      "Whether the list `list` holds every item of the list `values`: `containsAll([1, 2, 5], [1, 2])` is true. True when `values` is empty. Both arguments are lists: a number, text, true or false, a choice or another value of a known type that is not a list is an error. Whether text holds a piece of text is tested with `regex`.",
     arity: { min: 2, max: 2 },
+    arguments: { 0: "list", 1: "list" },
   },
   {
     name: "except",
     resultType: (args) => args[0] ?? "any",
     signature: "except(items: T[], exclude: T | T[]) -> T[]",
     description:
-      'Set difference. Returns `items` with every value in `exclude` removed. `exclude` is either a single value or an array of values. Works on arrays of values (`except(q1.value, [9, 10])`) and on arrays of choices (`except(q.selected, 8)` compares each choice\'s `value`). Use it to leave out codes such as "Other" (9) and "None of these" (10) before counting: `length(except(q1.value, [9, 10]))`.',
+      "The list `items` without every item equal to `exclude`, which is one value or a list of values: `except([1, 9, 10], [9, 10])` is `[1]` and `except([1, 9], 9)` is `[1]`. On a list of choices, each choice's `value` is compared: `except(Q1.selected, 8)`. `length(except(Q1.value, [9, 10]))` counts the items other than 9 and 10. `items` is a list: a number, text, true or false, a choice or another value of a known type that is not a list is an error.",
     arity: { min: 2, max: 2 },
+    arguments: { 0: "list" },
   },
   {
     name: "top",
     resultType: (args) => args[0] ?? "any",
     signature: "top(items: T[], n: number) -> T[]",
     description:
-      "First `n` items of an already-ranked list (no re-sorting). On a `rank`, `top(q.value, n)` is the first `n` values ranked. On any array, returns a slice of the first `n` elements.",
+      "The first `n` items of the list `items`, in the order the list holds them (no sorting): `top([5, 2, 8], 2)` is `[5, 2]`. `items` is a list: a number, text, true or false, a choice or another value of a known type that is not a list is an error.",
     arity: { min: 2, max: 2 },
+    arguments: { 0: "list" },
   },
   {
     name: "recode",
     resultType: arrayType("any"),
     signature: "recode(items: T[], mapping: { [from]: to }) -> T[]",
     description:
-      "Map each item through a table of replacements, returning a new array of the same length. `mapping` is an object whose keys are the values to replace and whose values are their replacements (`recode(q1.value, { 7: 10, 8: 11 })` turns 7 into 10 and 8 into 11). Items not in the mapping pass through unchanged.",
+      "Each item of the list `items` mapped through a table of replacements, returning a list of the same length. `mapping` is an object whose keys are the values to replace and whose values are their replacements: `recode([7, 8, 9], { 7: 10, 8: 11 })` is `[10, 11, 9]`. Items not in the mapping pass through unchanged. `items` is a list: a number, text, true or false, a choice or another value of a known type that is not a list is an error.",
     arity: { min: 2, max: 2 },
+    arguments: { 0: "list" },
   },
   {
     name: "shuffle",
     resultType: (args) => args[0] ?? "any",
     signature: "shuffle(items: T[]) -> T[]",
     description:
-      'The items in a random order that is stable per respondent: a given `shuffle` gives the same respondent the same order for the whole of their session, so going back a page does not reshuffle, and the order recorded is the order shown. `order = "shuffle"` on a question follows the same rule.',
+      'The items of the list `items` in a random order that is stable per respondent: a given `shuffle` gives the same respondent the same order for the whole of their session, so going back a page does not reshuffle, and the order recorded is the order shown. `order = "shuffle"` on a question follows the same rule. `items` is a list: a number, text, true or false, a choice or another value of a known type that is not a list is an error.',
     arity: { min: 1, max: 1 },
+    arguments: { 0: "list" },
   },
 
   {
@@ -195,8 +212,9 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: "string",
     signature: 'formatList(items: any[], conjunction: "and" | "or") -> string',
     description:
-      'The items as text a respondent reads, joined by the standard rules of the language the respondent is taking the survey in (`session.locale`): `formatList(["Acme", "Bolt", "Cask"], "and")` reads "Acme, Bolt and Cask" in English and "Acme, Bolt et Cask" in French. The second argument is the keyword `"and"` or `"or"`, not wording: the host writes the conjunction in the respondent\'s language, so a `${…}` slot that uses `formatList` holds no translatable text and stays the same in every translation. For choices, list their labels: `formatList([for c in Q1.selected : c.label], "and")`. An empty list gives empty text; one item gives that item.',
+      'The items of the list `items` as text a respondent reads, joined by the standard rules of the language the respondent is taking the survey in (`session.locale`): `formatList(["Acme", "Bolt", "Cask"], "and")` reads "Acme, Bolt and Cask" in English and "Acme, Bolt et Cask" in French. The second argument is the keyword `"and"` or `"or"`, not wording: the host writes the conjunction in the respondent\'s language, so a `${…}` slot that uses `formatList` holds no translatable text and stays the same in every translation. For choices, list their labels: `formatList([for c in Q1.selected : c.label], "and")`. An empty list gives empty text; one item gives that item. `items` is a list: a number, text, true or false, a choice or another value of a known type that is not a list is an error.',
     arity: { min: 2, max: 2 },
+    arguments: { 0: "list" },
     keywords: { 1: CONJUNCTIONS },
   },
   {
@@ -204,8 +222,9 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: "string",
     signature: "join(items: any[], separator: string) -> string",
     description:
-      'The items written as text and joined with `separator`, mechanically: `join(Q1.value, "|")` gives `1|3|7`, a code to pass elsewhere. For a list a respondent reads, use `formatList`, which writes it in the respondent\'s language.',
+      'The items of the list `items` written as text and joined with `separator`, mechanically: `join([1, 3, 7], "|")` gives `1|3|7`, a code to pass elsewhere. For a list a respondent reads, use `formatList`, which writes it in the respondent\'s language. `items` is a list: a number, text, true or false, a choice or another value of a known type that is not a list is an error.',
     arity: { min: 2, max: 2 },
+    arguments: { 0: "list" },
   },
   {
     name: "lower",

@@ -44,7 +44,7 @@ describe("regex returns one match; regexall returns every match", () => {
         at,
         "low",
         [
-          'length() takes a list, but regex() returns one match, the first, as text (or null): it does not count matches. regexall() returns every match: `length(regexall("[^ \\t\\n\\r]+", story.value))`',
+          'length() takes a list as its first argument; `regex("[^ \\t\\n\\r]+", story.value)` is text. regex() returns one match, the first, as text (or null): it does not count matches. regexall() returns every match: `length(regexall("[^ \\t\\n\\r]+", story.value))`',
         ],
       ],
     ]);
@@ -60,7 +60,7 @@ describe("regex returns one match; regexall returns every match", () => {
         at,
         "low",
         [
-          'a `for` reads a list, but regex() returns one match, the first, as text (or null): it does not count matches. regexall() returns every match: `regexall("[^ \\t\\n\\r]+", story.value)`',
+          'a `for` reads a list or a record; `regex("[^ \\t\\n\\r]+", story.value)` is text. regex() returns one match, the first, as text (or null): it does not count matches. regexall() returns every match: `regexall("[^ \\t\\n\\r]+", story.value)`',
         ],
       ],
     ]);
@@ -80,7 +80,7 @@ var "wordCount" {
         "program[4].expression",
         "low",
         [
-          "length() takes a list, and `words.value` is text. To count the matches of a pattern in text, use regexall: `length(regexall(pattern, text))`",
+          "length() takes a list as its first argument; `words.value` is text. To count the matches of a pattern in text, use regexall: `length(regexall(pattern, text))`",
         ],
       ],
     ]);

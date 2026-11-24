@@ -288,7 +288,7 @@ describe("verifyProgram", () => {
           baseRadio(),
           baseRadio({
             name: "S2",
-            when: "contains(S1.value, 1)",
+            when: "S1.value == 1",
           } as Partial<Resource>),
         ),
       );
