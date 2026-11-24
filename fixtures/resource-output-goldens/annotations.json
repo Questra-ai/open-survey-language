@@ -1,9 +1,9 @@
 {
-  "source": "number \"age\" {\n  integer = true\n  prompt = \"How old are you?\"\n  annotations = {\n    \"ui/component\" = \"stepper\"\n    \"ui/options\" = { step = 1, units = [\"years\"], when = \"always\" }\n  }\n}\ndisplay \"note\" {\n  content = \"Thank you.\"\n  when = age.answered\n\n}\n",
+  "source": "number \"age\" {\n  integer = true\n  prompt = \"How old are you?\"\n  optional = true\n  annotations = {\n    \"ui/component\" = \"stepper\"\n    \"ui/options\" = { step = 1, units = [\"years\"], when = \"always\" }\n  }\n}\ndisplay \"note\" {\n  content = \"Thank you.\"\n  when = age.answered\n\n}\n",
   "member": "annotations",
-  "memberOffset": 249,
-  "hoverOffset": 67,
-  "referenceOffset": 237,
+  "memberOffset": 267,
+  "hoverOffset": 85,
+  "referenceOffset": 255,
   "expectedType": "Opaque key-value annotations",
   "forbidden": ["age", "session", "content"],
   "invalid": "number \"age\" {\n  integer = true\n  prompt = \"How old are you?\"\n  annotations = {\n    \"ui/component\" = \"step ${age.value}\"\n    \"ui/options\" = { step = 1, units = [\"years\"], when = \"always\" }\n  }\n}\ndisplay \"note\" {\n  content = \"Thank you.\"\n  when = age.answered\n\n}\n",

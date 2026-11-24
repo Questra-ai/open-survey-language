@@ -19,8 +19,9 @@ outcome "declined" {
   label       = "Declined consent"
 }
 number "age" {
-  prompt  = "How old are you?"
-  integer = true
+  prompt   = "How old are you?"
+  integer  = true
+  optional = true
 }
 terminate "tooYoung" {
   when    = age.value < 18

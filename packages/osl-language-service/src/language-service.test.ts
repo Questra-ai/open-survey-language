@@ -16,6 +16,7 @@ metadata {
 
 number "Q1" {
   prompt = "How old are you?"
+  when   = session.locale == "en"
 }
 
 text "Q2" {

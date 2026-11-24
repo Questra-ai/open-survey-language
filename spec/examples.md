@@ -26,8 +26,9 @@ not: a `terminate` with a declared `outcome` whose disposition is `screenOut`,
 and a `message` of its own. The
 `checkbox` that follows shows its choices in a random order. The last `radio`
 takes its choices from `activities.shown`, filtered to the activities picked,
-so it offers only those, in the order the respondent saw them; its `when`
-reads the checkbox's `answered` output.
+so it offers only those, in the order the respondent saw them. It needs no
+`when`: the checkbox is required and asked of everyone who gets this far, so
+every respondent who reaches the `radio` has picked at least one activity.
 
 ## Pages and initial values
 

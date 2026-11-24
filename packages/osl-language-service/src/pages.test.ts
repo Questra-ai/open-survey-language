@@ -7,6 +7,7 @@ const source = `page "about" {
   minSeconds = 5
   number "age" {
     prompt = "How old are you?"
+    optional = true
   }
   text "city" {
     prompt = "Where do you live at \${age.value}?"
@@ -27,7 +28,7 @@ describe("page authoring", () => {
     });
     expect(
       service.references(source, at).map((r) => r.range.start.line),
-    ).toEqual([2, 6, 11]);
+    ).toEqual([2, 7, 12]);
     const member = source.indexOf("age.answered") + "age.".length;
     expect(service.completions(source, member).map((c) => c.label)).toContain(
       "answered",

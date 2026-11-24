@@ -50,7 +50,7 @@ describe("pages nest their elements", () => {
       await reasons(
         [
           'page "about" {\n' + text("age") + "\n}",
-          'text "after" {\n prompt = "${age.value}"\n when = age.answered\n}',
+          'text "after" {\n prompt = "${age.value}"\n when = age.value != "skip"\n}',
         ].join("\n"),
       ),
     ).toEqual([]);

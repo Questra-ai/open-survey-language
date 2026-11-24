@@ -5,6 +5,7 @@ const service = createLanguageService(parse);
 const source = `number "age" {
   integer = true
   prompt = "How old are you?"
+  optional = true
   annotations = {
     "ui/component" = "age"
     "ui/options" = { step = 1 }
@@ -52,7 +53,7 @@ describe("annotations authoring", () => {
     expect(service.definition(source, reference)).toBeDefined();
     expect(
       service.references(source, reference).map((r) => r.range.start.line),
-    ).toEqual([0, 11]);
+    ).toEqual([0, 12]);
   });
 
   it("reports templates as errors and un-namespaced keys as warnings at exact spans", async () => {

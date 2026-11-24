@@ -75,7 +75,8 @@ validation, calculations and lists of choices.
 
 ```hcl
 radio "destination" {
-  prompt = "Where would you spend a free afternoon?"
+  prompt   = "Where would you spend a free afternoon?"
+  optional = true
   choices = [
     { value = "park", label = "At a park" },
     { value = "museum", label = "At a museum" }

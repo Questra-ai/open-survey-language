@@ -83,7 +83,7 @@ terminate "S1_out" {
   message = "Thank you for your interest."
 }
 terminate "quality" {
-  when    = S1.value == 2
+  when    = session.elapsedSeconds < 60
   outcome = screenOut
 }
 terminate "early" { outcome = complete }`),

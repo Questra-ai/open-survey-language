@@ -56,6 +56,5 @@ checkbox "activities" {
 
 radio "favourite" {
   prompt  = "Which of your activities is your favourite?"
-  when    = activities.answered
   choices = [for c in activities.shown : c if contains(activities.value, c.value)]
 }

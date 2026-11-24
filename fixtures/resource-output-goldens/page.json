@@ -1,12 +1,12 @@
 {
-  "source": "page \"about\" {\n  minSeconds = 5\n  number \"age\" {\n    prompt = \"How old are you?\"\n  }\n}\ntext \"later\" {\n  prompt = \"Later\"\n  when = age.answered\n}\n",
+  "source": "page \"about\" {\n  minSeconds = 5\n  number \"age\" {\n    prompt = \"How old are you?\"\n    optional = true\n  }\n}\ntext \"later\" {\n  prompt = \"Later\"\n  when = age.answered\n}\n",
   "member": "answered",
-  "memberOffset": 134,
-  "hoverOffset": 135,
-  "referenceOffset": 131,
+  "memberOffset": 154,
+  "hoverOffset": 155,
+  "referenceOffset": 151,
   "expectedType": "boolean",
   "forbidden": ["about", "minSeconds", "session"],
-  "invalid": "page \"about\" {\n  minSeconds = 5\n  page \"inner\" {}\n  number \"age\" {\n    prompt = \"How old are you?\"\n  }\n}\ntext \"later\" {\n  prompt = \"Later\"\n  when = age.answered\n}\n",
+  "invalid": "page \"about\" {\n  minSeconds = 5\n  page \"inner\" {}\n  number \"age\" {\n    prompt = \"How old are you?\"\n    optional = true\n  }\n}\ntext \"later\" {\n  prompt = \"Later\"\n  when = age.answered\n}\n",
   "errorText": "cannot contain another page",
   "expectedDiagnostics": [
     {

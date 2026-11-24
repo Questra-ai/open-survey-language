@@ -15,14 +15,16 @@ async function findings(source: string) {
 }
 
 const questions = `text "email" {
-  prompt = "Your email address?"
+  prompt   = "Your email address?"
+  optional = true
 }
 text "story" {
   prompt = "Tell us about your last visit."
 }
 checkbox "owned" {
-  prompt  = "Which do you own?"
-  choices = [{ value = 1, label = "Car" }, { value = 2, label = "Bike" }]
+  prompt   = "Which do you own?"
+  choices  = [{ value = 1, label = "Car" }, { value = 2, label = "Bike" }]
+  optional = true
 }`;
 const rule = (expression: string) => `${questions}
 text "followUp" {

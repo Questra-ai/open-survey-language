@@ -9,8 +9,9 @@ Ends the survey with an outcome: one that is declared, or a built-in one
 
 ```hcl
 number "S1" {
-  prompt  = "How old are you?"
-  integer = true
+  prompt   = "How old are you?"
+  integer  = true
+  optional = true
 }
 
 outcome "underage" {

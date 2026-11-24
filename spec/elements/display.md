@@ -15,7 +15,8 @@ image, a video or an audio clip is shown by embedding a
 
 ```hcl
 text "name" {
-  prompt = "What should we call you?"
+  prompt   = "What should we call you?"
+  optional = true
 }
 
 display "thanks" {
