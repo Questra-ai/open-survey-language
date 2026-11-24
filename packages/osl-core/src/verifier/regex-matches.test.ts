@@ -36,13 +36,15 @@ const at = "program[3].validation[0].expression";
 describe("regex returns one match; regexall returns every match", () => {
   it("reports length of what regex returns, with regexall as the alternative", async () => {
     expect(
-      await findings(rule(`length(regex("[^ ]+", story.value)) >= 10`)),
+      await findings(
+        rule(`length(regex("[^ \\t\\n\\r]+", story.value)) >= 10`),
+      ),
     ).toEqual([
       [
         at,
         "low",
         [
-          'length() takes a list, but regex() returns one match, the first, as text (or null): it does not count matches. regexall() returns every match: `length(regexall("[^ ]+", story.value))`',
+          'length() takes a list, but regex() returns one match, the first, as text (or null): it does not count matches. regexall() returns every match: `length(regexall("[^ \\t\\n\\r]+", story.value))`',
         ],
       ],
     ]);
@@ -51,14 +53,14 @@ describe("regex returns one match; regexall returns every match", () => {
   it("reports a loop over what regex returns", async () => {
     expect(
       await findings(
-        rule(`length([for w in regex("[^ ]+", story.value) : w]) > 2`),
+        rule(`length([for w in regex("[^ \\t\\n\\r]+", story.value) : w]) > 2`),
       ),
     ).toEqual([
       [
         at,
         "low",
         [
-          'a `for` reads a list, but regex() returns one match, the first, as text (or null): it does not count matches. regexall() returns every match: `regexall("[^ ]+", story.value)`',
+          'a `for` reads a list, but regex() returns one match, the first, as text (or null): it does not count matches. regexall() returns every match: `regexall("[^ \\t\\n\\r]+", story.value)`',
         ],
       ],
     ]);
@@ -68,7 +70,7 @@ describe("regex returns one match; regexall returns every match", () => {
     expect(
       await findings(`${questions}
 var "words" {
-  expression = regex("[^ ]+", story.value)
+  expression = regex("[^ \\t\\n\\r]+", story.value)
 }
 var "wordCount" {
   expression = length(words.value)
@@ -86,7 +88,9 @@ var "wordCount" {
 
   it("accepts length of what regexall returns", async () => {
     expect(
-      await findings(rule(`length(regexall("[^ ]+", story.value)) >= 10`)),
+      await findings(
+        rule(`length(regexall("[^ \\t\\n\\r]+", story.value)) >= 10`),
+      ),
     ).toEqual([]);
   });
 });
@@ -154,7 +158,7 @@ text "city" {
     expect(
       await findings(
         rule(
-          `length([for w in regexall("[^ ]+", story.value) : w if regex("a", w)]) > 2`,
+          `length([for w in regexall("[^ \\t\\n\\r]+", story.value) : w if regex("a", w)]) > 2`,
         ),
       ),
     ).toEqual([
@@ -194,7 +198,7 @@ text "city" {
     expect(
       await findings(
         rule(
-          `email.answered && regex("@", email.value) != null && length([for w in regexall("[^ ]+", story.value) : w if regex("a", w) != null]) > 0`,
+          `email.answered && regex("@", email.value) != null && length([for w in regexall("[^ \\t\\n\\r]+", story.value) : w if regex("a", w) != null]) > 0`,
         ),
       ),
     ).toEqual([]);

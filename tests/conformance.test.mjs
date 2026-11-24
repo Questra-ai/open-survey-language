@@ -14,6 +14,7 @@ import {
   serializeProgramToHcl,
   verifyProgram,
 } from "@questra-ai/osl-core";
+import { STANDARD_FUNCTIONS } from "@questra-ai/osl-core/expressions";
 const service = createLanguageService(parse);
 const golden = JSON.parse(
   await readFile("fixtures/editor-golden.json", "utf8"),
@@ -212,4 +213,29 @@ test("shared resource member completion, hover and navigation", async () => {
   );
   assert(service.definition(source, at + 3));
   assert(service.references(source, at + 3).length >= 2);
+});
+test("the documented word count counts words on either side of a line break", async () => {
+  const description = STANDARD_FUNCTIONS.find(
+    (f) => f.name === "regex",
+  ).description;
+  const written =
+    /length\(regexall\(("(?:[^"\\]|\\.)*"), story\.value\)\)/.exec(description);
+  assert(written, "the regex reference shows how to count words");
+  const source = `text "story" {
+  prompt     = "Tell us about your last visit."
+  validation = [{ expression = ${written[0]} >= 3, message = "Please write at least three words." }]
+}
+`;
+  const compiled = await compileHcl(source);
+  assert.equal(compiled.error, undefined);
+  assert.deepEqual(
+    verifyProgram(ProgramSchema.parse(compiled.program)).triage,
+    [],
+  );
+  // The HCL escapes \t, \n and \r are the same in a JSON string.
+  const words = (text) =>
+    text.match(new RegExp(JSON.parse(written[1]), "g"))?.length ?? 0;
+  assert.equal(words("first\nsecond"), 2);
+  assert.equal(words("one two\r\nthree\tfour\n\nfive "), 5);
+  assert.equal(words(" \n "), 0);
 });

@@ -17,7 +17,7 @@
  * The functions that work on a list (`length`, `except`, `top`, `shuffle`,
  * `recode`, `join`, `formatList`) and a `for` take a list, never text. The
  * usual slip is to count with `regex`, which returns one match, the first,
- * as text (or null): `length(regex("[^ ]+", story.value))` counts the
+ * as text (or null): `length(regex("[^ \t\n\r]+", story.value))` counts the
  * characters of the first word, not the words. `regexall` returns every
  * match.
  *

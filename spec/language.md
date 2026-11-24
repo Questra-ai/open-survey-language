@@ -537,6 +537,11 @@ shorthand classes such as `\d`, `\w` and `\s` (engines disagree on whether
 they match non-ASCII characters; write `[0-9]`), and escapes such as `\b`,
 `\n` and `A`. In HCL a backslash inside a quoted string is itself
 escaped: `pattern = "[0-9]+\\.[0-9]{2}"`.
+A tab, a line break and a carriage return are written with the HCL escapes
+`\t`, `\n` and `\r`, which put the character itself in the pattern as a
+literal: `"[^ \t\n\r]+"` matches a run of characters with no space, tab,
+line break or carriage return in it, such as a word. Written `"\\n"`, the pattern holds the escape
+`\n` instead, which is outside the subset.
 
 A pattern is fixed when the survey is written, and `$` is the end anchor and
 `{` starts a count, so a `${…}` slot or a `%{…}` directive is never part of
