@@ -137,10 +137,11 @@ findings.
   by least fill.
 - **Counts rise at assignment.** An item's count rises by one the moment the
   pick gives it to a respondent, not when they complete. A respondent who
-  later drops out, is screened out or ends over quota stays counted, so the
-  counts include respondents who never complete. Because each pick counts at
-  once, respondents in progress at the same time see the counts the others'
-  picks have already raised.
+  later drops out stays counted, so the counts include respondents still in
+  progress and those who abandon the survey. A respondent who is screened out
+  is no longer counted: the screen-out releases the item. Because each pick
+  counts at once, respondents in progress at the same time see the counts the
+  others' picks have already raised.
 - **Ties are broken at random.** Where items share the lowest count, or tie
   for the last of `count` places, the ones given are drawn at random among
   them.

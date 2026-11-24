@@ -22,8 +22,8 @@
  * (default 1) is how many items are picked. `method` is `"leastFill"` (the
  * default) or `"random"`. Least fill gives the `count` items with the lowest
  * counts, ties broken at random, and an item's count rises the moment a
- * respondent is given it: respondents who later drop out or are screened out
- * stay counted. `balanceOn` keeps one tally per combination
+ * respondent is given it: respondents who later drop out stay counted, and a
+ * screen-out releases the item. `balanceOn` keeps one tally per combination
  * of its values, so a respondent gets the lowest-count items among
  * respondents with the same values; each entry is a category read from
  * something asked or worked out before the pick. A random draw keeps no
@@ -84,7 +84,7 @@ export const pickKind = defineResource<PickResource>({
   kind: "pick",
   schema: PickResourceSchema,
   description:
-    'Gives the respondent `count` items (default 1) from the list `from`: a choice list\'s choices, any list expression, or a design table\'s `versions`. `method` is `"leastFill"`, the default, which gives the items with the lowest counts by least fill (ties broken at random, an item counted the moment it is given, so respondents who later drop out or are screened out stay counted), or `"random"`, a plain draw. Least fill may balance on `balanceOn`, a list of categories asked before the pick. Optional `when` limits who gets a pick. Its `value` is always a list.',
+    'Gives the respondent `count` items (default 1) from the list `from`: a choice list\'s choices, any list expression, or a design table\'s `versions`. `method` is `"leastFill"`, the default, which gives the items with the lowest counts by least fill (ties broken at random, an item counted the moment it is given, so respondents who later drop out stay counted and a screen-out releases the item), or `"random"`, a plain draw. Least fill may balance on `balanceOn`, a list of categories asked before the pick. Optional `when` limits who gets a pick. Its `value` is always a list.',
   authoring: "named",
   members: {
     value: {

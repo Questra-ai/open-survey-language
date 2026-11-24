@@ -72,8 +72,8 @@ See the [specification](spec/README.md).
 - **Research.** `pick` gives each respondent `count` items (default 1) from
   any list in `from`, always as a list in `value`: by least fill (the
   default; the lowest-count items, ties broken at random, an item counted the
-  moment it is given, so the counts include respondents who later drop out or
-  are screened out), balanced on the categories in `balanceOn`, or by a random draw
+  moment it is given, so the counts include respondents who later drop out,
+  while a screen-out releases the item), balanced on the categories in `balanceOn`, or by a random draw
   (`method = "random"`). A design is data in a `table` whose columns include
   `version` and `task`; its `versions` lists one record per version,
   `{ version, tasks }`, and `pick` gives each respondent one

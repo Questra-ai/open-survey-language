@@ -816,8 +816,8 @@ design one version at a time; a [`pick`](elements/pick.md) from it
 one screen per task, a [`maxdiff`](elements/maxdiff.md) or a
 [`conjoint`](elements/conjoint.md). A `pick` gives items by least fill unless
 it says `method = "random"`, and an item's count rises the moment a
-respondent is given it, so the counts include respondents who later drop out
-or are screened out. The values in a design must be values the question
+respondent is given it, so the counts include respondents who later drop out,
+while a screen-out releases the item. The values in a design must be values the question
 that shows them declares. Both rules bind whoever fields the survey; the
 verifier reads only the survey's own text and never a design file.
 
