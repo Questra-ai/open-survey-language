@@ -650,7 +650,7 @@ Output schema: [quota](outputs/quota.json). Cross-field refinements remain norma
 
 [pick element guide](elements/pick.md)
 
-Gives the respondent `count` items (default 1) from the list `from`: a choice list's choices, any list expression, or a design table's `versions`. `method` is `"leastFill"`, the default, which gives the items with the lowest counts by least fill (ties broken at random, an item counted the moment it is given, so respondents who later drop out or are screened out stay counted), or `"random"`, a plain draw. Least fill may balance on `balanceOn`, a list of categories asked before the pick. Optional `when` limits who gets a pick. Its `value` is always a list.
+Gives the respondent `count` items (default 1) from the list `from`: a choice list's choices, any list expression, or a design table's `versions`. `method` is `"leastFill"`, the default, which gives the items with the lowest counts by least fill (ties broken at random, an item counted the moment it is given, so respondents who later drop out stay counted and a screen-out releases the item), or `"random"`, a plain draw. Least fill may balance on `balanceOn`, a list of categories asked before the pick. Optional `when` limits who gets a pick. Its `value` is always a list.
 
 HCL form: one quoted identifier label.
 
