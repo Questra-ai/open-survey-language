@@ -150,6 +150,8 @@ function serializeResourceAttribute(
   // A file is named through the `file("…")` call; the IR keeps the bare name.
   if (typeof value === "string" && kind === "table" && key === "from")
     return `${indent(depth)}${key} = ${fileCallSource(value)}`;
+  if (kind === "metadata" && key === "defaultOutcomes" && isRecord(value))
+    return `${indent(depth)}${key} = ${serializeDefaultOutcomes(value, depth)}`;
   const spec = getResourceKind(kind);
   const site =
     spec &&
@@ -169,6 +171,38 @@ function serializeResourceAttribute(
   )
     return `${indent(depth)}${formatKey(key)} = ${quoteOpaque(value)}`;
   return serializeAttribute(key, value, depth, parentKey);
+}
+
+/**
+ * `metadata.defaultOutcomes`: in each entry `label` is plain text, written
+ * escaped like `outcome.label`, and `message` is content.
+ */
+function serializeDefaultOutcomes(
+  value: Record<string, unknown>,
+  depth: number,
+): string {
+  const entries = Object.entries(value).filter(
+    ([, entry]) => entry !== undefined,
+  );
+  if (entries.length === 0) return "{}";
+  const lines = entries.map(([name, entry]) => {
+    if (!isRecord(entry))
+      return `${indent(depth + 1)}${formatKey(name)} = ${serializeValue(entry, depth + 1)}`;
+    const fields = Object.entries(entry)
+      .filter(([, field]) => field !== undefined)
+      .map(
+        ([field, text]) =>
+          `${indent(depth + 2)}${formatKey(field)} = ${
+            field === "label" && typeof text === "string"
+              ? quoteOpaque(text)
+              : serializeValue(text, depth + 2)
+          }`,
+      );
+    return fields.length === 0
+      ? `${indent(depth + 1)}${formatKey(name)} = {}`
+      : `${indent(depth + 1)}${formatKey(name)} = {\n${fields.join("\n")}\n${indent(depth + 1)}}`;
+  });
+  return `{\n${lines.join("\n")}\n${indent(depth)}}`;
 }
 
 function serializeAttribute(

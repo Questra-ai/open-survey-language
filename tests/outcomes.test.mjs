@@ -81,6 +81,22 @@ test("defaultOutcomes verify and round-trip", async () => {
   assert.deepEqual(ProgramSchema.parse(again.program), result.program);
 });
 
+test("a defaultOutcomes label keeps a literal $${ and %%{ through a round trip", async () => {
+  const text = source.replace(
+    'label   = "Screened out"',
+    () => 'label   = "Screened out $${code} %%{tag}"',
+  );
+  const result = await service.diagnostics(text);
+  assert.deepEqual(result.diagnostics, []);
+  assert.equal(
+    result.program[0].defaultOutcomes.screenOut.label,
+    "Screened out ${code} %{tag}",
+  );
+  const again = await compileHcl(serializeProgramToHcl(result.program));
+  assert.equal(again.error, undefined);
+  assert.deepEqual(ProgramSchema.parse(again.program), result.program);
+});
+
 test("each exit closes with its own message, else its declared outcome's, else the default for its disposition, else the host's", async () => {
   const { program } = await service.diagnostics(source);
   assert.deepEqual(cases.precedence, [
@@ -190,6 +206,43 @@ test("an outcome named after a built-in one is an error that points to metadata.
   assert.match(
     found[0].message,
     /^outcome "screenOut" is built in: .* Give its wording in `metadata` as `defaultOutcomes = \{ screenOut = \{ message = "…" \} \}`/,
+  );
+});
+
+test("a declared outcome over quota with no message closes with the overQuota default", async () => {
+  const text = source
+    .replace(
+      '    complete = { message = "Thank you for completing the survey!" }',
+      '    complete = { message = "Thank you for completing the survey!" }\n    overQuota = { message = "Thank you. We already have enough responses." }',
+    )
+    .replace(
+      '  message     = "Thank you. We have heard from enough people of your age."\n',
+      "",
+    );
+  const { program, diagnostics: found } = await service.diagnostics(text);
+  assert.deepEqual(found, []);
+  for (const exit of ["ageBands", "regions"])
+    assert.equal(
+      resolveEnding(program, exitOf(program, { exit })).message,
+      "Thank you. We already have enough responses.",
+      exit,
+    );
+});
+
+test("a reference to a built-in name names the built-in, even beside an outcome wrongly declared with that name", async () => {
+  const text = source.replace(
+    'outcome "underage" {',
+    'outcome "overQuota" {\n  disposition = "screenOut"\n}\noutcome "underage" {',
+  );
+  const { program, diagnostics: found } = await service.diagnostics(text);
+  assert.deepEqual(
+    found.map((d) => [d.code, d.severity, text.slice(d.start, d.end)]),
+    [["low", "error", "overQuota"]],
+  );
+  assert.match(found[0].message, /^outcome "overQuota" is built in: /);
+  assert.deepEqual(
+    resolveEnding(program, exitOf(program, { exit: "regions" })),
+    { outcome: "overQuota", disposition: "overQuota" },
   );
 });
 

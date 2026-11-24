@@ -55,7 +55,7 @@ The closing message of an exit is, in order:
 3. else the `message` that [`metadata.defaultOutcomes`](metadata.md#default-outcomes) gives the outcome's disposition;
 4. else the host's own wording.
 
-A declared outcome with no message of its own falls back to the default for its disposition: with the `defaultOutcomes` above, an exit that ends with `underage` closes with `underage`'s message, while one that ends with a declared `screenOut` outcome that has no message, such as `outcome "declined" { disposition = "screenOut" }`, closes with "Thank you for your time.". A [`quota`](quota.md) has no `message` of its own, so its ending starts at step 2. A respondent who finishes the survey ends with `complete`, and reads `defaultOutcomes.complete.message` when there is one.
+A declared outcome with no message of its own falls back to the default for its disposition: with the `defaultOutcomes` above, an exit that ends with `underage` closes with `underage`'s message, while one that ends with a declared outcome whose disposition is `screenOut` and that has no message, such as `outcome "declined" { disposition = "screenOut" }`, closes with "Thank you for your time.". A [`quota`](quota.md) has no `message` of its own, so its ending starts at step 2. A respondent who finishes the survey ends with `complete`, and reads `defaultOutcomes.complete.message` when there is one.
 
 ## Outputs
 

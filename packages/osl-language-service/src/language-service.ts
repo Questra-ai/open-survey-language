@@ -1167,8 +1167,8 @@ const DEFAULT_OUTCOME_FIELDS = {
 } as const;
 
 /**
- * The keys a `defaultOutcomes` position takes: the built-in outcomes not yet
- * written at the top, and `label` and `message` in an entry.
+ * The keys a `defaultOutcomes` position takes: the built-in outcomes at the
+ * top, and `label` and `message` in an entry.
  */
 function defaultOutcomesCompletions(
   text: string,

@@ -135,6 +135,8 @@ export const outcomeKind = defineResource<OutcomeResource>({
  * `disposition` is given, that the outcome has that disposition. Every field
  * that names an outcome uses this: `terminate.outcome`, `quota.outcome` and a
  * choice's inline `terminate`. Returns the outcome when the name resolves.
+ * A built-in name always names the built-in outcome, as it does when the
+ * survey runs.
  */
 export function checkOutcomeReference(
   name: string,
@@ -144,7 +146,7 @@ export function checkOutcomeReference(
   options: { disposition?: OutcomeDisposition; owner?: string } = {},
 ): OutcomeResource | undefined {
   const owner = options.owner ?? "this field";
-  const outcome = scope.outcomes.get(name) ?? BUILT_IN_OUTCOMES.get(name);
+  const outcome = BUILT_IN_OUTCOMES.get(name) ?? scope.outcomes.get(name);
   if (outcome === undefined) {
     emit({
       path,
