@@ -10,6 +10,7 @@ export * from "./synthesize.ts";
 export * from "./source.ts";
 export * from "./translations.ts";
 export * from "./file-references.ts";
+export * from "./endings.ts";
 export type HclParser = (filename: string, source: string) => Promise<unknown>;
 
 export interface Span {

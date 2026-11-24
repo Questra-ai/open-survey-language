@@ -1,0 +1,68 @@
+metadata {
+  name   = "Synthetic outcome wording contract"
+  locale = "en"
+}
+outcome "screenOut" {
+  label   = "Screened out"
+  message = "Thank you for your time. This survey is not a match for you today."
+}
+outcome "overQuota" {
+  message = "Thank you. We have heard from enough people like you."
+}
+outcome "underage" {
+  disposition = "screenOut"
+  label       = "Under 18"
+  message     = "Thank you for your interest. This study is for adults only."
+}
+outcome "declined" {
+  disposition = "screenOut"
+  label       = "Declined consent"
+}
+number "age" {
+  prompt  = "How old are you?"
+  integer = true
+}
+terminate "tooYoung" {
+  when    = age.value < 18
+  outcome = underage
+}
+terminate "noAge" {
+  when = !age.answered
+}
+terminate "implausibleAge" {
+  when    = age.value > 120
+  outcome = screenOut
+  message = "Thank you. Your answer is outside the range this study accepts."
+}
+radio "consent" {
+  prompt = "Do you agree to take part?"
+  choices = [
+    { value = 1, label = "Yes" },
+    { value = 2, label = "No", terminate = { outcome = declined } },
+    { value = 3, label = "Not now", terminate = { message = "Thank you. You can come back at any time." } },
+    { value = 4, label = "Prefer not to say", terminate = true }
+  ]
+}
+quota "ageBands" {
+  outcome = overQuota
+  cell "young" {
+    when  = age.value < 35
+    limit = 200
+  }
+  cell "older" {
+    when  = age.value >= 35
+    limit = 200
+  }
+}
+quota "tracking" {
+  cell "all" {
+    when  = age.answered
+    limit = 400
+  }
+}
+display "thanks" {
+  content = "That is all we need. Thank you."
+}
+terminate "finished" {
+  outcome = complete
+}

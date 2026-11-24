@@ -417,13 +417,13 @@ as `true` or `false` (or the record `otherSpecify` and `terminate` allow), and
 `when` as a condition. The `outcome` of its `terminate` is a reference to an
 outcome, checked as on a literal list.
 
-| Setting         | Meaning                                                                                                                                                                                                                                                                                                                                                           |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `locked = true` | Keeps the choice in its written position when the list is reordered. On a group, keeps the whole group in place.                                                                                                                                                                                                                                                  |
-| `when`          | Shows the choice only while the condition holds. It cannot depend on the question's own answer.                                                                                                                                                                                                                                                                   |
-| `otherSpecify`  | `true` or `{ prompt, required }`: a write-in that accompanies the choice. When the choice is picked, the write-in must be filled in unless `required = false`; `true` and `{ required = true }` mean the same. Its text is read as `selected.otherText`.                                                                                                          |
-| `terminate`     | `true`, or `{ outcome, message }` with both fields optional: picking the choice ends the survey. `outcome` names an outcome as a reference; without it the exit ends with the built-in outcome `screenOut`. `message` replaces the outcome's closing message for this exit; it is content and is translated (`choices.<value>.terminate.message`). Not on `rank`. |
-| `exclusive`     | On a `checkbox` only: the choice excludes every other pick. "Don't know" and "None of these" are written this way.                                                                                                                                                                                                                                                |
+| Setting         | Meaning                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `locked = true` | Keeps the choice in its written position when the list is reordered. On a group, keeps the whole group in place.                                                                                                                                                                                                                                                                                          |
+| `when`          | Shows the choice only while the condition holds. It cannot depend on the question's own answer.                                                                                                                                                                                                                                                                                                           |
+| `otherSpecify`  | `true` or `{ prompt, required }`: a write-in that accompanies the choice. When the choice is picked, the write-in must be filled in unless `required = false`; `true` and `{ required = true }` mean the same. Its text is read as `selected.otherText`.                                                                                                                                                  |
+| `terminate`     | `true`, or `{ outcome, message }` with both fields optional: picking the choice ends the survey. `outcome` names an outcome as a reference; without it the exit ends with the built-in outcome `screenOut`, as the survey declares it when it does. `message` replaces the outcome's closing message for this exit; it is content and is translated (`choices.<value>.terminate.message`). Not on `rank`. |
+| `exclusive`     | On a `checkbox` only: the choice excludes every other pick. "Don't know" and "None of these" are written this way.                                                                                                                                                                                                                                                                                        |
 
 `order` is one of four values; without it the list is shown in the order
 written:
@@ -688,22 +688,33 @@ derives their visibility the same way. A skip into, out of or within a `group`
 whose order is randomized is an error, because "further on" has no fixed
 meaning there.
 
-An outcome is never required. Every survey has two built-in outcomes, named
-after their dispositions and never declared: a `terminate` with no `outcome`
-ends with `screenOut`, and a respondent who finishes the survey without a
-terminate ends with `complete`. Declaring an `outcome` named `screenOut` or
-`complete` is an error. A declared [`outcome`](elements/outcome.md) states its
-`disposition` (`complete`, `screenOut` or `overQuota`) once, with a reporting
-`label` that is not translated and the closing `message` the respondent reads,
-which is. A [`terminate`](elements/terminate.md)'s own `message` overrides the
-outcome's for that exit, and with no message anywhere the host uses its own
-wording. A choice or a pick-grid column can end the survey the same way with
-its inline `terminate`.
+An outcome is never required. Every survey has three
+[built-in outcomes](elements/outcome.md#built-in-outcomes), each named after
+its disposition: a `terminate` with no `outcome` ends with `screenOut`, a
+respondent who finishes the survey without a terminate ends with `complete`,
+and a quota or terminate that names `overQuota` ends with `overQuota`. A
+declared [`outcome`](elements/outcome.md) states its `disposition`
+(`complete`, `screenOut` or `overQuota`) once, with a reporting `label` that
+is not translated and the closing `message` the respondent reads, which is. A
+built-in outcome can be declared too, to give it a `label` and a `message`:
+`outcome "screenOut" { message = "…" }`. Its `disposition` may be left out,
+since the name states it; written, it must match. That wording is the survey's
+default for the disposition: every exit that ends with the built-in outcome
+uses it, a terminate with no `outcome` included, while a declared outcome with
+another name keeps its own.
+
+The respondent reads the exit's own `message`, on a
+[`terminate`](elements/terminate.md) or on a choice's or pick-grid column's
+inline `terminate`; else the message of the outcome the exit ends with,
+declared or built in; else the host's own wording. A choice or a pick-grid
+column can end the survey the same way as a terminate with its inline
+`terminate`.
 
 A [`quota`](elements/quota.md) holds named `cell` blocks, each with a `when`
-and a required `limit`, counting respondents who complete. With an `outcome`,
-which must have the disposition `overQuota`, a respondent who matches a full
-cell ends with it; without one, the quota never ends anyone and
+and a required `limit`, counting respondents who complete. With an `outcome`
+whose disposition is `overQuota`, the built-in `overQuota` or a declared one,
+a respondent who matches a full cell ends over quota with it and reads its
+message; without one, the quota counts but never ends anyone and
 `<quota>.<cell>.full` can be read to route. A respondent who matches no cell
 carries on, uncounted; a study that wants such respondents removed says so
 with a `terminate`. Quotas hold counts, never percentages.

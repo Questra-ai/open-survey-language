@@ -534,7 +534,7 @@ Output schema: [var](outputs/var.json). Cross-field refinements remain normative
 
 [terminate element guide](elements/terminate.md)
 
-Ends the survey. Optional `outcome` names the outcome it ends with (a reference); without one it ends with the built-in outcome `screenOut`. Optional `when` limits who it ends; optional `message` replaces the outcome's closing message for this exit.
+Ends the survey. Optional `outcome` names the outcome it ends with (a reference); without one it ends with the built-in outcome `screenOut`, as the survey declares it when it does. Optional `when` limits who it ends; optional `message` replaces the outcome's closing message for this exit.
 
 HCL form: one quoted identifier label.
 
@@ -548,7 +548,7 @@ Output members: none. Reading any other member is an error.
 
 [outcome element guide](elements/outcome.md)
 
-A way the survey can end: its `disposition` (`complete`, `screenOut` or `overQuota`), a reporting `label` and the closing `message`. Named by `terminate.outcome` and `quota.outcome`; it is not read in expressions. Every survey also has the built-in outcomes `screenOut` and `complete`, which are never declared.
+A way the survey can end: its `disposition` (`complete`, `screenOut` or `overQuota`), a reporting `label` and the closing `message`. Named by `terminate.outcome`, `quota.outcome` and a choice's `terminate`; it is not read in expressions. Every survey has the built-in outcomes `screenOut`, `complete` and `overQuota`; declaring one, with its `disposition` left out or matching its name, gives it a `label` and a `message` that are the survey's default wording for that disposition.
 
 HCL form: one quoted identifier label.
 
@@ -632,7 +632,7 @@ Output members: none. Reading any other member is an error.
 
 [quota element guide](elements/quota.md)
 
-Named `cell` blocks, each with a `when` and a required `limit`, counting respondents who complete. With an `outcome` (disposition `overQuota`) a respondent who matches a full cell ends with it; without one, `<quota>.<cell>.full` can be read to route. A respondent who matches no cell carries on.
+Named `cell` blocks, each with a `when` and a required `limit`, counting respondents who complete. With an `outcome` whose disposition is `overQuota` (the built-in `overQuota` or a declared one) a respondent who matches a full cell ends with it; without one, the quota counts but never ends anyone, and `<quota>.<cell>.full` can be read to route. A respondent who matches no cell carries on.
 
 HCL form: one quoted identifier label.
 

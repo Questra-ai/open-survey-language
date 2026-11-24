@@ -2864,7 +2864,8 @@
             },
             "disposition": {
               "type": "string",
-              "enum": ["complete", "screenOut", "overQuota"]
+              "enum": ["complete", "screenOut", "overQuota"],
+              "description": "How the ending counts. Always present in the normalized form. In OSL source it may be left out on a built-in outcome (screenOut, complete, overQuota), whose name is its disposition."
             },
             "label": { "type": "string", "minLength": 1 },
             "message": { "type": "string" },
@@ -2875,7 +2876,36 @@
             }
           },
           "required": ["kind", "name", "disposition"],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": { "name": { "const": "screenOut" } },
+                "required": ["name"]
+              },
+              "then": {
+                "properties": { "disposition": { "const": "screenOut" } }
+              }
+            },
+            {
+              "if": {
+                "properties": { "name": { "const": "complete" } },
+                "required": ["name"]
+              },
+              "then": {
+                "properties": { "disposition": { "const": "complete" } }
+              }
+            },
+            {
+              "if": {
+                "properties": { "name": { "const": "overQuota" } },
+                "required": ["name"]
+              },
+              "then": {
+                "properties": { "disposition": { "const": "overQuota" } }
+              }
+            }
+          ]
         },
         {
           "type": "object",

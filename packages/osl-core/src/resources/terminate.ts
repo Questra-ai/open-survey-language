@@ -7,10 +7,10 @@
  *     }
  *
  * `outcome` names the outcome (a reference, not a quoted string). Without
- * one, the terminate ends with the built-in outcome `screenOut`. `message`,
- * when given, replaces the outcome's closing message for this exit only;
- * with no message anywhere the host uses its own wording. Without `when` the
- * terminate ends every respondent who reaches it.
+ * one, the terminate ends with the built-in outcome `screenOut`, declared or
+ * not. The closing message is the terminate's own `message`, else the
+ * message of the outcome it ends with, else the host's own wording. Without
+ * `when` the terminate ends every respondent who reaches it.
  */
 import { z } from "zod";
 import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
@@ -37,7 +37,7 @@ export const terminateKind = defineResource<TerminateResource>({
   kind: "terminate",
   schema: TerminateResourceSchema,
   description:
-    "Ends the survey. Optional `outcome` names the outcome it ends with (a reference); without one it ends with the built-in outcome `screenOut`. Optional `when` limits who it ends; optional `message` replaces the outcome's closing message for this exit.",
+    "Ends the survey. Optional `outcome` names the outcome it ends with (a reference); without one it ends with the built-in outcome `screenOut`, as the survey declares it when it does. Optional `when` limits who it ends; optional `message` replaces the outcome's closing message for this exit.",
   authoring: "named",
   members: {},
   toHcl(resource, ctx) {

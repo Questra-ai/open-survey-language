@@ -15,9 +15,10 @@
  *       }
  *     }
  *
- * With an `outcome` (whose disposition must be `overQuota`), a respondent
- * who matches a full cell ends with it. Without one, the quota never ends
- * anyone, but `<quota>.<cell>.full` can be read to route. A respondent who
+ * With an `outcome` whose disposition is `overQuota` (the built-in
+ * `overQuota` or a declared one), a respondent who matches a full cell ends
+ * with it, over quota. Without one, the quota counts but never ends anyone,
+ * and `<quota>.<cell>.full` can be read to route. A respondent who
  * matches no cell carries on, uncounted. The quota's own `when` limits who
  * is eligible for any of its cells.
  */
@@ -46,7 +47,7 @@ export const QuotaResourceSchema = z
     kind: z.literal("quota"),
     name: IdentifierSchema,
     when: expressionField("boolean").optional(),
-    /** The `overQuota` outcome a respondent who matches a full cell ends with. */
+    /** The outcome, with disposition `overQuota`, a respondent who matches a full cell ends with. */
     outcome: IdentifierSchema.optional(),
     cells: z.array(QuotaCellSchema).min(1),
     ...ANNOTATION_FIELDS,
@@ -87,7 +88,7 @@ const definition = defineResource<QuotaResource>({
   kind: "quota",
   schema: QuotaResourceSchema,
   description:
-    "Named `cell` blocks, each with a `when` and a required `limit`, counting respondents who complete. With an `outcome` (disposition `overQuota`) a respondent who matches a full cell ends with it; without one, `<quota>.<cell>.full` can be read to route. A respondent who matches no cell carries on.",
+    "Named `cell` blocks, each with a `when` and a required `limit`, counting respondents who complete. With an `outcome` whose disposition is `overQuota` (the built-in `overQuota` or a declared one) a respondent who matches a full cell ends with it; without one, the quota counts but never ends anyone, and `<quota>.<cell>.full` can be read to route. A respondent who matches no cell carries on.",
   authoring: "named",
   members,
   hclAttributes: { omit: ["cells"] },

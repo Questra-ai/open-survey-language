@@ -38,11 +38,15 @@ within it and none is called `cells`. Limits are counts; a percentage is
 turned into a count when the quota is written. Grouping respondents without a
 limit is not a quota but a [`var`](var.md) with `choices`.
 
-`outcome` is optional and names a declared [`outcome`](outcome.md) whose
-disposition is `overQuota`. With it, a respondent who matches a full cell ends
-with that outcome. Without it, the quota never ends anyone, but whether a cell
-is full can be read to route. The quota's own `when` limits who is eligible
-for any of its cells.
+`outcome` is optional and names an [`outcome`](outcome.md) whose disposition
+is `overQuota`: the [built-in](outcome.md#built-in-outcomes) `overQuota`
+(`outcome = overQuota`) or a declared one, such as `quotaFull` above. Naming
+an outcome with another disposition is an error. With it, a respondent who
+matches a full cell ends over quota, with that outcome; they read its message,
+else the host's own wording, since a quota has no message of its own. Without
+it, the quota counts but never ends anyone, and whether a cell is full can be
+read to route. The quota's own `when` limits who is eligible for any of its
+cells.
 
 A respondent who matches no cell carries on, uncounted. Every host behaves
 this way; a study that wants such respondents removed says so with a

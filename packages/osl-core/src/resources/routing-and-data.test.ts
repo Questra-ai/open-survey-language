@@ -69,7 +69,7 @@ terminate "S1_out" { outcome = S1 }`),
         "program[1].outcome",
         "low",
         [
-          '"S1" is not an outcome; `terminate.outcome` must name a declared `outcome` or a built-in one (`screenOut` or `complete`)',
+          '"S1" is not an outcome; `terminate.outcome` must name a declared `outcome` or a built-in one (`screenOut`, `complete` or `overQuota`)',
         ],
       ],
     ]);
@@ -90,18 +90,50 @@ terminate "early" { outcome = complete }`),
     ).toEqual([]);
   });
 
-  it("reports an outcome declared with a built-in name", async () => {
-    const reason = (name: string) =>
-      `outcome "${name}" is built in: every survey has the outcomes "screenOut" and "complete" without declaring them. Give this outcome another name`;
+  it("accepts a declared built-in outcome, with its disposition left out or matching", async () => {
     expect(
-      await findings(`outcome "screenOut" { disposition = "screenOut" }
+      await findings(`${S1}
+outcome "screenOut" {
+  label   = "Screened out"
+  message = "Thank you for your time."
+}
 outcome "complete" {
   disposition = "complete"
-  message     = "Thank you."
-}`),
+  message     = "Thank you for taking part."
+}
+outcome "overQuota" { message = "We have heard from enough people like you." }
+terminate "S1_out" { when = S1.value == 1 }
+terminate "quality" { outcome = screenOut }`),
+    ).toEqual([]);
+    const p = await program(`outcome "screenOut" { message = "Thank you." }`);
+    expect(p[0]).toEqual({
+      kind: "outcome",
+      name: "screenOut",
+      disposition: "screenOut",
+      message: "Thank you.",
+    });
+  });
+
+  it("reports a built-in outcome declared with another disposition, and twice", async () => {
+    expect(
+      await findings(`outcome "screenOut" { disposition = "complete" }
+outcome "complete" { message = "Thank you." }
+outcome "complete" { message = "Thanks." }`),
     ).toEqual([
-      ["program[0]", "low", [reason("screenOut")]],
-      ["program[1]", "low", [reason("complete")]],
+      [
+        "program[0].disposition",
+        "low",
+        [
+          'outcome "screenOut" is the built-in outcome whose disposition is "screenOut", not "complete". Leave `disposition` out, or give this outcome another name to count these exits as "complete"',
+        ],
+      ],
+      [
+        "program[2]",
+        "low",
+        [
+          'duplicate top-level resource name "complete" — first declared at `program[1]`. Rename one of the resources or remove the duplicate; the runtime resolves identifiers globally and a name collision produces ambiguous bindings',
+        ],
+      ],
     ]);
   });
 
@@ -277,6 +309,7 @@ quota "gender" {
   it("ends with an outcome only when that outcome is over quota", async () => {
     expect(await findings(gender(""))).toEqual([]);
     expect(await findings(gender("outcome = quotaFull"))).toEqual([]);
+    expect(await findings(gender("outcome = overQuota"))).toEqual([]);
     expect(await findings(gender("outcome = screened"))).toEqual([
       [
         "program[3].outcome",

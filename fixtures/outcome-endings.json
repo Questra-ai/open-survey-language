@@ -1,0 +1,65 @@
+{
+  "source": "fixtures/outcomes.osl",
+  "endings": [
+    {
+      "exit": "tooYoung",
+      "ending": {
+        "outcome": "underage",
+        "disposition": "screenOut",
+        "message": "Thank you for your interest. This study is for adults only."
+      }
+    },
+    {
+      "exit": "noAge",
+      "ending": {
+        "outcome": "screenOut",
+        "disposition": "screenOut",
+        "message": "Thank you for your time. This survey is not a match for you today."
+      }
+    },
+    {
+      "exit": "implausibleAge",
+      "ending": {
+        "outcome": "screenOut",
+        "disposition": "screenOut",
+        "message": "Thank you. Your answer is outside the range this study accepts."
+      }
+    },
+    {
+      "exit": "consent",
+      "choice": 2,
+      "ending": { "outcome": "declined", "disposition": "screenOut" }
+    },
+    {
+      "exit": "consent",
+      "choice": 3,
+      "ending": {
+        "outcome": "screenOut",
+        "disposition": "screenOut",
+        "message": "Thank you. You can come back at any time."
+      }
+    },
+    {
+      "exit": "consent",
+      "choice": 4,
+      "ending": {
+        "outcome": "screenOut",
+        "disposition": "screenOut",
+        "message": "Thank you for your time. This survey is not a match for you today."
+      }
+    },
+    {
+      "exit": "ageBands",
+      "ending": {
+        "outcome": "overQuota",
+        "disposition": "overQuota",
+        "message": "Thank you. We have heard from enough people like you."
+      }
+    },
+    { "exit": "tracking", "ending": null },
+    {
+      "exit": "finished",
+      "ending": { "outcome": "complete", "disposition": "complete" }
+    }
+  ]
+}

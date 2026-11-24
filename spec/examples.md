@@ -18,9 +18,12 @@ with boolean values. `metadata` names the study and its source locale.
 
 ## Screening and carry-forward
 
-[screening.osl](../examples/screening.osl) asks whether the respondent has
-tried a local activity and ends the survey for those who have not: a
-`terminate` with a declared `outcome` whose disposition is `screenOut`. The
+[screening.osl](../examples/screening.osl) declares the built-in `screenOut`
+outcome with the survey's house wording, so a choice that ends the survey
+without a message of its own closes with it. It then asks whether the
+respondent has tried a local activity and ends the survey for those who have
+not: a `terminate` with a declared `outcome` whose disposition is `screenOut`,
+and a `message` of its own. The
 `checkbox` that follows shows its choices in a random order. The last `radio`
 takes its choices from `activities.shown`, filtered to the activities picked,
 so it offers only those, in the order the respondent saw them; its `when`

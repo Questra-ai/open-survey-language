@@ -41,9 +41,13 @@ export type { TextHighlightResource } from "./text-highlight.ts";
 export type { TerminateResource } from "./terminate.ts";
 export type { OutcomeResource } from "./outcome.ts";
 export {
+  BUILT_IN_OUTCOME_NAMES,
+  BUILT_IN_OUTCOME_ROLES,
   BUILT_IN_OUTCOMES,
   checkOutcomeReference,
   DEFAULT_TERMINATE_OUTCOME,
+  isBuiltInOutcomeName,
+  type OutcomeDisposition,
 } from "./outcome.ts";
 
 // Re-export per-kind schemas for direct zod consumption (e.g. testing).
