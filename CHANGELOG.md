@@ -124,7 +124,11 @@ See the [specification](spec/README.md).
   function's name, its number of arguments and its keyword arguments, and the
   regular-expression functions use the portable pattern subset. `contains`,
   `containsAny` and `containsAll` take a list, never text: whether text holds
-  a piece of text is `regex("@", email.value) != null`. `regex` returns one
+  a piece of text is `regex("@", email.value) != null`. `contains` takes the
+  list first: one value written first and a list second, as
+  `contains(Q1.value, [6, 98])`, is reported with the call the other way
+  round, `contains([6, 98], Q1.value)`, as a warning when the value is a
+  number or true or false and an error when it is text. `regex` returns one
   match and `regexall` every match, so `length`, the other list functions and
   a `for` on text, such as `length(regex(…))`, are errors. Text used as a
   condition, such as `!regex(…)`, `answered && regex(…)` in a `when` or the

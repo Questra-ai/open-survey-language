@@ -6,6 +6,14 @@
  * whether text holds a piece of text is asked with `regex`:
  * `regex("@", email.value) != null`.
  *
+ * `contains` takes the list first and the value second. One value written
+ * first and a list written second, as in `contains(Q8.value, [6, 98])` on a
+ * `radio`, has them the wrong way round: whether the answer is one of the
+ * listed values is `contains([6, 98], Q8.value)`. A number or true or false
+ * written first is a warning, since a host may read the one value as a list
+ * of one; text written first is the error above, with the reversed call as
+ * what to write instead.
+ *
  * The functions that work on a list (`length`, `except`, `top`, `shuffle`,
  * `recode`, `join`, `formatList`) and a `for` take a list, never text. The
  * usual slip is to count with `regex`, which returns one match, the first,
@@ -82,6 +90,20 @@ export function isText(type: ValueType): boolean {
   if (typeof type !== "object" || type.type !== "union") return false;
   const options = type.options.filter((option) => option !== "null");
   return options.length > 0 && options.every(isText);
+}
+
+/** Whether a value is known to be one number, piece of text or true or false (or null). */
+function isOneValue(type: ValueType): boolean {
+  if (
+    type === "string" ||
+    type === "number" ||
+    type === "integer" ||
+    type === "boolean"
+  )
+    return true;
+  if (typeof type !== "object" || type.type !== "union") return false;
+  const options = type.options.filter((option) => option !== "null");
+  return options.length > 0 && options.every(isOneValue);
 }
 
 /** `.` → `\.`: a piece of text as a portable pattern that matches it. */
@@ -178,7 +200,20 @@ export function checkArgumentTypes(
       case "call": {
         const name = n.callee.t === "ident" ? n.callee.name : undefined;
         const first = n.args[0];
-        if (
+        const second = n.args[1];
+        const reversed =
+          name === "contains" &&
+          !scope.locals?.has(name) &&
+          first !== undefined &&
+          second?.t === "arr" &&
+          isOneValue(type(first));
+        if (reversed) {
+          const text = isText(type(first));
+          report(
+            `contains() tests whether a list, its first argument, holds a value, its second, and \`${renderExpression(first)}\` is ${text ? "text" : "one value"}, not a list. To test whether it is one of the listed values, write \`${renderExpression({ ...n, args: [second, first] })}\``,
+            text ? "low" : "medium",
+          );
+        } else if (
           name !== undefined &&
           !scope.locals?.has(name) &&
           MEMBERSHIP.has(name) &&

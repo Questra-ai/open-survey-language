@@ -125,7 +125,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
     resultType: "boolean",
     signature: "contains(items: T[], value: T) -> boolean",
     description:
-      'Whether the list `items` contains `value`. `contains(Q1.value, 3)` is true when the respondent picked 3 on a `checkbox` or ranked it on a `rank`; on a `radio`, whose answer is one value, write `Q1.value == 3`. An element is never an argument: its answer is `Q1.value`. To test several values at once, use `containsAny` or `containsAll`. `items` is a list, never text: whether text holds a piece of text is `regex("@", email.value) != null`, and `contains` on text is an error.',
+      'Whether the list `items` contains `value`. `contains(Q1.value, 3)` is true when the respondent picked 3 on a `checkbox` or ranked it on a `rank`; on a `radio`, whose answer is one value, write `Q1.value == 3`, and whether it is one of several values is `contains([6, 98], Q1.value)`, the list first. One value written first and a list second, as `contains(Q1.value, [6, 98])`, is the wrong way round: a `medium` finding when the value is a number or true or false. An element is never an argument: its answer is `Q1.value`. To test several values at once, use `containsAny` or `containsAll`. `items` is a list, never text: whether text holds a piece of text is `regex("@", email.value) != null`, and `contains` on text is an error.',
     arity: { min: 2, max: 2 },
   },
   {

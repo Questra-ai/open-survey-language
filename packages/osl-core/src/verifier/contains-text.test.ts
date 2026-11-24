@@ -80,3 +80,95 @@ describe("contains tests a list, not text", () => {
     ).toEqual([]);
   });
 });
+
+const answers = `radio "visits" {
+  prompt  = "How many times have you visited?"
+  choices = [{ value = 1, label = "Once" }, { value = 6, label = "Six or more" }, { value = 98, label = "Not sure" }]
+}
+radio "region" {
+  prompt  = "Which region do you live in?"
+  choices = [{ value = "north", label = "North" }, { value = "south", label = "South" }]
+}
+number "age" {
+  prompt = "How old are you?"
+}
+checkbox "owned" {
+  prompt  = "Which do you own?"
+  choices = [{ value = 1, label = "Car" }, { value = 2, label = "Bike" }]
+}
+text "email" {
+  prompt = "Your email address?"
+}`;
+const shown = (when: string) => `${answers}
+display "thanks" {
+  content = "Thank you."
+  when    = ${when}
+}`;
+const whenAt = "program[5].when";
+
+describe("contains takes the list first and the value second", () => {
+  it("reports one answer tested against a list of values", async () => {
+    expect(await findings(shown(`contains(visits.value, [6, 98])`))).toEqual([
+      [
+        whenAt,
+        "medium",
+        [
+          "contains() tests whether a list, its first argument, holds a value, its second, and `visits.value` is one value, not a list. To test whether it is one of the listed values, write `contains([6, 98], visits.value)`",
+        ],
+      ],
+    ]);
+  });
+
+  it("reports a number answer and a number written first", async () => {
+    expect(
+      await findings(
+        shown(`contains(age.value, [18, 19]) || contains(3, [1, 2, 3])`),
+      ),
+    ).toEqual([
+      [
+        whenAt,
+        "medium",
+        [
+          "contains() tests whether a list, its first argument, holds a value, its second, and `age.value` is one value, not a list. To test whether it is one of the listed values, write `contains([18, 19], age.value)`",
+          "contains() tests whether a list, its first argument, holds a value, its second, and `3` is one value, not a list. To test whether it is one of the listed values, write `contains([1, 2, 3], 3)`",
+        ],
+      ],
+    ]);
+  });
+
+  it("reports text tested against a list of values, as contains on text", async () => {
+    expect(
+      await findings(shown(`contains(region.value, ["north", "south"])`)),
+    ).toEqual([
+      [
+        whenAt,
+        "low",
+        [
+          'contains() tests whether a list, its first argument, holds a value, its second, and `region.value` is text, not a list. To test whether it is one of the listed values, write `contains(["north", "south"], region.value)`',
+        ],
+      ],
+    ]);
+  });
+
+  it("accepts a list of values first, a checkbox's answer first, and regex on text", async () => {
+    expect(
+      await findings(
+        shown(
+          `contains([6, 98], visits.value) || contains(["north"], region.value) || contains(owned.value, 1) || regex("@", email.value) != null`,
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it("reports contains on text with a single value only as contains on text", async () => {
+    expect(await findings(shown(`contains(email.value, "@")`))).toEqual([
+      [
+        whenAt,
+        "low",
+        [
+          'contains() tests whether a list holds a value, and `email.value` is text. To test whether text holds a piece of text, use regex: `regex("@", email.value) != null`',
+        ],
+      ],
+    ]);
+  });
+});
