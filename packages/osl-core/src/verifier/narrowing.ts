@@ -35,10 +35,15 @@
  *   - Domains over-approximate what can happen (a hidden choice stays in the
  *     domain, a checkbox may pick any subset), so a verdict over them holds
  *     for every real respondent.
- *   - The combinations are enumerated, at most `NARROWING_COMBINATION_LIMIT`
- *     of them. A condition whose own answers have more is not judged; a fact
- *     that would take the count past the limit is left out, which can only
- *     make the analysis quieter.
+ *   - The work is bounded three ways, and each bound can only make the
+ *     analysis quieter. At most `NARROWING_COMBINATION_LIMIT` combinations
+ *     are enumerated for one condition: a condition whose own answers have
+ *     more is not judged, and a fact that would take the count past it is
+ *     left out. At most `NARROWING_STEP_LIMIT` steps (expression nodes
+ *     evaluated, over every combination, for the condition and its facts)
+ *     are spent on one condition: facts are taken until the next one does
+ *     not fit. At most `NARROWING_SURVEY_STEP_LIMIT` steps are spent on the
+ *     whole survey: a condition that would go past them is not judged.
  *   - A verdict the condition reaches without any fact (a comparison with a
  *     value that is not a choice, a tautology) is left to the other checks.
  *     A finding names only the facts the verdict needs.
@@ -52,6 +57,16 @@ import { flattenChoices, type ChoiceValue } from "../shared/choice.ts";
 
 /** Most combinations of answers enumerated for one condition. */
 export const NARROWING_COMBINATION_LIMIT = 4096;
+
+/**
+ * Most steps for one condition. A step is one node of an expression
+ * evaluated for one combination; each combination evaluates the condition
+ * and every fact, so this caps combinations times their total size.
+ */
+export const NARROWING_STEP_LIMIT = 262_144;
+
+/** Most steps for one survey; past them, no further condition is judged. */
+export const NARROWING_SURVEY_STEP_LIMIT = 33_554_432;
 
 export const CONDITION_ALWAYS_TRUE = "condition-always-true";
 export const CONDITION_ALWAYS_FALSE = "condition-always-false";
@@ -423,10 +438,12 @@ function kill(state: State, names: ReadonlySet<string>): State {
   if (state === null || names.size === 0) return state;
   let out: Map<string, Fact> | undefined;
   for (const [key, fact] of state)
-    if ([...fact.reads].some((name) => names.has(name))) {
-      out ??= new Map(state);
-      out.delete(key);
-    }
+    for (const name of fact.reads)
+      if (names.has(name)) {
+        out ??= new Map(state);
+        out.delete(key);
+        break;
+      }
   return out ?? state;
 }
 
@@ -484,6 +501,24 @@ function readsOf(node: Node, out = new Set<string>()): Set<string> {
       break;
   }
   return out;
+}
+
+const sizes = new WeakMap<Node, number>();
+
+/** The number of nodes in an expression: the most steps one evaluation takes. */
+function sizeOf(node: Node): number {
+  let size = sizes.get(node);
+  if (size === undefined) {
+    size = 1;
+    const add = (value: unknown): void => {
+      if (Array.isArray(value)) value.forEach(add);
+      else if (value && typeof value === "object" && "t" in value)
+        size! += sizeOf(value as Node);
+    };
+    Object.values(node).forEach(add);
+    sizes.set(node, size);
+  }
+  return size;
 }
 
 /** Modeled answers `node` reads, outside comprehensions and functions. */
@@ -556,17 +591,27 @@ function combinations(
   return count;
 }
 
+/** A verdict, and the facts it rests on. */
+type Assessment = { verdict: Verdict; needed: Fact[] };
+
+const UNDECIDED: Assessment = { verdict: "undecided", needed: [] };
+
 /**
  * Evaluate `condition` for every combination of the answers it and the
- * facts read, keeping the combinations no fact rules out.
+ * facts read, keeping the combinations no fact rules out. For a verdict,
+ * also find the facts it needs: each combination that would overturn it
+ * must stay ruled out. Facts are dropped latest first while that holds.
+ *
+ * The cost is one evaluation of the condition and of each fact per
+ * combination, which the caller keeps within `NARROWING_STEP_LIMIT`.
  */
-function decide(
+function assess(
   condition: Node,
   conditionAtoms: ReadonlySet<string>,
   facts: readonly Fact[],
   model: Model,
   overrides: Overrides,
-): Verdict {
+): Assessment {
   const atoms = new Set(conditionAtoms);
   for (const fact of facts) for (const atom of fact.atoms) atoms.add(atom);
   const names: string[] = [];
@@ -578,23 +623,27 @@ function decide(
     domains.push(domain);
   }
   if (combinations(names, model, overrides) > NARROWING_COMBINATION_LIMIT)
-    return "undecided";
+    return UNDECIDED;
   const current = new Map<string, Value>();
   const env: Env = (atom) => current.get(atom);
   const index = domains.map(() => 0);
+  // Each combination some fact rules out: its value, and the facts that do.
+  const ruledOut: Array<{ value: boolean | undefined; by: number[] }> = [];
   let seenTrue = false;
   let seenFalse = false;
   for (;;) {
     names.forEach((atom, i) => current.set(atom, domains[i]![index[i]!]!));
-    const allowed = facts.every(
-      (fact) => truth(fact.node, env, model) !== !fact.holds,
-    );
-    if (allowed) {
-      const value = truth(condition, env, model);
-      if (value === undefined) return "undecided";
+    const value = truth(condition, env, model);
+    const by: number[] = [];
+    facts.forEach((fact, i) => {
+      if (truth(fact.node, env, model) === !fact.holds) by.push(i);
+    });
+    if (by.length > 0) ruledOut.push({ value, by });
+    else {
+      if (value === undefined) return UNDECIDED;
       if (value) seenTrue = true;
       else seenFalse = true;
-      if (seenTrue && seenFalse) return "undecided";
+      if (seenTrue && seenFalse) return UNDECIDED;
     }
     let i = 0;
     for (; i < index.length; i++) {
@@ -604,9 +653,26 @@ function decide(
     }
     if (i === index.length) break;
   }
-  if (seenTrue) return "true";
-  if (seenFalse) return "false";
-  return "unreached";
+  if (!seenTrue && !seenFalse) return { verdict: "unreached", needed: [] };
+  const verdict = seenTrue;
+  // The combinations that would overturn the verdict, and for each fact the
+  // ones it rules out; a fact can go when each of those stays ruled out.
+  const against = ruledOut.filter((c) => c.value !== verdict);
+  const covering = against.map((c) => c.by.length);
+  const covers: number[][] = facts.map(() => []);
+  against.forEach((c, j) => {
+    for (const i of c.by) covers[i]!.push(j);
+  });
+  const keep = facts.map(() => true);
+  for (let i = facts.length - 1; i >= 0; i--) {
+    if (covers[i]!.some((j) => covering[j]! < 2)) continue;
+    keep[i] = false;
+    for (const j of covers[i]!) covering[j]! -= 1;
+  }
+  return {
+    verdict: verdict ? "true" : "false",
+    needed: facts.filter((_, i) => keep[i]),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -627,6 +693,8 @@ type Context = {
   pathOf: Map<Resource, string>;
   parentOf: Map<Resource, Resource | undefined>;
   parsed: Map<string, Node | null>;
+  /** Steps left for the rest of the survey. */
+  budget: number;
 };
 
 export function checkNarrowing(
@@ -645,6 +713,7 @@ export function checkNarrowing(
     pathOf: new Map(),
     parentOf: new Map(),
     parsed: new Map(),
+    budget: NARROWING_SURVEY_STEP_LIMIT,
   };
   const index = (
     rs: ReadonlyArray<Resource>,
@@ -1203,35 +1272,54 @@ function judge(
     return;
 
   // The facts that share an answer with the condition, directly or through
-  // another fact, while the combinations stay within the limit.
+  // another fact, while the combinations and the steps stay within their
+  // limits.
   const atoms = new Set(conditionAtoms);
+  let count = combinations(atoms, model, overrides);
+  let size = sizeOf(condition);
+  // Not even the smallest fact fits in what is left of the survey's steps.
+  if (count * (size + 1) > ctx.budget) return;
   const relevant: Fact[] = [];
-  const remaining = [...state.values()].filter((f) => f.atoms.some(known));
-  for (let grew = true; grew;) {
+  const taken = new Set<Fact>();
+  // Once a fact does not fit in the steps, the gathering stops: each fact
+  // taken adds to the steps of every combination.
+  let room = true;
+  for (let grew = true; grew && room;) {
     grew = false;
-    for (const f of remaining) {
-      if (relevant.includes(f) || !f.atoms.some((a) => atoms.has(a))) continue;
-      const wider = new Set([...atoms, ...f.atoms.filter(known)]);
-      if (combinations(wider, model, overrides) > NARROWING_COMBINATION_LIMIT)
-        continue;
+    for (const f of state.values()) {
+      if (taken.has(f) || !f.atoms.some((a) => atoms.has(a))) continue;
+      const added = [...new Set(f.atoms)].filter(
+        (a) => known(a) && !atoms.has(a),
+      );
+      const wider = count * combinations(added, model, overrides);
+      if (wider > NARROWING_COMBINATION_LIMIT) continue;
+      const larger = size + sizeOf(f.node);
+      if (wider * larger > NARROWING_STEP_LIMIT) {
+        room = false;
+        break;
+      }
       relevant.push(f);
-      for (const a of wider) atoms.add(a);
+      taken.add(f);
+      for (const a of added) atoms.add(a);
+      count = wider;
+      size = larger;
       grew = true;
     }
   }
   if (relevant.length === 0) return;
+  // The survey as a whole has a budget too; past it, nothing more is judged.
+  const cost = count * size;
+  if (cost > ctx.budget) return;
+  ctx.budget -= cost;
 
-  const verdict = decide(condition, conditionAtoms, relevant, model, overrides);
+  const { verdict, needed } = assess(
+    condition,
+    conditionAtoms,
+    relevant,
+    model,
+    overrides,
+  );
   if (verdict !== "true" && verdict !== "false") return;
-  // Keep only the facts the verdict needs, preferring the earliest routing.
-  const needed = [...relevant];
-  for (const f of [...relevant].reverse()) {
-    const without = needed.filter((g) => g !== f);
-    if (
-      decide(condition, conditionAtoms, without, model, overrides) === verdict
-    )
-      needed.splice(needed.indexOf(f), 1);
-  }
   if (needed.length === 0) return;
 
   ctx.visited.add(path);

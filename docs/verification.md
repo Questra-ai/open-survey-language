@@ -95,21 +95,50 @@ counts; this is how it is worked out.
 
 ### Bound
 
-The condition's own answers and the facts that share an answer with it,
-directly or through another fact, are enumerated together: at most
-`NARROWING_COMBINATION_LIMIT` (4,096) combinations. A condition whose own
-answers have more is not judged; a fact that would take the count past the
-limit is left out, which can only make the analysis quieter. A `checkbox`
-with 12 or more choices is therefore never decided.
+Three limits bound the work. Each one can only make the analysis quieter: a
+condition or fact left out is never a reason to report anything.
 
-Measured with Node 24 on an Apple M1 Max, averaged over 20 runs: the analysis
-takes 0.13 ms on `examples/all-resources.osl`, the largest example (its whole
-verification 17.8 ms), and 0.65 ms over all 20 valid examples and fixtures
-together (their whole verification 72 ms). On a synthetic survey of 1,200
-elements, with 200 skips and 800 conditions on radios and 6-choice checkboxes,
-400 of them decided, it takes about 1 s, most of it spent naming the routing
-for each finding; with 10-choice checkboxes, which put the facts past the
-limit, it takes 0.17 s and reports nothing.
+- **Combinations.** The condition's own answers and the facts that share an
+  answer with it, directly or through another fact, are enumerated together:
+  at most `NARROWING_COMBINATION_LIMIT` (4,096) combinations. A condition
+  whose own answers have more is not judged, and a fact that would take the
+  count past the limit is left out. A `checkbox` with 12 or more choices is
+  therefore never decided.
+- **Steps for one condition.** Each combination evaluates the condition and
+  every fact taken, so the work is the combinations times the total size of
+  those expressions, counted in nodes. At most `NARROWING_STEP_LIMIT`
+  (262,144) such steps are spent on one condition. Facts are taken in survey
+  order, and taking stops at the first one that does not fit; a condition
+  that does not fit on its own is not judged.
+- **Steps for the survey.** At most `NARROWING_SURVEY_STEP_LIMIT` (33,554,432)
+  steps are spent on the whole survey. A condition that would go past them is
+  not judged, so in a survey that reaches the limit, conditions late in the
+  survey may go unreported.
+
+Naming the routing costs nothing more: the evaluation that decides a condition
+also records which facts rule out each combination, and facts are dropped
+from that record. The walk that carries the facts does work for each element
+times the facts in force there, outside these limits, which is small next to
+the rest of the verification.
+
+Measured with Node 24 on an Apple M1 Max. Narrowing time is the analysis
+alone; verification is all checks, the analysis included. The examples are
+averaged over 20 runs, the synthetic surveys over 3.
+
+| Survey                                                                                    | Narrowing | Verification | Reported           |
+| ----------------------------------------------------------------------------------------- | --------- | ------------ | ------------------ |
+| `examples/all-resources.osl`, the largest example                                         | 0.12 ms   | 17 ms        | 0                  |
+| All 20 valid examples and fixtures together                                               | 0.7 ms    | 70 ms        | 4 (the fixture's)  |
+| 1,200 elements: 200 skips, 800 conditions on radios and 6-choice checkboxes               | 0.6 s     | 1.3 s        | 400                |
+| The same with 10-choice checkboxes, which put the facts past the combinations             | 0.16 s    | 1.0 s        | 0                  |
+| A 100-choice radio, 99 terminates on it and 100 conditions on it                          | 67 ms     | 94 ms        | 100                |
+| A 200-choice radio, 199 terminates and 200 conditions: the survey's steps run out         | 0.34 s    | 0.42 s       | 107 of 200 decided |
+| A 1,000-choice radio, 999 terminates and 1,000 conditions                                 | 0.10 s    | 0.89 s       | 0                  |
+| A 4,000-choice radio, 20 terminates and 50 conditions                                     | 0.14 s    | 0.73 s       | 50                 |
+| A 4,000-choice radio and 100 conditions that each list 500 values: too large on their own | 3 ms      | 1.1 s        | 0                  |
+
+In each synthetic survey the time stops growing once the survey's steps run
+out; what keeps growing with size is the rest of the verification.
 
 ## Pure helpers for hosts
 

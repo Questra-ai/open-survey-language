@@ -27,7 +27,7 @@ skip "Q8ToQ14" {
 checkbox "Q9" {
   prompt  = "Which of these features have you heard of?"
   choices = [{ value = 1, label = "Guaranteed income" }, { value = 2, label = "Tax deferral" }]
-  when    = contains([5, 4, 3, 2], Q8.value)
+  when    = contains([5, 4, 3, 2], Q8.value) # Q8ToQ14 has already skipped everyone who picked 1
 }
 
 display "Q10" {

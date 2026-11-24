@@ -162,7 +162,8 @@ See the [specification](spec/README.md).
   end the survey, the enclosing page and group, and required questions asked
   on every path are the evidence; only choice values, pick-grid rows,
   `answered`, `presented` and literals are decided, up to 4,096 combinations
-  of answers, and anything else keeps the verifier silent.
+  of answers and within a cap on the work for each condition and for the
+  survey, and anything else keeps the verifier silent.
 - **Packages.** `@questra-ai/osl` exposes the core, the host-neutral language
   service, a Monaco integration and a browser parser; a VS Code extension uses
   the same language service. Nothing is published to a registry or

@@ -221,5 +221,28 @@ export function sourceRangeForProgramPath(
     }
     break;
   }
-  return index.range(start, end);
+  return index.range(start, significantEnd(text, start, end));
+}
+
+/**
+ * The end of the last token in `[start, end)`: an attribute's value runs to
+ * the end of its line, which may hold a comment after the value.
+ */
+function significantEnd(text: string, start: number, end: number): number {
+  let last = start;
+  let i = start;
+  while (i < end) {
+    const c = text[i]!;
+    const comment =
+      c === "#" || (c === "/" && (text[i + 1] === "/" || text[i + 1] === "*"));
+    const skipped = skipTriviaLike(text, i);
+    if (skipped !== i) {
+      if (!comment) last = Math.min(skipped, end);
+      i = skipped;
+      continue;
+    }
+    if (!/\s/.test(c)) last = i + 1;
+    i += 1;
+  }
+  return last > start ? last : end;
 }

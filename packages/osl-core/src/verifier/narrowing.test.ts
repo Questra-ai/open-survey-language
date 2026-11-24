@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { compileHcl } from "../index.ts";
 import { ProgramSchema } from "../types.ts";
 import { verifyProgram } from "../verifier.ts";
-import { NARROWING_COMBINATION_LIMIT } from "./narrowing.ts";
+import {
+  NARROWING_COMBINATION_LIMIT,
+  NARROWING_STEP_LIMIT,
+  NARROWING_SURVEY_STEP_LIMIT,
+} from "./narrowing.ts";
 
 /** Every routing-narrowing finding, as `[path, code, reason]`. */
 async function narrowing(source: string) {
@@ -321,6 +325,41 @@ ${display("one", "contains(C.value, 1)")}${display("end")}`;
     ]);
     // 2^12 pick lists and no answer: 4,097.
     expect(await codes(survey(12))).toEqual([]);
+  });
+
+  it(`stays silent past ${NARROWING_STEP_LIMIT} steps for one condition`, async () => {
+    // A 1,000-choice radio and `k` terminates before a condition that needs
+    // every one of them: 1,001 combinations, each evaluating the condition
+    // and each fact, of 4 nodes apiece.
+    const survey = (k: number) =>
+      radio("A", 1000) +
+      Array.from(
+        { length: k },
+        (_, i) => `terminate "t${i + 1}" {\n  when = A.value == ${i + 1}\n}\n`,
+      ).join("") +
+      display("rest", `A.value > ${k}`);
+    // 60 terminates and A answered: 1,001 x 4 x 62 = 248,248 steps.
+    expect(await codes(survey(60))).toEqual([
+      ["program[61].when", "condition-always-true"],
+    ]);
+    // 70 would need 1,001 x 4 x 72 = 288,288.
+    expect(await codes(survey(70))).toEqual([]);
+  });
+
+  it(`stays silent once the survey has used ${NARROWING_SURVEY_STEP_LIMIT} steps`, async () => {
+    // Each terminate is judged against those before it, which spends the
+    // survey's steps; the condition after them needs only the first.
+    const survey = (k: number) =>
+      radio("A", 1000) +
+      Array.from(
+        { length: k },
+        (_, i) => `terminate "t${i + 1}" {\n  when = A.value == ${i + 1}\n}\n`,
+      ).join("") +
+      display("rest", "A.value != 1");
+    expect(await codes(survey(30))).toEqual([
+      ["program[31].when", "condition-always-true"],
+    ]);
+    expect(await codes(survey(200))).toEqual([]);
   });
 
   it("decides grid rows, booleans and answered", async () => {

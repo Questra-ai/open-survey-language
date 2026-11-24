@@ -174,15 +174,14 @@ export function verifyProgram(
   }
 
   const triage: NodeConfidence[] = [];
-  let mediumCount = 0;
-  let lowCount = 0;
+  // The counts are of paths: a path with any low finding is low.
+  const levelOf = new Map<string, ConfidenceLevel>();
   for (const fs of byPath.values()) {
     const path = fs[0]!.path;
     const code = fs[0]!.code;
     const hasLow = fs.some((f) => f.level === "low");
     const level: ConfidenceLevel = hasLow ? "low" : "medium";
-    if (level === "low") lowCount += 1;
-    else mediumCount += 1;
+    if (levelOf.get(path) !== "low") levelOf.set(path, level);
     const relatedPaths = [...new Set(fs.flatMap((f) => f.relatedPaths ?? []))];
     triage.push({
       path,
@@ -195,8 +194,10 @@ export function verifyProgram(
   triage.sort(triageOrder);
 
   const totalNodes = visited.size;
-  const highCount =
-    totalNodes - new Set(triage.map((entry) => entry.path)).size;
+  const levels = [...levelOf.values()];
+  const lowCount = levels.filter((level) => level === "low").length;
+  const mediumCount = levels.length - lowCount;
+  const highCount = totalNodes - levelOf.size;
 
   return { totalNodes, highCount, mediumCount, lowCount, triage };
 }

@@ -795,7 +795,12 @@ an order comparison of anything but numbers, and `contains` on a missing
 answer. The verifier tries every combination of the answers the condition and
 the routing read, up to 4,096 combinations; past that the condition is not
 judged. A `checkbox` with _n_ choices has 2<sup>_n_</sup> + 1 possible
-answers, so one with 12 choices is past the limit on its own. A condition that
+answers, so one with 12 choices is past the limit on its own. The work is
+also capped for each condition, by the combinations times the length of the
+condition and of the routing it is checked against, and for the survey as a
+whole; routing past the first cap is not used, and conditions past the second
+are not judged. A limit can only leave a condition unreported, never report
+one. A condition that
 is decided without any routing, such as a comparison with a value that is not
 a choice, is left to the other checks.
 

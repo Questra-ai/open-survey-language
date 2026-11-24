@@ -24,14 +24,32 @@ async function diagnostics(text) {
   }));
 }
 
-/** Whether a diagnostic is the one an expected entry describes. */
+/** The names a message quotes, other than the attribute `when`. */
+function named(message) {
+  return new Set(
+    [...message.matchAll(/`([A-Za-z_][A-Za-z0-9_]*)`/g)]
+      .map((m) => m[1])
+      .filter((name) => name !== "when"),
+  );
+}
+
+/**
+ * Whether a diagnostic is the one an expected entry describes: its code,
+ * severity, span and line, and a message that names its subject and exactly
+ * the routing the verdict rests on.
+ */
 function matches(actual, expected, lines) {
   return (
     actual.code === expected.code &&
     actual.severity === expected.severity &&
     actual.span === expected.span &&
-    (!lines || expected.line === undefined || actual.line === expected.line)
+    (!lines || expected.line === undefined || actual.line === expected.line) &&
+    sameSet(named(actual.message), [expected.subject, ...expected.routing])
   );
+}
+
+function sameSet(set, names) {
+  return set.size === new Set(names).size && names.every((n) => set.has(n));
 }
 
 /** Each expected entry matches its own diagnostic, and nothing else is reported. */
@@ -39,19 +57,12 @@ function assertExactly(actual, expected, lines = true) {
   assert.equal(actual.length, expected.length, JSON.stringify(actual));
   const unused = [...actual];
   for (const entry of expected) {
-    const found = unused.find((d) => matches(d, entry, lines));
-    unused.splice(unused.indexOf(found), 1);
+    const index = unused.findIndex((d) => matches(d, entry, lines));
     assert(
-      found,
-      `expected ${JSON.stringify(entry)} in ${JSON.stringify(actual)}`,
+      index !== -1,
+      `expected ${JSON.stringify(entry)} in ${JSON.stringify(unused)}`,
     );
-    // The message names exactly the routing the verdict rests on.
-    const named = [...found.message.matchAll(/`([A-Za-z_][A-Za-z0-9_]*)`/g)]
-      .map((m) => m[1])
-      .filter((name) => name !== "when");
-    if (lines)
-      for (const name of entry.routing ?? [])
-        assert(named.includes(name), `${name} in ${found.message}`);
+    unused.splice(index, 1);
   }
 }
 

@@ -5,6 +5,7 @@
       "code": "condition-always-true",
       "severity": "warning",
       "span": "contains([5, 4, 3, 2], Q8.value)",
+      "subject": "Q9",
       "routing": ["Q8ToQ14", "Q8"]
     },
     {
@@ -12,6 +13,7 @@
       "severity": "warning",
       "span": "Q8.value == 1",
       "line": 35,
+      "subject": "Q10",
       "routing": ["Q8ToQ14"]
     },
     {
@@ -19,6 +21,7 @@
       "severity": "warning",
       "span": "Q8.value == 1",
       "line": 39,
+      "subject": "unfamiliar",
       "routing": ["Q8ToQ14"]
     },
     {
@@ -26,6 +29,7 @@
       "severity": "warning",
       "span": "Q8.value >= 3",
       "line": 60,
+      "subject": "advice",
       "routing": ["Q12ToQ14", "Q8ToQ14", "Q8"]
     }
   ],
@@ -38,12 +42,16 @@
         {
           "code": "condition-always-false",
           "severity": "warning",
-          "span": "Q8.value == 1"
+          "span": "Q8.value == 1",
+          "subject": "Q10",
+          "routing": ["Q8ToQ14"]
         },
         {
           "code": "condition-always-false",
           "severity": "warning",
-          "span": "Q8.value == 1"
+          "span": "Q8.value == 1",
+          "subject": "unfamiliar",
+          "routing": ["Q8ToQ14"]
         }
       ]
     },
@@ -55,7 +63,9 @@
         {
           "code": "condition-always-true",
           "severity": "warning",
-          "span": "Q8.value >= 3"
+          "span": "Q8.value >= 3",
+          "subject": "advice",
+          "routing": ["unfamiliar", "Q12ToQ14", "Q8"]
         }
       ]
     },
@@ -67,12 +77,16 @@
         {
           "code": "condition-always-true",
           "severity": "warning",
-          "span": "Q8.value >= 3"
+          "span": "Q8.value >= 3",
+          "subject": "advice",
+          "routing": ["unfamiliar", "Q12ToQ14", "Q8"]
         },
         {
           "code": "condition-always-true",
           "severity": "warning",
-          "span": "Q8.value != 1"
+          "span": "Q8.value != 1",
+          "subject": "Q14",
+          "routing": ["unfamiliar"]
         }
       ]
     }
