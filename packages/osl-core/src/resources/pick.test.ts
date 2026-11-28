@@ -399,3 +399,80 @@ pick "productPool" {
     });
   });
 });
+
+describe("percentage-full assignment", () => {
+  const targets = `target "small" {
+    values = [1, 2]
+    n = 50
+  }
+  target "large" {
+    values = [2, 3]
+    n = 150
+  }`;
+  const survey = `pick "pool" {
+    from = [1, 2, 3]
+    count = 2
+    ${targets}
+  }
+  quota "recruit" {
+    method = "leastFill"
+    outcome = overQuota
+    cell "small" {
+      when = true
+      limit = 50
+    }
+    cell "large" {
+      when = true
+      limit = 150
+    }
+  }`;
+
+  it("preserves overlapping groups, typed keys, cell limits and the quota method through serialization", async () => {
+    const normalized = await program(survey);
+    expect(normalized[0]).toMatchObject({
+      targets: [
+        { name: "large", values: [2, 3], n: 150 },
+        { name: "small", values: [1, 2], n: 50 },
+      ],
+    });
+    expect(normalized[1]).toMatchObject({
+      method: "leastFill",
+      cells: [{ limit: 150 }, { limit: 50 }],
+    });
+    expect(await findings(survey)).toEqual([]);
+    expect(await program(serializeProgramToHcl(normalized))).toEqual(
+      normalized,
+    );
+  });
+
+  it("checks typed coverage and leaves file-backed version membership to the host", async () => {
+    const bad = await findings(survey.replace("[1, 2, 3]", '["1", 2, 3]'));
+    expect(JSON.stringify(bad)).toContain("No target covers candidate");
+    expect(JSON.stringify(bad)).toContain("outside the pick");
+    expect(
+      await findings(
+        design + "\n" + survey.replace("[1, 2, 3]", "claimDesign.versions"),
+      ),
+    ).toEqual([]);
+    expect(
+      JSON.stringify(
+        await findings(survey.replace("count = 2", 'method = "random"')),
+      ),
+    ).toContain("random pick cannot declare");
+  });
+
+  it("rejects duplicate keys, names, empty groups and invalid Ns", async () => {
+    for (const source of [
+      survey.replace("[1, 2]", "[1, 1]"),
+      survey.replace('"large"', '"small"'),
+      survey.replace("[1, 2]", "[]"),
+      survey.replace("n = 50", "n = 0"),
+      survey.replace("n = 50", "n = 1.5"),
+    ]) {
+      const result = await compileHcl(source);
+      expect(
+        result.error || !ProgramSchema.safeParse(result.program).success,
+      ).toBeTruthy();
+    }
+  });
+});

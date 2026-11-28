@@ -92,12 +92,51 @@ is 1 when left out. The output is a list whatever the count, so
 
 `method` is optional: `"leastFill"`, the default, or `"random"`.
 
-- **Least fill** gives the item with the lowest count. With a `count` above 1,
+- **Least fill** without targets gives the item with the lowest count. With a `count` above 1,
   it gives the `count` items with the lowest counts; where items tie for a
   place, the ones given are chosen at random among them. An item's count rises
   the moment a respondent is given it, whether or not they go on to complete.
 - **Random** is a plain random draw of `count` items without replacement. It
   keeps no counts.
+
+### Per-target sample sizes
+
+A least-fill pick may declare named `target` blocks. For example, the keys
+below are the actual version IDs in the attached design file:
+
+```hcl fragment
+pick "booklet" {
+  from = phoneDesign.versions
+  target "standard" {
+    values = [1]
+    n = 50
+  }
+  target "boost" {
+    values = [2]
+    n = 150
+  }
+}
+```
+
+Each target has a unique name, a nonempty list of distinct literal keys and a
+positive whole-number `n`. For choices the key is the choice value, for design
+versions it is the version ID and for scalar lists it is the item itself.
+Compare keys by type and value. Every possible candidate needs a target.
+Check attached versions before fielding; for a dynamic list check the keys
+before committing any part of a pick. Targets apply only to least fill.
+
+For each place in the pick, consider groups containing an eligible remaining
+item. Within the current `balanceOn` combination, choose the group with the
+lowest ratio of assignments credited to it divided by its N. Compare exact
+fractions: 30/150 wins over 20/50. Then choose its least-assigned remaining
+item, counting that item's assignments across groups in the same combination.
+Break ties at either stage uniformly at random. Credit only the winning group
+and item, remove that item from every group for this draw, and repeat until
+`count` or exhaustion. An N sets a proportion: assignment continues beyond
+100%. Keep each item's credited group with the assignment so replay and
+screen-out apply exactly once. The output lists the original items in draw order.
+
+### Balancing categories
 
 `balanceOn` is optional, and only for least fill: a list of expressions,
 written `balanceOn = [ageBracket.value, gender.value]`. Least fill then keeps
@@ -157,7 +196,7 @@ findings.
 - **The pick is made once.** A respondent keeps the items they were given for
   the whole of their session, and is counted once; going back does not pick
   or count again.
-- **Order.** The output lists the items from the lowest count up, ties in
+- **Order.** With targets the output follows the draw above. Otherwise the output lists the items from the lowest count up, ties in
   their drawn order; for a random draw, in drawn order. Show them in another
   order with `shuffle` or a question's `order`.
 - **The design's values are the question's values.** Every value in a design

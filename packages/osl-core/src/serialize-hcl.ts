@@ -27,6 +27,15 @@ function serializeResource(resource: Resource, depth: number): string {
         serializeResourceAttribute(resource.kind, name, value, depth + 1),
       expression: (name, source) =>
         `${indent(depth + 1)}${name} = ${hclExpressionSource(source)}`,
+      literalBlock: (kind, name, fields) =>
+        serializeBlockParts(kind, name, depth + 1, [
+          Object.entries(fields)
+            .map(
+              ([key, value]) =>
+                `${indent(depth + 2)}${key} = ${serializeOpaque(value, depth + 2)}`,
+            )
+            .join("\n"),
+        ]),
       block: (parts) =>
         serializeBlockParts(
           resource.kind,

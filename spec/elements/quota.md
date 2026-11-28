@@ -41,7 +41,7 @@ limit is not a quota but a [`var`](var.md) with `choices`.
 `outcome` is optional and names an [`outcome`](outcome.md) whose disposition
 is `overQuota`: the [built-in](outcome.md#built-in-outcomes) `overQuota`
 (`outcome = overQuota`) or a declared one, such as `quotaFull` above. Naming
-an outcome with another disposition is an error. With it, a respondent who
+an outcome with another disposition is an error. By default, with it, a respondent who
 matches a full cell ends over quota, with that outcome. A quota has no message
 of its own, so they read the declared outcome's message, else
 [`metadata.defaultOutcomes`](metadata.md#default-outcomes)`.overQuota.message`,
@@ -49,6 +49,17 @@ else the host's own wording. Without
 it, the quota counts but never ends anyone, and whether a cell is full can be
 read to route. The quota's own `when` limits who is eligible for any of its
 cells.
+
+With `method = "leastFill"`, choose **one** matching positive-limit cell by
+the lowest fraction of its limit filled (credited completes divided by limit).
+Compare unrounded fractions and draw uniformly among ties. With an outcome,
+only open matches compete; take that outcome if all matches are full.
+Without an outcome, continue to choose even above 100%. A zero-limit cell
+is always full and cannot receive an assignment in this mode. With only
+zero-limit matches and no outcome, continue without assigning a cell.
+The assignment is made at the quota and kept on replay. Credit only that
+cell, once, on completion. In this mode `cells` contains its name, or is
+empty when none was assigned. Simultaneous arrivals may see the same totals.
 
 A respondent who matches no cell carries on, uncounted. Every host behaves
 this way; a study that wants such respondents removed says so with a
@@ -60,10 +71,10 @@ It has no human-readable fields.
 
 ## Outputs
 
-| Output                | What it is                                      |
-| --------------------- | ----------------------------------------------- |
-| `<quota>.<cell>.full` | True once that cell has reached its `limit`.    |
-| `<quota>.cells`       | The names of the cells this respondent matched. |
+| Output                | What it is                                                                     |
+| --------------------- | ------------------------------------------------------------------------------ |
+| `<quota>.<cell>.full` | True once that cell has reached its `limit`.                                   |
+| `<quota>.cells`       | The matching cell names, or the single assigned name (if any) with least fill. |
 
 The counts themselves belong to the host's quota service. Only completes are
 counted.

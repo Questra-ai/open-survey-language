@@ -49,6 +49,7 @@ export const QuotaResourceSchema = z
     when: expressionField("boolean").optional(),
     /** The outcome, with disposition `overQuota`, a respondent who matches a full cell ends with. */
     outcome: IdentifierSchema.optional(),
+    method: z.literal("leastFill").optional(),
     cells: z.array(QuotaCellSchema).min(1),
     ...ANNOTATION_FIELDS,
   })
@@ -79,7 +80,7 @@ const members = {
   [CELLS_MEMBER]: {
     schema: z.array(IdentifierSchema),
     description:
-      "The names of the cells this respondent matched, as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's.",
+      "The names of the cells this respondent matched, or the single assigned cell with least fill (empty if none), as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's.",
     example: 'contains(gender.cells, "male")',
   },
 };
@@ -88,7 +89,7 @@ const definition = defineResource<QuotaResource>({
   kind: "quota",
   schema: QuotaResourceSchema,
   description:
-    "Named `cell` blocks, each with a `when` and a required `limit`, counting respondents who complete. With an `outcome` whose disposition is `overQuota` (the built-in `overQuota` or a declared one) a respondent who matches a full cell ends with it; without one, the quota counts but never ends anyone, and `<quota>.<cell>.full` can be read to route. A respondent who matches no cell carries on.",
+    'Named `cell` blocks, each with a `when` and a required `limit`, counting respondents who complete. With an `outcome` whose disposition is `overQuota` (the built-in `overQuota` or a declared one) a respondent who matches a full cell ends with it; without one, the quota counts but never ends anyone, and `<quota>.<cell>.full` can be read to route. With method = "leastFill", assign one matching positive-limit cell by the lowest fraction of its limit filled. An enforcing quota exits only when every matching cell is full. A respondent who matches no cell carries on.',
   authoring: "named",
   members,
   hclAttributes: { omit: ["cells"] },
@@ -121,6 +122,9 @@ const definition = defineResource<QuotaResource>({
             ),
           }
         : {}),
+      ...(body.method === undefined
+        ? {}
+        : { method: z.literal("leastFill").parse(body.method) }),
       cells,
     };
   },

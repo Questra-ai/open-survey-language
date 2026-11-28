@@ -16,6 +16,7 @@
       "maxLength": 64,
       "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
     },
+    "method": { "type": "string", "const": "leastFill" },
     "cells": {
       "minItems": 1,
       "type": "array",

@@ -1,6 +1,7 @@
 import { isNestedBodyKind } from "../resources/nested-body.ts";
 import { createTextIndex } from "../source.ts";
 import {
+  scanPickTargets,
   scanProgramSource,
   scanTopLevelBlocks,
   scanProgramBlocksFlat,
@@ -141,6 +142,24 @@ export function sourceRangeForProgramPath(
     (b) => b.offset === block!.offset,
   );
   if (!source) return undefined;
+  const target = /^\.targets\[(\d+)\](?:\.(\w+))?/.exec(rest);
+  if (target && source.kind === "pick") {
+    // The HCL tree groups blocks by label. readPickTargets normalizes them in key order.
+    const blocks = scanPickTargets(text, source).sort((a, b) =>
+      (a.label ?? "") < (b.label ?? "")
+        ? -1
+        : (a.label ?? "") > (b.label ?? "")
+          ? 1
+          : 0,
+    );
+    const block = blocks[Number(target[1])];
+    if (block)
+      return (
+        block.attributes.find((a) => a.key === target[2])?.valueRange ??
+        block.labelRange ??
+        block.kindRange
+      );
+  }
   const field = /^\.([A-Za-z][A-Za-z0-9_]*)(.*)$/.exec(rest);
   if (!field) return source.labelRange ?? source.kindRange;
   let attr = source.attributes.find((a) => a.key === field[1]);

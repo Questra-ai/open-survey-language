@@ -164,6 +164,26 @@ function scanBlocksInRange(
 }
 
 export function scanProgramSource(src: string): ScannedSourceBlock[] {
+  return scanSourceKinds(src, ALL_KINDS);
+}
+
+const TARGET_BLOCK = new Set(["target"]);
+export function scanPickTargets(
+  src: string,
+  pick: ScannedSourceBlock,
+): ScannedSourceBlock[] {
+  const start = pick.openBraceOffset + 1;
+  const body = src.slice(start, pick.closeBraceOffset);
+  const index = createTextIndex(body);
+  return scanSourceKinds(body, TARGET_BLOCK).map((block) =>
+    shiftScannedSourceBlock(block, start, src, index),
+  );
+}
+
+function scanSourceKinds(
+  src: string,
+  kinds: ReadonlySet<string>,
+): ScannedSourceBlock[] {
   const index = createTextIndex(src);
   const out: ScannedSourceBlock[] = [];
   let i = 0;
@@ -193,7 +213,7 @@ export function scanProgramSource(src: string): ScannedSourceBlock[] {
       const prev = i === 0 ? "\n" : src[i - 1]!;
       if (/\s/.test(prev) || prev === "}") {
         const m = src.slice(i).match(BLOCK_RE);
-        if (m && ALL_KINDS.has(m[1]!)) {
+        if (m && kinds.has(m[1]!)) {
           const kind = m[1]!;
           const openBraceRelative = m[0].lastIndexOf("{");
           const openBraceOffset = i + openBraceRelative;
