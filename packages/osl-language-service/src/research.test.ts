@@ -21,7 +21,6 @@ describe("research element authoring", () => {
       "count",
       "from",
       "method",
-      "target",
       "when",
     ]);
     expect(fieldsOf("maxdiff")).toEqual(
@@ -142,23 +141,4 @@ describe("research element authoring", () => {
       },
     ]);
   });
-});
-
-it("completes fields inside a named pick target and locates its invalid size", async () => {
-  const text =
-    'pick "p" {\n  from = [1]\n  target "fruit" {\n    values = [1]\n    \n  }\n}';
-  expect(
-    service.completions(text, text.indexOf("    \n") + 4).map((c) => c.label),
-  ).toEqual(["n"]);
-  const invalid = text.replace("    \n", "    n = 0\n");
-  const { diagnostics } = await service.diagnostics(invalid);
-  expect(diagnostics).toContainEqual(
-    expect.objectContaining({
-      severity: "error",
-      range: {
-        start: { line: 4, character: 8 },
-        end: { line: 4, character: 9 },
-      },
-    }),
-  );
 });

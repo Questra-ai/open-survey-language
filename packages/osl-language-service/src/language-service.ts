@@ -26,7 +26,6 @@ import {
   ProgramSchema,
   RESOURCE_KINDS,
   scanProgramBlocksFlat,
-  scanPickTargets,
   scanProgramSource,
   verifyProgram,
   type Program,
@@ -263,43 +262,10 @@ export function completeOsl(
     /^\s*[A-Za-z_][A-Za-z0-9_]*$/.test(beforeCursor) ||
     /^\s*$/.test(beforeCursor)
   ) {
-    if (block.kind === "pick") {
-      const target = scanPickTargets(document.text, block).find(
-        (t) => offset > t.openBraceOffset && offset <= t.closeBraceOffset,
-      );
-      if (target)
-        return ["values", "n"]
-          .filter((key) => !target.attributes.some((a) => a.key === key))
-          .map((key) => ({
-            label: key,
-            kind: "field",
-            insertText: key + " = ",
-            documentation: {
-              kind: "markdown",
-              value:
-                key === "n"
-                  ? "Positive whole-number assignment target."
-                  : "Candidate keys that can be credited to this target.",
-            },
-          }));
-    }
     const existing = new Set(block.attributes.map((a) => a.key));
-    const fields = fieldCompletions(block.kind).filter(
+    return fieldCompletions(block.kind).filter(
       (item) => !existing.has(item.label),
     );
-    if (block.kind === "pick")
-      fields.push({
-        label: "target",
-        kind: "field",
-        documentation: {
-          kind: "markdown",
-          value:
-            "Group eligible items by key and balance assignments as a fraction of n.",
-        },
-        insertText:
-          'target "${1:group}" {\n  values = [${2:1}]\n  n = ${3:100}\n}',
-      });
-    return fields;
   }
 
   if (beforeCursor.includes("=")) {
@@ -654,15 +620,6 @@ function rangeForSchemaPath(
   const programIndex = typeof path[0] === "number" ? path[0] : undefined;
   const field = typeof path[1] === "string" ? path[1] : undefined;
   if (programIndex === undefined) return firstUsefulRange(text, scan);
-  if (path.includes("targets")) {
-    const normalized =
-      "program" +
-      path
-        .map((p) => (typeof p === "number" ? `[${p}]` : "." + String(p)))
-        .join("");
-    const range = sourceRangeForProgramPath(text, normalized);
-    if (range) return range;
-  }
   return (
     rangeForBlockField(scan[programIndex], field) ??
     firstUsefulRange(text, scan)

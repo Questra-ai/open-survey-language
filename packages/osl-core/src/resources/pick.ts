@@ -29,11 +29,6 @@
  * something asked or worked out before the pick. A random draw keeps no
  * counts. A respondent for whom `when` is false gets an empty list.
  */
-import {
-  PickTargetsSchema,
-  readPickTargets,
-  verifyTargetDomain,
-} from "./pick-targets.ts";
 import { z } from "zod";
 import { ANNOTATION_FIELDS } from "../shared/annotations.ts";
 import { expressionField } from "../shared/expression.ts";
@@ -65,7 +60,6 @@ export const PickResourceSchema = z.object({
   method: PickMethodSchema.optional(),
   /** Least fill keeps one tally per combination of these categories. */
   balanceOn: z.array(expressionField("any")).min(1).optional(),
-  targets: PickTargetsSchema.optional(),
   /** Gives a pick only to respondents for whom this holds; others get `[]`. */
   when: expressionField("boolean").optional(),
   ...ANNOTATION_FIELDS,
@@ -90,9 +84,8 @@ export const pickKind = defineResource<PickResource>({
   kind: "pick",
   schema: PickResourceSchema,
   description:
-    'Gives the respondent `count` items (default 1) from the list `from`: a choice list\'s choices, any list expression, or a design table\'s `versions`. `method` is `"leastFill"`, the default, which gives the items with the lowest counts by least fill (ties broken at random, an item counted the moment it is given, so respondents who later drop out stay counted and a screen-out releases the item), or `"random"`, a plain draw. Optional named target blocks rank eligible groups by assignments divided by target N. Least fill may balance on `balanceOn`, a list of categories asked before the pick. Optional `when` limits who gets a pick. Its `value` is always a list.',
+    'Gives the respondent `count` items (default 1) from the list `from`: a choice list\'s choices, any list expression, or a design table\'s `versions`. `method` is `"leastFill"`, the default, which gives the items with the lowest counts by least fill (ties broken at random, an item counted the moment it is given, so respondents who later drop out stay counted and a screen-out releases the item), or `"random"`, a plain draw. Least fill may balance on `balanceOn`, a list of categories asked before the pick. Optional `when` limits who gets a pick. Its `value` is always a list.',
   authoring: "named",
-  hclAttributes: { omit: ["targets"] },
   members: {
     value: {
       schema: z.array(z.unknown()),
@@ -117,21 +110,19 @@ export const pickKind = defineResource<PickResource>({
       parts.push(ctx.expression("when", resource.when));
     if (resource.annotations !== undefined)
       parts.push(ctx.attribute("annotations", resource.annotations));
-    return ctx.block([
-      parts.join("\n"),
-      ...(resource.targets ?? []).map(({ name, values, n }) =>
-        ctx.literalBlock("target", name, { values, n }),
-      ),
-    ]);
+    return ctx.block([parts.join("\n")]);
   },
   fromHcl(label, body, ctx) {
     const name = label!;
+    if (body.target !== undefined || body.targets !== undefined)
+      throw new Error(
+        `pick "${name}" cannot declare targets. Use quota cell limits for percentage-full allocation.`,
+      );
     if (body.from === undefined)
       throw new Error(
         `pick "${name}" must declare \`from\`, the list to pick from, for example \`from = products.choices\` or \`from = claimDesign.versions\``,
       );
     const from = ctx.requireRuntimeExpression(body.from, "from");
-    const targets = readPickTargets(body.target, ctx);
     const count = readCount(name, body.count, ctx.stripInterp(body.count));
     const method = readMethod(name, body.method, ctx.stripInterp(body.method));
     const balanceOn = readBalanceOn(name, body.balanceOn, (raw, i) =>
@@ -142,7 +133,6 @@ export const pickKind = defineResource<PickResource>({
       kind: "pick",
       name,
       from,
-      ...(targets !== undefined ? { targets } : {}),
       ...(count !== undefined ? { count } : {}),
       ...(method !== undefined ? { method } : {}),
       ...(balanceOn !== undefined ? { balanceOn } : {}),
@@ -150,15 +140,6 @@ export const pickKind = defineResource<PickResource>({
     };
   },
   verify(resource, ctx) {
-    if (resource.targets) {
-      if (resource.method === "random")
-        ctx.emit({
-          path: `${ctx.path}.method`,
-          level: "low",
-          reason: "A random pick cannot declare least-fill targets",
-        });
-      verifyTargetDomain(resource, ctx);
-    }
     if (resource.balanceOn !== undefined) {
       if (resource.method === "random")
         ctx.emit({

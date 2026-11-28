@@ -57,6 +57,7 @@ text "C4b" {
       {
         kind: "quota",
         name: "sampleCells",
+        method: "leastFill",
         outcome: "full",
         cells: [
           { name: "alpha", when: "Q1 == 1", limit: 100 },

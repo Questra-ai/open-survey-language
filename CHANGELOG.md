@@ -8,7 +8,7 @@ See the [specification](spec/README.md).
 
 ### Language
 
-- **Percentage-full allocation.** A least-fill pick may declare named targets with item keys and a desired N. A quota may select one matching cell by the fraction of its limit filled.
+- **Percentage-full quota allocation.** A quota may select one matching cell by the fraction of its limit filled.
 
 - **Elements.** A survey is a `.osl` file of HCL blocks, one per element, 33
   kinds in all: `metadata`, `page`, `group` and `forEach` for structure;

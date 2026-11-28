@@ -258,11 +258,6 @@ export type ResourceKindSpec<
     context: {
       attribute(name: string, value: unknown): string;
       expression(name: string, source: string): string;
-      literalBlock(
-        kind: string,
-        name: string,
-        fields: Record<string, unknown>,
-      ): string;
       block(parts: string[]): string;
     },
   ) => string;
