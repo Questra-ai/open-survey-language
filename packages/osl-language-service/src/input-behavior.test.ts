@@ -27,3 +27,39 @@ describe("input initialization authoring", () => {
     expect(diagnostics.every((d) => d.severity === "error")).toBe(true);
   });
 });
+
+it("locates an automatic answer excluded by the question's count gate", async () => {
+  const count = "length([for n in Ages.value : n if n >= 8])";
+  const source = (gate: string, auto: string) => `numberList "Ages" {
+  prompt = "Ages?"
+  maxEntries = 3
+}
+number "Age" {
+  prompt = "Which age?"
+  when = ${gate}
+  autoSet = { when = ${auto}, value = 8 }
+}`;
+  for (const [gate, auto, conflicts] of [
+    [
+      `${count} > 1`,
+      "1 == length([for age in Ages.value : age if age >= 8])",
+      true,
+    ],
+    [`Ages.answered && ${count} < 2`, `${count} > 1`, true],
+    [`${count} >= 1`, `${count} == 1`, false],
+    [`${count} > 1 || Ages.answered`, `${count} == 1`, false],
+    [`${count} > 1`, "length([for n in Ages.value : n if n >= 9]) == 1", false],
+  ] as const) {
+    const { diagnostics } = await service.diagnostics(source(gate, auto));
+    expect(diagnostics.filter((d) => d.severity === "error")).toEqual([]);
+    const results = diagnostics.filter(
+      (d) => d.code === "unreachable-auto-set",
+    );
+    expect(results).toHaveLength(conflicts ? 1 : 0);
+    if (conflicts)
+      expect(results[0]).toMatchObject({
+        severity: "warning",
+        range: { start: { line: 7 } },
+      });
+  }
+});

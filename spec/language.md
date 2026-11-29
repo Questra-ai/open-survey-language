@@ -645,7 +645,10 @@ radio "preference" {
   holds, the question is not shown and its answer is `value`, evaluated in the
   same scope; otherwise it is shown as usual. An auto-set answer is `answered`
   and not `presented`. `value` must be a valid answer; a default is not used
-  on that path.
+  on that path. The question's own `when` gates both asking and automatic
+  answering. For a list with one automatic choice and several askable choices,
+  use `length(items.value) >= 1` on the question and
+  `length(items.value) == 1` on `autoSet.when`.
 
 A `param`'s `default` is the value used when nothing is supplied from outside;
 it is not an initial answer, and a `param` has no `disabled`. A choice's
