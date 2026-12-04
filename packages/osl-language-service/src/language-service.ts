@@ -74,6 +74,10 @@ export type OslDocument = {
 const FIELD_NOTES: Readonly<Record<string, string>> = {
   pattern:
     'A regular expression the whole answer must match, in the subset every engine reads the same way: literals (escape `\\ ^ $ . | ? * + ( ) [ ] { }`), `.` and bracket classes such as `[0-9]`, the anchors `^` and `$`, groups `( … )` and `(?: … )`, alternation `|`, and the quantifiers `*`, `+`, `?` and `{n,m}`. Shorthand classes such as `\\d`, lookaround, backreferences, named groups and lazy quantifiers are errors. In HCL a backslash is written twice: `pattern = "[0-9]+\\\\.[0-9]{2}"`.',
+  progressBar:
+    'Whether the survey shows a progress bar, on `metadata`: `true`, `false`, or `{ position = "top" | "bottom", showPercentage = true | false }`. Omitted defers to the host\'s default.',
+  allowBack:
+    "Whether respondents may return to earlier pages, on `metadata`: `true` or `false`. Omitted defers to the host's default.",
   defaultOutcomes:
     'The wording of the built-in outcomes, on `metadata`: `defaultOutcomes = { screenOut = { label = "Screened out", message = "Thank you for your time." } }`. Its keys are `screenOut`, `complete` and `overQuota`, and nothing else. Each takes an optional `label`, plain text for reporting that is never piped or translated, and an optional `message`, content that can pipe values and is translated. An exit closes with its own `message`, else the message of the declared outcome it ends with, else the default `message` for that outcome\'s disposition here, else the host\'s wording.',
   annotations:
@@ -244,6 +248,11 @@ export function completeOsl(
   const defaults = defaultOutcomesKeyAt(document.text, block, offset);
   if (defaults)
     return defaultOutcomesCompletions(document.text, defaults, offset);
+
+  // The keys of `metadata.progressBar = { … }`.
+  const progressBar = progressBarKeyAt(document.text, block, offset);
+  if (progressBar)
+    return progressBarCompletions(document.text, progressBar, offset);
 
   // A field that names an outcome offers the declared and built-in outcomes.
   if (outcomeReferenceAt(document.text, block, offset))
@@ -454,6 +463,17 @@ export function hoverOsl(
     );
   if (defaults?.key && defaults.key.name === word.word) {
     const value = defaultOutcomesKeyMarkdown(defaults.path, word.word);
+    if (value)
+      return {
+        range: word.range,
+        contents: { kind: "markdown", value },
+      };
+  }
+  const progressBar =
+    block &&
+    progressBarKeyAt(document.text, block, index.offsetAt(word.range.start));
+  if (progressBar?.key && progressBar.key.name === word.word) {
+    const value = progressBarKeyMarkdown(word.word);
     if (value)
       return {
         range: word.range,
@@ -1225,6 +1245,106 @@ function defaultOutcomesKeyMarkdown(
   return path.length === 1 && isBuiltInOutcomeName(path[0]!) && field
     ? `**defaultOutcomes.${path[0]}.${key}**\n\n${field}`
     : undefined;
+}
+
+/** The fields of `metadata.progressBar = { … }`, with what each is. */
+const PROGRESS_BAR_FIELDS = {
+  position:
+    'Where the progress bar sits on the page: `"top"` or `"bottom"`. Omitted defers to the host\'s default.',
+  showPercentage:
+    "Whether to display a percentage beside the bar (`true` or `false`). Omitted defers to the host's default.",
+} as const;
+
+/** Where `offset` is at a key inside `metadata.progressBar = { … }`. */
+function progressBarKeyAt(
+  text: string,
+  block: ScannedSourceBlock,
+  offset: number,
+): { key?: { name: string; start: number; end: number } } | undefined {
+  if (block.kind !== "metadata") return undefined;
+  const attr = attributeAtOffset(block, offset);
+  if (attr?.key !== "progressBar" || attr.valueOffset === undefined)
+    return undefined;
+  const end = attr.endOffset;
+  let depth = 0;
+  let expectKey = false;
+  const keyEnd = (from: number) => {
+    let j = from;
+    while (j < end && /[A-Za-z0-9_]/.test(text[j]!)) j += 1;
+    return j;
+  };
+  let i = attr.valueOffset;
+  while (i < end && i < offset) {
+    const c = text[i]!;
+    if (c === "#" || (c === "/" && text[i + 1] === "/")) {
+      const newline = text.indexOf("\n", i);
+      i = newline < 0 ? end : newline;
+      continue;
+    }
+    if (c === '"') {
+      let j = i + 1;
+      while (j < end && text[j] !== '"' && text[j] !== "\n")
+        j += text[j] === "\\" ? 2 : 1;
+      if (offset <= j) return undefined;
+      i = j + 1;
+      continue;
+    }
+    if (depth === 1 && expectKey && /[A-Za-z_]/.test(c)) {
+      const tokenEnd = keyEnd(i);
+      if (offset <= tokenEnd)
+        return {
+          key: { name: text.slice(i, tokenEnd), start: i, end: tokenEnd },
+        };
+      expectKey = false;
+      i = tokenEnd;
+      continue;
+    }
+    if (c === "{") {
+      depth += 1;
+      expectKey = depth === 1;
+    } else if (c === "}") {
+      depth -= 1;
+      if (depth <= 0) return undefined;
+    } else if (c === "[" || c === "(") return undefined;
+    else if (depth === 1 && (c === "," || c === "\n")) expectKey = true;
+    i += 1;
+  }
+  if (depth !== 1) return undefined;
+  if (i < end && /[A-Za-z_]/.test(text[i]!) && expectKey) {
+    const tokenEnd = keyEnd(i);
+    return { key: { name: text.slice(i, tokenEnd), start: i, end: tokenEnd } };
+  }
+  return expectKey
+    ? { key: { name: "", start: offset, end: offset } }
+    : undefined;
+}
+
+function progressBarCompletions(
+  text: string,
+  at: { key?: { name: string; start: number; end: number } },
+  offset: number,
+): CompletionItem[] {
+  const index = createTextIndex(text);
+  const typed = at.key ? text.slice(at.key.start, offset) : "";
+  const range = at.key ? index.range(at.key.start, at.key.end) : undefined;
+  return Object.entries(PROGRESS_BAR_FIELDS)
+    .filter(([name]) => name.startsWith(typed))
+    .map(([name]) => ({
+      label: name,
+      kind: "property" as const,
+      detail: name === "position" ? '"top" | "bottom"' : "boolean",
+      documentation: {
+        kind: "markdown" as const,
+        value: progressBarKeyMarkdown(name)!,
+      },
+      insertText: `${name} = `,
+      ...(range ? { replacementRange: range } : {}),
+    }));
+}
+
+function progressBarKeyMarkdown(key: string): string | undefined {
+  const field = PROGRESS_BAR_FIELDS[key as keyof typeof PROGRESS_BAR_FIELDS];
+  return field ? `**progressBar.${key}**\n\n${field}` : undefined;
 }
 
 function typeFields(type: ValueType): Map<string, ValueType> {

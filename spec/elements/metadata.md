@@ -2,15 +2,18 @@
 
 [Specification overview](../README.md) · [Shared language rules](../language.md) · [Survey examples](../examples.md)
 
-Names the study and its source locale, and words the built-in outcomes, in an
+Names the study and its source locale, sets survey-wide respondent controls
+(`progressBar` and `allowBack`), and words the built-in outcomes, in an
 anonymous block.
 
 ## Fields
 
 ```hcl
 metadata {
-  name   = "Commuting habits"
-  locale = "en-GB"
+  name        = "Commuting habits"
+  locale      = "en-GB"
+  progressBar = { position = "top", showPercentage = true }
+  allowBack   = true
   defaultOutcomes = {
     screenOut = { label = "Screened out", message = "Thank you for your time." }
     complete  = { message = "Thank you for completing the survey!" }
@@ -22,8 +25,9 @@ metadata {
 `name` is the study's name, [plain text](../language.md#plain-text) that can
 be translated and is never piped. It is not an element name. `locale` is the source locale: the language the survey's text is
 written in, `en-US` when left out. The target locales are those that have any
-[translation](../language.md#translations). `defaultOutcomes` is optional and
-words the [built-in outcomes](#default-outcomes).
+[translation](../language.md#translations). `progressBar` and `allowBack` are
+optional [survey-wide controls](#progress-bar-and-navigation).
+`defaultOutcomes` is optional and words the [built-in outcomes](#default-outcomes).
 
 Like every element, it accepts [`annotations`](../language.md#annotations),
 for survey-wide presentation data.
@@ -40,6 +44,34 @@ metadata {
 metadata {
   name   = "Commuting habits, second wave" # error: a survey has one metadata block
   locale = "en-GB"
+}
+```
+
+## Progress bar and navigation
+
+Both `progressBar` and `allowBack` are optional: when omitted, the host uses
+its own default.
+
+- `progressBar` is `true` (show a progress bar), `false` (hide it), or an
+  object `{ position, showPercentage }` that shows one with those options:
+  - `position` is `"top"` or `"bottom"` (optional; omitted defers to the host).
+  - `showPercentage` is `true` or `false` (optional; omitted defers to the host).
+- `allowBack` is `true` (allow respondents to return to earlier pages) or
+  `false` (disallow going back).
+
+```hcl
+metadata {
+  name        = "Commuting habits"
+  locale      = "en-GB"
+  progressBar = false
+  allowBack   = false
+}
+```
+
+```hcl invalid schema
+metadata {
+  name        = "Commuting habits"
+  progressBar = { position = "left" } # error: position is "top" or "bottom"
 }
 ```
 

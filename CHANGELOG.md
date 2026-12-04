@@ -21,8 +21,9 @@ See the [specification](spec/README.md).
   does not have is reported as an unknown element, attribute, member or
   function, and so is an attribute written outside any element.
 - **Mark an outcome.** A named `mark` records a built-in or declared outcome when reached and continues the interview. Its condition is optional.
-- **Structure.** `metadata` holds the survey's `name`, source `locale` and
-  `defaultOutcomes`, and a survey has at most one. A `page` is one screen: its elements are nested blocks inside it, it takes
+- **Structure.** `metadata` holds the survey's `name`, source `locale`,
+  optional `progressBar` (`true`, `false`, or `{ position, showPercentage }`),
+  optional `allowBack`, and `defaultOutcomes`, and a survey has at most one. A `page` is one screen: its elements are nested blocks inside it, it takes
   `minSeconds` and `when`, and it never holds another page. An element written
   outside any page is a page of its own; the survey's order is the order its
   elements are written in. A `group` conditions (`when`) its nested children

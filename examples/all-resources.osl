@@ -2,8 +2,10 @@
 # Elements are in the order the survey runs; declarations come first.
 
 metadata {
-  name   = "Coffee shop visit"
-  locale = "en-GB"
+  name        = "Coffee shop visit"
+  locale      = "en-GB"
+  progressBar = { position = "top", showPercentage = true }
+  allowBack   = true
   annotations = {
     "acme/theme" = "warm"
   }

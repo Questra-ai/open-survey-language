@@ -370,6 +370,34 @@ quota "bands" {
       /^\*\*overQuota\*\*\n\n`overQuota` is a built-in outcome, and is never declared\. Give its wording in `metadata`: `defaultOutcomes = \{ overQuota = \{ message = "…" \} \}`\./,
     );
   });
+
+  it("offers progressBar object keys and hover docs for progressBar and allowBack", async () => {
+    const source = `metadata {
+  name        = "Study"
+  progressBar = {
+    position = "top"
+    
+  }
+  allowBack   = true
+}
+`;
+    const doc = await parseOslDocument(source);
+    expect(doc.diagnostics).toEqual([]);
+    const completions = completeOsl(
+      doc,
+      positionOf(source, 'position = "top"\n    '),
+    ).map((item) => [item.label, item.detail]);
+    expect(completions).toEqual([
+      ["position", '"top" | "bottom"'],
+      ["showPercentage", "boolean"],
+    ]);
+    expect(
+      hoverOsl(doc, positionOf(source, 'position = "top"'))?.contents.value,
+    ).toMatch(/^\*\*progressBar\.position\*\*\n\nWhere the progress bar sits/);
+    expect(
+      hoverOsl(doc, positionOf(source, "allowBack   = true"))?.contents.value,
+    ).toMatch(/return to earlier pages/);
+  });
 });
 
 describe("hoverOsl", () => {

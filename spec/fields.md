@@ -22,11 +22,11 @@ Output members: none. Reading any other member is an error.
 
 [metadata element guide](elements/metadata.md)
 
-Survey envelope: name, source locale and `defaultOutcomes`, the wording of the built-in outcomes `screenOut`, `complete` and `overQuota`. Each takes an optional `label`, plain text that is not translated, and an optional `message`, content that is translated; an exit whose disposition it is closes with that message when neither the exit nor a declared outcome it ends with has one.
+Survey envelope: name, source locale, optional `progressBar` (`true`, `false`, or `{ position = "top" | "bottom", showPercentage = true | false }`), optional `allowBack` (`true` or `false`), and `defaultOutcomes`, the wording of the built-in outcomes `screenOut`, `complete` and `overQuota`. Each outcome takes an optional `label`, plain text that is not translated, and an optional `message`, content that is translated; an exit whose disposition it is closes with that message when neither the exit nor a declared outcome it ends with has one.
 
 HCL form: anonymous block.
 
-Fields: `annotations`, `defaultOutcomes`, `locale`, `name`.
+Fields: `allowBack`, `annotations`, `defaultOutcomes`, `locale`, `name`, `progressBar`.
 
 Output members: none. Reading any other member is an error.
 

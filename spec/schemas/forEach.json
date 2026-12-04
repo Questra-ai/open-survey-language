@@ -57,6 +57,20 @@
             "kind": { "type": "string", "const": "metadata" },
             "name": { "type": "string", "minLength": 1 },
             "locale": { "default": "en-US", "type": "string" },
+            "progressBar": {
+              "anyOf": [
+                { "type": "boolean" },
+                {
+                  "type": "object",
+                  "properties": {
+                    "position": { "type": "string", "enum": ["top", "bottom"] },
+                    "showPercentage": { "type": "boolean" }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "allowBack": { "type": "boolean" },
             "defaultOutcomes": {
               "type": "object",
               "properties": {
