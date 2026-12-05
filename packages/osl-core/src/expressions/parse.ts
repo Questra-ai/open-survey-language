@@ -6,6 +6,7 @@
  * are parsed into a small internal AST.
  */
 import { Parser, tokTypes, type Options, type TokenType } from "acorn";
+import { templateEscapeLength } from "../shared/content.ts";
 import type { Expression } from "../shared/expression.ts";
 import { renderExpressionWith } from "./render.ts";
 
@@ -85,10 +86,13 @@ export function parseExpression(
 ): ParseResult {
   let preprocessed: string;
   try {
-    // Splat first: `arr[*].foo` → `arr.__splat__.foo`. Done before the
+    // Quotes inside a string's `${…}` or `%{…}` first, so every later pass
+    // and Acorn read each HCL string as one JavaScript string.
+    preprocessed = escapeTemplateQuotes(expr);
+    // Splat next: `arr[*].foo` → `arr.__splat__.foo`. Done before the
     // for-expression pre-pass so the splat marker rides along as plain
     // member access through both transformations.
-    preprocessed = preprocessSplat(expr);
+    preprocessed = preprocessSplat(preprocessed);
     // HCL object-literal syntax uses `=` between key and value
     // (`{ a = 1, b = 2 }`), but acorn parses JS where the separator is
     // `:`. Convert `=` → `:` inside `{...}` literals so the rest of the
@@ -575,6 +579,114 @@ function compileForExpr(open: "[" | "{", inner: string): string {
     ? OBJECT_FOR_GROUP_PLACEHOLDER
     : OBJECT_FOR_PLACEHOLDER;
   return `${callee}({${props.join(", ")}})`;
+}
+
+// ---------------------------------------------------------------------------
+// Quotes inside template slots
+// ---------------------------------------------------------------------------
+// An HCL string's `${…}` and `%{…}` hold expressions, which may quote their
+// own strings: `"${lookup(t, "code", x, "label")}"`. JavaScript ends the
+// string at the first inner quote, so each slot's backslashes and quotes are
+// escaped, giving `"${lookup(t, \"code\", x, \"label\")}"`. The string Acorn
+// reads then has exactly the text the author wrote, slots included. Strings
+// in a slot's own strings are handled by the same escaping, at every depth.
+
+function escapeTemplateQuotes(src: string): string {
+  let out = "";
+  let i = 0;
+  while (i < src.length) {
+    const ch = src[i]!;
+    if (ch === "'" || ch === "`") {
+      const end = findStringEnd(src, i);
+      out += src.slice(i, end + 1);
+      i = end + 1;
+      continue;
+    }
+    if (ch !== '"') {
+      out += ch;
+      i++;
+      continue;
+    }
+    const end = findHclStringEnd(src, i);
+    if (end === undefined) return out + src.slice(i);
+    out += escapeStringSlots(src.slice(i, end + 1));
+    i = end + 1;
+  }
+  return out;
+}
+
+/** The index of the quote that closes the HCL string opening at `start`, slots skipped. */
+function findHclStringEnd(src: string, start: number): number | undefined {
+  let i = start + 1;
+  while (i < src.length) {
+    const c = src[i]!;
+    if (c === "\\") {
+      i += 2;
+      continue;
+    }
+    const escape = templateEscapeLength(src, i);
+    if (escape > 0) {
+      i += escape;
+      continue;
+    }
+    if ((c === "$" || c === "%") && src[i + 1] === "{") {
+      const close = findSlotClose(src, i + 2);
+      if (close === undefined) return undefined;
+      i = close + 1;
+      continue;
+    }
+    if (c === '"') return i;
+    i++;
+  }
+  return undefined;
+}
+
+/** The index of the `}` that closes a slot whose body starts at `from`. */
+function findSlotClose(src: string, from: number): number | undefined {
+  let depth = 1;
+  let i = from;
+  while (i < src.length) {
+    const c = src[i]!;
+    if (c === '"') {
+      const end = findHclStringEnd(src, i);
+      if (end === undefined) return undefined;
+      i = end + 1;
+      continue;
+    }
+    if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) return i;
+    i++;
+  }
+  return undefined;
+}
+
+/** A whole HCL string, quotes included, with each slot's backslashes and quotes escaped. */
+function escapeStringSlots(string: string): string {
+  let out = "";
+  let i = 0;
+  while (i < string.length) {
+    const c = string[i]!;
+    if (c === "\\") {
+      out += string.slice(i, i + 2);
+      i += 2;
+      continue;
+    }
+    const escape = templateEscapeLength(string, i);
+    if (escape > 0) {
+      out += string.slice(i, i + escape);
+      i += escape;
+      continue;
+    }
+    if ((c === "$" || c === "%") && string[i + 1] === "{") {
+      const close = findSlotClose(string, i + 2)!;
+      out += `${c}{${string.slice(i + 2, close).replace(/[\\"]/g, (m) => `\\${m}`)}}`;
+      i = close + 1;
+      continue;
+    }
+    out += c;
+    i++;
+  }
+  return out;
 }
 
 // ---- pre-pass scanner helpers --------------------------------------------
