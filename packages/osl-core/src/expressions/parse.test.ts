@@ -136,6 +136,52 @@ describe("the end of an expression", () => {
   });
 });
 
+describe("strings whose slots quote strings", () => {
+  it.each([
+    ['"${lookup(t, "code", x, "label")}"', '${lookup(t, "code", x, "label")}'],
+    ['"Hi ${f("a")} and ${g("b", "c")}!"', 'Hi ${f("a")} and ${g("b", "c")}!'],
+    [
+      '"%{ if Q1.value == "a" }yes%{ else }no%{ endif }"',
+      '%{ if Q1.value == "a" }yes%{ else }no%{ endif }',
+    ],
+    ['"${f("say \\"hi\\"")}"', '${f("say \\"hi\\"")}'],
+    ['"${f("x ${g("y")}")}"', '${f("x ${g("y")}")}'],
+    ['"$${literal} \\"q\\""', '$${literal} "q"'],
+  ])("reads %s as one string holding the slot as written", (source, text) => {
+    expect(parse(source)).toEqual({ t: "lit", v: text });
+  });
+
+  it("reads them inside lists, objects, conditionals and for-expressions", () => {
+    const node = parse(
+      'Q1.value == 1 ? [for c in ["a"] : { value = c, label = "${lookup(t, "k", c, "v")} x" }] : [{ value = "z", label = "${f("z")}" }]',
+    ) as Extract<Node, { t: "cond" }>;
+    expect(node.t).toBe("cond");
+    expect(node.alt).toEqual({
+      t: "arr",
+      items: [
+        {
+          t: "obj",
+          entries: [
+            ["value", { t: "lit", v: "z" }],
+            ["label", { t: "lit", v: '${f("z")}' }],
+          ],
+        },
+      ],
+    });
+    expect((node.cons as Extract<Node, { t: "listFor" }>).body).toEqual({
+      t: "obj",
+      entries: [
+        ["value", { t: "ident", name: "c" }],
+        ["label", { t: "lit", v: '${lookup(t, "k", c, "v")} x' }],
+      ],
+    });
+  });
+
+  it("still refuses a string that never closes", () => {
+    expect(parseExpression('"${f("a")}').ok).toBe(false);
+  });
+});
+
 describe("what an expression is made of", () => {
   it.each([
     ["a, b", "a comma"],

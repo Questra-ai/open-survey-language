@@ -169,7 +169,9 @@ See the [specification](spec/README.md).
   [expression reference](spec/expressions.md).
 - **Content** is CommonMark Markdown with `<u>`, `<br>` and a colour-only
   `<span>` as the only HTML. As in every quoted string, `$${` and `%%{` write
-  a literal `${` and `%{`, which is not a slot. Plain text (`metadata.name`,
+  a literal `${` and `%{`, which is not a slot. A string inside an expression
+  (a `label` in a `for` list of choices) holds its slots as written, strings
+  quoted in them included: `"${lookup(t, "code", x, "label")}"`. Plain text (`metadata.name`,
   a `placeholder`, a `prefix` or `suffix`, an `outcome`'s `label` and a
   `label` in `metadata.defaultOutcomes`) is
   shown as written and is never piped: a `${…}` slot in it is an error.
