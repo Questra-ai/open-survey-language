@@ -25,6 +25,7 @@
  * declared is an error.
  */
 import { z } from "zod";
+import { ConfirmationSchema } from "../shared/confirmation.ts";
 import { ConstraintSchema } from "../shared/constraint.ts";
 import { ContentSchema } from "../shared/content.ts";
 import { ELEMENT_FIELDS } from "../shared/element-fields.ts";
@@ -89,7 +90,11 @@ export const OUTPUT_SCHEMA_KEYWORDS: Readonly<
 };
 
 /** Members every `custom` has, beside its declared outputs. */
-const RESERVED_OUTPUT_NAMES = ["answered", "presented"] as const;
+const RESERVED_OUTPUT_NAMES = [
+  "answered",
+  "presented",
+  "elapsedSeconds",
+] as const;
 
 /** @public */
 export const CustomOutputSchemaSchema = z
@@ -123,6 +128,7 @@ export const CustomResourceSchema = z
     ).optional(),
     instructions: ContentSchema.optional(),
     validation: z.array(ConstraintSchema).optional(),
+    confirmation: z.array(ConfirmationSchema).optional(),
     optional: z.boolean().optional(),
     /** A custom element can fail only by being left unanswered. */
     messages: messagesSchema(["required"]).optional(),
@@ -389,6 +395,12 @@ const members = {
       "Execution presented this element: it was reached and its `when` held.",
     example: "Q5.presented",
   },
+  elapsedSeconds: {
+    schema: z.number().nonnegative().nullable(),
+    description:
+      "Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted.",
+    example: "Q5.elapsedSeconds",
+  },
 };
 
 const definition = defineResource<CustomResource>({
@@ -420,6 +432,9 @@ const definition = defineResource<CustomResource>({
       ...(body.validation !== undefined
         ? { validation: readValidation(name, body.validation, ctx) }
         : {}),
+      ...(body.confirmation !== undefined
+        ? { confirmation: readConfirmation(name, body.confirmation, ctx) }
+        : {}),
       // Required is the default: only an explicit `optional = true` is kept.
       ...(optional !== undefined && optional !== false ? { optional } : {}),
       ...(body.messages !== undefined
@@ -433,6 +448,8 @@ const definition = defineResource<CustomResource>({
     ctx.scope.declared.set(resource.name, "custom");
     for (const [i] of (resource.validation ?? []).entries())
       ctx.visit(`${ctx.path}.validation[${i}]`);
+    for (const [i] of (resource.confirmation ?? []).entries())
+      ctx.visit(`${ctx.path}.confirmation[${i}]`);
     for (const [name, schema] of Object.entries(resource.outputs))
       for (const issue of outputSchemaIssues(schema, [name]))
         ctx.emit({
@@ -478,4 +495,12 @@ function readValidation(name: string, raw: unknown, ctx: HclMapContext) {
       `custom "${name}" validation must be a list of \`{ expression, message }\` rules`,
     );
   return ctx.asValidation(raw) ?? [];
+}
+
+function readConfirmation(name: string, raw: unknown, ctx: HclMapContext) {
+  if (!Array.isArray(raw))
+    throw new Error(
+      `custom "${name}" confirmation must be a list of \`{ when, message }\` rules`,
+    );
+  return ctx.asConfirmation(raw) ?? [];
 }

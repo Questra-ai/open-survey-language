@@ -1,7 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
-  "properties": { "presented": { "type": "boolean" } },
-  "required": ["presented"],
+  "properties": {
+    "presented": { "type": "boolean" },
+    "elapsedSeconds": {
+      "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+    }
+  },
+  "required": ["presented", "elapsedSeconds"],
   "additionalProperties": false
 }

@@ -77,7 +77,7 @@ const FIELD_NOTES: Readonly<Record<string, string>> = {
   progressBar:
     'Whether the survey shows a progress bar, on `metadata`: `true`, `false`, or `{ position = "top" | "bottom", showPercentage = true | false }`. Omitted defers to the host\'s default.',
   allowBack:
-    "Whether respondents may return to earlier pages, on `metadata`: `true` or `false`. Omitted defers to the host's default.",
+    "Whether respondents may return to earlier pages (`true` or `false`), on `metadata`, `group` and `page`. The nearest setting wins (`page`, then innermost `group`, then `metadata`, else the host's default). Crossing a screen with `allowBack = false` prevents returning to or across it; when a respondent goes back and changes an answer, elements skipped on the new path have their earlier answers cleared.",
   defaultOutcomes:
     'The wording of the built-in outcomes, on `metadata`: `defaultOutcomes = { screenOut = { label = "Screened out", message = "Thank you for your time." } }`. Its keys are `screenOut`, `complete` and `overQuota`, and nothing else. Each takes an optional `label`, plain text for reporting that is never piped or translated, and an optional `message`, content that can pipe values and is translated. An exit closes with its own `message`, else the message of the declared outcome it ends with, else the default `message` for that outcome\'s disposition here, else the host\'s wording.',
   annotations:

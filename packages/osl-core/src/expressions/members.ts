@@ -38,6 +38,8 @@ const SHARED_SUMMARIES: Readonly<Record<string, string>> = {
   answered: "Whether an answer was submitted or a value supplied.",
   selected:
     "The picked choice or choices as records with their `value` and `label`. On a list, read a field of every record with a `for`: `[for c in Q1.selected : c.label]`.",
+  elapsedSeconds:
+    "Seconds spent on the page or on the screen showing the element, from render to submission across visits; null when it was not presented or its screen has not been submitted.",
 };
 
 export const EXPRESSION_MEMBERS: ReadonlyArray<ExpressionMemberSpec> = [

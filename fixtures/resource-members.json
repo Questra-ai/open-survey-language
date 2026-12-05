@@ -1,52 +1,63 @@
 {
   "metadata": {},
+  "page": {
+    "elapsedSeconds": [true, false]
+  },
   "text": {
     "value": [true, false],
     "optOut": [true, false],
     "answered": [true, false],
-    "presented": [true, false]
+    "presented": [true, false],
+    "elapsedSeconds": [true, false]
   },
   "number": {
     "value": [true, false],
     "optOut": [true, false],
     "answered": [true, false],
-    "presented": [true, false]
+    "presented": [true, false],
+    "elapsedSeconds": [true, false]
   },
   "date": {
     "value": [true, false],
     "optOut": [true, false],
     "answered": [true, false],
-    "presented": [true, false]
+    "presented": [true, false],
+    "elapsedSeconds": [true, false]
   },
   "time": {
     "value": [true, false],
     "optOut": [true, false],
     "answered": [true, false],
-    "presented": [true, false]
+    "presented": [true, false],
+    "elapsedSeconds": [true, false]
   },
   "textList": {
     "value": [true, true],
     "optOut": [true, false],
     "answered": [true, false],
-    "presented": [true, false]
+    "presented": [true, false],
+    "elapsedSeconds": [true, false]
   },
   "numberList": {
     "value": [true, true],
     "optOut": [true, false],
     "answered": [true, false],
-    "presented": [true, false]
+    "presented": [true, false],
+    "elapsedSeconds": [true, false]
   },
   "recording": {
     "value": [true, false],
     "optOut": [true, false],
     "answered": [true, false],
     "presented": [true, false],
+    "elapsedSeconds": [true, false],
     "transcript": [true, false]
   },
   "radio": {
     "value": [true, false],
     "presented": [true, false],
     "answered": [true, false],
+    "elapsedSeconds": [true, false],
     "selected": [true, false],
     "choices": [true, true],
     "shown": [true, true]
@@ -55,6 +66,7 @@
     "value": [true, true],
     "presented": [true, false],
     "answered": [true, false],
+    "elapsedSeconds": [true, false],
     "selected": [true, true],
     "choices": [true, true],
     "shown": [true, true]
@@ -63,6 +75,7 @@
     "value": [true, true],
     "presented": [true, false],
     "answered": [true, false],
+    "elapsedSeconds": [true, false],
     "selected": [true, true],
     "choices": [true, true],
     "shown": [true, true]
@@ -71,6 +84,7 @@
     "value": [true, false],
     "presented": [true, false],
     "answered": [true, false],
+    "elapsedSeconds": [true, false],
     "selected": [true, false],
     "rows": [true, true],
     "columns": [true, true]
@@ -79,6 +93,7 @@
     "value": [true, false],
     "presented": [true, false],
     "answered": [true, false],
+    "elapsedSeconds": [true, false],
     "selected": [true, false],
     "rows": [true, true],
     "columns": [true, true]
@@ -87,6 +102,7 @@
     "value": [true, false],
     "presented": [true, false],
     "answered": [true, false],
+    "elapsedSeconds": [true, false],
     "optOut": [true, false],
     "rows": [true, true],
     "columns": [true, true]
@@ -95,6 +111,7 @@
     "value": [true, false],
     "presented": [true, false],
     "answered": [true, false],
+    "elapsedSeconds": [true, false],
     "optOut": [true, false],
     "rows": [true, true],
     "columns": [true, true]
@@ -103,22 +120,26 @@
     "most": [true, false],
     "least": [true, false],
     "answered": [true, false],
-    "presented": [true, false]
+    "presented": [true, false],
+    "elapsedSeconds": [true, false]
   },
   "conjoint": {
     "value": [true, false],
     "selected": [true, false],
     "none": [true, false],
     "answered": [true, false],
-    "presented": [true, false]
+    "presented": [true, false],
+    "elapsedSeconds": [true, false]
   },
   "textHighlight": {
     "value": [true, false],
     "answered": [true, false],
-    "presented": [true, false]
+    "presented": [true, false],
+    "elapsedSeconds": [true, false]
   },
   "display": {
-    "presented": [true, false]
+    "presented": [true, false],
+    "elapsedSeconds": [true, false]
   },
   "param": {
     "value": [true, false],
@@ -140,7 +161,8 @@
   },
   "custom": {
     "answered": [true, false],
-    "presented": [true, false]
+    "presented": [true, false],
+    "elapsedSeconds": [true, false]
   },
   "skip": {},
   "quota": {

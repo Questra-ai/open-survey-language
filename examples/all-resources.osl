@@ -89,9 +89,11 @@ quota "ageGroups" {
 # The visit questions, in a random order for each respondent.
 group "visitQuestions" {
   randomize = true
+  allowBack = true
 
   page "visit" {
     minSeconds = 3
+    allowBack  = false
 
     date "visited" {
       prompt    = "When did you last visit us?"
@@ -122,7 +124,7 @@ group "visitQuestions" {
 }
 
 var "drinkPrice" {
-  expression = lookup(design, "item", drink.value, "price")
+  expression = visit.elapsedSeconds != null ? lookup(design, "item", drink.value, "price") : lookup(design, "item", drink.value, "price")
 }
 
 rank "favourites" {
@@ -194,11 +196,12 @@ numberList "cups" {
 }
 
 text "email" {
-  prompt      = "If you would like a reply, what is your email address?"
-  placeholder = "name@example.com"
-  format      = "email"
-  maxLength   = 120
-  optional    = true
+  prompt       = "If you would like a reply, what is your email address?"
+  placeholder  = "name@example.com"
+  format       = "email"
+  maxLength    = 120
+  optional     = true
+  confirmation = [{ when = !email.answered, message = "Leave your email blank and continue without a reply?" }]
 }
 
 pick "tastings" {

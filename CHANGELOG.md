@@ -24,11 +24,12 @@ See the [specification](spec/README.md).
 - **Structure.** `metadata` holds the survey's `name`, source `locale`,
   optional `progressBar` (`true`, `false`, or `{ position, showPercentage }`),
   optional `allowBack`, and `defaultOutcomes`, and a survey has at most one. A `page` is one screen: its elements are nested blocks inside it, it takes
-  `minSeconds` and `when`, and it never holds another page. An element written
+  `minSeconds`, `allowBack` and `when`, exposes `elapsedSeconds`, and never holds another page. An element written
   outside any page is a page of its own; the survey's order is the order its
-  elements are written in. A `group` conditions (`when`) its nested children
+  elements are written in. A `group` conditions (`when`) its nested children,
+  sets `allowBack` for its screens when outside a page,
   and, with `randomize = true`, shuffles them. Nesting never changes an
-  element's name. A `forEach` repeats its body once per item of `over`, where
+  element's name. Every presented element also exposes `elapsedSeconds`. A `forEach` repeats its body once per item of `over`, where
   shuffling and filtering are written. The loop's name is the list of its
   passes, each with `item`, `index` and the body's elements: inside the body
   `brand.item` and `brand.index` are the current pass, anywhere else a pass is
@@ -41,7 +42,7 @@ See the [specification](spec/README.md).
   `max`, `minLength`, `maxLength`, `format`, `pattern`, `integer`, a date's
   `precision`), and on a list apply to each entry. `placeholder` and `optOut`
   are fields of the typed inputs. `validation` holds `{ expression, message }`
-  rules on every question; `messages` rewords the built-in failures, with only
+  rules and `confirmation` holds `{ when, message }` one-time soft prompts on every question; `messages` rewords the built-in failures, with only
   the keys an element's failures need. A `pattern` is limited to the
   regular-expression subset every engine shares, and is fixed text: a `${…}`
   slot or an expression in it is an error. `default`, `disabled` and

@@ -683,7 +683,8 @@ type Subject =
   | { kind: "when"; resource: Resource }
   | { kind: "skip"; name: string }
   | { kind: "terminate"; name: string }
-  | { kind: "validation"; name: string };
+  | { kind: "validation"; name: string }
+  | { kind: "confirmation"; name: string };
 
 type Context = {
   model: Model;
@@ -1202,9 +1203,9 @@ function choiceExits(r: Resource, path: string, ctx: Context): Fact[] {
 }
 
 /**
- * Each validation rule reads the proposed answer, which is new: no fact
- * about the element itself applies, the element's own `when` holds, and a
- * required answer is never empty.
+ * Each validation or confirmation rule reads the proposed answer, which is
+ * new: no fact about the element itself applies, the element's own `when`
+ * holds, and a required answer is never empty.
  */
 function judgeValidation(
   r: Resource,
@@ -1213,8 +1214,10 @@ function judgeValidation(
   ctx: Context,
 ) {
   const rules = (r as { validation?: { expression: string }[] }).validation;
+  const confirmations = (r as { confirmation?: { when: string }[] })
+    .confirmation;
   const name = nameOf(r);
-  if (!rules?.length || name === undefined) return;
+  if ((!rules?.length && !confirmations?.length) || name === undefined) return;
   let own = kill(state, new Set([name]));
   const when = whenOf(r);
   const whenNode = when === undefined ? undefined : parse(ctx, when);
@@ -1234,7 +1237,7 @@ function judgeValidation(
       `${name}.value`,
       value.filter((v) => !(v.k === "prim" && v.v === null)),
     );
-  rules.forEach((rule, i) => {
+  rules?.forEach((rule, i) => {
     const node = parse(ctx, rule.expression);
     if (!node || literal(node) !== undefined) return;
     judge(
@@ -1242,6 +1245,18 @@ function judgeValidation(
       `${path}.validation[${i}].expression`,
       own,
       { kind: "validation", name },
+      ctx,
+      overrides,
+    );
+  });
+  confirmations?.forEach((rule, i) => {
+    const node = parse(ctx, rule.when);
+    if (!node || literal(node) !== undefined) return;
+    judge(
+      node,
+      `${path}.confirmation[${i}].when`,
+      own,
+      { kind: "confirmation", name },
       ctx,
       overrides,
     );
@@ -1381,6 +1396,15 @@ function message(subject: Subject, always: boolean, facts: Fact[]): string {
       advice = always
         ? "Remove the rule, or check the routing before it."
         : "Fix the rule or the routing before it.";
+      break;
+    case "confirmation":
+      target = always ? "it would not prompt" : "it would prompt";
+      head = always
+        ? `this confirmation rule of \`${subject.name}\` prompts on every answer anyone who reaches it can give`
+        : `this confirmation rule of \`${subject.name}\` never prompts for any answer anyone who reaches it can give`;
+      advice = always
+        ? "Check the rule or the routing before it."
+        : "Remove the rule, or fix its `when` or the routing before it.";
       break;
   }
   // The routing first, then the answers it relies on.

@@ -11,6 +11,7 @@
     },
     "body": { "type": "array", "items": { "$ref": "#/$defs/__schema0" } },
     "randomize": { "type": "boolean", "const": true },
+    "allowBack": { "type": "boolean" },
     "when": { "type": "string", "minLength": 1 },
     "annotations": {
       "type": "object",
@@ -42,6 +43,7 @@
               "exclusiveMinimum": 0,
               "maximum": 9007199254740991
             },
+            "allowBack": { "type": "boolean" },
             "when": { "type": "string", "minLength": 1 },
             "annotations": {
               "type": "object",
@@ -135,6 +137,18 @@
                 "additionalProperties": false
               }
             },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
+                "additionalProperties": false
+              }
+            },
             "autoSet": {
               "type": "object",
               "properties": {
@@ -219,6 +233,18 @@
                   "message": { "type": "string" }
                 },
                 "required": ["expression"],
+                "additionalProperties": false
+              }
+            },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
                 "additionalProperties": false
               }
             },
@@ -307,6 +333,18 @@
                 "additionalProperties": false
               }
             },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
+                "additionalProperties": false
+              }
+            },
             "autoSet": {
               "type": "object",
               "properties": {
@@ -387,6 +425,18 @@
                 "additionalProperties": false
               }
             },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
+                "additionalProperties": false
+              }
+            },
             "autoSet": {
               "type": "object",
               "properties": {
@@ -464,6 +514,18 @@
                   "message": { "type": "string" }
                 },
                 "required": ["expression"],
+                "additionalProperties": false
+              }
+            },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
                 "additionalProperties": false
               }
             },
@@ -566,6 +628,18 @@
                 "additionalProperties": false
               }
             },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
+                "additionalProperties": false
+              }
+            },
             "autoSet": {
               "type": "object",
               "properties": {
@@ -658,6 +732,18 @@
                   "message": { "type": "string" }
                 },
                 "required": ["expression"],
+                "additionalProperties": false
+              }
+            },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
                 "additionalProperties": false
               }
             },
@@ -873,6 +959,18 @@
                 "additionalProperties": false
               }
             },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
+                "additionalProperties": false
+              }
+            },
             "messages": {
               "type": "object",
               "properties": { "required": { "type": "string" } },
@@ -1079,6 +1177,18 @@
                 "additionalProperties": false
               }
             },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
+                "additionalProperties": false
+              }
+            },
             "messages": {
               "type": "object",
               "properties": {
@@ -1253,6 +1363,18 @@
                   "message": { "type": "string" }
                 },
                 "required": ["expression"],
+                "additionalProperties": false
+              }
+            },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
                 "additionalProperties": false
               }
             },
@@ -1546,6 +1668,18 @@
                   "message": { "type": "string" }
                 },
                 "required": ["expression"],
+                "additionalProperties": false
+              }
+            },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
                 "additionalProperties": false
               }
             },
@@ -1857,6 +1991,18 @@
                 "additionalProperties": false
               }
             },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
+                "additionalProperties": false
+              }
+            },
             "autoSet": {
               "type": "object",
               "properties": {
@@ -2109,6 +2255,18 @@
                   "message": { "type": "string" }
                 },
                 "required": ["expression"],
+                "additionalProperties": false
+              }
+            },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
                 "additionalProperties": false
               }
             },
@@ -2410,6 +2568,18 @@
                 "additionalProperties": false
               }
             },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
+                "additionalProperties": false
+              }
+            },
             "autoSet": {
               "type": "object",
               "properties": {
@@ -2493,6 +2663,18 @@
                   "message": { "type": "string" }
                 },
                 "required": ["expression"],
+                "additionalProperties": false
+              }
+            },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
                 "additionalProperties": false
               }
             },
@@ -2583,6 +2765,18 @@
                   "message": { "type": "string" }
                 },
                 "required": ["expression"],
+                "additionalProperties": false
+              }
+            },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
                 "additionalProperties": false
               }
             },
@@ -2712,6 +2906,18 @@
                   "message": { "type": "string" }
                 },
                 "required": ["expression"],
+                "additionalProperties": false
+              }
+            },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
                 "additionalProperties": false
               }
             },
@@ -3166,6 +3372,18 @@
                   "message": { "type": "string" }
                 },
                 "required": ["expression"],
+                "additionalProperties": false
+              }
+            },
+            "confirmation": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "when": { "type": "string", "minLength": 1 },
+                  "message": { "type": "string" }
+                },
+                "required": ["when", "message"],
                 "additionalProperties": false
               }
             },

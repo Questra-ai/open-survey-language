@@ -14,7 +14,13 @@ const fieldsOf = (kind: string) => {
 describe("research element authoring", () => {
   it("offers each research element exactly its fields", () => {
     const element = ["annotations", "when"];
-    const question = ["prompt", "instructions", "validation", "messages"];
+    const question = [
+      "prompt",
+      "instructions",
+      "validation",
+      "confirmation",
+      "messages",
+    ];
     expect(fieldsOf("pick")).toEqual([
       "annotations",
       "balanceOn",

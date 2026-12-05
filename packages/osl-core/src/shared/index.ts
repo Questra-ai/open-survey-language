@@ -16,6 +16,7 @@ export * from "./choice-source.ts";
 export * from "./data-type.ts";
 export * from "./input-fields.ts";
 export * from "./constraint.ts";
+export * from "./confirmation.ts";
 export * from "./element-fields.ts";
 export * from "./highlight-text.ts";
 

@@ -38,8 +38,18 @@
     },
     "none": { "type": "boolean" },
     "answered": { "type": "boolean" },
-    "presented": { "type": "boolean" }
+    "presented": { "type": "boolean" },
+    "elapsedSeconds": {
+      "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+    }
   },
-  "required": ["value", "selected", "none", "answered", "presented"],
+  "required": [
+    "value",
+    "selected",
+    "none",
+    "answered",
+    "presented",
+    "elapsedSeconds"
+  ],
   "additionalProperties": false
 }

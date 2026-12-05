@@ -27,6 +27,7 @@ import type {
   Choice,
   ChoiceEntriesSource,
   ChoiceSource,
+  Confirmation,
   Constraint,
   DataType,
   Expression,
@@ -216,6 +217,7 @@ export type HclMapContext = {
 
   // Convenience pass-throughs for kinds that need raw shapes:
   asValidation(raw: unknown): Constraint[] | undefined;
+  asConfirmation(raw: unknown): Confirmation[] | undefined;
 };
 
 // ---------------------------------------------------------------------------

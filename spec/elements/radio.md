@@ -34,7 +34,7 @@ radio "transport" {
 }
 ```
 
-`instructions`, `optional`, `validation` and `messages` are as on every
+`instructions`, `optional`, `validation`, `confirmation` and `messages` are as on every
 question; `messages` takes only `required`, the wording shown when no choice
 is picked. [Initial values, editability and auto-set](../language.md#initial-values-editability-and-auto-set)
 defines `default`, `disabled` and `autoSet`; `when` shows the question only
@@ -47,14 +47,15 @@ in a [translation file](../language.md#translations).
 
 ## Outputs
 
-| Output      | What it is                                                                                           |
-| ----------- | ---------------------------------------------------------------------------------------------------- |
-| `value`     | The picked value, or null.                                                                           |
-| `selected`  | The picked choice as `{ value, label, otherText }`, or null. `otherText` is the write-in, else null. |
-| `choices`   | Its choices and groups in the order written, with their settings.                                    |
-| `shown`     | Its choices in the order this respondent saw them, groups opened in place.                           |
-| `answered`  | An answer was submitted.                                                                             |
-| `presented` | The question was shown.                                                                              |
+| Output           | What it is                                                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `value`          | The picked value, or null.                                                                                                          |
+| `selected`       | The picked choice as `{ value, label, otherText }`, or null. `otherText` is the write-in, else null.                                |
+| `choices`        | Its choices and groups in the order written, with their settings.                                                                   |
+| `shown`          | Its choices in the order this respondent saw them, groups opened in place.                                                          |
+| `answered`       | An answer was submitted.                                                                                                            |
+| `presented`      | The question was shown.                                                                                                             |
+| `elapsedSeconds` | Seconds spent on the screen showing this element from render to submission across visits; null when not presented or not submitted. |
 
 `selected.label` is the label as the respondent read it. `value` and
 `selected` are both null or name the same choice. A choice value is never

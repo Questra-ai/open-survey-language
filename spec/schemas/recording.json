@@ -23,6 +23,18 @@
         "additionalProperties": false
       }
     },
+    "confirmation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "when": { "type": "string", "minLength": 1 },
+          "message": { "type": "string" }
+        },
+        "required": ["when", "message"],
+        "additionalProperties": false
+      }
+    },
     "optional": { "type": "boolean" },
     "annotations": {
       "type": "object",

@@ -8,15 +8,19 @@ Generated from the canonical resource registry. Every current resource kind is i
 
 [page element guide](elements/page.md)
 
-One screen. Its elements are nested inside it and keep their own names; optional `minSeconds` and `when`.
+One screen. Its elements are nested inside it and keep their own names; optional `minSeconds`, `allowBack` and `when`. Exposes `.elapsedSeconds`.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `minSeconds`, `when`.
+Fields: `allowBack`, `annotations`, `minSeconds`, `when`.
 
-Output members: none. Reading any other member is an error.
+Output members: [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/page.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/page.ts)
+
+Output schema: [page](outputs/page.json). Cross-field refinements remain normative in the resource module.
+
+- **elapsedSeconds**: Seconds spent on this page from render to submission across visits; null when the page was not presented or has not been submitted. Example: `about.elapsedSeconds`.
 
 ## metadata
 
@@ -40,9 +44,9 @@ Text input. Collects a string, limited by minLength, maxLength, format and patte
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `format`, `instructions`, `maxLength`, `messages`, `minLength`, `optOut`, `optional`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `confirmation`, `default`, `disabled`, `format`, `instructions`, `maxLength`, `messages`, `minLength`, `optOut`, `optional`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/text.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text.ts)
 
@@ -56,6 +60,8 @@ Output schema: [text](outputs/text.json). Cross-field refinements remain normati
 
 - **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `city.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `city.elapsedSeconds`.
+
 ## number
 
 [number element guide](elements/number.md)
@@ -64,9 +70,9 @@ Number input. Collects a number, whole when integer = true, between min and max.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `placeholder`, `prefix`, `prompt`, `suffix`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `confirmation`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `placeholder`, `prefix`, `prompt`, `suffix`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/number.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/number.ts)
 
@@ -80,6 +86,8 @@ Output schema: [number](outputs/number.json). Cross-field refinements remain nor
 
 - **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `age.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `age.elapsedSeconds`.
+
 ## date
 
 [date element guide](elements/date.md)
@@ -88,9 +96,9 @@ Date input. Collects a date from a year down to a second (default day), between 
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optOut`, `optional`, `placeholder`, `precision`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `confirmation`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optOut`, `optional`, `placeholder`, `precision`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/date.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/date.ts)
 
@@ -104,6 +112,8 @@ Output schema: [date](outputs/date.json). Cross-field refinements remain normati
 
 - **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `visited.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `visited.elapsedSeconds`.
+
 ## time
 
 [time element guide](elements/time.md)
@@ -112,9 +122,9 @@ Time-of-day input with no date, to the hour, minute (default) or second, between
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optOut`, `optional`, `placeholder`, `precision`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `confirmation`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optOut`, `optional`, `placeholder`, `precision`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/time.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/time.ts)
 
@@ -128,6 +138,8 @@ Output schema: [time](outputs/time.json). Cross-field refinements remain normati
 
 - **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `woke.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `woke.elapsedSeconds`.
+
 ## textList
 
 [textList element guide](elements/textList.md)
@@ -136,9 +148,9 @@ Several text answers under one prompt, from minEntries (default 1) to maxEntries
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `format`, `instructions`, `maxEntries`, `maxLength`, `messages`, `minEntries`, `minLength`, `optOut`, `optional`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `confirmation`, `default`, `disabled`, `format`, `instructions`, `maxEntries`, `maxLength`, `messages`, `minEntries`, `minLength`, `optOut`, `optional`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/textList.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text-list.ts)
 
@@ -152,6 +164,8 @@ Output schema: [textList](outputs/textList.json). Cross-field refinements remain
 
 - **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `needs.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `needs.elapsedSeconds`.
+
 ## numberList
 
 [numberList element guide](elements/numberList.md)
@@ -160,9 +174,9 @@ Several number answers under one prompt, from minEntries (default 1) to maxEntri
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `default`, `disabled`, `instructions`, `integer`, `max`, `maxEntries`, `messages`, `min`, `minEntries`, `optOut`, `optional`, `placeholder`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `confirmation`, `default`, `disabled`, `instructions`, `integer`, `max`, `maxEntries`, `messages`, `min`, `minEntries`, `optOut`, `optional`, `placeholder`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/numberList.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/number-list.ts)
 
@@ -176,6 +190,8 @@ Output schema: [numberList](outputs/numberList.json). Cross-field refinements re
 
 - **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `ages.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `ages.elapsedSeconds`.
+
 ## recording
 
 [recording element guide](elements/recording.md)
@@ -184,9 +200,9 @@ Video or audio recording. The answer is `{ id, seconds }`; `audioOnly`, `minSeco
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `audioOnly`, `instructions`, `maxSeconds`, `messages`, `minSeconds`, `optOut`, `optional`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `audioOnly`, `confirmation`, `instructions`, `maxSeconds`, `messages`, `minSeconds`, `optOut`, `optional`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [transcript](expressions.md#transcript). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds), [transcript](expressions.md#transcript). Reading any other member is an error.
 
 [Complete normalized schema](schemas/recording.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/recording.ts)
 
@@ -200,6 +216,8 @@ Output schema: [recording](outputs/recording.json). Cross-field refinements rema
 
 - **presented**: Execution presented this element. Example: `Q22.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `Q22.elapsedSeconds`.
+
 - **transcript**: The text of the recording, where the platform transcribes it; null when there is no transcript, or none yet. Example: `Q22.transcript`.
 
 ## radio
@@ -210,9 +228,9 @@ Single-select input. Respondent picks one choice from a literal list or an expre
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `messages`, `optional`, `order`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `confirmation`, `default`, `disabled`, `instructions`, `messages`, `optional`, `order`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/radio.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/radio.ts)
 
@@ -230,6 +248,8 @@ Output schema: [radio](outputs/radio.json). Cross-field refinements remain norma
 
 - **presented**: Execution presented this element; false also permits an auto-set answer. Example: `pick.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `pick.elapsedSeconds`.
+
 ## checkbox
 
 [checkbox element guide](elements/checkbox.md)
@@ -238,9 +258,9 @@ Multi-select input. Requires at least one selection by default; optional permits
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `order`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `confirmation`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `order`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/checkbox.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/checkbox.ts)
 
@@ -258,6 +278,8 @@ Output schema: [checkbox](outputs/checkbox.json). Cross-field refinements remain
 
 - **presented**: Execution presented this element; false also permits an auto-set answer. Example: `pick.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `pick.elapsedSeconds`.
+
 ## rank
 
 [rank element guide](elements/rank.md)
@@ -266,9 +288,9 @@ Ranked input. Respondent ranks choices from a literal list or an expression, bou
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `choices`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `order`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `choices`, `confirmation`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `order`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/rank.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/rank.ts)
 
@@ -286,6 +308,8 @@ Output schema: [rank](outputs/rank.json). Cross-field refinements remain normati
 
 - **presented**: Execution presented this element; false also permits an auto-set answer. Example: `order.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `order.elapsedSeconds`.
+
 ## radioGrid
 
 [radioGrid element guide](elements/radioGrid.md)
@@ -294,9 +318,9 @@ Grid of single picks. Each row holds one pick from the columns; columnMin and co
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `columnMax`, `columnMin`, `columnOrder`, `columns`, `default`, `disabled`, `instructions`, `messages`, `optional`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `columnMax`, `columnMin`, `columnOrder`, `columns`, `confirmation`, `default`, `disabled`, `instructions`, `messages`, `optional`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/radioGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/radio-grid.ts)
 
@@ -314,6 +338,8 @@ Output schema: [radioGrid](outputs/radioGrid.json). Cross-field refinements rema
 
 - **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `taste.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `taste.elapsedSeconds`.
+
 ## checkboxGrid
 
 [checkboxGrid element guide](elements/checkboxGrid.md)
@@ -322,9 +348,9 @@ Grid of multiple picks. Each row holds one or more picks from the columns, betwe
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `columnMax`, `columnMin`, `columnOrder`, `columns`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `columnMax`, `columnMin`, `columnOrder`, `columns`, `confirmation`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/checkboxGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/checkbox-grid.ts)
 
@@ -342,6 +368,8 @@ Output schema: [checkboxGrid](outputs/checkboxGrid.json). Cross-field refinement
 
 - **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `seen.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `seen.elapsedSeconds`.
+
 ## numberGrid
 
 [numberGrid element guide](elements/numberGrid.md)
@@ -350,9 +378,9 @@ Grid of numbers. Each cell holds a number, limited by integer, min and max; rowS
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `columnOrder`, `columnSum`, `columns`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `prefix`, `prompt`, `rowOrder`, `rowSum`, `rows`, `suffix`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `columnOrder`, `columnSum`, `columns`, `confirmation`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `prefix`, `prompt`, `rowOrder`, `rowSum`, `rows`, `suffix`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [rows](expressions.md#rows), [columns](expressions.md#columns). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds), [rows](expressions.md#rows), [columns](expressions.md#columns). Reading any other member is an error.
 
 [Complete normalized schema](schemas/numberGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/number-grid.ts)
 
@@ -366,6 +394,8 @@ Output schema: [numberGrid](outputs/numberGrid.json). Cross-field refinements re
 
 - **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `spend.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `spend.elapsedSeconds`.
+
 - **rows**: Its rows and row groups in the order written, with their settings. No respondent state. Example: `[for r in spend.rows : r.label]`.
 
 - **columns**: Its columns and column groups in the order written, with their settings. No respondent state. Example: `[for c in spend.columns : c.label]`.
@@ -378,9 +408,9 @@ Grid of text. Each cell holds text, limited by minLength, maxLength, format and 
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `autoSet`, `columnOrder`, `columns`, `default`, `disabled`, `format`, `instructions`, `maxLength`, `messages`, `minLength`, `optOut`, `optional`, `pattern`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
+Fields: `annotations`, `autoSet`, `columnOrder`, `columns`, `confirmation`, `default`, `disabled`, `format`, `instructions`, `maxLength`, `messages`, `minLength`, `optOut`, `optional`, `pattern`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [rows](expressions.md#rows), [columns](expressions.md#columns). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds), [rows](expressions.md#rows), [columns](expressions.md#columns). Reading any other member is an error.
 
 [Complete normalized schema](schemas/textGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text-grid.ts)
 
@@ -394,6 +424,8 @@ Output schema: [textGrid](outputs/textGrid.json). Cross-field refinements remain
 
 - **presented**: Execution presented this element; false also for an answer recorded by autoSet. Example: `contacts.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `contacts.elapsedSeconds`.
+
 - **rows**: Its rows and row groups in the order written, with their settings. No respondent state. Example: `[for r in contacts.rows : r.label]`.
 
 - **columns**: Its columns and column groups in the order written, with their settings. No respondent state. Example: `[for c in contacts.columns : c.label]`.
@@ -406,9 +438,9 @@ One MaxDiff screen. The respondent picks the most and the least of a set of item
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `instructions`, `items`, `leastLabel`, `messages`, `mostLabel`, `prompt`, `set`, `validation`, `when`.
+Fields: `annotations`, `confirmation`, `instructions`, `items`, `leastLabel`, `messages`, `mostLabel`, `prompt`, `set`, `validation`, `when`.
 
-Output members: [most](expressions.md#most), [least](expressions.md#least), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [most](expressions.md#most), [least](expressions.md#least), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/maxdiff.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/maxdiff.ts)
 
@@ -422,6 +454,8 @@ Output schema: [maxdiff](outputs/maxdiff.json). Cross-field refinements remain n
 
 - **presented**: Execution presented this element. Example: `priorities.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `priorities.elapsedSeconds`.
+
 ## conjoint
 
 [conjoint element guide](elements/conjoint.md)
@@ -430,9 +464,9 @@ One choice-based conjoint screen. The respondent chooses one of the current task
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `attributes`, `instructions`, `messages`, `noneLabel`, `profiles`, `prompt`, `validation`, `when`.
+Fields: `annotations`, `attributes`, `confirmation`, `instructions`, `messages`, `noneLabel`, `profiles`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [selected](expressions.md#selected), [none](expressions.md#none), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [none](expressions.md#none), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/conjoint.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/conjoint.ts)
 
@@ -448,6 +482,8 @@ Output schema: [conjoint](outputs/conjoint.json). Cross-field refinements remain
 
 - **presented**: Execution presented this element. Example: `preferred.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `preferred.elapsedSeconds`.
+
 ## textHighlight
 
 [textHighlight element guide](elements/textHighlight.md)
@@ -456,9 +492,9 @@ Text highlighter. The respondent marks units of a passage with pens: `text` writ
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `instructions`, `markers`, `max`, `messages`, `min`, `optional`, `prompt`, `text`, `validation`, `when`.
+Fields: `annotations`, `confirmation`, `instructions`, `markers`, `max`, `messages`, `min`, `optional`, `prompt`, `text`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [value](expressions.md#value), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/textHighlight.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text-highlight.ts)
 
@@ -470,23 +506,27 @@ Output schema: [textHighlight](outputs/textHighlight.json). Cross-field refineme
 
 - **presented**: Execution presented this element. Example: `Q20.presented`.
 
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `Q20.elapsedSeconds`.
+
 ## display
 
 [display element guide](elements/display.md)
 
-Shows Markdown `content` and collects nothing. Exposes `.presented`.
+Shows Markdown `content` and collects nothing. Exposes `.presented` and `.elapsedSeconds`.
 
 HCL form: one quoted identifier label.
 
 Fields: `annotations`, `content`, `when`.
 
-Output members: [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/display.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/display.ts)
 
 Output schema: [display](outputs/display.json). Cross-field refinements remain normative in the resource module.
 
 - **presented**: True when the display was shown to the respondent: execution reached it and its `when` held. Example: `intro.presented`.
+
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `intro.elapsedSeconds`.
 
 ## param
 
@@ -616,9 +656,9 @@ Something no other element describes: a `component` the host renders, given `pro
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `component`, `instructions`, `messages`, `optional`, `outputs`, `prompt`, `props`, `validation`, `when`.
+Fields: `annotations`, `component`, `confirmation`, `instructions`, `messages`, `optional`, `outputs`, `prompt`, `props`, `validation`, `when`.
 
-Output members: [answered](expressions.md#answered), [presented](expressions.md#presented). Reading any other member is an error.
+Output members: [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/custom.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/custom.ts)
 
@@ -627,6 +667,8 @@ Output schema: [custom](outputs/custom.json). Cross-field refinements remain nor
 - **answered**: The component returned its outputs and they were accepted: each matched its schema and every `validation` rule held. Example: `Q5.answered`.
 
 - **presented**: Execution presented this element: it was reached and its `when` held. Example: `Q5.presented`.
+
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `Q5.elapsedSeconds`.
 
 ## skip
 
@@ -702,11 +744,11 @@ Output schema: [forEach](outputs/forEach.json). Cross-field refinements remain n
 
 [group element guide](elements/group.md)
 
-Group. Orders and conditions its nested children; optional `randomize` shuffles them without renaming them, and `when` skips them all.
+Group. Orders and conditions its nested children; optional `randomize` shuffles them without renaming them, `allowBack` sets back-navigation for its screens, and `when` skips them all.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `randomize`, `when`.
+Fields: `allowBack`, `annotations`, `randomize`, `when`.
 
 Output members: [presented](expressions.md#presented). Reading any other member is an error.
 

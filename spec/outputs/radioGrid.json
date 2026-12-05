@@ -211,8 +211,19 @@
       }
     },
     "answered": { "type": "boolean" },
-    "presented": { "type": "boolean" }
+    "presented": { "type": "boolean" },
+    "elapsedSeconds": {
+      "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+    }
   },
-  "required": ["value", "selected", "rows", "columns", "answered", "presented"],
+  "required": [
+    "value",
+    "selected",
+    "rows",
+    "columns",
+    "answered",
+    "presented",
+    "elapsedSeconds"
+  ],
   "additionalProperties": false
 }

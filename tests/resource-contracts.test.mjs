@@ -33,7 +33,7 @@ const baseline = JSON.parse(
 test("every kind keeps its output applicability and cardinality contract", () => {
   assert.deepEqual(
     RESOURCE_KINDS.map((r) => r.kind).sort(),
-    ["page", ...Object.keys(baseline)].sort(),
+    Object.keys(baseline).sort(),
   );
   for (const r of RESOURCE_KINDS) {
     const expected = {
@@ -126,7 +126,13 @@ test("registry schemas and input metadata cover every fixture resource, includin
             false,
             r.kind,
           );
-        for (const f of ["prompt", "validation", "autoSet", "optional"])
+        for (const f of [
+          "prompt",
+          "validation",
+          "confirmation",
+          "autoSet",
+          "optional",
+        ])
           assert.equal(
             hclAttributesForKind(r.kind).has(f),
             !omitted[r.kind]?.includes(f),

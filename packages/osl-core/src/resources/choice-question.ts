@@ -61,6 +61,7 @@ export function choiceQuestionFields<L extends z.ZodType>(
     ),
     instructions: INPUT_FIELDS.instructions,
     validation: INPUT_FIELDS.validation,
+    confirmation: INPUT_FIELDS.confirmation,
     messages: messagesSchema(CHOICE_MESSAGE_KEYS[kind]).optional(),
     autoSet: INPUT_FIELDS.autoSet,
     default: INPUT_FIELDS.default,
@@ -177,7 +178,7 @@ export function choiceValueType(
   return memberType(choiceSourceType(resource.choices, ctx), "value");
 }
 
-/** `choices`, `shown`, `answered` and `presented`, for the element's own schemas. */
+/** `choices`, `shown`, `answered`, `presented` and `elapsedSeconds`, for the element's own schemas. */
 export function choiceQuestionOutputs<
   R extends ChoiceQuestionCommon,
   E extends z.ZodType,
@@ -210,6 +211,12 @@ export function choiceQuestionOutputs<
       description:
         "Execution presented this element; false also permits an auto-set answer.",
       example: `${name}.presented`,
+    },
+    elapsedSeconds: {
+      schema: z.number().nonnegative().nullable(),
+      description:
+        "Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted.",
+      example: `${name}.elapsedSeconds`,
     },
   };
 }

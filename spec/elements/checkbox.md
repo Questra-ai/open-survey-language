@@ -41,8 +41,7 @@ required question; on an optional one it starts the question empty. A
 nonempty default must respect `min`, `max`, the choices and exclusivity.
 
 `messages` accepts `required` (nothing picked) and `range` (a nonempty answer
-with fewer picks than `min` or more than `max`). `instructions`, `optional`
-and `validation` are as on every question; a `validation` rule reads the
+with fewer picks than `min` or more than `max`). `instructions`, `optional`, `validation` and `confirmation` are as on every question; a `validation` or `confirmation` rule reads the
 proposed list of picks as `sports.value`.
 [Initial values, editability and auto-set](../language.md#initial-values-editability-and-auto-set)
 defines `default`, `disabled` and `autoSet`; `when` shows the question only
@@ -55,14 +54,15 @@ Its human-readable fields are translated in a
 
 ## Outputs
 
-| Output      | What it is                                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------------------- |
-| `value`     | The picked values in the order picked, or null. An optional submitted empty answer is `[]`.             |
-| `selected`  | The picked choices as `{ value, label, otherText }` records, in the order picked; `[]` when unanswered. |
-| `choices`   | Its choices and groups in the order written, with their settings.                                       |
-| `shown`     | Its choices in the order this respondent saw them, groups opened in place.                              |
-| `answered`  | An answer (including an empty one) was submitted.                                                       |
-| `presented` | The question was shown.                                                                                 |
+| Output           | What it is                                                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `value`          | The picked values in the order picked, or null. An optional submitted empty answer is `[]`.                                         |
+| `selected`       | The picked choices as `{ value, label, otherText }` records, in the order picked; `[]` when unanswered.                             |
+| `choices`        | Its choices and groups in the order written, with their settings.                                                                   |
+| `shown`          | Its choices in the order this respondent saw them, groups opened in place.                                                          |
+| `answered`       | An answer (including an empty one) was submitted.                                                                                   |
+| `presented`      | The question was shown.                                                                                                             |
+| `elapsedSeconds` | Seconds spent on the screen showing this element from render to submission across visits; null when not presented or not submitted. |
 
 | State                           | `value`       | `selected`          | `answered` |
 | ------------------------------- | ------------- | ------------------- | ---------- |

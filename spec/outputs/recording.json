@@ -30,8 +30,18 @@
     },
     "answered": { "type": "boolean" },
     "presented": { "type": "boolean" },
+    "elapsedSeconds": {
+      "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+    },
     "transcript": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
   },
-  "required": ["value", "optOut", "answered", "presented", "transcript"],
+  "required": [
+    "value",
+    "optOut",
+    "answered",
+    "presented",
+    "elapsedSeconds",
+    "transcript"
+  ],
   "additionalProperties": false
 }

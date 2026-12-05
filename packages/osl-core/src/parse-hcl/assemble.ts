@@ -39,6 +39,7 @@ import {
 } from "./interp.ts";
 import type { ScannedAttribute, ScannedBlock } from "./scanner.ts";
 import {
+  asConfirmation,
   asValidation,
   mapChoice,
   mapChoiceEntries,
@@ -285,6 +286,7 @@ function makeHclMapContext(): HclMapContext {
     mapChoiceEntries,
     mapChoice,
     asValidation,
+    asConfirmation,
   };
   return ctx;
 }

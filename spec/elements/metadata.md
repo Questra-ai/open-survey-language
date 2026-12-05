@@ -57,7 +57,9 @@ its own default.
   - `position` is `"top"` or `"bottom"` (optional; omitted defers to the host).
   - `showPercentage` is `true` or `false` (optional; omitted defers to the host).
 - `allowBack` is `true` (allow respondents to return to earlier pages) or
-  `false` (disallow going back).
+  `false` (disallow going back). An outer [`group`](group.md) or a
+  [`page`](page.md) may override it for its own screens; see
+  [back-navigation](../language.md#back-navigation).
 
 ```hcl
 metadata {

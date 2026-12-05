@@ -39,10 +39,13 @@ text "comments" {
 ```
 
 `minSeconds` is the least time, in seconds, a respondent stays on the page: a
-positive integer. `when` skips the whole page when it is false.
+positive integer. `allowBack` (`true` or `false`) overrides enclosing `group`
+and `metadata` [back-navigation](../language.md#back-navigation) for this
+screen. `when` skips the whole page when it is false.
 
 A page holds questions, [`display`](display.md), [`var`](var.md) and
-[`group`](group.md) (to shuffle elements within the screen). It never holds
+[`group`](group.md) (to shuffle elements within the screen; a group inside a
+page cannot set `allowBack`). It never holds
 another page, at any depth, nor a `forEach`, routing, or another data, design
 or declaration element: each is an error. A page may sit at the top level, in
 a `group` or in a `forEach` body. A page with no element in it shows nothing.
@@ -56,7 +59,11 @@ A page has no human-readable fields of its own.
 
 ## Outputs
 
-None. Its elements keep their own.
+| Output           | What it is                                                                                                                    |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `elapsedSeconds` | Seconds spent on this page from render to submission across visits; null when the page was not presented or is not submitted. |
+
+Its elements keep their own outputs.
 
 The name `minSeconds` is one of the specification's
 [open items](../README.md#open-items).

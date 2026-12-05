@@ -3,8 +3,11 @@
   "type": "object",
   "properties": {
     "answered": { "type": "boolean" },
-    "presented": { "type": "boolean" }
+    "presented": { "type": "boolean" },
+    "elapsedSeconds": {
+      "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+    }
   },
-  "required": ["answered", "presented"],
+  "required": ["answered", "presented", "elapsedSeconds"],
   "additionalProperties": false
 }

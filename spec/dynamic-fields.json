@@ -48,6 +48,17 @@
         "scope": "resource"
       },
       {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
         "path": "autoSet.when",
         "kind": "expression",
         "expected": "boolean",
@@ -97,6 +108,17 @@
       },
       {
         "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
         "kind": "content",
         "scope": "resource"
       },
@@ -151,6 +173,17 @@
       },
       {
         "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
         "kind": "content",
         "scope": "resource"
       },
@@ -219,6 +252,17 @@
         "scope": "resource"
       },
       {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
         "path": "autoSet.when",
         "kind": "expression",
         "expected": "boolean",
@@ -283,6 +327,17 @@
         "scope": "resource"
       },
       {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
         "path": "autoSet.when",
         "kind": "expression",
         "expected": "boolean",
@@ -336,6 +391,17 @@
         "scope": "resource"
       },
       {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
         "path": "autoSet.when",
         "kind": "expression",
         "expected": "boolean",
@@ -384,6 +450,17 @@
       },
       {
         "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
         "kind": "content",
         "scope": "resource"
       },
@@ -687,6 +764,17 @@
       },
       {
         "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
         "kind": "content",
         "scope": "resource"
       },
@@ -1026,6 +1114,17 @@
         "kind": "content",
         "scope": "resource"
       },
+      {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
       { "path": "messages.required", "kind": "content", "scope": "resource" },
       { "path": "messages.range", "kind": "content", "scope": "resource" },
       {
@@ -1273,6 +1372,17 @@
       },
       {
         "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
         "kind": "content",
         "scope": "resource"
       },
@@ -1700,6 +1810,17 @@
       },
       {
         "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
         "kind": "content",
         "scope": "resource"
       },
@@ -2135,6 +2256,17 @@
         "scope": "resource"
       },
       {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
         "path": "autoSet.when",
         "kind": "expression",
         "expected": "boolean",
@@ -2487,6 +2619,17 @@
       },
       {
         "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
         "kind": "content",
         "scope": "resource"
       },
@@ -2863,6 +3006,17 @@
         "scope": "resource"
       },
       {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
         "path": "autoSet.when",
         "kind": "expression",
         "expected": "boolean",
@@ -2911,6 +3065,17 @@
       },
       {
         "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
         "kind": "content",
         "scope": "resource"
       },
@@ -2991,6 +3156,17 @@
       },
       {
         "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
         "kind": "content",
         "scope": "resource"
       },
@@ -3139,6 +3315,17 @@
         "kind": "content",
         "scope": "resource"
       },
+      {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
       { "path": "messages.required", "kind": "content", "scope": "resource" },
       { "path": "messages.range", "kind": "content", "scope": "resource" },
       {
@@ -3283,6 +3470,17 @@
       },
       {
         "path": "validation[*].message",
+        "kind": "content",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      },
+      {
+        "path": "confirmation[*].message",
         "kind": "content",
         "scope": "resource"
       },

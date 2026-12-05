@@ -36,17 +36,18 @@ Each of these is an error. Because the same syntax is a hyperlink in ordinary Ma
 
 `min` and `max` count the units marked. `min` is a positive integer, defaulting to 1, and must not exceed `max` or the number of units. Only `optional = true` lets a respondent continue with nothing marked.
 
-It accepts `prompt`, `instructions`, `optional`, `validation` (rules written as expressions) and `messages`, with the keys `required` and `range`. A field this page does not list is an unknown attribute on this element.
+It accepts `prompt`, `instructions`, `optional`, `validation`, `confirmation` and `messages`, with the keys `required` and `range`. A field this page does not list is an unknown attribute on this element.
 
 Like every element, it accepts [`annotations`](../language.md#annotations). Its human-readable fields are translated in a [translation file](../language.md#translations): `prompt`, `instructions`, `text`, `markers.<value>.label` and `messages.<failure>`. A translator keeps the link syntax and may move a unit or change its wording, but a translation of `text` must keep the same unit keys as the source; a missing or an extra key is an error that names the unit.
 
 ## Outputs
 
-| Output      | What it is                                                                                                                                                        |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`     | Each unit's key mapped to the value of the marker applied to it, or null for an unmarked unit, as in `Q20.value.stains`; null when the question was not answered. |
-| `answered`  | An answer was submitted.                                                                                                                                          |
-| `presented` | The question was shown.                                                                                                                                           |
+| Output           | What it is                                                                                                                                                        |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`          | Each unit's key mapped to the value of the marker applied to it, or null for an unmarked unit, as in `Q20.value.stains`; null when the question was not answered. |
+| `answered`       | An answer was submitted.                                                                                                                                          |
+| `presented`      | The question was shown.                                                                                                                                           |
+| `elapsedSeconds` | Seconds spent on the screen showing this element from render to submission across visits; null when not presented or not submitted.                               |
 
 Keys survive edits and translations, so answers line up across both. Reading a unit the passage does not have is an error.
 

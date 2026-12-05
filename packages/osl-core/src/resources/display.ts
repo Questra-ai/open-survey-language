@@ -32,13 +32,19 @@ const members = {
       "True when the display was shown to the respondent: execution reached it and its `when` held.",
     example: "intro.presented",
   },
+  elapsedSeconds: {
+    schema: z.number().nonnegative().nullable(),
+    description:
+      "Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted.",
+    example: "intro.elapsedSeconds",
+  },
 };
 
 export const displayKind = defineResource<DisplayResource>({
   kind: "display",
   schema: DisplayResourceSchema,
   description:
-    "Shows Markdown `content` and collects nothing. Exposes `.presented`.",
+    "Shows Markdown `content` and collects nothing. Exposes `.presented` and `.elapsedSeconds`.",
   authoring: "named",
   members,
   fromHcl(label, body, ctx) {

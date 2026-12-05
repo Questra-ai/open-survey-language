@@ -162,10 +162,10 @@ describe("custom", () => {
     ]);
   });
 
-  it("reserves answered and presented, which every custom element has", async () => {
+  it("reserves answered, presented and elapsedSeconds, which every custom element has", async () => {
     expect(
       await schemaIssues(
-        'custom "Q5" {\n component = "acme/w"\n outputs = {\n  answered = { type = "string" }\n  presented = { type = "string" }\n }\n}',
+        'custom "Q5" {\n component = "acme/w"\n outputs = {\n  answered = { type = "string" }\n  presented = { type = "string" }\n  elapsedSeconds = { type = "number" }\n }\n}',
       ),
     ).toEqual([
       [
@@ -175,6 +175,10 @@ describe("custom", () => {
       [
         [0, "outputs", "presented"],
         'an output cannot be named "presented": every custom element has `.presented`',
+      ],
+      [
+        [0, "outputs", "elapsedSeconds"],
+        'an output cannot be named "elapsedSeconds": every custom element has `.elapsedSeconds`',
       ],
     ]);
   });

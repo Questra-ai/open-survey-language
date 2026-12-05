@@ -100,7 +100,7 @@ ${show("slider != null || length(brands) > 0")}`),
         "program[2].when",
         "low",
         [
-          'custom "slider" has no value: read one of its members (`slider.answered`, `slider.presented`, `slider.position`)',
+          'custom "slider" has no value: read one of its members (`slider.answered`, `slider.presented`, `slider.elapsedSeconds`, `slider.position`)',
           'choiceList "brands" has no value: read one of its members (`brands.choices`)',
         ],
       ],

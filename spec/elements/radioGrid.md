@@ -6,7 +6,7 @@ Asks one question across several rows; each row holds one pick from the columns,
 
 ## Fields
 
-Configure a nonempty `prompt`, `rows` and `columns`, optional `rowOrder` and `columnOrder`, boolean validation predicates and shared input behavior.
+Configure a nonempty `prompt`, `rows` and `columns`, optional `rowOrder` and `columnOrder`, boolean `validation` predicates, `confirmation` prompts and shared input behavior (`instructions`, `optional`, `default`, `disabled`, `autoSet`).
 
 ```hcl
 radioGrid "taste" {
@@ -43,14 +43,15 @@ A card sort collects the same data as a grid: each card is a row and each catego
 
 ## Outputs
 
-| Output      | What it is                                                                                                        |
-| ----------- | ----------------------------------------------------------------------------------------------------------------- |
-| `value`     | A record of the picked column value of each row, keyed by row value: `taste.value["sweet"]`. A blank row is null. |
-| `selected`  | A record of the picked column of each row as `{ value, label }`: `taste.selected["sweet"].label`.                 |
-| `rows`      | Its rows and row groups in the order written, with their settings.                                                |
-| `columns`   | Its columns and column groups in the order written, with their settings.                                          |
-| `answered`  | An answer was submitted.                                                                                          |
-| `presented` | The question was shown.                                                                                           |
+| Output           | What it is                                                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `value`          | A record of the picked column value of each row, keyed by row value: `taste.value["sweet"]`. A blank row is null.                   |
+| `selected`       | A record of the picked column of each row as `{ value, label }`: `taste.selected["sweet"].label`.                                   |
+| `rows`           | Its rows and row groups in the order written, with their settings.                                                                  |
+| `columns`        | Its columns and column groups in the order written, with their settings.                                                            |
+| `answered`       | An answer was submitted.                                                                                                            |
+| `presented`      | The question was shown.                                                                                                             |
+| `elapsedSeconds` | Seconds spent on the screen showing this element from render to submission across visits; null when not presented or not submitted. |
 
 `value` and `selected` are null before submission. A row is read by its value, never by position. The member set is closed: any other member is an error.
 

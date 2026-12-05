@@ -33,7 +33,8 @@ choice's `value`, a group's `key` or an inline table cell is a `parse` error
 located at the list that holds it.
 
 Routing diagnostics: a `when` of a presented element, `page` or `group`, the
-`when` of a `skip` or `terminate`, or a `validation` expression that the
+`when` of a `skip` or `terminate`, a `validation` expression, or a
+`confirmation` `when` that the
 routing before it decides for everyone who reaches it is a
 `condition-always-true` or `condition-always-false` warning, located at the
 condition. The message names the routing that decides it. See

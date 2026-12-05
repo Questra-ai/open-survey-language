@@ -33,12 +33,13 @@ export function researchQuestionFields(
     ),
     instructions: INPUT_FIELDS.instructions,
     validation: INPUT_FIELDS.validation,
+    confirmation: INPUT_FIELDS.confirmation,
     messages: messagesSchema(messageKeys).optional(),
     ...ELEMENT_FIELDS,
   };
 }
 
-/** HCL → IR for `prompt`, `instructions`, `validation`, `messages` and the element fields. */
+/** HCL → IR for `prompt`, `instructions`, `validation`, `confirmation`, `messages` and the element fields. */
 export function readResearchQuestionFields(
   kind: string,
   name: string,
@@ -47,13 +48,16 @@ export function readResearchQuestionFields(
 ): Record<string, unknown> {
   if (body.prompt === undefined)
     throw new Error(`${kind} "${name}" requires prompt`);
-  const { prompt, instructions, validation } = readInputFields(
+  const { prompt, instructions, validation, confirmation } = readInputFields(
     kind,
     name,
     {
       prompt: body.prompt,
       instructions: body.instructions,
       ...(body.validation !== undefined ? { validation: body.validation } : {}),
+      ...(body.confirmation !== undefined
+        ? { confirmation: body.confirmation }
+        : {}),
     },
     ctx,
   );
@@ -61,6 +65,7 @@ export function readResearchQuestionFields(
     prompt,
     ...(instructions !== undefined ? { instructions } : {}),
     ...(validation !== undefined ? { validation } : {}),
+    ...(confirmation !== undefined ? { confirmation } : {}),
     ...(body.messages !== undefined
       ? { messages: readMessages(body.messages, ctx) }
       : {}),
@@ -134,7 +139,7 @@ export const NullableLabelledValueSchema = z
   .strict()
   .nullable();
 
-/** `answered` and `presented`. */
+/** `answered`, `presented` and `elapsedSeconds`. */
 export function researchQuestionStatus(name: string) {
   return {
     answered: {
@@ -147,12 +152,23 @@ export function researchQuestionStatus(name: string) {
       description: "Execution presented this element.",
       example: `${name}.presented`,
     },
+    elapsedSeconds: {
+      schema: z.number().nonnegative().nullable(),
+      description:
+        "Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted.",
+      example: `${name}.elapsedSeconds`,
+    },
   };
 }
 
-/** Declares the question in scope and visits its validation rules. */
+/** Declares the question in scope and visits its validation and confirmation rules. */
 export function verifyResearchQuestion(
-  resource: { kind: string; name: string; validation?: unknown[] },
+  resource: {
+    kind: string;
+    name: string;
+    validation?: unknown[];
+    confirmation?: unknown[];
+  },
   ctx: VerifyContext,
 ): void {
   ctx.scope.declared.set(
@@ -161,6 +177,8 @@ export function verifyResearchQuestion(
   );
   for (const [i] of (resource.validation ?? []).entries())
     ctx.visit(`${ctx.path}.validation[${i}]`);
+  for (const [i] of (resource.confirmation ?? []).entries())
+    ctx.visit(`${ctx.path}.confirmation[${i}]`);
 }
 
 /** IR → HCL with the labelled list `field` as written: a list or an expression. */

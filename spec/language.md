@@ -74,7 +74,10 @@ for structure, `display` for content, `choiceList` and `table` for data,
 `pick` for giving items and research designs, and `skip`, `terminate`, `quota` and `outcome`
 for routing and outcomes. `answered` is true once an answer (or an opt-out) is
 submitted; `presented` is true when the element was shown. A question that
-`autoSet` answers is answered without being presented.
+`autoSet` answers is answered without being presented. Every `page` and every
+presented element also exposes `elapsedSeconds`: the seconds spent on that
+screen from render to submission across visits, or `null` when it was not
+presented or its screen has not been submitted.
 
 ## Expressions and references
 
@@ -238,8 +241,8 @@ honour.
 Any element outside a loop may be read from anywhere outside a loop, before or
 after it is written: what it holds at that point is whatever has been
 answered. Inside a `forEach` body the loop's own [handle](#loops) and the
-body's elements are in scope as well. A `validation` rule reads the element's
-own proposed answer through its name. A choice's `when` cannot depend on its
+body's elements are in scope as well. A `validation` or `confirmation` rule
+reads the element's own proposed answer through its name. A choice's `when` cannot depend on its
 own question's answer. Unknown names, wrong member use, references to values
 that cannot exist yet, and wrong argument counts and types are checked
 wherever they can be decided from the text.
@@ -511,10 +514,10 @@ unlabelled answers of one type: [`textList`](elements/textList.md) and
   translatable and is not an answer.
 - `optOut`: a list of `{ value, label }` entries, such as
   `[{ value = "dk", label = "Don't know" }]`. Ticking one clears the answer,
-  skips validation and satisfies a required question; its value is recorded
+  skips validation and confirmation, and satisfies a required question; its value is recorded
   in the `optOut` output and `value` stays null. Values are unique, by type
   and value, as choice values are.
-- `validation` and `messages`, described below.
+- `validation`, `confirmation` and `messages`, described below.
 
 Simple limits are plain fields, and each applies only where this table
 allows. A field on another element is an unknown attribute.
@@ -524,7 +527,7 @@ allows. A field on another element is an unknown attribute.
 | `format`, `pattern`, `minLength`, `maxLength` | Yes                            | No                                   | No             |
 | `min`, `max`                                  | No                             | Yes                                  | Yes            |
 | `integer`                                     | No                             | Yes                                  | No             |
-| `validation`, `messages`                      | Yes                            | Yes                                  | Yes            |
+| `validation`, `confirmation`, `messages`      | Yes                            | Yes                                  | Yes            |
 
 On a [grid](#grids) these fields apply to each cell. On the list forms they
 apply to each answer. How many answers a list takes is `minEntries` and
@@ -548,6 +551,15 @@ optional `message`. Every element that has `validation` takes this one form.
 The expression is boolean and reads the proposed answer through the element's
 own name; on a list it reads the whole list. A rule with a message shows it
 when the rule fails.
+
+`confirmation` is a list of one-time soft prompts, each `{ when, message }`
+with both fields required. Every question accepts it. Built-in limits and
+`validation` run first; once the submission is valid, any unprompted
+`confirmation` rule whose boolean `when` holds in the same proposed-answer
+scope keeps the respondent on the screen and shows `message`. Resubmitting
+does not prompt for an already-shown rule again; if the respondent edits the
+answer and triggers a different rule that has not yet prompted, that rule
+prompts once. Each message is translatable, keyed `confirmation.<n>.message`.
 
 `messages` replaces the wording of a built-in failure: `required` (no answer;
 on a list, fewer answers than `minEntries`), `range` (outside `min`/`max`),
@@ -725,6 +737,24 @@ C is a group of pages; inside a page it shuffles them within that screen, so
 shuffling Q5 to Q7 on one screen is a page holding a group. The elements of a
 page keep their written order unless a group shuffles them.
 
+### Back-navigation
+
+`allowBack` (`true` or `false`) may be written on `metadata`, an outer
+`group`, and `page`. For any screen, the nearest setting wins: the `page`'s
+own `allowBack`, else the innermost enclosing `group` that sets `allowBack`,
+else `metadata.allowBack`, else the host's default. Writing `allowBack` on a
+`group` nested inside a `page` is an error, because back-navigation applies to
+a whole screen.
+
+A screen whose effective `allowBack` is `false` disables going back from that
+screen and acts as a one-way boundary: later screens, even when their own
+effective `allowBack` is `true`, cannot navigate back onto or across a screen
+whose effective `allowBack` was `false`. When a respondent goes back to an
+earlier screen, previously submitted answers on revisited screens stay filled
+in and per-respondent orders remain fixed; if changing an answer alters
+downstream `when`, `autoSet`, `skip` or `forEach` paths, any element skipped on
+the new path resets to its unanswered, unpresented state.
+
 ### Loops
 
 A [`forEach`](elements/forEach.md) repeats its body once per item of `over`
@@ -820,9 +850,10 @@ The verifier reports such a condition as a warning at the condition, and names
 the routing that decides it. `condition-always-true` is a condition that holds
 for everyone who reaches it: a `when` that hides no one, a skip that always
 jumps, a terminate that ends everyone who reaches it, a validation rule that
-every answer passes. `condition-always-false` is one that holds for no one: an
+every answer passes, a confirmation rule that prompts on every answer. `condition-always-false` is one that holds for no one: an
 element or page that is never shown, a skip that never jumps, a terminate that
-never ends anyone, a validation rule that refuses every answer. Leave a
+never ends anyone, a validation rule that refuses every answer, a confirmation
+rule that never prompts. Leave a
 condition that is always true out; an element that is never shown is a mistake
 in the condition or in the routing before it.
 
@@ -1014,7 +1045,7 @@ values, expressions, annotations, an `outcome`'s `label` and a
 | Elements                                              | Human-readable fields                                                                                                                                                                                                                                                                                                                |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `metadata`                                            | `name`, per built-in outcome: `defaultOutcomes.<outcome>.message`                                                                                                                                                                                                                                                                    |
-| Every question                                        | `prompt`, `instructions`, `validation.<n>.message`, `messages.<failure>`                                                                                                                                                                                                                                                             |
+| Every question                                        | `prompt`, `instructions`, `validation.<n>.message`, `confirmation.<n>.message`, `messages.<failure>`                                                                                                                                                                                                                                 |
 | Typed inputs                                          | `placeholder`, per opt-out: `optOut.<value>.label`; on `number`, `prefix` and `suffix`                                                                                                                                                                                                                                               |
 | `radio`, `checkbox`, `rank`, `choiceList`             | per choice: `choices.<value>.label`, `.otherSpecify.prompt`, `.terminate.message`; per group: `choices.<key>.label`                                                                                                                                                                                                                  |
 | `param`, `var`                                        | per choice: `choices.<value>.label`                                                                                                                                                                                                                                                                                                  |

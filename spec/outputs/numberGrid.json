@@ -37,6 +37,9 @@
     },
     "answered": { "type": "boolean" },
     "presented": { "type": "boolean" },
+    "elapsedSeconds": {
+      "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+    },
     "rows": {
       "type": "array",
       "items": {
@@ -170,6 +173,14 @@
       }
     }
   },
-  "required": ["value", "optOut", "answered", "presented", "rows", "columns"],
+  "required": [
+    "value",
+    "optOut",
+    "answered",
+    "presented",
+    "elapsedSeconds",
+    "rows",
+    "columns"
+  ],
   "additionalProperties": false
 }

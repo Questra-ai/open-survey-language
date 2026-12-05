@@ -36,6 +36,7 @@ describe("custom authoring", () => {
       ["first", "{ x?: number, … } | null"],
       ["presented", "boolean"],
       ["answered", "boolean"],
+      ["elapsedSeconds", "number | null"],
     ]);
     expect(
       service.hover(source, source.indexOf("Q5.count") + 4)?.markdown,

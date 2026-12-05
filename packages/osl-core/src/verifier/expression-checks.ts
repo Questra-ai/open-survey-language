@@ -195,12 +195,13 @@ export function checkExpressionScope(
       }
 
       // A custom element exposes exactly the outputs it declares, typed by
-      // their schemas, beside `answered` and `presented`.
+      // their schemas, beside its built-in members (`answered`, `presented`,
+      // `elapsedSeconds`).
       if (kind === "custom") {
         const custom = scope.resourceScopes?.resources.get(ref.root);
         if (custom?.kind !== "custom" || isCustomOutput(custom, ref.member))
           continue;
-        if (ref.member !== "answered" && ref.member !== "presented") {
+        if (!resourceKindExposesMember("custom", ref.member)) {
           findings.push({
             path,
             level: "low",

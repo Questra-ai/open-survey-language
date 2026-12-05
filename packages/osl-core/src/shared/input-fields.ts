@@ -13,6 +13,7 @@ import { expressionField } from "./expression.ts";
 import type { Expression } from "./expression.ts";
 import { z } from "zod";
 import { AutoSetSchema, type AutoSet } from "./auto-set.ts";
+import { ConfirmationSchema, type Confirmation } from "./confirmation.ts";
 import { ConstraintSchema, type Constraint } from "./constraint.ts";
 import { ContentSchema, type Content } from "./content.ts";
 import type { HclMapContext } from "../resources/registry.ts";
@@ -26,6 +27,8 @@ export const INPUT_FIELDS = {
   /** Respondent-facing answering guidance — see Content / instructions docs. */
   instructions: ContentSchema.optional(),
   validation: z.array(ConstraintSchema).optional(),
+  /** One-time soft prompts checked after limits and `validation` pass. */
+  confirmation: z.array(ConfirmationSchema).optional(),
   /**
    * Conditional skip-and-bind. When `autoSet.when` evaluates true at
    * runtime, the resource is NOT presented; the bound value is
@@ -56,6 +59,7 @@ export type InputFields = {
   prompt: Content;
   instructions?: Content;
   validation?: Constraint[];
+  confirmation?: Confirmation[];
   autoSet?: AutoSet;
   default?: Expression;
   disabled?: Expression;
@@ -75,6 +79,7 @@ export function readInputFields(
   ctx: HclMapContext,
 ): InputFields {
   const validation = body["validation"];
+  const confirmation = body["confirmation"];
   const instructions = ctx.readContent(body["instructions"]);
   const autoSet = readAutoSet(kind, name, body["autoSet"], ctx);
   const optional = readOptional(kind, name, body["optional"], ctx);
@@ -86,6 +91,9 @@ export function readInputFields(
       : {}),
     ...(validation !== undefined
       ? { validation: readValidation(kind, name, validation, ctx) }
+      : {}),
+    ...(confirmation !== undefined
+      ? { confirmation: readConfirmation(kind, name, confirmation, ctx) }
       : {}),
     ...(autoSet !== undefined ? { autoSet } : {}),
     ...(body.default !== undefined
@@ -110,6 +118,19 @@ function readValidation(
       `${kind} "${name}" validation must be a list of \`{ expression, message }\` rules`,
     );
   return ctx.asValidation(raw) ?? [];
+}
+
+function readConfirmation(
+  kind: string,
+  name: string,
+  raw: unknown,
+  ctx: HclMapContext,
+): Confirmation[] {
+  if (!Array.isArray(raw))
+    throw new Error(
+      `${kind} "${name}" confirmation must be a list of \`{ when, message }\` rules`,
+    );
+  return ctx.asConfirmation(raw) ?? [];
 }
 
 /**

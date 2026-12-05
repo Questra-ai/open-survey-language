@@ -6,7 +6,7 @@ Asks one question across several rows; each row holds one or more picks from the
 
 ## Fields
 
-Configure a nonempty `prompt`, `rows` and `columns`, optional `rowOrder` and `columnOrder`, boolean validation predicates and shared input behavior. `rows`, `columns` and the two orders follow the [`radioGrid`](radioGrid.md#fields) rules. A column may also be `exclusive`: picking it clears the row's other picks, which is how "None of these" is written in each row. A column may carry `terminate` as on `radioGrid`: a respondent who picks it in any row exits.
+Configure a nonempty `prompt`, `rows` and `columns`, optional `rowOrder` and `columnOrder`, boolean `validation` predicates, `confirmation` prompts and shared input behavior (`instructions`, `optional`, `default`, `disabled`, `autoSet`). `rows`, `columns` and the two orders follow the [`radioGrid`](radioGrid.md#fields) rules. A column may also be `exclusive`: picking it clears the row's other picks, which is how "None of these" is written in each row. A column may carry `terminate` as on `radioGrid`: a respondent who picks it in any row exits.
 
 ```hcl
 choiceList "brands" {
@@ -43,14 +43,15 @@ A card sort in which a card may go in several categories is a `checkboxGrid` wit
 
 ## Outputs
 
-| Output      | What it is                                                                                                                          |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `value`     | A record of the picked column values of each row, in the order picked, keyed by row value: `seen.value["acme"]`. A blank row is []. |
-| `selected`  | A record of the picked columns of each row as `{ value, label }` records, in the order picked: `seen.selected["acme"]`.             |
-| `rows`      | Its rows and row groups in the order written, with their settings.                                                                  |
-| `columns`   | Its columns and column groups in the order written, with their settings.                                                            |
-| `answered`  | An answer was submitted.                                                                                                            |
-| `presented` | The question was shown.                                                                                                             |
+| Output           | What it is                                                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `value`          | A record of the picked column values of each row, in the order picked, keyed by row value: `seen.value["acme"]`. A blank row is []. |
+| `selected`       | A record of the picked columns of each row as `{ value, label }` records, in the order picked: `seen.selected["acme"]`.             |
+| `rows`           | Its rows and row groups in the order written, with their settings.                                                                  |
+| `columns`        | Its columns and column groups in the order written, with their settings.                                                            |
+| `answered`       | An answer was submitted.                                                                                                            |
+| `presented`      | The question was shown.                                                                                                             |
+| `elapsedSeconds` | Seconds spent on the screen showing this element from render to submission across visits; null when not presented or not submitted. |
 
 `value` and `selected` are null before submission. Each remaining pick in a row is ordered by when it was last made. The member set is closed: any other member is an error.
 

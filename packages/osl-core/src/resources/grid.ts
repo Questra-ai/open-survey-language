@@ -110,6 +110,7 @@ export function pickGridFields(
     ),
     instructions: INPUT_FIELDS.instructions,
     validation: INPUT_FIELDS.validation,
+    confirmation: INPUT_FIELDS.confirmation,
     autoSet: INPUT_FIELDS.autoSet,
     default: INPUT_FIELDS.default,
     disabled: INPUT_FIELDS.disabled,
@@ -313,7 +314,7 @@ export function gridAxisOutputs<R extends GridAxes>(
   } satisfies Record<string, OutputDefinition<R>>;
 }
 
-/** `answered` and `presented` of a pick grid. */
+/** `answered`, `presented` and `elapsedSeconds` of a pick grid. */
 export function pickGridStateOutputs(name: string) {
   return {
     answered: {
@@ -326,6 +327,12 @@ export function pickGridStateOutputs(name: string) {
       description:
         "Execution presented this element; false also for an answer recorded by autoSet.",
       example: `${name}.presented`,
+    },
+    elapsedSeconds: {
+      schema: z.number().nonnegative().nullable(),
+      description:
+        "Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted.",
+      example: `${name}.elapsedSeconds`,
     },
   };
 }

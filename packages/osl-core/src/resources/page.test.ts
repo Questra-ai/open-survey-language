@@ -64,7 +64,16 @@ describe("pages nest their elements", () => {
     expect(viaPage[0]![1]).toContain('page does not expose ".age"');
   });
 
-  it("exposes no outputs", async () => {
+  it("exposes elapsedSeconds and no other outputs", async () => {
+    expect(
+      await reasons(
+        [
+          'page "about" {\n' + text("age") + "\n}",
+          'var "spent" {\n type = "number"\n expression = about.elapsedSeconds\n}',
+          'text "after" {\n prompt = "x"\n when = about.elapsedSeconds != null && about.elapsedSeconds >= 5\n}',
+        ].join("\n"),
+      ),
+    ).toEqual([]);
     const found = await reasons(
       [
         'page "about" {\n' + text("age") + "\n}",
@@ -94,6 +103,37 @@ describe("pages nest their elements", () => {
         ].join("\n"),
       ),
     ).toEqual([]);
+  });
+
+  it("supports allowBack on pages and outer groups, and forbids allowBack on a group inside a page", async () => {
+    const p = await program(
+      [
+        'group "screener" {\n allowBack = false\n page "intro" {\n  allowBack = true\n' +
+          text("q1") +
+          "\n }\n}",
+      ].join("\n"),
+    );
+    expect(p[0]).toMatchObject({
+      kind: "group",
+      name: "screener",
+      allowBack: false,
+      body: [{ kind: "page", name: "intro", allowBack: true }],
+    });
+    expect(await program(serializeProgramToHcl(p))).toEqual(p);
+    expect(verifyProgram(p).triage).toEqual([]);
+
+    expect(
+      await reasons(
+        'page "P" {\n group "G" {\n  allowBack = false\n' +
+          text("a") +
+          "\n }\n}",
+      ),
+    ).toEqual([
+      [
+        "program[0].body[0].allowBack",
+        'group "G" is inside page "P": back-navigation applies to a whole screen, so write `allowBack` on the page instead',
+      ],
+    ]);
   });
 
   it("never holds another page, at any depth, nor routing", async () => {

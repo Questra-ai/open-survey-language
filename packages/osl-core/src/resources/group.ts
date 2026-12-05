@@ -53,6 +53,8 @@ export type GroupResource = {
   body: Resource[];
   /** True shuffles the children for each respondent; omitted keeps the written order. */
   randomize?: true;
+  /** Whether respondents may return on screens in this group; overrides outer group and metadata. */
+  allowBack?: boolean;
   when?: Expression;
   annotations?: Annotations;
 };
@@ -62,6 +64,7 @@ export const GroupResourceSchema = z.object({
   name: IdentifierSchema,
   body: z.array(lazyResourceSchema),
   randomize: z.literal(true).optional(),
+  allowBack: z.boolean().optional(),
   when: expressionField("boolean").optional(),
   ...ANNOTATION_FIELDS,
 }) as z.ZodType<GroupResource>;
@@ -79,7 +82,7 @@ export const groupKind: ResourceKindSpec<GroupResource> =
     kind: "group",
     schema: GroupResourceSchema,
     description:
-      "Group. Orders and conditions its nested children; optional `randomize` shuffles them without renaming them, and `when` skips them all.",
+      "Group. Orders and conditions its nested children; optional `randomize` shuffles them without renaming them, `allowBack` sets back-navigation for its screens, and `when` skips them all.",
     authoring: "named",
     members: {
       presented: {
@@ -99,6 +102,9 @@ export const groupKind: ResourceKindSpec<GroupResource> =
         name: label!,
         body: bodyResources,
         ...(randomize !== undefined ? { randomize } : {}),
+        ...(body["allowBack"] !== undefined
+          ? { allowBack: body["allowBack"] as boolean }
+          : {}),
         ...common,
       };
     },

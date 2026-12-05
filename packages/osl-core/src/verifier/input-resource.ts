@@ -24,4 +24,6 @@ export function verifyInputResourceCommon(
   ctx.scope.declared.set(resource.name, resource.kind);
   for (const [i] of (resource.validation ?? []).entries())
     ctx.visit(`${ctx.path}.validation[${i}]`);
+  for (const [i] of (resource.confirmation ?? []).entries())
+    ctx.visit(`${ctx.path}.confirmation[${i}]`);
 }

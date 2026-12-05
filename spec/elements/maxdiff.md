@@ -60,7 +60,7 @@ always answered by the respondent: it takes no `optional`, `default`,
 ordinary question after the `maxdiff` inside the loop, or a grid after the
 loop.
 
-It also accepts `instructions`, `validation` and `messages`, whose only key is
+It also accepts `instructions`, `validation`, `confirmation` and `messages`, whose only key is
 `required`, and `when`. A field this page does not list is an unknown
 attribute on this element.
 
@@ -75,12 +75,13 @@ list is written.
 
 ## Outputs
 
-| Output      | What it is                                                                                           |
-| ----------- | ---------------------------------------------------------------------------------------------------- |
-| `most`      | The item picked as most, as `{ value, label }` from `items`; null when the screen was not answered.  |
-| `least`     | The item picked as least, as `{ value, label }` from `items`; null when the screen was not answered. |
-| `answered`  | An answer was submitted.                                                                             |
-| `presented` | The screen was shown.                                                                                |
+| Output           | What it is                                                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `most`           | The item picked as most, as `{ value, label }` from `items`; null when the screen was not answered.                                 |
+| `least`          | The item picked as least, as `{ value, label }` from `items`; null when the screen was not answered.                                |
+| `answered`       | An answer was submitted.                                                                                                            |
+| `presented`      | The screen was shown.                                                                                                               |
+| `elapsedSeconds` | Seconds spent on the screen showing this element from render to submission across visits; null when not presented or not submitted. |
 
 There is no `value`: it would repeat `most` and `least`. Outside the loop,
 read every screen's answer through the loop's passes, as `topPicks` does above.

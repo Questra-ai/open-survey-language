@@ -34,14 +34,22 @@ describe("page authoring", () => {
       "answered",
     );
   });
-  it("offers a page's own fields and no page field on elements", () => {
+  it("offers a page's own fields and elapsedSeconds, and no page field on elements", async () => {
     const page = 'page "P" {\n  \n}\n';
     expect(
       service
         .completions(page, page.indexOf("\n}"))
         .map((c) => c.label)
         .sort(),
-    ).toEqual(["annotations", "minSeconds", "when"]);
+    ).toEqual(["allowBack", "annotations", "minSeconds", "when"]);
+    const probe =
+      'page "P" {}\nvar "T" {\n  expression = P.elapsedSeconds\n}\n';
+    expect((await service.diagnostics(probe)).diagnostics).toEqual([]);
+    expect(
+      service
+        .completions(probe, probe.indexOf("P.") + 2)
+        .map((c) => [c.label, c.detail.split(" — ")[0]]),
+    ).toEqual([["elapsedSeconds", "number | null"]]);
     const element = 'page "P" {\n  radio "Q" {\n    \n  }\n}\n';
     const fields = service
       .completions(element, element.indexOf("\n  }"))

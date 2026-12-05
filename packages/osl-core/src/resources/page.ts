@@ -51,6 +51,8 @@ export type PageResource = {
   body: Resource[];
   /** The least time, in seconds, a respondent stays on the page. */
   minSeconds?: number;
+  /** Whether respondents may return from or across this page; overrides enclosing group and metadata. */
+  allowBack?: boolean;
   /** When false, the whole page is skipped. */
   when?: Expression;
   annotations?: Annotations;
@@ -63,6 +65,7 @@ export const PageResourceSchema = z
     name: IdentifierSchema,
     body: z.array(lazyResourceSchema),
     minSeconds: z.number().int().positive().optional(),
+    allowBack: z.boolean().optional(),
     when: expressionField("boolean").optional(),
     ...ANNOTATION_FIELDS,
   })
@@ -74,8 +77,15 @@ export const pageKind: ResourceKindSpec<PageResource> =
     schema: PageResourceSchema,
     authoring: "named",
     description:
-      "One screen. Its elements are nested inside it and keep their own names; optional `minSeconds` and `when`.",
-    members: {},
+      "One screen. Its elements are nested inside it and keep their own names; optional `minSeconds`, `allowBack` and `when`. Exposes `.elapsedSeconds`.",
+    members: {
+      elapsedSeconds: {
+        schema: z.number().nonnegative().nullable(),
+        description:
+          "Seconds spent on this page from render to submission across visits; null when the page was not presented or has not been submitted.",
+        example: "about.elapsedSeconds",
+      },
+    },
     fromHcl(name, body, ctx) {
       const minSeconds = ctx.toNumber(body["minSeconds"]);
       const when = ctx.unwrapRuntimeExpression(body["when"], "when");
@@ -84,6 +94,9 @@ export const pageKind: ResourceKindSpec<PageResource> =
         name: name!,
         body: readNestedBody(body),
         ...(minSeconds !== undefined ? { minSeconds } : {}),
+        ...(body["allowBack"] !== undefined
+          ? { allowBack: body["allowBack"] as boolean }
+          : {}),
         ...(when !== undefined ? { when } : {}),
       };
     },
@@ -96,8 +109,8 @@ export const pageKind: ResourceKindSpec<PageResource> =
             reason: `page "${resource.name}" cannot hold a ${child.kind}: a page holds questions, display, var and groups`,
           });
       });
-      // A page is one screen: no page inside it, at any depth. A page found
-      // inside reports its own descendants.
+      // A page is one screen: no page inside it, at any depth, and a group
+      // inside it cannot set `allowBack` for only part of the screen.
       const nestedPages = (rs: Resource[], at: string): void =>
         rs.forEach((child, i) => {
           const path = `${at}[${i}]`;
@@ -107,8 +120,15 @@ export const pageKind: ResourceKindSpec<PageResource> =
               level: "low",
               reason: `page "${child.name}" is inside page "${resource.name}"; a page cannot contain another page`,
             });
-          else if (hasNestedBody(child))
+          else if (hasNestedBody(child)) {
+            if (child.kind === "group" && child.allowBack !== undefined)
+              ctx.emit({
+                path: `${path}.allowBack`,
+                level: "low",
+                reason: `group "${child.name}" is inside page "${resource.name}": back-navigation applies to a whole screen, so write \`allowBack\` on the page instead`,
+              });
             nestedPages(child.body, `${path}.body`);
+          }
         });
       nestedPages(resource.body, `${ctx.path}.body`);
       // Names stay flat: the children's names belong to the enclosing scope.

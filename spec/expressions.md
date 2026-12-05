@@ -376,6 +376,52 @@ Kind: property. On: `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `c
 
 **var**: The declared choice for the value the var holds, as `{ value, label }` (null when it holds none); for a var that holds a list, the declared choices for its values, in list order. Only on a var that declares `choices`. Example: `ageBand.selected.label`.
 
+### elapsedSeconds
+
+Seconds spent on the page or on the screen showing the element, from render to submission across visits; null when it was not presented or its screen has not been submitted.
+
+Kind: property. On: `page`, `text`, `number`, `date`, `time`, `textList`, `numberList`, `recording`, `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `maxdiff`, `conjoint`, `textHighlight`, `display`, `custom`.
+
+**page**: Seconds spent on this page from render to submission across visits; null when the page was not presented or has not been submitted. Example: `about.elapsedSeconds`.
+
+**text**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `city.elapsedSeconds`.
+
+**number**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `age.elapsedSeconds`.
+
+**date**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `visited.elapsedSeconds`.
+
+**time**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `woke.elapsedSeconds`.
+
+**textList**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `needs.elapsedSeconds`.
+
+**numberList**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `ages.elapsedSeconds`.
+
+**recording**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `Q22.elapsedSeconds`.
+
+**radio**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `pick.elapsedSeconds`.
+
+**checkbox**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `pick.elapsedSeconds`.
+
+**rank**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `order.elapsedSeconds`.
+
+**radioGrid**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `taste.elapsedSeconds`.
+
+**checkboxGrid**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `seen.elapsedSeconds`.
+
+**numberGrid**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `spend.elapsedSeconds`.
+
+**textGrid**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `contacts.elapsedSeconds`.
+
+**maxdiff**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `priorities.elapsedSeconds`.
+
+**conjoint**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `preferred.elapsedSeconds`.
+
+**textHighlight**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `Q20.elapsedSeconds`.
+
+**display**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `intro.elapsedSeconds`.
+
+**custom**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `Q5.elapsedSeconds`.
+
 ### optOut
 
 Value of the opt-out the respondent ticked, or null. When it is set, `value` is null.

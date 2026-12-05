@@ -49,6 +49,7 @@ var "sawOurBrand" {
 | `prompt`       | No       | Wording shown with the component. Translated like any other.                                                                                              |
 | `instructions` | No       | Answering guidance. Translated like any other.                                                                                                            |
 | `validation`   | No       | `{ expression, message? }` rules, as on every question.                                                                                                   |
+| `confirmation` | No       | `{ when, message }` one-time soft prompts checked after `validation`, as on every question.                                                               |
 | `optional`     | No       | `true` lets the respondent leave it unanswered; it is required by default.                                                                                |
 | `messages`     | No       | `required`: the wording shown when a required element is left unanswered. A custom element can fail in no other built-in way.                             |
 | `when`         | No       | The condition under which the element is presented.                                                                                                       |
@@ -57,7 +58,7 @@ Props and outputs are **the contract between the survey and a component the lang
 
 Props are expressions and are never translated, so wording a respondent reads belongs in `prompt` or `instructions`, not in a prop. A prop that passes a stored file names it with an explicit member, such as `file("shelf.png").url`; every file a prop names is listed with the survey's other [files](../language.md#files).
 
-Like every element, it accepts [`annotations`](../language.md#annotations). Its human-readable fields are translated in a [translation file](../language.md#translations): `prompt`, `instructions`, `validation.<n>.message` and `messages.required`.
+Like every element, it accepts [`annotations`](../language.md#annotations). Its human-readable fields are translated in a [translation file](../language.md#translations): `prompt`, `instructions`, `validation.<n>.message`, `confirmation.<n>.message` and `messages.required`.
 
 ### Output schemas
 
@@ -73,11 +74,11 @@ Each output is declared with real [JSON Schema](https://json-schema.org/), the v
 | `minItems`, `maxItems`   | `array`                       | Whole numbers of at least 0                                        |
 | `properties`, `required` | `object`                      | A map of names to schemas; a list of those names                   |
 
-Any other keyword, `pattern` included, is an error located at that keyword, and so is a keyword on a type it does not apply to. An output may be declared loosely (`{ type = "array" }`) or in full; the more that is declared, the more a host checks. An output may not be called `answered` or `presented`, and its name is an identifier.
+Any other keyword, `pattern` included, is an error located at that keyword, and so is a keyword on a type it does not apply to. An output may be declared loosely (`{ type = "array" }`) or in full; the more that is declared, the more a host checks. An output may not be called `answered`, `presented` or `elapsedSeconds`, and its name is an identifier.
 
 ## Outputs
 
-A custom element exposes exactly the outputs it declares, plus `answered` and `presented`. Later expressions read each output by name, `Q5.count`, and are checked against the type its schema gives:
+A custom element exposes exactly the outputs it declares, plus `answered`, `presented` and `elapsedSeconds`. Later expressions read each output by name, `Q5.count`, and are checked against the type its schema gives:
 
 | Schema type | Expression type                                                                          |
 | ----------- | ---------------------------------------------------------------------------------------- |
@@ -88,7 +89,7 @@ A custom element exposes exactly the outputs it declares, plus `answered` and `p
 | `array`     | a list of its `items` type, or of unknown values when `items` is not declared            |
 | `object`    | an object with its declared `properties`, optional unless `required`, and open to others |
 
-Every output is null until the element is answered. Reading an output the element does not declare, `.value` included, is an error. `answered` is true once the component's outputs were accepted; `presented` is true when execution reached the element and its `when` held.
+Every output is null until the element is answered. Reading an output the element does not declare, `.value` included, is an error. `answered` is true once the component's outputs were accepted; `presented` is true when execution reached the element and its `when` held; `elapsedSeconds` is the seconds spent on the screen showing the element from render to submission across visits, or null when not presented or not submitted.
 
 **What a host accepts.** A host validates what comes back from the component, not what the component does on screen:
 
@@ -98,5 +99,5 @@ Every output is null until the element is answered. Reading an output the elemen
 ## Reference
 
 - [Fields, outputs and mapping](../fields.md#custom).
-- [Normalized schema](../schemas/custom.json) and [output schema](../outputs/custom.json) for `answered` and `presented`.
+- [Normalized schema](../schemas/custom.json) and [output schema](../outputs/custom.json) for `answered`, `presented` and `elapsedSeconds`.
 - [Example](../../examples/all-resources.osl).

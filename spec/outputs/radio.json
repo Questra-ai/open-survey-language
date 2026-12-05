@@ -183,7 +183,10 @@
       }
     },
     "answered": { "type": "boolean" },
-    "presented": { "type": "boolean" }
+    "presented": { "type": "boolean" },
+    "elapsedSeconds": {
+      "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+    }
   },
   "required": [
     "value",
@@ -191,7 +194,8 @@
     "choices",
     "shown",
     "answered",
-    "presented"
+    "presented",
+    "elapsedSeconds"
   ],
   "additionalProperties": false
 }

@@ -14,6 +14,7 @@ import {
   type ChoiceSource,
   type ChoiceOtherSpecify,
   type ChoiceTerminate,
+  type Confirmation,
   type Constraint,
 } from "../shared/index.ts";
 import { ChoiceGroupSchema, ChoiceSchema } from "../shared/choice.ts";
@@ -315,5 +316,23 @@ export function asValidation(raw: unknown): Constraint[] | undefined {
       else out[key] = mapValue(value);
     }
     return out as Constraint;
+  });
+}
+
+/**
+ * `confirmation = [{ when, message }, …]`. Any other key is carried through
+ * unchanged so the schema reports it as unknown.
+ */
+export function asConfirmation(raw: unknown): Confirmation[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  return (raw as unknown[]).map((entry) => {
+    if (!isObject(entry)) return mapValue(entry) as Confirmation;
+    const out: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(entry)) {
+      if (key === "when") out.when = requireRuntimeExpression(value, "when");
+      else if (key === "message") out.message = readContent(value);
+      else out[key] = mapValue(value);
+    }
+    return out as Confirmation;
   });
 }

@@ -61,7 +61,7 @@ order. A conjoint screen is always answered: it takes no `optional`,
 buy this?" is an ordinary [`radio`](radio.md) after the `conjoint` inside the
 loop.
 
-It also accepts `instructions`, `validation`, `messages`, whose only key is
+It also accepts `instructions`, `validation`, `confirmation`, `messages`, whose only key is
 `required`, and `when`. A field this page does not list is an unknown
 attribute on this element. Showing the profiles as cards or as a table is
 presentation: `"osl/widget" = "card"` or `"osl/widget" = "table"`.
@@ -76,13 +76,14 @@ one that comes from a shared list is translated where the list is written.
 
 ## Outputs
 
-| Output      | What it is                                                                                                                                                 |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value`     | The number the design gives the chosen profile; null when the none option was chosen or the screen was not answered.                                       |
-| `selected`  | The chosen profile as a record of attribute name to its level, each `{ value, label }`, as in `preferred.selected.brand.label`; null when none was chosen. |
-| `none`      | The respondent chose the none option. Only on a conjoint with `noneLabel`; reading it elsewhere is an error.                                               |
-| `answered`  | An answer was submitted.                                                                                                                                   |
-| `presented` | The screen was shown.                                                                                                                                      |
+| Output           | What it is                                                                                                                                                 |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `value`          | The number the design gives the chosen profile; null when the none option was chosen or the screen was not answered.                                       |
+| `selected`       | The chosen profile as a record of attribute name to its level, each `{ value, label }`, as in `preferred.selected.brand.label`; null when none was chosen. |
+| `none`           | The respondent chose the none option. Only on a conjoint with `noneLabel`; reading it elsewhere is an error.                                               |
+| `answered`       | An answer was submitted.                                                                                                                                   |
+| `presented`      | The screen was shown.                                                                                                                                      |
+| `elapsedSeconds` | Seconds spent on the screen showing this element from render to submission across visits; null when not presented or not submitted.                        |
 
 Outside the loop, read every screen's answer through the loop's passes, as
 `noneCount` does above. These outputs are one of the specification's

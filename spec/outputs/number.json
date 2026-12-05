@@ -16,8 +16,11 @@
       ]
     },
     "answered": { "type": "boolean" },
-    "presented": { "type": "boolean" }
+    "presented": { "type": "boolean" },
+    "elapsedSeconds": {
+      "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+    }
   },
-  "required": ["value", "optOut", "answered", "presented"],
+  "required": ["value", "optOut", "answered", "presented", "elapsedSeconds"],
   "additionalProperties": false
 }

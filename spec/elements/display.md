@@ -30,9 +30,10 @@ Like every element, it accepts [`annotations`](../language.md#annotations).
 
 ## Outputs
 
-| Output      | What it is             |
-| ----------- | ---------------------- |
-| `presented` | The content was shown. |
+| Output           | What it is                                                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `presented`      | The content was shown.                                                                                                              |
+| `elapsedSeconds` | Seconds spent on the screen showing this element from render to submission across visits; null when not presented or not submitted. |
 
 ## Reference
 

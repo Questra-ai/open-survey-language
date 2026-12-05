@@ -36,8 +36,7 @@ rank "favourites" {
 ```
 
 `messages` accepts `required` (nothing ranked) and `range` (fewer ranked
-choices than `min` or more than `max`). `instructions`, `optional` and
-`validation` are as on every question.
+choices than `min` or more than `max`). `instructions`, `optional`, `validation` and `confirmation` are as on every question.
 [Initial values, editability and auto-set](../language.md#initial-values-editability-and-auto-set)
 defines `default`, `disabled` and `autoSet`; `when` shows the question only
 while it holds. A field this page does not list is an unknown attribute on this
@@ -49,14 +48,15 @@ Its human-readable fields are translated in a
 
 ## Outputs
 
-| Output      | What it is                                                                                        |
-| ----------- | ------------------------------------------------------------------------------------------------- |
-| `value`     | The ranked values in rank order, or null.                                                         |
-| `selected`  | The ranked choices as `{ value, label, otherText }` records, in rank order; `[]` when unanswered. |
-| `choices`   | Its choices and groups in the order written, with their settings.                                 |
-| `shown`     | Its choices in the order this respondent saw them, groups opened in place.                        |
-| `answered`  | A ranking was submitted.                                                                          |
-| `presented` | The question was shown.                                                                           |
+| Output           | What it is                                                                                                                          |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `value`          | The ranked values in rank order, or null.                                                                                           |
+| `selected`       | The ranked choices as `{ value, label, otherText }` records, in rank order; `[]` when unanswered.                                   |
+| `choices`        | Its choices and groups in the order written, with their settings.                                                                   |
+| `shown`          | Its choices in the order this respondent saw them, groups opened in place.                                                          |
+| `answered`       | A ranking was submitted.                                                                                                            |
+| `presented`      | The question was shown.                                                                                                             |
+| `elapsedSeconds` | Seconds spent on the screen showing this element from render to submission across visits; null when not presented or not submitted. |
 
 Two orders exist on this element: the order the choices are shown in
 (`order`, `shown`) and the order the respondent ranks them in (`value`,
