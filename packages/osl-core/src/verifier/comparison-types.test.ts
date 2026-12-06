@@ -42,8 +42,8 @@ text "city" {
   prompt = "Which city?"
 }
 table "stores" {
-  rows    = [{ code = "n1", region = "North" }, { code = "s1", region = "South" }]
-  columns = { code = "text", region = "text" }
+  rows    = [{ code = "n1", region = "North", open = true }, { code = "s1", region = "South", open = false }]
+  columns = { code = "text", region = "text", open = "boolean" }
 }
 table "plain" {
   rows = [{ code = "n1", region = "North" }]
@@ -88,6 +88,12 @@ describe("a comparison of values of different types", () => {
     ]);
   });
 
+  it("reads the key of a `for` over a list as the item's index", async () => {
+    expect(await reasons(`[for i, s in ["a", "b"] : s if i == "a"]`)).toEqual([
+      '`==` compares values of one type; `i` is a number and `"a"` is text, so they are never equal',
+    ]);
+  });
+
   it("reports an order between text and a number", async () => {
     expect(await reasons(`city.value < 3`)).toEqual([
       "`<` compares values of one type; `city.value` is text and `3` is a number, so no order holds between them",
@@ -104,6 +110,8 @@ describe("a comparison of values of different types", () => {
       `[for s in rows(plain) : s.code if s.region == 3]`,
       `lookup(stores, "code", "n1", "region") == 3`,
       `region.value + 1 == 2`,
+      `[for i, s in ["a", "b"] : s if i == 1]`,
+      `[for s in rows(stores) : s.code if s.open]`,
     ])
       expect(await reasons(expression), expression).toEqual([]);
   });

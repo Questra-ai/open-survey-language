@@ -263,8 +263,8 @@ describe("the rows of a table that declares its columns", () => {
       );
     // Transpilers and every other reader see cells as unknown, as before.
     expect(read()).toBe(formatValueType("any"));
-    expect(read({ tableRows: true })).toBe(
-      formatValueType(unionType("number", "null")),
-    );
+    // The verifier reads a cell as its column's type: whether a row leaves
+    // it empty is the file's to say.
+    expect(read({ tableRows: true })).toBe(formatValueType("number"));
   });
 });

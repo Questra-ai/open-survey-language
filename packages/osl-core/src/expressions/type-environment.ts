@@ -20,11 +20,30 @@ import {
 /**
  * How a type environment reads tables. With `tableRows`, a table that
  * declares its `columns` has typed rows: `rows`, `lookupRow` and
- * `lookupRows` give rows whose cells have their column's type, or null. The
- * verifier's type checks read tables so; every other reader, such as a
- * transpiler choosing how to store a value, sees those rows as unknown.
+ * `lookupRows` give rows whose cells have their column's type. A row may
+ * leave a cell empty, but whether one does is the file's to say, so a cell
+ * is not typed as possibly null: `if row.available` over a boolean column
+ * is not reported as reading a value that may be null. The verifier's type
+ * checks read tables so; every other reader, such as a transpiler choosing
+ * how to store a value, sees those rows as unknown.
  */
 export type TypeEnvironmentOptions = { tableRows?: boolean };
+
+/** A row whose cells have their column's type, without null. */
+function withoutNullCells(row: ValueType): ValueType {
+  if (typeof row !== "object" || row.type !== "object") return row;
+  return {
+    ...row,
+    fields: Object.fromEntries(
+      Object.entries(row.fields).map(([column, cell]) => [
+        column,
+        typeof cell === "object" && cell.type === "union"
+          ? unionType(...cell.options.filter((option) => option !== "null"))
+          : cell,
+      ]),
+    ),
+  };
+}
 
 /** The functions that read whole rows of a table, and what each gives for a row of type `row`. */
 const ROW_READERS: Readonly<Record<string, (row: ValueType) => ValueType>> = {
@@ -84,7 +103,7 @@ export function resourceTypeEnvironment(
       options.tableRows &&
       resource.kind === "table" &&
       resource.columns !== undefined
-        ? tableRowType(resource)
+        ? withoutNullCells(tableRowType(resource))
         : undefined;
     if (!names.length && row === undefined) return undefined;
     return {

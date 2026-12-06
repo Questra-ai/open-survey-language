@@ -88,6 +88,22 @@ export function elementType(type: ValueType): ValueType {
     );
   return "any";
 }
+/**
+ * The key a `for` binds alongside each item: the index of an item of a list,
+ * the key of a record, unknown otherwise. The verifier's type checks bind it
+ * so; inference for every other reader leaves it as it was.
+ */
+export function keyType(type: ValueType): ValueType {
+  if (typeof type === "object" && type.type === "array") return "integer";
+  if (
+    typeof type === "object" &&
+    (type.type === "record" || type.type === "object")
+  )
+    return "string";
+  if (typeof type === "object" && type.type === "union")
+    return unionType(...type.options.filter((t) => t !== "null").map(keyType));
+  return "any";
+}
 /** Unknown data is deferred; known incompatible members of a union are rejected.
  * Unanswered null on an otherwise compatible binding is deferred to runtime.
  * A literal null remains incompatible with a non-null receiving contract. */

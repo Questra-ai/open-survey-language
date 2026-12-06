@@ -39,6 +39,7 @@ import type { Node } from "../expressions/index.ts";
 import { renderExpression } from "../expressions/render.ts";
 import {
   elementType,
+  keyType,
   inferNodeType,
   truthOf,
   valueTypeAssignable,
@@ -605,6 +606,18 @@ export function checkArgumentTypes(
           .map((name) => [name, bound] as const),
       ]),
     });
+    /** A `for`'s item and key: the key is an index of a list, a key of a record. */
+    const bindFor = (
+      n: Extract<Node, { t: "listFor" | "objectFor" }>,
+    ): TypeEnvironment => {
+      const source = type(n.source);
+      const items = bind([n.valueVar], elementType(source));
+      if (n.keyVar === null) return items;
+      return {
+        ...items,
+        locals: new Map([...(items.locals ?? []), [n.keyVar, keyType(source)]]),
+      };
+    };
     switch (n.t) {
       case "call": {
         const name = n.callee.t === "ident" ? n.callee.name : undefined;
@@ -654,7 +667,7 @@ export function checkArgumentTypes(
       case "listFor": {
         visit(n.source, scope);
         checkCollection(n.source, type);
-        const inner = bind([n.valueVar, n.keyVar], elementType(type(n.source)));
+        const inner = bindFor(n);
         visit(n.body, inner);
         if (n.filter) {
           condition("filter", n.filter, inner);
@@ -665,7 +678,7 @@ export function checkArgumentTypes(
       case "objectFor": {
         visit(n.source, scope);
         checkCollection(n.source, type);
-        const inner = bind([n.valueVar, n.keyVar], elementType(type(n.source)));
+        const inner = bindFor(n);
         visit(n.keyExpr, inner);
         visit(n.valueExpr, inner);
         if (n.filter) {
