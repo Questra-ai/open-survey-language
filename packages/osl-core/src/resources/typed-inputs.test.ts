@@ -295,21 +295,26 @@ describe("typed inputs", () => {
     ]);
   });
 
-  it("take a computed whole number as the default of a question that takes whole numbers", async () => {
+  it("take a computed whole number, rounded or worked out from whole numbers, as the default of a question that takes whole numbers", async () => {
     const p = await program(
       [
         'number "price" {\n prompt = "Price"\n}',
+        'number "seats" {\n prompt = "Seats"\n integer = true\n}',
         'number "a" {\n prompt = "A"\n integer = true\n default = round(price.value * 3)\n}',
         'number "b" {\n prompt = "B"\n integer = true\n default = price.value != null ? round(price.value * 3) : null\n}',
         'number "c" {\n prompt = "C"\n integer = true\n default = price.value * 3\n}',
         'number "d" {\n prompt = "D"\n integer = true\n default = round(price.value, 1)\n}',
+        'number "e" {\n prompt = "E"\n integer = true\n default = seats.value * 12\n}',
+        'number "f" {\n prompt = "F"\n integer = true\n default = seats.value != null ? -seats.value + round(price.value) * 12 : null\n}',
+        'number "g" {\n prompt = "G"\n integer = true\n default = seats.value / 2\n}',
       ].join("\n"),
     );
     const hint =
       "expression produces number but this field expects integer | null. Only a whole number fits: give one with `round(…)`, as in `round(price.value * seats.value)`";
     expect(findings(p)).toEqual([
-      ["program[3].default", "low", hint],
       ["program[4].default", "low", hint],
+      ["program[5].default", "low", hint],
+      ["program[8].default", "low", hint],
     ]);
   });
 

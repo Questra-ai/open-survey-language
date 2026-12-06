@@ -27,14 +27,15 @@ import {
  * checks read tables so; every other reader, such as a transpiler choosing
  * how to store a value, sees those rows as unknown.
  *
- * With `wholeRound`, `round(n)` without `places` is a whole number, as the
- * function gives. The verifier reads it so, so that a computed `default` of
- * a question that takes whole numbers can be written; every other reader
- * sees a number, as before.
+ * With `wholeNumbers`, `round(n)` without `places` is a whole number, as the
+ * function gives, and so is a sum, difference or product of whole numbers
+ * (`seats.value * 12`, `round(price.value) * 12`). The verifier reads them
+ * so, so that a computed `default` of a question that takes whole numbers can
+ * be written; every other reader sees a number, as before.
  */
 export type TypeEnvironmentOptions = {
   tableRows?: boolean;
-  wholeRound?: boolean;
+  wholeNumbers?: boolean;
 };
 
 /** A row whose cells have their column's type, without null. */
@@ -140,6 +141,7 @@ export function resourceTypeEnvironment(
     return { type: "object", fields };
   };
   const env: TypeEnvironment = {
+    ...(options.wholeNumbers ? { wholeArithmetic: true } : {}),
     resolve(name, member) {
       if (name === SESSION_ROOT)
         return member === undefined
@@ -154,7 +156,7 @@ export function resourceTypeEnvironment(
       return output(resource, member);
     },
     call(name, args) {
-      if (options.wholeRound && name === "round" && args.length === 1)
+      if (options.wholeNumbers && name === "round" && args.length === 1)
         return "integer";
       const table = args[0];
       const reader = ROW_READERS[name];

@@ -476,7 +476,7 @@ function visitResource(
         scope.resourceScopes,
         scope.resourceScope,
         undefined,
-        { wholeRound: true },
+        { wholeNumbers: true },
       );
       if (
         !findings.some(

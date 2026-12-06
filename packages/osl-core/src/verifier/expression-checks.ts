@@ -129,7 +129,7 @@ export function checkExpressionScope(
         scope.resourceScopes,
         scope.resourceScope,
         undefined,
-        { tableRows: true, wholeRound: true },
+        { tableRows: true, wholeNumbers: true },
       ),
       findings,
       extraBuiltins,
