@@ -33,6 +33,8 @@ import {
   inferExpressionType,
   valueTypeAssignable,
   formatValueType,
+  unionType,
+  type ValueType,
 } from "../expressions/value-types.ts";
 import { buildResourceScopes } from "../resources/scopes.ts";
 import { hasNestedBody } from "../resources/nested-body.ts";
@@ -203,6 +205,24 @@ export function verifyProgram(
 }
 
 // ---------------------------------------------------------------------------
+
+/**
+ * The hint for a number where only a whole number is taken, such as the
+ * `default` of a question with `integer = true`: `round(…)` gives one.
+ */
+function wholeNumberHint(actual: ValueType, expected: ValueType): string {
+  const whole = (type: ValueType): ValueType =>
+    type === "number"
+      ? "integer"
+      : typeof type === "object" && type.type === "union"
+        ? unionType(...type.options.map(whole))
+        : type;
+  const rounded = whole(actual);
+  return JSON.stringify(rounded) !== JSON.stringify(actual) &&
+    valueTypeAssignable(rounded, expected)
+    ? ". Only a whole number fits: give one with `round(…)`, as in `round(price.value * seats.value)`"
+    : "";
+}
 
 function triageOrder(a: NodeConfidence, b: NodeConfidence): number {
   const levelOrder = { low: 0, medium: 1, high: 2 } as const;
@@ -455,6 +475,8 @@ function visitResource(
       const env = resourceTypeEnvironment(
         scope.resourceScopes,
         scope.resourceScope,
+        undefined,
+        { wholeRound: true },
       );
       if (
         !findings.some(
@@ -489,7 +511,7 @@ function visitResource(
         findings.push({
           path: p,
           level: "low",
-          reason: `expression produces ${formatValueType(actual)} but this field expects ${formatValueType(expected)}`,
+          reason: `expression produces ${formatValueType(actual)} but this field expects ${formatValueType(expected)}${/^-?[\d.]+$/.test(expr.trim()) ? "" : wholeNumberHint(actual, expected)}`,
         });
     },
     checkPipeReferences(content, p) {
