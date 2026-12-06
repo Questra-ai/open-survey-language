@@ -114,6 +114,60 @@ radio "Q1" {
     expect(unknownAttr?.severity).toBe("error");
   });
 
+  it("names the element, nested block and attribute a schema error finds missing", async () => {
+    const text = `
+radio "AGE" {
+  prompt  = "Age?"
+  choices = [{ value = 1, label = "Young" }, { value = 2, label = "Old" }]
+}
+
+outcome "ageFull" {
+  disposition = "overQuota"
+}
+
+quota "ageQuota" {
+  outcome = ageFull
+  cell "young" {
+    when  = AGE.value == 1
+    limit = 50
+  }
+  cell "old" {
+    when = AGE.value == 2
+  }
+}
+`;
+    const doc = await parseOslDocument(text);
+    const schema = doc.diagnostics.filter((item) => item.code === "schema");
+    expect(schema.map((item) => item.message)).toEqual([
+      'cell "old" of quota "ageQuota" has no usable limit: expected number',
+    ]);
+
+    // A value the compiler cannot read is reported the same way.
+    const unreadable = await parseOslDocument(
+      text.replace("limit = 50", 'limit = "fifty"'),
+    );
+    expect(
+      unreadable.diagnostics
+        .filter((item) => item.code === "schema")
+        .map((item) => item.message),
+    ).toContain(
+      'cell "young" of quota "ageQuota" has no usable limit: expected number',
+    );
+
+    // An issue about a value the program has keeps the schema's own message.
+    const option = await parseOslDocument(
+      text.replace('disposition = "overQuota"', 'disposition = "full"'),
+    );
+    expect(
+      option.diagnostics
+        .filter((item) => item.code === "schema")
+        .map((item) => item.message),
+    ).toEqual([
+      'Invalid option: expected one of "complete"|"screenOut"|"overQuota"',
+      'cell "old" of quota "ageQuota" has no usable limit: expected number',
+    ]);
+  });
+
   it("maps HCL parser line/column errors to the reported source location", async () => {
     const text = `
 metadata {
