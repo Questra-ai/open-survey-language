@@ -92,6 +92,15 @@ const listFrom = (items: ValueType | undefined): ValueType =>
     ? items
     : arrayType(elementType(items ?? "any"));
 
+/** The type of one row of a table read whole whose columns are declared; unknown otherwise. */
+const tableRow = (table: ValueType | undefined): ValueType =>
+  typeof table === "object" &&
+  table.type === "object" &&
+  table.element === "table" &&
+  table.row !== undefined
+    ? table.row
+    : "any";
+
 export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
   {
     name: "min",
@@ -349,6 +358,10 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
   },
   {
     name: "lookupRow",
+    resultType: (args) => {
+      const row = tableRow(args[0]);
+      return row === "any" ? "any" : unionType(row, "null");
+    },
     signature:
       "lookupRow(table, matchColumn: string, matchValue: any) -> object | null",
     description:
@@ -357,7 +370,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
   },
   {
     name: "lookupRows",
-    resultType: arrayType("any"),
+    resultType: (args) => arrayType(tableRow(args[0])),
     signature:
       "lookupRows(table, matchColumn: string, matchValue: any) -> object[]",
     description:
@@ -374,7 +387,7 @@ export const STANDARD_FUNCTIONS: ReadonlyArray<ExpressionFunctionSpec> = [
   },
   {
     name: "rows",
-    resultType: arrayType("any"),
+    resultType: (args) => arrayType(tableRow(args[0])),
     signature: "rows(table) -> object[]",
     description:
       "Every row of a `table` as `{ column: value, … }`, in the table's order. For small reference tables: a host may refuse it on a large file, which is read by key with `lookup`.",

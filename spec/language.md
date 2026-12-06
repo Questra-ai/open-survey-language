@@ -153,6 +153,32 @@ expression gives null: the `.value` of a `type = "boolean"` var whose
 expression reads an unanswered answer is true, false or null, and is tested
 with `== true`.
 
+`==`, `!=`, `<`, `<=`, `>` and `>=` compare two values of one type: text
+with text, a number with a number, true or false with true or false. A
+comparison of values whose types are known and differ, such as a number with
+text, is an error: a number never equals text, and no order holds between
+them. Null compares with anything. A cell of a table that declares its
+`columns` has its column's type, as `rows`, `lookupRow` and `lookupRows` give
+it. A `conjoint`'s `.value` is the number of the chosen profile, null when the
+none option was chosen, so the none option is tested with `.none`, never by
+comparing `.value` with text.
+
+```hcl invalid low
+table "stores" {
+  rows    = [{ code = "n1", region = "North" }, { code = "s1", region = "South" }]
+  columns = { code = "text", region = "text" }
+}
+
+radio "region" {
+  prompt  = "Where do you live?"
+  choices = [{ value = 1, label = "North" }, { value = 2, label = "South" }]
+}
+
+var "nearby" {
+  expression = [for s in rows(stores) : s.code if s.region == region.value]
+}
+```
+
 A comparison, `.answered`, `.presented`, `contains`, `containsAny`,
 `containsAll` and every other function that gives true or false need no
 test. A value whose type is unknown is not checked, so the rule cannot catch

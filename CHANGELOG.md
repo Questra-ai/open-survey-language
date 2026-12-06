@@ -8,6 +8,7 @@ See the [specification](spec/README.md).
 
 ### Language
 
+- **Comparisons of one type.** `==`, `!=`, `<`, `<=`, `>` and `>=` between values whose types are known and differ, such as a number and text, are an error, with a hint to read `.none` where a conjoint's `.value` is compared with text. A table that declares its `columns` gives typed rows through `rows`, `lookupRow` and `lookupRows`, so its cells are checked too.
 - **Percentage-full quota allocation.** A quota may select one matching cell by the fraction of its limit filled.
 
 - **Elements.** A survey is a `.osl` file of HCL blocks, one per element, 33

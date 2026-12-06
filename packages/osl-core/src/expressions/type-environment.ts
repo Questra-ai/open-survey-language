@@ -5,6 +5,7 @@ import {
   type ResourceScope,
   type ResourceScopeIndex,
 } from "../resources/scopes.ts";
+import { tableRowType } from "../resources/table.ts";
 import { STANDARD_FUNCTIONS } from "./functions.ts";
 import { SESSION_ROOT, SESSION_VALUE_TYPE } from "./globals.ts";
 import {
@@ -59,13 +60,20 @@ export function resourceTypeEnvironment(
     ];
     if (resource.kind === "quota")
       names.push(...resource.cells.map((cell) => cell.name));
-    if (!names.length) return undefined;
+    // A table that declares its columns has typed rows, read through `rows`,
+    // `lookupRow` and `lookupRows`.
+    const row =
+      resource.kind === "table" && resource.columns !== undefined
+        ? tableRowType(resource)
+        : undefined;
+    if (!names.length && row === undefined) return undefined;
     return {
       type: "object",
       fields: Object.fromEntries(
         names.map((member) => [member, output(resource, member)]),
       ),
       element: resource.kind,
+      ...(row !== undefined ? { row } : {}),
     };
   };
   /** One pass of a loop: its item, its index and its body's elements. */

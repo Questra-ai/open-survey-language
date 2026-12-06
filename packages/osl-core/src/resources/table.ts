@@ -240,8 +240,11 @@ function columnType(type: TableColumnType | undefined): ValueType {
         : unionType("string", "number", "boolean");
 }
 
-/** One row of a design: its declared columns, or columns not known before the survey runs. */
-function designRowType(resource: TableResource): ValueType {
+/**
+ * One row of a table: its declared columns, each of its type or null (a row
+ * may leave a cell empty), or columns not known before the survey runs.
+ */
+export function tableRowType(resource: TableResource): ValueType {
   const columns = resource.columns;
   if (!columns) return { type: "object", fields: {}, open: true };
   return {
@@ -261,7 +264,7 @@ export function versionType(resource: TableResource): ValueType {
     type: "object",
     fields: {
       version: columnType(resource.columns?.version),
-      tasks: arrayType(arrayType(designRowType(resource))),
+      tasks: arrayType(arrayType(tableRowType(resource))),
     },
   };
 }
