@@ -204,6 +204,11 @@ See the [specification](spec/README.md).
   `answered`, `presented` and literals are decided, up to 4,096 combinations
   of answers and within a cap on the work for each condition and for the
   survey, and anything else keeps the verifier silent.
+- **Missing values named.** A schema error about a value the compiled
+  program does not have, left out or written as one the compiler could not
+  read, names the element, the nested block and the attribute, as in
+  `cell "old" of quota "ageQuota" has no usable limit: expected number`,
+  instead of only "Invalid input: expected number, received undefined".
 - **Packages.** `@questra-ai/osl` exposes the core, the host-neutral language
   service, a Monaco integration and a browser parser; a VS Code extension uses
   the same language service. Nothing is published to a registry or

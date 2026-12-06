@@ -144,7 +144,7 @@ export async function parseOslDocument(
         severity: "error",
         source: "osl-hcl",
         code: "schema",
-        message: issue.message,
+        message: schemaMessage(issue, compile.program),
       });
     }
     return {
@@ -1381,3 +1381,46 @@ export type {
   Position,
   Range,
 };
+
+/**
+ * A schema issue's message, naming what it finds missing when the compiled value at its path is
+ * missing (left out, or written as a value the compiler could not read): the attribute, and the
+ * element and nested block it belongs to, as in
+ * `cell "north" of quota "regions" has no usable limit: expected number`. Any other issue keeps its message.
+ */
+function schemaMessage(
+  issue: { path: PropertyKey[]; message: string },
+  program: unknown,
+): string {
+  const attribute = issue.path.at(-1);
+  if (typeof attribute !== "string") return issue.message;
+  const owners: string[] = [];
+  let value: unknown = program;
+  let key: PropertyKey | undefined;
+  for (const step of issue.path.slice(0, -1)) {
+    if (value === null || typeof value !== "object") return issue.message;
+    value = (value as Record<PropertyKey, unknown>)[step];
+    if (typeof step === "string") key = step;
+    if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+      const { kind, name } = value as { kind?: unknown; name?: unknown };
+      if (typeof name !== "string") continue;
+      const label =
+        typeof kind === "string"
+          ? kind
+          : typeof key === "string"
+            ? key.replace(/s$/, "")
+            : undefined;
+      if (label !== undefined) owners.unshift(`${label} "${name}"`);
+    }
+  }
+  if (
+    value === null ||
+    typeof value !== "object" ||
+    (value as Record<string, unknown>)[attribute] !== undefined
+  )
+    return issue.message;
+  const expected = issue.message
+    .replace(/^Invalid (input|option): /, "")
+    .replace(/, received undefined$/, "");
+  return `${owners.length > 0 ? owners.join(" of ") : "The program"} has no usable ${attribute}: ${expected}`;
+}
