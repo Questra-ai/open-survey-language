@@ -9,6 +9,7 @@ import {
   unionType,
 } from "./value-types.ts";
 import { verifyProgram } from "../verifier/index.ts";
+import { compileHcl } from "../index.ts";
 const question = (name: string, values: (string | number | boolean)[]) => ({
   kind: "radio",
   name,
@@ -241,5 +242,29 @@ describe("resource-produced and field-expected types", () => {
         (f) => f.path === "program[1].rows.expression",
       ),
     ).toBe(true);
+  });
+});
+
+describe("the rows of a table that declares its columns", () => {
+  it("are typed only where the verifier's type checks ask for it", async () => {
+    const compiled = await compileHcl(`table "stores" {
+  rows    = [{ code = "n1", visits = 3 }]
+  columns = { code = "text", visits = "number" }
+}`);
+    const program = ProgramSchema.parse(compiled.program);
+    const index = buildResourceScopes(program);
+    const scope = index.byPath.get("program[0]")!;
+    const read = (options?: { tableRows?: boolean }) =>
+      formatValueType(
+        inferExpressionType(
+          "rows(stores)[0].visits",
+          resourceTypeEnvironment(index, scope, undefined, options),
+        ),
+      );
+    // Transpilers and every other reader see cells as unknown, as before.
+    expect(read()).toBe(formatValueType("any"));
+    expect(read({ tableRows: true })).toBe(
+      formatValueType(unionType("number", "null")),
+    );
   });
 });

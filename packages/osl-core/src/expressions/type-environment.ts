@@ -10,16 +10,34 @@ import { STANDARD_FUNCTIONS } from "./functions.ts";
 import { SESSION_ROOT, SESSION_VALUE_TYPE } from "./globals.ts";
 import {
   arrayType,
+  unionType,
   memberType,
   inferExpressionType,
   type TypeEnvironment,
   type ValueType,
 } from "./value-types.ts";
 
+/**
+ * How a type environment reads tables. With `tableRows`, a table that
+ * declares its `columns` has typed rows: `rows`, `lookupRow` and
+ * `lookupRows` give rows whose cells have their column's type, or null. The
+ * verifier's type checks read tables so; every other reader, such as a
+ * transpiler choosing how to store a value, sees those rows as unknown.
+ */
+export type TypeEnvironmentOptions = { tableRows?: boolean };
+
+/** The functions that read whole rows of a table, and what each gives for a row of type `row`. */
+const ROW_READERS: Readonly<Record<string, (row: ValueType) => ValueType>> = {
+  rows: (row) => arrayType(row),
+  lookupRows: (row) => arrayType(row),
+  lookupRow: (row) => unionType(row, "null"),
+};
+
 export function resourceTypeEnvironment(
   index: ResourceScopeIndex,
   scope: ResourceScope,
   active = new Set<string>(),
+  options: TypeEnvironmentOptions = {},
 ): TypeEnvironment {
   const output = (resource: Resource, member: string): ValueType => {
     const key = `${resource.name}.${member}`;
@@ -27,7 +45,7 @@ export function resourceTypeEnvironment(
     const next = new Set(active).add(key);
     const ownScope =
       index.byPath.get(index.resourcePaths.get(resource) ?? "") ?? scope;
-    const ownEnv = resourceTypeEnvironment(index, ownScope, next);
+    const ownEnv = resourceTypeEnvironment(index, ownScope, next, options);
     const spec = getResourceKind(resource.kind);
     if (
       !spec?.members &&
@@ -63,7 +81,9 @@ export function resourceTypeEnvironment(
     // A table that declares its columns has typed rows, read through `rows`,
     // `lookupRow` and `lookupRows`.
     const row =
-      resource.kind === "table" && resource.columns !== undefined
+      options.tableRows &&
+      resource.kind === "table" &&
+      resource.columns !== undefined
         ? tableRowType(resource)
         : undefined;
     if (!names.length && row === undefined) return undefined;
@@ -107,6 +127,16 @@ export function resourceTypeEnvironment(
       return output(resource, member);
     },
     call(name, args) {
+      const table = args[0];
+      const reader = ROW_READERS[name];
+      if (
+        reader &&
+        typeof table === "object" &&
+        table.type === "object" &&
+        table.element === "table" &&
+        table.row !== undefined
+      )
+        return reader(table.row);
       const fn = STANDARD_FUNCTIONS.find((fn) => fn.name === name);
       return typeof fn?.resultType === "function"
         ? fn.resultType(args)
