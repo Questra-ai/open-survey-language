@@ -187,6 +187,8 @@ export type TypeEnvironment = {
   call(name: string, args: readonly ValueType[]): ValueType;
   locals?: ReadonlyMap<string, ValueType>;
   implicitParameterType?: ValueType;
+  /** A sum, difference, product or negation of whole numbers is a whole number. */
+  wholeArithmetic?: boolean;
 };
 export function inferExpressionType(
   source: string,
@@ -194,6 +196,16 @@ export function inferExpressionType(
 ): ValueType {
   const parsed = parseExpression(source);
   return parsed.ok ? inferNodeType(parsed.node, env) : "any";
+}
+/** Whether a value is a whole number whenever it is a number: an integer, possibly null. */
+function whole(type: ValueType): boolean {
+  if (type === "integer") return true;
+  return (
+    typeof type === "object" &&
+    type.type === "union" &&
+    type.options.includes("integer") &&
+    type.options.every((option) => option === "integer" || option === "null")
+  );
 }
 export function inferNodeType(node: Node, env: TypeEnvironment): ValueType {
   const infer = (n: Node) => inferNodeType(n, env);
@@ -246,7 +258,9 @@ export function inferNodeType(node: Node, env: TypeEnvironment): ValueType {
     }
     case "unary":
       return node.op !== "!"
-        ? "number"
+        ? env.wholeArithmetic && node.op === "-" && whole(infer(node.arg))
+          ? "integer"
+          : "number"
         : takesTrueOrFalse(node.arg)
           ? "boolean"
           : "any";
@@ -258,7 +272,12 @@ export function inferNodeType(node: Node, env: TypeEnvironment): ValueType {
         : node.op === "+" &&
             (infer(node.left) === "string" || infer(node.right) === "string")
           ? "string"
-          : "number";
+          : env.wholeArithmetic &&
+              ["+", "-", "*"].includes(node.op) &&
+              whole(infer(node.left)) &&
+              whole(infer(node.right))
+            ? "integer"
+            : "number";
     case "log":
       // `&&`, `||` and `!` take true or false and give true or false. An
       // operand of another known type is an error the verifier reports; the
