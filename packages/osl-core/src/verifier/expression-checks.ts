@@ -124,7 +124,13 @@ export function checkExpressionScope(
     checkArgumentTypes(
       parsed.node,
       path,
-      resourceTypeEnvironment(scope.resourceScopes, scope.resourceScope),
+      // The type checks read the cells of a table that declares its columns.
+      resourceTypeEnvironment(
+        scope.resourceScopes,
+        scope.resourceScope,
+        undefined,
+        { tableRows: true },
+      ),
       findings,
       extraBuiltins,
       opts.root ?? "field",
