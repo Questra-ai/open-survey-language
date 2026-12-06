@@ -139,6 +139,68 @@ function isItemOf(item: ValueType, list: ValueType): boolean {
   return valueTypeAssignable(item, items) || valueTypeAssignable(items, item);
 }
 
+/** The comparison operators: each compares two values of one type. */
+const COMPARISONS: ReadonlySet<string> = new Set([
+  "==",
+  "!=",
+  "<",
+  "<=",
+  ">",
+  ">=",
+]);
+
+/** The kind of one value a comparison reads: text, a number, or true or false; undefined for any other. */
+function scalarKind(
+  type: ValueType,
+): "text" | "number" | "boolean" | undefined {
+  if (type === "string") return "text";
+  if (type === "number" || type === "integer") return "number";
+  if (type === "boolean") return "boolean";
+  return undefined;
+}
+
+/**
+ * The kinds a value of known type may take, null left out; undefined when
+ * any of them is not one value of a known kind (unknown, a list, a record or
+ * an element), which leaves the comparison unreported.
+ */
+function scalarKinds(type: ValueType): Set<string> | undefined {
+  const kinds = new Set<string>();
+  for (const option of options(type)) {
+    if (option === "null") continue;
+    const kind = scalarKind(option);
+    if (kind === undefined) return undefined;
+    kinds.add(kind);
+  }
+  return kinds.size > 0 ? kinds : undefined;
+}
+
+/** Whether a node reads a conjoint whole, whose `.value` is the number of the chosen profile. */
+function conjointRead(node: Node, type: (inner: Node) => ValueType): boolean {
+  const read = type(node);
+  return (
+    typeof read === "object" &&
+    read.type === "object" &&
+    read.element === "conjoint"
+  );
+}
+
+/**
+ * Whether arithmetic is of operands whose types are known: the type of
+ * `a + b` is taken as a number whatever `a` and `b` are, so a sum of unknown
+ * values is no known number.
+ */
+function knownArithmetic(
+  node: Node,
+  type: (inner: Node) => ValueType,
+): boolean {
+  if (node.t !== "bin" || COMPARISONS.has(node.op)) return true;
+  return [node.left, node.right].every(
+    (side) =>
+      scalarKinds(type(side)) !== undefined && knownArithmetic(side, type),
+  );
+}
+
 /** A value's type in words: `a number`, `text`, `a list`. */
 function describeType(type: ValueType): string {
   if (truthOf(type) === "nullable") return "true, false or null";
@@ -489,6 +551,37 @@ export function checkArgumentTypes(
       if (issue) report(issue);
     });
   };
+  /**
+   * A comparison of two values whose kinds are known and differ, such as a
+   * number with text: they are never equal, and no order holds between them.
+   * Null compares with anything. Comparing a conjoint's `.value`, the number
+   * of the chosen profile, with text points to `.none`.
+   */
+  const checkComparison = (
+    n: Extract<Node, { t: "bin" }>,
+    type: (inner: Node) => ValueType,
+  ) => {
+    const left = type(n.left);
+    const right = type(n.right);
+    const leftKinds = scalarKinds(left);
+    const rightKinds = scalarKinds(right);
+    if (!leftKinds || !rightKinds) return;
+    if (!knownArithmetic(n.left, type) || !knownArithmetic(n.right, type))
+      return;
+    if ([...leftKinds].some((kind) => rightKinds.has(kind))) return;
+    const noneHint = [n.left, n.right].some(
+      (side, at) =>
+        side.t === "member" &&
+        side.prop === "value" &&
+        isText(at === 0 ? right : left) &&
+        conjointRead(side.obj, type),
+    )
+      ? ". A conjoint's `.value` is the number of the chosen profile, and null when the none option was chosen: to test the none option, read `.none`"
+      : "";
+    report(
+      `\`${n.op}\` compares values of one type; \`${renderExpression(n.left)}\` is ${describeType(left)} and \`${renderExpression(n.right)}\` is ${describeType(right)}, so ${n.op === "!=" ? "they always differ" : n.op === "==" ? "they are never equal" : "no order holds between them"}${noneHint}`,
+    );
+  };
   const visit = (
     n: Node,
     scope: TypeEnvironment,
@@ -538,6 +631,7 @@ export function checkArgumentTypes(
         condition("!", n.arg);
         return visit(n.arg, scope, "condition");
       case "bin":
+        if (COMPARISONS.has(n.op)) checkComparison(n, type);
         visit(n.left, scope);
         return visit(n.right, scope);
       case "log":

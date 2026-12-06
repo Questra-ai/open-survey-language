@@ -20,6 +20,12 @@ export type ValueType =
        * of a loop pass: its kind. Its answer is read through `.value`.
        */
       element?: string;
+      /**
+       * Set when the object is a table read whole whose columns are
+       * declared: the type of one of its rows, which `rows`, `lookupRow`
+       * and `lookupRows` give.
+       */
+      row?: ValueType;
     }
   | { type: "union"; options: readonly ValueType[] };
 
