@@ -295,6 +295,24 @@ describe("typed inputs", () => {
     ]);
   });
 
+  it("take a computed whole number as the default of a question that takes whole numbers", async () => {
+    const p = await program(
+      [
+        'number "price" {\n prompt = "Price"\n}',
+        'number "a" {\n prompt = "A"\n integer = true\n default = round(price.value * 3)\n}',
+        'number "b" {\n prompt = "B"\n integer = true\n default = price.value != null ? round(price.value * 3) : null\n}',
+        'number "c" {\n prompt = "C"\n integer = true\n default = price.value * 3\n}',
+        'number "d" {\n prompt = "D"\n integer = true\n default = round(price.value, 1)\n}',
+      ].join("\n"),
+    );
+    const hint =
+      "expression produces number but this field expects integer | null. Only a whole number fits: give one with `round(…)`, as in `round(price.value * seats.value)`";
+    expect(findings(p)).toEqual([
+      ["program[3].default", "low", hint],
+      ["program[4].default", "low", hint],
+    ]);
+  });
+
   it("check a literal default against the element's limits", async () => {
     const p = await program(
       [

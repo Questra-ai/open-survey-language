@@ -26,8 +26,16 @@ import {
  * is not reported as reading a value that may be null. The verifier's type
  * checks read tables so; every other reader, such as a transpiler choosing
  * how to store a value, sees those rows as unknown.
+ *
+ * With `wholeRound`, `round(n)` without `places` is a whole number, as the
+ * function gives. The verifier reads it so, so that a computed `default` of
+ * a question that takes whole numbers can be written; every other reader
+ * sees a number, as before.
  */
-export type TypeEnvironmentOptions = { tableRows?: boolean };
+export type TypeEnvironmentOptions = {
+  tableRows?: boolean;
+  wholeRound?: boolean;
+};
 
 /** A row whose cells have their column's type, without null. */
 function withoutNullCells(row: ValueType): ValueType {
@@ -146,6 +154,8 @@ export function resourceTypeEnvironment(
       return output(resource, member);
     },
     call(name, args) {
+      if (options.wholeRound && name === "round" && args.length === 1)
+        return "integer";
       const table = args[0];
       const reader = ROW_READERS[name];
       if (
