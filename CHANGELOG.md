@@ -1,16 +1,292 @@
 # Changelog
 
-## 0.1.0 — working draft
+## 0.1.0 — 2026-12-07
 
-The first working draft of the Open Survey Language: the language as this
-repository defines it, with its specification, verifier and editor tooling.
-See the [specification](spec/README.md).
+The first release of the **Open Survey Language**: a plain-text language for
+writing a survey once, verifying it before it is fielded, and running it on any
+host that implements the specification. OSL is HCL, the configuration language
+behind Terraform, with survey elements, typed answers and verification rules.
+This release fixes the language, its [specification](spec/README.md), the
+verifier and the editor tooling at one version.
 
-### Language
+OSL has been hardened by programming real surveys with it, from short
+screeners to studies with several research exercises. 0.1.0 is the first
+snapshot stable enough to pin, and the first open to contributors: see
+[contributing](CONTRIBUTING.md) and [governance](GOVERNANCE.md).
 
-- **Comparisons of one type.** `==`, `!=`, `<`, `<=`, `>` and `>=` between values whose types are known and differ, such as a number and text, are an error, with a hint to read `.none` where a conjoint's `.value` is compared with text. A table that declares its `columns` gives typed rows through `rows`, `lookupRow` and `lookupRows`, so its cells are checked too. Only the verifier's type checks read those rows typed: every other reader, such as a transpiler choosing how to store a value, sees their cells as unknown, as before. The verifier reads a cell as its column's type, not as possibly null, so `if row.available` over a boolean column is not reported. Its type checks read the key of a `for` as the item's index over a list and as text over a record, no longer as the item's type.
-- **Whole-number defaults.** The verifier reads `round(n)` without `places` as a whole number, as the function gives, and so a sum, difference or product of whole numbers, such as `seats.value * 12`, so a question with `integer = true` can take a computed `default` such as `round(price.value * seats.value)` or `seats.value * 12`. A number where only a whole number fits is reported with that hint. Every other reader of expression types sees them as numbers, as before.
-- **Percentage-full quota allocation.** A quota may select one matching cell by the fraction of its limit filled.
+### Highlights
+
+- **One file, 33 elements.** A survey is a `.osl` file of blocks, one per
+  element: structure (`page`, `group`, `forEach`), typed inputs (`text`,
+  `number`, `date`, `time`, `textList`, `numberList`), choices (`radio`,
+  `checkbox`, `rank`), grids, research exercises, content and data, and
+  routing. It diffs and reviews like code, and a person or a model can write
+  it.
+- **Research designs as first-class elements.** MaxDiff (`maxdiff`) and
+  choice-based conjoint (`conjoint`) screens run from a design written as
+  data. Each respondent is given a design version, and a loop shows its tasks.
+  You don't need a plugin or custom code for either. See
+  [Advanced research methods](#advanced-research-methods).
+- **Balanced assignment built in.** `pick` hands each respondent items or a
+  design version by least fill, balanced on any categories you name, or at
+  random. Its counts are defined precisely, including what happens to a
+  respondent who drops out or is screened out.
+- **Quotas that assign, not only count.** `quota` cells take a condition and
+  a limit, end respondents with an over-quota outcome, or only count so that
+  routing can read whether a cell is full. With `method = "leastFill"`, a
+  respondent who matches several cells is credited to the least-filled one.
+- **Loops with typed passes.** `forEach` repeats questions per brand, per
+  product or per task, with filtering and shuffling written in `over`. Every
+  pass is addressable afterwards (`brand[0].liking.value`). The verifier
+  rejects an index that can fall outside the list, or that reads a later
+  pass's answer.
+- **Grids and card sorts.** `radioGrid`, `checkboxGrid`, `numberGrid` (with
+  row and column sums) and `textGrid`. Each row can be bounded, and so can how
+  many rows each column takes. A card sort is a pick grid with the
+  `cardSort` widget, so a host without one still collects the same answer.
+- **Qualitative capture.** `textHighlight` lets respondents mark keyed
+  phrases of a passage with coloured pens. `recording` collects audio or
+  video and exposes a `transcript`.
+- **Outcomes and dispositions.** `outcome`, `mark`, `terminate`, `skip` and
+  `quota` state how an interview ends and how it is reported. The built-in
+  outcomes `complete`, `screenOut` and `overQuota` mean a simple survey
+  declares none.
+- **A verifier that finds logic errors, not only typos.** It checks
+  references, scope, types, function calls, reachability, files, markup and
+  translations. It also reports conditions that the routing before them
+  makes always true or always false. See
+  [Verification before fielding](#verification-before-fielding).
+- **Translations built in.** Translation files (`osl-translations/0`) keyed
+  by element and field, one per locale, with fallback to the parent locale and
+  then the source. The verifier checks every key against the survey.
+- **Editor support everywhere the language goes.** One host-neutral language
+  service powers the `osl-verify` CLI, a VS Code extension and a Monaco
+  integration with a browser parser. Diagnostics, completion and hover are
+  the same in all three.
+- **Room to extend.** A `custom` element stands for a component a host
+  renders, with props and outputs declared in a JSON Schema subset.
+  Namespaced `annotations` carry presentation data that never changes what a
+  survey means.
+
+### Advanced research methods
+
+#### MaxDiff and conjoint from a design
+
+A design is data: a `table` whose rows carry `version` and `task` columns. Its
+`versions` output gives one record per version. A `pick` gives each respondent
+one version by least fill, so versions are spread evenly across completes. A
+`forEach` over that version's tasks then shows one screen per task. The
+design carries the numbers and the survey carries the wording, so a translated
+study reuses the same design file.
+
+```hcl
+choiceList "features" {
+  choices = [
+    { value = 1, label = "Quiet" },
+    { value = 2, label = "Compact" },
+    { value = 3, label = "Bright" },
+    { value = 4, label = "Durable" }
+  ]
+}
+
+table "featureDesign" {
+  from    = file("feature-design.csv")
+  columns = { version = "number", task = "number", item = "number" }
+}
+
+pick "featureSet" {
+  from = featureDesign.versions
+}
+
+forEach "featureTasks" {
+  over = featureSet.value[0].tasks
+
+  maxdiff "priorities" {
+    prompt     = "Which of these matters most to you, and which matters least?"
+    set        = featureTasks.item
+    items      = features.choices
+    mostLabel  = "Most important"
+    leastLabel = "Least important"
+  }
+}
+```
+
+- **`maxdiff`** outputs `most` and `least` for each task.
+- **`conjoint`** shows the profiles of a task against named `attributes` and
+  their levels, with an optional none option. It outputs `value`, `selected`
+  (a record of attribute to level) and `none`. Attributes and levels can come
+  from shared lists, so a large design is not written out twice.
+- Both are always answered. A follow-up, such as an anchoring question or a
+  "would you actually buy it" dual response, is an ordinary question inside
+  the loop.
+- `examples/research.osl` (included in the package) is a complete MaxDiff,
+  conjoint and text-highlight survey.
+
+#### Balanced assignment with `pick`
+
+```hcl
+pick "assigned" {
+  from      = concepts.choices
+  count     = 2
+  balanceOn = [ageBracket.value]
+}
+
+forEach "concept" {
+  over = assigned.value
+
+  radio "appeal" {
+    prompt  = "How appealing is ${concept.item.label}?"
+    choices = [{ value = 1, label = "Not at all" }, { value = 2, label = "Somewhat" }, { value = 3, label = "Very" }]
+  }
+}
+```
+
+- **Least fill** (the default) gives the items with the lowest counts, and
+  breaks ties at random.
+- **`balanceOn`** keeps those counts even within every category you list, such
+  as age, gender or a past purchase.
+- **`method = "random"`** draws at random instead.
+- **The counts are specified.** An item is counted the moment it is given, so
+  respondents who drop out still count, and a screen-out releases the item.
+  Every host fills the same way.
+- `from` takes any list: a choice list, an earlier answer
+  (`brands.selected`), or a design's versions.
+
+#### Quotas
+
+- Cells with a condition and a required `limit`. With an outcome, a
+  respondent in a full cell ends over quota. Without one, the quota counts
+  and routing reads `<quota>.<cell>.full`.
+- **`method = "leastFill"`** assigns a respondent who matches several cells
+  to the one with the lowest fraction of its limit filled. Ties are drawn at
+  random, and the assignment is kept on replay. This is how overlapping
+  quotas (a respondent who qualifies for two regions) and "most needed"
+  allocation are written:
+
+```hcl
+quota "regions" {
+  method  = "leastFill"
+  outcome = overQuota
+
+  cell "north" {
+    when  = region.value == 1 || region.value == 3
+    limit = 300
+  }
+  cell "south" {
+    when  = region.value == 2 || region.value == 3
+    limit = 300
+  }
+}
+```
+
+#### Text highlighting and recordings
+
+- **`textHighlight`** writes each markable unit as a Markdown link to a key,
+  as in `[tough stains](#stains)`. The survey decides the units, never the
+  host, so results are comparable across hosts and languages: a translation
+  keeps the same keys. Pens can carry a fixed colour, because "highlight in
+  green" must be true. `min` and `max` bound how many units are marked.
+- **`recording`** takes `audioOnly`, `minSeconds`, `maxSeconds` and opt-outs
+  for respondents who cannot record. Its value is `{ id, seconds }`, and it
+  outputs a `transcript` that later questions can read.
+
+#### Data, tables and computed values
+
+- **`table`** holds inline rows or a CSV file, with declared `columns`, so
+  every `lookup` is type-checked without opening the file.
+- **`var`** computes typed values and records, such as segments, scores or
+  piped text. `param` reads values passed in at the start of an interview.
+- **Expressions** have a fixed, typed function library: `for`
+  comprehensions, `containsAny` and `containsAll`, `top`, `except`, `recode`,
+  `dateDiff`, `round`, `formatList`, which writes "A, B and C" in the
+  respondent's language, and more. Every call is checked.
+
+### Verification before fielding
+
+`osl-verify` (and every editor) reports mistakes that would otherwise surface
+in field. Given this screener:
+
+```hcl invalid condition-always-false
+metadata {
+  name   = "Screener"
+  locale = "en-US"
+}
+
+radio "S1" {
+  prompt  = "Do you own a car?"
+  choices = [
+    { value = 1, label = "Yes" },
+    { value = 2, label = "No", terminate = true }
+  ]
+}
+
+radio "S2" {
+  prompt  = "How often do you drive it?"
+  when    = S1.value == 2
+  choices = [{ value = 1, label = "Daily" }, { value = 2, label = "Weekly" }]
+}
+
+number "S3" {
+  prompt = "How many cars do you own?"
+  when   = S1.value
+}
+```
+
+it says:
+
+```text
+screener.osl:22:12: low: this field takes true or false; `S1.value` is a number or null. Compare it: `S1.value != null && S1.value != 0`
+screener.osl:16:13: condition-always-false: `S2` is never shown: its `when` is false for everyone who reaches it: picking 2 on `S1` ends the survey. Remove it, or fix its `when` or the routing before it.
+```
+
+- **Types throughout.** Every element output is typed, comparisons must be
+  between one type, and conditions must be exactly true or false. A value that
+  could be null, such as an unanswered question, has to be tested. Only
+  true or false reads the same in every language a survey is exported to.
+- **Routing analysis.** It finds conditions that the routing before them
+  decides, from terminates, skips, choices that end the survey and required
+  questions. It also checks that every element is reachable.
+- **Loops, files, markup and translations.** It checks out-of-range loop
+  indexes, missing files and columns, Markdown limited to the HTML OSL allows,
+  and translation keys that do not exist.
+- **Readable findings.** Each finding has a stable code (see
+  [diagnostics](spec/diagnostics.md)), an exact location and, where one
+  exists, a hint with the fix. Invalid source is reported, never rewritten.
+
+### Downloads
+
+| Asset                      | What                                                                                                                                    |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `questra-ai-osl-0.1.0.tgz` | The `@questra-ai/osl` package: core, language service, Monaco integration, browser parser, `osl-verify` CLI, specification and examples |
+| `osl-0.1.0.vsix`           | The VS Code extension                                                                                                                   |
+| `SHA256SUMS`               | Checksums: `sha256sum -c SHA256SUMS`                                                                                                    |
+
+```sh
+npm install ./questra-ai-osl-0.1.0.tgz
+npx osl-verify survey.osl
+code --install-extension osl-0.1.0.vsix
+```
+
+Nothing is published to npm or to the VS Code Marketplace yet.
+
+### Stability and what comes next
+
+- **Versioning.** Before 1.0, an incompatible change to the language or the
+  API increments the minor version (0.2.0), and a compatible fix increments
+  the patch (0.1.1). Every release's notes call out each change to what is
+  accepted, to diagnostics and to answer shapes.
+- **Nightly builds.** The `nightly` pre-release is `main`, verified every
+  night that `main` changes. It is for trying what is coming. Pin a `v*` release for anything
+  that must keep working. See [releasing](docs/releasing.md).
+- **Contributing.** Every change is a pull request that updates the
+  specification, verifier, language service, editors and tests together.
+  Start with [contributing](CONTRIBUTING.md) and
+  [adding or changing an element](docs/adding-resources.md).
+
+### Language reference
+
+The full definition of 0.1.0, area by area. The [specification](spec/README.md)
+is normative.
 
 - **Elements.** A survey is a `.osl` file of HCL blocks, one per element, 33
   kinds in all: `metadata`, `page`, `group` and `forEach` for structure;
@@ -119,6 +395,7 @@ See the [specification](spec/README.md).
   blocks with a `when` and a required `limit`, an optional outcome whose
   disposition is `overQuota`, and outputs `<quota>.<cell>.full` and
   `<quota>.cells`; without an outcome it counts but never ends anyone.
+- **Percentage-full quota allocation.** A quota may select one matching cell by the fraction of its limit filled.
 - **Expressions.** HCL expressions with a fixed function library, typed
   element outputs, `for` comprehensions and `${…}` piping in content. Names
   are case-sensitive. A field holds one expression: text left over after it,
@@ -169,6 +446,8 @@ See the [specification](spec/README.md).
   `file("name")` and reads it through `.url`, `.text` or `.json`; a bare
   `file("name")` is written only as `table.from`. See the
   [expression reference](spec/expressions.md).
+- **Comparisons of one type.** `==`, `!=`, `<`, `<=`, `>` and `>=` between values whose types are known and differ, such as a number and text, are an error, with a hint to read `.none` where a conjoint's `.value` is compared with text. A table that declares its `columns` gives typed rows through `rows`, `lookupRow` and `lookupRows`, so its cells are checked too. Only the verifier's type checks read those rows typed: every other reader, such as a transpiler choosing how to store a value, sees their cells as unknown, as before. The verifier reads a cell as its column's type, not as possibly null, so `if row.available` over a boolean column is not reported. Its type checks read the key of a `for` as the item's index over a list and as text over a record, no longer as the item's type.
+- **Whole-number defaults.** The verifier reads `round(n)` without `places` as a whole number, as the function gives, and so a sum, difference or product of whole numbers, such as `seats.value * 12`, so a question with `integer = true` can take a computed `default` such as `round(price.value * seats.value)` or `seats.value * 12`. A number where only a whole number fits is reported with that hint. Every other reader of expression types sees them as numbers, as before.
 - **Content** is CommonMark Markdown with `<u>`, `<br>` and a colour-only
   `<span>` as the only HTML. As in every quoted string, `$${` and `%%{` write
   a literal `${` and `%{`, which is not a slot. A string inside an expression

@@ -1,0 +1,101 @@
+# The nightly build: main as it stands, verified and packaged every night that
+# main has changed, as the pre-release `nightly` on GitHub. It is unstable by
+# definition: the language may change under it without notice. Each run
+# replaces the last one (docs/releasing.md). It never publishes to npm or to a
+# marketplace, and never touches a release tag.
+name: Nightly
+on:
+  schedule:
+    - cron: "0 6 * * *" # 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Build even if main has not changed since the last nightly
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: nightly
+  cancel-in-progress: true
+jobs:
+  plan:
+    name: Decide
+    # Nightlies are of main only, even when started by hand from another branch.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.changed.outputs.build }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Has main changed?
+        id: changed
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          last=$(git rev-list -n 1 nightly 2>/dev/null || true)
+          head="$GITHUB_SHA"
+          if [ "$FORCE" = "true" ] || [ "$last" != "$head" ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "main is still at the last nightly ($head): nothing to build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Version
+        id: version
+        run: echo "version=$(node scripts/release.mjs nightly-version)" >> "$GITHUB_OUTPUT"
+
+  verify:
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    uses: ./.github/workflows/verify.yml
+
+  build:
+    name: Build and publish the nightly
+    needs: [plan, verify]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Package tarball
+        run: |
+          node scripts/release.mjs set-version "$VERSION"
+          npm run build:package
+          mkdir -p out
+          npm pack --ignore-scripts --pack-destination out
+          # A stable name for "whatever tonight's build is".
+          cp "out/questra-ai-osl-$VERSION.tgz" out/questra-ai-osl-nightly.tgz
+      - name: Checksums
+        working-directory: out
+        run: sha256sum * > SHA256SUMS && cat SHA256SUMS
+      - name: Replace the nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha="$GITHUB_SHA"
+          cat > notes.md <<EOF
+          **Unstable.** Main as of \`$sha\`, built $(date -u +%Y-%m-%dT%H:%MZ). Not a release: the language and its
+          diagnostics may change in the next build. Pin a \`v*\` release for anything that must keep working.
+
+          Version \`$VERSION\`. \`questra-ai-osl-nightly.tgz\` is the same file under a name that does not change.
+          Verify a download with \`sha256sum -c SHA256SUMS\`.
+          EOF
+          gh release delete nightly --yes --cleanup-tag 2>/dev/null || true
+          git push origin --delete nightly 2>/dev/null || true
+          gh release create nightly out/* \
+            --target "$sha" \
+            --prerelease \
+            --latest=false \
+            --title "OSL nightly $VERSION" \
+            --notes-file notes.md
