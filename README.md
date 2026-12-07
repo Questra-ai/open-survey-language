@@ -71,7 +71,8 @@ This repository holds the whole language, with its
 [specification](spec/README.md): the 33 element types, expressions, pages,
 routing and research designs. The specification and its implementation change
 in the same pull request; [governance](GOVERNANCE.md) and
-[contributing](CONTRIBUTING.md) define acceptance and release policy.
+[contributing](CONTRIBUTING.md) define acceptance and release policy, and
+[releasing](docs/releasing.md) how releases and nightly builds are published.
 
 ## Read the specification
 

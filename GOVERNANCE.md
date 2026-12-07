@@ -11,8 +11,8 @@ language effect, compatibility impact and tests.
 Questra reviews and accepts changes. Discussion and revisions occur on the PR.
 A declined or deferred change remains unaccepted even if its code is available.
 
-Spec and packages start together at 0.1.0. No released snapshot has been declared
-yet. Future steward-approved `vMAJOR.MINOR.PATCH` tags identify
+Spec and packages start together at 0.1.0, the first released snapshot.
+Steward-approved `vMAJOR.MINOR.PATCH` tags identify
 immutable released snapshots of specification and matching tooling. Before 1.0,
 incompatible dialect/API changes increment minor; compatible fixes increment patch.
 The release notes must call out every acceptance, diagnostic or answer-shape change.
@@ -22,5 +22,8 @@ match source; type/lint/build pass; real browser and source/packaged VS Code tes
 pass; dependency/secret review is recorded; release notes and versions align.
 The project is licensed under Apache-2.0 and contributions are accepted under the
 same license; see [contributing](CONTRIBUTING.md). The steward must separately
-authorize any release, npm publishing or marketplace publishing. CI does none of
-those actions.
+authorize any release, npm publishing or marketplace publishing. A release is
+authorized by the steward pushing its `vX.Y.Z` tag: CI then verifies that commit
+and publishes the GitHub release with its artifacts. CI also publishes an
+unstable `nightly` pre-release of `main`, which is not a released snapshot. CI
+never publishes to npm or to a marketplace. See [releasing](docs/releasing.md).

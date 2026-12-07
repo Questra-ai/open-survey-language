@@ -1,5 +1,11 @@
 name: Verify OSL
-on: [push, pull_request]
+on:
+  push:
+    # Branches only: a release tag is verified by the release workflow.
+    branches: ["**"]
+  pull_request:
+  # The release and nightly workflows run the same checks before they build.
+  workflow_call:
 permissions:
   contents: read
 jobs:

@@ -3,6 +3,9 @@ import { execFileSync, spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
 const root = path.resolve(import.meta.dirname, "..");
+const { version } = JSON.parse(
+  await readFile(path.join(root, "packages/osl-vscode/package.json"), "utf8"),
+);
 const unpacked = await mkdtemp(path.join(os.tmpdir(), "osl-vsix-"));
 // Repeated package runs must not relabel the last VSIX result as a source run.
 try {
@@ -24,7 +27,7 @@ try {
 } catch {}
 execFileSync("unzip", [
   "-q",
-  path.join(root, "artifacts/osl-0.1.0.vsix"),
+  path.join(root, `artifacts/osl-${version}.vsix`),
   "-d",
   unpacked,
 ]);

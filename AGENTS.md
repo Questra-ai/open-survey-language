@@ -8,5 +8,5 @@ Do not name survey vendors or their formats in code, tests, fixtures or the spec
 Use synthetic fixtures. See CONTRIBUTING.md for the matching-change PR rule.
 Run check, lint, test, spec:check, test:browser, test:vscode, package:vsix and
 test:vsix for releases. Never publish to npm or to a marketplace, and never create
-a release, without explicit authorization. The repository is open source under
+a release or push a `v*` tag, without explicit authorization (docs/releasing.md). The repository is open source under
 Apache-2.0; contributions are accepted under the same license (no CLA).
