@@ -264,6 +264,34 @@ text "S2" {
     expect(s2?.prompt).toBe("You said ${S1.value}, continue?");
   });
 
+  it("keeps every element after escaped `$${` or `%%{` text holding `//`, `#` or a quote", async () => {
+    const hcl = `
+display "Pipe" {
+  content = "See $\${a://b/c} and $\${d#e} and $\${f's} and %%{g//h}"
+}
+page "After" {
+  display "Inner" { content = "Bye" }
+}
+display "Last" { content = "End" }
+`;
+    const r = await compileHcl(hcl);
+    expect(r.error).toBeUndefined();
+    const flat = (rs: ProgramResource[]): string[] =>
+      rs.flatMap((p) => [
+        "name" in p ? p.name : p.kind,
+        ...("body" in p ? flat(p.body) : []),
+      ]);
+    expect(flat(r.program! as ProgramResource[])).toEqual([
+      "Pipe",
+      "After",
+      "Inner",
+      "Last",
+    ]);
+    expect(r.program![0]).toMatchObject({
+      content: "See $${a://b/c} and $${d#e} and $${f's} and %%{g//h}",
+    });
+  });
+
   it("preserves order inside forEach.body via native nested blocks", async () => {
     const hcl = `
 forEach "loop" {

@@ -15,6 +15,7 @@
 import { createTextIndex, type Range } from "../source.ts";
 import { RESOURCE_KINDS } from "../resources/index.ts";
 import { isNestedBodyKind } from "../resources/nested-body.ts";
+import { templateEscapeLength } from "../shared/content.ts";
 import { unescapeHclString } from "./interp.ts";
 
 export type ScannedBlock = {
@@ -427,6 +428,13 @@ function skipQuotedTemplate(src: string, offset: number): number {
     const ch = src[i]!;
     if (ch === "\\") {
       i += 2;
+      continue;
+    }
+    // `$${` and `%%{` are literal text: what follows is not an expression, so
+    // a `//`, `#` or quote in it is wording, not a comment or a string.
+    const escape = templateEscapeLength(src, i);
+    if (escape) {
+      i += escape;
       continue;
     }
     if (ch === "$" && src[i + 1] === "{") {
