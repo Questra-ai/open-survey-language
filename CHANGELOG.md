@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.2
+
+A compatible fix: no change to what OSL accepts, to diagnostics or to answer
+shapes.
+
+### Fixed
+
+- **Long sums are verified promptly.** Working out the type of `a + b + …`
+  inferred each operand of every `+` twice wherever whole numbers are tracked
+  (the verifier's checks), so the time doubled with each term: a sum of 30
+  conditions, such as `(a && !b ? 1 : 0) + …` counting how many hold, took
+  about an hour and blocked whatever was compiling it. Each operand is now
+  inferred once, and such a sum is verified in time that grows with its
+  length.
+
 ## 0.1.1
 
 A compatible fix: no change to what OSL accepts, to diagnostics or to answer

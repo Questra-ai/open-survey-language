@@ -264,20 +264,25 @@ export function inferNodeType(node: Node, env: TypeEnvironment): ValueType {
         : takesTrueOrFalse(node.arg)
           ? "boolean"
           : "any";
-    case "bin":
-      return ["==", "!=", "===", "!==", "<", ">", "<=", ">=", "in"].includes(
-        node.op,
+    case "bin": {
+      if (
+        ["==", "!=", "===", "!==", "<", ">", "<=", ">=", "in"].includes(node.op)
       )
-        ? "boolean"
-        : node.op === "+" &&
-            (infer(node.left) === "string" || infer(node.right) === "string")
-          ? "string"
-          : env.wholeArithmetic &&
-              ["+", "-", "*"].includes(node.op) &&
-              whole(infer(node.left)) &&
-              whole(infer(node.right))
-            ? "integer"
-            : "number";
+        return "boolean";
+      const textOrWhole =
+        node.op === "+" ||
+        (env.wholeArithmetic && ["-", "*"].includes(node.op));
+      if (!textOrWhole) return "number";
+      // Each operand is inferred once: inferring it again for each question
+      // doubled the work at every `+` of a chain.
+      const left = infer(node.left);
+      const right = infer(node.right);
+      if (node.op === "+" && (left === "string" || right === "string"))
+        return "string";
+      return env.wholeArithmetic && whole(left) && whole(right)
+        ? "integer"
+        : "number";
+    }
     case "log":
       // `&&`, `||` and `!` take true or false and give true or false. An
       // operand of another known type is an error the verifier reports; the
