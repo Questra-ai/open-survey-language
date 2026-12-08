@@ -268,3 +268,21 @@ describe("the rows of a table that declares its columns", () => {
     expect(read({ tableRows: true })).toBe(formatValueType("number"));
   });
 });
+
+describe("a sum of many terms", () => {
+  // Inferring each operand of `+` twice doubled the work at every term: a
+  // 30-term count of conditions took about an hour. Counting the reads keeps
+  // the check exact without timing it, and a regression fails instead of
+  // hanging the run.
+  it("reads each term once while inferring a whole number", () => {
+    const reads: string[] = [];
+    const terms = Array.from({ length: 16 }, (_, n) => `count${n}`);
+    const type = inferExpressionType(`${terms.join(" + ")} - 1`, {
+      resolve: (name) => (reads.push(name), "integer"),
+      call: () => "any",
+      wholeArithmetic: true,
+    });
+    expect(type).toBe("integer");
+    expect(reads).toEqual(terms);
+  });
+});
