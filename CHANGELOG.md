@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.1
+
+A compatible fix: no change to what OSL accepts, to diagnostics or to answer
+shapes.
+
+### Fixed
+
+- **Escaped template text no longer drops the elements after it.** A string
+  holding the `$${` or `%%{` escape followed by `//`, `/*`, `#` or a quote,
+  such as `"Hi $${a://b}"`, lost every element after the one it was in, and
+  a loop or page lost the rest of its body, with no diagnostic. The source
+  scanner that finds each element took the escaped text for an expression and
+  `//` there for a comment. It now reads the escaped text as wording, as the
+  HCL parser does, so such a document compiles completely.
+
 ## 0.1.0 — 2026-12-07
 
 The first release of the **Open Survey Language**: a plain-text language for
