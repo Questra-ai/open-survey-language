@@ -13,18 +13,23 @@ answer shapes.
   for an element alone on its page, a `page` block only to put several
   elements on one screen, with those elements nested in it, what a page may
   hold, and order only from where blocks are written; `when` on the elements
-  a condition governs rather than a `skip` past them, and no condition the
-  routing before it already decides; a `terminate` on the choice, or right
-  after the question or its page, that decides it; the built-in outcomes
-  worded once in `metadata.defaultOutcomes`, and an `outcome` declared only
-  for an ending reported on its own; a `choiceList` for shared choices,
-  choices carried forward with an expression, one grid for a battery and one
-  loop for a repeat; "Don't know" as a choice; a `pattern` kept to the
-  portable subset; no attribute that equals its default; answers read through
-  their outputs, conditions that are exactly true or false and comparisons of
-  values of one type; which fields pipe values and which are plain text;
-  names as identities, and translation files keyed by them. It replaces the guide written for the
-  vocabulary before 0.1, which 0.1.0 left out. It ships in the package with
+  a condition governs rather than a `skip` past them, a `group` for a run
+  that shares one, what a group may hold, a loop's condition in its `over`,
+  and no condition the routing before it already decides; a `terminate` on
+  the choice, or right after the question or its page or group, that decides
+  it; the built-in outcomes worded once in `metadata.defaultOutcomes`, an
+  `outcome` declared only for an ending reported on its own, and a `quota`
+  that ends respondents only when it names an outcome; a `choiceList` for
+  shared choices, choices carried forward with an expression, one grid for a
+  battery and one loop for a repeat, whose answers are read through its
+  passes after it; "Don't know" as a choice; a `pattern` kept to the portable
+  subset; no attribute that equals its default; answers read through their
+  outputs, a `custom` element's through the outputs it declares, conditions
+  that are exactly true or false and comparisons of values of one type; which
+  fields pipe values and which are plain text, and the only HTML content
+  allows; names as identities, and translation files keyed by them; and the
+  annotation keys the `osl/` namespace holds. It replaces the guide written
+  for the vocabulary before 0.1, which 0.1.0 left out. It ships in the package with
   the rest of `spec/`, so a host reads it from the installed package, and is
   linked from the specification overview. A new test checks that each of its
   examples verifies with no finding at all, not even a warning, and that the

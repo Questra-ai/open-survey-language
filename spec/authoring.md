@@ -43,9 +43,9 @@ page "household" {
 }
 ```
 
-Nesting never changes a name: a later element reads `adults.value`, never
-`household.adults`. Keep a page block around a single element only for what
-only a page has, such as `minSeconds`.
+Nesting in a page or group never changes a name: a later element reads
+`adults.value`, never `household.adults`. Keep a page block around a single
+element only for what only a page has, such as `minSeconds`.
 
 ## Logic
 
@@ -53,9 +53,13 @@ only a page has, such as `minSeconds`.
   cases rather than writing a `skip` past it. The condition then sits on the
   element it governs and stays correct when elements are moved. Consecutive
   elements that share one condition go in a `group` with that `when`, written
-  once.
-  Keep `skip` for jumps that a condition on the skipped elements cannot
-  express simply.
+  once. A group holds only questions, `display`, `var`, pages and groups: a
+  `skip`, `terminate`, `quota` or `mark` in that run is written outside the
+  group, after it or between two groups that split the run, with the group's
+  condition in its own `when` as well. A `forEach` takes no `when`; put its
+  condition in `over`, as `over = aware.value == true ? brands.choices : []`,
+  since a loop over an empty list is skipped. Keep `skip` for jumps that a
+  condition on the skipped elements cannot express simply.
 - **Leave out a condition the routing decides.** Everyone who reaches an
   element has come through the routing before it. After a choice that ends
   the survey for "No", a `when` that asks for "Yes" hides no one, and the
@@ -63,9 +67,9 @@ only a page has, such as `minSeconds`.
 - **End where it is decided.** When picking one choice ends the survey, write
   `terminate` on that choice. When the ending depends on something else, such
   as a number, write a `terminate` right after the question whose answer
-  decides it, or right after the page that question is on, with that
-  condition in `when`: a `terminate` takes effect where it is written, and a
-  page cannot hold one.
+  decides it, or right after the page or group that question is in, with that
+  condition in `when`: a `terminate` takes effect where it is written, and
+  neither a page nor a group can hold one.
 - **Use the built-in outcomes.** `screenOut`, `complete` and `overQuota` exist
   without being declared: an exit that names no outcome ends with
   `screenOut`, and finishing the survey is `complete`. Word them once in
@@ -73,7 +77,10 @@ only a page has, such as `minSeconds`.
   reported on its own, with its `disposition`, and name it from every exit
   that ends with it. Put its closing text in its `message`, so it is written
   and translated once; give an exit its own `message` only when that exit
-  needs different wording.
+  needs different wording. A `quota` ends a respondent who matches a full
+  cell only when it names an outcome whose disposition is `overQuota`, such
+  as `outcome = overQuota`; without one it only counts. Its limits are
+  counts, never percentages.
 
 ```hcl
 outcome "ineligible" {
@@ -115,7 +122,10 @@ terminate "S2End" {
 - **One grid for a battery, one loop for a repeat.** Items rated on one scale
   are one `radioGrid` with `rows` and `columns`, not a question per item.
   Questions asked once per brand are one `forEach` over the brands, not a copy
-  per brand; nest a `page` in its body to show them on one screen.
+  per brand; nest a `page` in its body to show them on one screen. After the
+  loop its body's names are out of scope, so `Q7.value` there is an error:
+  read every pass with `[for pass in brand : pass.Q7.value]`, or one pass by
+  index with a guard, `length(brand) > 0 ? brand[0].Q7.value : null`.
 - **"Don't know" is a choice.** A choice question has no opt-out field: write
   "Don't know" or "None of these" as a choice, with `exclusive = true` on a
   `checkbox` and `locked = true` to keep it in place when the list is
@@ -177,7 +187,9 @@ forEach "brand" {
 
 - **Read an answer through its outputs.** `Q1.value` is the answer and
   `Q1.selected.label` the label the respondent read; the bare name `Q1` is the
-  element, never its answer. A list is not broadcast:
+  element, never its answer. A `custom` element has no `value`: read the
+  outputs it declares (`Q5.count`), and `Q5.answered` for whether it was
+  answered. A list is not broadcast:
   `[for c in Q2.selected : c.label]` reads every label of a `checkbox`.
 - **Write conditions that are exactly true or false.** A `when` takes true or
   false, never a value that may be null, a number or a list. Compare
@@ -192,7 +204,10 @@ forEach "brand" {
   instructions, a choice, row or column label, a message or a `display`'s
   `content`, reads `"How would you rate ${brand.item.label}?"`. A list the
   respondent reads is `${formatList([for c in Q2.selected : c.label], "and")}`,
-  which the host words in the respondent's language. `metadata.name`, a
+  which the host words in the respondent's language. Content is
+  [Markdown](language.md#content-markup): write `**bold**` and `*italic*`;
+  the only HTML it allows is `<u>…</u>`, `<br>` and a `<span style="…">` that
+  sets `color` or `background-color`. `metadata.name`, a
   `placeholder`, the `prefix` and `suffix` of `number` and `numberGrid`, an
   `outcome`'s `label` and a `label` in `metadata.defaultOutcomes` are
   [plain text](language.md#plain-text): they are shown as written and never
@@ -283,4 +298,8 @@ for those who walk) and `Q4`. Answering "No" at `S1` ends the survey with the
 built-in `screenOut`, which closes with the message `metadata` gives it, so
 the survey declares no `outcome` and no `terminate`. `metadata` and the
 `choiceList` are declarations, not pages, so where they are written does not
-change the order.
+change the order. `Q4`'s `osl/multiline` annotation asks for a
+paragraph-sized box. The `osl/` namespace holds only `osl/widget`,
+`osl/multiline` and `osl/mask`, and any other key in it is an error: an
+annotation of your own goes in a namespace of your own, such as
+`acme/rowPerPage`.
