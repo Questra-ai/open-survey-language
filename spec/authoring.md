@@ -61,9 +61,12 @@ element only for what only a page has, such as `minSeconds`.
   since a loop over an empty list is skipped. Keep `skip` for jumps that a
   condition on the skipped elements cannot express simply.
 - **Leave out a condition the routing decides.** Everyone who reaches an
-  element has come through the routing before it. After a choice that ends
-  the survey for "No", a `when` that asks for "Yes" hides no one, and the
-  verifier reports it as `condition-always-true`. Write no `when` there.
+  element has come through the routing before it. After a required question
+  that everyone is asked ends the survey for "No", a `when` that asks for
+  "Yes" hides no one, and the verifier reports it as `condition-always-true`.
+  Write no `when` there. If that question is optional, or is asked only in
+  some cases, keep the `when`: it still hides whoever left the question blank
+  or was never asked it.
 - **End where it is decided.** When picking one choice ends the survey, write
   `terminate` on that choice. When the ending depends on something else, such
   as a number, write a `terminate` right after the question whose answer
@@ -127,10 +130,12 @@ terminate "S2End" {
   read every pass with `[for pass in brand : pass.Q7.value]`, or one pass by
   index with a guard. Work the guarded read out in a `var`, not in a `${…}`
   among other wording:
-  `var "firstWhy" { expression = length(brand) > 0 ? brand[0].Q7.value : null }`,
-  then pipe `${firstWhy.value}`. An element shown only when the loop ran
-  needs no `var`: its own `when = length(brand) > 0` guards
-  `${brand[0].Q7.value}` in its wording.
+  `var "firstWhy" { expression = length(brand) > 0 ? brand[0].Q7.value : "" }`,
+  then pipe `${firstWhy.value}`. The `""`, not `null`, leaves the slot empty
+  for a respondent whose loop did not run, as for any
+  [piped answer that may be missing](language.md#true-or-false). An element
+  shown only when the loop ran needs no `var`: its own
+  `when = length(brand) > 0` guards `${brand[0].Q7.value}` in its wording.
 - **"Don't know" is a choice.** A choice question has no opt-out field: write
   "Don't know" or "None of these" as a choice, with `exclusive = true` on a
   `checkbox` and `locked = true` to keep it in place when the list is
@@ -209,7 +214,13 @@ forEach "brand" {
   instructions, a choice, row or column label, a message or a `display`'s
   `content`, reads `"How would you rate ${brand.item.label}?"`. A list the
   respondent reads is `${formatList([for c in Q2.selected : c.label], "and")}`,
-  which the host words in the respondent's language. Content is
+  which the host words in the respondent's language. A slot holds values,
+  such as an answer, a label or a `formatList`, and never wording of its own:
+  a translation keeps every slot of its source unchanged, so the words in
+  `${Q1.value == 1 ? "do" : "do not"}` can never be translated. Write wording
+  that varies as separate elements, each with its own `when`, or as the
+  `choices` labels of a `var` that holds a code for each case, piped through
+  its `.selected.label`. Content is
   [Markdown](language.md#content-markup): write `**bold**` and `*italic*`;
   the only HTML it allows is `<u>…</u>`, `<br>` and a `<span style="…">` that
   sets `color` or `background-color`. `metadata.name`, a

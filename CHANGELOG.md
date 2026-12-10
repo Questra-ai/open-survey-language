@@ -27,8 +27,9 @@ answer shapes.
   subset; no attribute that equals its default; answers read through their
   outputs, a `custom` element's through the outputs it declares, conditions
   that are exactly true or false and comparisons of values of one type; which
-  fields pipe values and which are plain text, and the only HTML content
-  allows; names as identities, and translation files keyed by them; and the
+  fields pipe values, with wording kept out of their `${…}` slots so it can be
+  translated, and which are plain text, and the only HTML content allows;
+  names as identities, and translation files keyed by them; and the
   annotation keys the `osl/` namespace holds. It replaces the guide written
   for the vocabulary before 0.1, which 0.1.0 left out. It ships in the package with
   the rest of `spec/`, so a host reads it from the installed package, and is
