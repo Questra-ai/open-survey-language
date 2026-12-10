@@ -38,3 +38,7 @@ fence says what the block is:
 Prefer a complete survey: declare what an example reads, so it is checked in
 full. `<code>` is a diagnostic code from [diagnostics](spec/diagnostics.md),
 such as `low` or `unknown-attribute`.
+
+[Writing OSL](spec/authoring.md) is stricter, because readers copy its
+examples: each is a complete survey (`hcl`) that verifies with no diagnostic
+at all, warnings included. `tests/authoring.test.mjs` checks it.

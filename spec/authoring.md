@@ -1,0 +1,260 @@
+# Writing OSL: lean authoring
+
+[Specification overview](README.md) · [Shared language rules](language.md) · [Survey examples](examples.md)
+
+This page is guidance, not an additional rule: it describes how to write the
+shortest definition that says what the survey does, whether a person writes it
+by hand or a tool generates it. What it leaves out has a default or follows
+from the document's order, so omitting it does not change the meaning. A lean
+definition is quicker to review and cheaper to generate. Each
+[element page](README.md#supported-element-types) lists that element's fields
+and outputs.
+
+## Pages
+
+A survey's order is the order its elements are written in (see
+[survey order](language.md#pages-groups-and-survey-order)). Three rules
+follow:
+
+1. **No `page` block for an element alone on its page.** A question or
+   `display` written outside any page is a page of its own, where it is
+   written. Write the element and nothing else.
+2. **A `page` block only to put several elements on one screen.** Write the
+   block where that screen belongs in the survey, and nest its elements inside
+   it in the order they are shown.
+3. **Move a block to move it.** To move a page, move its block; to move an
+   element, move the element. No attribute orders a page or joins an element
+   to one: `after` and `page = …` are errors.
+
+```hcl
+page "household" {
+  number "adults" {
+    prompt  = "How many adults live in your household?"
+    integer = true
+  }
+
+  number "children" {
+    prompt  = "How many children live in your household?"
+    integer = true
+  }
+}
+```
+
+Nesting never changes a name: a later element reads `adults.value`, never
+`household.adults`. Keep a page block around a single element only for what
+only a page has, such as `minSeconds`.
+
+## Logic
+
+- **Skip with `when`.** Put `when` on each element that is shown only in some
+  cases rather than writing a `skip` past it. The condition then sits on the
+  element it governs and stays correct when elements are moved. Consecutive
+  elements that share one condition go in a `group` with that `when`, written
+  once.
+  Keep `skip` for jumps that a condition on the skipped elements cannot
+  express simply.
+- **Leave out a condition the routing decides.** Everyone who reaches an
+  element has come through the routing before it. After a choice that ends
+  the survey for "No", a `when` that asks for "Yes" hides no one, and the
+  verifier reports it as `condition-always-true`. Write no `when` there.
+- **End where it is decided.** When picking one choice ends the survey, write
+  `terminate` on that choice. When the ending depends on something else, such
+  as a number, write a `terminate` right after the question whose answer
+  decides it, with that condition in `when`: a `terminate` takes effect where
+  it is written.
+- **Use the built-in outcomes.** `screenOut`, `complete` and `overQuota` exist
+  without being declared: an exit that names no outcome ends with
+  `screenOut`, and finishing the survey is `complete`. Word them once in
+  `metadata.defaultOutcomes`. Declare an `outcome` only for an ending that is
+  reported on its own, with its `disposition`, and name it from every exit
+  that ends with it. Put its closing text in its `message`, so it is written
+  and translated once; give an exit its own `message` only when that exit
+  needs different wording.
+
+```hcl
+outcome "ineligible" {
+  disposition = "screenOut"
+  label       = "Not eligible"
+  message     = "Thank you for your time. This study is for working adults."
+}
+
+radio "S1" {
+  prompt = "Are you currently in paid work?"
+  choices = [
+    { value = true, label = "Yes" },
+    { value = false, label = "No", terminate = { outcome = ineligible } }
+  ]
+}
+
+number "S2" {
+  prompt  = "How old are you?"
+  integer = true
+}
+
+terminate "S2End" {
+  outcome = ineligible
+  when    = S2.value < 18
+}
+```
+
+## Choices and attributes
+
+- **Share repeated choices.** When several questions offer the same choices,
+  declare them once in a `choiceList` and write `choices = list.choices` in
+  each question. Choices used by one question stay inline.
+- **Carry choices forward with an expression.** A question that offers
+  earlier picks takes them from the earlier question instead of repeating
+  them: `[for c in Q1.shown : c if contains(Q1.value, c.value)]` is what was
+  picked at `Q1`, in the order it was shown. `concat(list.choices, [ … ])`
+  adds choices to a list. A list that several elements read is worked out
+  once, in a `var`.
+- **One grid for a battery, one loop for a repeat.** Items rated on one scale
+  are one `radioGrid` with `rows` and `columns`, not a question per item.
+  Questions asked once per brand are one `forEach` over the brands, not a copy
+  per brand; nest a `page` in its body to show them on one screen.
+- **"Don't know" is a choice.** A choice question has no opt-out field: write
+  "Don't know" or "None of these" as a choice, with `exclusive = true` on a
+  `checkbox` and `locked = true` to keep it in place when the list is
+  shuffled. A typed input (`text`, `number`, `date`, …) takes `optOut`
+  instead.
+- **Omit defaults.** Leave out an attribute that equals its default: a
+  question is required unless it says `optional = true`; a `checkbox` takes at
+  least one pick (`min = 1`); choices are shown in the order written unless
+  the question has an `order`; a `date` is collected to the day;
+  `otherSpecify = true` is a write-in that must be filled in;
+  `terminate = true` ends with `screenOut`; `metadata.locale` is `en-US`.
+  Write `optional = true` only on a question that may be left unanswered.
+
+```hcl
+choiceList "brands" {
+  choices = [
+    { value = "acme", label = "Acme" },
+    { value = "bolt", label = "Bolt" },
+    { value = "cask", label = "Cask" }
+  ]
+}
+
+checkbox "Q5" {
+  prompt  = "Which of these brands have you bought this year?"
+  order   = "shuffle"
+  choices = concat(brands.choices, [{ value = "none", label = "None of these", exclusive = true, locked = true }])
+}
+
+var "bought" {
+  expression = [for c in brands.choices : c if contains(Q5.value, c.value)]
+}
+
+radioGrid "Q6" {
+  prompt = "How satisfied are you with each brand you bought?"
+  rows   = bought.value
+  columns = [
+    { value = 1, label = "Not satisfied" },
+    { value = 2, label = "Satisfied" },
+    { value = 3, label = "Very satisfied" }
+  ]
+  when = length(bought.value) > 0
+}
+
+forEach "brand" {
+  over = bought.value
+
+  text "Q7" {
+    prompt = "What would make you buy ${brand.item.label} more often?"
+  }
+}
+```
+
+## Expressions
+
+- **Read an answer through its outputs.** `Q1.value` is the answer and
+  `Q1.selected.label` the label the respondent read; the bare name `Q1` is the
+  element, never its answer. A list is not broadcast:
+  `[for c in Q2.selected : c.label]` reads every label of a `checkbox`.
+- **Write conditions that are exactly true or false.** A `when` takes true or
+  false, never a value that may be null, a number or a list. Compare
+  explicitly: `agree.value == true` for a question whose choices are `true`
+  and `false`, `length(Q2.selected) > 0` for picks, `email.answered` for
+  whether a question was answered.
+- **Pipe values into wording with `${…}`.** A prompt, a label or a message
+  reads `"How would you rate ${brand.item.label}?"`. A list the respondent
+  reads is `${formatList([for c in Q2.selected : c.label], "and")}`, which the
+  host words in the respondent's language.
+
+## Names and comments
+
+- **Names are identities.** An element's name is its stable identifier in
+  expressions and in the collected data; its prompt and labels are display
+  text. When the questionnaire numbers its questions, use those labels as the
+  names (`S1`, `Q4a`) so data and document match; otherwise use a short
+  lower camel case name. Names start with a letter, contain only letters,
+  digits and underscores, and are unique across the file, inside pages,
+  groups and loops too. Choice values are identities in the same way: use the
+  questionnaire's codes when it gives them.
+- **Comment only what the code cannot say.** A comment that restates a block
+  (`# Question 3: age`) adds nothing; one that records a reason the definition
+  cannot show can help. The serializer does not preserve comments.
+
+## Example
+
+A screener that ends for one answer, two questions that share a page and a
+list of choices, a question shown only in some cases and an optional closing
+question:
+
+```hcl
+metadata {
+  name   = "Commuting"
+  locale = "en-GB"
+  defaultOutcomes = {
+    screenOut = { message = "Thank you for your time. This survey is for people in paid work." }
+  }
+}
+
+choiceList "modes" {
+  choices = [
+    { value = "car", label = "Car" },
+    { value = "bus", label = "Bus or train" },
+    { value = "bike", label = "Bicycle" },
+    { value = "walk", label = "On foot" }
+  ]
+}
+
+radio "S1" {
+  prompt = "Are you currently in paid work?"
+  choices = [
+    { value = true, label = "Yes" },
+    { value = false, label = "No", terminate = true }
+  ]
+}
+
+page "commute" {
+  radio "Q1" {
+    prompt  = "How do you usually travel to work?"
+    choices = modes.choices
+  }
+
+  checkbox "Q2" {
+    prompt   = "Which other ways have you travelled to work this year?"
+    choices  = modes.choices
+    optional = true
+  }
+}
+
+number "Q3" {
+  prompt  = "How many minutes does your journey to work usually take?"
+  integer = true
+  when    = Q1.value != "walk"
+}
+
+text "Q4" {
+  prompt      = "Is there anything else you would like to tell us?"
+  optional    = true
+  annotations = { "osl/multiline" = true }
+}
+```
+
+The survey has four pages: `S1`, `commute` with `Q1` and `Q2`, `Q3` (skipped
+for those who walk) and `Q4`. Answering "No" at `S1` ends the survey with the
+built-in `screenOut`, which closes with the message `metadata` gives it, so
+the survey declares no `outcome` and no `terminate`. `metadata` and the
+`choiceList` are declarations, not pages, so where they are written does not
+change the order.

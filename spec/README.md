@@ -111,6 +111,8 @@ and translation files supply its text in others.
 [Shared language rules](language.md) defines all of this precisely. The
 [expression reference](expressions.md) lists every function and member, and
 [diagnostics](diagnostics.md) the levels findings are reported at.
+[Writing OSL](authoring.md) shows how to write the shortest correct
+definition, by hand or by tool.
 
 ## Supported element types
 

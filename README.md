@@ -82,6 +82,7 @@ goals, its HCL foundation and how types carry through a survey. Continue with:
 - [Shared language rules](spec/language.md): names, outputs, expressions, files, content, choices, typed inputs, grids, pages and order, routing, annotations and translations.
 - [Element reference](spec/README.md#supported-element-types): a page for each element type, with its fields, outputs and an example.
 - [Survey examples](spec/examples.md): complete surveys for screening, carry-forward, pages, shared choices, grids, recordings, MaxDiff, conjoint, text highlighting, annotations and translations.
+- [Writing OSL](spec/authoring.md): how to write the shortest correct definition, by hand or by tool.
 - [Governance and status](spec/README.md#governance-and-status): the working draft, conformance and change process.
 
 ## Architecture
