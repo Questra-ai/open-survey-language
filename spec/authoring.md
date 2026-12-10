@@ -21,7 +21,10 @@ follow:
    written. Write the element and nothing else.
 2. **A `page` block only to put several elements on one screen.** Write the
    block where that screen belongs in the survey, and nest its elements inside
-   it in the order they are shown.
+   it in the order they are shown. A page holds only questions, `display`,
+   `var` and `group`. Routing (`skip`, `terminate`, `quota`, `mark`), a
+   `forEach`, a `param` or `pick` and declarations go outside it, and a loop
+   nests a page in its body rather than sitting in one.
 3. **Move a block to move it.** To move a page, move its block; to move an
    element, move the element. No attribute orders a page or joins an element
    to one: `after` and `page = …` are errors.
@@ -60,8 +63,9 @@ only a page has, such as `minSeconds`.
 - **End where it is decided.** When picking one choice ends the survey, write
   `terminate` on that choice. When the ending depends on something else, such
   as a number, write a `terminate` right after the question whose answer
-  decides it, with that condition in `when`: a `terminate` takes effect where
-  it is written.
+  decides it, or right after the page that question is on, with that
+  condition in `when`: a `terminate` takes effect where it is written, and a
+  page cannot hold one.
 - **Use the built-in outcomes.** `screenOut`, `complete` and `overQuota` exist
   without being declared: an exit that names no outcome ends with
   `screenOut`, and finishing the survey is `complete`. Word them once in
@@ -117,6 +121,11 @@ terminate "S2End" {
   `checkbox` and `locked = true` to keep it in place when the list is
   shuffled. A typed input (`text`, `number`, `date`, …) takes `optOut`
   instead.
+- **Keep a `pattern` portable.** A `pattern` stays inside the
+  [subset](language.md#patterns) every regular expression engine reads the
+  same way; anything outside it is an error. Write `[0-9]` rather than `\d`,
+  and a bracket class rather than `\w` or `\s`. A backslash is doubled inside
+  an HCL string: `pattern = "[0-9]+\\.[0-9]{2}"`.
 - **Omit defaults.** Leave out an attribute that equals its default: a
   question is required unless it says `optional = true`; a `checkbox` takes at
   least one pick (`min = 1`); choices are shown in the order written unless
@@ -175,21 +184,38 @@ forEach "brand" {
   explicitly: `agree.value == true` for a question whose choices are `true`
   and `false`, `length(Q2.selected) > 0` for picks, `email.answered` for
   whether a question was answered.
-- **Pipe values into wording with `${…}`.** A prompt, a label or a message
-  reads `"How would you rate ${brand.item.label}?"`. A list the respondent
-  reads is `${formatList([for c in Q2.selected : c.label], "and")}`, which the
-  host words in the respondent's language.
+- **Compare values of one type.** A comparison takes two numbers, two texts
+  or two booleans; a number never equals text, so comparing them is an error.
+  Write choice values with the type the conditions use: choices coded
+  `value = 1` are tested with `Q1.value == 1`, never `Q1.value == "1"`.
+- **Pipe values into wording with `${…}`.** Content, such as a prompt,
+  instructions, a choice, row or column label, a message or a `display`'s
+  `content`, reads `"How would you rate ${brand.item.label}?"`. A list the
+  respondent reads is `${formatList([for c in Q2.selected : c.label], "and")}`,
+  which the host words in the respondent's language. `metadata.name`, a
+  `placeholder`, the `prefix` and `suffix` of `number` and `numberGrid`, an
+  `outcome`'s `label` and a `label` in `metadata.defaultOutcomes` are
+  [plain text](language.md#plain-text): they are shown as written and never
+  piped, and a `${…}` in them is an error.
 
-## Names and comments
+## Names, translations and comments
 
 - **Names are identities.** An element's name is its stable identifier in
   expressions and in the collected data; its prompt and labels are display
   text. When the questionnaire numbers its questions, use those labels as the
   names (`S1`, `Q4a`) so data and document match; otherwise use a short
-  lower camel case name. Names start with a letter, contain only letters,
-  digits and underscores, and are unique across the file, inside pages,
-  groups and loops too. Choice values are identities in the same way: use the
-  questionnaire's codes when it gives them.
+  lower camel case name. Names start with an ASCII letter, contain only ASCII
+  letters, digits and underscores, are at most 64 characters, and are unique
+  across the file, inside pages, groups and loops too. They are
+  case-sensitive: `q1.value` does not read `Q1`. Choice values are identities
+  in the same way: use the questionnaire's codes when it gives them.
+- **Translations are files keyed by name.** The survey is written in
+  `metadata.locale`; each other locale's text is in a
+  [translation file](language.md#translation-files) for that locale
+  (`survey.de.translations.json`), keyed by element name and then by field
+  key (`prompt`, `choices.weekly.label`). Choices from a `choiceList` are
+  translated once, on the `choiceList`. Renaming an element or changing a
+  choice value changes its keys, so change the translation files with it.
 - **Comment only what the code cannot say.** A comment that restates a block
   (`# Question 3: age`) adds nothing; one that records a reason the definition
   cannot show can help. The serializer does not preserve comments.

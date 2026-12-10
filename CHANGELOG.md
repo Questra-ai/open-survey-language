@@ -11,17 +11,19 @@ answer shapes.
   [spec/authoring.md](spec/authoring.md) describes how to write the shortest
   definition that says what a survey does, by hand or by tool: no `page` block
   for an element alone on its page, a `page` block only to put several
-  elements on one screen, with those elements nested in it, and order only
-  from where blocks are written; `when` on the elements a condition governs
-  rather than a `skip` past them, and no condition the routing before it
-  already decides; a `terminate` on the choice, or right after the question,
-  that decides it; the built-in outcomes worded once in
-  `metadata.defaultOutcomes`, and an `outcome` declared only for an ending
-  reported on its own; a `choiceList` for shared choices, choices carried
-  forward with an expression, one grid for a battery and one loop for a
-  repeat; "Don't know" as a choice; no attribute that equals its default;
-  answers read through their outputs and conditions that are exactly true or
-  false; names as identities. It replaces the guide written for the
+  elements on one screen, with those elements nested in it, what a page may
+  hold, and order only from where blocks are written; `when` on the elements
+  a condition governs rather than a `skip` past them, and no condition the
+  routing before it already decides; a `terminate` on the choice, or right
+  after the question or its page, that decides it; the built-in outcomes
+  worded once in `metadata.defaultOutcomes`, and an `outcome` declared only
+  for an ending reported on its own; a `choiceList` for shared choices,
+  choices carried forward with an expression, one grid for a battery and one
+  loop for a repeat; "Don't know" as a choice; a `pattern` kept to the
+  portable subset; no attribute that equals its default; answers read through
+  their outputs, conditions that are exactly true or false and comparisons of
+  values of one type; which fields pipe values and which are plain text;
+  names as identities, and translation files keyed by them. It replaces the guide written for the
   vocabulary before 0.1, which 0.1.0 left out. It ships in the package with
   the rest of `spec/`, so a host reads it from the installed package, and is
   linked from the specification overview. A new test checks that each of its
