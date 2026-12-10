@@ -125,7 +125,12 @@ terminate "S2End" {
   per brand; nest a `page` in its body to show them on one screen. After the
   loop its body's names are out of scope, so `Q7.value` there is an error:
   read every pass with `[for pass in brand : pass.Q7.value]`, or one pass by
-  index with a guard, `length(brand) > 0 ? brand[0].Q7.value : null`.
+  index with a guard. Work the guarded read out in a `var`, not in a `${…}`
+  among other wording:
+  `var "firstWhy" { expression = length(brand) > 0 ? brand[0].Q7.value : null }`,
+  then pipe `${firstWhy.value}`. An element shown only when the loop ran
+  needs no `var`: its own `when = length(brand) > 0` guards
+  `${brand[0].Q7.value}` in its wording.
 - **"Don't know" is a choice.** A choice question has no opt-out field: write
   "Don't know" or "None of these" as a choice, with `exclusive = true` on a
   `checkbox` and `locked = true` to keep it in place when the list is
