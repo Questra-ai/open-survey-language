@@ -7,13 +7,7 @@
       "items": {
         "type": "object",
         "properties": {
-          "version": {
-            "anyOf": [
-              { "type": "string" },
-              { "type": "number" },
-              { "type": "boolean" }
-            ]
-          },
+          "version": { "type": ["string", "number", "boolean"] },
           "tasks": {
             "type": "array",
             "items": {
@@ -22,12 +16,7 @@
                 "type": "object",
                 "propertyNames": { "type": "string" },
                 "additionalProperties": {
-                  "anyOf": [
-                    { "type": "string" },
-                    { "type": "number" },
-                    { "type": "boolean" },
-                    { "type": "null" }
-                  ]
+                  "type": ["string", "number", "boolean", "null"]
                 }
               }
             }

@@ -38,6 +38,6 @@ in node_modules; they are not relicensed by this repository. Build artifacts are
 local and ignored. Source dependencies are available from their upstream projects.
 
 Bundled core runtime dependencies additionally include Acorn 8.15.0 (MIT,
-https://github.com/acornjs/acorn) and Zod 4.4.3 (MIT,
+https://github.com/acornjs/acorn) and Zod 4.6.7 (MIT,
 https://github.com/colinhacks/zod). Their license texts are copied to browser
 and VSIX notices alongside the project's own Apache-2.0 license and NOTICE.

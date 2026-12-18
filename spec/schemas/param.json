@@ -18,7 +18,7 @@
       "items": {
         "type": "object",
         "properties": {
-          "value": { "anyOf": [{ "type": "string" }, { "type": "number" }] },
+          "value": { "type": ["string", "number"] },
           "label": { "type": "string" }
         },
         "required": ["value", "label"],

@@ -16,24 +16,13 @@
         { "type": "null" }
       ]
     },
-    "optOut": {
-      "anyOf": [
-        {
-          "anyOf": [
-            { "type": "string" },
-            { "type": "number" },
-            { "type": "boolean" }
-          ]
-        },
-        { "type": "null" }
-      ]
-    },
+    "optOut": { "type": ["string", "number", "boolean", "null"] },
     "answered": { "type": "boolean" },
     "presented": { "type": "boolean" },
     "elapsedSeconds": {
       "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
     },
-    "transcript": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+    "transcript": { "type": ["string", "null"] }
   },
   "required": [
     "value",

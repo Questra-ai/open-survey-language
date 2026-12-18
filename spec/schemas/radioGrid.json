@@ -41,11 +41,7 @@
                           "type": "object",
                           "properties": {
                             "value": {
-                              "anyOf": [
-                                { "type": "string" },
-                                { "type": "number" },
-                                { "type": "boolean" }
-                              ]
+                              "type": ["string", "number", "boolean"]
                             },
                             "label": { "type": "string" },
                             "locked": { "type": "boolean", "const": true },
@@ -64,13 +60,7 @@
                   {
                     "type": "object",
                     "properties": {
-                      "value": {
-                        "anyOf": [
-                          { "type": "string" },
-                          { "type": "number" },
-                          { "type": "boolean" }
-                        ]
-                      },
+                      "value": { "type": ["string", "number", "boolean"] },
                       "label": { "type": "string" },
                       "locked": { "type": "boolean", "const": true },
                       "when": { "type": "string", "minLength": 1 },
@@ -130,11 +120,7 @@
                           "type": "object",
                           "properties": {
                             "value": {
-                              "anyOf": [
-                                { "type": "string" },
-                                { "type": "number" },
-                                { "type": "boolean" }
-                              ]
+                              "type": ["string", "number", "boolean"]
                             },
                             "label": { "type": "string" },
                             "locked": { "type": "boolean", "const": true },
@@ -164,13 +150,7 @@
                   {
                     "type": "object",
                     "properties": {
-                      "value": {
-                        "anyOf": [
-                          { "type": "string" },
-                          { "type": "number" },
-                          { "type": "boolean" }
-                        ]
-                      },
+                      "value": { "type": ["string", "number", "boolean"] },
                       "label": { "type": "string" },
                       "locked": { "type": "boolean", "const": true },
                       "terminate": {

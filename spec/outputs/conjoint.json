@@ -20,13 +20,7 @@
           "additionalProperties": {
             "type": "object",
             "properties": {
-              "value": {
-                "anyOf": [
-                  { "type": "string" },
-                  { "type": "number" },
-                  { "type": "boolean" }
-                ]
-              },
+              "value": { "type": ["string", "number", "boolean"] },
               "label": { "type": "string" }
             },
             "required": ["value", "label"],

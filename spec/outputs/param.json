@@ -2,25 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
-    "value": {
-      "anyOf": [
-        { "anyOf": [{ "type": "string" }, { "type": "number" }] },
-        { "type": "null" }
-      ]
-    },
+    "value": { "type": ["string", "number", "null"] },
     "supplied": { "type": "boolean" },
     "selected": {
       "anyOf": [
         {
           "type": "object",
           "properties": {
-            "value": {
-              "anyOf": [
-                { "type": "string" },
-                { "type": "number" },
-                { "type": "boolean" }
-              ]
-            },
+            "value": { "type": ["string", "number", "boolean"] },
             "label": { "type": "string" }
           },
           "required": ["value", "label"],

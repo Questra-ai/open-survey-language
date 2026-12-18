@@ -2,19 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
-    "value": { "anyOf": [{ "type": "string" }, { "type": "null" }] },
-    "optOut": {
-      "anyOf": [
-        {
-          "anyOf": [
-            { "type": "string" },
-            { "type": "number" },
-            { "type": "boolean" }
-          ]
-        },
-        { "type": "null" }
-      ]
-    },
+    "value": { "type": ["string", "null"] },
+    "optOut": { "type": ["string", "number", "boolean", "null"] },
     "answered": { "type": "boolean" },
     "presented": { "type": "boolean" },
     "elapsedSeconds": {
