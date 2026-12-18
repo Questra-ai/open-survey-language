@@ -1,0 +1,55 @@
+param "groupCode" {
+  type = "number"
+}
+
+checkbox "rated" {
+  prompt = "Which services did you rate?"
+  choices = [
+    { value = 1, label = "Service A" },
+    { value = 2, label = "Service B" },
+    { value = 3, label = "Service C" }
+  ]
+}
+
+var "inPool" {
+  expression = contains([1, 2], groupCode.value)
+}
+
+quota "study" {
+  cell "total" {
+    when  = true
+    limit = 10000
+  }
+}
+
+quota "recruitment" {
+  period = "week"
+  cell "combined" {
+    when  = inPool.value
+    limit = 1000
+  }
+}
+
+quota "weeklyRatings" {
+  period = "week"
+  when   = inPool.value
+
+  cell "serviceA" {
+    when  = contains(rated.value, 1)
+    limit = { percent = 8, of = recruitment.combined.limit }
+  }
+
+  cell "serviceB" {
+    when  = contains(rated.value, 2)
+    limit = 80
+  }
+}
+
+quota "quarterlyRatings" {
+  period = "quarter"
+  when   = inPool.value
+  cell "serviceC" {
+    when  = contains(rated.value, 3)
+    limit = 300
+  }
+}

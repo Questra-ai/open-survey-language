@@ -1,3 +1,4 @@
+import { quotaReferences } from "./quota-references.ts";
 import type { DocumentSymbol } from "@questra-ai/osl-core/contracts";
 import { createTextIndex, type HclParser } from "@questra-ai/osl-core/portable";
 import {
@@ -113,6 +114,17 @@ export function createLanguageService(parser: HclParser) {
         documentFor(text),
         createTextIndex(text).positionAt(offset),
       );
+    },
+    // Only offer rename after checking this exact source. Ambiguous or
+    // unresolved declarations make editing by name unsafe.
+    quotaRename(text: string, offset: number, replacement?: string) {
+      const document = documentFor(text);
+      if (
+        !document.program ||
+        document.diagnostics.some((d) => d.severity === "error")
+      )
+        return undefined;
+      return quotaReferences(text, offset, replacement);
     },
     references(text: string, offset: number) {
       return referencesOsl(

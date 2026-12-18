@@ -58,6 +58,7 @@ export type Finding = {
 };
 
 export type Scope = {
+  quotaLimitProblems?: ReadonlyMap<import("./quota.ts").QuotaCell, string>;
   resourceScopes?: ResourceScopeIndex;
   resourceScope?: ResourceScope;
   /**

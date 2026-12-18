@@ -165,11 +165,31 @@ function scanBlocksInRange(
 }
 
 export function scanProgramSource(src: string): ScannedSourceBlock[] {
+  return scanSourceBlocks(src, ALL_KINDS);
+}
+
+export function scanQuotaCells(
+  src: string,
+  quota: ScannedSourceBlock,
+): ScannedSourceBlock[] {
+  return scanSourceBlocks(
+    src,
+    new Set(["cell"]),
+    quota.openBraceOffset + 1,
+    quota.closeBraceOffset,
+  );
+}
+
+function scanSourceBlocks(
+  src: string,
+  kinds: ReadonlySet<string>,
+  start = 0,
+  n = src.length,
+): ScannedSourceBlock[] {
   const index = createTextIndex(src);
   const out: ScannedSourceBlock[] = [];
-  let i = 0;
+  let i = start;
   let depth = 0;
-  const n = src.length;
 
   while (i < n) {
     const c = src[i]!;
@@ -194,7 +214,7 @@ export function scanProgramSource(src: string): ScannedSourceBlock[] {
       const prev = i === 0 ? "\n" : src[i - 1]!;
       if (/\s/.test(prev) || prev === "}") {
         const m = src.slice(i).match(BLOCK_RE);
-        if (m && ALL_KINDS.has(m[1]!)) {
+        if (m && kinds.has(m[1]!)) {
           const kind = m[1]!;
           const openBraceRelative = m[0].lastIndexOf("{");
           const openBraceOffset = i + openBraceRelative;
@@ -206,7 +226,7 @@ export function scanProgramSource(src: string): ScannedSourceBlock[] {
           const label =
             m[3] !== undefined ? unescapeHclString(m[3]) : undefined;
           const rawLabelStart =
-            m[3] !== undefined ? i + m[0].indexOf(m[3]) : undefined;
+            m[3] !== undefined ? i + m[0].indexOf('"') + 1 : undefined;
 
           out.push({
             kind,
@@ -447,7 +467,7 @@ function skipQuotedTemplate(src: string, offset: number): number {
   return src.length;
 }
 
-function skipTemplateExpression(src: string, offset: number): number {
+export function skipTemplateExpression(src: string, offset: number): number {
   let i = offset;
   let depth = 1;
   let quoteChar: '"' | "'" | undefined;

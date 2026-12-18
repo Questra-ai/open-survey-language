@@ -1,3 +1,4 @@
+import { createLanguageService } from "./index.ts";
 import { parse } from "@cdktf/hcl2json";
 const parseOslDocument = (text: string) => parsePortable(text, {}, parse);
 import { createTextIndex } from "@questra-ai/osl-core/source";
@@ -139,7 +140,7 @@ quota "ageQuota" {
     const doc = await parseOslDocument(text);
     const schema = doc.diagnostics.filter((item) => item.code === "schema");
     expect(schema.map((item) => item.message)).toEqual([
-      'cell "old" of quota "ageQuota" has no usable limit: expected number',
+      'cell "old" of quota "ageQuota" has no usable limit: expected a nonnegative integer or { percent = 0 to 100 (up to six decimal places), of = quota.cell.limit }',
     ]);
 
     // A value the compiler cannot read is reported the same way.
@@ -151,7 +152,7 @@ quota "ageQuota" {
         .filter((item) => item.code === "schema")
         .map((item) => item.message),
     ).toContain(
-      'cell "young" of quota "ageQuota" has no usable limit: expected number',
+      'cell "young" of quota "ageQuota" has no usable limit: expected a nonnegative integer or { percent = 0 to 100 (up to six decimal places), of = quota.cell.limit }',
     );
 
     // An issue about a value the program has keeps the schema's own message.
@@ -164,7 +165,7 @@ quota "ageQuota" {
         .map((item) => item.message),
     ).toEqual([
       'Invalid option: expected one of "complete"|"screenOut"|"overQuota"',
-      'cell "old" of quota "ageQuota" has no usable limit: expected number',
+      'cell "old" of quota "ageQuota" has no usable limit: expected a nonnegative integer or { percent = 0 to 100 (up to six decimal places), of = quota.cell.limit }',
     ]);
   });
 
@@ -298,7 +299,7 @@ var "routed" {
     expect(
       completeOsl(doc, at).map((item) => [item.label, item.detail]),
     ).toEqual([
-      ["male", "{ full: boolean }"],
+      ["male", "{ full: boolean, limit: integer }"],
       [
         "cells",
         expect.stringMatching(/^Array<string> — The names of the cells/),
@@ -308,7 +309,7 @@ var "routed" {
       hoverOsl(doc, { line: at.line, character: at.character + 1 })?.contents
         .value,
     ).toBe(
-      "**gender.male** → { full: boolean }\n\nQuota cell. `.full` is true once the cell has reached its `limit`.",
+      "**gender.male** → { full: boolean, limit: integer }\n\nQuota cell. `.limit` is the planned integer target. `.full` is true once the cell has reached its `limit`.",
     );
   });
 });
@@ -547,4 +548,103 @@ display "terms" {
       "**file(…).text**\n\nThe file's contents as text, for piping a passage kept in a file.",
     );
   });
+});
+
+it("completes calendar periods, resolves quota cells and pinpoints invalid bases", async () => {
+  const source = `quota "caps" {
+  period = "week"
+  cell "z" {
+    when = true
+    limit = { percent = 8, of = base.bad.limit }
+  }
+  cell "a" {
+    when = true
+    limit = 80
+  }
+}
+quota "base" {
+  cell "all" {
+    when = true
+    limit = 1000
+  }
+}`;
+  const doc = await parseOslDocument(source);
+  expect(doc.diagnostics).toEqual([
+    {
+      code: "low",
+      severity: "error",
+      source: "osl-verify",
+      message: 'Expected a visible quota cell limit, found "base.bad.limit".',
+      range: {
+        start: { line: 4, character: 32 },
+        end: { line: 4, character: 46 },
+      },
+    },
+  ]);
+  expect(completeOsl(doc, { line: 1, character: 12 })).toContainEqual(
+    expect.objectContaining({
+      label: "quarter",
+      insertText: '"quarter"',
+      replacementRange: {
+        start: { line: 1, character: 11 },
+        end: { line: 1, character: 17 },
+      },
+    }),
+  );
+  expect(hoverOsl(doc, { line: 1, character: 4 })?.contents.value).toContain(
+    "ISO week",
+  );
+  expect(hoverOsl(doc, { line: 4, character: 6 })?.contents.value).toContain(
+    "halves up",
+  );
+  expect(
+    completeOsl(doc, { line: 4, character: 14 }).map((c) => c.label),
+  ).toEqual(["percent", "of"]);
+  expect(
+    completeOsl(doc, { line: 4, character: 32 }).map((c) => c.label),
+  ).toEqual(["caps.a.limit", "base.all.limit"]);
+  const fixed = await parseOslDocument(source.replace("base.bad", "base.all"));
+  expect(fixed.diagnostics).toEqual([]);
+  expect(
+    definitionOsl(fixed, { line: 4, character: 38 })?.range.start.line,
+  ).toBe(12);
+  expect(hoverOsl(fixed, { line: 4, character: 43 })?.contents.value).toContain(
+    "integer",
+  );
+});
+
+it("renames only the owning quota or its referenced cell, including template reads", async () => {
+  const source = `quota "base" {
+    cell "all" {
+      when = true
+      limit = 1000
+    }
+  }
+  quota "other" {
+    cell "all" {
+      when = !base.all.full
+      limit = { percent = 8, of = base.all.limit }
+    }
+  }
+  # base.all.limit
+  display "note" {
+    content = "base.all.limit = \${base.all.limit}, literal $\${base.all.limit}"
+  }`;
+  const service = createLanguageService(parse);
+  expect((await service.diagnostics(source)).diagnostics).toEqual([]);
+  const at = source.indexOf("all.limit");
+  const edits = service.quotaRename(source, at, "weekly")!.spans;
+  expect(edits).toHaveLength(4);
+  expect(service.references(source, at)).toHaveLength(4);
+  expect(service.quotaRename(source, at, "cells")).toBeUndefined();
+  expect(service.quotaRename(source, at - 3, "other")).toBeUndefined();
+  expect(service.quotaRename(source, at - 3, "pool")?.spans).toHaveLength(4);
+  let result = source;
+  for (const { start, end } of edits.sort((a, b) => b.start - a.start))
+    result = result.slice(0, start) + "weekly" + result.slice(end);
+  expect(result).toContain("of = base.weekly.limit");
+  expect(result).toContain(
+    'content = "base.all.limit = ${base.weekly.limit}, literal $${base.all.limit}"',
+  );
+  expect((await service.diagnostics(result)).diagnostics).toEqual([]);
 });

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- A quota can count by calendar `period`. A cell's `limit` accepts a fixed
+  count or a percentage of another cell's planned `limit`, readable as an
+  integer. Existing counts and whole-study quotas keep their meaning.
+  Normalized program consumers must handle the new union or use `resolveQuota`.
+  Older readers need an upgrade before accepting these forms.
+
 ## 0.1.2
 
 A compatible fix: no change to what OSL accepts, to diagnostics or to answer

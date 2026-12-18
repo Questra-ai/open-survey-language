@@ -204,6 +204,28 @@ exports.run = async () => {
         `${g.member}: typed completion, hover, definition and invalid member diagnostics`,
       );
     }
+    const planned = await fs.readFile(
+      path.join(root, "fixtures/quota-targets.osl"),
+      "utf8",
+    );
+    const quotas = await vscode.workspace.openTextDocument({
+      language: "osl",
+      content: planned,
+    });
+    await extension.exports.check(quotas);
+    const renamed = await vscode.commands.executeCommand(
+      "vscode.executeDocumentRenameProvider",
+      quotas.uri,
+      quotas.positionAt(planned.indexOf("combined.limit")),
+      "totalWeekly",
+    );
+    const edits = renamed.get(quotas.uri);
+    assert.deepEqual(
+      edits.map((e) => quotas.getText(e.range)),
+      ["combined", "combined"],
+    );
+    assert(edits.every((e) => e.newText === "totalWeekly"));
+    mark("Renaming a quota cell updates its native target reference");
     const all = await vscode.workspace.openTextDocument({
       language: "osl",
       content: "",

@@ -1,9 +1,9 @@
 {
-  "source": "radio \"S2\" {\n  prompt  = \"Gender?\"\n  choices = [{ value = 1, label = \"Male\" }, { value = 2, label = \"Female\" }]\n}\nquota \"gender\" {\n  cell \"male\" {\n    when  = S2.value == 1\n    limit = 500\n  }\n}\nskip \"overflow\" {\n  when = gender.male.full\n  to   = Q20\n}\ndisplay \"Q20\" {\n  content = \"Thank you.\"\n}\n",
+  "source": "metadata {\n  name = \"Visitors\"\n}\nradio \"S2\" {\n  prompt  = \"Gender?\"\n  choices = [{ value = 1, label = \"Male\" }, { value = 2, label = \"Female\" }]\n}\nquota \"base\" {\n  period = \"week\"\n  cell \"all\" {\n    when  = true\n    limit = 1000\n  }\n}\nquota \"gender\" {\n  period = \"week\"\n  cell \"male\" {\n    when  = S2.value == 1\n    limit = { percent = 8, of = base.all.limit }\n  }\n}\nskip \"overflow\" {\n  when = gender.male.full\n  to   = Q20\n}\ndisplay \"Q20\" {\n  content = \"Thank you.\"\n}\n",
   "member": "full",
-  "memberOffset": 234,
-  "hoverOffset": 235,
-  "referenceOffset": 223,
+  "memberOffset": 406,
+  "hoverOffset": 407,
+  "referenceOffset": 395,
   "expectedType": "boolean",
   "forbidden": ["value", "cells", "presented"],
   "invalid": "radio \"S2\" {\n  prompt  = \"Gender?\"\n  choices = [{ value = 1, label = \"Male\" }, { value = 2, label = \"Female\" }]\n}\nquota \"gender\" {\n  cell \"male\" {\n    when  = S2.value == 1\n    limit = 500\n  }\n}\nskip \"overflow\" {\n  when = gender.female.full\n  to   = Q20\n}\ndisplay \"Q20\" {\n  content = \"Thank you.\"\n}\n",

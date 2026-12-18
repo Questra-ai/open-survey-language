@@ -1,6 +1,7 @@
 import { isNestedBodyKind } from "../resources/nested-body.ts";
 import { createTextIndex } from "../source.ts";
 import {
+  scanQuotaCells,
   scanProgramSource,
   scanTopLevelBlocks,
   scanProgramBlocksFlat,
@@ -98,6 +99,10 @@ export function formatSourcePath(
     break;
   }
 
+  if (sourceBlock.kind === "quota" && programPath.includes(".cells[")) {
+    const range = sourceRangeForProgramPath(hcl, programPath);
+    if (range) return { path: display, line: range.start.line + 1 };
+  }
   return { path: display, line: lineNumber(lineBlock) };
 }
 
@@ -137,9 +142,17 @@ export function sourceRangeForProgramPath(
     rest = body[2] ?? "";
   }
   if (!block) return undefined;
-  const source = scanProgramBlocksFlat(text).find(
+  let source = scanProgramBlocksFlat(text).find(
     (b) => b.offset === block!.offset,
   );
+  const cell = /^\.cells\[(\d+)\](.*)$/.exec(rest);
+  if (source?.kind === "quota" && cell) {
+    // The HCL parser groups cells by label, in lexical order.
+    source = scanQuotaCells(text, source).sort((a, b) =>
+      a.label! < b.label! ? -1 : a.label === b.label ? 0 : 1,
+    )[Number(cell[1])];
+    rest = cell[2] ?? "";
+  }
   if (!source) return undefined;
   const field = /^\.([A-Za-z][A-Za-z0-9_]*)(.*)$/.exec(rest);
   if (!field) return source.labelRange ?? source.kindRange;

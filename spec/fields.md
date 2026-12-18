@@ -688,11 +688,11 @@ Output members: none. Reading any other member is an error.
 
 [quota element guide](elements/quota.md)
 
-Named `cell` blocks, each with a `when` and a required `limit`, counting respondents who complete. With an `outcome` whose disposition is `overQuota` (the built-in `overQuota` or a declared one) a respondent who matches a full cell ends with it; without one, the quota counts but never ends anyone, and `<quota>.<cell>.full` can be read to route. With method = "leastFill", assign one matching positive-limit cell by the lowest fraction of its limit filled. An enforcing quota exits only when every matching cell is full. A respondent who matches no cell carries on.
+Named `cell` blocks, each with a `when` and a required `limit` (a count or a percentage of another cell’s planned `limit`), counting respondents who complete. Optional `period` scopes counts to a calendar day, week, month, quarter or year. With an `outcome` whose disposition is `overQuota` (the built-in `overQuota` or a declared one) a respondent who matches a full cell ends with it; without one, the quota counts but never ends anyone, and `<quota>.<cell>.full` can be read to route. With method = "leastFill", assign one matching positive-limit cell by the lowest fraction of its limit filled. An enforcing quota exits only when every matching cell is full. A respondent who matches no cell carries on.
 
 HCL form: one quoted identifier label.
 
-Fields: `annotations`, `method`, `outcome`, `when`.
+Fields: `annotations`, `method`, `outcome`, `period`, `when`.
 
 Output members: [cells](expressions.md#cells). Reading any other member is an error.
 
@@ -700,7 +700,7 @@ Output members: [cells](expressions.md#cells). Reading any other member is an er
 
 Output schema: [quota](outputs/quota.json). Cross-field refinements remain normative in the resource module.
 
-- **cells**: The names of the cells this respondent matched, or the single assigned cell with least fill (empty if none), as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's. Example: `contains(gender.cells, "male")`.
+- **cells**: The names of the cells this respondent matched, or the single assigned cell with least fill (empty if none), as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. `<quota>.<cell>.limit` reads the planned integer target. The counts themselves are the host's. Example: `contains(gender.cells, "male")`.
 
 ## pick
 

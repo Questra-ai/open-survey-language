@@ -834,7 +834,10 @@ a respondent who matches a full cell ends over quota with it and reads the
 declared outcome's message, else the default `overQuota` message; without one, the quota counts but never ends anyone and
 `<quota>.<cell>.full` can be read to route. A respondent who matches no cell
 carries on, uncounted; a study that wants such respondents removed says so
-with a `terminate`. Quotas hold counts, never percentages.
+with a `terminate`. A cell's `limit` is a fixed count or a percentage of another
+cell's planned count. `<quota>.<cell>.limit` reads the resulting integer.
+By default counts span the study. A quota's optional [calendar period](elements/quota.md#calendar-periods)
+gives each period independent counts.
 
 ### Conditions the routing decides
 

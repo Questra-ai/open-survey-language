@@ -66,9 +66,15 @@ function serializeQuota(
     resource.outcome === undefined
       ? ""
       : `${indent(depth + 1)}outcome = ${resource.outcome}`;
-  const cellBlocks = resource.cells.map((cell) =>
-    serializeBlock("cell", cell.name, cell, depth + 1, ["name"]),
-  );
+  const cellBlocks = resource.cells.map((cell) => {
+    const { limit } = cell;
+    if (typeof limit === "number")
+      return serializeBlock("cell", cell.name, cell, depth + 1, ["name"]);
+    return serializeBlockParts("cell", cell.name, depth + 1, [
+      serializeAttribute("when", cell.when, depth + 2, "cell"),
+      `${indent(depth + 2)}limit = { percent = ${limit.percent}, of = ${limit.of} }`,
+    ]);
+  });
   return serializeBlockParts("quota", resource.name, depth, [
     [body, outcome].filter(Boolean).join("\n"),
     ...cellBlocks,

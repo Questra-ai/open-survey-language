@@ -16,6 +16,10 @@
       "maxLength": 64,
       "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
     },
+    "period": {
+      "type": "string",
+      "enum": ["day", "week", "month", "quarter", "year"]
+    },
     "method": { "type": "string", "const": "leastFill" },
     "cells": {
       "minItems": 1,
@@ -31,9 +35,26 @@
           },
           "when": { "type": "string", "minLength": 1 },
           "limit": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "anyOf": [
+              { "type": "integer", "minimum": 0, "maximum": 9007199254740991 },
+              {
+                "type": "object",
+                "properties": {
+                  "percent": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "multipleOf": 0.000001
+                  },
+                  "of": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}\\.[A-Za-z][A-Za-z0-9_]{0,63}\\.limit$"
+                  }
+                },
+                "required": ["percent", "of"],
+                "additionalProperties": false
+              }
+            ]
           }
         },
         "required": ["name", "when", "limit"],

@@ -1,3 +1,4 @@
+import { quotaReferences } from "./quota-references.ts";
 import type {
   CompletionItem,
   Diagnostic,
@@ -24,9 +25,12 @@ import {
   resolveScopedName,
   sourceRangeForProgramPath,
   ProgramSchema,
+  QUOTA_PERIODS,
+  quotaLimitVisible,
   RESOURCE_KINDS,
   scanProgramBlocksFlat,
   scanProgramSource,
+  scanQuotaCells,
   verifyProgram,
   type Program,
   type ScannedSourceBlock,
@@ -72,6 +76,10 @@ export type OslDocument = {
  * expression, content or reference sites.
  */
 const FIELD_NOTES: Readonly<Record<string, string>> = {
+  period:
+    "Count independently per calendar day, ISO week, month, quarter or year in the fieldwork time zone. Omit for the whole study.",
+  limit:
+    "A fixed count or a share of a planned integer target, e.g. `limit = { percent = 8, of = recruitment.combined.limit }`. Round to nearest, halves up. The reference supplies no eligibility rules.",
   pattern:
     'A regular expression the whole answer must match, in the subset every engine reads the same way: literals (escape `\\ ^ $ . | ? * + ( ) [ ] { }`), `.` and bracket classes such as `[0-9]`, the anchors `^` and `$`, groups `( … )` and `(?: … )`, alternation `|`, and the quantifiers `*`, `+`, `?` and `{n,m}`. Shorthand classes such as `\\d`, lookaround, backreferences, named groups and lazy quantifiers are errors. In HCL a backslash is written twice: `pattern = "[0-9]+\\\\.[0-9]{2}"`.',
   progressBar:
@@ -235,6 +243,73 @@ export function completeOsl(
     return resourceKindCompletions();
   }
 
+  if (block.kind === "quota") {
+    const cell = blockAtOffset(scanQuotaCells(document.text, block), offset);
+    if (!cell && /^\s*period\s*=\s*"?\w*$/.test(beforeCursor)) {
+      const start = offset - beforeCursor.match(/"?\w*$/)![0].length;
+      const end =
+        offset + document.text.slice(offset).match(/^\w*"?/)![0].length;
+      return QUOTA_PERIODS.map((label) => ({
+        label,
+        kind: "value",
+        insertText: JSON.stringify(label),
+        replacementRange: index.range(start, end),
+      }));
+    }
+    if (cell) {
+      const attr = attributeAtOffset(cell, offset);
+      const prefix =
+        attr?.key === "limit"
+          ? document.text.slice(attr.valueOffset, offset)
+          : "";
+      if (/^\s*\{[^}]*$/.test(prefix)) {
+        const ref = /\bof\s*=\s*([\w.]*)$/.exec(prefix);
+        if (ref) {
+          const typed = ref[1]!;
+          const start = typed.lastIndexOf(".") + 1;
+          const context = authoringContext(document, offset);
+          return blocks
+            .filter(
+              (q) =>
+                q.kind === "quota" &&
+                q.label &&
+                quotaLimitVisible(context.index, context.scope, q.label),
+            )
+            .flatMap((q) =>
+              scanQuotaCells(document.text, q)
+                .filter((c) => c.offset !== cell.offset)
+                .map((c) => q.label + "." + c.label + ".limit")
+                .filter((name) => name.startsWith(typed))
+                .map((name) => ({
+                  label: name.slice(start),
+                  kind: "property" as const,
+                  detail: "integer",
+                  replacementRange: index.range(
+                    offset - typed.length + start,
+                    offset +
+                      document.text.slice(offset).match(/^[\w.]*/)![0].length,
+                  ),
+                })),
+            );
+        }
+        return ["percent", "of"]
+          .filter((key) => !new RegExp("\\b" + key + "\\s*=").test(prefix))
+          .map((label) => ({
+            label,
+            kind: "field",
+            insertText: label + " = ",
+          }));
+      }
+      if (!beforeCursor.includes("="))
+        return ["when", "limit"]
+          .filter((key) => !cell.attributes.some((a) => a.key === key))
+          .map((label) => ({
+            label,
+            kind: "field",
+            insertText: label + " = ",
+          }));
+    }
+  }
   // Annotation values are opaque literals: no expression or field completion,
   // only the keys the specification defines at a key of the outermost object.
   const opaque = attributeAtOffset(block, offset);
@@ -304,6 +379,21 @@ export function hoverOsl(
     };
   }
 
+  if (
+    block?.kind === "quota" &&
+    ["limit", "percent", "of"].includes(word.word) &&
+    document.text[index.offsetAt(word.range.start) - 1] !== "." &&
+    blockAtOffset(
+      scanQuotaCells(document.text, block),
+      offset,
+    )?.attributes.some(
+      (a) => a.key === "limit" && a.offset <= offset && offset <= a.endOffset,
+    )
+  )
+    return {
+      range: word.range,
+      contents: { kind: "markdown", value: FIELD_NOTES.limit! },
+    };
   const field = block?.attributes.find((attr) =>
     containsPosition(attr.keyRange, position),
   );
@@ -418,7 +508,7 @@ export function hoverOsl(
         range: word.range,
         contents: {
           kind: "markdown",
-          value: `**${receiver}.${word.word}**${context.env ? ` → ${formatValueType(context.env.resolve(quota.name, word.word))}` : ""}\n\nQuota cell. \`.full\` is true once the cell has reached its \`limit\`.`,
+          value: `**${receiver}.${word.word}**${context.env ? ` → ${formatValueType(context.env.resolve(quota.name, word.word))}` : ""}\n\nQuota cell. \`.limit\` is the planned integer target. \`.full\` is true once the cell has reached its \`limit\`.`,
         },
       };
     const custom = quota;
@@ -525,18 +615,18 @@ export function definitionOsl(
 ): Location | undefined {
   const word = wordAtPosition(document.text, position);
   if (!word) return undefined;
-  if (
-    inOpaqueValue(
-      document.text,
-      createTextIndex(document.text).offsetAt(position),
-    )
-  )
-    return undefined;
-
-  const context = authoringContext(
-    document,
-    createTextIndex(document.text).offsetAt(position),
-  );
+  const index = createTextIndex(document.text);
+  const offset = index.offsetAt(position);
+  if (inOpaqueValue(document.text, offset)) return undefined;
+  const context = authoringContext(document, offset);
+  const quota = quotaReferences(document.text, offset);
+  if (quota) {
+    const declaration = quota.spans[0]!;
+    return {
+      ...(document.uri ? { uri: document.uri } : {}),
+      range: index.range(declaration.start, declaration.end),
+    };
+  }
   const declaration = declarationForWord(
     context.visible,
     resolveScopedName(context.scope, word.word) ?? word.word,
@@ -558,6 +648,14 @@ export function referencesOsl(
   const opaqueSpans = opaqueValueSpans(document.text);
   if (opaqueSpans.some((span) => offset >= span.start && offset <= span.end))
     return [];
+  const quota = quotaReferences(document.text, offset);
+  if (quota) {
+    const index = createTextIndex(document.text);
+    return quota.spans.map((span) => ({
+      ...(document.uri ? { uri: document.uri } : {}),
+      range: index.range(span.start, span.end),
+    }));
+  }
   const origin = authoringContext(
     document,
     createTextIndex(document.text).offsetAt(position),
@@ -640,6 +738,15 @@ function rangeForSchemaPath(
   const programIndex = typeof path[0] === "number" ? path[0] : undefined;
   const field = typeof path[1] === "string" ? path[1] : undefined;
   if (programIndex === undefined) return firstUsefulRange(text, scan);
+  if (path.includes("cells")) {
+    const suffix = path
+      .map((step) =>
+        typeof step === "number" ? "[" + step + "]" : "." + String(step),
+      )
+      .join("");
+    const precise = sourceRangeForProgramPath(text, "program" + suffix);
+    if (precise) return precise;
+  }
   return (
     rangeForBlockField(scan[programIndex], field) ??
     firstUsefulRange(text, scan)
