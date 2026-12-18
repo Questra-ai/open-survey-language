@@ -36,6 +36,7 @@ import {
   unionType,
   type ValueType,
 } from "../expressions/value-types.ts";
+import { quotaTargets } from "../quota-targets.ts";
 import { buildResourceScopes } from "../resources/scopes.ts";
 import { hasNestedBody } from "../resources/nested-body.ts";
 import { flattenChoices, type ChoiceValue } from "../shared/choice.ts";
@@ -96,8 +97,10 @@ export function verifyProgram(
   const choiceValues = new Map<string, ReadonlySet<ChoiceValue>>();
   collectNames(program, outcomes, allNames, declared, choiceValues, false);
 
+  const resourceScopes = buildResourceScopes(program);
   const scope: Scope = {
-    resourceScopes: buildResourceScopes(program),
+    resourceScopes,
+    quotaLimitProblems: quotaTargets(resourceScopes).problems,
     declared,
     outcomes,
     allNames,

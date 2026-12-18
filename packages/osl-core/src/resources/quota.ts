@@ -32,13 +32,38 @@ import { defineResource } from "./definition.ts";
 import { checkOutcomeReference } from "./outcome.ts";
 import type { HclMapContext, ResourceKindSpec } from "./registry.ts";
 
+export const QUOTA_PERIODS = [
+  "day",
+  "week",
+  "month",
+  "quarter",
+  "year",
+] as const;
+const PercentageSchema = z.strictObject({
+  percent: z
+    .number()
+    .min(0)
+    .max(100)
+    .refine((n) => Number(n.toFixed(6)) === n, "use at most six decimal places")
+    .meta({ multipleOf: 0.000001 }),
+  of: z
+    .string()
+    .regex(
+      /^[A-Za-z][A-Za-z0-9_]{0,63}\.[A-Za-z][A-Za-z0-9_]{0,63}\.limit$/,
+      "of must reference a quota cell as quota.cell.limit",
+    ),
+});
+
 const CELLS_MEMBER = "cells";
 
 export const QuotaCellSchema = z.object({
   name: IdentifierSchema,
   when: expressionField("boolean"),
   /** How many completes the cell takes. Required. */
-  limit: z.number().int().min(0),
+  limit: z.union([z.number().int().min(0), PercentageSchema], {
+    error:
+      "expected a nonnegative integer or { percent = 0 to 100 (up to six decimal places), of = quota.cell.limit }",
+  }),
 });
 export type QuotaCell = z.infer<typeof QuotaCellSchema>;
 
@@ -49,6 +74,7 @@ export const QuotaResourceSchema = z
     when: expressionField("boolean").optional(),
     /** The outcome, with disposition `overQuota`, a respondent who matches a full cell ends with. */
     outcome: IdentifierSchema.optional(),
+    period: z.enum(QUOTA_PERIODS).optional(),
     method: z.literal("leastFill").optional(),
     cells: z.array(QuotaCellSchema).min(1),
     ...ANNOTATION_FIELDS,
@@ -74,13 +100,16 @@ export const QuotaResourceSchema = z
 export type QuotaResource = z.infer<typeof QuotaResourceSchema>;
 
 /** `<quota>.<cell>`: one cell's state. */
-const CELL_OUTPUT: ValueType = { type: "object", fields: { full: "boolean" } };
+const CELL_OUTPUT: ValueType = {
+  type: "object",
+  fields: { full: "boolean", limit: "integer" },
+};
 
 const members = {
   [CELLS_MEMBER]: {
     schema: z.array(IdentifierSchema),
     description:
-      "The names of the cells this respondent matched, or the single assigned cell with least fill (empty if none), as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's.",
+      "The names of the cells this respondent matched, or the single assigned cell with least fill (empty if none), as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. `<quota>.<cell>.limit` reads the planned integer target. The counts themselves are the host's.",
     example: 'contains(gender.cells, "male")',
   },
 };
@@ -89,7 +118,7 @@ const definition = defineResource<QuotaResource>({
   kind: "quota",
   schema: QuotaResourceSchema,
   description:
-    'Named `cell` blocks, each with a `when` and a required `limit`, counting respondents who complete. With an `outcome` whose disposition is `overQuota` (the built-in `overQuota` or a declared one) a respondent who matches a full cell ends with it; without one, the quota counts but never ends anyone, and `<quota>.<cell>.full` can be read to route. With method = "leastFill", assign one matching positive-limit cell by the lowest fraction of its limit filled. An enforcing quota exits only when every matching cell is full. A respondent who matches no cell carries on.',
+    'Named `cell` blocks, each with a `when` and a required `limit` (a count or a percentage of another cell’s planned `limit`), counting respondents who complete. Optional `period` scopes counts to a calendar day, week, month, quarter or year. With an `outcome` whose disposition is `overQuota` (the built-in `overQuota` or a declared one) a respondent who matches a full cell ends with it; without one, the quota counts but never ends anyone, and `<quota>.<cell>.full` can be read to route. With method = "leastFill", assign one matching positive-limit cell by the lowest fraction of its limit filled. An enforcing quota exits only when every matching cell is full. A respondent who matches no cell carries on.',
   authoring: "named",
   members,
   hclAttributes: { omit: ["cells"] },
@@ -122,6 +151,9 @@ const definition = defineResource<QuotaResource>({
             ),
           }
         : {}),
+      ...(body.period === undefined
+        ? {}
+        : { period: body.period as NonNullable<QuotaResource["period"]> }),
       ...(body.method === undefined
         ? {}
         : { method: z.literal("leastFill").parse(body.method) }),
@@ -137,7 +169,12 @@ const definition = defineResource<QuotaResource>({
         ctx.emit,
         { disposition: "overQuota", owner: "`quota.outcome`" },
       );
-    resource.cells.forEach((_, i) => ctx.visit(`${ctx.path}.cells[${i}]`));
+    resource.cells.forEach((cell, i) => {
+      const path = `${ctx.path}.cells[${i}]`;
+      ctx.visit(path);
+      const reason = ctx.scope.quotaLimitProblems?.get(cell);
+      if (reason) ctx.emit({ path: path + ".limit.of", level: "low", reason });
+    });
     ctx.scope.declared.set(resource.name, "quota");
   },
 });
@@ -145,7 +182,7 @@ const definition = defineResource<QuotaResource>({
 export const quotaKind: ResourceKindSpec<QuotaResource> = {
   ...definition,
   kind: "quota",
-  // Each cell is a member of its own: `<quota>.<cell>.full`.
+  // Each cell is a member of its own: `<quota>.<cell>.full` and `<quota>.<cell>.limit`.
   outputType(resource, member, context) {
     if (resource.cells.some((cell) => cell.name === member)) return CELL_OUTPUT;
     return definition.outputType?.(resource, member, context);
@@ -167,7 +204,11 @@ function mapCell(
   for (const key of Object.keys(raw))
     if (!CELL_ATTRIBUTES.has(key))
       throw new Error(`Unknown attribute "${key}" on quota cell "${name}".`);
-  const limit = ctx.toNumber(raw["limit"]);
+  const limit = ctx.isObject(raw.limit)
+    ? { ...raw.limit, of: ctx.unwrapRuntimeExpression(raw.limit.of, "of") }
+    : typeof raw.limit === "string" && !raw.limit.trim()
+      ? undefined
+      : ctx.toNumber(raw.limit);
   return {
     name,
     when: ctx.requireRuntimeExpression(raw["when"], `cell "${name}".when`),

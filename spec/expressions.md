@@ -550,11 +550,11 @@ Kind: property. On: `table`.
 
 ### cells
 
-The names of the cells this respondent matched, or the single assigned cell with least fill (empty if none), as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's.
+The names of the cells this respondent matched, or the single assigned cell with least fill (empty if none), as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. `<quota>.<cell>.limit` reads the planned integer target. The counts themselves are the host's.
 
 Kind: property. On: `quota`.
 
-**quota**: The names of the cells this respondent matched, or the single assigned cell with least fill (empty if none), as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. The counts themselves are the host's. Example: `contains(gender.cells, "male")`.
+**quota**: The names of the cells this respondent matched, or the single assigned cell with least fill (empty if none), as a set: the language states no order. Each cell is also read by name: `<quota>.<cell>.full` is true once that cell has reached its `limit`. `<quota>.<cell>.limit` reads the planned integer target. The counts themselves are the host's. Example: `contains(gender.cells, "male")`.
 
 ### item
 

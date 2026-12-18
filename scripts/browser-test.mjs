@@ -207,6 +207,21 @@ try {
     );
     assert(result.diagnostics.some((d) => d.message.includes(g.errorText)));
   }
+  const quotas = await readFile("fixtures/quota-targets.osl", "utf8");
+  const edits = await page.evaluate(async (source) => {
+    const { model, adapter } = window.oslDemo;
+    model.setValue(source);
+    await adapter.check(model);
+    return adapter.service.quotaRename(
+      source,
+      source.indexOf("combined.limit"),
+      "weeklyTotal",
+    )?.spans;
+  }, quotas);
+  assert.deepEqual(
+    edits?.map((e) => quotas.slice(e.start, e.end)),
+    ["combined", "combined"],
+  );
   const recording = await readFile("examples/recording.osl", "utf8");
   await page.evaluate(async (source) => {
     window.oslDemo.model.setValue(source);

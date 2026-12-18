@@ -1,0 +1,31 @@
+{
+  "source": "metadata {\n  name = \"Visitors\"\n}\nradio \"S2\" {\n  prompt  = \"Gender?\"\n  choices = [{ value = 1, label = \"Male\" }, { value = 2, label = \"Female\" }]\n}\nquota \"base\" {\n  period = \"week\"\n  cell \"all\" {\n    when  = true\n    limit = 1000\n  }\n}\nquota \"gender\" {\n  period = \"week\"\n  cell \"male\" {\n    when  = S2.value == 1\n    limit = { percent = 8, of = base.all.limit }\n  }\n}\nskip \"overflow\" {\n  when = gender.male.full && gender.male.limit > 0\n  to   = Q20\n}\ndisplay \"Q20\" {\n  content = \"Thank you.\"\n}\n",
+  "member": "limit",
+  "memberOffset": 426,
+  "hoverOffset": 427,
+  "referenceOffset": 415,
+  "expectedType": "integer",
+  "forbidden": ["value", "cells", "presented"],
+  "invalid": "metadata {\n  name = \"Visitors\"\n}\nradio \"S2\" {\n  prompt  = \"Gender?\"\n  choices = [{ value = 1, label = \"Male\" }, { value = 2, label = \"Female\" }]\n}\nquota \"base\" {\n  period = \"week\"\n  cell \"all\" {\n    when  = true\n    limit = 1000\n  }\n}\nquota \"gender\" {\n  period = \"week\"\n  cell \"male\" {\n    when  = S2.value == 1\n    limit = { percent = 8, of = base.missing.limit }\n  }\n}\nskip \"overflow\" {\n  when = gender.male.full && gender.male.limit > 0\n  to   = Q20\n}\ndisplay \"Q20\" {\n  content = \"Thank you.\"\n}\n",
+  "errorText": "Expected a visible quota cell limit",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 18,
+          "character": 32
+        },
+        "end": {
+          "line": 18,
+          "character": 50
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "Expected a visible quota cell limit, found \"base.missing.limit\".",
+      "start": 344,
+      "end": 362
+    }
+  ]
+}

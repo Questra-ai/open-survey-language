@@ -36,6 +36,7 @@ export type {
 } from "./metadata.ts";
 export type { RankResource } from "./rank.ts";
 export type { DisplayResource } from "./display.ts";
+export { QUOTA_PERIODS } from "./quota.ts";
 export type { QuotaCell, QuotaResource } from "./quota.ts";
 export type { ParamResource } from "./param.ts";
 export type { PickResource } from "./pick.ts";

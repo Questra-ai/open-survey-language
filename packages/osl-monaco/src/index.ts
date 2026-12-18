@@ -221,6 +221,34 @@ export function registerOsl(monaco: typeof Monaco, parser: HclParser) {
     }),
   );
   disposables.push(
+    monaco.languages.registerRenameProvider("osl", {
+      resolveRenameLocation(model, position) {
+        const target = service.quotaRename(
+          model.getValue(),
+          model.getOffsetAt(position),
+        );
+        return target
+          ? { range: range(model, target.origin), text: target.name }
+          : null;
+      },
+      provideRenameEdits(model, position, name) {
+        const target = service.quotaRename(
+          model.getValue(),
+          model.getOffsetAt(position),
+          name,
+        );
+        if (!target) return null;
+        return {
+          edits: target.spans.map((span) => ({
+            resource: model.uri,
+            versionId: model.getVersionId(),
+            textEdit: { range: range(model, span), text: name },
+          })),
+        };
+      },
+    }),
+  );
+  disposables.push(
     monaco.languages.registerReferenceProvider("osl", {
       provideReferences(model, position) {
         return service

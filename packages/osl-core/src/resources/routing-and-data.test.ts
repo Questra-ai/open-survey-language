@@ -303,15 +303,17 @@ quota "gender" {
     ]);
   });
 
-  it("exposes each cell's full and the matched cells", async () => {
+  it("exposes each cell’s full flag and planned limit alongside the matched cells", async () => {
     const source = `${gender("")}
 skip "toOverflow" {
-  when = gender.male.full && contains(gender.cells, "female")
+  when = gender.male.full && gender.male.limit > 0 && contains(gender.cells, "female")
   to   = Q20
 }
 ${later("Q20")}`;
     expect(await findings(source)).toEqual([]);
-    expect(await typeOf(source, "gender", "male")).toBe("{ full: boolean }");
+    expect(await typeOf(source, "gender", "male")).toBe(
+      "{ full: boolean, limit: integer }",
+    );
     expect(await typeOf(source, "gender", "cells")).toBe("Array<string>");
   });
 

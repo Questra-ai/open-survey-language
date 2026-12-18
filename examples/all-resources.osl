@@ -75,10 +75,19 @@ mark "coreAnswered" {
   outcome = complete
 }
 
+quota "recruitment" {
+  period = "week"
+  cell "total" {
+    when  = true
+    limit = 400
+  }
+}
+
 quota "ageGroups" {
+  period = "week"
   cell "under35" {
     when  = age.value < 35
-    limit = 200
+    limit = { percent = 50, of = recruitment.total.limit }
   }
   cell "over35" {
     when  = age.value >= 35

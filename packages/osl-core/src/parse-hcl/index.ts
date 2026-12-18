@@ -22,6 +22,9 @@ import { scanTopLevelBlocks, type ScannedBlock } from "./scanner.ts";
 export {
   findMatchingBrace,
   scanProgramSource,
+  scanQuotaCells,
+  skipTriviaLike,
+  skipTemplateExpression,
   scanProgramBlocksFlat,
   scanTopLevelAttributes,
   scanTopLevelBlocks,

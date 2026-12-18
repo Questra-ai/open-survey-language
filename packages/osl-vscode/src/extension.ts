@@ -1,8 +1,15 @@
 import * as vscode from "vscode";
 import { createLanguageService } from "@questra-ai/osl-language-service";
 import { parse } from "@cdktf/hcl2json";
-const { completions, hover, symbols, diagnostics, definition, references } =
-  createLanguageService(parse);
+const {
+  completions,
+  hover,
+  symbols,
+  diagnostics,
+  definition,
+  references,
+  quotaRename,
+} = createLanguageService(parse);
 import type { Span } from "@questra-ai/osl-core/portable";
 
 export function activate(context: vscode.ExtensionContext) {
@@ -129,6 +136,31 @@ export function activate(context: vscode.ExtensionContext) {
                 ),
               )
             : undefined;
+        },
+      },
+    ),
+    vscode.languages.registerRenameProvider(
+      { language: "osl" },
+      {
+        prepareRename(document, position) {
+          const target = quotaRename(
+            document.getText(),
+            document.offsetAt(position),
+          );
+          if (!target) return undefined;
+          return range(document, target.origin);
+        },
+        provideRenameEdits(document, position, name) {
+          const target = quotaRename(
+            document.getText(),
+            document.offsetAt(position),
+            name,
+          );
+          if (!target) return undefined;
+          const edits = new vscode.WorkspaceEdit();
+          for (const span of target.spans)
+            edits.replace(document.uri, range(document, span), name);
+          return edits;
         },
       },
     ),

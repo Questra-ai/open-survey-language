@@ -150,6 +150,7 @@ test("root monaco export registers the language on a Monaco instance", async () 
       registerHoverProvider: record("hover"),
       registerDefinitionProvider: record("definition"),
       registerReferenceProvider: record("references"),
+      registerRenameProvider: record("rename"),
     },
     editor: {
       onDidCreateModel: disposable,
@@ -169,6 +170,7 @@ test("root monaco export registers the language on a Monaco instance", async () 
     "hover",
     "definition",
     "references",
+    "rename",
   ])
     assert(
       calls.some(([call, language]) => call === name && language === "osl"),
