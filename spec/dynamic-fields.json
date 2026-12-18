@@ -652,13 +652,7 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "value": {
-                          "anyOf": [
-                            { "type": "string" },
-                            { "type": "number" },
-                            { "type": "boolean" }
-                          ]
-                        },
+                        "value": { "type": ["string", "number", "boolean"] },
                         "label": { "type": "string" },
                         "locked": { "type": "boolean" },
                         "terminate": {
@@ -705,13 +699,7 @@
               {
                 "type": "object",
                 "properties": {
-                  "value": {
-                    "anyOf": [
-                      { "type": "string" },
-                      { "type": "number" },
-                      { "type": "boolean" }
-                    ]
-                  },
+                  "value": { "type": ["string", "number", "boolean"] },
                   "label": { "type": "string" },
                   "locked": { "type": "boolean" },
                   "terminate": {
@@ -997,13 +985,7 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "value": {
-                          "anyOf": [
-                            { "type": "string" },
-                            { "type": "number" },
-                            { "type": "boolean" }
-                          ]
-                        },
+                        "value": { "type": ["string", "number", "boolean"] },
                         "label": { "type": "string" },
                         "locked": { "type": "boolean" },
                         "exclusive": { "type": "boolean" },
@@ -1051,13 +1033,7 @@
               {
                 "type": "object",
                 "properties": {
-                  "value": {
-                    "anyOf": [
-                      { "type": "string" },
-                      { "type": "number" },
-                      { "type": "boolean" }
-                    ]
-                  },
+                  "value": { "type": ["string", "number", "boolean"] },
                   "label": { "type": "string" },
                   "locked": { "type": "boolean" },
                   "exclusive": { "type": "boolean" },
@@ -1296,13 +1272,7 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "value": {
-                          "anyOf": [
-                            { "type": "string" },
-                            { "type": "number" },
-                            { "type": "boolean" }
-                          ]
-                        },
+                        "value": { "type": ["string", "number", "boolean"] },
                         "label": { "type": "string" },
                         "locked": { "type": "boolean" },
                         "otherSpecify": {
@@ -1331,13 +1301,7 @@
               {
                 "type": "object",
                 "properties": {
-                  "value": {
-                    "anyOf": [
-                      { "type": "string" },
-                      { "type": "number" },
-                      { "type": "boolean" }
-                    ]
-                  },
+                  "value": { "type": ["string", "number", "boolean"] },
                   "label": { "type": "string" },
                   "locked": { "type": "boolean" },
                   "otherSpecify": {
@@ -1546,13 +1510,7 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "value": {
-                          "anyOf": [
-                            { "type": "string" },
-                            { "type": "number" },
-                            { "type": "boolean" }
-                          ]
-                        },
+                        "value": { "type": ["string", "number", "boolean"] },
                         "label": { "type": "string" },
                         "locked": { "type": "boolean" },
                         "when": { "type": "boolean" },
@@ -1570,13 +1528,7 @@
               {
                 "type": "object",
                 "properties": {
-                  "value": {
-                    "anyOf": [
-                      { "type": "string" },
-                      { "type": "number" },
-                      { "type": "boolean" }
-                    ]
-                  },
+                  "value": { "type": ["string", "number", "boolean"] },
                   "label": { "type": "string" },
                   "locked": { "type": "boolean" },
                   "when": { "type": "boolean" },
@@ -1724,13 +1676,7 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "value": {
-                          "anyOf": [
-                            { "type": "string" },
-                            { "type": "number" },
-                            { "type": "boolean" }
-                          ]
-                        },
+                        "value": { "type": ["string", "number", "boolean"] },
                         "label": { "type": "string" },
                         "locked": { "type": "boolean" },
                         "terminate": {
@@ -1764,13 +1710,7 @@
               {
                 "type": "object",
                 "properties": {
-                  "value": {
-                    "anyOf": [
-                      { "type": "string" },
-                      { "type": "number" },
-                      { "type": "boolean" }
-                    ]
-                  },
+                  "value": { "type": ["string", "number", "boolean"] },
                   "label": { "type": "string" },
                   "locked": { "type": "boolean" },
                   "terminate": {
@@ -1984,13 +1924,7 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "value": {
-                          "anyOf": [
-                            { "type": "string" },
-                            { "type": "number" },
-                            { "type": "boolean" }
-                          ]
-                        },
+                        "value": { "type": ["string", "number", "boolean"] },
                         "label": { "type": "string" },
                         "locked": { "type": "boolean" },
                         "when": { "type": "boolean" },
@@ -2008,13 +1942,7 @@
               {
                 "type": "object",
                 "properties": {
-                  "value": {
-                    "anyOf": [
-                      { "type": "string" },
-                      { "type": "number" },
-                      { "type": "boolean" }
-                    ]
-                  },
+                  "value": { "type": ["string", "number", "boolean"] },
                   "label": { "type": "string" },
                   "locked": { "type": "boolean" },
                   "when": { "type": "boolean" },
@@ -2164,13 +2092,7 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "value": {
-                          "anyOf": [
-                            { "type": "string" },
-                            { "type": "number" },
-                            { "type": "boolean" }
-                          ]
-                        },
+                        "value": { "type": ["string", "number", "boolean"] },
                         "label": { "type": "string" },
                         "locked": { "type": "boolean" },
                         "exclusive": { "type": "boolean" },
@@ -2205,13 +2127,7 @@
               {
                 "type": "object",
                 "properties": {
-                  "value": {
-                    "anyOf": [
-                      { "type": "string" },
-                      { "type": "number" },
-                      { "type": "boolean" }
-                    ]
-                  },
+                  "value": { "type": ["string", "number", "boolean"] },
                   "label": { "type": "string" },
                   "locked": { "type": "boolean" },
                   "exclusive": { "type": "boolean" },
@@ -2426,13 +2342,7 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "value": {
-                          "anyOf": [
-                            { "type": "string" },
-                            { "type": "number" },
-                            { "type": "boolean" }
-                          ]
-                        },
+                        "value": { "type": ["string", "number", "boolean"] },
                         "label": { "type": "string" },
                         "locked": { "type": "boolean" },
                         "when": { "type": "boolean" },
@@ -2450,13 +2360,7 @@
               {
                 "type": "object",
                 "properties": {
-                  "value": {
-                    "anyOf": [
-                      { "type": "string" },
-                      { "type": "number" },
-                      { "type": "boolean" }
-                    ]
-                  },
+                  "value": { "type": ["string", "number", "boolean"] },
                   "label": { "type": "string" },
                   "locked": { "type": "boolean" },
                   "when": { "type": "boolean" },
@@ -2569,13 +2473,7 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "value": {
-                          "anyOf": [
-                            { "type": "string" },
-                            { "type": "number" },
-                            { "type": "boolean" }
-                          ]
-                        },
+                        "value": { "type": ["string", "number", "boolean"] },
                         "label": { "type": "string" },
                         "locked": { "type": "boolean" },
                         "when": { "type": "boolean" }
@@ -2591,13 +2489,7 @@
               {
                 "type": "object",
                 "properties": {
-                  "value": {
-                    "anyOf": [
-                      { "type": "string" },
-                      { "type": "number" },
-                      { "type": "boolean" }
-                    ]
-                  },
+                  "value": { "type": ["string", "number", "boolean"] },
                   "label": { "type": "string" },
                   "locked": { "type": "boolean" },
                   "when": { "type": "boolean" }
@@ -2809,13 +2701,7 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "value": {
-                          "anyOf": [
-                            { "type": "string" },
-                            { "type": "number" },
-                            { "type": "boolean" }
-                          ]
-                        },
+                        "value": { "type": ["string", "number", "boolean"] },
                         "label": { "type": "string" },
                         "locked": { "type": "boolean" },
                         "when": { "type": "boolean" },
@@ -2833,13 +2719,7 @@
               {
                 "type": "object",
                 "properties": {
-                  "value": {
-                    "anyOf": [
-                      { "type": "string" },
-                      { "type": "number" },
-                      { "type": "boolean" }
-                    ]
-                  },
+                  "value": { "type": ["string", "number", "boolean"] },
                   "label": { "type": "string" },
                   "locked": { "type": "boolean" },
                   "when": { "type": "boolean" },
@@ -2952,13 +2832,7 @@
                     "items": {
                       "type": "object",
                       "properties": {
-                        "value": {
-                          "anyOf": [
-                            { "type": "string" },
-                            { "type": "number" },
-                            { "type": "boolean" }
-                          ]
-                        },
+                        "value": { "type": ["string", "number", "boolean"] },
                         "label": { "type": "string" },
                         "locked": { "type": "boolean" },
                         "when": { "type": "boolean" }
@@ -2974,13 +2848,7 @@
               {
                 "type": "object",
                 "properties": {
-                  "value": {
-                    "anyOf": [
-                      { "type": "string" },
-                      { "type": "number" },
-                      { "type": "boolean" }
-                    ]
-                  },
+                  "value": { "type": ["string", "number", "boolean"] },
                   "label": { "type": "string" },
                   "locked": { "type": "boolean" },
                   "when": { "type": "boolean" }
@@ -3125,13 +2993,7 @@
           "items": {
             "type": "object",
             "properties": {
-              "value": {
-                "anyOf": [
-                  { "type": "string" },
-                  { "type": "number" },
-                  { "type": "boolean" }
-                ]
-              },
+              "value": { "type": ["string", "number", "boolean"] },
               "label": { "type": "string" }
             },
             "required": ["value", "label"],
@@ -3221,13 +3083,7 @@
           "items": {
             "type": "object",
             "properties": {
-              "value": {
-                "anyOf": [
-                  { "type": "string" },
-                  { "type": "number" },
-                  { "type": "boolean" }
-                ]
-              },
+              "value": { "type": ["string", "number", "boolean"] },
               "label": { "type": "string" }
             },
             "required": ["value", "label"],
@@ -3277,13 +3133,7 @@
                 "items": {
                   "type": "object",
                   "properties": {
-                    "value": {
-                      "anyOf": [
-                        { "type": "string" },
-                        { "type": "number" },
-                        { "type": "boolean" }
-                      ]
-                    },
+                    "value": { "type": ["string", "number", "boolean"] },
                     "label": { "type": "string" }
                   },
                   "required": ["value", "label"],

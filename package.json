@@ -1,6 +1,6 @@
 {
   "name": "@questra-ai/osl",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
@@ -67,7 +67,7 @@
   "dependencies": {
     "@cdktf/hcl2json": "0.21.0",
     "acorn": "8.15.0",
-    "zod": "4.4.3"
+    "zod": "4.6.7"
   },
   "peerDependencies": {
     "monaco-editor": "^0.52.2"

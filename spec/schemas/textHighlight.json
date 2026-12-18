@@ -57,13 +57,7 @@
       "items": {
         "type": "object",
         "properties": {
-          "value": {
-            "anyOf": [
-              { "type": "string" },
-              { "type": "number" },
-              { "type": "boolean" }
-            ]
-          },
+          "value": { "type": ["string", "number", "boolean"] },
           "label": { "type": "string" },
           "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
           "when": { "type": "string", "minLength": 1 }

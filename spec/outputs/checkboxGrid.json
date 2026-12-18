@@ -9,13 +9,7 @@
           "propertyNames": { "type": "string" },
           "additionalProperties": {
             "type": "array",
-            "items": {
-              "anyOf": [
-                { "type": "string" },
-                { "type": "number" },
-                { "type": "boolean" }
-              ]
-            }
+            "items": { "type": ["string", "number", "boolean"] }
           }
         },
         { "type": "null" }
@@ -31,13 +25,7 @@
             "items": {
               "type": "object",
               "properties": {
-                "value": {
-                  "anyOf": [
-                    { "type": "string" },
-                    { "type": "number" },
-                    { "type": "boolean" }
-                  ]
-                },
+                "value": { "type": ["string", "number", "boolean"] },
                 "label": { "type": "string" }
               },
               "required": ["value", "label"],
@@ -73,13 +61,7 @@
                 "items": {
                   "type": "object",
                   "properties": {
-                    "value": {
-                      "anyOf": [
-                        { "type": "string" },
-                        { "type": "number" },
-                        { "type": "boolean" }
-                      ]
-                    },
+                    "value": { "type": ["string", "number", "boolean"] },
                     "label": { "type": "string" },
                     "locked": { "type": "boolean", "const": true },
                     "when": { "type": "string", "minLength": 1 },
@@ -97,13 +79,7 @@
           {
             "type": "object",
             "properties": {
-              "value": {
-                "anyOf": [
-                  { "type": "string" },
-                  { "type": "number" },
-                  { "type": "boolean" }
-                ]
-              },
+              "value": { "type": ["string", "number", "boolean"] },
               "label": { "type": "string" },
               "locked": { "type": "boolean", "const": true },
               "when": { "type": "string", "minLength": 1 },
@@ -141,13 +117,7 @@
                 "items": {
                   "type": "object",
                   "properties": {
-                    "value": {
-                      "anyOf": [
-                        { "type": "string" },
-                        { "type": "number" },
-                        { "type": "boolean" }
-                      ]
-                    },
+                    "value": { "type": ["string", "number", "boolean"] },
                     "label": { "type": "string" },
                     "locked": { "type": "boolean", "const": true },
                     "exclusive": { "type": "boolean", "const": true },
@@ -177,13 +147,7 @@
           {
             "type": "object",
             "properties": {
-              "value": {
-                "anyOf": [
-                  { "type": "string" },
-                  { "type": "number" },
-                  { "type": "boolean" }
-                ]
-              },
+              "value": { "type": ["string", "number", "boolean"] },
               "label": { "type": "string" },
               "locked": { "type": "boolean", "const": true },
               "exclusive": { "type": "boolean", "const": true },

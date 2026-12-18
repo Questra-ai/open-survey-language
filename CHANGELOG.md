@@ -1,12 +1,40 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
-- A quota can count by calendar `period`. A cell's `limit` accepts a fixed
-  count or a percentage of another cell's planned `limit`, readable as an
-  integer. Existing counts and whole-study quotas keep their meaning.
-  Normalized program consumers must handle the new union or use `resolveQuota`.
-  Older readers need an upgrade before accepting these forms.
+### Quota targets and calendar periods
+
+- A quota cell can take a percentage of another cell's planned limit.
+  With `limit = { percent = 8, of = recruitment.combined.limit }`, a plan
+  of 1,000 gives 80 and a plan of 1,250 gives 100. A fixed `limit = 80`
+  stays 80. Each calculation rounds independently to the nearest integer,
+  with ties rounded up. The reference supplies only the planned count.
+- Set `period` on a quota to `"day"`, `"week"` (ISO weeks), `"month"`,
+  `"quarter"` or `"year"` for separate calendar counters. Each interview
+  retains its entry periods on resume and at completion. Omitting the
+  field keeps the existing whole-study behavior.
+- The verifier checks the period, the percentage (0 through 100 with
+  up to six decimal places) and the unquoted `quota.cell.limit` reference.
+  Missing, ambiguous, self-referencing and cyclic targets are errors.
+  A known zero base is valid. The editors support these fields and references.
+
+### Upgrading
+
+- Existing integer limits keep their meaning. Upgrade readers before
+  using the new syntax. Expressions can now read `quota.cell.limit` as an
+  integer alongside `quota.cell.full`. Respondent answer shapes are unchanged.
+- The normalized API now exposes `QuotaCell.limit` as a number or a
+  `{ percent, of }` object. The object keeps the reference as text.
+  Consumers that require integer limits should use `resolveQuota`.
+  Hosts must honor each quota's period or report the limitation before fielding.
+
+### Dependencies
+
+- Updated Zod to 4.6.7 to address excessive memory use during validation
+  of oversized collections ([GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5)).
+
+- Generated JSON Schema now uses arrays of primitive types in place of
+  equivalent `anyOf` lists. The accepted values are unchanged.
 
 ## 0.1.2
 

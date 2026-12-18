@@ -6,13 +6,7 @@
       "anyOf": [
         {
           "type": "array",
-          "items": {
-            "anyOf": [
-              { "type": "string" },
-              { "type": "number" },
-              { "type": "boolean" }
-            ]
-          }
+          "items": { "type": ["string", "number", "boolean"] }
         },
         { "type": "null" }
       ]
@@ -22,15 +16,9 @@
       "items": {
         "type": "object",
         "properties": {
-          "value": {
-            "anyOf": [
-              { "type": "string" },
-              { "type": "number" },
-              { "type": "boolean" }
-            ]
-          },
+          "value": { "type": ["string", "number", "boolean"] },
           "label": { "type": "string" },
-          "otherText": { "anyOf": [{ "type": "string" }, { "type": "null" }] }
+          "otherText": { "type": ["string", "null"] }
         },
         "required": ["value", "label", "otherText"],
         "additionalProperties": false
@@ -61,13 +49,7 @@
                 "items": {
                   "type": "object",
                   "properties": {
-                    "value": {
-                      "anyOf": [
-                        { "type": "string" },
-                        { "type": "number" },
-                        { "type": "boolean" }
-                      ]
-                    },
+                    "value": { "type": ["string", "number", "boolean"] },
                     "label": { "type": "string" },
                     "locked": { "type": "boolean", "const": true },
                     "otherSpecify": {
@@ -91,13 +73,7 @@
           {
             "type": "object",
             "properties": {
-              "value": {
-                "anyOf": [
-                  { "type": "string" },
-                  { "type": "number" },
-                  { "type": "boolean" }
-                ]
-              },
+              "value": { "type": ["string", "number", "boolean"] },
               "label": { "type": "string" },
               "locked": { "type": "boolean", "const": true },
               "otherSpecify": {
@@ -121,13 +97,7 @@
       "items": {
         "type": "object",
         "properties": {
-          "value": {
-            "anyOf": [
-              { "type": "string" },
-              { "type": "number" },
-              { "type": "boolean" }
-            ]
-          },
+          "value": { "type": ["string", "number", "boolean"] },
           "label": { "type": "string" },
           "locked": { "type": "boolean", "const": true },
           "otherSpecify": {

@@ -27,13 +27,7 @@
                 "items": {
                   "type": "object",
                   "properties": {
-                    "value": {
-                      "anyOf": [
-                        { "type": "string" },
-                        { "type": "number" },
-                        { "type": "boolean" }
-                      ]
-                    },
+                    "value": { "type": ["string", "number", "boolean"] },
                     "label": { "type": "string" },
                     "locked": { "type": "boolean", "const": true },
                     "exclusive": { "type": "boolean", "const": true },
@@ -71,13 +65,7 @@
           {
             "type": "object",
             "properties": {
-              "value": {
-                "anyOf": [
-                  { "type": "string" },
-                  { "type": "number" },
-                  { "type": "boolean" }
-                ]
-              },
+              "value": { "type": ["string", "number", "boolean"] },
               "label": { "type": "string" },
               "locked": { "type": "boolean", "const": true },
               "exclusive": { "type": "boolean", "const": true },
