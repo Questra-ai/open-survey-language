@@ -54,6 +54,8 @@ Its human-readable fields are translated in a
 
 ## Outputs
 
+`prompt` returns the [last wording shown](../language.md#presented-wording), or null if never shown.
+
 | Output           | What it is                                                                                                                          |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `value`          | The picked values in the order picked, or null. An optional submitted empty answer is `[]`.                                         |

@@ -14,12 +14,13 @@
         { "type": "null" }
       ]
     },
+    "prompt": { "type": ["string", "null"] },
     "answered": { "type": "boolean" },
     "presented": { "type": "boolean" },
     "elapsedSeconds": {
       "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
     }
   },
-  "required": ["value", "answered", "presented", "elapsedSeconds"],
+  "required": ["value", "prompt", "answered", "presented", "elapsedSeconds"],
   "additionalProperties": false
 }

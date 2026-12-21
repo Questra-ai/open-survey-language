@@ -6,6 +6,7 @@
   "text": {
     "value": [true, false],
     "optOut": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "presented": [true, false],
     "elapsedSeconds": [true, false]
@@ -13,6 +14,7 @@
   "number": {
     "value": [true, false],
     "optOut": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "presented": [true, false],
     "elapsedSeconds": [true, false]
@@ -20,6 +22,7 @@
   "date": {
     "value": [true, false],
     "optOut": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "presented": [true, false],
     "elapsedSeconds": [true, false]
@@ -27,6 +30,7 @@
   "time": {
     "value": [true, false],
     "optOut": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "presented": [true, false],
     "elapsedSeconds": [true, false]
@@ -34,6 +38,7 @@
   "textList": {
     "value": [true, true],
     "optOut": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "presented": [true, false],
     "elapsedSeconds": [true, false]
@@ -41,6 +46,7 @@
   "numberList": {
     "value": [true, true],
     "optOut": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "presented": [true, false],
     "elapsedSeconds": [true, false]
@@ -48,6 +54,7 @@
   "recording": {
     "value": [true, false],
     "optOut": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "presented": [true, false],
     "elapsedSeconds": [true, false],
@@ -56,6 +63,7 @@
   "radio": {
     "value": [true, false],
     "presented": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "elapsedSeconds": [true, false],
     "selected": [true, false],
@@ -65,6 +73,7 @@
   "checkbox": {
     "value": [true, true],
     "presented": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "elapsedSeconds": [true, false],
     "selected": [true, true],
@@ -74,6 +83,7 @@
   "rank": {
     "value": [true, true],
     "presented": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "elapsedSeconds": [true, false],
     "selected": [true, true],
@@ -83,6 +93,7 @@
   "radioGrid": {
     "value": [true, false],
     "presented": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "elapsedSeconds": [true, false],
     "selected": [true, false],
@@ -92,6 +103,7 @@
   "checkboxGrid": {
     "value": [true, false],
     "presented": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "elapsedSeconds": [true, false],
     "selected": [true, false],
@@ -101,6 +113,7 @@
   "numberGrid": {
     "value": [true, false],
     "presented": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "elapsedSeconds": [true, false],
     "optOut": [true, false],
@@ -110,6 +123,7 @@
   "textGrid": {
     "value": [true, false],
     "presented": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "elapsedSeconds": [true, false],
     "optOut": [true, false],
@@ -119,6 +133,7 @@
   "maxdiff": {
     "most": [true, false],
     "least": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "presented": [true, false],
     "elapsedSeconds": [true, false]
@@ -127,12 +142,20 @@
     "value": [true, false],
     "selected": [true, false],
     "none": [true, false],
+    "prompt": [true, false],
     "answered": [true, false],
     "presented": [true, false],
     "elapsedSeconds": [true, false]
   },
   "textHighlight": {
     "value": [true, false],
+    "prompt": [true, false],
+    "answered": [true, false],
+    "presented": [true, false],
+    "elapsedSeconds": [true, false]
+  },
+  "aiFollowUp": {
+    "turns": [true, true],
     "answered": [true, false],
     "presented": [true, false],
     "elapsedSeconds": [true, false]

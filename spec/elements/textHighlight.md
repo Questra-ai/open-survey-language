@@ -42,6 +42,8 @@ Like every element, it accepts [`annotations`](../language.md#annotations). Its 
 
 ## Outputs
 
+`prompt` returns the [last wording shown](../language.md#presented-wording), or null if never shown.
+
 | Output           | What it is                                                                                                                                                        |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `value`          | Each unit's key mapped to the value of the marker applied to it, or null for an unmarked unit, as in `Q20.value.stains`; null when the question was not answered. |

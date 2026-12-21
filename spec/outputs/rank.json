@@ -114,6 +114,7 @@
         "additionalProperties": false
       }
     },
+    "prompt": { "type": ["string", "null"] },
     "answered": { "type": "boolean" },
     "presented": { "type": "boolean" },
     "elapsedSeconds": {
@@ -125,6 +126,7 @@
     "selected",
     "choices",
     "shown",
+    "prompt",
     "answered",
     "presented",
     "elapsedSeconds"

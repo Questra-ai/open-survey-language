@@ -75,6 +75,8 @@ list is written.
 
 ## Outputs
 
+`prompt` returns the [last wording shown](../language.md#presented-wording), or null if never shown.
+
 | Output           | What it is                                                                                                                          |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `most`           | The item picked as most, as `{ value, label }` from `items`; null when the screen was not answered.                                 |

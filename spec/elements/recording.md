@@ -26,6 +26,8 @@ Like every element, it accepts [`annotations`](../language.md#annotations). Its 
 
 ## Outputs
 
+`prompt` returns the [last wording shown](../language.md#presented-wording), or null if never shown.
+
 | Output           | What it is                                                                                                                          |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `value`          | The recording as `{ id, seconds }`: a reference the host resolves and the length in seconds; null when nothing was recorded.        |

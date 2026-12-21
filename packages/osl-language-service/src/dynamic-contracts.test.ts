@@ -101,7 +101,14 @@ describe("shared editor dynamic contracts", () => {
     ).toEqual(["item", "index", "Group", "Inner", "Local"]);
     expect(
       completeOsl(doc, at(text, "Loop[0].Inner.")).map((item) => item.label),
-    ).toEqual(["value", "optOut", "answered", "presented", "elapsedSeconds"]);
+    ).toEqual([
+      "value",
+      "optOut",
+      "prompt",
+      "answered",
+      "presented",
+      "elapsedSeconds",
+    ]);
     expect(hoverOsl(doc, at(text, "Loop[0].Inner.v", 15))?.contents.value).toBe(
       "**Loop[0].Inner.value** → number | null",
     );

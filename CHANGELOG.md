@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Read the wording last shown to a respondent through `.prompt` on built-in
+  questions with prompts. Hosts producing complete output records must supply
+  this nullable field, including in loop passes.
+- Use [aiFollowUp](spec/elements/aiFollowUp.md) to request open-ended
+  follow-ups and read the resulting questions and replies in `.turns`.
+
 ## 0.2.0
 
 ### Quota targets and calendar periods

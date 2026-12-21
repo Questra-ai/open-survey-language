@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "turns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string" },
+          "answer": { "type": ["string", "null"] }
+        },
+        "required": ["question", "answer"],
+        "additionalProperties": false
+      }
+    },
+    "answered": { "type": "boolean" },
+    "presented": { "type": "boolean" },
+    "elapsedSeconds": {
+      "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+    }
+  },
+  "required": ["turns", "answered", "presented", "elapsedSeconds"],
+  "additionalProperties": false
+}

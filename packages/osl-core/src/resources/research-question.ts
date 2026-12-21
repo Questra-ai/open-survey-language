@@ -5,6 +5,7 @@
  * `presented` outputs.
  */
 import { z } from "zod";
+import { promptOutput } from "./prompt-output.ts";
 import { ChoiceValueSchema } from "../shared/choice.ts";
 import { choiceSourceSchema } from "../shared/choice-source.ts";
 import { ContentSchema } from "../shared/content.ts";
@@ -141,6 +142,10 @@ export const NullableLabelledValueSchema = z
 
 /** `answered`, `presented` and `elapsedSeconds`. */
 export function researchQuestionStatus(name: string) {
+  return { prompt: promptOutput(name), ...responseStatus(name) };
+}
+
+export function responseStatus(name: string) {
   return {
     answered: {
       schema: z.boolean(),

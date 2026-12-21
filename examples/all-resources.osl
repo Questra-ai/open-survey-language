@@ -204,6 +204,12 @@ numberList "cups" {
   optional   = true
 }
 
+aiFollowUp "drinkReason" {
+  question  = drink.prompt
+  answer    = drink.selected.label
+  objective = "Understand why the visitor chose this drink."
+}
+
 text "email" {
   prompt       = "If you would like a reply, what is your email address?"
   placeholder  = "name@example.com"

@@ -30,12 +30,20 @@
         { "type": "null" }
       ]
     },
+    "prompt": { "type": ["string", "null"] },
     "answered": { "type": "boolean" },
     "presented": { "type": "boolean" },
     "elapsedSeconds": {
       "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
     }
   },
-  "required": ["most", "least", "answered", "presented", "elapsedSeconds"],
+  "required": [
+    "most",
+    "least",
+    "prompt",
+    "answered",
+    "presented",
+    "elapsedSeconds"
+  ],
   "additionalProperties": false
 }

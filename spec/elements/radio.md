@@ -47,6 +47,8 @@ in a [translation file](../language.md#translations).
 
 ## Outputs
 
+`prompt` returns the [last wording shown](../language.md#presented-wording), or null if never shown.
+
 | Output           | What it is                                                                                                                          |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `value`          | The picked value, or null.                                                                                                          |

@@ -270,7 +270,7 @@ Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, 
 
 Whether the element was shown to the respondent.
 
-Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, `recording`, `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `maxdiff`, `conjoint`, `textHighlight`, `display`, `custom`, `group`.
+Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, `recording`, `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `maxdiff`, `conjoint`, `textHighlight`, `aiFollowUp`, `display`, `custom`, `group`.
 
 **text**: Execution presented this element; false also for an answer recorded by autoSet. Example: `city.presented`.
 
@@ -306,6 +306,8 @@ Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, 
 
 **textHighlight**: Execution presented this element. Example: `Q20.presented`.
 
+**aiFollowUp**: Execution presented this element. Example: `details.presented`.
+
 **display**: True when the display was shown to the respondent: execution reached it and its `when` held. Example: `intro.presented`.
 
 **custom**: Execution presented this element: it was reached and its `when` held. Example: `Q5.presented`.
@@ -316,7 +318,7 @@ Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, 
 
 Whether an answer was submitted or a value supplied.
 
-Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, `recording`, `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `maxdiff`, `conjoint`, `textHighlight`, `custom`.
+Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, `recording`, `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `maxdiff`, `conjoint`, `textHighlight`, `aiFollowUp`, `custom`.
 
 **text**: An answer or an opt-out was submitted. Example: `city.answered`.
 
@@ -352,6 +354,8 @@ Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, 
 
 **textHighlight**: An answer was submitted. Example: `Q20.answered`.
 
+**aiFollowUp**: An answer was submitted. Example: `details.answered`.
+
 **custom**: The component returned its outputs and they were accepted: each matched its schema and every `validation` rule held. Example: `Q5.answered`.
 
 ### selected
@@ -380,7 +384,7 @@ Kind: property. On: `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `c
 
 Seconds spent on the page or on the screen showing the element, from render to submission across visits; null when it was not presented or its screen has not been submitted.
 
-Kind: property. On: `page`, `text`, `number`, `date`, `time`, `textList`, `numberList`, `recording`, `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `maxdiff`, `conjoint`, `textHighlight`, `display`, `custom`.
+Kind: property. On: `page`, `text`, `number`, `date`, `time`, `textList`, `numberList`, `recording`, `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `maxdiff`, `conjoint`, `textHighlight`, `aiFollowUp`, `display`, `custom`.
 
 **page**: Seconds spent on this page from render to submission across visits; null when the page was not presented or has not been submitted. Example: `about.elapsedSeconds`.
 
@@ -418,6 +422,8 @@ Kind: property. On: `page`, `text`, `number`, `date`, `time`, `textList`, `numbe
 
 **textHighlight**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `Q20.elapsedSeconds`.
 
+**aiFollowUp**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `details.elapsedSeconds`.
+
 **display**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `intro.elapsedSeconds`.
 
 **custom**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `Q5.elapsedSeconds`.
@@ -445,6 +451,46 @@ Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, 
 **numberGrid**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `spend.optOut`.
 
 **textGrid**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `contacts.optOut`.
+
+### prompt
+
+The most recently presented prompt with translations and piping resolved, or null if never shown.
+
+Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, `recording`, `radio`, `checkbox`, `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `maxdiff`, `conjoint`, `textHighlight`.
+
+**text**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `city.prompt`.
+
+**number**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `age.prompt`.
+
+**date**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `visited.prompt`.
+
+**time**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `woke.prompt`.
+
+**textList**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `needs.prompt`.
+
+**numberList**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `ages.prompt`.
+
+**recording**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `Q22.prompt`.
+
+**radio**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `pick.prompt`.
+
+**checkbox**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `pick.prompt`.
+
+**rank**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `order.prompt`.
+
+**radioGrid**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `taste.prompt`.
+
+**checkboxGrid**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `seen.prompt`.
+
+**numberGrid**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `spend.prompt`.
+
+**textGrid**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `contacts.prompt`.
+
+**maxdiff**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `priorities.prompt`.
+
+**conjoint**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `preferred.prompt`.
+
+**textHighlight**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `Q20.prompt`.
 
 ### transcript
 
@@ -531,6 +577,14 @@ The respondent chose the none option.
 Kind: property. On: `conjoint`.
 
 **conjoint**: The respondent chose the none option. Example: `preferred.none`.
+
+### turns
+
+Follow-ups shown in order, each with its wording and reply (null if unanswered). Empty when none were shown.
+
+Kind: property. On: `aiFollowUp`.
+
+**aiFollowUp**: Follow-ups shown in order, each with its wording and reply (null if unanswered). Empty when none were shown. Example: `details.turns`.
 
 ### supplied
 

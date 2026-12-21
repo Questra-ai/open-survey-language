@@ -9,12 +9,20 @@
       ]
     },
     "optOut": { "type": ["string", "number", "boolean", "null"] },
+    "prompt": { "type": ["string", "null"] },
     "answered": { "type": "boolean" },
     "presented": { "type": "boolean" },
     "elapsedSeconds": {
       "anyOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
     }
   },
-  "required": ["value", "optOut", "answered", "presented", "elapsedSeconds"],
+  "required": [
+    "value",
+    "optOut",
+    "prompt",
+    "answered",
+    "presented",
+    "elapsedSeconds"
+  ],
   "additionalProperties": false
 }

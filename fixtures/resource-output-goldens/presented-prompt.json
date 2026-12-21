@@ -1,0 +1,31 @@
+{
+  "source": "text \"Q\" { prompt = \"Thoughts?\" }\naiFollowUp \"more\" {\n  question = Q.prompt\n  answer = Q.value\n}\nvar \"history\" { expression = more.turns }\n",
+  "member": "prompt",
+  "memberOffset": 69,
+  "hoverOffset": 70,
+  "referenceOffset": 67,
+  "expectedType": "string | null",
+  "forbidden": ["turns", "selected"],
+  "invalid": "text \"Q\" { prompt = \"Thoughts?\" }\naiFollowUp \"more\" {\n  question = Q.prompts\n  answer = Q.value\n}\nvar \"history\" { expression = more.turns }\n",
+  "errorText": "does not expose",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 2,
+          "character": 13
+        },
+        "end": {
+          "line": 2,
+          "character": 22
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "expression references \"Q.prompts\" but text does not expose \".prompts\"",
+      "start": 67,
+      "end": 76
+    }
+  ]
+}

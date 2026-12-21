@@ -41,6 +41,8 @@ Like every element, it accepts [`annotations`](../language.md#annotations). Its 
 
 ## Outputs
 
+`prompt` returns the [last wording shown](../language.md#presented-wording), or null if never shown.
+
 | Output           | What it is                                                                                                                                                                      |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `value`          | The numbers of each row, keyed by row value: a record keyed by column value (`spend.value["food"]["week"]`), or, without `columns`, the row's one number. A blank cell is null. |

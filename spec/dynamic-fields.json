@@ -3194,6 +3194,35 @@
       }
     ]
   },
+  "aiFollowUp": {
+    "producedValue": "resource-owned",
+    "fields": [
+      {
+        "path": "question",
+        "kind": "expression",
+        "expected": "string",
+        "scope": "resource"
+      },
+      {
+        "path": "answer",
+        "kind": "expression",
+        "expected": "string",
+        "scope": "resource"
+      },
+      {
+        "path": "objective",
+        "kind": "expression",
+        "expected": "string",
+        "scope": "resource"
+      },
+      {
+        "path": "when",
+        "kind": "expression",
+        "expected": "boolean",
+        "scope": "resource"
+      }
+    ]
+  },
   "display": {
     "producedValue": "resource-owned",
     "fields": [

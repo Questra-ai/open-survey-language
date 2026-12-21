@@ -31,6 +31,7 @@
       ]
     },
     "none": { "type": "boolean" },
+    "prompt": { "type": ["string", "null"] },
     "answered": { "type": "boolean" },
     "presented": { "type": "boolean" },
     "elapsedSeconds": {
@@ -41,6 +42,7 @@
     "value",
     "selected",
     "none",
+    "prompt",
     "answered",
     "presented",
     "elapsedSeconds"
