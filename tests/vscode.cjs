@@ -204,6 +204,19 @@ exports.run = async () => {
         `${g.member}: typed completion, hover, definition and invalid member diagnostics`,
       );
     }
+    const revisited = await vscode.commands.executeCommand(
+      "vscode.executeCompletionItemProvider",
+      dynamicDoc.uri,
+      dynamicDoc.positionAt(dynamic.memberOffset),
+    );
+    assert(
+      revisited.items.some(
+        (item) =>
+          item.label === "value" && item.detail.includes(dynamic.expectedType),
+      ),
+      "a document left open keeps typed completion",
+    );
+    mark("An open document keeps typed completion while others are checked");
     const planned = await fs.readFile(
       path.join(root, "fixtures/quota-targets.osl"),
       "utf8",

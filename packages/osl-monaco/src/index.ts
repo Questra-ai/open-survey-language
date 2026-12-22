@@ -31,7 +31,9 @@ export function registerOsl(monaco: typeof Monaco, parser: HclParser) {
     if (disposed || model.isDisposed() || model.getLanguageId() !== "osl")
       return;
     const version = model.getVersionId();
-    const result = await service.diagnostics(model.getValue());
+    const result = await service.diagnostics(model.getValue(), {
+      document: model.uri.toString(),
+    });
     if (
       disposed ||
       model.isDisposed() ||
@@ -63,6 +65,7 @@ export function registerOsl(monaco: typeof Monaco, parser: HclParser) {
       model.onWillDispose(() => {
         models.get(model)?.forEach((d) => d.dispose());
         models.delete(model);
+        service.close(model.uri.toString());
       }),
     ]);
     void check(model);
@@ -261,6 +264,7 @@ export function registerOsl(monaco: typeof Monaco, parser: HclParser) {
     monaco.editor.onDidCreateModel(attach),
     monaco.editor.onDidChangeModelLanguage((e) => {
       monaco.editor.setModelMarkers(e.model, "osl", []);
+      service.close(e.model.uri.toString());
       void check(e.model);
     }),
   );

@@ -648,3 +648,53 @@ it("renames only the owning quota or its referenced cell, including template rea
   );
   expect((await service.diagnostics(result)).diagnostics).toEqual([]);
 });
+
+describe("the analysis of an open document", () => {
+  const survey = (id: string) => `number "${id}" {
+  prompt = "How many?"
+}
+var "Copy" {
+  expression = ${id}.value
+}
+var "Again" {
+  expression = Copy.value
+}`;
+  // The type of a var without a declared one is only known after a check.
+  const typed = (
+    service: ReturnType<typeof createLanguageService>,
+    text: string,
+  ) =>
+    service
+      .hover(text, text.lastIndexOf("value") + 1)!
+      .markdown.includes("→ number");
+
+  it("outlasts checks of other documents, until the document closes", async () => {
+    const service = createLanguageService(parse);
+    const first = survey("Visits");
+    await service.diagnostics(first, { document: "first" });
+    for (let edit = 0; edit < 12; edit++)
+      await service.diagnostics(survey(`Edit${edit}`), { document: "second" });
+    expect(typed(service, first)).toBe(true);
+    service.close("first");
+    expect(typed(service, first)).toBe(false);
+  });
+
+  it("is not replaced by a slower check of older text", async () => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    const older = survey("Older");
+    const service = createLanguageService(async (name, text) => {
+      if (text.includes("Older")) await held;
+      return parse(name, text);
+    });
+    const slow = service.diagnostics(older, { document: "first" });
+    const newer = survey("Newer");
+    await service.diagnostics(newer, { document: "first" });
+    release();
+    await slow;
+    for (let other = 0; other < 12; other++)
+      await service.diagnostics(survey(`Other${other}`));
+    expect(typed(service, newer)).toBe(true);
+    expect(typed(service, older)).toBe(false);
+  });
+});
