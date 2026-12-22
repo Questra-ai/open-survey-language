@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - Read the wording last shown to a respondent through `.prompt` on built-in
   questions with prompts. Hosts producing complete output records must supply
