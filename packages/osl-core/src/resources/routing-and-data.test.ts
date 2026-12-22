@@ -753,3 +753,64 @@ var "v" { expression = intro.presented || intro.value == 1 }`),
     ]);
   });
 });
+
+describe("a field of a value that has none", () => {
+  const visit = (friday: string, saturday: string) => `${S1}
+var "visit" {
+  expression = S1.value == 1 ? ${friday} : ${saturday}
+}
+`;
+
+  it("is reported in an expression, a condition and wording", async () => {
+    expect(
+      await findings(`${visit('"on Friday"', '"on Saturday"')}
+var "day" { expression = visit.value.weekday }
+display "open" {
+  content = "Open \${visit.value.weekday}"
+  when    = visit.value.weekend == true
+}
+var "band" { expression = S1.value.label }`),
+    ).toEqual([
+      [
+        "program[2].expression",
+        "low",
+        [
+          'a value that is text does not expose member "weekday": only a record has fields',
+        ],
+      ],
+      [
+        "program[3].content",
+        "low",
+        [
+          'a value that is text does not expose member "weekday": only a record has fields',
+        ],
+      ],
+      [
+        "program[3].when",
+        "low",
+        [
+          'a value that is text does not expose member "weekend": only a record has fields',
+        ],
+      ],
+      [
+        "program[4].expression",
+        "low",
+        [
+          'a value that is a number does not expose member "label": only a record has fields',
+        ],
+      ],
+    ]);
+  });
+
+  it("is not reported when the value is, or may be, a record that has it", async () => {
+    for (const friday of ['{ label = "on Friday", weekend = false }', "null"])
+      expect(
+        await findings(`${visit(friday, '{ label = "on Saturday", weekend = true }')}
+display "open" {
+  content = "Open \${visit.value.label}"
+  when    = visit.value.weekend == true
+}
+var "band" { expression = S1.selected.label }`),
+      ).toEqual([]);
+  });
+});

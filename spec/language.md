@@ -241,6 +241,64 @@ A list member is not broadcast: `Q1.selected.label` on a `checkbox` is an
 error, and `[for c in Q1.selected : c.label]` (or the splat
 `Q1.selected[*].label`) reads every label.
 
+### Fields of a value
+
+Only a record has fields to read, as in `customer.value.segment` where
+`customer` holds a table's row. Text, a number, and true or false have none; a
+date or a time is text, so it has none either. The one thing read from text
+this way is its `length`. Reading a field from a value that can only be one of
+these is an error, as is reading a field that a known record does not have. A
+value whose type is unknown is not checked.
+
+The label of a chosen answer is read from `.selected`, as in
+`region.selected.label`, because `region.value` is the choice's value alone.
+When later expressions need several facts about one thing, store them together
+as a record in a `var`:
+
+```hcl
+radio "when" {
+  prompt = "When did you last visit us?"
+  choices = [
+    { value = 1, label = "Last Friday" },
+    { value = 2, label = "Last Saturday" }
+  ]
+}
+
+var "visit" {
+  expression = when.value == 1 ? { label = "on Friday", weekend = false } : { label = "on Saturday", weekend = true }
+}
+
+number "spend" {
+  prompt = "How much did you spend ${visit.value.label}?"
+}
+
+display "weekendHours" {
+  content = "We open at 10 at weekends."
+  when    = visit.value.weekend
+}
+```
+
+Holding only the label loses the rest:
+
+```hcl invalid low
+radio "when" {
+  prompt = "When did you last visit us?"
+  choices = [
+    { value = 1, label = "Last Friday" },
+    { value = 2, label = "Last Saturday" }
+  ]
+}
+
+var "visit" {
+  expression = when.value == 1 ? "on Friday" : "on Saturday"
+}
+
+display "weekendHours" {
+  content = "We open at 10 at weekends."
+  when    = visit.value.weekend == true # error: visit.value is text
+}
+```
+
 ### Lists and wording
 
 `concat` is the one function that joins lists, and its result keeps the type

@@ -1,4 +1,7 @@
-/** Check known closed structural objects; unknown and open data remain deferred. */
+/**
+ * Check known closed structural objects, and text, numbers and true or false,
+ * which have no fields; unknown and open data remain deferred.
+ */
 import { parseExpression, type Node } from "./parse.ts";
 import { withTextSlots } from "./text-slots.ts";
 import {
@@ -13,7 +16,28 @@ export type MemberIssue = {
   member: string;
   /** The tables the value is a row of, when it is a row; empty otherwise. */
   tables: string[];
+  /** What the value is, when every value it may hold has no fields at all. */
+  plain?: string;
 };
+
+const PLAIN: Readonly<Record<string, string>> = {
+  string: "text",
+  number: "a number",
+  integer: "a number",
+  boolean: "true or false",
+};
+
+/** Text, a number or true or false in words; undefined when it may be anything else. */
+function plainValue(type: ValueType): string | undefined {
+  const options = (
+    typeof type === "object" && type.type === "union" ? type.options : [type]
+  ).filter((option) => option !== "null");
+  const names = options.map((option) =>
+    typeof option === "string" ? PLAIN[option] : undefined,
+  );
+  if (names.length === 0 || names.includes(undefined)) return undefined;
+  return [...new Set(names)].join(", or ");
+}
 
 /** The tables whose rows a value may be. */
 function rowTables(type: ValueType): string[] {
@@ -30,7 +54,14 @@ export function expressionMemberIssues(
   if (!parsed.ok) return [];
   const issues = new Map<string, MemberIssue>();
   const missing = (type: ValueType, key: string): boolean => {
-    if (typeof type !== "object") return false;
+    if (typeof type !== "object")
+      // `[*]` is read as a member, and a list function reports it on text.
+      // The length of text is a number.
+      return (
+        Object.hasOwn(PLAIN, type) &&
+        key !== "__splat__" &&
+        !(type === "string" && key === "length")
+      );
     if (type.type === "union") {
       const options = type.options.filter((type) => type !== "null");
       return options.length > 0 && options.every((type) => missing(type, key));
@@ -69,7 +100,12 @@ export function expressionMemberIssues(
             : inferNodeType(node.obj, scope);
         if (missing(read, key)) {
           const tables = [...new Set(rowTables(read))];
-          issues.set(JSON.stringify([key, tables]), { member: key, tables });
+          const plain = plainValue(read);
+          issues.set(JSON.stringify([key, tables, plain]), {
+            member: key,
+            tables,
+            ...(plain === undefined ? {} : { plain }),
+          });
         }
       }
       return;
