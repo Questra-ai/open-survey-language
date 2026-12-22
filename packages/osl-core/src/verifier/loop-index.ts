@@ -29,6 +29,7 @@
  * Each comparison may also be written the other way round (`n < L.index`).
  */
 import { parseExpression, type Node } from "../expressions/index.ts";
+import { withTextSlots } from "../expressions/text-slots.ts";
 import {
   expandLoopSource,
   type LoopExpansionRegistry,
@@ -60,6 +61,8 @@ export function checkLoopIndexes(
 ): void {
   const parsed = parseExpression(expr, { preserveComputedKeys: true });
   if (!parsed.ok) return;
+  // Text within the expression reads what its slots read.
+  const node = withTextSlots(parsed.node);
   const enclosing = scope.enclosingLoops ?? new Set<string>();
   const seen = new Set<string>();
   const report = (reason: string): void => {
@@ -242,7 +245,7 @@ export function checkLoopIndexes(
         return;
     }
   };
-  visit(parsed.node, initial, new Set());
+  visit(node, initial, new Set());
 }
 
 /**

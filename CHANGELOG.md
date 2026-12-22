@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Text written inside a `for`, such as `label = "Store ${s.city}"`, is now
+  checked like any other expression. A misspelled name, a column its table does
+  not declare, or a wrong function call in a `${…}` slot or an `%{if …}`
+  condition there was accepted before and is now reported.
+
 ## 0.2.2
 
 - Reading a column that a table does not declare is now an error wherever a

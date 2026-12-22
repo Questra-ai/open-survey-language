@@ -1,5 +1,6 @@
 /** Check known closed structural objects; unknown and open data remain deferred. */
 import { parseExpression, type Node } from "./parse.ts";
+import { withTextSlots } from "./text-slots.ts";
 import {
   elementType,
   inferNodeType,
@@ -114,6 +115,6 @@ export function expressionMemberIssues(
     };
     Object.values(node).forEach(children);
   };
-  walk(parsed.node, env);
+  walk(withTextSlots(parsed.node), env);
   return [...issues.values()];
 }

@@ -22,6 +22,7 @@ import {
   SURVEY_GLOBALS,
   type Node,
 } from "../expressions/index.ts";
+import { withTextSlots } from "../expressions/text-slots.ts";
 import type { Finding, Scope } from "../resources/registry.ts";
 import { isQuotaCell } from "../resources/quota.ts";
 import { isCustomOutput } from "../resources/custom.ts";
@@ -79,7 +80,9 @@ export function expressionMentionsIdentifier(
 ): boolean {
   const parsed = parseExpression(expr, { preserveComputedKeys: true });
   if (!parsed.ok) return false;
-  return collectReferences(parsed.node).some((r) => r.root === name);
+  return collectReferences(withTextSlots(parsed.node)).some(
+    (r) => r.root === name,
+  );
 }
 
 export function checkExpressionScope(
@@ -104,11 +107,13 @@ export function checkExpressionScope(
     });
     return;
   }
-  checkChoiceValueReferences(parsed.node, path, scope, findings);
-  checkTableColumnReferences(parsed.node, path, scope, findings);
-  checkFunctionCalls(parsed.node, path, findings);
+  // Text within the expression reads what its slots read.
+  const node = withTextSlots(parsed.node);
+  checkChoiceValueReferences(node, path, scope, findings);
+  checkTableColumnReferences(node, path, scope, findings);
+  checkFunctionCalls(node, path, findings);
   checkArrayBindingScalarComparison(
-    parsed.node,
+    node,
     path,
     scope,
     findings,
@@ -119,10 +124,10 @@ export function checkExpressionScope(
   // member access on a name uses a field that the resource's kind
   // exposes (`.presented` / `.value` / `.answered`).
   checkLoopIndexes(expr, path, scope, findings, extraBuiltins);
-  checkElementReads(parsed.node, path, scope, findings, extraBuiltins);
+  checkElementReads(node, path, scope, findings, extraBuiltins);
   if (scope.resourceScopes && scope.resourceScope)
     checkArgumentTypes(
-      parsed.node,
+      node,
       path,
       // The type checks read the cells of a table that declares its columns.
       resourceTypeEnvironment(
@@ -136,7 +141,7 @@ export function checkExpressionScope(
       opts.root ?? "field",
     );
   const refs = collectReferences(
-    parsed.node,
+    node,
     (name) => scopeLookupKind(scope, name) === "forEach",
   );
   for (const ref of refs) {

@@ -569,6 +569,22 @@ var "store" { expression = lookupRow(stores, "code", area.value) }`;
         "[for s in top(shuffle(rows(stores)), 2) : s.area_code]",
       ],
       ["a row a var holds", "store.value.area_code"],
+      [
+        "text in the body of a for",
+        '[for s in rows(stores) : { value = s.code, label = "In ${s.area_code}" }]',
+      ],
+      [
+        "a file name in text",
+        '[for s in rows(stores) : "![${s.city}](${file("maps/${s.area_code}.png").url})"]',
+      ],
+      [
+        "the condition of a slot in text",
+        '[for s in rows(stores) : "${s.city}${s.area_code == 3 ? " (near)" : ""}"]',
+      ],
+      [
+        "a condition written in text",
+        '[for s in rows(stores) : "${s.city}%{ if s.area_code == 3 } (near)%{ endif }"]',
+      ],
     ])("is an error in %s", async (_where, expression) => {
       expect(
         await findings(`${stores}\nvar "v" { expression = ${expression} }`),
@@ -637,10 +653,56 @@ var "v" { expression = [for s in (area.value == 1 ? rows(stores) : rows(depots))
         "a record built from a row",
         "[for s in [for r in rows(stores) : { area_code = r.code }] : s.area_code]",
       ],
+      [
+        "declared columns in text",
+        '[for s in rows(stores) : "${s.city} %{ if s.code == 3 }(near)%{ else }${s.code}%{ endif }"]',
+      ],
+      [
+        "text whose slots are escaped",
+        '[for s in rows(stores) : "${s.city} $${s.area_code} %%{ if s.area_code }"]',
+      ],
     ])("accepts %s", async (_what, expression) => {
       expect(
         await findings(`${stores}\nvar "v" { expression = ${expression} }`),
       ).toEqual([]);
+    });
+  });
+
+  describe("a name read in text inside a for", () => {
+    const labels = (text: string) =>
+      findings(`checkbox "kind" {
+  prompt  = "Which?"
+  choices = [{ value = 1, label = "One" }, { value = 2, label = "Two" }]
+}
+forEach "visit" {
+  over = kind.selected
+  text "note" { prompt = "Why?" }
+}
+var "v" { expression = [for c in kind.selected : ${text}] }`);
+
+    it("must be declared", async () => {
+      expect(await labels('"${c.label} ${knd.value}"')).toEqual([
+        [
+          "program[2].expression",
+          "medium",
+          ['expression references undeclared identifier "knd"'],
+        ],
+      ]);
+    });
+
+    it("is read through its value", async () => {
+      const [found] = await labels('"${c.label} ${kind}"');
+      expect(found?.[2].join()).toContain("kind.value");
+    });
+
+    it("is guarded by the condition written around it", async () => {
+      const note = "${visit[1].note.value}%{ endif }";
+      expect(
+        await labels(`"\${c.label}%{ if length(visit) > 1 }${note}"`),
+      ).toEqual([]);
+      expect(await labels(`"\${c.label}%{ if c.value == 1 }${note}"`)).toEqual([
+        ["program[2].expression", "low", [expect.stringContaining("visit[1]")]],
+      ]);
     });
   });
 

@@ -21,7 +21,8 @@ table "customers" {
 `columns` is optional. It declares the columns the table has and each one's type: `text`, `number` or `boolean`. When it is declared, every column name a lookup writes as a string literal, and every column read from a row (`row.code`), is checked against it, without opening the file, and inline rows may hold only declared columns, each of its declared type (a row may leave a column out, as a file may leave a cell empty). An inline cell is a string, a number, a boolean or null written as it is: an expression, such as `id = city.value`, is an error. The host checks an attached file against the declaration. A table has no key column: whoever attaches a file checks it for duplicates.
 
 A row holds only the columns its table declares, wherever the row is read: from
-`rows`, `lookupRow` or `lookupRows`, in a `for`, a loop or a `var`.
+`rows`, `lookupRow` or `lookupRows`, in a `for`, a loop or a `var`, or in text
+inside one, such as `label = "Store ${c.city}"`.
 
 ```hcl invalid low
 table "cities" {
