@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.2
 
 - Reading a column that a table does not declare is now an error wherever a
   row is read, as it already was in the arguments of `lookup`, `lookupRow`,
