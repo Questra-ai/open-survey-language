@@ -8,7 +8,8 @@ Repeats its body once per item of a list: one pass per item.
 
 `over` is the list, and nested blocks are the body. Shuffling and filtering
 are written in `over`, not as loop settings: `over = shuffle(Q1.selected)`
-shuffles (stably for each respondent), `over = [for c in Q1.selected : c if
+shuffles for each respondent (store the order in a `var` to
+[keep and record it](../language.md#random-orders)), `over = [for c in Q1.selected : c if
 c.value != 99]` filters, and a list that is `null` or empty skips the loop.
 Over the `tasks` of the version a [`pick`](pick.md) gave
 (`over = claimSet.value[0].tasks`) the loop runs once per task of the

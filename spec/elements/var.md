@@ -53,6 +53,10 @@ adds labels: a coded variable is an expression that produces a code, or a list
 of codes, with `choices` to label them. Each value must be one the var can
 hold.
 
+A `shuffle` in the expression is drawn once per respondent and kept when they
+go back, so a `var` is how a survey fixes and records a
+[random order](../language.md#random-orders).
+
 Like every element, it accepts [`annotations`](../language.md#annotations).
 Its choice labels are translated in a
 [translation file](../language.md#translations), each addressed by its value.

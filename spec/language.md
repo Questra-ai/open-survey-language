@@ -253,10 +253,9 @@ conjunction included, so "Acme, Bolt and Cask" reads "Acme, Bolt et Cask" in
 French. No translatable wording sits inside a `${…}` slot, so a translation's
 slots match its source and a translator never edits one.
 
-`shuffle`, and every per-respondent [order](#choices-and-groups), are stable
-for each respondent: the same respondent gets the same order for the whole of
-their session, so going back a page does not reshuffle, and the order
-recorded is the order shown.
+`shuffle` puts a list in a random order for each respondent.
+[Random orders](#random-orders) says when that order is kept and how to
+record it.
 
 ### Dates and the session
 
@@ -537,6 +536,65 @@ arranges only its own choices. A group inherits nothing from the question.
 Locked entries keep their written positions at both levels and the others are
 arranged in the remaining positions, and choices never move between groups.
 
+### Random orders
+
+Every random order is drawn for each respondent: a question's or group's
+`order`, a grid's `rowOrder` and `columnOrder`, a `group` with
+`randomize = true`, and `shuffle`. It holds while the respondent moves
+forward. What happens when they [go back](#back-navigation) depends on where
+the order is written:
+
+- **Written where it is shown** (one of the settings above, or a `shuffle` in
+  the question's or loop's own list), the survey takes no position. The host
+  may keep the order or draw a new one, as it normally does. An answer always
+  belongs to the item it was given for, whatever place that item moves to.
+- **Stored first**, as a `shuffle` in a [`var`](elements/var.md) or the items
+  of a [`pick`](elements/pick.md), it is drawn once and kept for the whole
+  session. Going back does not draw it again; a `var`'s order is worked out
+  again only when going back changes the list it is drawn from. The element's
+  `value` is the order, in the respondent's record like any other value.
+
+Store the order when the study asks for the same order after going back, for
+one order shared by several questions, or for a record of the order each
+respondent was given. Here the rows and the loop use one stored order:
+
+```hcl
+metadata {
+  name = "Coffee shops"
+}
+
+choiceList "shops" {
+  choices = [
+    { value = 1, label = "Acme" },
+    { value = 2, label = "Bolt" },
+    { value = 3, label = "Cask" }
+  ]
+}
+
+var "shopOrder" {
+  expression = shuffle(shops.choices)
+}
+
+radioGrid "Q1" {
+  prompt  = "How often do you visit each shop?"
+  rows    = shopOrder.value
+  columns = [{ value = 1, label = "Never" }, { value = 2, label = "Sometimes" }, { value = 3, label = "Often" }]
+}
+
+forEach "shop" {
+  over = shopOrder.value
+
+  text "Q2" {
+    prompt = "What do you think of ${shop.item.label}?"
+  }
+}
+```
+
+An entry that keeps its place is added after the draw:
+`choices = concat(shopOrder.value, [{ value = 97, label = "None of them" }])`.
+A `group` with `randomize = true` has no stored form, so a survey cannot
+require that its order is kept.
+
 A choice question has no opt-out field: "Don't know" or "Prefer not to say" is
 a choice (with `exclusive = true` on a `checkbox`).
 
@@ -790,7 +848,7 @@ screen and acts as a one-way boundary: later screens, even when their own
 effective `allowBack` is `true`, cannot navigate back onto or across a screen
 whose effective `allowBack` was `false`. When a respondent goes back to an
 earlier screen, previously submitted answers on revisited screens stay filled
-in and per-respondent orders remain fixed; if changing an answer alters
+in, and [stored orders](#random-orders) stay as they were drawn; if changing an answer alters
 downstream `when`, `autoSet`, `skip` or `forEach` paths, any element skipped on
 the new path resets to its unanswered, unpresented state.
 

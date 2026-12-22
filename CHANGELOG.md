@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- A random order written where it is shown (`order`, `rowOrder`,
+  `columnOrder`, a group's `randomize`, or a `shuffle` in a question's or
+  loop's own list) no longer has to stay the same when a respondent goes back:
+  the host may keep it or draw a new one. An order stored in a `var` with
+  `shuffle`, or given by a `pick`, is still drawn once and kept, and its
+  `value` records it. The specification required every order to be kept
+  before. A survey that relies on that should store the order; see
+  [random orders](spec/language.md#random-orders). No survey is accepted or
+  rejected differently.
+
 ## 0.3.0
 
 - Read the wording last shown to a respondent through `.prompt` on built-in

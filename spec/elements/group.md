@@ -37,7 +37,9 @@ group "cycling" {
 ```
 
 `randomize = true` shuffles the children for each respondent; left out, they
-keep their written order. `allowBack` (`true` or `false`) sets
+keep their written order. Whether the shuffled order is kept when the
+respondent goes back is up to the host; see
+[random orders](../language.md#random-orders). `allowBack` (`true` or `false`) sets
 [back-navigation](../language.md#back-navigation) for the screens in this
 group, overriding outer groups and `metadata` while deferring to any nested
 group or `page` that sets its own `allowBack`. `when`, when false, shows none
