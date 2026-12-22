@@ -1,0 +1,31 @@
+{
+  "source": "text \"Q\" { prompt = \"Thoughts?\" }\naiFollowUp \"more\" {\n  question = Q.prompt\n  answer = Q.value\n}\nvar \"history\" { expression = more.turns }\n",
+  "member": "turns",
+  "memberOffset": 131,
+  "hoverOffset": 132,
+  "referenceOffset": 126,
+  "expectedType": "Array<{ question: string, answer: string | null }>",
+  "forbidden": ["prompt", "value"],
+  "invalid": "text \"Q\" { prompt = \"Thoughts?\" }\naiFollowUp \"more\" {\n  question = Q.prompt\n  answer = 42\n}\nvar \"history\" { expression = more.turns }\n",
+  "errorText": "expects string",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 3,
+          "character": 11
+        },
+        "end": {
+          "line": 3,
+          "character": 13
+        }
+      },
+      "severity": "error",
+      "source": "osl-verify",
+      "code": "low",
+      "message": "expression produces integer but this field expects string",
+      "start": 87,
+      "end": 89
+    }
+  ]
+}

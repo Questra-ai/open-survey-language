@@ -1,3 +1,4 @@
+import { aiFollowUpKind } from "./ai-follow-up.ts";
 import { pageKind } from "./page.ts";
 /** Explicit ordered registration. Derived unions preserve each schema type. */
 import { choiceListKind, type ChoiceListResource } from "./choice-list.ts";
@@ -59,6 +60,7 @@ export const RESOURCE_MANIFEST = [
   maxdiffKind,
   conjointKind,
   textHighlightKind,
+  aiFollowUpKind,
   displayKind,
   paramKind,
   varKind,

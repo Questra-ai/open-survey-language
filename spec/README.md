@@ -140,6 +140,7 @@ element.
 | Research             | [pick](elements/pick.md)                   | Some items from a list, such as a design version |
 |                      | [maxdiff](elements/maxdiff.md)             | Most and least of one MaxDiff screen             |
 |                      | [conjoint](elements/conjoint.md)           | A profile choice on one conjoint screen          |
+|                      | [aiFollowUp](elements/aiFollowUp.md)       | Open-ended follow-ups tailored to an answer      |
 |                      | [textHighlight](elements/textHighlight.md) | Units of a passage marked with pens              |
 |                      | [recording](elements/recording.md)         | A video or audio recording                       |
 | Content and data     | [display](elements/display.md)             | Content that asks nothing                        |

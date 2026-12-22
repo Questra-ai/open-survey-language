@@ -4,6 +4,7 @@
  * accepts; a field an element does not list is unknown on it.
  */
 import { z } from "zod";
+import { promptOutput } from "./prompt-output.ts";
 import { ChoiceValueSchema } from "../shared/choice.ts";
 import { ContentSchema } from "../shared/content.ts";
 import { expressionField } from "../shared/expression.ts";
@@ -240,6 +241,7 @@ export function typedInputMembers<R extends TypedInput>(
           "null",
         ),
     },
+    prompt: promptOutput(name),
     answered: {
       schema: z.boolean(),
       description: "An answer or an opt-out was submitted.",

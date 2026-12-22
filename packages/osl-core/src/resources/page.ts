@@ -37,6 +37,7 @@ export const PAGE_BODY_KINDS: ReadonlySet<string> = new Set([
   "conjoint",
   "recording",
   "textHighlight",
+  "aiFollowUp",
   "custom",
   "display",
   "group",

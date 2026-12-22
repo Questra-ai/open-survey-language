@@ -48,6 +48,8 @@ Its human-readable fields are translated in a
 
 ## Outputs
 
+`prompt` returns the [last wording shown](../language.md#presented-wording), or null if never shown.
+
 | Output           | What it is                                                                                                                          |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `value`          | The ranked values in rank order, or null.                                                                                           |

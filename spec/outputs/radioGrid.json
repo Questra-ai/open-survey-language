@@ -171,6 +171,7 @@
         ]
       }
     },
+    "prompt": { "type": ["string", "null"] },
     "answered": { "type": "boolean" },
     "presented": { "type": "boolean" },
     "elapsedSeconds": {
@@ -182,6 +183,7 @@
     "selected",
     "rows",
     "columns",
+    "prompt",
     "answered",
     "presented",
     "elapsedSeconds"

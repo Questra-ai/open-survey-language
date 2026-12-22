@@ -6,6 +6,7 @@
  * holds and its answer shape.
  */
 import { z } from "zod";
+import { promptOutput } from "./prompt-output.ts";
 import { ContentSchema } from "../shared/content.ts";
 import { INPUT_FIELDS, readInputFields } from "../shared/input-fields.ts";
 import { ELEMENT_FIELDS } from "../shared/element-fields.ts";
@@ -317,6 +318,7 @@ export function gridAxisOutputs<R extends GridAxes>(
 /** `answered`, `presented` and `elapsedSeconds` of a pick grid. */
 export function pickGridStateOutputs(name: string) {
   return {
+    prompt: promptOutput(name),
     answered: {
       schema: z.boolean(),
       description: "An answer was submitted.",

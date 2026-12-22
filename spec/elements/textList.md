@@ -25,6 +25,8 @@ Like every element, it accepts [`annotations`](../language.md#annotations). Its 
 
 ## Outputs
 
+`prompt` returns the [last wording shown](../language.md#presented-wording), or null if never shown.
+
 `value` is the list of answers given, in order, with blanks left out; it is null before submission and on an opt-out. `optOut` is the value of the opt-out the respondent ticked, or null; when it is set, `value` is null. `answered` is true once an answer or an opt-out is submitted. `presented` is false when the element was not shown, including when `autoSet` recorded its value. `elapsedSeconds` is the seconds spent on its screen from render to submission across visits, or null when not presented or not submitted.
 
 ## Reference

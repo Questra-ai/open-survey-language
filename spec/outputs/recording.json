@@ -17,6 +17,7 @@
       ]
     },
     "optOut": { "type": ["string", "number", "boolean", "null"] },
+    "prompt": { "type": ["string", "null"] },
     "answered": { "type": "boolean" },
     "presented": { "type": "boolean" },
     "elapsedSeconds": {
@@ -27,6 +28,7 @@
   "required": [
     "value",
     "optOut",
+    "prompt",
     "answered",
     "presented",
     "elapsedSeconds",

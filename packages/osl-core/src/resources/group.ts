@@ -41,6 +41,7 @@ export const GROUP_BODY_KINDS = new Set([
   "conjoint",
   "recording",
   "textHighlight",
+  "aiFollowUp",
   "custom",
   "display",
   "var",

@@ -24,6 +24,7 @@ export const SKIP_TARGET_KINDS: ReadonlySet<Resource["kind"]> = new Set([
   "conjoint",
   "recording",
   "textHighlight",
+  "aiFollowUp",
   "custom",
   "display",
   "page",

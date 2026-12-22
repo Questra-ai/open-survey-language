@@ -43,6 +43,8 @@ A card sort collects the same data as a grid: each card is a row and each catego
 
 ## Outputs
 
+`prompt` returns the [last wording shown](../language.md#presented-wording), or null if never shown.
+
 | Output           | What it is                                                                                                                          |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `value`          | A record of the picked column value of each row, keyed by row value: `taste.value["sweet"]`. A blank row is null.                   |

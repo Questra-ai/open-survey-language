@@ -66,6 +66,7 @@ outputs, and that list is closed: reading any other member is an error.
 | The chosen profile                                 | `conjoint`                                            |
 | Each unit's key mapped to the marker applied to it | `textHighlight`                                       |
 | `{ id, seconds }`, a reference the host resolves   | `recording`                                           |
+| Ordered follow-up questions and replies            | [aiFollowUp](elements/aiFollowUp.md)                  |
 | The outputs it declares                            | `custom`                                              |
 | A value supplied from outside, or worked out       | `param`, `var`                                        |
 
@@ -78,6 +79,18 @@ submitted; `presented` is true when the element was shown. A question that
 presented element also exposes `elapsedSeconds`: the seconds spent on that
 screen from render to submission across visits, or `null` when it was not
 presented or its screen has not been submitted.
+
+### Presented wording
+
+Each built-in question with a `prompt` field exposes `.prompt` as a string
+or `null`. Capture the wording in the language shown, with piping and
+conditional text resolved, before applying visual styling. Until the question
+is shown the output is `null`, even if an automatic answer exists. Showing
+the question again replaces that wording. Later edits to other answers or a
+language change alone do not rewrite it. Each loop pass keeps its own wording.
+
+A `custom` element keeps its declared outputs. An `aiFollowUp` records the
+wording of each question in its own `.turns` list.
 
 ## Expressions and references
 
@@ -579,7 +592,7 @@ own name; on a list it reads the whole list. A rule with a message shows it
 when the rule fails.
 
 `confirmation` is a list of one-time soft prompts, each `{ when, message }`
-with both fields required. Every question accepts it. Built-in limits and
+with both fields required. Every question except `aiFollowUp` accepts it. Built-in limits and
 `validation` run first; once the submission is valid, any unprompted
 `confirmation` rule whose boolean `when` holds in the same proposed-answer
 scope keeps the respondent on the screen and shows `message`. Resubmitting
@@ -641,7 +654,7 @@ the characters `$` and `{`, escape them: `pattern = "\\$[0-9]+"`.
 
 ### Initial values, editability and auto-set
 
-Every question except `maxdiff`, `conjoint`, `recording`, `textHighlight` and
+Every question except `aiFollowUp`, `maxdiff`, `conjoint`, `recording`, `textHighlight` and
 `custom` accepts `default`, `disabled` and `autoSet`. Each is an expression in
 the ordinary scope.
 
@@ -734,7 +747,7 @@ ordering field.
    where it is written. The presented elements are the questions (`text`,
    `number`, `date`, `time`, `textList`, `numberList`, `radio`, `checkbox`,
    `rank`, `radioGrid`, `checkboxGrid`, `numberGrid`, `textGrid`, `maxdiff`,
-   `conjoint`, `recording`, `textHighlight`, `custom`) and `display`.
+   `conjoint`, `recording`, `textHighlight`, `aiFollowUp`, `custom`) and `display`.
 3. **The elements of a page are shown in the order they are written in it.**
 
 A [`page`](elements/page.md) holds questions, `display`, `var` and `group`. It
@@ -1074,7 +1087,7 @@ values, expressions, annotations, an `outcome`'s `label` and a
 | Elements                                              | Human-readable fields                                                                                                                                                                                                                                                                                                                |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `metadata`                                            | `name`, per built-in outcome: `defaultOutcomes.<outcome>.message`                                                                                                                                                                                                                                                                    |
-| Every question                                        | `prompt`, `instructions`, `validation.<n>.message`, `confirmation.<n>.message`, `messages.<failure>`                                                                                                                                                                                                                                 |
+| Every question except `aiFollowUp`                    | `prompt`, `instructions`, `validation.<n>.message`, `confirmation.<n>.message`, `messages.<failure>`                                                                                                                                                                                                                                 |
 | Typed inputs                                          | `placeholder`, per opt-out: `optOut.<value>.label`; on `number`, `prefix` and `suffix`                                                                                                                                                                                                                                               |
 | `radio`, `checkbox`, `rank`, `choiceList`             | per choice: `choices.<value>.label`, `.otherSpecify.prompt`, `.terminate.message`; per group: `choices.<key>.label`                                                                                                                                                                                                                  |
 | `param`, `var`                                        | per choice: `choices.<value>.label`                                                                                                                                                                                                                                                                                                  |

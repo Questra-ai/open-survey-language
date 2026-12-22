@@ -46,7 +46,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `confirmation`, `default`, `disabled`, `format`, `instructions`, `maxLength`, `messages`, `minLength`, `optOut`, `optional`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/text.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text.ts)
 
@@ -55,6 +55,8 @@ Output schema: [text](outputs/text.json). Cross-field refinements remain normati
 - **value**: The submitted text, or null. Example: `city.value`.
 
 - **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `city.optOut`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `city.prompt`.
 
 - **answered**: An answer or an opt-out was submitted. Example: `city.answered`.
 
@@ -72,7 +74,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `confirmation`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `placeholder`, `prefix`, `prompt`, `suffix`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/number.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/number.ts)
 
@@ -81,6 +83,8 @@ Output schema: [number](outputs/number.json). Cross-field refinements remain nor
 - **value**: The submitted number, or null. An integer when integer = true. Example: `age.value`.
 
 - **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `age.optOut`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `age.prompt`.
 
 - **answered**: An answer or an opt-out was submitted. Example: `age.answered`.
 
@@ -98,7 +102,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `confirmation`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optOut`, `optional`, `placeholder`, `precision`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/date.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/date.ts)
 
@@ -107,6 +111,8 @@ Output schema: [date](outputs/date.json). Cross-field refinements remain normati
 - **value**: The submitted date as ISO 8601 text at the element's precision, without a time zone, or null. Example: `visited.value`.
 
 - **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `visited.optOut`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `visited.prompt`.
 
 - **answered**: An answer or an opt-out was submitted. Example: `visited.answered`.
 
@@ -124,7 +130,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `confirmation`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optOut`, `optional`, `placeholder`, `precision`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/time.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/time.ts)
 
@@ -133,6 +139,8 @@ Output schema: [time](outputs/time.json). Cross-field refinements remain normati
 - **value**: The submitted time of day as ISO 8601 text at the element's precision, without a time zone, or null. Example: `woke.value`.
 
 - **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `woke.optOut`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `woke.prompt`.
 
 - **answered**: An answer or an opt-out was submitted. Example: `woke.answered`.
 
@@ -150,7 +158,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `confirmation`, `default`, `disabled`, `format`, `instructions`, `maxEntries`, `maxLength`, `messages`, `minEntries`, `minLength`, `optOut`, `optional`, `pattern`, `placeholder`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/textList.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text-list.ts)
 
@@ -159,6 +167,8 @@ Output schema: [textList](outputs/textList.json). Cross-field refinements remain
 - **value**: The answers given, in order, with blanks left out; null before submission or on opt-out. Example: `needs.value`.
 
 - **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `needs.optOut`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `needs.prompt`.
 
 - **answered**: An answer or an opt-out was submitted. Example: `needs.answered`.
 
@@ -176,7 +186,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `confirmation`, `default`, `disabled`, `instructions`, `integer`, `max`, `maxEntries`, `messages`, `min`, `minEntries`, `optOut`, `optional`, `placeholder`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/numberList.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/number-list.ts)
 
@@ -185,6 +195,8 @@ Output schema: [numberList](outputs/numberList.json). Cross-field refinements re
 - **value**: The answers given, in order, with blanks left out; null before submission or on opt-out. Integers when integer = true. Example: `ages.value`.
 
 - **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `ages.optOut`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `ages.prompt`.
 
 - **answered**: An answer or an opt-out was submitted. Example: `ages.answered`.
 
@@ -202,7 +214,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `audioOnly`, `confirmation`, `instructions`, `maxSeconds`, `messages`, `minSeconds`, `optOut`, `optional`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds), [transcript](expressions.md#transcript). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds), [transcript](expressions.md#transcript). Reading any other member is an error.
 
 [Complete normalized schema](schemas/recording.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/recording.ts)
 
@@ -211,6 +223,8 @@ Output schema: [recording](outputs/recording.json). Cross-field refinements rema
 - **value**: The recording as `{ id, seconds }`: a reference the host resolves and the length in seconds; null when nothing was recorded. Example: `Q22.value.seconds`.
 
 - **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `Q22.optOut`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `Q22.prompt`.
 
 - **answered**: An answer or an opt-out was submitted. Example: `Q22.answered`.
 
@@ -230,7 +244,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `choices`, `confirmation`, `default`, `disabled`, `instructions`, `messages`, `optional`, `order`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/radio.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/radio.ts)
 
@@ -243,6 +257,8 @@ Output schema: [radio](outputs/radio.json). Cross-field refinements remain norma
 - **choices**: Its choices and groups in the order written, with their settings. No respondent state. Example: `pick.choices`.
 
 - **shown**: Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented. Example: `pick.shown`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `pick.prompt`.
 
 - **answered**: An answer was submitted. Example: `pick.answered`.
 
@@ -260,7 +276,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `choices`, `confirmation`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `order`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/checkbox.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/checkbox.ts)
 
@@ -273,6 +289,8 @@ Output schema: [checkbox](outputs/checkbox.json). Cross-field refinements remain
 - **choices**: Its choices and groups in the order written, with their settings. No respondent state. Example: `pick.choices`.
 
 - **shown**: Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented. Example: `pick.shown`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `pick.prompt`.
 
 - **answered**: An answer was submitted. Example: `pick.answered`.
 
@@ -290,7 +308,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `choices`, `confirmation`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `order`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [choices](expressions.md#choices), [shown](expressions.md#shown), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/rank.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/rank.ts)
 
@@ -303,6 +321,8 @@ Output schema: [rank](outputs/rank.json). Cross-field refinements remain normati
 - **choices**: Its choices and groups in the order written, with their settings. No respondent state. Example: `order.choices`.
 
 - **shown**: Its choices in the order this respondent saw them, groups opened in place; [] when it was not presented. Example: `order.shown`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `order.prompt`.
 
 - **answered**: An answer was submitted. Example: `order.answered`.
 
@@ -320,7 +340,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `columnMax`, `columnMin`, `columnOrder`, `columns`, `confirmation`, `default`, `disabled`, `instructions`, `messages`, `optional`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/radioGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/radio-grid.ts)
 
@@ -333,6 +353,8 @@ Output schema: [radioGrid](outputs/radioGrid.json). Cross-field refinements rema
 - **rows**: Its rows and row groups in the order written, with their settings. No respondent state. Example: `[for r in taste.rows : r.label]`.
 
 - **columns**: Its columns and column groups in the order written, with their settings. No respondent state. Example: `[for c in taste.columns : c.label]`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `taste.prompt`.
 
 - **answered**: An answer was submitted. Example: `taste.answered`.
 
@@ -350,7 +372,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `columnMax`, `columnMin`, `columnOrder`, `columns`, `confirmation`, `default`, `disabled`, `instructions`, `max`, `messages`, `min`, `optional`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [rows](expressions.md#rows), [columns](expressions.md#columns), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/checkboxGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/checkbox-grid.ts)
 
@@ -363,6 +385,8 @@ Output schema: [checkboxGrid](outputs/checkboxGrid.json). Cross-field refinement
 - **rows**: Its rows and row groups in the order written, with their settings. No respondent state. Example: `[for r in seen.rows : r.label]`.
 
 - **columns**: Its columns and column groups in the order written, with their settings. No respondent state. Example: `[for c in seen.columns : c.label]`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `seen.prompt`.
 
 - **answered**: An answer was submitted. Example: `seen.answered`.
 
@@ -380,7 +404,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `columnOrder`, `columnSum`, `columns`, `confirmation`, `default`, `disabled`, `instructions`, `integer`, `max`, `messages`, `min`, `optOut`, `optional`, `prefix`, `prompt`, `rowOrder`, `rowSum`, `rows`, `suffix`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds), [rows](expressions.md#rows), [columns](expressions.md#columns). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds), [rows](expressions.md#rows), [columns](expressions.md#columns). Reading any other member is an error.
 
 [Complete normalized schema](schemas/numberGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/number-grid.ts)
 
@@ -389,6 +413,8 @@ Output schema: [numberGrid](outputs/numberGrid.json). Cross-field refinements re
 - **value**: The numbers of each row, keyed by row value: a record keyed by column value (`spend.value["food"]["week"]`), or, without columns, the row's one number (`spend.value["food"]`). A blank cell is null; the whole value is null before submission and on an opt-out. Example: `spend.value["food"]["week"]`.
 
 - **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `spend.optOut`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `spend.prompt`.
 
 - **answered**: An answer or an opt-out was submitted. Example: `spend.answered`.
 
@@ -410,7 +436,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `autoSet`, `columnOrder`, `columns`, `confirmation`, `default`, `disabled`, `format`, `instructions`, `maxLength`, `messages`, `minLength`, `optOut`, `optional`, `pattern`, `prompt`, `rowOrder`, `rows`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds), [rows](expressions.md#rows), [columns](expressions.md#columns). Reading any other member is an error.
+Output members: [value](expressions.md#value), [optOut](expressions.md#optout), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds), [rows](expressions.md#rows), [columns](expressions.md#columns). Reading any other member is an error.
 
 [Complete normalized schema](schemas/textGrid.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text-grid.ts)
 
@@ -419,6 +445,8 @@ Output schema: [textGrid](outputs/textGrid.json). Cross-field refinements remain
 - **value**: The text of each row, keyed by row value: a record keyed by column value (`contacts.value["first"]["email"]`), or, without columns, the row's one text (`contacts.value["first"]`). A blank cell is null; the whole value is null before submission and on an opt-out. Example: `contacts.value["first"]["email"]`.
 
 - **optOut**: Value of the opt-out the respondent ticked, or null. When it is set, `value` is null. Example: `contacts.optOut`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `contacts.prompt`.
 
 - **answered**: An answer or an opt-out was submitted. Example: `contacts.answered`.
 
@@ -440,7 +468,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `confirmation`, `instructions`, `items`, `leastLabel`, `messages`, `mostLabel`, `prompt`, `set`, `validation`, `when`.
 
-Output members: [most](expressions.md#most), [least](expressions.md#least), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
+Output members: [most](expressions.md#most), [least](expressions.md#least), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/maxdiff.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/maxdiff.ts)
 
@@ -449,6 +477,8 @@ Output schema: [maxdiff](outputs/maxdiff.json). Cross-field refinements remain n
 - **most**: The item picked as most on this screen, as `{ value, label }` from `items`; null when the screen was not answered. Example: `priorities.most.label`.
 
 - **least**: The item picked as least on this screen, as `{ value, label }` from `items`; null when the screen was not answered. Example: `priorities.least.label`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `priorities.prompt`.
 
 - **answered**: An answer was submitted. Example: `priorities.answered`.
 
@@ -466,7 +496,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `attributes`, `confirmation`, `instructions`, `messages`, `noneLabel`, `profiles`, `prompt`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [selected](expressions.md#selected), [none](expressions.md#none), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
+Output members: [value](expressions.md#value), [selected](expressions.md#selected), [none](expressions.md#none), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/conjoint.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/conjoint.ts)
 
@@ -477,6 +507,8 @@ Output schema: [conjoint](outputs/conjoint.json). Cross-field refinements remain
 - **selected**: The chosen profile as a record of attribute name to its level, each `{ value, label }`; null when none was chosen or the screen was not answered. Example: `preferred.selected.brand.label`.
 
 - **none**: The respondent chose the none option. Example: `preferred.none`.
+
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `preferred.prompt`.
 
 - **answered**: An answer was submitted. Example: `preferred.answered`.
 
@@ -494,7 +526,7 @@ HCL form: one quoted identifier label.
 
 Fields: `annotations`, `confirmation`, `instructions`, `markers`, `max`, `messages`, `min`, `optional`, `prompt`, `text`, `validation`, `when`.
 
-Output members: [value](expressions.md#value), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
+Output members: [value](expressions.md#value), [prompt](expressions.md#prompt), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
 
 [Complete normalized schema](schemas/textHighlight.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/text-highlight.ts)
 
@@ -502,11 +534,37 @@ Output schema: [textHighlight](outputs/textHighlight.json). Cross-field refineme
 
 - **value**: Each unit's key mapped to the value of the marker applied to it, or null for an unmarked unit; null when the question was not answered. Example: `Q20.value.stains`.
 
+- **prompt**: The most recently presented prompt with translations and piping resolved, or null if never shown. Example: `Q20.prompt`.
+
 - **answered**: An answer was submitted. Example: `Q20.answered`.
 
 - **presented**: Execution presented this element. Example: `Q20.presented`.
 
 - **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `Q20.elapsedSeconds`.
+
+## aiFollowUp
+
+[aiFollowUp element guide](elements/aiFollowUp.md)
+
+Asks open-ended follow-ups tailored to a question and answer. An optional objective guides the exchange. maxTurns defaults to one.
+
+HCL form: one quoted identifier label.
+
+Fields: `annotations`, `answer`, `maxTurns`, `objective`, `optional`, `question`, `when`.
+
+Output members: [turns](expressions.md#turns), [answered](expressions.md#answered), [presented](expressions.md#presented), [elapsedSeconds](expressions.md#elapsedseconds). Reading any other member is an error.
+
+[Complete normalized schema](schemas/aiFollowUp.json) · [Mapping and semantic constraints](../packages/osl-core/src/resources/ai-follow-up.ts)
+
+Output schema: [aiFollowUp](outputs/aiFollowUp.json). Cross-field refinements remain normative in the resource module.
+
+- **turns**: Follow-ups shown in order, each with its wording and reply (null if unanswered). Empty when none were shown. Example: `details.turns`.
+
+- **answered**: An answer was submitted. Example: `details.answered`.
+
+- **presented**: Execution presented this element. Example: `details.presented`.
+
+- **elapsedSeconds**: Seconds spent on the screen showing this element from render to submission across visits; null when the element was not presented or its screen has not been submitted. Example: `details.elapsedSeconds`.
 
 ## display
 

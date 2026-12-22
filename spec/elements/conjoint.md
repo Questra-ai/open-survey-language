@@ -76,6 +76,8 @@ one that comes from a shared list is translated where the list is written.
 
 ## Outputs
 
+`prompt` returns the [last wording shown](../language.md#presented-wording), or null if never shown.
+
 | Output           | What it is                                                                                                                                                 |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `value`          | The number the design gives the chosen profile; null when the none option was chosen or the screen was not answered.                                       |

@@ -43,6 +43,8 @@ A card sort in which a card may go in several categories is a `checkboxGrid` wit
 
 ## Outputs
 
+`prompt` returns the [last wording shown](../language.md#presented-wording), or null if never shown.
+
 | Output           | What it is                                                                                                                          |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `value`          | A record of the picked column values of each row, in the order picked, keyed by row value: `seen.value["acme"]`. A blank row is []. |

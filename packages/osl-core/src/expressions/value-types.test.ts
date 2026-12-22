@@ -216,7 +216,7 @@ describe("resource-produced and field-expected types", () => {
       "integer",
     );
     expect(formatValueType(env(program, "program[2]").resolve("L"))).toBe(
-      "Array<{ item: integer, index: integer, G: { presented: boolean }, Inside: { value: number | null, optOut: null, answered: boolean, presented: boolean, elapsedSeconds: number | null }, Local: { value: number } }>",
+      "Array<{ item: integer, index: integer, G: { presented: boolean }, Inside: { value: number | null, optOut: null, prompt: string | null, answered: boolean, presented: boolean, elapsedSeconds: number | null }, Local: { value: number } }>",
     );
     expect(mismatches(program)).toEqual([]);
   });
