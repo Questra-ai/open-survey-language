@@ -61,15 +61,72 @@ const ROW_READERS: Readonly<Record<string, (row: ValueType) => ValueType>> = {
   lookupRow: (row) => unionType(row, "null"),
 };
 
+/**
+ * The output types already worked out for one program. An output read by
+ * several others is typed once; without this, each path to it would type it
+ * again, and a survey whose values build on one another has very many paths.
+ */
+type OutputTypes = {
+  /** By the options that change a type, then by element and output. */
+  known: Map<string, Map<Resource, Map<string, ValueType>>>;
+  /** The outputs met again while being typed, whose cycle is still open. */
+  reentered: Set<string>;
+};
+const outputTypes = new WeakMap<ResourceScopeIndex, OutputTypes>();
+
+function outputTypesOf(index: ResourceScopeIndex): OutputTypes {
+  let types = outputTypes.get(index);
+  if (!types)
+    outputTypes.set(
+      index,
+      (types = { known: new Map(), reentered: new Set() }),
+    );
+  return types;
+}
+
 export function resourceTypeEnvironment(
   index: ResourceScopeIndex,
   scope: ResourceScope,
   active = new Set<string>(),
   options: TypeEnvironmentOptions = {},
 ): TypeEnvironment {
+  const types = outputTypesOf(index);
+  const mode = `${options.tableRows === true}/${options.wholeNumbers === true}`;
+  /**
+   * An output's type. One in a cycle depends on where the cycle was entered,
+   * so only an output outside every cycle is kept.
+   */
   const output = (resource: Resource, member: string): ValueType => {
     const key = `${resource.name}.${member}`;
-    if (active.has(key)) return "any";
+    if (active.has(key)) {
+      types.reentered.add(key);
+      return "any";
+    }
+    const known = types.known.get(mode)?.get(resource)?.get(member);
+    if (known !== undefined) return known;
+    const outer = types.reentered;
+    const reentered = (types.reentered = new Set<string>());
+    try {
+      const type = readOutput(resource, member, key);
+      if (reentered.size === 0) {
+        const byResource = types.known.get(mode) ?? new Map();
+        types.known.set(mode, byResource);
+        const byMember = byResource.get(resource) ?? new Map();
+        byResource.set(resource, byMember);
+        byMember.set(member, type);
+      }
+      return type;
+    } finally {
+      reentered.delete(key);
+      for (const open of reentered) outer.add(open);
+      types.reentered = outer;
+    }
+  };
+  const readOutput = (
+    resource: Resource,
+    member: string,
+    key: string,
+  ): ValueType => {
     const next = new Set(active).add(key);
     const ownScope =
       index.byPath.get(index.resourcePaths.get(resource) ?? "") ?? scope;

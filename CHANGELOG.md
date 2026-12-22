@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The verifier works out the type of each output once. A survey whose computed
+  values build on one another could take over 20 seconds to check and now
+  takes under a second. Diagnostics are unchanged.
+
 ## 0.2.0
 
 ### Quota targets and calendar periods
