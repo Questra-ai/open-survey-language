@@ -17,13 +17,23 @@ export interface Span {
   end: number;
 }
 export function createLanguageService(parser: HclParser) {
+  type OslDocument = import("./language-service.ts").OslDocument;
   // Keep synchronous provider APIs; use exact-source semantic analysis when available.
-  const documents = new Map<
+  const recent = new Map<string, OslDocument>();
+  // The latest analysis of each document a host has open. `recent` alone would
+  // lose one document's analysis while others are checked.
+  const open = new Map<
     string,
-    import("./language-service.ts").OslDocument
+    { check: number; text?: string; analysis?: OslDocument }
   >();
-  const documentFor = (text: string) =>
-    documents.get(text) ?? scanOslDocument(text);
+  let checks = 0;
+  const documentFor = (text: string) => {
+    const known = recent.get(text);
+    if (known) return known;
+    for (const entry of open.values())
+      if (entry.analysis && entry.text === text) return entry.analysis;
+    return scanOslDocument(text);
+  };
 
   const offsets = (
     text: string,
@@ -43,11 +53,26 @@ export function createLanguageService(parser: HclParser) {
         translations?: ReadonlyArray<
           import("@questra-ai/osl-core/portable").TranslationFile
         >;
+        /**
+         * A host's id for the open document this text comes from, such as its
+         * URI. Its latest analysis is kept for completion, hover, navigation
+         * and rename until `close` is called with the same id.
+         */
+        document?: string;
       } = {},
     ) {
-      const document = await parseOslDocument(text, {}, parser, options);
-      documents.set(text, document);
-      if (documents.size > 8) documents.delete(documents.keys().next().value!);
+      const check = ++checks;
+      const { document: id, ...parseOptions } = options;
+      if (id !== undefined && !open.has(id)) open.set(id, { check: 0 });
+      const entry = id === undefined ? undefined : open.get(id);
+      const document = await parseOslDocument(text, {}, parser, parseOptions);
+      recent.delete(text);
+      recent.set(text, document);
+      if (recent.size > 8) recent.delete(recent.keys().next().value!);
+      // A slower check of older text must not replace a newer one, and a check
+      // that ends after `close` updates an entry no longer in `open`.
+      if (entry && check > entry.check)
+        Object.assign(entry, { check, text, analysis: document });
       return {
         program: document.program,
         diagnostics: document.diagnostics.map((d) => ({
@@ -55,6 +80,10 @@ export function createLanguageService(parser: HclParser) {
           ...offsets(text, d.range),
         })),
       };
+    },
+    /** Releases what `diagnostics` kept for a document the host has closed. */
+    close(document: string) {
+      open.delete(document);
     },
     completions(text: string, offset: number) {
       const index = createTextIndex(text);

@@ -7,6 +7,11 @@
   this nullable field, including in loop passes.
 - Use [aiFollowUp](spec/elements/aiFollowUp.md) to request open-ended
   follow-ups and read the resulting questions and replies in `.turns`.
+- An open survey keeps its typed completion, hover and quota rename in VS Code
+  and Monaco while other surveys are edited. Before, about eight checks of other
+  text could drop them until the survey was edited again. Hosts using
+  `createLanguageService` directly get this by passing `document` to
+  `diagnostics` and calling `close` when the document closes.
 
 ## 0.2.3
 

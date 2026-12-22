@@ -9,6 +9,7 @@ const {
   definition,
   references,
   quotaRename,
+  close,
 } = createLanguageService(parse);
 import type { Span } from "@questra-ai/osl-core/portable";
 
@@ -22,10 +23,12 @@ export function activate(context: vscode.ExtensionContext) {
       document.positionAt(span.end),
     );
   const check = async (document: vscode.TextDocument) => {
-    if (document.languageId !== "osl") return;
+    if (document.languageId !== "osl" || document.isClosed) return;
     const version = document.version;
     try {
-      const result = await diagnostics(document.getText());
+      const result = await diagnostics(document.getText(), {
+        document: document.uri.toString(),
+      });
       if (disposed || document.isClosed || document.version !== version) return;
       collection.set(
         document.uri,
@@ -79,6 +82,7 @@ export function activate(context: vscode.ExtensionContext) {
       const key = d.uri.toString();
       clearTimeout(timers.get(key));
       timers.delete(key);
+      close(key);
       collection.delete(d.uri);
     }),
     vscode.languages.registerCompletionItemProvider(
