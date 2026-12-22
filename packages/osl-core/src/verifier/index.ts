@@ -487,7 +487,7 @@ function visitResource(
           (f) => f.path === p && f.reason.includes("does not expose"),
         )
       )
-        for (const { member, tables } of expressionMemberIssues(expr, {
+        for (const { member, tables, plain } of expressionMemberIssues(expr, {
           // A row of a table that declares its columns has only those.
           ...resourceTypeEnvironment(
             scope.resourceScopes,
@@ -503,6 +503,9 @@ function visitResource(
             level: "low",
             reason:
               undeclaredRowColumn(member, tables, scope) ??
+              (plain === undefined
+                ? undefined
+                : `a value that is ${plain} does not expose member "${member}": only a record has fields`) ??
               `expression object does not expose member "${member}"`,
           });
       const actual = inferExpressionType(expr, {

@@ -46,7 +46,9 @@ var "ageBand" {
 such as a whole row from `lookupRow`. `type` is optional: `text`, `number`,
 `boolean`, `date` or `time`. Left out, the type is inferred from the
 expression; given, the expression is checked against it. A list or a record is
-always inferred.
+always inferred. Store a record when later expressions need several facts about
+one thing, because text and numbers have no
+[fields](../language.md#fields-of-a-value) to read.
 
 `choices` is an optional literal list of `{ value, label }` entries. It only
 adds labels: a coded variable is an expression that produces a code, or a list

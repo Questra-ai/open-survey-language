@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Reading a field from text, a number, or true or false is now an error, as
+  reading a field a record does not have already was. `day.value.weekday` is
+  reported when `day` holds text, and so are `region.value.label` on a `radio`
+  and `visited.value.year` on a `date`. `.length` of text is still read, and a
+  value that is unknown or may be a record with that field is not reported. A
+  survey with this mistake was accepted before, though the read had nothing to
+  give; read a member that exists, such as `region.selected.label`, or store a
+  record. See [fields of a value](spec/language.md#fields-of-a-value).
 - A random order written where it is shown (`order`, `rowOrder`,
   `columnOrder`, a group's `randomize`, or a `shuffle` in a question's or
   loop's own list) no longer has to stay the same when a respondent goes back:
