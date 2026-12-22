@@ -1,8 +1,9 @@
 /**
- * Lookups against a `table` that declares `columns`: every column name a
- * lookup writes as a string literal must be a declared column. The check
- * reads the declaration only; it never opens the table's file. A column
- * name computed at runtime is left to the host.
+ * Reads of a `table` that declares `columns`: every column name a lookup
+ * writes as a string literal, and every column read from a row (`row.code`),
+ * must be a declared column. The check reads the declaration only; it never
+ * opens the table's file. A column name computed at runtime is left to the
+ * host.
  */
 import type { Node } from "../expressions/index.ts";
 import type { Finding, Scope } from "../resources/registry.ts";
@@ -62,4 +63,25 @@ export function checkTableColumnReferences(
       visit(value as Node);
   };
   visit(node);
+}
+
+/**
+ * What to report of `member` read from a row of one of `tables`, none of
+ * which declares it; undefined when the value read is not a row.
+ */
+export function undeclaredRowColumn(
+  member: string,
+  tables: readonly string[],
+  scope: Scope,
+): string | undefined {
+  const declared = tables.flatMap((name) => {
+    const table = scope.resourceScopes?.resources.get(name);
+    return table?.kind === "table" && table.columns !== undefined
+      ? [{ name, columns: describeColumns(table.columns) }]
+      : [];
+  });
+  if (declared.length === 0) return undefined;
+  if (declared.length === 1)
+    return `row reads column "${member}", which table "${declared[0]!.name}" does not declare; its columns are ${declared[0]!.columns}`;
+  return `row reads column "${member}", which none of its tables declares: ${declared.map(({ name, columns }) => `table "${name}" has ${columns}`).join("; ")}`;
 }

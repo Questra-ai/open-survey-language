@@ -26,6 +26,8 @@ export type ValueType =
        * and `lookupRows` give.
        */
       row?: ValueType;
+      /** Set when the object is a row of a table that declares its columns: the table's name. */
+      rowOf?: string;
     }
   | { type: "union"; options: readonly ValueType[] };
 

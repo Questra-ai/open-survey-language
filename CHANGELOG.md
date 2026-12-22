@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Reading a column that a table does not declare is now an error wherever a
+  row is read, as it already was in the arguments of `lookup`, `lookupRow`,
+  `lookupRows` and `column`. `[for c in rows(cities) : c.city if c.region_code
+== 3]` is reported when `cities` declares `columns` without `region_code`.
+  Tables that do not declare their columns are not checked. A survey with this
+  mistake was accepted before; correct the column name or declare the column.
+
 ## 0.2.1
 
 - The verifier works out the type of each output once. A survey whose computed
