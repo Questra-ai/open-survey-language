@@ -5,7 +5,7 @@ import {
   type ResourceScope,
   type ResourceScopeIndex,
 } from "../resources/scopes.ts";
-import { tableRowType } from "../resources/table.ts";
+import { tableRowType, type TableResource } from "../resources/table.ts";
 import { STANDARD_FUNCTIONS } from "./functions.ts";
 import { SESSION_ROOT, SESSION_VALUE_TYPE } from "./globals.ts";
 import {
@@ -38,11 +38,13 @@ export type TypeEnvironmentOptions = {
   wholeNumbers?: boolean;
 };
 
-/** A row whose cells have their column's type, without null. */
-function withoutNullCells(row: ValueType): ValueType {
+/** A row of `table` whose cells have their column's type, without null. */
+function declaredRow(table: TableResource): ValueType {
+  const row = tableRowType(table);
   if (typeof row !== "object" || row.type !== "object") return row;
   return {
     ...row,
+    rowOf: table.name,
     fields: Object.fromEntries(
       Object.entries(row.fields).map(([column, cell]) => [
         column,
@@ -61,15 +63,72 @@ const ROW_READERS: Readonly<Record<string, (row: ValueType) => ValueType>> = {
   lookupRow: (row) => unionType(row, "null"),
 };
 
+/**
+ * The output types already worked out for one program. An output read by
+ * several others is typed once; without this, each path to it would type it
+ * again, and a survey whose values build on one another has very many paths.
+ */
+type OutputTypes = {
+  /** By the options that change a type, then by element and output. */
+  known: Map<string, Map<Resource, Map<string, ValueType>>>;
+  /** The outputs met again while being typed, whose cycle is still open. */
+  reentered: Set<string>;
+};
+const outputTypes = new WeakMap<ResourceScopeIndex, OutputTypes>();
+
+function outputTypesOf(index: ResourceScopeIndex): OutputTypes {
+  let types = outputTypes.get(index);
+  if (!types)
+    outputTypes.set(
+      index,
+      (types = { known: new Map(), reentered: new Set() }),
+    );
+  return types;
+}
+
 export function resourceTypeEnvironment(
   index: ResourceScopeIndex,
   scope: ResourceScope,
   active = new Set<string>(),
   options: TypeEnvironmentOptions = {},
 ): TypeEnvironment {
+  const types = outputTypesOf(index);
+  const mode = `${options.tableRows === true}/${options.wholeNumbers === true}`;
+  /**
+   * An output's type. One in a cycle depends on where the cycle was entered,
+   * so only an output outside every cycle is kept.
+   */
   const output = (resource: Resource, member: string): ValueType => {
     const key = `${resource.name}.${member}`;
-    if (active.has(key)) return "any";
+    if (active.has(key)) {
+      types.reentered.add(key);
+      return "any";
+    }
+    const known = types.known.get(mode)?.get(resource)?.get(member);
+    if (known !== undefined) return known;
+    const outer = types.reentered;
+    const reentered = (types.reentered = new Set<string>());
+    try {
+      const type = readOutput(resource, member, key);
+      if (reentered.size === 0) {
+        const byResource = types.known.get(mode) ?? new Map();
+        types.known.set(mode, byResource);
+        const byMember = byResource.get(resource) ?? new Map();
+        byResource.set(resource, byMember);
+        byMember.set(member, type);
+      }
+      return type;
+    } finally {
+      reentered.delete(key);
+      for (const open of reentered) outer.add(open);
+      types.reentered = outer;
+    }
+  };
+  const readOutput = (
+    resource: Resource,
+    member: string,
+    key: string,
+  ): ValueType => {
     const next = new Set(active).add(key);
     const ownScope =
       index.byPath.get(index.resourcePaths.get(resource) ?? "") ?? scope;
@@ -112,7 +171,7 @@ export function resourceTypeEnvironment(
       options.tableRows &&
       resource.kind === "table" &&
       resource.columns !== undefined
-        ? withoutNullCells(tableRowType(resource))
+        ? declaredRow(resource)
         : undefined;
     if (!names.length && row === undefined) return undefined;
     return {

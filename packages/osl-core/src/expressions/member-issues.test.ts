@@ -23,7 +23,9 @@ it("validates known indexed, splatted and lexically bound fields without rejecti
     "Q.selected.map(c => c.missing)",
     'Q.selected[0]["missing"]',
   ])
-    expect(expressionMemberIssues(source, env)).toEqual(["missing"]);
+    expect(expressionMemberIssues(source, env)).toEqual([
+      { member: "missing", tables: [] },
+    ]);
   for (const source of [
     "Q.selected[0].otherText",
     "Q.selected[*].otherText",
@@ -37,6 +39,6 @@ it("validates known indexed, splatted and lexically bound fields without rejecti
     items: item.fields.otherText,
   });
   expect(expressionMemberIssues("Q.selected[0].__proto__", env)).toEqual([
-    "__proto__",
+    { member: "__proto__", tables: [] },
   ]);
 });

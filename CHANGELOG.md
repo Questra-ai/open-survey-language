@@ -8,6 +8,28 @@
 - Use [aiFollowUp](spec/elements/aiFollowUp.md) to request open-ended
   follow-ups and read the resulting questions and replies in `.turns`.
 
+## 0.2.3
+
+- Text written inside a `for`, such as `label = "Store ${s.city}"`, is now
+  checked like any other expression. A misspelled name, a column its table does
+  not declare, or a wrong function call in a `${…}` slot or an `%{if …}`
+  condition there was accepted before and is now reported.
+
+## 0.2.2
+
+- Reading a column that a table does not declare is now an error wherever a
+  row is read, as it already was in the arguments of `lookup`, `lookupRow`,
+  `lookupRows` and `column`. `[for c in rows(cities) : c.city if c.region_code
+== 3]` is reported when `cities` declares `columns` without `region_code`.
+  Tables that do not declare their columns are not checked. A survey with this
+  mistake was accepted before; correct the column name or declare the column.
+
+## 0.2.1
+
+- The verifier works out the type of each output once. A survey whose computed
+  values build on one another could take over 20 seconds to check and now
+  takes under a second. Diagnostics are unchanged.
+
 ## 0.2.0
 
 ### Quota targets and calendar periods

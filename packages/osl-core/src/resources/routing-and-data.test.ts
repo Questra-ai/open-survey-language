@@ -531,6 +531,181 @@ var "bad" {
     ]);
   });
 
+  describe("a column read from a row", () => {
+    const stores = `${customers}
+table "stores" {
+  from    = file("stores.csv")
+  columns = { code = "number", city = "text" }
+}
+table "depots" {
+  from    = file("depots.csv")
+  columns = { code = "number", town = "text" }
+}
+table "kiosks" { from = file("kiosks.csv") }
+param "area" { type = "number" }
+var "store" { expression = lookupRow(stores, "code", area.value) }`;
+    const undeclared =
+      'row reads column "area_code", which table "stores" does not declare; its columns are "city", "code"';
+
+    it.each([
+      [
+        "the filter of a for",
+        "[for s in rows(stores) : s.city if s.area_code == area.value]",
+      ],
+      [
+        "the body of a for",
+        "[for s in rows(stores) : { value = s.area_code, label = s.city }]",
+      ],
+      ["a matched row", 'lookupRow(stores, "code", area.value).area_code'],
+      [
+        "matched rows",
+        '[for s in lookupRows(stores, "code", area.value) : s.area_code]',
+      ],
+      ["a splat", "rows(stores)[*].area_code"],
+      ["one row of the list", "rows(stores)[0].area_code"],
+      ["a quoted name", '[for s in rows(stores) : s["area_code"]]'],
+      [
+        "a list function",
+        "[for s in top(shuffle(rows(stores)), 2) : s.area_code]",
+      ],
+      ["a row a var holds", "store.value.area_code"],
+      [
+        "text in the body of a for",
+        '[for s in rows(stores) : { value = s.code, label = "In ${s.area_code}" }]',
+      ],
+      [
+        "a file name in text",
+        '[for s in rows(stores) : "![${s.city}](${file("maps/${s.area_code}.png").url})"]',
+      ],
+      [
+        "the condition of a slot in text",
+        '[for s in rows(stores) : "${s.city}${s.area_code == 3 ? " (near)" : ""}"]',
+      ],
+      [
+        "a condition written in text",
+        '[for s in rows(stores) : "${s.city}%{ if s.area_code == 3 } (near)%{ endif }"]',
+      ],
+    ])("is an error in %s", async (_where, expression) => {
+      expect(
+        await findings(`${stores}\nvar "v" { expression = ${expression} }`),
+      ).toEqual([["program[7].expression", "low", [undeclared]]]);
+    });
+
+    it("is an error in a question's choices, a loop and its wording", async () => {
+      expect(
+        await findings(`${stores}
+radio "city" {
+  prompt  = "Which city?"
+  choices = [for s in rows(stores) : { value = s.code, label = s.city } if s.area_code == area.value]
+}
+forEach "visit" {
+  over = [for s in rows(stores) : s if s.area_code == area.value]
+  display "where" { content = "In \${visit.item.area_code}" }
+}`),
+      ).toEqual([
+        ["program[7].choices.expression", "low", [undeclared]],
+        ["program[8].body[0].content", "low", [undeclared]],
+        ["program[8].over", "low", [undeclared]],
+      ]);
+    });
+
+    it("names every table a row may come from when none declares it", async () => {
+      expect(
+        await findings(`${stores}
+var "v" { expression = [for s in (area.value == 1 ? rows(stores) : rows(depots)) : s.area_code] }`),
+      ).toEqual([
+        [
+          "program[7].expression",
+          "low",
+          [
+            'row reads column "area_code", which none of its tables declares: table "stores" has "city", "code"; table "depots" has "code", "town"',
+          ],
+        ],
+      ]);
+    });
+
+    it.each([
+      [
+        "declared columns",
+        "[for s in rows(stores) : s.city if s.code == area.value]",
+      ],
+      [
+        "a declared column of a row that may be missing",
+        "store.value != null ? store.value.city : null",
+      ],
+      [
+        "a table that does not declare its columns",
+        "[for k in rows(kiosks) : k.anything]",
+      ],
+      [
+        "a column one of the tables declares",
+        "[for s in (area.value == 1 ? rows(stores) : rows(depots)) : s.town]",
+      ],
+      [
+        "rows that may come from a table without declared columns",
+        "[for s in concat(rows(stores), rows(kiosks)) : s.anything]",
+      ],
+      [
+        "a name worked out while the survey runs",
+        "[for s in rows(stores) : s[customerId.value]]",
+      ],
+      [
+        "a record built from a row",
+        "[for s in [for r in rows(stores) : { area_code = r.code }] : s.area_code]",
+      ],
+      [
+        "declared columns in text",
+        '[for s in rows(stores) : "${s.city} %{ if s.code == 3 }(near)%{ else }${s.code}%{ endif }"]',
+      ],
+      [
+        "text whose slots are escaped",
+        '[for s in rows(stores) : "${s.city} $${s.area_code} %%{ if s.area_code }"]',
+      ],
+    ])("accepts %s", async (_what, expression) => {
+      expect(
+        await findings(`${stores}\nvar "v" { expression = ${expression} }`),
+      ).toEqual([]);
+    });
+  });
+
+  describe("a name read in text inside a for", () => {
+    const labels = (text: string) =>
+      findings(`checkbox "kind" {
+  prompt  = "Which?"
+  choices = [{ value = 1, label = "One" }, { value = 2, label = "Two" }]
+}
+forEach "visit" {
+  over = kind.selected
+  text "note" { prompt = "Why?" }
+}
+var "v" { expression = [for c in kind.selected : ${text}] }`);
+
+    it("must be declared", async () => {
+      expect(await labels('"${c.label} ${knd.value}"')).toEqual([
+        [
+          "program[2].expression",
+          "medium",
+          ['expression references undeclared identifier "knd"'],
+        ],
+      ]);
+    });
+
+    it("is read through its value", async () => {
+      const [found] = await labels('"${c.label} ${kind}"');
+      expect(found?.[2].join()).toContain("kind.value");
+    });
+
+    it("is guarded by the condition written around it", async () => {
+      const note = "${visit[1].note.value}%{ endif }";
+      expect(
+        await labels(`"\${c.label}%{ if length(visit) > 1 }${note}"`),
+      ).toEqual([]);
+      expect(await labels(`"\${c.label}%{ if c.value == 1 }${note}"`)).toEqual([
+        ["program[2].expression", "low", [expect.stringContaining("visit[1]")]],
+      ]);
+    });
+  });
+
   it("leaves columns unchecked without a declaration or a literal name", async () => {
     expect(
       await findings(`param "customerId" { type = "text" }

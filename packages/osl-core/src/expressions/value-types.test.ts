@@ -286,3 +286,51 @@ describe("a sum of many terms", () => {
     expect(reads).toEqual(terms);
   });
 });
+
+describe("values that build on one another", () => {
+  const steps = (expression: (step: number) => string, count: number) =>
+    ProgramSchema.parse([
+      number("Start"),
+      ...Array.from({ length: count }, (_, step) => ({
+        kind: "var",
+        name: `Step${step}`,
+        expression: expression(step),
+      })),
+    ]);
+  const typeOf = (program: Program, step: number, context = env(program)) =>
+    formatValueType(inferExpressionType(`Step${step}.value`, context));
+
+  // Each value reads the one before it twice. Typing a value again for every
+  // path to it doubles the work at each step, which made one survey's check
+  // take over 20 seconds. Counting the reads keeps the test exact.
+  it("types each value once however many paths read it", () => {
+    const program = steps((step) => {
+      const from = step === 0 ? "Start.value" : `Step${step - 1}.value`;
+      return `Start.value == 1 ? ${from} : ${from}`;
+    }, 12);
+    let reads = 0;
+    for (const resource of program) {
+      if (resource.kind !== "var") continue;
+      const { expression } = resource;
+      Object.defineProperty(resource, "expression", {
+        get: () => (reads++, expression),
+      });
+    }
+    const context = env(program);
+    reads = 0;
+    expect(typeOf(program, 11, context)).toBe("number | null");
+    const once = reads;
+    expect(once).toBeLessThanOrEqual(12 * 3);
+    expect(typeOf(program, 11, context)).toBe("number | null");
+    expect(reads).toBe(once);
+  });
+
+  it("types a value in a cycle the same whichever is read first", () => {
+    const program = steps((step) => `[Step${(step + 1) % 3}.value]`, 3);
+    const context = env(program);
+    const alone = [0, 1, 2].map((step) => typeOf(program, step));
+    expect([2, 1, 0].map((step) => typeOf(program, step, context))).toEqual(
+      alone.toReversed(),
+    );
+  });
+});
