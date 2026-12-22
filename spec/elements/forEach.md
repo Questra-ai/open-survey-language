@@ -32,6 +32,11 @@ with all its members: `value`, `answered`, `presented`, `selected`, a grid's
 rows, a `custom` element's declared outputs, and so on. A nested loop is, in a
 pass, its own list of passes.
 
+`item` is whatever the list holds: over choices it is a choice, read as
+`brand.item.value` and `brand.item.label`; over plain values, as in
+`over = ["a", "b"]` or a `checkbox`'s `value`, it is the value itself, read as
+`brand.item`, which has no [fields](../language.md#fields-of-a-value).
+
 ```hcl
 checkbox "Q1" {
   prompt = "Which of these brands have you bought this year?"
