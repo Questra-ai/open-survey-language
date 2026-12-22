@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1
 
 - Reading a field from text, a number, or true or false is now an error, as
   reading a field a record does not have already was. `day.value.weekday` is
