@@ -82,7 +82,7 @@ Each item of the list `items` mapped through a table of replacements, returning 
 
 `shuffle(items: T[]) -> T[]`
 
-The items of the list `items` in a random order that is stable per respondent: a given `shuffle` gives the same respondent the same order for the whole of their session, so going back a page does not reshuffle, and the order recorded is the order shown. `order = "shuffle"` on a question follows the same rule. `items` is a list: a number, text, true or false, a choice or another value of a known type that is not a list is an error.
+The items of the list `items` in a random order drawn for each respondent. Written in a `var`, the order is drawn once, kept when the respondent goes back, and recorded as its `value`. Written in the list of a question or loop, like `order = "shuffle"` on a question, it may be drawn again when the respondent goes back, as the host normally does. `items` is a list: a number, text, true or false, a choice or another value of a known type that is not a list is an error.
 
 ### concat
 
