@@ -5,7 +5,7 @@ import {
   type ResourceScope,
   type ResourceScopeIndex,
 } from "../resources/scopes.ts";
-import { tableRowType } from "../resources/table.ts";
+import { tableRowType, type TableResource } from "../resources/table.ts";
 import { STANDARD_FUNCTIONS } from "./functions.ts";
 import { SESSION_ROOT, SESSION_VALUE_TYPE } from "./globals.ts";
 import {
@@ -38,11 +38,13 @@ export type TypeEnvironmentOptions = {
   wholeNumbers?: boolean;
 };
 
-/** A row whose cells have their column's type, without null. */
-function withoutNullCells(row: ValueType): ValueType {
+/** A row of `table` whose cells have their column's type, without null. */
+function declaredRow(table: TableResource): ValueType {
+  const row = tableRowType(table);
   if (typeof row !== "object" || row.type !== "object") return row;
   return {
     ...row,
+    rowOf: table.name,
     fields: Object.fromEntries(
       Object.entries(row.fields).map(([column, cell]) => [
         column,
@@ -169,7 +171,7 @@ export function resourceTypeEnvironment(
       options.tableRows &&
       resource.kind === "table" &&
       resource.columns !== undefined
-        ? withoutNullCells(tableRowType(resource))
+        ? declaredRow(resource)
         : undefined;
     if (!names.length && row === undefined) return undefined;
     return {

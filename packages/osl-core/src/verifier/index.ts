@@ -58,6 +58,7 @@ import { conditionFieldIssue } from "./argument-types.ts";
 import { parseExpression } from "../expressions/parse.ts";
 import { checkContentMarkup } from "./content-markup.ts";
 import { checkPipeReferences } from "./pipe.ts";
+import { undeclaredRowColumn } from "./table-columns.ts";
 import { checkReachability } from "./reachability.ts";
 import { checkNarrowing } from "./narrowing.ts";
 import type {
@@ -486,15 +487,23 @@ function visitResource(
           (f) => f.path === p && f.reason.includes("does not expose"),
         )
       )
-        for (const member of expressionMemberIssues(expr, {
-          ...env,
+        for (const { member, tables } of expressionMemberIssues(expr, {
+          // A row of a table that declares its columns has only those.
+          ...resourceTypeEnvironment(
+            scope.resourceScopes,
+            scope.resourceScope,
+            undefined,
+            { tableRows: true, wholeNumbers: true },
+          ),
           locals,
           implicitParameterType,
         }))
           findings.push({
             path: p,
             level: "low",
-            reason: `expression object does not expose member "${member}"`,
+            reason:
+              undeclaredRowColumn(member, tables, scope) ??
+              `expression object does not expose member "${member}"`,
           });
       const actual = inferExpressionType(expr, {
         ...env,

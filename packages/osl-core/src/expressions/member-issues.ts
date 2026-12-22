@@ -6,13 +6,28 @@ import {
   type TypeEnvironment,
   type ValueType,
 } from "./value-types.ts";
+
+export type MemberIssue = {
+  /** The member read, which the value does not have. */
+  member: string;
+  /** The tables the value is a row of, when it is a row; empty otherwise. */
+  tables: string[];
+};
+
+/** The tables whose rows a value may be. */
+function rowTables(type: ValueType): string[] {
+  if (typeof type !== "object") return [];
+  if (type.type === "union") return type.options.flatMap(rowTables);
+  return type.type === "object" && type.rowOf !== undefined ? [type.rowOf] : [];
+}
+
 export function expressionMemberIssues(
   source: string,
   env: TypeEnvironment,
-): string[] {
+): MemberIssue[] {
   const parsed = parseExpression(source, { preserveComputedKeys: true });
   if (!parsed.ok) return [];
-  const issues = new Set<string>();
+  const issues = new Map<string, MemberIssue>();
   const missing = (type: ValueType, key: string): boolean => {
     if (typeof type !== "object") return false;
     if (type.type === "union") {
@@ -43,17 +58,19 @@ export function expressionMemberIssues(
       // Root resource namespaces are checked by resource membership rules.
       if (
         key !== undefined &&
-        (node.obj.t !== "ident" || scope.locals?.has(node.obj.name)) &&
-        missing(
+        (node.obj.t !== "ident" || scope.locals?.has(node.obj.name))
+      ) {
+        const read =
           node.obj.t === "member" &&
-            node.obj.prop === "__splat__" &&
-            !node.obj.computed
+          node.obj.prop === "__splat__" &&
+          !node.obj.computed
             ? elementType(inferNodeType(node.obj.obj, scope))
-            : inferNodeType(node.obj, scope),
-          key,
-        )
-      )
-        issues.add(key);
+            : inferNodeType(node.obj, scope);
+        if (missing(read, key)) {
+          const tables = [...new Set(rowTables(read))];
+          issues.set(JSON.stringify([key, tables]), { member: key, tables });
+        }
+      }
       return;
     }
     if (node.t === "listFor" || node.t === "objectFor") {
@@ -98,5 +115,5 @@ export function expressionMemberIssues(
     Object.values(node).forEach(children);
   };
   walk(parsed.node, env);
-  return [...issues];
+  return [...issues.values()];
 }

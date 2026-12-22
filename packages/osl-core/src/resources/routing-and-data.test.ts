@@ -531,6 +531,119 @@ var "bad" {
     ]);
   });
 
+  describe("a column read from a row", () => {
+    const stores = `${customers}
+table "stores" {
+  from    = file("stores.csv")
+  columns = { code = "number", city = "text" }
+}
+table "depots" {
+  from    = file("depots.csv")
+  columns = { code = "number", town = "text" }
+}
+table "kiosks" { from = file("kiosks.csv") }
+param "area" { type = "number" }
+var "store" { expression = lookupRow(stores, "code", area.value) }`;
+    const undeclared =
+      'row reads column "area_code", which table "stores" does not declare; its columns are "city", "code"';
+
+    it.each([
+      [
+        "the filter of a for",
+        "[for s in rows(stores) : s.city if s.area_code == area.value]",
+      ],
+      [
+        "the body of a for",
+        "[for s in rows(stores) : { value = s.area_code, label = s.city }]",
+      ],
+      ["a matched row", 'lookupRow(stores, "code", area.value).area_code'],
+      [
+        "matched rows",
+        '[for s in lookupRows(stores, "code", area.value) : s.area_code]',
+      ],
+      ["a splat", "rows(stores)[*].area_code"],
+      ["one row of the list", "rows(stores)[0].area_code"],
+      ["a quoted name", '[for s in rows(stores) : s["area_code"]]'],
+      [
+        "a list function",
+        "[for s in top(shuffle(rows(stores)), 2) : s.area_code]",
+      ],
+      ["a row a var holds", "store.value.area_code"],
+    ])("is an error in %s", async (_where, expression) => {
+      expect(
+        await findings(`${stores}\nvar "v" { expression = ${expression} }`),
+      ).toEqual([["program[7].expression", "low", [undeclared]]]);
+    });
+
+    it("is an error in a question's choices, a loop and its wording", async () => {
+      expect(
+        await findings(`${stores}
+radio "city" {
+  prompt  = "Which city?"
+  choices = [for s in rows(stores) : { value = s.code, label = s.city } if s.area_code == area.value]
+}
+forEach "visit" {
+  over = [for s in rows(stores) : s if s.area_code == area.value]
+  display "where" { content = "In \${visit.item.area_code}" }
+}`),
+      ).toEqual([
+        ["program[7].choices.expression", "low", [undeclared]],
+        ["program[8].body[0].content", "low", [undeclared]],
+        ["program[8].over", "low", [undeclared]],
+      ]);
+    });
+
+    it("names every table a row may come from when none declares it", async () => {
+      expect(
+        await findings(`${stores}
+var "v" { expression = [for s in (area.value == 1 ? rows(stores) : rows(depots)) : s.area_code] }`),
+      ).toEqual([
+        [
+          "program[7].expression",
+          "low",
+          [
+            'row reads column "area_code", which none of its tables declares: table "stores" has "city", "code"; table "depots" has "code", "town"',
+          ],
+        ],
+      ]);
+    });
+
+    it.each([
+      [
+        "declared columns",
+        "[for s in rows(stores) : s.city if s.code == area.value]",
+      ],
+      [
+        "a declared column of a row that may be missing",
+        "store.value != null ? store.value.city : null",
+      ],
+      [
+        "a table that does not declare its columns",
+        "[for k in rows(kiosks) : k.anything]",
+      ],
+      [
+        "a column one of the tables declares",
+        "[for s in (area.value == 1 ? rows(stores) : rows(depots)) : s.town]",
+      ],
+      [
+        "rows that may come from a table without declared columns",
+        "[for s in concat(rows(stores), rows(kiosks)) : s.anything]",
+      ],
+      [
+        "a name worked out while the survey runs",
+        "[for s in rows(stores) : s[customerId.value]]",
+      ],
+      [
+        "a record built from a row",
+        "[for s in [for r in rows(stores) : { area_code = r.code }] : s.area_code]",
+      ],
+    ])("accepts %s", async (_what, expression) => {
+      expect(
+        await findings(`${stores}\nvar "v" { expression = ${expression} }`),
+      ).toEqual([]);
+    });
+  });
+
   it("leaves columns unchecked without a declaration or a literal name", async () => {
     expect(
       await findings(`param "customerId" { type = "text" }
