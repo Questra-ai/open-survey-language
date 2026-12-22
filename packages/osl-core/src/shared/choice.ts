@@ -84,8 +84,9 @@ export type Choice = z.infer<typeof ChoiceSchema>;
  * It applies to the list it is written on: a question's `order` arranges its
  * top-level entries (a group moves as one unit) and a group's `order`
  * arranges only that group's choices. Locked entries keep their written
- * position and the others are arranged in the remaining positions. A
- * respondent sees the same order for the whole session.
+ * position and the others are arranged in the remaining positions. Whether
+ * a respondent who goes back sees the same order is up to the host; an order
+ * stored in a `var` or `pick` is kept.
  */
 export const ChoiceOrderSchema = z.enum([
   "shuffle",
