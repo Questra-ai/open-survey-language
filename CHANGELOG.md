@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.3
 
 - Text written inside a `for`, such as `label = "Store ${s.city}"`, is now
   checked like any other expression. A misspelled name, a column its table does

@@ -2,7 +2,7 @@
   "name": "osl",
   "displayName": "Open Survey Language (OSL)",
   "description": "Open Survey Language 0.1 (working draft): verification and editor support for .osl files.",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "publisher": "questra",
   "private": true,
   "license": "Apache-2.0",
