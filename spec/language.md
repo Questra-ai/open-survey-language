@@ -1339,7 +1339,8 @@ it would change what is piped. A slot that is exactly one read of a file, such
 as `${file("logo.png").url}`, is not compared, so a locale can show its own
 file. Neither is a slot that holds only a constant, such as the sign in
 `${"$"}${price.value}`, so a translation can put the sign where its language
-wants it:
+wants it. Quoted text that itself has a slot or a directive is not a constant,
+and is compared:
 
 ```json
 {
