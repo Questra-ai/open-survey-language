@@ -12,13 +12,14 @@
  * `%{else}` and `%{endif}` a condition, as in the string the author wrote. Any
  * other `%{` is text, and a literal `%{if` is held as `${"%"}{if`.
  */
-import { templateSlotEnd } from "./template-source.ts";
-import { templateEscapeLength } from "./content.ts";
+import { quotedTemplateEnd, templateSlotEnd } from "./template-source.ts";
 import { directiveKeyword, signSlot, splitSigns } from "./template-signs.ts";
 
 /** Index of the character that closes a quoted string or template at `start`. */
 function stringEnd(src: string, start: number): number {
   const quote = src[start]!;
+  // A quoted string is HCL, whose slots and directives nest strings.
+  if (quote === '"') return quotedTemplateEnd(src, start) - 1;
   for (let i = start + 1; i < src.length; i += 1) {
     const char = src[i]!;
     if (char === "\\") {
@@ -26,17 +27,7 @@ function stringEnd(src: string, start: number): number {
       continue;
     }
     if (char === quote) return i;
-    // A quoted string is HCL: an escape opens nothing, and a directive nests
-    // strings as a slot does. Between backticks only `${` opens a slot.
-    const escape = quote === '"' ? templateEscapeLength(src, i) : 0;
-    if (escape > 0) {
-      i += escape - 1;
-      continue;
-    }
-    if (
-      (char === "$" || (char === "%" && quote === '"')) &&
-      src[i + 1] === "{"
-    ) {
+    if (char === "$" && src[i + 1] === "{") {
       const end = slotEnd(src, i);
       if (end !== undefined) i = end;
     }

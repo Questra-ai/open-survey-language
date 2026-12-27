@@ -134,6 +134,51 @@ export function quotedTemplateEnd(src: string, at: number): number {
   return readText(src, at + 1, undefined, () => {});
 }
 
+/**
+ * Template text as a quoted HCL string. Slots, directives and the escapes `$${`
+ * and `%%{`, which write a literal `${` and `%{`, are written as they are. A
+ * directive is what a conditional slot compiles to: `${c ? a : ""}` is held
+ * as `%{if c}${a}%{endif}`, and a literal `%{` is held as its escape.
+ */
+export function quotedTemplateSource(value: string): string {
+  let out = "";
+  let text = "";
+
+  for (let i = 0; i < value.length; i += 1) {
+    const escape = templateEscapeLength(value, i);
+    if (escape > 0) {
+      out += escapeQuotedTemplateText(text) + value.slice(i, i + escape);
+      text = "";
+      i += escape - 1;
+      continue;
+    }
+    if ((value[i] !== "$" && value[i] !== "%") || value[i + 1] !== "{") {
+      text += value[i];
+      continue;
+    }
+
+    const slotEnd = templateSlotEnd(value, i);
+    out += escapeQuotedTemplateText(text);
+    text = "";
+
+    if (slotEnd === undefined) {
+      out += value[i] === "$" ? "$${" : "%%{";
+      i += 1;
+      continue;
+    }
+
+    out += value.slice(i, slotEnd);
+    i = slotEnd - 1;
+  }
+  out += escapeQuotedTemplateText(text);
+
+  return `"${out}"`;
+}
+
+function escapeQuotedTemplateText(value: string): string {
+  return JSON.stringify(value).slice(1, -1);
+}
+
 /** Two characters `src` holds in no form, written or as a code point. */
 function unusedCharacters(src: string): [string, string] | undefined {
   const found: string[] = [];
