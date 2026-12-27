@@ -513,13 +513,22 @@ function isFileSlot(slot: string): boolean {
   );
 }
 
+function isConstantSlot(slot: string): boolean {
+  const parsed = parseExpression(slot);
+  return parsed.ok && parsed.node.t === "lit";
+}
+
 /**
  * The references a translation must share with its source text: every
  * `${...}` slot except reads of a file (`file("…").url`), so a locale can show
- * its own file.
+ * its own file, and of constant text, such as the sign in
+ * `${"$"}${price.value}`, which reads nothing.
  */
 function comparableReferences(text: string): string[] {
-  return templateReferences(text, (slot) => !isFileSlot(slot));
+  return templateReferences(
+    text,
+    (slot) => !isFileSlot(slot) && !isConstantSlot(slot),
+  );
 }
 
 function sourceReferences(field: TranslatableField): string[] {

@@ -16,7 +16,7 @@
  * rather than pass the markup on.
  */
 import { z } from "zod";
-import { findContentTemplateSlotEnd } from "./content.ts";
+import { findContentTemplateSlotEnd, templateEscapeLength } from "./content.ts";
 import { dynamicField } from "./dynamic-fields.ts";
 import { IdentifierSchema } from "./identifier.ts";
 
@@ -116,6 +116,8 @@ function scan(
 function skip(text: string, i: number, to: number): number {
   const c = text[i];
   if (c === "\\") return Math.min(i + 2, to);
+  const escape = templateEscapeLength(text, i);
+  if (escape > 0) return Math.min(i + escape, to);
   if (c === "$" && text[i + 1] === "{") {
     const end = findContentTemplateSlotEnd(text, i);
     return end === undefined ? to : end + 1;
