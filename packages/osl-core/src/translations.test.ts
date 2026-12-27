@@ -545,6 +545,33 @@ display "paid" {
     ]);
   });
 
+  it("compares a slot whose quoted text reads a value or a condition", async () => {
+    const p = await program(`display "paid" {
+  content = "Seen on \${session.device.type}"
+}
+`);
+    const reasons = (added: string) =>
+      findings(p, [
+        {
+          name: "fr.translations.json",
+          locale: "fr",
+          translations: {
+            paid: { content: `Vu ${added} sur \${session.device.type}` },
+          },
+        },
+      ]).flatMap((finding) => finding.reasons);
+    for (const constant of ['${"5%"}', '${"$${x}"}', "${2}"])
+      expect(reasons(constant), constant).toEqual([]);
+    for (const added of [
+      '${"par ${session.locale}"}',
+      '${"par ${nowhere.value}"}',
+      '${"%{if nowhere.answered}x%{endif}"}',
+    ])
+      expect(reasons(added), added).toEqual([
+        expect.stringMatching(/must keep the same references .*; found \$\{"/),
+      ]);
+  });
+
   it("keeps a highlight passage's unit keys, naming the missing and extra ones", async () => {
     const p = await program(`metadata {
   name = "S"

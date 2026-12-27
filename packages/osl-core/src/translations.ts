@@ -27,6 +27,7 @@ import {
 import { FILE_FUNCTION } from "./shared/file-name.ts";
 import { FILE_MEMBERS } from "./expressions/functions.ts";
 import { visitDynamicFields } from "./shared/dynamic-fields.ts";
+import { decodeLiteralText } from "./shared/literal-text.ts";
 import {
   LocaleTagSchema,
   flattenTranslationEntries,
@@ -513,9 +514,12 @@ function isFileSlot(slot: string): boolean {
   );
 }
 
+/** A slot that reads nothing. A quoted string can have slots of its own. */
 function isConstantSlot(slot: string): boolean {
   const parsed = parseExpression(slot);
-  return parsed.ok && parsed.node.t === "lit";
+  if (!parsed.ok || parsed.node.t !== "lit") return false;
+  const { v } = parsed.node;
+  return typeof v !== "string" || "text" in decodeLiteralText(v);
 }
 
 /**
