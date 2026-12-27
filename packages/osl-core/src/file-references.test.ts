@@ -115,6 +115,25 @@ var "wrong" {
     ]);
   });
 
+  it("reads a sign in a file name as the character it is", async () => {
+    const p = await program(`display "rates" {
+  content = "[Rates](\${file("rates-\${"$"}{usd}.pdf").url})"
+}
+forEach "eachBand" {
+  over = [{ value = "low", label = "Low" }, { value = "high", label = "High" }]
+  display "band" {
+    content = "![Band](\${file("5\${"$"}\${eachBand.item.value}.png").url})"
+  }
+}
+`);
+    expect(referencedFiles(p).findings).toEqual([]);
+    expect(referencedFiles(p).files.map((f) => f.name)).toEqual([
+      "rates-${usd}.pdf",
+      "5$low.png",
+      "5$high.png",
+    ]);
+  });
+
   it("limits a name to 1–255 characters, as `/`-separated segments without `\\` or control characters", () => {
     expect(fileNameIssue("logo.png")).toBeUndefined();
     expect(fileNameIssue("Été 2026 (final).pdf")).toBeUndefined();

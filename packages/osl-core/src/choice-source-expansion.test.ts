@@ -574,6 +574,28 @@ describe("list comprehensions over a literal list", () => {
     );
   });
 
+  it("keeps a sign a sign when it is filled in before a slot", () => {
+    const labels = (source: string) => {
+      const result = expand(source);
+      return result.kind === "static" && result.choices.map((c) => c.label);
+    };
+    expect(
+      labels(
+        '[for y in ["$", "US$", "%"] : { value = y, label = "Pay ${y}${Q1.value}" }]',
+      ),
+    ).toEqual([
+      'Pay ${"$"}${Q1.value}',
+      'Pay US${"$"}${Q1.value}',
+      "Pay %${Q1.value}",
+    ]);
+    // `$${y}` is literal text, and a sign before a brace stays before it.
+    expect(
+      labels(
+        '[for y in ["$"] : { value = y, label = "Type $${y} or ${y}{x}" }]',
+      ),
+    ).toEqual(["Type $${y} or $${x}"]);
+  });
+
   it("folds literal filters and guards respondent-dependent ones", () => {
     const folded = expand(
       '[for y in [1, 2, 3] : { value = y, label = "${y}" } if y != 2]',
