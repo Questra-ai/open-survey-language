@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.3
 
 - A dollar sign directly before a value, or a per cent sign directly before a
   condition, no longer takes the value or the condition with it. In
