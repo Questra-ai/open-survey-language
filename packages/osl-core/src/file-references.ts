@@ -37,6 +37,7 @@ import {
   fileCallSource,
   fileNameIssue,
 } from "./shared/file-name.ts";
+import { signSlotAt } from "./shared/template-signs.ts";
 import { translatedTexts, type TranslationFile } from "./translations.ts";
 
 /** One place where a program refers to a file by name. */
@@ -90,9 +91,6 @@ type Loop = {
 
 type Part = { literal: string } | { slot: string };
 
-/** A slot that holds a sign on its own: `${"$"}`. */
-const SIGN_SLOT = /^\s*"([$%]+)"\s*$/;
-
 /**
  * Split a string literal into its text and its `${…}` slots. An escape is the
  * text it writes, and so is a sign in a slot of its own.
@@ -107,14 +105,14 @@ function templateParts(text: string): Part[] {
       i += escape - 1;
       continue;
     }
+    const slot = signSlotAt(text, i);
+    if (slot) {
+      literal += slot.signs;
+      i += slot.length - 1;
+      continue;
+    }
     if (text[i] === "$" && text[i + 1] === "{") {
       const end = findContentTemplateSlotEnd(text, i);
-      const signs = end && SIGN_SLOT.exec(text.slice(i + 2, end))?.[1];
-      if (end !== undefined && signs) {
-        literal += signs;
-        i = end;
-        continue;
-      }
       if (end !== undefined) {
         if (literal) parts.push({ literal });
         literal = "";

@@ -14,6 +14,18 @@ export function signSlot(signs: string): string {
   return `\${"${signs}"}`;
 }
 
+const SIGN_SLOT = /\$\{\s*"([$%]+)"\s*\}/y;
+
+/** The signs in the slot at `at` and its length, when it holds only signs. */
+export function signSlotAt(
+  text: string,
+  at: number,
+): { signs: string; length: number } | undefined {
+  SIGN_SLOT.lastIndex = at;
+  const slot = SIGN_SLOT.exec(text);
+  return slot ? { signs: slot[1]!, length: slot[0].length } : undefined;
+}
+
 /**
  * `text`, which comes directly before a `${` or a `%{`, as the text that can
  * stand there and the signs at its end that cannot. A dollar sign before

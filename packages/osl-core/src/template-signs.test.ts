@@ -170,23 +170,39 @@ describe("a condition in an expression's text", () => {
 });
 
 describe("a sign where text is plain", () => {
-  const input = (suffix: string) => `text "T" {
-  prompt      = "How much?"
-  placeholder = "${suffix}"
+  const input = (attribute: string) => `text "T" {
+  prompt = "How much?"
+  ${attribute}
 }
 `;
 
   it("is text before a brace", async () => {
-    const [text] = await program(input('Such as ${"$"}{5} or 5${"%"}{x}'));
+    const [text] = await program(
+      input('placeholder = "Such as ${"$"}{5} or 5${"%"}{x}"'),
+    );
     expect(text).toMatchObject({ placeholder: "Such as ${5} or 5%{x}" });
   });
 
-  it("does not hide a value, which is reported where it is written", async () => {
-    const source = input('Such as ${"$"}${T.value}');
-    const at = source.split("\n")[2]!.indexOf("${T.value}") + 1;
-    expect((await compileHcl(source)).error).toContain(
-      `survey.osl:3,${at}-${at + 2}: placeholder is plain text`,
-    );
+  // The template, and the value or condition in it.
+  it.each([
+    ['Such as ${"$"}${T.value}', "${T.value}"],
+    ['Such as ${"US$"}${T.value}', "${T.value}"],
+    ['Save 5${"%"}%{if T.answered}x%{endif}', "%{if T.answered}"],
+    ['Save ${"$%"}%{if T.answered}x%{endif}', "%{if T.answered}"],
+  ])("does not hide what follows it: %s", async (template, read) => {
+    const sequence = read.slice(0, 2);
+    for (const attribute of [
+      `placeholder = "${template}"`,
+      `pattern = "${template}"`,
+      `annotations = { "acme/note" = "${template}" }`,
+    ]) {
+      const { error } = await compileHcl(input(attribute));
+      const at = attribute.indexOf(read) + 3;
+      const name = attribute.split(" ")[0]!;
+      expect(error).toContain(`survey.osl:3,${at}-${at + 2}: ${name}`);
+      if (name !== "pattern")
+        expect(error).toContain(`for a literal \`${sequence}\``);
+    }
   });
 });
 
