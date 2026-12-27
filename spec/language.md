@@ -174,7 +174,9 @@ them. Null compares with anything. A cell of a table that declares its
 `columns` has its column's type, as `rows`, `lookupRow` and `lookupRows` give
 it. A `conjoint`'s `.value` is the number of the chosen profile, null when the
 none option was chosen, so the none option is tested with `.none`, never by
-comparing `.value` with text.
+comparing `.value` with text. Comparing it with `0` where the conjoint offers a
+none option is a `medium` warning: a design may number a profile 0, but the none
+option is never 0.
 
 ```hcl invalid low
 table "stores" {
@@ -330,7 +332,9 @@ respondent is taking the survey in) and `session.elapsedSeconds` (the time
 since the respondent started, measured by the host and including time away
 from the screen). Reading anything else from `session`, or `session` or
 `session.device` as a whole, is an error. Each host says which fields it can
-honour.
+honour. Comparing `session.device.type` with any other text, such as
+`"smartphone"`, is a `medium` warning, since the device is never that; a phone
+is `mobile`.
 
 ### Scope
 
