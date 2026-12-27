@@ -2,6 +2,7 @@ import { templateEscapeLength } from "./shared/content.ts";
 import { dynamicFieldInventory } from "./shared/dynamic-fields.ts";
 import { fileCallSource } from "./shared/file-name.ts";
 import { hclExpressionSource } from "./shared/hcl-expression.ts";
+import { templateSlotEnd } from "./shared/template-source.ts";
 import { RESOURCE_KINDS, getResourceKind } from "./resources/index.ts";
 import type { Program, Resource } from "./types.ts";
 
@@ -376,7 +377,7 @@ function serializeQuotedTemplate(value: string): string {
       continue;
     }
 
-    const slotEnd = findTemplateSlotEnd(value, i);
+    const slotEnd = templateSlotEnd(value, i);
     out += escapeQuotedTemplateText(text);
     text = "";
 
@@ -386,50 +387,16 @@ function serializeQuotedTemplate(value: string): string {
       continue;
     }
 
-    out += value.slice(i, slotEnd + 1);
-    i = slotEnd;
+    out += value.slice(i, slotEnd);
+    i = slotEnd - 1;
   }
   out += escapeQuotedTemplateText(text);
 
   return out;
 }
 
-function findTemplateSlotEnd(
-  value: string,
-  slotStart: number,
-): number | undefined {
-  let depth = 1;
-  let quoteChar: '"' | "'" | undefined;
-
-  for (let i = slotStart + 2; i < value.length; i += 1) {
-    const char = value[i];
-    if (quoteChar) {
-      if (char === "\\") {
-        i += 1;
-      } else if (char === quoteChar) {
-        quoteChar = undefined;
-      }
-      continue;
-    }
-
-    if (char === '"' || char === "'") {
-      quoteChar = char;
-      continue;
-    }
-
-    if (char === "{") {
-      depth += 1;
-    } else if (char === "}") {
-      depth -= 1;
-      if (depth === 0) return i;
-    }
-  }
-
-  return undefined;
-}
-
 function escapeQuotedTemplateText(value: string): string {
-  return JSON.stringify(value).slice(1, -1).replace(/%\{/g, "%%{");
+  return JSON.stringify(value).slice(1, -1);
 }
 
 function formatKey(key: string): string {

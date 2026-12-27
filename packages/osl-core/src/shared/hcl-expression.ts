@@ -7,7 +7,14 @@
  * backticks: its templates are quoted strings. `hclExpressionSource` writes
  * every template literal in an expression as a quoted HCL template and leaves
  * the rest of the source as it is.
+ *
+ * In a template literal `${…}` is a slot, `\${` a literal `${`, and `%{if …}`,
+ * `%{else}` and `%{endif}` a condition, as in the string the author wrote. Any
+ * other `%{` is text, and a literal `%{if` is held as `${"%"}{if`.
  */
+import { templateSlotEnd } from "./template-source.ts";
+import { templateEscapeLength } from "./content.ts";
+import { directiveKeyword, signSlot, splitSigns } from "./template-signs.ts";
 
 /** Index of the character that closes a quoted string or template at `start`. */
 function stringEnd(src: string, start: number): number {
@@ -19,7 +26,17 @@ function stringEnd(src: string, start: number): number {
       continue;
     }
     if (char === quote) return i;
-    if (char === "$" && src[i + 1] === "{") {
+    // A quoted string is HCL: an escape opens nothing, and a directive nests
+    // strings as a slot does. Between backticks only `${` opens a slot.
+    const escape = quote === '"' ? templateEscapeLength(src, i) : 0;
+    if (escape > 0) {
+      i += escape - 1;
+      continue;
+    }
+    if (
+      (char === "$" || (char === "%" && quote === '"')) &&
+      src[i + 1] === "{"
+    ) {
       const end = slotEnd(src, i);
       if (end !== undefined) i = end;
     }
@@ -113,13 +130,19 @@ function hclTemplateText(text: string): string {
   return out;
 }
 
-/** The template literal at `start` as a quoted HCL template, and its end. */
-function hclTemplate(
-  src: string,
-  start: number,
-): { text: string; end: number } {
-  let out = '"';
+/** A template literal's decoded text, and each slot's source by its place. */
+type TemplateLiteral = {
+  /** Text and slots in one, the slots as written: `Cost ${price.value}`. */
+  text: string;
+  /** Where in `text` each slot starts, and just past its `}`. */
+  slots: Map<number, number>;
+  /** Index of the closing backtick in the source. */
+  end: number;
+};
+
+function readTemplateLiteral(src: string, start: number): TemplateLiteral {
   let text = "";
+  const slots = new Map<number, number>();
   for (let i = start + 1; i < src.length; i += 1) {
     const char = src[i]!;
     if (char === "\\") {
@@ -128,25 +151,86 @@ function hclTemplate(
       i = escape.end;
       continue;
     }
-    if (char === "`")
-      return { text: `${out}${hclTemplateText(text)}"`, end: i };
-    if (char === "$" && src[i + 1] === "{") {
-      const end = slotEnd(src, i);
-      if (end !== undefined) {
-        // A `$` right before a slot would read as the escape `$${`, so it
-        // is written as a slot of its own.
-        const dollar = text.endsWith("$");
-        out += hclTemplateText(dollar ? text.slice(0, -1) : text);
-        if (dollar) out += '${"$"}';
-        out += `\${${hclExpressionSource(src.slice(i + 2, end))}}`;
-        text = "";
-        i = end;
-        continue;
-      }
+    if (char === "`") return { text, slots, end: i };
+    const end =
+      char === "$" && src[i + 1] === "{" ? slotEnd(src, i) : undefined;
+    if (end !== undefined) {
+      const at = text.length;
+      text += src.slice(i, end + 1);
+      slots.set(at, text.length);
+      i = end;
+      continue;
     }
     text += char;
   }
-  return { text: `${out}${hclTemplateText(text)}"`, end: src.length - 1 };
+  return { text, slots, end: src.length - 1 };
+}
+
+/**
+ * Where in a template literal's text each directive starts, and just past its
+ * `}`. None when they do not pair up: HCL would refuse such a template, so
+ * the text is only text.
+ */
+function directivesIn({ text, slots }: TemplateLiteral): Map<number, number> {
+  const found = new Map<number, number>();
+  const open: string[] = [];
+  for (let i = 0; i < text.length; i += 1) {
+    const slot = slots.get(i);
+    if (slot !== undefined) {
+      i = slot - 1;
+      continue;
+    }
+    const keyword = directiveKeyword(text, i);
+    const end = keyword && templateSlotEnd(text, i);
+    if (!end) continue;
+    const inside = open.at(-1);
+    if (keyword === "if" || keyword === "for") open.push(keyword);
+    else if (keyword === "else" && inside === "if")
+      open[open.length - 1] = "else";
+    else if (
+      (keyword === "endif" && (inside === "if" || inside === "else")) ||
+      (keyword === "endfor" && inside === "for")
+    )
+      open.pop();
+    else return new Map();
+    found.set(i, end);
+    i = end - 1;
+  }
+  return open.length === 0 ? found : new Map();
+}
+
+/** The template literal at `start` as a quoted HCL template, and its end. */
+function hclTemplate(
+  src: string,
+  start: number,
+): { text: string; end: number } {
+  const literal = readTemplateLiteral(src, start);
+  const directives = directivesIn(literal);
+  let out = "";
+  let text = "";
+  /** The text so far, a sign that would run into `opener` in its own slot. */
+  const flush = (opener?: "$" | "%"): void => {
+    const split = opener ? splitSigns(text, opener) : { text, signs: "" };
+    out += hclTemplateText(split.text);
+    if (split.signs) out += signSlot(split.signs);
+    text = "";
+  };
+  for (let i = 0; i < literal.text.length; i += 1) {
+    const slot = literal.slots.get(i);
+    const end = slot ?? directives.get(i);
+    if (end === undefined) {
+      text += literal.text[i];
+      continue;
+    }
+    flush(slot === undefined ? "%" : "$");
+    out +=
+      slot === undefined
+        ? literal.text.slice(i, end)
+        : `\${${hclExpressionSource(literal.text.slice(i + 2, end - 1))}}`;
+    i = end - 1;
+  }
+  flush();
+  return { text: `"${out}"`, end: literal.end };
 }
 
 /**
