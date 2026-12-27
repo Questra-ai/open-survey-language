@@ -9,8 +9,9 @@
   value was not shown, and the sentence did not hold together. It is now kept
   as its own slot, `${"$"}` or `${"%"}`, where it would otherwise make an
   escape, in wording and in expressions, and also where a loop or a list fills
-  in the sign. A condition in an expression's text is written back as a
-  condition; it was written as literal text, so a survey that was written and
+  in the sign. The value or condition is now checked like any other, so a wrong
+  name in it is reported. A condition in an expression's text is written back as
+  a condition; it was written as literal text, so a survey that was written and
   read again meant something else. A literal `%{if` in an expression, written
   `%%{if`, is held as `${"%"}{if`, so that it is not taken for a condition. A
   host that reads the normalized survey shows a slot that holds text as that
