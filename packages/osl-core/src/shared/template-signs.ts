@@ -35,9 +35,13 @@ export function splitSigns(
   text: string,
   opener: "$" | "%",
 ): { text: string; signs: string } {
-  const signs =
-    (opener === "$" ? /\$+$/ : /(?:\$[$%]*)?%+$/).exec(text)?.[0] ?? "";
-  return { text: text.slice(0, text.length - signs.length), signs };
+  // Read back from the end: a pattern would try every start in a long run.
+  let start = text.length;
+  while (text[start - 1] === opener) start -= 1;
+  if (opener === "%" && start < text.length)
+    for (let i = start - 1; text[i] === "$" || text[i] === "%"; i -= 1)
+      if (text[i] === "$") start = i;
+  return { text: text.slice(0, start), signs: text.slice(start) };
 }
 
 /** `text` as it is written directly before a `${` or a `%{`. */
@@ -58,7 +62,8 @@ export function joinTemplate(pieces: readonly string[]): string {
     const opener = piece[0];
     if ((opener === "$" || opener === "%") && piece[1] === "{")
       out = beforeOpener(out, opener);
-    else if (opener === "{" && /[$%]$/.test(out)) out += out.at(-1);
+    else if (opener === "{" && (out.endsWith("$") || out.endsWith("%")))
+      out += out.at(-1);
     out += piece;
   }
   return out;

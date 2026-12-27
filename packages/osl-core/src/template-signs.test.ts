@@ -103,6 +103,15 @@ describe("a sign before a slot or a directive", () => {
     expect(wording).toBe(`Cost \${"$"}\${Q.value}\n5\${"%"}${IF}, $\${x}\n`);
   });
 
+  it("keeps a long run of signs, without trying every start in it", async () => {
+    const signs = "$".repeat(1500) + "%".repeat(1500);
+    const text = `${signs} or \${"${signs}"}${IF}`;
+    const start = performance.now();
+    expect(await held(`"${text}"`)).toEqual([text, `\`${text}\``]);
+    // About 0.1 s; trying every start takes half a minute.
+    expect(performance.now() - start).toBeLessThan(5000);
+  });
+
   it("reads the slot of an expression's template, and the sign beside it", () => {
     expect(parseExpression('`Cost ${"$"}${Q.value}`')).toMatchObject({
       node: {

@@ -11,7 +11,7 @@
  * meaning, one for one so that every position stays the same, and puts the
  * signs back in what the parser returns.
  */
-import { signSlot } from "./template-signs.ts";
+import { joinTemplate } from "./template-signs.ts";
 
 /**
  * The length of the HCL escape at `i`, or 0: `$${` and `%%{` write a literal
@@ -216,23 +216,24 @@ export function holdSigns(
   }
   source += src.slice(from);
 
-  // A held sign directly before an opener or a `{` is one the parser moved
-  // there: in the source it would have been part of a slot or an escape.
-  const beforeOpener = new RegExp(
-    `${dollar}+(?=\\$\\{)|(?:${dollar}[${dollar}${percent}]*)?${percent}+(?=%\\{)`,
-    "g",
-  );
-  const beforeBrace = new RegExp(`([${dollar}${percent}])(?=\\{)`, "g");
+  const heldSigns = new RegExp(`[${dollar}${percent}]+`, "g");
   const codePoint = new RegExp(
     `(\\\\(?:u|U0000))(${code(dollar)}|${code(percent)})`,
     "g",
   );
   const plain = (text: string): string =>
     text
-      .replace(beforeOpener, signSlot)
-      .replace(beforeBrace, "$1$1")
-      .replaceAll(dollar, () => "$")
-      .replaceAll(percent, "%")
+      .replace(heldSigns, (run, at: number) => {
+        const signs = run
+          .replaceAll(dollar, () => "$")
+          .replaceAll(percent, "%");
+        // Signs directly before an opener or a `{` are ones the parser moved
+        // there: in the source they would be part of a slot or an escape.
+        const end = at + run.length;
+        const next = /^[$%]?\{/.exec(text.slice(end, end + 2))?.[0] ?? "";
+        const joined = joinTemplate([signs, next]);
+        return joined.slice(0, joined.length - next.length);
+      })
       // Code points left as written in the source of an expression.
       .replace(
         codePoint,
