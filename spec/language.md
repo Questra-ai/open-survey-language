@@ -239,18 +239,41 @@ written in a list expression. A field that names an element, such as
 reference written as the bare name, never a quoted string; it must name an
 element of the right kind.
 
-A list member is not broadcast: `Q1.selected.label` on a `checkbox` is an
-error, and `[for c in Q1.selected : c.label]` (or the splat
-`Q1.selected[*].label`) reads every label.
+A list is not broadcast: do not write `Q1.selected.label` on a `checkbox`;
+`[for c in Q1.selected : c.label]` (or the splat `Q1.selected[*].label`) reads
+every label. The same holds for [every other list](#fields-of-a-value).
 
 ### Fields of a value
 
 Only a record has fields to read, as in `customer.value.segment` where
 `customer` holds a table's row. Text, a number, and true or false have none; a
 date or a time is text, so it has none either. The one thing read from text
-this way is its `length`. Reading a field from a value that can only be one of
-these is an error, as is reading a field that a known record does not have. A
-value whose type is unknown is not checked.
+this way is its `length`. A list has only its `length` too: its entries may be
+records, but the list is not one. Reading a field from a value that can only be
+one of these is an error, as is reading a field that a known record does not
+have. A value whose type is unknown is not checked.
+
+A field read from a list whose entries do have it, such as `Q1.selected.label`,
+is a warning, not an error: some hosts read it from every entry and others give
+no value, so write which is meant. The verifier gives both ways to write it.
+
+A `for` inside a `for` gives a list of lists, one inner list per outer entry, so
+each entry read from it is a list. Read the inner entries with a second `for`,
+or one of them by index:
+
+```hcl
+var "drinks" {
+  expression = [for row in [1, 2] : [for code in [11, 12] : { row = row, code = code }]]
+}
+
+var "codes" {
+  expression = [for d in drinks.value : [for e in d : e.code]] # not d.code: each d is a list
+}
+```
+
+The `item` of a `forEach` over a list of lists, such as the profiles of each
+choice task, is a list in the same way: write `task.item[0].number`, not
+`task.item.number`.
 
 The label of a chosen answer is read from `.selected`, as in
 `region.selected.label`, because `region.value` is the choice's value alone.

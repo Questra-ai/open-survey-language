@@ -54,7 +54,7 @@ it("reports a field of text, a number or true or false, and defers what may have
     "textOrItem.value.otherText",
     "nothing.value.year",
     "unknown.value.year",
-    "texts.value.label",
+    "texts.value.length",
   ])
     expect(reads(source), source).toEqual([]);
 });
@@ -84,4 +84,49 @@ it("validates known indexed, splatted and lexically bound fields without rejecti
   expect(expressionMemberIssues("Q.selected[0].__proto__", env)).toEqual([
     { member: "__proto__", tables: [] },
   ]);
+});
+it("reports a field read from a list, and how its entries are read", () => {
+  const row: ValueType = { type: "object", fields: { code: "integer" } };
+  const rows: ValueType = { type: "array", items: row };
+  const values: Record<string, ValueType> = {
+    nested: { type: "array", items: rows },
+    flat: { type: "union", options: [rows, "null"] },
+    rowOrRows: { type: "union", options: [row, rows] },
+    unknown: "any",
+    unknowns: { type: "array", items: "any" },
+  };
+  const lists: TypeEnvironment = {
+    resolve: (name) => values[name] ?? "any",
+    call: () => "any",
+  };
+  const reads = (source: string) =>
+    expressionMemberIssues(source, lists).map((i) => [
+      i.member,
+      i.list?.written,
+      i.list?.entries,
+    ]);
+  for (const [source, written, entries] of [
+    ["[for d in nested.value : d.code]", "d", true],
+    ["nested.value[0].code", "nested.value[0]", true],
+    ["nested.value[*].code", undefined, true],
+    ['"Code ${flat.value.code}"', "flat.value", true],
+    ["unknowns.value.code", "unknowns.value", true],
+    // The entries are lists themselves.
+    ["nested.value.code", "nested.value", false],
+  ] as const)
+    expect(reads(source), source).toEqual([["code", written, entries]]);
+  for (const source of [
+    "[for d in flat.value : d.code]",
+    "[for d in nested.value : [for e in d : e.code]]",
+    "[for d in nested.value : d[0].code]",
+    "nested.value[*][0].code",
+    'flat.value["0"].code',
+    "nested.value[0].length",
+    "nested.value.map(d => d[0].code)",
+    "flat.value.slice(0, 1)",
+    "rowOrRows.value.code",
+    "unknown.value.code",
+    "[for d in unknown.value : d.code]",
+  ])
+    expect(reads(source), source).toEqual([]);
 });

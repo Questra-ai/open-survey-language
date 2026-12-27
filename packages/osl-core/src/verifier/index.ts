@@ -1,4 +1,7 @@
-import { expressionMemberIssues } from "../expressions/member-issues.ts";
+import {
+  expressionMemberIssues,
+  type MemberIssue,
+} from "../expressions/member-issues.ts";
 /**
  * Deterministic verifier — orchestrates per-kind rules from `RESOURCE_KINDS`.
  *
@@ -487,27 +490,46 @@ function visitResource(
           (f) => f.path === p && f.reason.includes("does not expose"),
         )
       )
-        for (const { member, tables, plain } of expressionMemberIssues(expr, {
-          // A row of a table that declares its columns has only those.
-          ...resourceTypeEnvironment(
-            scope.resourceScopes,
-            scope.resourceScope,
-            undefined,
-            { tableRows: true, wholeNumbers: true },
-          ),
-          locals,
-          implicitParameterType,
-        }))
+        for (const { member, tables, plain, list } of expressionMemberIssues(
+          expr,
+          {
+            // A row of a table that declares its columns has only those.
+            ...resourceTypeEnvironment(
+              scope.resourceScopes,
+              scope.resourceScope,
+              undefined,
+              { tableRows: true, wholeNumbers: true },
+            ),
+            locals,
+            implicitParameterType,
+          },
+        )) {
+          // The scope check already warns of a list read straight from an
+          // element, `Q1.selected.label`; this finding takes its place.
+          const warned = list
+            ? findings.findIndex(
+                (f) =>
+                  f.path === p &&
+                  f.reason.startsWith(
+                    `member chain "${list.written}.${member}" broadcasts`,
+                  ),
+              )
+            : -1;
+          if (warned >= 0) findings.splice(warned, 1);
           findings.push({
             path: p,
-            level: "low",
+            // Some hosts read a field of a list from each of its entries. Where
+            // the entries have the field, that reading has a meaning.
+            level: list?.entries ? "medium" : "low",
             reason:
+              (list && listMemberReason(member, list)) ??
               undeclaredRowColumn(member, tables, scope) ??
               (plain === undefined
                 ? undefined
                 : `a value that is ${plain} does not expose member "${member}": only a record has fields`) ??
               `expression object does not expose member "${member}"`,
           });
+        }
       const actual = inferExpressionType(expr, {
         ...env,
         locals,
@@ -635,4 +657,16 @@ function verifyAnnotationKeys(
       reason: `annotation key ${JSON.stringify(key)} is not namespaced; the convention is namespace/name, for example "ui/component". The annotation is still valid and preserved`,
     });
   }
+}
+
+/** A field read from a list, with the ways to read it from the list's entries where they have it. */
+function listMemberReason(
+  member: string,
+  { written, entries }: NonNullable<MemberIssue["list"]>,
+): string {
+  const wrong = `${written === undefined ? "a value that is a list" : `\`${written}\` is a list, which`} does not expose member "${member}": only a record has fields`;
+  if (!entries) return wrong;
+  if (written === undefined)
+    return `${wrong}. Read it from one entry of the list, or from each with a \`for\``;
+  return `${wrong}. Read it from one entry, as \`${written}[0].${member}\`, or from each, as \`[for it in ${written} : it.${member}]\``;
 }

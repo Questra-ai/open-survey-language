@@ -480,6 +480,73 @@ var "w" { expression = plain.selected.label == "x" || band.value == 3 }`),
     ]);
   });
 
+  it("reports a field read from a list, in an expression and in a loop's wording", async () => {
+    const survey = (code: string, task: string) => `table "design" {
+  rows    = [{ task = 1, size = 1 }, { task = 1, size = 2 }]
+  columns = { task = "number", size = "number" }
+}
+var "drinks" {
+  expression = [for row in [1, 2] : [for code in [11, 12] : { row = row, code = code }]]
+}
+var "codes" {
+  expression = ${code}
+}
+forEach "tasks" {
+  over = [for t in [1, 2] : lookupRows(design, "task", t)]
+
+  display "intro" {
+    content = "Choice \${${task}} of 2"
+  }
+}`;
+    expect(
+      await findings(
+        survey(
+          "[for d in drinks.value : [for e in d : e.code]]",
+          "tasks.item[0].task",
+        ),
+      ),
+    ).toEqual([]);
+    expect(
+      await findings(
+        survey("[for d in drinks.value : d.code]", "tasks.item.task"),
+      ),
+    ).toEqual([
+      [
+        "program[2].expression",
+        "medium",
+        [
+          '`d` is a list, which does not expose member "code": only a record has fields. Read it from one entry, as `d[0].code`, or from each, as `[for it in d : it.code]`',
+        ],
+      ],
+      [
+        "program[3].body[0].content",
+        "medium",
+        [
+          '`tasks.item` is a list, which does not expose member "task": only a record has fields. Read it from one entry, as `tasks.item[0].task`, or from each, as `[for it in tasks.item : it.task]`',
+        ],
+      ],
+    ]);
+    // No entry has the field either, so there is nothing to read.
+    expect(
+      await findings(survey("drinks.value.code", "tasks.item.offer")),
+    ).toEqual([
+      [
+        "program[2].expression",
+        "low",
+        [
+          '`drinks.value` is a list, which does not expose member "code": only a record has fields',
+        ],
+      ],
+      [
+        "program[3].body[0].content",
+        "low",
+        [
+          '`tasks.item` is a list, which does not expose member "offer": only a record has fields',
+        ],
+      ],
+    ]);
+  });
+
   it("reports a choice value the var cannot hold", async () => {
     expect(
       await findings(`var "v" {

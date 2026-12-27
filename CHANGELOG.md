@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.4
+
+- Reading a field from a list is now reported wherever the value is known to be
+  a list. In `[for d in drinks.value : d.code]`, where `drinks` holds a list of
+  lists, each `d` is a list, and so is `task.item` in a `forEach` over
+  `[for t in [1, 2] : lookupRows(design, "task", t)]`. Both were accepted
+  without a finding. Where the entries of the list have the field, or may have
+  it, this is a warning that names the list and says how to read them:
+  `d[0].code`, or `[for it in d : it.code]`. Where they do not have it either,
+  it is an error, as reading a field a record does not have already was: such a
+  read has no value, and a survey with one was accepted before, so correct it
+  before updating. `length`, an index, a splat and a nested `for` are read as
+  before, and a value that is unknown or may be a record with that field is not
+  reported. See [fields of a value](spec/language.md#fields-of-a-value).
+
 ## 0.3.3
 
 - A dollar sign directly before a value, or a per cent sign directly before a
