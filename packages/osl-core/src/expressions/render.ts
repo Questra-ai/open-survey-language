@@ -7,6 +7,7 @@
  * parentheses.
  */
 import { tokTypes, type TokenType } from "acorn";
+import { quotedTemplateSource } from "../shared/template-source.ts";
 import type { Node } from "./parse.ts";
 
 // ---------------------------------------------------------------------------
@@ -107,7 +108,10 @@ function renderNode(
 
   switch (node.t) {
     case "lit":
-      return JSON.stringify(node.v);
+      // Text with slots is HCL: the strings in a slot are written as they are.
+      return typeof node.v === "string" && /[$%]\{/.test(node.v)
+        ? quotedTemplateSource(node.v)
+        : JSON.stringify(node.v);
     case "ident":
       return node.name;
     case "member": {

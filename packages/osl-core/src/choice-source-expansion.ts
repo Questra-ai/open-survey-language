@@ -20,6 +20,7 @@ import {
   type ChoiceEntry,
   type ChoiceOrder,
 } from "./shared/choice.ts";
+import { escapeTemplateText, joinTemplate } from "./shared/template-signs.ts";
 import type {
   Choice,
   ChoiceListResource,
@@ -989,9 +990,12 @@ function substituteIterator(
       );
       if (parts.includes(undefined)) return { ...node, exprs };
       return literalNode(
-        node.quasis
-          .map((quasi, index) => quasi + (parts[index] ?? ""))
-          .join(""),
+        joinTemplate(
+          node.quasis.flatMap((quasi, index) => [
+            escapeTemplateText(quasi),
+            parts[index] ?? "",
+          ]),
+        ),
       );
     }
     case "lit":
@@ -1003,13 +1007,15 @@ function substituteIterator(
   }
 }
 
-const ITERATOR_REFERENCE =
-  /\$\{\s*([A-Za-z_][A-Za-z0-9_]*)(?:\.(value|label))?\s*\}/g;
+/** An escape, which is literal text, or a reference such as `${y.label}`. */
+const ESCAPE_OR_REFERENCE =
+  /\$\$\{|%%\{|\$\{\s*([A-Za-z_][A-Za-z0-9_]*)(?:\.(value|label))?\s*\}/g;
 
 /**
  * The parser keeps an HCL-style `"${y}"` inside an expression as a plain
  * string, but it means the loop value. Resolve the iterator's references so
- * static exports get concrete labels; other `${…}` pipes stay as authored.
+ * static exports get concrete labels; other `${…}` pipes stay as authored,
+ * and a sign filled in directly before one stays a sign.
  */
 function interpolateIterator(
   text: string,
@@ -1018,15 +1024,18 @@ function interpolateIterator(
   scalar: boolean,
 ): string {
   if (!text.includes("${")) return text;
-  return text.replace(
-    ITERATOR_REFERENCE,
-    (match, name: string, prop: string | undefined) => {
-      if (name !== iterName) return match;
-      if (prop === "label") return choice.label;
-      if (prop === "value" || scalar) return String(choice.value);
-      return match;
-    },
-  );
+  const pieces: string[] = [];
+  let from = 0;
+  for (const match of text.matchAll(ESCAPE_OR_REFERENCE)) {
+    const [written, name, prop] = match;
+    if (name !== iterName || (prop === undefined && !scalar)) continue;
+    pieces.push(
+      text.slice(from, match.index),
+      prop === "label" ? choice.label : String(choice.value),
+    );
+    from = match.index + written.length;
+  }
+  return joinTemplate([...pieces, text.slice(from)]);
 }
 
 function choiceObjectNode(choice: Choice): OslExpressionNode {

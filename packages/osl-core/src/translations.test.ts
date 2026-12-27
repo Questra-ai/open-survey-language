@@ -517,6 +517,61 @@ number "age" {
     ).toMatchObject({ translated: 2, inherited: 1, complete: true });
   });
 
+  it("lets a translation write the sign beside a value its own way", async () => {
+    const p = await program(`metadata {
+  name = "S"
+  locale = "en"
+}
+number "cost" {
+  prompt = "How much did you pay?"
+}
+display "paid" {
+  content = "You paid \${"$"}\${cost.value}."
+}
+`);
+    const fr = (content: string): TranslationFile => ({
+      name: "fr.translations.json",
+      locale: "fr",
+      translations: {
+        "@metadata": { name: "S" },
+        cost: { prompt: "Combien avez-vous payé ?" },
+        paid: { content },
+      },
+    });
+    expect(findings(p, [fr("Vous avez payé ${cost.value} $.")])).toEqual([]);
+    // An escape shows its text, so the value is missing.
+    expect(findings(p, [fr("Vous avez payé $${cost.value}.")])).toMatchObject([
+      { path: 'translations["fr"]["paid"]["content"]', level: "low" },
+    ]);
+  });
+
+  it("compares a slot whose quoted text reads a value or a condition", async () => {
+    const p = await program(`display "paid" {
+  content = "Seen on \${session.device.type}"
+}
+`);
+    const reasons = (added: string) =>
+      findings(p, [
+        {
+          name: "fr.translations.json",
+          locale: "fr",
+          translations: {
+            paid: { content: `Vu ${added} sur \${session.device.type}` },
+          },
+        },
+      ]).flatMap((finding) => finding.reasons);
+    for (const constant of ['${"5%"}', '${"$${x}"}', "${2}"])
+      expect(reasons(constant), constant).toEqual([]);
+    for (const added of [
+      '${"par ${session.locale}"}',
+      '${"par ${nowhere.value}"}',
+      '${"%{if nowhere.answered}x%{endif}"}',
+    ])
+      expect(reasons(added), added).toEqual([
+        expect.stringMatching(/must keep the same references .*; found \$\{"/),
+      ]);
+  });
+
   it("keeps a highlight passage's unit keys, naming the missing and extra ones", async () => {
     const p = await program(`metadata {
   name = "S"

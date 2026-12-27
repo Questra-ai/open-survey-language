@@ -25,6 +25,20 @@ import {
 } from "../shared/content.ts";
 import { decodeLiteralText } from "../shared/literal-text.ts";
 import { HclAttributeError } from "../shared/name-reference.ts";
+import {
+  directiveKeyword,
+  signSlot,
+  splitSigns,
+} from "../shared/template-signs.ts";
+import { templateSlotEnd } from "../shared/template-source.ts";
+
+/** What the one slot that is all of `raw` holds, or undefined. */
+function wholeSlot(raw: string): string | undefined {
+  if (!/^\$\{[\s\S]+\}$/.test(raw)) return undefined;
+  // `${"$"}${price.value}` starts and ends as a slot does, and is two.
+  const end = templateSlotEnd(raw, 0);
+  return end === undefined || end === raw.length ? raw.slice(2, -1) : undefined;
+}
 
 /**
  * If `v` is a whole-string template (`"${expr}"`), strip the wrapper and
@@ -40,9 +54,8 @@ import { HclAttributeError } from "../shared/name-reference.ts";
  */
 export function stripInterp(v: unknown): unknown {
   if (typeof v !== "string") return v;
-  const m = v.match(/^\$\{(.+)\}$/s);
-  if (!m) return v;
-  const inner = m[1]!;
+  const inner = wholeSlot(v);
+  if (inner === undefined) return v;
   if (/^-?\d+(\.\d+)?$/.test(inner)) return Number(inner);
   if (inner === "true") return true;
   if (inner === "false") return false;
@@ -110,10 +123,7 @@ export function unwrapRuntimeExpression(
   }
 
   // Whole-string wrapper: a bare HCL expression.
-  const whole = raw.match(/^\$\{([\s\S]+)\}$/);
-  if (whole) return whole[1]!;
-
-  return quotedStringSource(raw);
+  return wholeSlot(raw) ?? quotedStringSource(raw);
 }
 
 /**
@@ -143,15 +153,21 @@ function quotedStringSource(raw: string): Expression {
  * A quoted HCL template, as hcl2json hands it over (backslash escapes
  * decoded, `$${` and `%%{` kept), as JS template-literal source. Its text is
  * escaped so the template literal reads the same text back, `$${` and `%%{`
- * write the literal `${` and `%{` they stand for, and each slot is kept as
- * written.
+ * write the literal `${` and `%{` they stand for, and each slot and directive
+ * is kept as written. A literal `%{` that would read as a directive, such as
+ * `%{if`, has its sign in a slot of its own, `${"%"}{if`, so that `%{if` is
+ * always a condition.
  */
 function templateLiteralSource(raw: string): Expression {
   let out = "`";
   for (let i = 0; i < raw.length; i += 1) {
     const escape = templateEscapeLength(raw, i);
     if (escape > 0) {
-      out += raw[i] === "$" ? "\\${" : "%{";
+      if (raw[i] === "$") out += "\\${";
+      else if (directiveKeyword(raw, i + 1)) {
+        const { text, signs } = splitSigns(out, "$");
+        out = `${text}${signSlot(`${signs}%`)}{`;
+      } else out += "%{";
       i += escape - 1;
       continue;
     }
@@ -174,10 +190,7 @@ function expressionSourceFromLiteral(raw: unknown): Expression {
   if (typeof raw === "number" || typeof raw === "boolean") return String(raw);
 
   if (typeof raw === "string") {
-    const whole = raw.match(/^\$\{([\s\S]+)\}$/);
-    if (whole) return whole[1]!;
-
-    return quotedStringSource(raw);
+    return wholeSlot(raw) ?? quotedStringSource(raw);
   }
 
   if (Array.isArray(raw)) {

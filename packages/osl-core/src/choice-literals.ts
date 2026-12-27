@@ -11,6 +11,10 @@
  */
 import { parseExpression, type Node } from "./expressions/parse.ts";
 import type { ChoiceValue } from "./shared/choice.ts";
+import {
+  quotedTemplateEnd,
+  quotedTemplateSource,
+} from "./shared/template-source.ts";
 
 export type ExpressionChoiceLabel = {
   /** The choice's value, or a group's key. */
@@ -25,6 +29,7 @@ export type ExpressionChoiceLabel = {
 /** End offset (exclusive) of the string literal that starts at `start`. */
 function stringEnd(source: string, start: number): number {
   const quote = source[start]!;
+  if (quote === '"') return quotedTemplateEnd(source, start);
   for (let i = start + 1; i < source.length; i++) {
     if (source[i] === "\\") i++;
     else if (source[i] === quote) return i + 1;
@@ -286,7 +291,7 @@ export function replaceExpressionLabel(
   if (!entry) return expression;
   return (
     expression.slice(0, entry.start) +
-    JSON.stringify(text) +
+    quotedTemplateSource(text) +
     expression.slice(entry.end)
   );
 }

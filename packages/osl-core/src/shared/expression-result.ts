@@ -4,8 +4,7 @@ import { parseExpression, type Node } from "../expressions/parse.ts";
 const unresolved = Symbol("unresolved");
 function literal(node: Node): unknown {
   if (node.t === "lit") return node.v;
-  // A template with no slot is its text.
-  if (node.t === "tpl" && node.exprs.length === 0) return node.quasis[0] ?? "";
+  if (node.t === "tpl") return literalTemplate(node);
   if (node.t === "unary" && (node.op === "-" || node.op === "+")) {
     const value = literal(node.arg);
     return typeof value === "number"
@@ -27,6 +26,19 @@ function literal(node: Node): unknown {
       : Object.fromEntries(entries);
   }
   return unresolved;
+}
+/**
+ * The text of a template whose slots hold only constant text, such as the
+ * signs in `Type ${"%"}{if x}`; unresolved when it reads a value.
+ */
+function literalTemplate(node: Extract<Node, { t: "tpl" }>): unknown {
+  let text = node.quasis[0] ?? "";
+  for (const [index, slot] of node.exprs.entries()) {
+    if (slot.t !== "lit" || typeof slot.v !== "string" || /[$%]\{/.test(slot.v))
+      return unresolved;
+    text += slot.v + (node.quasis[index + 1] ?? "");
+  }
+  return text;
 }
 /** Inspect literal data without evaluating expressions or calling user code. */
 export function literalExpressionValue(

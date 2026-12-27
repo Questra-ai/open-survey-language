@@ -1,7 +1,7 @@
-import { templateEscapeLength } from "./shared/content.ts";
 import { dynamicFieldInventory } from "./shared/dynamic-fields.ts";
 import { fileCallSource } from "./shared/file-name.ts";
 import { hclExpressionSource } from "./shared/hcl-expression.ts";
+import { quotedTemplateSource } from "./shared/template-source.ts";
 import { RESOURCE_KINDS, getResourceKind } from "./resources/index.ts";
 import type { Program, Resource } from "./types.ts";
 
@@ -230,7 +230,7 @@ function serializeValue(value: unknown, depth: number, key?: string): string {
   if (typeof value === "string") {
     return key && EXPRESSION_KEYS.has(key)
       ? hclExpressionSource(value)
-      : quote(value);
+      : quotedTemplateSource(value);
   }
   if (typeof value === "number" || typeof value === "boolean") {
     return String(value);
@@ -238,7 +238,7 @@ function serializeValue(value: unknown, depth: number, key?: string): string {
   if (value === null) return "null";
   if (Array.isArray(value)) return serializeArray(value, depth, key);
   if (isRecord(value)) return serializeObject(value, depth, key);
-  return quote(String(value));
+  return quotedTemplateSource(String(value));
 }
 
 function serializeArray(
@@ -345,91 +345,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function quote(value: string): string {
-  return `"${serializeQuotedTemplate(value)}"`;
-}
-
 function quoteLiteral(value: string): string {
   return JSON.stringify(value);
-}
-
-/**
- * A template's text between quotes. Slots, directives and the escapes `$${`
- * and `%%{`, which write a literal `${` and `%{`, are written as they are. A
- * directive is what a conditional slot compiles to: `${c ? a : ""}` is held
- * as `%{if c}${a}%{endif}`, and a literal `%{` is held as its escape.
- */
-function serializeQuotedTemplate(value: string): string {
-  let out = "";
-  let text = "";
-
-  for (let i = 0; i < value.length; i += 1) {
-    const escape = templateEscapeLength(value, i);
-    if (escape > 0) {
-      out += escapeQuotedTemplateText(text) + value.slice(i, i + escape);
-      text = "";
-      i += escape - 1;
-      continue;
-    }
-    if ((value[i] !== "$" && value[i] !== "%") || value[i + 1] !== "{") {
-      text += value[i];
-      continue;
-    }
-
-    const slotEnd = findTemplateSlotEnd(value, i);
-    out += escapeQuotedTemplateText(text);
-    text = "";
-
-    if (slotEnd === undefined) {
-      out += value[i] === "$" ? "$${" : "%%{";
-      i += 1;
-      continue;
-    }
-
-    out += value.slice(i, slotEnd + 1);
-    i = slotEnd;
-  }
-  out += escapeQuotedTemplateText(text);
-
-  return out;
-}
-
-function findTemplateSlotEnd(
-  value: string,
-  slotStart: number,
-): number | undefined {
-  let depth = 1;
-  let quoteChar: '"' | "'" | undefined;
-
-  for (let i = slotStart + 2; i < value.length; i += 1) {
-    const char = value[i];
-    if (quoteChar) {
-      if (char === "\\") {
-        i += 1;
-      } else if (char === quoteChar) {
-        quoteChar = undefined;
-      }
-      continue;
-    }
-
-    if (char === '"' || char === "'") {
-      quoteChar = char;
-      continue;
-    }
-
-    if (char === "{") {
-      depth += 1;
-    } else if (char === "}") {
-      depth -= 1;
-      if (depth === 0) return i;
-    }
-  }
-
-  return undefined;
-}
-
-function escapeQuotedTemplateText(value: string): string {
-  return JSON.stringify(value).slice(1, -1).replace(/%\{/g, "%%{");
 }
 
 function formatKey(key: string): string {

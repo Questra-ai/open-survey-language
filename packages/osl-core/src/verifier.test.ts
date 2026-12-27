@@ -1962,6 +1962,12 @@ describe("verifyProgram", () => {
       ).toEqual([]);
     });
 
+    it("reads an escape in the passage as text, not as a slot", () => {
+      expect(
+        findings(highlight("[Type $${x](#type) and [%%{y](#other) there.")),
+      ).toEqual([]);
+    });
+
     it("requires at least two units", () => {
       expect(findings(highlight("Only [one](#one) unit."))).toEqual([
         [

@@ -21,21 +21,15 @@
  */
 import { z } from "zod";
 import { dynamicField } from "./dynamic-fields.ts";
+import { quotedTemplateEnd, templateEscapeLength } from "./template-source.ts";
+
+export { templateEscapeLength } from "./template-source.ts";
 
 export const ContentSchema = dynamicField(z.string(), {
   kind: "content",
   scope: "resource",
 });
 export type Content = z.infer<typeof ContentSchema>;
-
-/**
- * The length of the HCL escape at `i`, or 0: `$${` and `%%{` write a literal
- * `${` and `%{`, so the text they start is not a slot or a directive.
- */
-export function templateEscapeLength(src: string, i: number): number {
-  const three = src.slice(i, i + 3);
-  return three === "$${" || three === "%%{" ? 3 : 0;
-}
 
 /**
  * Collect the inner source of every top-level `${...}` slot in content.
@@ -107,7 +101,11 @@ export function findContentTemplateSlotEnd(
   const n = src.length;
   while (i < n && depth > 0) {
     const c = src[i]!;
-    if (c === '"' || c === "'" || c === "`") {
+    if (c === '"') {
+      i = quotedTemplateEnd(src, i);
+      continue;
+    }
+    if (c === "'" || c === "`") {
       const quote = c;
       i += 1;
       while (i < n) {

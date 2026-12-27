@@ -1,0 +1,27 @@
+metadata {
+  name = "Synthetic signs before values contract"
+}
+number "price" {
+  prompt = "What did the ticket cost, in dollars?"
+}
+radio "member" {
+  prompt = "Are you a member?"
+  choices = [
+    { value = 1, label = "Yes, I save 5${"%"}%{if price.answered} of ${"$"}${price.value}%{endif}" },
+    { value = 2, label = "No, I pay ${"$"}${price.answered ? price.value : 0}" }
+  ]
+}
+var "summary" {
+  type       = "text"
+  expression = "Paid ${"$"}${price.value}, less ${member.value == 1 ? "5%" : "0%"}${price.value > 10 ? "$" : "%"}{x}"
+}
+var "notes" {
+  expression = [for n in [1, 2] : "Ticket ${n}: ${"$"}${price.value}, 5${"%"}%{if n == 1} off%{endif}"]
+}
+display "receipt" {
+  content = <<-EOT
+    You paid ${"$"}${price.value}, and saved ${member.value == 1 ? "5%" : "0%"}.
+    Three signs: ${"$$$"}${price.value}. In US$%{if price.value > 10} and more%{endif}, 5%${price.value}.
+    Type $${name}, 5%%{rate} or ${"$"}{code} as shown.
+  EOT
+}

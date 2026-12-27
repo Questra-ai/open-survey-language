@@ -441,6 +441,40 @@ literal `${` and `%{` they stand for. An expression field written as a
 quoted string with no slot, such as `default = "Costs $${amount}"`, holds
 its text with the escapes decoded.
 
+Because `$${` is the escape, a dollar sign cannot stand directly before a slot:
+`"Cost $${price.value}"` reads "Cost ${price.value}" and shows no price. The
+same goes for a per cent sign directly before a directive, `%{if …}`,
+`%{else}` or `%{endif}`. Write the sign as a slot of its own, `${"$"}` or
+`${"%"}`:
+
+```hcl
+number "price" {
+  prompt = "What did the ticket cost?"
+}
+
+display "receipt" {
+  content = "You paid ${"$"}${price.value}. Members save 5${"%"}%{if price.value > 100} and get a free drink%{endif}."
+}
+```
+
+A per cent sign before a slot (`5%${price.value}`) and a dollar sign before a
+directive (`US$%{if …}`) need nothing, because neither makes an escape.
+Several signs can share a slot: `${"$$"}${price.value}`.
+
+The normalized form keeps such a sign as its own slot wherever it would
+otherwise make an escape with what follows it, and nowhere else. This includes
+a sign at the end of a branch: a sentence with `${big.value ? "20%" : "10%"}`
+in it holds `%{if big.value}20${"%"}%{else}10${"%"}%{endif}`. So in content
+`$${` and `%%{` are always literal text, and any other `${` or `%{` always
+opens a slot or a directive.
+
+An expression field written as a quoted string with a slot or a directive, such
+as `expression = "Cost ${"$"}${price.value}"`, is held between backticks, as
+`` `Cost ${"$"}${price.value}` ``, with the same slots as content. A literal
+`${` is held there as `\${`. A `%{` followed by `if`, `else`, `endif`, `for` or
+`endfor` is always a directive; any other `%{` is literal text, and a literal
+`%{if` is held as `${"%"}{if`.
+
 Raw HTML is not part of content, with three exceptions for what Markdown
 cannot express:
 
@@ -1303,7 +1337,10 @@ are compared as expressions, so spacing, order and repetition do not matter,
 and a translation that adds, drops or changes a reference is an error, because
 it would change what is piped. A slot that is exactly one read of a file, such
 as `${file("logo.png").url}`, is not compared, so a locale can show its own
-file:
+file. Neither is a slot that holds only a constant, such as the sign in
+`${"$"}${price.value}`, so a translation can put the sign where its language
+wants it. Quoted text that itself has a slot or a directive is not a constant,
+and is compared:
 
 ```json
 {

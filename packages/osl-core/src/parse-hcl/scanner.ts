@@ -15,7 +15,10 @@
 import { createTextIndex, type Range } from "../source.ts";
 import { RESOURCE_KINDS } from "../resources/index.ts";
 import { isNestedBodyKind } from "../resources/nested-body.ts";
-import { templateEscapeLength } from "../shared/content.ts";
+import {
+  quotedTemplateEnd,
+  templateSlotEnd,
+} from "../shared/template-source.ts";
 import { unescapeHclString } from "./interp.ts";
 
 export type ScannedBlock = {
@@ -442,81 +445,9 @@ function skipInlineWhitespace(
   return i;
 }
 
-function skipQuotedTemplate(src: string, offset: number): number {
-  let i = offset + 1;
-  while (i < src.length) {
-    const ch = src[i]!;
-    if (ch === "\\") {
-      i += 2;
-      continue;
-    }
-    // `$${` and `%%{` are literal text: what follows is not an expression, so
-    // a `//`, `#` or quote in it is wording, not a comment or a string.
-    const escape = templateEscapeLength(src, i);
-    if (escape) {
-      i += escape;
-      continue;
-    }
-    if (ch === "$" && src[i + 1] === "{") {
-      i = skipTemplateExpression(src, i + 2);
-      continue;
-    }
-    if (ch === '"') return i + 1;
-    i += 1;
-  }
-  return src.length;
-}
-
+/** Past the slot whose body starts at `offset`; the end when nothing closes it. */
 export function skipTemplateExpression(src: string, offset: number): number {
-  let i = offset;
-  let depth = 1;
-  let quoteChar: '"' | "'" | undefined;
-
-  while (i < src.length) {
-    const ch = src[i]!;
-
-    if (quoteChar) {
-      if (ch === "\\") {
-        i += 2;
-        continue;
-      }
-      if (ch === quoteChar) quoteChar = undefined;
-      i += 1;
-      continue;
-    }
-
-    if (ch === '"' || ch === "'") {
-      quoteChar = ch;
-      i += 1;
-      continue;
-    }
-
-    if (ch === "#" || (ch === "/" && src[i + 1] === "/")) {
-      while (i < src.length && src[i] !== "\n") i += 1;
-      continue;
-    }
-
-    if (ch === "/" && src[i + 1] === "*") {
-      i += 2;
-      while (i < src.length - 1 && !(src[i] === "*" && src[i + 1] === "/")) {
-        i += 1;
-      }
-      i = Math.min(src.length, i + 2);
-      continue;
-    }
-
-    if (ch === "{") {
-      depth += 1;
-    } else if (ch === "}") {
-      depth -= 1;
-      i += 1;
-      if (depth === 0) return i;
-      continue;
-    }
-    i += 1;
-  }
-
-  return src.length;
+  return templateSlotEnd(src, offset - 2) ?? src.length;
 }
 
 export type ScannedUnknownBlock = {
@@ -705,7 +636,7 @@ export function skipTriviaLike(src: string, offset: number): number {
   }
 
   if (c === '"') {
-    return skipQuotedTemplate(src, offset);
+    return quotedTemplateEnd(src, offset);
   }
 
   if (c === "<" && src[offset + 1] === "<") {
