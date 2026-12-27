@@ -18,6 +18,7 @@
 import type { Program } from "../resources/index.ts";
 import { assembleProgram } from "./assemble.ts";
 import { scanTopLevelBlocks, type ScannedBlock } from "./scanner.ts";
+import { holdSigns } from "../shared/template-source.ts";
 
 export {
   findMatchingBrace,
@@ -47,13 +48,33 @@ export async function compileHcl(
   return compileHclSource(hcl.trim(), parser);
 }
 
+/**
+ * The parser's tree, with every sign in text where the author wrote it. A
+ * source the parser refuses is read again as written, for its own message.
+ */
+async function parseTree(
+  clean: string,
+  parser: import("../portable.ts").HclParser,
+): Promise<Record<string, unknown>> {
+  const held = holdSigns(clean);
+  if (held) {
+    try {
+      const tree = await parser("survey.osl", held.source);
+      return held.restore(tree) as Record<string, unknown>;
+    } catch {
+      // Reported below, from the source as written.
+    }
+  }
+  return (await parser("survey.osl", clean)) as Record<string, unknown>;
+}
+
 async function compileHclSource(
   clean: string,
   parser: import("../portable.ts").HclParser,
 ): Promise<{ program?: Program; error?: string; parsedTree?: unknown }> {
   let tree: Record<string, unknown>;
   try {
-    tree = (await parser("survey.osl", clean)) as Record<string, unknown>;
+    tree = await parseTree(clean, parser);
   } catch (e) {
     return {
       error: `HCL parse error: ${e instanceof Error ? e.message : String(e)}`,

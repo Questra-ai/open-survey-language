@@ -258,7 +258,10 @@ function templateSequenceRange(
   const start = attr.valueOffset ?? attr.offset;
   const text = source.slice(start, attr.endOffset);
   const escape = fragment[0] === "$" ? "\\$" : "%";
-  const at = text.search(new RegExp(`(?<!${escape})${escape}\\{`));
+  // A sign in a slot of its own (`${"$"}`) is plain text, not a sequence.
+  const at = text.search(
+    new RegExp(`(?<!${escape})${escape}\\{(?!\\s*"[$%]+"\\s*\\})`),
+  );
   if (at < 0) return undefined;
   const before = source.slice(0, start + at);
   const line = before.split("\n").length - 1;

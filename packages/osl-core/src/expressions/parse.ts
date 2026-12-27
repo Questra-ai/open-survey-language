@@ -6,7 +6,11 @@
  * are parsed into a small internal AST.
  */
 import { Parser, tokTypes, type Options, type TokenType } from "acorn";
-import { templateEscapeLength } from "../shared/content.ts";
+import {
+  findContentTemplateSlotEnd,
+  templateEscapeLength,
+} from "../shared/content.ts";
+import { joinTemplate } from "../shared/template-signs.ts";
 import type { Expression } from "../shared/expression.ts";
 import { renderExpressionWith } from "./render.ts";
 
@@ -596,7 +600,13 @@ function escapeTemplateQuotes(src: string): string {
   let i = 0;
   while (i < src.length) {
     const ch = src[i]!;
-    if (ch === "'" || ch === "`") {
+    if (ch === "`") {
+      const literal = escapeTemplateLiteralQuotes(src, i);
+      out += literal.text;
+      i = literal.end;
+      continue;
+    }
+    if (ch === "'") {
       const end = findStringEnd(src, i);
       out += src.slice(i, end + 1);
       i = end + 1;
@@ -609,10 +619,34 @@ function escapeTemplateQuotes(src: string): string {
     }
     const end = findHclStringEnd(src, i);
     if (end === undefined) return out + src.slice(i);
-    out += escapeStringSlots(src.slice(i, end + 1));
+    out += escapeStringSlots(readSignCodePoints(src.slice(i, end + 1)));
     i = end + 1;
   }
   return out;
+}
+
+/** The template literal at `start`, the HCL strings in its slots escaped, and past it. */
+function escapeTemplateLiteralQuotes(
+  src: string,
+  start: number,
+): { text: string; end: number } {
+  let text = "`";
+  let i = start + 1;
+  while (i < src.length) {
+    if (src[i] === "`") return { text: `${text}\``, end: i + 1 };
+    if (src[i] === "$" && src[i + 1] === "{") {
+      const close = findContentTemplateSlotEnd(src, i);
+      if (close !== undefined) {
+        text += `\${${escapeTemplateQuotes(src.slice(i + 2, close))}}`;
+        i = close + 1;
+        continue;
+      }
+    }
+    const length = src[i] === "\\" ? 2 : 1;
+    text += src.slice(i, i + length);
+    i += length;
+  }
+  return { text, end: src.length };
 }
 
 /** The index of the quote that closes the HCL string opening at `start`, slots skipped. */
@@ -658,6 +692,44 @@ function findSlotClose(src: string, from: number): number | undefined {
     i++;
   }
   return undefined;
+}
+
+/** `$`, `%` or `{` written as a code point: `\u0024`, `\U0000007b`. */
+const SIGN_CODE_POINT = /\\(?:u|U0000)(002[45]|007[bB])/y;
+
+/**
+ * A whole HCL string with each `$`, `%` and `{` written as a code point as
+ * the character itself. JavaScript decodes them too, and `"\u0024${x}"` would
+ * then read as the escape `$${x}`: here the sign gets a slot of its own.
+ */
+function readSignCodePoints(string: string): string {
+  if (!/\\[uU]/.test(string)) return string;
+  const pieces: string[] = [];
+  let from = 0;
+  let i = 0;
+  while (i < string.length) {
+    if (string[i] === "\\") {
+      SIGN_CODE_POINT.lastIndex = i;
+      const code = SIGN_CODE_POINT.exec(string);
+      if (code) {
+        pieces.push(
+          string.slice(from, i),
+          String.fromCharCode(parseInt(code[1]!, 16)),
+        );
+        from = i + code[0].length;
+      }
+      i += code ? code[0].length : 2;
+      continue;
+    }
+    const escape = templateEscapeLength(string, i);
+    const opens = /^[$%]\{/.test(string.slice(i, i + 2));
+    if (escape === 0 && opens) {
+      pieces.push(string.slice(from, i));
+      from = i;
+      i = findSlotClose(string, i + 2)! + 1;
+    } else i += escape || 1;
+  }
+  return joinTemplate([...pieces, string.slice(from)]);
 }
 
 /** A whole HCL string, quotes included, with each slot's backslashes and quotes escaped. */
