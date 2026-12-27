@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.2
 
 - Two comparisons with a value that is never held are now warnings. Comparing
   `session.device.type` with text other than `"desktop"`, `"tablet"` or
