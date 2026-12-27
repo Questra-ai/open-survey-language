@@ -30,6 +30,7 @@ import { memberAvailableOn } from "../resources/definition.ts";
 import { getResourceKind } from "../resources/index.ts";
 import { checkTableColumnReferences } from "./table-columns.ts";
 import { checkArgumentTypes } from "./argument-types.ts";
+import { checkValuesNeverHeld } from "./values-never-held.ts";
 import { checkFunctionCalls } from "./function-calls.ts";
 import { scopeHasName, scopeLookupKind } from "./scope.ts";
 import { checkLoopIndexes } from "./loop-index.ts";
@@ -125,21 +126,40 @@ export function checkExpressionScope(
   // exposes (`.presented` / `.value` / `.answered`).
   checkLoopIndexes(expr, path, scope, findings, extraBuiltins);
   checkElementReads(node, path, scope, findings, extraBuiltins);
-  if (scope.resourceScopes && scope.resourceScope)
+  if (scope.resourceScopes && scope.resourceScope) {
+    // The type checks read the cells of a table that declares its columns.
+    const env = resourceTypeEnvironment(
+      scope.resourceScopes,
+      scope.resourceScope,
+      undefined,
+      { tableRows: true, wholeNumbers: true },
+    );
     checkArgumentTypes(
       node,
       path,
-      // The type checks read the cells of a table that declares its columns.
-      resourceTypeEnvironment(
-        scope.resourceScopes,
-        scope.resourceScope,
-        undefined,
-        { tableRows: true, wholeNumbers: true },
-      ),
+      env,
       findings,
       extraBuiltins,
       opts.root ?? "field",
     );
+    checkValuesNeverHeld(
+      node,
+      path,
+      env,
+      (name) => {
+        const resolved = resolveScopedName(scope, name);
+        const resource =
+          resolved === undefined
+            ? undefined
+            : scope.resourceScopes?.resources.get(resolved);
+        if (resource?.kind !== "var") return undefined;
+        const read = parseExpression(resource.expression);
+        return read.ok ? read.node : undefined;
+      },
+      findings,
+      extraBuiltins,
+    );
+  }
   const refs = collectReferences(
     node,
     (name) => scopeLookupKind(scope, name) === "forEach",

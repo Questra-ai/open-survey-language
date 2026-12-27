@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.2
+
+- Two comparisons with a value that is never held are now warnings. Comparing
+  `session.device.type` with text other than `"desktop"`, `"tablet"` or
+  `"mobile"`, such as `"smartphone"`, never finds a respondent, and the message
+  gives the word to use. Comparing a `conjoint`'s `.value` with `0`, where it
+  offers a none option, does not find the respondents who chose none, whose
+  value is null: read `.none`. `==`, `!=` and `contains` are read, also through a
+  var or a `for` that only copies the value. No survey is rejected that was
+  accepted before.
+
 ## 0.3.1
 
 - Reading a field from text, a number, or true or false is now an error, as

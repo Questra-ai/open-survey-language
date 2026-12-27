@@ -23,6 +23,8 @@ export type SessionMemberSpec = {
   signature: string;
   description: string;
   type: ValueType;
+  /** Every value the field can hold, where the specification lists them all. */
+  values?: readonly string[];
 };
 
 /** Every field of `session`, in the order the reference lists them. */
@@ -33,6 +35,7 @@ export const SESSION_MEMBER_SPECS: ReadonlyArray<SessionMemberSpec> = [
     description:
       'The kind of device the respondent is using: `"desktop"`, `"tablet"` or `"mobile"`.',
     type: "string",
+    values: ["desktop", "tablet", "mobile"],
   },
   {
     name: "device.os",
