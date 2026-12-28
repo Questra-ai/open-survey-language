@@ -116,7 +116,7 @@ describe("checkbox aligned contract", () => {
       ).toBeTruthy();
     }
   });
-  it("distinguishes pending, empty, skipped and auto-set", () => {
+  it("reads nothing picked as unanswered, shown or not", () => {
     for (const presented of [true, false]) {
       expect(CheckboxAnswerSchema.parse({ ...empty, presented })).toEqual({
         ...empty,
@@ -129,7 +129,7 @@ describe("checkbox aligned contract", () => {
           value: [],
           answered: true,
         }).success,
-      ).toBe(true);
+      ).toBe(false);
       const values = [false, 0, "", 1, "1", true, "true"];
       expect(
         CheckboxAnswerSchema.safeParse({
@@ -245,7 +245,7 @@ it("checks resolved membership, count bounds, exclusivity and per-choice auxilia
   expect(
     checkboxAnswerSchemaFor({ optional: true }, choices).safeParse(answer([]))
       .success,
-  ).toBe(true);
+  ).toBe(false);
   expect(() => checkboxAnswerSchemaFor({ min: 3, max: 1 }, choices)).toThrow();
   expect(() =>
     checkboxAnswerSchemaFor({}, [choices[0]!, choices[0]!]),

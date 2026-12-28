@@ -32,7 +32,7 @@ const answer = {
   value: {
     schema: z.array(ChoiceValueSchema).nullable(),
     description:
-      "The picked values in the order picked; null before submission, [] for a submitted empty selection on an optional question.",
+      "The picked values in the order picked; null when nothing is picked, including an optional question submitted empty.",
     example: "pick.value",
     type: (resource: CheckboxResource, ctx: OutputContext) =>
       unionType(arrayType(choiceValueType(resource, ctx)), "null"),
@@ -60,8 +60,9 @@ export const checkboxOutputs = {
  * Structural, not a transport or respondent server. Hosts validate resolved
  * membership, visibility, bounds, exclusivity and required other text before
  * publishing a snapshot.
- * Empty arrays are structurally representable for optional questions; use
- * checkboxAnswerSchemaFor to enforce requiredness and bounds for a declaration.
+ * An optional question submitted with nothing picked is unanswered: its value is
+ * null, never an empty array. Use checkboxAnswerSchemaFor to enforce bounds for a
+ * declaration.
  * @public */
 export const CheckboxAnswerSchema = outputSchema({
   ...answer,
@@ -72,10 +73,9 @@ export const CheckboxAnswerSchema = outputSchema({
   const issue = (path: string, message: string) =>
     ctx.addIssue({ code: "custom", path: [path], message });
   if (answer.answered !== submitted)
-    issue(
-      "answered",
-      "answered must reflect submitted selections (including empty)",
-    );
+    issue("answered", "answered must be true exactly when something is picked");
+  if (answer.value?.length === 0)
+    issue("value", "nothing picked is null, not an empty list");
   if (!submitted && answer.selected.length)
     issue("selected", "unanswered snapshots must have empty selected");
   if (submitted) {

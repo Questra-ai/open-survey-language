@@ -74,11 +74,11 @@ describe("checkbox positive minimum and optional empty answers", () => {
   it.each([
     [{}, [], false],
     [{}, ["a"], true],
-    [{ optional: true }, [], true],
+    [{ optional: true }, [], false],
     [{ min: 2 }, [], false],
     [{ min: 2 }, ["a"], false],
     [{ min: 2 }, ["a", "b"], true],
-    [{ min: 2, optional: true }, [], true],
+    [{ min: 2, optional: true }, [], false],
     [{ min: 2, optional: true }, ["a"], false],
     [{ min: 2, optional: true }, ["a", "b"], true],
     [{ max: 1, optional: true }, ["a", "b"], false],
@@ -92,7 +92,12 @@ describe("checkbox positive minimum and optional empty answers", () => {
     ).toBe(valid);
   });
   it("preserves structural pending snapshots", () => {
-    expect(CheckboxAnswerSchema.safeParse(answer([])).success).toBe(true);
+    expect(CheckboxAnswerSchema.safeParse(answer([])).success).toBe(false);
+    expect(
+      checkboxAnswerSchemaFor({ optional: true }, choices).safeParse(
+        answer(null),
+      ).success,
+    ).toBe(true);
     const schema = checkboxAnswerSchemaFor({ min: 2, max: 2 }, choices);
     expect(schema.safeParse(answer(null)).success).toBe(true);
     expect(schema.safeParse({ ...answer(null), answered: true }).success).toBe(
