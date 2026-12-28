@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0
 
 - An optional `checkbox` submitted with nothing picked is unanswered: `value` is
   null and `answered` is false. The specification said `value` was `[]` and
