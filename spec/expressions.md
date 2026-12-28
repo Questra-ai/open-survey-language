@@ -244,7 +244,7 @@ Kind: property. On: `text`, `number`, `date`, `time`, `textList`, `numberList`, 
 
 **radio**: The picked value, or null. Example: `pick.value`.
 
-**checkbox**: The picked values in the order picked; null before submission, [] for a submitted empty selection on an optional question. Example: `pick.value`.
+**checkbox**: The picked values in the order picked; null when nothing is picked, including an optional question submitted empty. Example: `pick.value`.
 
 **rank**: The ranked values in rank order, or null. Example: `order.value[0]`.
 

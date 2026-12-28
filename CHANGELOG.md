@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- An optional `checkbox` submitted with nothing picked is unanswered: `value` is
+  null and `answered` is false. The specification said `value` was `[]` and
+  `answered` was true, which made it the one question where leaving it blank
+  counted as an answer, so `sports.value == null` missed a respondent who
+  continued without a pick. `CheckboxAnswerSchema` and `checkboxAnswerSchemaFor`
+  now refuse an empty `value`; a host that records `[]` should record null.
+  `selected` is `[]` as before, and `default = []` still starts an optional
+  question empty. See [checkbox outputs](spec/elements/checkbox.md#outputs).
+
 ## 0.3.4
 
 - Reading a field from a list is now reported wherever the value is known to be

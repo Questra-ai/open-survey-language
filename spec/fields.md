@@ -282,7 +282,7 @@ Output members: [value](expressions.md#value), [selected](expressions.md#selecte
 
 Output schema: [checkbox](outputs/checkbox.json). Cross-field refinements remain normative in the resource module.
 
-- **value**: The picked values in the order picked; null before submission, [] for a submitted empty selection on an optional question. Example: `pick.value`.
+- **value**: The picked values in the order picked; null when nothing is picked, including an optional question submitted empty. Example: `pick.value`.
 
 - **selected**: The picked choices as `{ value, label, otherText }` records in the order picked; [] when unanswered. Each remaining pick is ordered by when it was last made. Example: `pick.selected[0].otherText`.
 
