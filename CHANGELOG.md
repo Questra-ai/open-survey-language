@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- A choice or a loop's pass is no longer kept or left out by comparing a value
+  with text that has an answer in it. In
+  `[for c in trees.choices : c if c.value != "s${Skip.value}"]` and
+  `except(trees.choices, ["s${Skip.value}"])` the text was compared as it is
+  written, `s${Skip.value}`, which no choice has, so every choice was shown and
+  nothing reported it. In a `for`, the comparison is now each choice's `when`.
+  `except` is reported to the host as a list that cannot be resolved in
+  advance, as it already was with `except(trees.choices, [Skip.value])`, so a
+  host that has no other way to build it now says so. The same applies to a
+  text with a condition in it (`%{if …}`). Literal text is compared as before,
+  and the verifier's findings do not change.
+
 ## 0.3.4
 
 - Reading a field from a list is now reported wherever the value is known to be

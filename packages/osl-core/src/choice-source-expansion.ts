@@ -335,6 +335,12 @@ function expandExceptChoices(
         "except() exclude argument must be a literal value or array of literal values",
     };
   }
+  if (flattenChoices(source.choices).some(({ value }) => !isSettled(value))) {
+    return {
+      kind: "unsupported",
+      reason: "except() source has a choice whose value depends on an answer",
+    };
+  }
 
   return {
     kind: "static",
@@ -493,29 +499,24 @@ function terminateFromLiteral(
   };
 }
 
+/**
+ * Whether a literal is known when the survey is written. Text with a slot or a
+ * directive in it, such as `"s${Q1.value}"`, is known only once the respondent
+ * has answered. The escapes `$${` and `%%{` are text.
+ */
+function isSettled(value: unknown): boolean {
+  return (
+    typeof value !== "string" ||
+    !/[$%]\{/.test(value.replace(/\$\$\{|%%\{/g, ""))
+  );
+}
+
 /** Literal choice values from `99` or `[9, 10]`. */
 function literalChoiceValues(node: OslExpressionNode): Set<string> | null {
-  if (node.t === "lit") {
-    if (
-      typeof node.v === "string" ||
-      typeof node.v === "number" ||
-      typeof node.v === "boolean"
-    ) {
-      return new Set([choiceValueKey(node.v)]);
-    }
-    return null;
-  }
-  if (node.t !== "arr") return null;
+  const items = node.t === "arr" ? node.items : [node];
   const values = new Set<string>();
-  for (const item of node.items) {
-    if (
-      item.t !== "lit" ||
-      (typeof item.v !== "string" &&
-        typeof item.v !== "number" &&
-        typeof item.v !== "boolean")
-    ) {
-      return null;
-    }
+  for (const item of items) {
+    if (item.t !== "lit" || item.v === null || !isSettled(item.v)) return null;
     values.add(choiceValueKey(item.v));
   }
   return values;
@@ -640,6 +641,8 @@ function tryFoldBoolean(node: OslExpressionNode): boolean | undefined {
     if (
       node.left.t === "lit" &&
       node.right.t === "lit" &&
+      isSettled(node.left.v) &&
+      isSettled(node.right.v) &&
       (node.op === "==" ||
         node.op === "!=" ||
         node.op === "===" ||
@@ -708,9 +711,8 @@ function tryFoldContainsCall(
   if (
     !haystack ||
     needle.t !== "lit" ||
-    (typeof needle.v !== "string" &&
-      typeof needle.v !== "number" &&
-      typeof needle.v !== "boolean")
+    needle.v === null ||
+    !isSettled(needle.v)
   ) {
     return undefined;
   }

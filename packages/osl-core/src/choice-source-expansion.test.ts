@@ -685,6 +685,59 @@ describe("expandChoiceSource except()", () => {
   });
 });
 
+describe("expandChoiceSource with a value made from an answer", () => {
+  const ctx = registry();
+  ctx.choiceLists.set("trees", {
+    kind: "choiceList",
+    name: "trees",
+    choices: [
+      { value: "s1", label: "Fern" },
+      { value: "s2", label: "Moss" },
+    ],
+  });
+  const expand = (expression: string) =>
+    expandChoiceSource({ kind: "expression", expression }, ctx);
+  const made = '"s${Skip.value}"';
+
+  it.each([
+    [`c.value != ${made}`, `"s1" != ${made}`],
+    [`!contains([${made}, "s9"], c.value)`, `contains([${made}, "s9"], "s1")`],
+    [`!contains(["s8", c.value], ${made})`, `contains(["s8", "s1"], ${made})`],
+    ['c.value != "%{if Skip.answered}s1%{endif}"', "if Skip.answered"],
+  ])("leaves the filter %s to each choice", (filter, when) => {
+    const result = expand(`[for c in trees.choices : c if ${filter}]`);
+    expect(result.kind).toBe("static");
+    if (result.kind !== "static") return;
+    expect(result.choices.map((c) => c.value)).toEqual(["s1", "s2"]);
+    expect(result.choices[0]?.when).toContain(when);
+    expect(result.choices[1]?.when).toBeDefined();
+  });
+
+  it.each([made, `[${made}]`, `["s1", ${made}]`])(
+    "does not settle except(…, %s)",
+    (excluded) => {
+      expect(expand(`except(trees.choices, ${excluded})`).kind).toBe(
+        "unsupported",
+      );
+    },
+  );
+
+  it("does not settle except() over a choice with such a value", () => {
+    expect(
+      expand(`except([{ value = ${made}, label = "Own" }], ["s1"])`).kind,
+    ).toBe("unsupported");
+  });
+
+  it("settles literal text, an escaped slot among it", () => {
+    const result = expand(
+      'except([{ value = "a$${b}", label = "A" }, { value = "c", label = "C" }], ["a$${b}"])',
+    );
+    expect(result.kind).toBe("static");
+    if (result.kind !== "static") return;
+    expect(result.choices.map((c) => c.value)).toEqual(["c"]);
+  });
+});
+
 describe("expandChoiceSource inline choice object flags", () => {
   it("preserves otherSpecify and terminate shorthands", () => {
     const result = expandChoiceSource(
