@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.1
 
 - A choice or a loop's pass is no longer kept or left out by comparing a value
   with text that has an answer in it. In
@@ -13,6 +13,17 @@
   host that has no other way to build it now says so. The same applies to a
   text with a condition in it (`%{if …}`). Literal text is compared as before,
   and the verifier's findings do not change.
+
+## 0.4.0
+
+- An optional `checkbox` submitted with nothing picked is unanswered: `value` is
+  null and `answered` is false. The specification said `value` was `[]` and
+  `answered` was true, which made it the one question where leaving it blank
+  counted as an answer, so `sports.value == null` missed a respondent who
+  continued without a pick. `CheckboxAnswerSchema` and `checkboxAnswerSchemaFor`
+  now refuse an empty `value`; a host that records `[]` should record null.
+  `selected` is `[]` as before, and `default = []` still starts an optional
+  question empty. See [checkbox outputs](spec/elements/checkbox.md#outputs).
 
 ## 0.3.4
 

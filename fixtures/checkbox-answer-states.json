@@ -57,10 +57,10 @@
     "answered": false,
     "presented": false
   },
-  "empty": {
-    "value": [],
+  "submittedEmpty": {
+    "value": null,
     "selected": [],
-    "answered": true,
+    "answered": false,
     "presented": true
   },
   "autoSet": {

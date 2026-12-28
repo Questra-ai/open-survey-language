@@ -58,21 +58,25 @@ Its human-readable fields are translated in a
 
 | Output           | What it is                                                                                                                          |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `value`          | The picked values in the order picked, or null. An optional submitted empty answer is `[]`.                                         |
+| `value`          | The picked values in the order picked; null when nothing is picked.                                                                 |
 | `selected`       | The picked choices as `{ value, label, otherText }` records, in the order picked; `[]` when unanswered.                             |
 | `choices`        | Its choices and groups in the order written, with their settings.                                                                   |
 | `shown`          | Its choices in the order this respondent saw them, groups opened in place.                                                          |
-| `answered`       | An answer (including an empty one) was submitted.                                                                                   |
+| `answered`       | At least one choice was picked.                                                                                                     |
 | `presented`      | The question was shown.                                                                                                             |
 | `elapsedSeconds` | Seconds spent on the screen showing this element from render to submission across visits; null when not presented or not submitted. |
 
 | State                           | `value`       | `selected`          | `answered` |
 | ------------------------------- | ------------- | ------------------- | ---------- |
 | Not answered, or skipped        | null          | `[]`                | false      |
-| Submitted empty (optional only) | `[]`          | `[]`                | true       |
+| Submitted empty (optional only) | null          | `[]`                | false      |
 | Submitted picks                 | nonempty list | one record per pick | true       |
 
-`value` and `selected` have the same length and order, with no value twice.
+An optional question submitted with nothing picked is unanswered, so
+`sports.value == null` shows a follow-up to everyone who left it blank.
+
+When something is picked, `value` and `selected` have the same length and
+order, with no value twice.
 When a respondent changes their mind, each remaining pick is ordered by when it
 was last made. The picks in the order shown are
 `[for c in sports.shown : c if contains(sports.value, c.value)]`. A write-in is
