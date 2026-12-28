@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The verifier now warns when `contains` looks for a number in a list of
+  records with numeric `value` fields. The warning shows how to compare the
+  codes explicitly. Existing surveys keep their behavior.
+
 ## 0.4.1
 
 - A choice or a loop's pass is no longer kept or left out by comparing a value
