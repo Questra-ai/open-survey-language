@@ -31,6 +31,46 @@ text "followUp" {
 }`;
 const at = "program[3].validation[0].expression";
 
+describe("membership of a list of records with numeric codes", () => {
+  const probe = (from: string, test: string) => `pick "Paint" {
+  from = ${from}
+}
+quota "Stock" {
+  cell "blue" {
+    when = contains(${test})
+    limit = 3
+  }
+}`;
+  const colors =
+    '[{ value = 1, label = "Blue" }, { value = 2, label = "Red" }]';
+
+  it("warns when a number is compared to whole records after filtering", async () => {
+    expect(
+      await findings(
+        probe(`[for c in ${colors} : c if c.value > 0]`, "Paint.value, 2"),
+      ),
+    ).toEqual([
+      [
+        "program[1].cells[0].when",
+        "medium",
+        [
+          "`Paint.value` holds records and `2` is a number. To compare their numeric codes, use `contains([for item in Paint.value : item.value], 2)`.",
+        ],
+      ],
+    ]);
+  });
+
+  it("allows projections, numeric pools, whole records and lists that may contain numbers", async () => {
+    for (const [from, test] of [
+      [colors, "[for c in Paint.value : c.value], 2"],
+      ["[for c in " + colors + " : c.value]", "Paint.value, 2"],
+      [colors, "Paint.value, Paint.value[0]"],
+      ["[for n in [1, 2] : n == 1 ? {value = n} : n]", "Paint.value, 2"],
+    ] as const)
+      expect(await findings(probe(from, test))).toEqual([]);
+  });
+});
+
 describe("a membership test on text is a type error, with regex as a hint", () => {
   it("reports contains on text, with regex as the alternative", async () => {
     expect(await findings(rule(`contains(email.value, "@")`))).toEqual([

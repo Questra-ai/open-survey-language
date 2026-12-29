@@ -6,6 +6,12 @@ Gives each respondent some items from a list: products to evaluate, concepts
 to rate, or one version of a research design for a MaxDiff, a conjoint or any
 other repeated exercise. Its output is always a list.
 
+A pick from choices holds the whole choice records. To check whether the
+draw includes a particular code, compare the codes explicitly, as in
+`contains([for product in productPool.value : product.value], 2)`.
+The verifier warns when `contains` looks for a number directly in a list
+known to hold records with numeric `value` fields.
+
 ## Fields
 
 ```hcl

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The verifier now warns when `contains` looks for a number in a list of
+  records with numeric `value` fields. The warning shows how to compare the
+  codes explicitly. Existing surveys keep their behavior.
+
 ## 0.5.0
 
 - OSL is on npm, as `@questra/osl`: `npm install @questra/osl`. Each release from

@@ -457,7 +457,28 @@ export function checkArgumentTypes(
     if (!list) return;
     const listType = type(list);
     if (!options(listType).every(isList)) return;
-    if (!knownAndNot(elementType(listType), isList)) return;
+    const items = elementType(listType);
+    // A list of coded records still holds whole records, even when drawn
+    // from choices. Suggest a projection only if every item has that code.
+    if (
+      fn === "contains" &&
+      options(given).every((value) => scalarKind(value) === "number") &&
+      options(items).every(
+        (item) =>
+          typeof item === "object" &&
+          item.type === "object" &&
+          !item.element &&
+          scalarKind(item.fields.value ?? "any") === "number",
+      )
+    ) {
+      const source = renderExpression(list);
+      const code = renderExpression(argument);
+      return report(
+        `\`${source}\` holds records and \`${code}\` is a number. To compare their numeric codes, use \`contains([for item in ${source} : item.value], ${code})\`.`,
+        "medium",
+      );
+    }
+    if (!knownAndNot(items, isList)) return;
     if (!options(given).every(isList)) return;
     typeError(
       `${fn}() takes one item of its ${position(expected.itemOf)} argument, \`${renderExpression(list)}\`, as its ${nth} argument`,

@@ -1,0 +1,31 @@
+{
+  "source": "pick \"Swatch\" {\n  from = [{ value = 1, label = \"Red\" }, { value = 2, label = \"Blue\" }]\n}\nvar \"hasBlue\" {\n  expression = contains([for s in Swatch.value : s.value], 2)\n}\n",
+  "member": "value",
+  "memberOffset": 146,
+  "hoverOffset": 147,
+  "referenceOffset": 141,
+  "expectedType": "choice record",
+  "forbidden": ["label", "answered", "presented"],
+  "invalid": "pick \"Swatch\" {\n  from = [{ value = 1, label = \"Red\" }, { value = 2, label = \"Blue\" }]\n}\nvar \"hasBlue\" {\n  expression = contains(Swatch.value, 2)\n}\n",
+  "errorText": "holds records",
+  "expectedDiagnostics": [
+    {
+      "range": {
+        "start": {
+          "line": 4,
+          "character": 15
+        },
+        "end": {
+          "line": 4,
+          "character": 40
+        }
+      },
+      "severity": "warning",
+      "source": "osl-verify",
+      "code": "medium",
+      "message": "`Swatch.value` holds records and `2` is a number. To compare their numeric codes, use `contains([for item in Swatch.value : item.value], 2)`.",
+      "start": 120,
+      "end": 145
+    }
+  ]
+}
