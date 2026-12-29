@@ -75,7 +75,7 @@ jobs:
           mkdir -p out
           npm pack --ignore-scripts --pack-destination out
           # A stable name for "whatever tonight's build is".
-          cp "out/questra-ai-osl-$VERSION.tgz" out/questra-ai-osl-nightly.tgz
+          cp "out/questra-osl-$VERSION.tgz" out/questra-osl-nightly.tgz
       - name: Checksums
         working-directory: out
         run: sha256sum * > SHA256SUMS && cat SHA256SUMS
@@ -88,7 +88,7 @@ jobs:
           **Unstable.** Main as of \`$sha\`, built $(date -u +%Y-%m-%dT%H:%MZ). Not a release: the language and its
           diagnostics may change in the next build. Pin a \`v*\` release for anything that must keep working.
 
-          Version \`$VERSION\`. \`questra-ai-osl-nightly.tgz\` is the same file under a name that does not change.
+          Version \`$VERSION\`. \`questra-osl-nightly.tgz\` is the same file under a name that does not change.
           Verify a download with \`sha256sum -c SHA256SUMS\`.
           EOF
           gh release delete nightly --yes --cleanup-tag 2>/dev/null || true

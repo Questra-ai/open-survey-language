@@ -18,8 +18,8 @@ import {
   type TranslationReport,
   type Resource,
   type VerifierResult,
-} from "@questra-ai/osl/core";
-import { createLanguageService } from "@questra-ai/osl/language-service";
+} from "@questra/osl/core";
+import { createLanguageService } from "@questra/osl/language-service";
 
 export async function compileAndVerify(file: string) {
   const source = await readFile(file, "utf8");

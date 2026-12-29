@@ -6,6 +6,15 @@
   records with numeric `value` fields. The warning shows how to compare the
   codes explicitly. Existing surveys keep their behavior.
 
+## 0.5.0
+
+- OSL is on npm, as `@questra/osl`: `npm install @questra/osl`. Each release from
+  this one on is published there as well as on GitHub.
+- The package was named `@questra-ai/osl`. Rename it in your dependencies and
+  imports; its entry points are the same. The release tarball is now
+  `questra-osl-X.Y.Z.tgz`, and the nightly one `questra-osl-nightly.tgz`.
+- The language, its diagnostics and its answers do not change.
+
 ## 0.4.1
 
 - A choice or a loop's pass is no longer kept or left out by comparing a value

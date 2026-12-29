@@ -10,7 +10,8 @@ import { fileURLToPath } from "node:url";
 const manifest = JSON.parse(await readFile("package.json", "utf8"));
 
 test("root exports resolve to built bundles with declarations", async () => {
-  assert.equal(manifest.private, true);
+  assert.equal(manifest.private, undefined);
+  assert.equal(manifest.publishConfig.access, "public");
   assert.equal(manifest.license, "Apache-2.0");
   assert.deepEqual(Object.keys(manifest.exports), [
     "./core",
@@ -20,8 +21,8 @@ test("root exports resolve to built bundles with declarations", async () => {
     "./browser-parser/parser.wasm.gz",
     "./package.json",
   ]);
-  const core = await import("@questra-ai/osl/core");
-  const service = await import("@questra-ai/osl/language-service");
+  const core = await import("@questra/osl/core");
+  const service = await import("@questra/osl/language-service");
   const source = await readFile("examples/research.osl", "utf8");
   const compiled = await core.compileHcl(source);
   assert.equal(compiled.error, undefined);
@@ -41,7 +42,7 @@ test("root exports resolve to built bundles with declarations", async () => {
 });
 
 test("root core export carries annotations and the translation APIs", async () => {
-  const core = await import("@questra-ai/osl/core");
+  const core = await import("@questra/osl/core");
   const annotated = core.ProgramSchema.parse(
     (await core.compileHcl(await readFile("examples/annotations.osl", "utf8")))
       .program,
@@ -71,7 +72,7 @@ test("root core export carries annotations and the translation APIs", async () =
 });
 
 test("root core export lists the files a definition refers to", async () => {
-  const core = await import("@questra-ai/osl/core");
+  const core = await import("@questra/osl/core");
   const program = core.ProgramSchema.parse(
     (
       await core.compileHcl(
@@ -97,16 +98,15 @@ test("root browser parser export parses with the shipped WebAssembly", async () 
   assert.equal(manifest.peerDependenciesMeta["monaco-editor"].optional, true);
   // The entry loads the Go runtime shim itself; the gzip-compressed parser is
   // the file a bundler serves for `…/browser-parser/parser.wasm.gz`.
-  const { createBrowserParser } =
-    await import("@questra-ai/osl/browser-parser");
+  const { createBrowserParser } = await import("@questra/osl/browser-parser");
   const wasm = await readFile(
     fileURLToPath(
-      import.meta.resolve("@questra-ai/osl/browser-parser/parser.wasm.gz"),
+      import.meta.resolve("@questra/osl/browser-parser/parser.wasm.gz"),
     ),
   );
   assert.deepEqual([...wasm.subarray(0, 2)], [0x1f, 0x8b]);
   const parser = await createBrowserParser(wasm);
-  const core = await import("@questra-ai/osl/core");
+  const core = await import("@questra/osl/core");
   const source = await readFile("examples/research.osl", "utf8");
   assert.deepEqual(
     await parser("survey.osl", source),
@@ -114,7 +114,7 @@ test("root browser parser export parses with the shipped WebAssembly", async () 
   );
   await assert.rejects(parser("survey.osl", 'radio "q" {'));
   const { diagnostics } = await (
-    await import("@questra-ai/osl/language-service")
+    await import("@questra/osl/language-service")
   )
     .createLanguageService(parser)
     .diagnostics(await readFile("fixtures/invalid-research.osl", "utf8"));
@@ -127,9 +127,8 @@ test("root monaco export registers the language on a Monaco instance", async () 
   // and never Monaco itself (the host application supplies it).
   assert.match(text, /from "\.\/language-service\.js"/);
   assert.doesNotMatch(text, /from "monaco-editor/);
-  const { registerOsl, OSL_LANGUAGE_ID } =
-    await import("@questra-ai/osl/monaco");
-  const core = await import("@questra-ai/osl/core");
+  const { registerOsl, OSL_LANGUAGE_ID } = await import("@questra/osl/monaco");
+  const core = await import("@questra/osl/core");
   const calls = [];
   const disposable = () => ({ dispose() {} });
   const record =
