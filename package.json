@@ -1,7 +1,6 @@
 {
   "name": "@questra-ai/osl",
-  "version": "0.4.1",
-  "private": true,
+  "version": "0.4.2",
   "license": "Apache-2.0",
   "type": "module",
   "description": "Open Survey Language (OSL): specification, parser, verifier and editor tooling. Working draft 0.1.0.",
@@ -98,6 +97,7 @@
     "url": "https://github.com/Questra-ai/open-survey-language/issues"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   }
 }

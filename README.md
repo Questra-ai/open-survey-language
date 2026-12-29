@@ -99,7 +99,7 @@ goals, its HCL foundation and how types carry through a survey. Continue with:
 | `packages/osl-monaco`           | Monaco providers and marker lifecycle using the same service                         |
 | `examples/monaco`               | Local editor demonstration; no respondent application                                |
 | `tests`, `fixtures`             | Conformance, shared editor goldens and native integration checks                     |
-| `dist/` (built, not committed)  | Root package surface for a pinned git dependency: core, service, editor entries, CLI |
+| `dist/` (built, not committed)  | Root package surface, as published to npm: core, service, editor entries, CLI        |
 | `brand/`                        | The OSL logo and the script that builds it                                           |
 
 The service is a library, not an LSP transport. It has no editor imports or Node
@@ -152,25 +152,14 @@ it does not import Node modules or grant filesystem access. An application
 that installs the root package uses its editor entries instead; see
 [Monaco in a web application](#monaco-in-a-web-application).
 
-## Use as a pinned git dependency
-
-OSL is not yet published to a package registry. A project consumes it as a git
-dependency, ideally pinned to a commit:
+## Install
 
 ```sh
-npm install github:Questra-ai/open-survey-language#<commit-sha>
+npm install @questra-ai/osl
 ```
 
-```json
-{
-  "dependencies": {
-    "@questra-ai/osl": "github:Questra-ai/open-survey-language#<commit-sha>"
-  }
-}
-```
-
-The packages are scoped `@questra-ai/*` to match GitHub's package registry
-rules, but nothing is published yet.
+For a commit that is not released, install from Git:
+`npm install github:Questra-ai/open-survey-language#<commit-sha>`.
 
 npm clones that commit, installs its build tools and runs the root `prepare`
 script, which builds only the package surface in `dist/` (Node ESM bundles and

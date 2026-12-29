@@ -10,7 +10,8 @@ import { fileURLToPath } from "node:url";
 const manifest = JSON.parse(await readFile("package.json", "utf8"));
 
 test("root exports resolve to built bundles with declarations", async () => {
-  assert.equal(manifest.private, true);
+  assert.equal(manifest.private, undefined);
+  assert.equal(manifest.publishConfig.access, "public");
   assert.equal(manifest.license, "Apache-2.0");
   assert.deepEqual(Object.keys(manifest.exports), [
     "./core",

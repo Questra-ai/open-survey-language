@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2
+
+- `@questra-ai/osl` is on npm: `npm install @questra-ai/osl`. Each release from this
+  one on is published there as well as on GitHub. The language, its diagnostics
+  and its answers do not change.
+
 ## 0.4.1
 
 - A choice or a loop's pass is no longer kept or left out by comparing a value

@@ -2,7 +2,7 @@
 # whose manifests and CHANGELOG.md already say that version (docs/releasing.md).
 # This workflow verifies the commit in full, builds the package tarball and the
 # VS Code extension, and publishes them on a GitHub release with their checksums.
-# It never publishes to npm or to a marketplace.
+# It then publishes the same tarball to npm. It never publishes to a marketplace.
 name: Release
 on:
   push:
@@ -102,3 +102,24 @@ jobs:
             --verify-tag \
             --title "OSL $VERSION" \
             --notes-file notes.md
+
+  npm:
+    name: Publish to npm
+    needs: [check, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # npm trusts this workflow by its identity, so there is no token to keep
+      # (docs/releasing.md).
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-${{ needs.check.outputs.version }}
+          path: out
+      - run: npm install -g npm@11
+      - run: npm publish "$(ls ./out/*.tgz)" --access public
