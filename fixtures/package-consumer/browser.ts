@@ -5,8 +5,8 @@ import * as monaco from "monaco-editor";
 import {
   createBrowserParser,
   type ParserWasmSource,
-} from "@questra-ai/osl/browser-parser";
-import { OSL_LANGUAGE_ID, registerOsl } from "@questra-ai/osl/monaco";
+} from "@questra/osl/browser-parser";
+import { OSL_LANGUAGE_ID, registerOsl } from "@questra/osl/monaco";
 
 export async function mount(element: HTMLElement, wasm: ParserWasmSource) {
   const parser = await createBrowserParser(wasm);

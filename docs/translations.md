@@ -19,7 +19,7 @@ place when the survey is localized, so the expression stays parseable.
 
 ## API
 
-Exported from `@questra-ai/osl/core`:
+Exported from `@questra/osl/core`:
 
 ```ts
 const index = createTranslationIndex(program, files); // files: TranslationFile[]

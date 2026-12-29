@@ -7,19 +7,19 @@ OSL ships in two channels, both as GitHub releases of this repository:
 | **Release** | A deliberate, immutable snapshot of the language and tooling    | `vX.Y.Z`  | Never: a fix is a new version  |
 | **Nightly** | `main` as it stood last night, verified. Unstable by definition | `nightly` | Replaced by each night's build |
 
-Neither publishes to npm or to a marketplace. Consumers download the artifacts
-from the release page (or with `gh release download`) and pin them.
+A release is also published to npm as `@questra/osl`. A nightly is not, and
+neither goes to a marketplace.
 
 ## What a release carries
 
-| Asset                      | What                                                                     |
-| -------------------------- | ------------------------------------------------------------------------ |
-| `questra-ai-osl-X.Y.Z.tgz` | The `@questra-ai/osl` package, as `npm pack` writes it (`build:package`) |
-| `osl-X.Y.Z.vsix`           | The VS Code extension (releases only)                                    |
-| `SHA256SUMS`               | Checksums of the above: `sha256sum -c SHA256SUMS`                        |
+| Asset                   | What                                                                  |
+| ----------------------- | --------------------------------------------------------------------- |
+| `questra-osl-X.Y.Z.tgz` | The `@questra/osl` package, as `npm pack` writes it (`build:package`) |
+| `osl-X.Y.Z.vsix`        | The VS Code extension (releases only)                                 |
+| `SHA256SUMS`            | Checksums of the above: `sha256sum -c SHA256SUMS`                     |
 
-A nightly carries `questra-ai-osl-X.Y.Z-nightly.YYYYMMDD.N.tgz`, the same file
-as `questra-ai-osl-nightly.tgz` (a name that never changes), and `SHA256SUMS`.
+A nightly carries `questra-osl-X.Y.Z-nightly.YYYYMMDD.N.tgz`, the same file
+as `questra-osl-nightly.tgz` (a name that never changes), and `SHA256SUMS`.
 
 ## Cutting a release
 
@@ -48,11 +48,18 @@ The [release workflow](../.github/workflows/release.yml) then:
 - runs the full verification (`verify.yml`: check, lint, tests, spec check,
   browser, source and packaged VS Code tests);
 - builds the tarball and the extension and writes their checksums;
-- publishes the GitHub release with the changelog section as its notes.
+- publishes the GitHub release with the changelog section as its notes;
+- publishes the same tarball to npm.
 
-If any step fails, nothing is published. Fix it in a pull request, delete the
+If a step before the GitHub release fails, nothing is published. Fix it in a pull request, delete the
 tag (`git push origin :vX.Y.Z`, `git tag -d vX.Y.Z`) and tag again. Once a
-release is published it is never replaced: cut the next version instead.
+release is published it is never replaced: cut the next version instead. If only
+the npm step fails, fix its cause and re-run that job.
+
+npm accepts the package because it trusts `release.yml` in this repository (the
+package's **Trusted publishing** settings on npmjs.com, or `npm trust list
+@questra/osl`). No token is stored. Renaming the workflow file or the
+repository means setting that up again.
 
 ## The nightly build
 
@@ -69,6 +76,12 @@ A nightly is for trying what is coming. Anything that must keep working pins a
 `v*` release, because the next nightly may change the language under it.
 
 ## Consuming a build
+
+```sh
+npm install @questra/osl
+```
+
+Or take the artifacts from the release page and check them:
 
 ```sh
 gh release download vX.Y.Z --repo Questra-ai/open-survey-language --pattern '*.tgz' --pattern SHA256SUMS
