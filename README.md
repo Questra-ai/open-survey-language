@@ -155,7 +155,7 @@ that installs the root package uses its editor entries instead; see
 ## Install
 
 ```sh
-npm install @questra-ai/osl
+npm install @questra/osl
 ```
 
 For a commit that is not released, install from Git:
@@ -176,8 +176,8 @@ import {
   createTranslationIndex,
   referencedFiles,
   parseHcl,
-} from "@questra-ai/osl/core";
-import { createLanguageService } from "@questra-ai/osl/language-service";
+} from "@questra/osl/core";
+import { createLanguageService } from "@questra/osl/language-service";
 
 const compiled = await compileHcl(source); // { program?, error? }
 const program = ProgramSchema.parse(compiled.program); // normalized program
@@ -194,14 +194,14 @@ const { diagnostics } =
   await createLanguageService(parseHcl).diagnostics(source);
 ```
 
-| Entry                              | Contents                                                        |
-| ---------------------------------- | --------------------------------------------------------------- |
-| `@questra-ai/osl/core`             | Schema, HCL compiler, verifier, serializer, expression tooling  |
-| `@questra-ai/osl/language-service` | Diagnostics with ranges, completion, hover, symbols, navigation |
-| `@questra-ai/osl/monaco`           | `registerOsl(monaco, parser)`: the Monaco language adapter      |
-| `@questra-ai/osl/browser-parser`   | `createBrowserParser(wasm)`: the HCL parser for a browser       |
-| `…/browser-parser/parser.wasm.gz`  | The parser WebAssembly (gzip), to serve from your own origin    |
-| `osl-verify` (bin)                 | The verifier CLI                                                |
+| Entry                             | Contents                                                        |
+| --------------------------------- | --------------------------------------------------------------- |
+| `@questra/osl/core`               | Schema, HCL compiler, verifier, serializer, expression tooling  |
+| `@questra/osl/language-service`   | Diagnostics with ranges, completion, hover, symbols, navigation |
+| `@questra/osl/monaco`             | `registerOsl(monaco, parser)`: the Monaco language adapter      |
+| `@questra/osl/browser-parser`     | `createBrowserParser(wasm)`: the HCL parser for a browser       |
+| `…/browser-parser/parser.wasm.gz` | The parser WebAssembly (gzip), to serve from your own origin    |
+| `osl-verify` (bin)                | The verifier CLI                                                |
 
 The package is ESM only and needs Node 22.13+ or 24+ (the editor entries run
 in a browser). Its runtime dependencies
@@ -212,14 +212,14 @@ published to a registry by accident; the code is licensed under Apache-2.0.
 
 ### Monaco in a web application
 
-`@questra-ai/osl/monaco` registers the `osl` language on a Monaco instance the
+`@questra/osl/monaco` registers the `osl` language on a Monaco instance the
 application supplies (`monaco-editor` is an optional peer dependency, tested
 with 0.52): syntax colouring, bracket and comment configuration, live
 diagnostics as markers, completion, hover, go to definition and find
 references, all from the same language service as the CLI. It imports
-`@questra-ai/osl/language-service` rather than carrying a second copy.
+`@questra/osl/language-service` rather than carrying a second copy.
 
-`@questra-ai/osl/browser-parser` is the HCL parser for a browser. The entry
+`@questra/osl/browser-parser` is the HCL parser for a browser. The entry
 loads the parser's Go runtime shim itself; the application serves the parser
 WebAssembly from its own origin and passes its URL (or its bytes). The file is
 shipped gzip-compressed (1.7 MB; 6.5 MB inflated) and is inflated in the
@@ -228,9 +228,9 @@ asset import into a URL (Vite shown):
 
 ```ts
 import * as monaco from "monaco-editor";
-import { createBrowserParser } from "@questra-ai/osl/browser-parser";
-import parserUrl from "@questra-ai/osl/browser-parser/parser.wasm.gz?url";
-import { OSL_LANGUAGE_ID, registerOsl } from "@questra-ai/osl/monaco";
+import { createBrowserParser } from "@questra/osl/browser-parser";
+import parserUrl from "@questra/osl/browser-parser/parser.wasm.gz?url";
+import { OSL_LANGUAGE_ID, registerOsl } from "@questra/osl/monaco";
 
 const parser = await createBrowserParser(parserUrl);
 const osl = registerOsl(monaco, parser); // once per Monaco instance
@@ -245,7 +245,7 @@ so a strict Content-Security-Policy needs only `'wasm-unsafe-eval'` in
 `process` (browser stubs with no filesystem or process access) where it runs,
 and there is one parser instance per page or worker. An application that wants
 neither the globals nor the parse on its main thread can import
-`@questra-ai/osl/browser-parser` inside a Web Worker and pass `registerOsl` a
+`@questra/osl/browser-parser` inside a Web Worker and pass `registerOsl` a
 parser function that posts the source to it: a parser is any
 `(filename, source) => Promise<unknown>`.
 

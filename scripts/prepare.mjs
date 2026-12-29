@@ -27,6 +27,6 @@ if (!built) {
   if (tools) await (await import("./build-package.mjs")).buildPackage();
   else
     console.warn(
-      "@questra-ai/osl: build tools are not installed; skipped the package build. Run `npm run build:package` after installing devDependencies.",
+      "@questra/osl: build tools are not installed; skipped the package build. Run `npm run build:package` after installing devDependencies.",
     );
 }
