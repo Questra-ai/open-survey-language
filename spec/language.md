@@ -206,7 +206,7 @@ A conditional chooses a value; `&&` and `||` never do. Write
 `visits.value != null ? visits.value : 0` for a number. A `${…}` slot that
 holds a conditional is kept as the template directive it stands for,
 `%{if email.answered}${email.value}%{endif}`, and its test is checked like
-any other.
+any other. A branch that is `null` shows nothing in text, as `""` does.
 
 ### Reading an answer
 

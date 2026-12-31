@@ -10,6 +10,11 @@
  * therefore has the parser read each sign in text as a character that has no
  * meaning, one for one so that every position stays the same, and puts the
  * signs back in what the parser returns.
+ *
+ * It also writes a branch that is `null` as the word: `Hi${c ? " Ann" : null}`
+ * would come back as `Hi%{if c} Ann%{else}null%{endif}`. Such a `null` is read
+ * as a string of the same length. In text it becomes nothing, which is what a
+ * slot without a value shows, and in an expression it is `null` again.
  */
 import { joinTemplate } from "./template-signs.ts";
 
@@ -22,11 +27,17 @@ export function templateEscapeLength(src: string, i: number): number {
   return three === "$${" || three === "%%{" ? 3 : 0;
 }
 
-type Sign = "$" | "%";
-/** Called for each sign in text: where it is written, how long, and which. */
+type Sign = "$" | "%" | "null";
+/**
+ * Called for each sign in text, and for each `null` a slot can show: where it
+ * is written, how long, and which.
+ */
 type OnSign = (at: number, length: number, sign: Sign) => void;
 
 const HEREDOC = /<<-?[ \t]*([A-Za-z_][\w-]*)[^\n]*\n/y;
+/** `null` as a whole branch of a slot's conditional, or as the whole slot. */
+const NULL_BRANCH =
+  /null(?=(?:\s|#[^\n]*\n|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*(?::|~?\}))/y;
 /** `$` or `%` written as a code point: `\u0024`, `\U00000025`. */
 const SIGN_ESCAPE = /\\(?:u00|U000000)2([45])/y;
 
@@ -50,6 +61,9 @@ function readCode(
   onSign: OnSign,
 ): number | undefined {
   let depth = 0;
+  let brackets = 0;
+  // The last character that is not space or a comment.
+  let before = "";
   let i = at;
   while (i < src.length) {
     const c = src[i]!;
@@ -60,6 +74,7 @@ function readCode(
       const end = src.indexOf("*/", i + 2);
       i = end === -1 ? src.length : end + 2;
     } else if (c === '"') {
+      before = c;
       i = readText(src, i + 1, undefined, onSign);
     } else if (c === "<" && src[i + 1] === "<") {
       const heredoc = matchAt(HEREDOC, src, i);
@@ -71,7 +86,18 @@ function readCode(
       else if (c === "}") {
         if (inSlot && depth === 0) return i + 1;
         depth -= 1;
-      }
+      } else if (c === "(" || c === "[") brackets += 1;
+      else if (c === ")" || c === "]") brackets -= 1;
+      else if (
+        c === "n" &&
+        inSlot &&
+        depth === 0 &&
+        brackets === 0 &&
+        /^[?:~]?$/.test(before) &&
+        matchAt(NULL_BRANCH, src, i)
+      )
+        onSign(i, 4, "null");
+      if (!/\s/.test(c)) before = c;
       i += 1;
     }
   }
@@ -179,15 +205,15 @@ function escapeQuotedTemplateText(value: string): string {
   return JSON.stringify(value).slice(1, -1);
 }
 
-/** Two characters `src` holds in no form, written or as a code point. */
-function unusedCharacters(src: string): [string, string] | undefined {
+/** Three characters `src` holds in no form, written or as a code point. */
+function unusedCharacters(src: string): [string, string, string] | undefined {
   const found: string[] = [];
   for (let code = 0xe000; code <= 0xf8ff; code += 1) {
     const char = String.fromCharCode(code);
     if (src.includes(char) || new RegExp(code.toString(16), "i").test(src))
       continue;
     found.push(char);
-    if (found.length === 2) return [found[0]!, found[1]!];
+    if (found.length === 3) return [found[0]!, found[1]!, found[2]!];
   }
   return undefined;
 }
@@ -201,12 +227,17 @@ export function holdSigns(
   );
   const unused = held.length > 0 ? unusedCharacters(src) : undefined;
   if (!unused) return undefined;
-  const [dollar, percent] = unused;
+  const [dollar, percent, none] = unused;
   const code = (char: string) => char.charCodeAt(0).toString(16);
 
   let source = "";
   let from = 0;
   for (const { at, length, sign } of held) {
+    if (sign === "null") {
+      source += src.slice(from, at) + `"${none}${none}"`;
+      from = at + length;
+      continue;
+    }
     const char = sign === "$" ? dollar : percent;
     source +=
       src.slice(from, at) +
@@ -223,6 +254,9 @@ export function holdSigns(
   );
   const plain = (text: string): string =>
     text
+      .replaceAll(`"${none}${none}"`, "null")
+      .replaceAll(`%{else}${none}${none}%{endif}`, "%{endif}")
+      .replaceAll(none, "")
       .replace(heldSigns, (run, at: number) => {
         const signs = run
           .replaceAll(dollar, () => "$")

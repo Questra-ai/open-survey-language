@@ -82,3 +82,53 @@ test("findings and hover beside a sign point at what is written there", async ()
   const hover = service.hover(source, at + 1);
   assert.deepEqual([hover.start, hover.end], [at, at + "value".length]);
 });
+
+test("a conditional's null branch in text shows nothing", async () => {
+  const contentOf = async (content) => {
+    const { program, error } = await compileHcl(`number "price" {
+  prompt = "What did the ticket cost?"
+}
+display "receipt" {
+  content = ${content}
+}
+`);
+    assert.equal(error, undefined);
+    return program.at(-1).content;
+  };
+  for (const [withNull, withBlank] of [
+    [
+      '"Paid${price.value > 10 ? " a lot" : null}."',
+      '"Paid${price.value > 10 ? " a lot" : ""}."',
+    ],
+    [
+      '"Paid ${price.value > 10 ? null /* no note */ : price.value}."',
+      '"Paid ${price.value > 10 ? "" /* no note */ : price.value}."',
+    ],
+    [
+      '"Paid ${price.value > 10 ? "a lot" : price.value > 5 ? null : "little"}."',
+      '"Paid ${price.value > 10 ? "a lot" : price.value > 5 ? "" : "little"}."',
+    ],
+    [
+      '<<EOT\nPaid ${~ price.value > 10 ? "a lot" : null ~} today\nEOT',
+      '<<EOT\nPaid ${~ price.value > 10 ? "a lot" : "" ~} today\nEOT',
+    ],
+  ])
+    assert.equal(await contentOf(withNull), await contentOf(withBlank));
+
+  // The word itself, a comparison and an expression keep their null.
+  for (const [content, expected] of [
+    [
+      '"Type ${price.value == null ? "null" : "0"}."',
+      "Type %{if price.value == null}null%{else}0%{endif}.",
+    ],
+    [
+      '"${price.value > 10 ? "a lot" : null}"',
+      '${price.value > 10 ? "a lot" : null}',
+    ],
+    [
+      '"Paid ${upper(price.value > 10 ? "a lot" : null)}."',
+      'Paid ${upper(price.value > 10 ? "a lot" : null)}.',
+    ],
+  ])
+    assert.equal(await contentOf(content), expected);
+});
