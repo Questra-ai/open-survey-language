@@ -18,6 +18,23 @@ question "Q1" {
     expect(unknown[0]?.label).toBe("Q1");
   });
 
+  it("flags a kind with a hyphen, at the top and inside a page", () => {
+    const unknown = scanUnknownResourceBlocks(`
+single-select "Q1" {
+  prompt = "?"
+}
+page "P" {
+  multi-select "Q2" {
+    prompt = "?"
+  }
+}
+`);
+    expect(unknown.map(({ kind, label }) => [kind, label])).toEqual([
+      ["single-select", "Q1"],
+      ["multi-select", "Q2"],
+    ]);
+  });
+
   it("flags unknown kinds nested inside forEach", () => {
     const src = `
 forEach "loop" {

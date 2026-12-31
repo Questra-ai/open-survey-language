@@ -60,8 +60,9 @@ export type ScannedSourceBlock = {
 const ALL_KINDS: ReadonlySet<string> = new Set(
   RESOURCE_KINDS.map((k) => k.kind),
 );
+/** An identifier of HCL can hold a hyphen, so `single-select "Q" {` is a block. */
 const BLOCK_RE =
-  /^([A-Za-z][A-Za-z0-9_]*)([ \t]+"((?:\\.|[^"\\])*)")?[ \t\r\n]*\{/;
+  /^([A-Za-z][A-Za-z0-9_-]*)([ \t]+"((?:\\.|[^"\\])*)")?[ \t\r\n]*\{/;
 
 export function scanTopLevelBlocks(src: string): ScannedBlock[] {
   return scanBlocksInRange(src, 0, src.length);

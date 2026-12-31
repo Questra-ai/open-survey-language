@@ -1,6 +1,6 @@
 {
   "name": "@questra/osl",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "license": "Apache-2.0",
   "type": "module",
   "description": "Open Survey Language (OSL): specification, parser, verifier and editor tooling. Working draft 0.1.0.",

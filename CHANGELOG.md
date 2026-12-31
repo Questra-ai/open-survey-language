@@ -1,7 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.5.1
 
+- An element whose kind has a hyphen in it, such as `single-select "Q1" { … }`,
+  is now an `unknown-kind` error. It was left out of the survey without a
+  finding. No kind has a hyphen, so a survey that gets this error was missing
+  that element before.
+- A conditional in text shows nothing for a branch that is `null`. In
+  `"Paid${late.value ? " late" : null}."` the respondent read "Paidnull."; the
+  normalized form is now `Paid%{if late.value} late%{endif}.`, the same as with
+  `""`. A `null` in a comparison, in a function's argument or in an expression
+  field is held as before.
 - The verifier now warns when `contains` looks for a number in a list of
   records with numeric `value` fields. The warning shows how to compare the
   codes explicitly. Existing surveys keep their behavior.
