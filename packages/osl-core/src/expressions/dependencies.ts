@@ -27,13 +27,19 @@ export function collectExpressionDependencies(
 ): Set<string> {
   const known = new Set(knownIdentifiers);
   const dependencies = new Set<string>();
-  for (const name of referencedRootIdentifiers(expr)) {
+  const parsed = parseExpression(expr);
+  if (!parsed.ok) return dependencies;
+  // `year(x)` calls the function, also where an element is named "year".
+  for (const name of collectRootIdentifiers(parsed.node, { calls: false })) {
     if (known.has(name)) dependencies.add(name);
   }
   return dependencies;
 }
 
-function collectRootIdentifiers(node: Node): Set<string> {
+function collectRootIdentifiers(
+  node: Node,
+  { calls = true }: { calls?: boolean } = {},
+): Set<string> {
   const out = new Set<string>();
   const localScope: Set<string>[] = [];
 
@@ -57,7 +63,7 @@ function collectRootIdentifiers(node: Node): Set<string> {
         }
         return;
       case "call":
-        visit(n.callee);
+        if (calls || n.callee.t !== "ident") visit(n.callee);
         for (const a of n.args) visit(a);
         return;
       case "unary":

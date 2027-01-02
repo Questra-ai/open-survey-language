@@ -28,6 +28,13 @@ describe("expression dependency extraction", () => {
     ).toEqual(["Q1", "helper"]);
   });
 
+  it("does not take a function for an element of its name", () => {
+    expect(deps("year(today()) - year.value", ["year", "today"])).toEqual([
+      "year",
+    ]);
+    expect(deps("year(born.value)", ["year", "born"])).toEqual(["born"]);
+  });
+
   it("walks filtered list comprehensions without treating iterator variables as dependencies", () => {
     const expression =
       "length([for row in Q14a.rows : row if contains([16, 17], row.value) && contains([1, 2], Q14a.value[row.value])]) == 0";

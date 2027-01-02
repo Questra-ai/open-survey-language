@@ -278,20 +278,24 @@ export function expressionAttributeLabels(
   });
 }
 
-/** Replace the label that `labels` finds in `expression` under `field` with `text`. */
+/**
+ * Replace the label that `labels` finds in `expression` under `field` with
+ * `text`, at every place it is written: a list chosen by a condition writes
+ * one choice in each branch. Another label under the same field stays.
+ */
 export function replaceExpressionLabel(
   expression: string,
   field: string,
   text: string,
   labels: (expression: string) => ExpressionLabel[],
 ): string {
-  const entry = labels(expression).find(
-    (candidate) => candidate.field === field,
-  );
-  if (!entry) return expression;
-  return (
-    expression.slice(0, entry.start) +
-    quotedTemplateSource(text) +
-    expression.slice(entry.end)
-  );
+  const entries = labels(expression).filter((entry) => entry.field === field);
+  return entries
+    .filter((entry) => entry.label === entries[0]!.label)
+    .sort((a, b) => b.start - a.start)
+    .reduce(
+      (out, { start, end }) =>
+        out.slice(0, start) + quotedTemplateSource(text) + out.slice(end),
+      expression,
+    );
 }

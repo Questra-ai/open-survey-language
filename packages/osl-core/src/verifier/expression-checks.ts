@@ -62,6 +62,8 @@ type ExpressionScopeOptions = {
    * with its type.
    */
   root?: "piped" | "test" | "condition";
+  /** Set when the loop indexes of the whole text are checked as one. */
+  loopIndexesChecked?: boolean;
 };
 
 export function isBuiltin(id: string): boolean {
@@ -124,7 +126,8 @@ export function checkExpressionScope(
   // Two-axis check: (a) every root identifier is in scope; (b) every
   // member access on a name uses a field that the resource's kind
   // exposes (`.presented` / `.value` / `.answered`).
-  checkLoopIndexes(expr, path, scope, findings, extraBuiltins);
+  if (!opts.loopIndexesChecked)
+    checkLoopIndexes(expr, path, scope, findings, extraBuiltins);
   checkElementReads(node, path, scope, findings, extraBuiltins);
   if (scope.resourceScopes && scope.resourceScope) {
     // The type checks read the cells of a table that declares its columns.

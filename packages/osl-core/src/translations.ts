@@ -629,6 +629,7 @@ export function createTranslationIndex(
 
   const byElement = new Map<string, Map<string, TranslatableField>>();
   const ambiguous: TranslatableField[] = [];
+  const repeated = new Set<TranslatableField>();
   const resources = new Map<string, { resource: Resource; path: string }>();
   visitResources(program, (resource, path) => {
     const key = elementKey(resource);
@@ -637,9 +638,14 @@ export function createTranslationIndex(
   });
   for (const field of fields) {
     const known = byElement.get(field.element)!;
-    if (known.has(field.field)) ambiguous.push(field);
-    else known.set(field.field, field);
+    const first = known.get(field.field);
+    if (first === undefined) known.set(field.field, field);
+    // One choice written in both lists a condition chooses between is one text.
+    else if (first.text === field.text && first.path === field.path)
+      repeated.add(field);
+    else ambiguous.push(field);
   }
+  const texts = fields.filter((field) => !repeated.has(field));
 
   // locale → element → field → entry. Files are applied in the order given,
   // so a later file overrides an earlier one.
@@ -707,7 +713,7 @@ export function createTranslationIndex(
       const missing: MissingTranslation[] = [];
       let translated = 0;
       let inherited = 0;
-      for (const field of fields) {
+      for (const field of texts) {
         if (ambiguous.includes(field)) continue;
         const found = lookup(field.element, field.field, locale);
         if (found) {
@@ -757,7 +763,7 @@ export function createTranslationIndex(
         }
       locales[locale] = {
         locale,
-        total: fields.length,
+        total: texts.length,
         translated,
         inherited,
         missing,
@@ -769,7 +775,7 @@ export function createTranslationIndex(
     return {
       sourceLocale,
       targetLocales,
-      fields: fields.length,
+      fields: texts.length,
       locales,
       complete: targetLocales.every((locale) => locales[locale]!.complete),
     };
@@ -777,7 +783,7 @@ export function createTranslationIndex(
 
   const localize: TranslationIndex["localize"] = (locale) => {
     const copy = structuredClone(program);
-    for (const field of fields) {
+    for (const field of texts) {
       if (ambiguous.includes(field)) continue;
       const resolved = resolve(field.element, field.field, locale);
       if (resolved && resolved.origin !== "source") {
