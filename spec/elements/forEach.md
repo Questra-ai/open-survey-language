@@ -108,7 +108,8 @@ The verifier recognises these guards, each a comparison with a whole number:
 `L.index < length(L) - k` (at least `k` passes follow). Each may be written the
 other way round (`0 < L.index`). A guard counts when it is a conjunct to the
 left of the read in an `&&` chain, the test of a `? :` whose first branch holds
-the read, or a top-level conjunct of the element's own `when`.
+the read, the condition of an `%{if …}` in text whose first branch holds the
+read, or a top-level conjunct of the element's own `when`.
 
 ## Outputs
 

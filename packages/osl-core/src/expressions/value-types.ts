@@ -93,7 +93,8 @@ export function elementType(type: ValueType): ValueType {
 /**
  * The key a `for` binds alongside each item: the index of an item of a list,
  * the key of a record, unknown otherwise. The verifier's type checks bind it
- * so; inference for every other reader leaves it as it was.
+ * so; what an expression gives leaves a record's key unknown, as the value it
+ * names may be a number.
  */
 export function keyType(type: ValueType): ValueType {
   if (typeof type === "object" && type.type === "array") return "integer";
@@ -215,13 +216,14 @@ export function inferNodeType(node: Node, env: TypeEnvironment): ValueType {
     const truth = truthOf(infer(n));
     return truth === "boolean" || truth === "unknown";
   };
-  const localEnv = (names: string[], source: ValueType): TypeEnvironment => ({
+  const bound = (
+    ...locals: ReadonlyArray<readonly [string, ValueType]>
+  ): TypeEnvironment => ({
     ...env,
-    locals: new Map([
-      ...(env.locals ?? []),
-      ...names.map((name) => [name, source] as const),
-    ]),
+    locals: new Map([...(env.locals ?? []), ...locals]),
   });
+  const localEnv = (names: string[], source: ValueType): TypeEnvironment =>
+    bound(...names.map((name) => [name, source] as const));
   switch (node.t) {
     case "lit":
       return valueTypeOf(node.v);
@@ -319,16 +321,19 @@ export function inferNodeType(node: Node, env: TypeEnvironment): ValueType {
       }
       return "any";
     }
-    case "listFor":
+    case "listFor": {
+      const source = infer(node.source);
+      const key = keyType(source) === "integer" ? "integer" : "any";
       return arrayType(
         inferNodeType(
           node.body,
-          localEnv(
-            [node.valueVar, ...(node.keyVar ? [node.keyVar] : [])],
-            elementType(infer(node.source)),
+          bound(
+            [node.valueVar, elementType(source)],
+            ...(node.keyVar ? [[node.keyVar, key] as const] : []),
           ),
         ),
       );
+    }
     case "objectFor":
       return { type: "object", fields: {}, open: true };
   }

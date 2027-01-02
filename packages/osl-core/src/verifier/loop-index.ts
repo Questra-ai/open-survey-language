@@ -52,14 +52,21 @@ const NO_FACTS: Facts = {
   passesAfter: new Map(),
 };
 
+/**
+ * `expr` is the source of an expression, or the template of a whole text,
+ * whose `%{if …}` conditions guard what stands between their directives.
+ */
 export function checkLoopIndexes(
-  expr: string,
+  expr: string | Node,
   path: string,
   scope: Scope,
   findings: Finding[],
   locals: ReadonlySet<string> = new Set(),
 ): void {
-  const parsed = parseExpression(expr, { preserveComputedKeys: true });
+  const parsed =
+    typeof expr === "string"
+      ? parseExpression(expr, { preserveComputedKeys: true })
+      : { ok: true as const, node: expr };
   if (!parsed.ok) return;
   // Text within the expression reads what its slots read.
   const node = withTextSlots(parsed.node);

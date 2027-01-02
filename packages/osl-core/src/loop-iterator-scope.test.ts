@@ -234,6 +234,35 @@ describe("loop indexes", () => {
     );
   });
 
+  it("takes a condition of a text as the guard of the words it chooses", async () => {
+    const before = (words: string) => `Before: ${words}.`;
+    const previous = "brand[brand.index - 1].rating.value";
+    const unguarded = [
+      [
+        "program[1].body[1].prompt",
+        "`brand[brand.index - 1]` can fall outside the list of passes on the first pass; guard it with `brand.index > 0`, as `brand.index > 0 ? … : null` for a value or `brand.index > 0 && …` in a condition",
+      ],
+    ];
+    const prompt = (text: string) =>
+      findings(loop(`text "why" { prompt = "${text}" }`));
+    expect(
+      await prompt(before(`\${brand.index > 0 ? ${previous} : "none"}`)),
+    ).toEqual([]);
+    expect(
+      await prompt(
+        before(
+          `%{if brand.index > 0}gave \${${previous}} to it%{else}none%{endif}`,
+        ),
+      ),
+    ).toEqual([]);
+    expect(
+      await prompt(before(`\${brand.index > 0 ? "none" : ${previous}}`)),
+    ).toEqual(unguarded);
+    expect(
+      await prompt(before(`%{if brand.index > 0}some%{endif} \${${previous}}`)),
+    ).toEqual(unguarded);
+  });
+
   it("checks outside the loop by index, and literal indexes into a list of known length outright", async () => {
     const result = await findings(
       `forEach "fixed" {

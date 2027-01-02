@@ -37,6 +37,25 @@ const mismatches = (program: unknown) =>
   );
 
 describe("resource-produced and field-expected types", () => {
+  it("types the key a for binds as an index of a list, and leaves a record's unknown", () => {
+    const program = ProgramSchema.parse([
+      {
+        kind: "radioGrid",
+        name: "Rate",
+        prompt: "Rate",
+        rows: { kind: "static", choices: [{ value: "a", label: "A" }] },
+        columns: { kind: "static", choices: [{ value: 3, label: "Good" }] },
+      },
+    ]);
+    const typeOf = (expression: string) =>
+      formatValueType(inferExpressionType(expression, env(program)));
+    expect(typeOf('[for i, word in ["a", "b"] : i]')).toBe("Array<integer>");
+    expect(typeOf("[for row, v in Rate.value : v]")).not.toBe("Array<unknown>");
+    expect(typeOf("[for row, v in Rate.value : row if v == 3]")).toBe(
+      "Array<unknown>",
+    );
+  });
+
   it("infers radio values, selected records, boolean outputs and the unanswered state", () => {
     const program = ProgramSchema.parse([
       question("Numbers", [1, 2]),

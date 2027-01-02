@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.2
+
+- A conditional in text guards the pass its branch reads, also with other words
+  around it. In `"Before: ${n.index > 0 ? n[n.index - 1].score.value : 0}."` the
+  read was reported as an index that can fall outside the list.
+- A choice written in both lists a condition chooses between, as in
+  `flip ? [never, often] : [often, never]`, is one text to translate. It was
+  reported as two texts under one key, and only the first was translated. Two
+  different texts under one key are still an error.
+- The name a `for` binds before the value is typed as what it is. In
+  `[for row, mark in grid.value : row]` the row had the type of its mark, so a
+  `var` with `type = "text"` was refused. Over a list it is a whole number.
+- `collectExpressionDependencies` no longer takes a function for an element of
+  the same name: `year(born.value)` does not depend on a question named `year`.
+
 ## 0.5.1
 
 - An element whose kind has a hyphen in it, such as `single-select "Q1" { … }`,

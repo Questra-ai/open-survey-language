@@ -224,6 +224,64 @@ conjoint "byAttributes" {
   });
 });
 
+describe("one choice written in both lists a condition chooses between", () => {
+  const scale = (label: string) => `metadata {
+  name = "Study"
+  locale = "en"
+}
+checkbox "turned" {
+  prompt = "Turned?"
+  choices = [{ value = 1, label = "Yes" }]
+}
+radio "often" {
+  prompt = "How often?"
+  choices = length(turned.value) > 0 ? [{ value = 1, label = "Never" }, { value = 2, label = "Often" }] : [{ value = 2, label = "Often" }, { value = 1, label = "${label}" }]
+}
+`;
+  const translations = (...fields: [string, string][]) => [
+    {
+      locale: "de",
+      source: "en",
+      translations: {
+        "@metadata": { name: "Studie" },
+        turned: { prompt: "Gedreht?", "choices.1.label": "Ja" },
+        often: { prompt: "Wie oft?", ...Object.fromEntries(fields) },
+      },
+    },
+  ];
+  const both = translations(
+    ["choices.1.label", "Nie"],
+    ["choices.2.label", "Oft"],
+  );
+
+  it("is one text, translated in both", async () => {
+    const p = await program(scale("Never"));
+    const index = createTranslationIndex(p, both);
+    expect(index.findings()).toEqual([]);
+    expect(index.report().locales["de"]).toMatchObject({
+      complete: true,
+      missing: [],
+    });
+    expect(index.localize("de")[2]).toMatchObject({
+      choices: {
+        expression:
+          'length(turned.value) > 0 ? [{ value = 1, label = "Nie" }, { value = 2, label = "Oft" }] : [{ value = 2, label = "Oft" }, { value = 1, label = "Nie" }]',
+      },
+    });
+  });
+
+  it("is still reported where the two say different things", async () => {
+    const p = await program(scale("Not once"));
+    expect(
+      createTranslationIndex(p, both)
+        .findings()
+        .map(({ reason }) => reason),
+    ).toEqual([
+      'translation key "choices.1.label" addresses more than one field of radio "often"; give the list items distinct values',
+    ]);
+  });
+});
+
 describe("two-locale example", () => {
   it("reports what a partial file is missing and nothing once every file is supplied", async () => {
     const p = await program(example);

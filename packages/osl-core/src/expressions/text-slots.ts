@@ -22,6 +22,11 @@ export function withTextSlots(node: Node): Node {
   return mapChildren(node, withTextSlots);
 }
 
+/** Authored text as one template, or undefined where it cannot be read as one. */
+export function readTextTemplate(text: string): Node | undefined {
+  return textTemplate(text);
+}
+
 type Directive = { kind: "if"; test: Node } | { kind: "else" | "endif" };
 
 /** The slot or directive body from `start` (`${` or `%{`), and where it ends. */
